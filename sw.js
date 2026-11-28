@@ -1,15 +1,15 @@
 
-/* SG-FRS-2023 PWA service worker v17
+/* SG-FRS-2023 PWA service worker v18
  * - Requires the core index.html app shell to precache successfully.
  * - Network-first for app-shell navigation and index.html only.
  * - Refreshes both ./ and ./index.html cache entries on successful network responses.
  * - Falls back to the cached shell on network errors, timeout, or non-OK HTTP responses.
- * - Persists the last shell outcome and answers GET_APP_SHELL_STATUS after page load,
- *   so cold-start offline navigation does not depend on a message sent during navigation.
+ * - Persists the last shell outcome and answers GET_APP_SHELL_STATUS after page load.
+ * - Supports an independent network connectivity probe.
  * - Other navigations are network-only; non-shell pages are never cached as the app.
  */
 
-const CACHE_NAME = "sg-frs-2023-v17";
+const CACHE_NAME = "sg-frs-2023-v18";
 const APP_ROOT = new URL("./", self.registration.scope).toString();
 const APP_INDEX = new URL("./index.html", self.registration.scope).toString();
 const APP_META = new URL("./.app-shell-meta", self.registration.scope).toString();
@@ -49,7 +49,9 @@ async function notifyClients(message) {
     type: "window",
     includeUncontrolled: true
   });
-  for (const client of clients) client.postMessage(message);
+  for (const client of clients) {
+    client.postMessage(message);
+  }
 }
 
 async function getCachedShell(request, cache) {
@@ -79,23 +81,18 @@ self.addEventListener("install", (event) => {
     });
 
     await Promise.all(
-      APP_SHELL
-        .filter(asset => asset !== "./index.html")
-        .map(async (asset) => {
-          try {
-            const response = await fetch(asset, { cache: "reload" });
-
-            if (response.ok) {
-              await cache.put(asset, response);
-            } else {
-              console.warn(
-                `[SW] Optional precache skipped (${response.status}): ${asset}`
-              );
-            }
-          } catch (error) {
-            console.warn(`[SW] Optional precache failed: ${asset}`, error);
+      APP_SHELL.filter(asset => asset !== "./index.html").map(async (asset) => {
+        try {
+          const response = await fetch(asset, { cache: "reload" });
+          if (response.ok) {
+            await cache.put(asset, response);
+          } else {
+            console.warn(`[SW] Optional precache skipped (${response.status}): ${asset}`);
           }
-        })
+        } catch (error) {
+          console.warn(`[SW] Optional precache failed: ${asset}`, error);
+        }
+      })
     );
 
     await self.skipWaiting();
@@ -108,10 +105,7 @@ self.addEventListener("activate", (event) => {
 
     await Promise.all(
       keys
-        .filter(key =>
-          key.startsWith("sg-frs-2023-") &&
-          key !== CACHE_NAME
-        )
+        .filter(key => key.startsWith("sg-frs-2023-") && key !== CACHE_NAME)
         .map(key => caches.delete(key))
     );
 
@@ -122,17 +116,86 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("message", (event) => {
   const data = event.data || {};
 
-  if (data.type !== "GET_APP_SHELL_STATUS") return;
+  if (
+    data.type !== "GET_APP_SHELL_STATUS" &&
+    data.type !== "CHECK_NETWORK_STATUS"
+  ) {
+    return;
+  }
 
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
     const meta = await readMeta(cache) || {};
 
+    // Return the last recorded app-shell result.
+    if (data.type === "GET_APP_SHELL_STATUS") {
+      const response = {
+        type: "APP_SHELL_STATUS",
+        requestId: data.requestId ?? null,
+        lastNetworkRefresh: meta.lastNetworkRefresh || null,
+        lastCheckedAt: meta.lastCheckedAt || null,
+        lastOutcome: meta.lastOutcome || "unknown"
+      };
+
+      if (event.source && typeof event.source.postMessage === "function") {
+        event.source.postMessage(response);
+      }
+
+      return;
+    }
+
+    // Independent network probe.
+    // This fetch originates inside the service worker and does not pass
+    // through this worker's own fetch handler.
+    let online = false;
+    let probeError = null;
+
+    const probeUrl = new URL(APP_INDEX);
+    probeUrl.searchParams.set(
+      "__connectivity_probe",
+      `${Date.now()}-${Math.random().toString(36).slice(2)}`
+    );
+
+    const controller = new AbortController();
+    const timeout = setTimeout(
+      () => controller.abort(),
+      NETWORK_TIMEOUT_MS
+    );
+
+    try {
+      const response = await fetch(probeUrl.toString(), {
+        method: "GET",
+        cache: "no-store",
+        headers: {
+          "Cache-Control": "no-cache"
+        },
+        signal: controller.signal
+      });
+
+      online = Boolean(
+        response &&
+        response.ok &&
+        new URL(response.url).origin === self.location.origin
+      );
+
+      if (response && response.body) {
+        await response.body.cancel();
+      }
+    } catch (error) {
+      probeError = error && error.name
+        ? error.name
+        : "NetworkError";
+    } finally {
+      clearTimeout(timeout);
+    }
+
     const response = {
-      type: "APP_SHELL_STATUS",
+      type: "NETWORK_STATUS",
       requestId: data.requestId ?? null,
+      online,
+      probeError,
+      checkedAt: new Date().toISOString(),
       lastNetworkRefresh: meta.lastNetworkRefresh || null,
-      lastCheckedAt: meta.lastCheckedAt || null,
       lastOutcome: meta.lastOutcome || "unknown"
     };
 
@@ -239,9 +302,9 @@ self.addEventListener("fetch", (event) => {
   }
 
   // Other navigations remain network-only.
-  // Never cache an unrelated page as the app shell.
   if (request.mode === "navigate") return;
 
+  // Cache-first for same-origin static resources.
   event.respondWith((async () => {
     const cached = await caches.match(request);
 
