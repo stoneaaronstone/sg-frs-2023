@@ -23,10 +23,10 @@
       --muted: #64748b;
       --border: #cbd5e1;
       --radius: 14px;
-      --low: #059669;
-      --borderline: #d97706;
-      --intermediate: #ea580c;
-      --high: #dc2626;
+      --low: #047857;
+      --borderline: #92400e;
+      --intermediate: #9a3412;
+      --high: #b91c1c;
       --warn-bg: #fffbeb;
       --warn-border: #f59e0b;
       --danger-bg: #fef2f2;
@@ -332,7 +332,7 @@
   <div class="header-top">
     <div>
       <h1>SG-FRS-2023 + ACE Lipid Rx</h1>
-      <div class="subtitle">v1.7.5 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
+      <div class="subtitle">v1.7.6 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
     </div>
     <div class="header-actions">
       <button type="button" class="btn-sm" id="printBtn">Print</button>
@@ -343,11 +343,11 @@
 
   <div class="summary-card" aria-live="polite">
     <div>
-      <div class="risk-label" id="summarySubLabel">10-Year CAD Risk • Chinese Male</div>
-      <div class="risk-value" id="riskOutput">1%</div>
-      <div class="risk-meta" id="pointsOutput">Total: 4 pts (Age 0 • TC 3 • HDL 0 • Smoke 0 • SBP 1)</div>
+      <div class="risk-label" id="summarySubLabel">10-Year CAD Risk • Complete all required inputs</div>
+      <div class="risk-value" id="riskOutput">Incomplete</div>
+      <div class="risk-meta" id="pointsOutput">No risk estimate until all required fields are selected</div>
     </div>
-    <div id="tierBadge" class="badge badge-low">Low Risk (&lt;5%)</div>
+    <div id="tierBadge" class="badge badge-borderline">Incomplete — select all risk inputs</div>
   </div>
 </header>
 
@@ -380,9 +380,9 @@
       <span class="field-title">1. Biological Sex</span>
       <span class="pt-pill" id="tableRefPill">Tables A1 &amp; A2</span>
     </div>
-    <div class="seg-group cols-2" id="sexGroup">
-      <button type="button" class="seg-btn" data-val="male">Male</button>
-      <button type="button" class="seg-btn" data-val="female">Female</button>
+    <div class="seg-group cols-2" id="sexGroup" role="group" aria-label="Biological sex">
+      <button type="button" class="seg-btn" aria-pressed="false" data-val="male">Male</button>
+      <button type="button" class="seg-btn" aria-pressed="false" data-val="female">Female</button>
     </div>
   </section>
 
@@ -391,16 +391,16 @@
       <span class="field-title">2. Ethnicity</span>
       <span class="pt-pill">SG-FRS-2023</span>
     </div>
-    <div class="seg-group cols-3" id="ethnicityGroup">
-      <button type="button" class="seg-btn" data-val="Chinese">Chinese</button>
-      <button type="button" class="seg-btn" data-val="Malay">Malay</button>
-      <button type="button" class="seg-btn" data-val="Indian">Indian</button>
+    <div class="seg-group cols-3" id="ethnicityGroup" role="group" aria-label="Ethnicity">
+      <button type="button" class="seg-btn" aria-pressed="false" data-val="Chinese">Chinese</button>
+      <button type="button" class="seg-btn" aria-pressed="false" data-val="Malay">Malay</button>
+      <button type="button" class="seg-btn" aria-pressed="false" data-val="Indian">Indian</button>
     </div>
   </section>
 
   <section class="card">
     <div class="field-header">
-      <span class="field-title">3. Age (Years)</span>
+      <label class="field-title" for="ageSelect">3. Age (Years)</label>
       <span class="pt-pill" id="agePtsPill">0 pts</span>
     </div>
     <select id="ageSelect">
@@ -421,7 +421,7 @@
 
   <section class="card">
     <div class="field-header">
-      <span class="field-title">4. Total Cholesterol</span>
+      <label class="field-title" for="tcSelect">4. Total Cholesterol</label>
       <span class="pt-pill" id="tcPtsPill">+3 pts</span>
     </div>
     <select id="tcSelect">
@@ -436,7 +436,7 @@
 
   <section class="card">
     <div class="field-header">
-      <span class="field-title">5. HDL Cholesterol</span>
+      <label class="field-title" for="hdlSelect">5. HDL Cholesterol</label>
       <span class="pt-pill" id="hdlPtsPill">0 pts</span>
     </div>
     <select id="hdlSelect">
@@ -453,20 +453,20 @@
       <span class="field-title">6. Smoking Status</span>
       <span class="pt-pill" id="smokePtsPill">0 pts</span>
     </div>
-    <div class="seg-group cols-2" id="smokeGroup">
-      <button type="button" class="seg-btn" data-val="non-smoker">Non-Smoker</button>
-      <button type="button" class="seg-btn" data-val="smoker">Current Smoker</button>
+    <div class="seg-group cols-2" id="smokeGroup" role="group" aria-label="Smoking status">
+      <button type="button" class="seg-btn" aria-pressed="false" data-val="non-smoker">Non-Smoker</button>
+      <button type="button" class="seg-btn" aria-pressed="false" data-val="smoker">Current Smoker</button>
     </div>
   </section>
 
   <section class="card">
     <div class="field-header">
-      <span class="field-title">7. Systolic Blood Pressure</span>
+      <label class="field-title" for="sbpSelect">7. Systolic Blood Pressure</label>
       <span class="pt-pill" id="sbpPtsPill">+1 pt</span>
     </div>
-    <div class="seg-group cols-2" id="bpTxGroup" style="margin-bottom: 10px;">
-      <button type="button" class="seg-btn" data-val="untreated">Untreated BP</button>
-      <button type="button" class="seg-btn" data-val="treated">Treated (On Meds)</button>
+    <div class="seg-group cols-2" id="bpTxGroup" role="group" aria-label="Blood pressure treatment status" style="margin-bottom: 10px;">
+      <button type="button" class="seg-btn" aria-pressed="false" data-val="untreated">Untreated BP</button>
+      <button type="button" class="seg-btn" aria-pressed="false" data-val="treated">Treated (On Meds)</button>
     </div>
     <select id="sbpSelect">
       <option value="" selected disabled>Select...</option>
@@ -482,7 +482,7 @@
 
   <section class="card">
     <div class="field-header">
-      <span class="field-title">8. Measured LDL-C (mmol/L, Optional)</span>
+      <label class="field-title" for="ldlInput">8. Measured LDL-C (mmol/L, Optional)</label>
       <span class="pt-pill" id="ldlStatusPill">Not Entered</span>
     </div>
     <input type="number" id="ldlInput" min="0.2" max="20" step="0.1" placeholder="e.g. 3.6 mmol/L" />
@@ -572,7 +572,7 @@
 
   <section class="card">
     <div class="field-header">
-      <span class="field-title">10. Creatinine Clearance (CrCl, mL/min)</span>
+      <label class="field-title" for="crclInput">10. Creatinine Clearance (CrCl, mL/min)</label>
       <span class="pt-pill" id="crclBandPill">Not Entered</span>
     </div>
     <input type="number" id="crclInput" min="1" max="250" step="0.1" placeholder="Required for rosuvastatin renal check (blank = not entered)" />
@@ -898,7 +898,7 @@
     return rounded;
   }
 
-  function render() {
+  function renderUnsafe() {
     const activeExcls = [];
     if (state.excl.ascvd) activeExcls.push("ASCVD");
     if (state.excl.fh) activeExcls.push("FH");
@@ -995,12 +995,21 @@
     } else if (isFH) {
       pathway = "FH";
       const ageRaw = document.getElementById("fhAge").value.trim();
-      const ageYears = ageRaw === "" ? (Number.isInteger(state.ageIdx) ? [20, 35, 40, 45, 50, 55, 60, 65, 70, 75][state.ageIdx] : null) : Number(ageRaw);
+      const parsedExactAge = ageRaw === "" ? null : Number(ageRaw);
+      const exactAgeValid = ageRaw === "" || (Number.isFinite(parsedExactAge) && parsedExactAge >= 18 && parsedExactAge <= 120);
+      const ageYears = ageRaw === "" ? (Number.isInteger(state.ageIdx) ? [27, 37, null, 47, 52, 57, 62, 67, 72, 77][state.ageIdx] : null) : (exactAgeValid ? parsedExactAge : null);
+      const ageBand40to44Indeterminate = ageRaw === "" && state.ageIdx === 2;
       const hasAdditionalRisk = state.excl.dm || state.excl.ckd || state.smoker === "smoker" ||
         state.bpTx === "treated" || state.sbpIdx >= 3;
-      targetMmol = (ageYears !== null && Number.isFinite(ageYears) && ageYears > 40) || hasAdditionalRisk ? 1.8 : 2.6;
-      if (ageYears === null && !hasAdditionalRisk) bullets.push("<strong>Target caveat:</strong> Age is not available; confirm whether the ACE FH age >40 criterion applies.");
-      targetLabel = targetMmol === 1.8 ? "ACE FH target to consider: < 1.8 mmol/L (< 70 mg/dL)" : "ACE FH target to consider: < 2.6 mmol/L (< 100 mg/dL)";
+      const ageCriterionMet = ageYears !== null && Number.isFinite(ageYears) && ageYears > 40;
+      const ageCriterionUncertain = ageBand40to44Indeterminate || ageYears === null || !exactAgeValid;
+      targetMmol = hasAdditionalRisk || ageCriterionMet ? 1.8 : ageCriterionUncertain ? null : 2.6;
+      if (ageCriterionUncertain && !hasAdditionalRisk) bullets.push("<strong>Target caveat:</strong> The selected age band does not establish whether the patient is >40 years. Enter exact age to determine the ACE FH age criterion; until confirmed, no age-based LDL-C target is assigned.");
+      targetLabel = targetMmol === 1.8
+        ? "ACE FH target to consider: < 1.8 mmol/L (< 70 mg/dL)"
+        : targetMmol === 2.6
+          ? "ACE FH target to consider: < 2.6 mmol/L (< 100 mg/dL)"
+          : "ACE FH target pending: enter exact age for the 40–44-year band (or confirm additional risk factors)";
       treatmentPill = "Maximally tolerated";
       headline = "FH: Intensive Lipid-Lowering Pathway";
       bullets.push("<strong>ACE Recommendation 4:</strong> Use high-intensity or maximally-tolerated statin; add ezetimibe 10 mg daily if needed.");
@@ -1034,7 +1043,9 @@
     } else if (isSevereLdl) {
       pathway = "LDL-C >4.9";
       targetMmol = !scoreReady ? null : numericRisk > 20 ? 1.8 : numericRisk >= 10 ? 2.6 : 3.4;
-      targetLabel = `LDL-C >4.9 mmol/L and FH not established: use SG-FRS / clinical risk to guide target (reference < ${targetMmol.toFixed(1)} mmol/L)`;
+      targetLabel = targetMmol === null
+        ? "LDL-C >4.9 mmol/L and FH not established: complete SG-FRS / clinical risk assessment before assigning an LDL-C target"
+        : `LDL-C >4.9 mmol/L and FH not established: use SG-FRS / clinical risk to guide target (reference < ${targetMmol.toFixed(1)} mmol/L)`;
       treatmentPill = "At least moderate";
       headline = "Severe Hypercholesterolaemia: Evaluate Secondary Causes and FH";
       bullets.push("<strong>ACE Figure 1:</strong> Consider at least a moderate-intensity statin even if FH is not established; use overall CV risk to guide the LDL-C target.");
@@ -1083,7 +1094,7 @@
 
     const scoreNotApplicable = Boolean(state.excl.ascvd || isFH || state.excl.dm || state.excl.ckd);
     if (scoreNotApplicable) {
-      document.getElementById("summarySubLabel").textContent = `SG-FRS not applicable • ${state.ethnicity} ${sexLabel}`;
+      document.getElementById("summarySubLabel").textContent = `SG-FRS not applicable • ${state.ethnicity || "Ethnicity not selected"} ${sexLabel}`;
       document.getElementById("riskOutput").textContent = "N/A";
       document.getElementById("pointsOutput").textContent = "SG-FRS not applicable for ASCVD / FH / DM / CKD";
       document.getElementById("tierBadge").textContent = "Condition-specific pathway";
@@ -1111,13 +1122,20 @@
         ldlNote = `<strong>LDL-C vs Target:</strong> Measured LDL-C ${ldl.toFixed(1)} mmol/L is below ${targetMmol} mmol/L.`;
       }
     } else if (ldl === null) {
-      ldlPill.textContent = "Not Entered";
+      const untreatedForDisplay = dlcn.validUntreated ? dlcn.untreated : null;
+      ldlPill.textContent = untreatedForDisplay !== null
+        ? `Measured not entered • Untreated ${untreatedForDisplay.toFixed(1)}`
+        : "Not Entered";
+      if (untreatedForDisplay !== null && untreatedForDisplay > 4.9) {
+        ldlNote = `<strong>Untreated LDL-C ${untreatedForDisplay.toFixed(1)} mmol/L:</strong> This exceeds 4.9 mmol/L and triggers severe hypercholesterolaemia / secondary-cause and FH evaluation. Measured current LDL-C has not been entered.`;
+      }
     }
 
     document.getElementById("enhancerCountPill").textContent = `${state.enhancers.length} Selected`;
 
     const renal = evaluateRosuvastatinRenal(state.crcl);
     if (Number.isFinite(state.crcl) && state.crcl < 60) bullets.push("<strong>Renal impairment prompt:</strong> CrCl <60 mL/min warrants review for CKD and confirmation using eGFR / urine ACR and chronicity. Cockcroft–Gault CrCl alone does not establish CKD or replace eGFR/ACR criteria.");
+    if (Number.isFinite(state.crcl) && state.crcl < 60) bullets.push("<strong>Alternative statin renal-dose checks (ACE Supplement Table 2):</strong> Pitavastatin: use 1–2 mg/day when CrCl is 15–60 mL/min; do not present 4 mg as a routine option in this range. Pravastatin: consider a 10 mg initial dose in renal impairment, then titrate cautiously according to response and local product information. Simvastatin: if eGFR is <60 mL/min/1.73m², use caution with doses >20 mg/day; CrCl alone is not interchangeable with eGFR for this specific caveat. Confirm the current product information and interactions before prescribing.");
     document.getElementById("crclBandPill").textContent = renal.bandLabel;
     const renalBox = document.getElementById("rosuRenalBox");
     renalBox.className = `renal-box ${renal.boxClass}`;
@@ -1146,7 +1164,7 @@
     document.getElementById("rxBullets").innerHTML = bullets.map((b) => `<li>${b}</li>`).join("");
 
     latestSummary = [
-      `SG-FRS-2023 (${state.ethnicity} ${sexLabel}, ${document.getElementById("ageSelect").selectedOptions[0].text})`,
+      `SG-FRS-2023 (${state.ethnicity || "Ethnicity not selected"} ${sexLabel}, ${document.getElementById("ageSelect").selectedOptions[0]?.text || "Age not selected"})`,
       `10-Year CAD Risk: ${scoreNotApplicable ? "Not applicable (condition-specific pathway)" : scoreReady ? `${riskStr} (${tierText}) | Score: ${totalPts} pts` : "Incomplete — no risk estimate generated"}`,
       activeExcls.length ? `Exclusions Flagged: ${activeExcls.join(", ")}` : "Exclusions Flagged: None",
       `LDL-C: ${ldl !== null && Number.isFinite(ldl) ? `${ldl.toFixed(1)} mmol/L` : "Not entered"} | Box A Enhancers: ${state.enhancers.length ? state.enhancers.join(", ") : "None"}`,
@@ -1159,13 +1177,34 @@
     ].join("\n");
   }
 
+  function render() {
+    try {
+      renderUnsafe();
+      const existing = document.getElementById("calculationErrorBanner");
+      if (existing) existing.remove();
+    } catch (error) {
+      console.error("SG-FRS calculation/render failure:", error);
+      let banner = document.getElementById("calculationErrorBanner");
+      if (!banner) {
+        banner = document.createElement("div");
+        banner.id = "calculationErrorBanner";
+        banner.setAttribute("role", "alert");
+        banner.setAttribute("aria-live", "assertive");
+        banner.style.cssText = "position:sticky;top:0;z-index:9999;margin:0 0 12px;padding:14px 16px;background:#7f1d1d;color:#fff;border:2px solid #fecaca;border-radius:10px;font-weight:800;box-shadow:0 4px 16px rgba(0,0,0,.25)";
+        banner.textContent = "CALCULATION ERROR — DO NOT USE THE DISPLAYED CLINICAL OUTPUT. Correct the inputs or reload the app. Seek independent clinical verification.";
+        document.body.prepend(banner);
+      }
+    }
+  }
+
   function bindSeg(id, key) {
     const el = document.getElementById(id);
     el.addEventListener("click", (e) => {
       const btn = e.target.closest(".seg-btn");
       if (!btn) return;
-      el.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+      el.querySelectorAll(".seg-btn").forEach((b) => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); });
       btn.classList.add("active");
+      btn.setAttribute("aria-pressed", "true");
       state[key] = btn.dataset.val;
       render();
     });
