@@ -334,7 +334,7 @@
   <div class="header-top">
     <div>
       <h1>SG-FRS-2023 + ACE Lipid Rx</h1>
-      <div class="subtitle">v1.7.14 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
+      <div class="subtitle">v1.7.15 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
     </div>
     <div class="header-actions">
       <button type="button" class="btn-sm" id="printBtn">Print</button>
@@ -351,7 +351,7 @@
     </div>
     <div id="tierBadge" class="badge badge-borderline">Incomplete — select all risk inputs</div>
   </div>
-  <div id="swStatus" role="status" aria-live="polite" style="display:block;margin-top:8px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#334155;font-size:.78rem;font-weight:600;">App v1.7.13 · Checking service-worker cache status…</div>
+  <div id="swStatus" role="status" aria-live="polite" style="display:block;margin-top:8px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#334155;font-size:.78rem;font-weight:600;">App v1.7.15 · Checking service-worker cache status…</div>
   <div class="helper-note" style="margin-top:6px;">Browser requirement: Safari 14+ (iOS/iPadOS 14+), Chrome 67+, Edge 79+, or Firefox 68+. Older browsers may not support the exact-decimal CrCl calculation.</div>
 </header>
 
@@ -752,7 +752,7 @@
     moderate: "Atorvastatin 10–20 mg daily; Rosuvastatin 5–10 mg daily; Pitavastatin 1–4 mg daily; Pravastatin 40–80 mg daily (ACE moderate-intensity classification; verify product-specific local prescribing information); Simvastatin 20–40 mg daily; Lovastatin 40–80 mg daily with evening meal (30–49% LDL-C reduction; avoid simvastatin 80 mg)"
   };
 
-  const APP_VERSION = "v1.7.14";
+  const APP_VERSION = "v1.7.15";
 
   const defaultState = {
     excl: { ascvd: false, fh: false, dm: false, ckd: false },
@@ -1662,12 +1662,22 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
     }
 
+    function safePostMessage(worker, message, failureMessage) {
+      try {
+        if (!worker) throw new Error("No active service worker");
+        worker.postMessage(message);
+        return true;
+      } catch (error) {
+        console.warn("SG-FRS service-worker message failed:", error);
+        if (failureMessage) setSwStatus(failureMessage, true);
+        return false;
+      }
+    }
+
     function applyShellMeta(data) {
-      if (!data) return;
+      if (!data || data.requestId !== swStatusRequestId) return;
       lastShellMeta = data;
-      // Persisted shell outcome describes the previous app-shell fetch, NOT
-      // the device's current network connectivity. Never label it Online.
-      // Do not overwrite a live connectivity probe that is already running.
+      // Persisted shell outcome is historical provenance, not live connectivity.
       if (probeInFlight) return;
       if (data.lastOutcome === "cache") {
         setSwStatus(`App shell last served from cache. Last successful network refresh: ${formatRefreshTime(data.lastNetworkRefresh)}. Checking current connectivity…`, true);
@@ -1676,21 +1686,32 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       } else if (data.lastOutcome === "install") {
         setSwStatus(`App shell precached at ${formatRefreshTime(data.lastNetworkRefresh)}. Current connectivity not yet verified…`);
       } else {
-        setSwStatus(`Service worker active · app-shell cache status unavailable. Current connectivity not yet verified.`, true);
+        setSwStatus("Service worker active · app-shell cache status unavailable. Current connectivity not yet verified.", true);
       }
     }
 
     function applyNetworkProbe(data) {
       if (!data || data.requestId !== latestNetworkProbeId) return;
       probeInFlight = false;
-      if (data.online === true) {
-        setSwStatus(`Network reachable · connectivity probe succeeded. Last app-shell refresh: ${formatRefreshTime(data.lastNetworkRefresh || (lastShellMeta && lastShellMeta.lastNetworkRefresh))}.`);
-      } else if (data.online === false) {
-        const lastNetwork = formatRefreshTime(data.lastNetworkRefresh || (lastShellMeta && lastShellMeta.lastNetworkRefresh));
-        const shellWasCached = data.lastOutcome === "cache" || (lastShellMeta && lastShellMeta.lastOutcome === "cache");
-        setSwStatus(`OFFLINE · ${shellWasCached ? "cached app shell is in use" : "calculator remains available in this loaded app"}. Last successful network refresh: ${lastNetwork}.`, true);
+      if (swStatusRequestTimer) {
+        clearTimeout(swStatusRequestTimer);
+        swStatusRequestTimer = null;
+      }
+
+      const lastNetwork = formatRefreshTime(
+        data.lastNetworkRefresh || (lastShellMeta && lastShellMeta.lastNetworkRefresh)
+      );
+
+      if (data.reachable === true && data.serverOk === true) {
+        setSwStatus(`Network reachable · app server responded HTTP ${data.httpStatus || 200}. Last app-shell refresh: ${lastNetwork}.`);
+      } else if (data.reachable === true && data.serverOk === false) {
+        setSwStatus(`Network reachable, but app server returned HTTP ${data.httpStatus || "error"}. The latest app shell may be unavailable; cached app remains usable. Last successful refresh: ${lastNetwork}.`, true);
       } else {
-        setSwStatus("Network status unverified · do not assume the latest app version is available. The calculator may remain usable if already loaded.", true);
+        const detail = data.probeError ? ` (${data.probeError})` : "";
+        const deviceHint = navigator.onLine === false
+          ? "The device reports no network connection."
+          : "The app server could not be reached; this does not prove the entire device is offline.";
+        setSwStatus(`Network unavailable to app server${detail}. ${deviceHint} The calculator may remain usable if already loaded. Last successful refresh: ${lastNetwork}.`, true);
       }
     }
 
@@ -1698,18 +1719,34 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       const worker = navigator.serviceWorker.controller;
       if (!worker) {
         probeInFlight = false;
+        if (swStatusRequestTimer) {
+          clearTimeout(swStatusRequestTimer);
+          swStatusRequestTimer = null;
+        }
         setSwStatus("Network status unverified · this page is not controlled by the service worker. Reload while online to establish offline support.", true);
         return;
       }
+
+      if (swStatusRequestTimer) clearTimeout(swStatusRequestTimer);
       const requestId = ++latestNetworkProbeId;
       probeInFlight = true;
       setSwStatus("Checking current network connectivity…");
-      worker.postMessage({ type: "CHECK_NETWORK_STATUS", requestId });
-      if (swStatusRequestTimer) clearTimeout(swStatusRequestTimer);
+
+      const sent = safePostMessage(worker, {
+        type: "CHECK_NETWORK_STATUS",
+        requestId
+      }, "Network status unverified · could not contact the service worker. Reload the app and retry.");
+
+      if (!sent) {
+        probeInFlight = false;
+        return;
+      }
+
       swStatusRequestTimer = setTimeout(() => {
         if (requestId === latestNetworkProbeId && probeInFlight) {
           probeInFlight = false;
-          setSwStatus("Network status unverified · connectivity check timed out. Do not interpret this as Online.", true);
+          swStatusRequestTimer = null;
+          setSwStatus("Network status unverified · connectivity check timed out. Do not interpret this as Online or Offline.", true);
         }
       }, 6000);
     }
@@ -1720,13 +1757,20 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
         setSwStatus("Network status unverified · service worker has not taken control of this page. Reload while online to establish offline support.", true);
         return;
       }
+
       const requestId = ++swStatusRequestId;
-      worker.postMessage({ type: "GET_APP_SHELL_STATUS", requestId });
-      setTimeout(() => {
-        if (requestId === swStatusRequestId && !lastShellMeta) {
-          setSwStatus("Network status unverified · service worker did not return app-shell metadata.", true);
-        }
-      }, 3000);
+      const sent = safePostMessage(worker, {
+        type: "GET_APP_SHELL_STATUS",
+        requestId
+      }, "Service-worker status unavailable · reload the app and retry.");
+
+      if (sent) {
+        setTimeout(() => {
+          if (requestId === swStatusRequestId && (!lastShellMeta || lastShellMeta.requestId !== requestId)) {
+            setSwStatus("Network status unverified · service worker did not return app-shell metadata.", true);
+          }
+        }, 3000);
+      }
       requestNetworkProbe();
     }
 
@@ -1735,11 +1779,9 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       if (data.type === "APP_SHELL_STATUS") {
         applyShellMeta(data);
       } else if (data.type === "NETWORK_STATUS") {
-        if (swStatusRequestTimer) clearTimeout(swStatusRequestTimer);
         applyNetworkProbe(data);
       } else if (data.type === "APP_SHELL_NETWORK" || data.type === "APP_SHELL_CACHE") {
-        // Update shell provenance only. A fetch event is not a continuous
-        // connectivity monitor and must not overwrite the live probe result.
+        // Shell fetch outcome updates provenance only, never live connectivity.
         lastShellMeta = {
           ...(lastShellMeta || {}),
           lastNetworkRefresh: data.lastNetworkRefresh || data.updatedAt || (lastShellMeta && lastShellMeta.lastNetworkRefresh),
@@ -1755,23 +1797,25 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       requestSwStatus();
     });
 
-    // Browser events provide an immediate hint; the SW's no-store network
-    // probe is authoritative for the displayed connectivity state.
     window.addEventListener("offline", () => {
       latestNetworkProbeId++;
       probeInFlight = false;
+      if (swStatusRequestTimer) {
+        clearTimeout(swStatusRequestTimer);
+        swStatusRequestTimer = null;
+      }
       const lastNetwork = formatRefreshTime(lastShellMeta && lastShellMeta.lastNetworkRefresh);
-      setSwStatus(`OFFLINE · network interface reports disconnected. Last successful network refresh: ${lastNetwork}.`, true);
+      setSwStatus(`OFFLINE · device network interface reports disconnected. Last successful network refresh: ${lastNetwork}.`, true);
     });
+
     window.addEventListener("online", () => requestNetworkProbe());
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") requestNetworkProbe();
     });
     window.addEventListener("focus", () => requestNetworkProbe());
 
-    // Recheck periodically so a connection change is reflected even when iOS
-    // does not reliably dispatch online/offline events to an installed PWA.
-    const connectivityPoll = window.setInterval(() => {
+    // Poll while visible because iOS may not reliably dispatch connectivity events.
+    window.setInterval(() => {
       if (document.visibilityState === "visible") requestNetworkProbe();
     }, 30000);
 
