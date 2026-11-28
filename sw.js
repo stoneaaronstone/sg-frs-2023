@@ -1,47 +1,92 @@
 
-/* SG-FRS-2023 PWA service worker v12
- * - Non-atomic precache: one missing optional asset cannot abort installation.
- * - Network-first for navigations / index.html so deployed updates are observed.
- * - Cache fallback ignores query strings for offline app-shell navigation.
- * - Static assets remain cache-first with network fallback.
+/* SG-FRS-2023 PWA service worker v13
+ * - Requires the core index.html app shell to precache successfully.
+ * - Network-first only for the app-shell navigation and index.html.
+ * - Fresh app-shell responses update both ./ and ./index.html cache entries.
+ * - Offline navigation ignores query strings; non-shell pages are never cached as the app.
+ * - Bounded network wait prevents indefinite hangs on very slow connections.
  */
 
-const CACHE_NAME = "sg-frs-2023-v12";
+const CACHE_NAME = "sg-frs-2023-v13";
+const APP_ROOT = new URL("./", self.registration.scope).toString();
+const APP_INDEX = new URL("./index.html", self.registration.scope).toString();
 
 const APP_SHELL = [
-  "./",
   "./index.html",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png"
 ];
 
+const NETWORK_TIMEOUT_MS = 4000;
+
+async function fetchWithTimeout(request) {
+  const controller = new AbortController();
+  const timeout = setTimeout(
+    () => controller.abort(),
+    NETWORK_TIMEOUT_MS
+  );
+
+  try {
+    return await fetch(request, {
+      signal: controller.signal
+    });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+/* INSTALL */
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
 
-    await Promise.all(APP_SHELL.map(async (asset) => {
-      try {
-        const response = await fetch(asset, {
-          cache: "reload"
-        });
+    // Core app shell is mandatory.
+    const core = await fetch("./index.html", {
+      cache: "reload"
+    });
 
-        if (response.ok) {
-          await cache.put(asset, response);
-        } else {
-          console.warn(
-            `[SW] Precache skipped (${response.status}): ${asset}`
-          );
-        }
-      } catch (error) {
-        console.warn(`[SW] Precache failed: ${asset}`, error);
-      }
-    }));
+    if (!core.ok) {
+      throw new Error(
+        `Core app-shell precache failed: ${core.status}`
+      );
+    }
+
+    // Keep both root and index.html copies synchronised.
+    await cache.put(APP_INDEX, core.clone());
+    await cache.put(APP_ROOT, core.clone());
+
+    // Optional assets must not prevent installation.
+    await Promise.all(
+      APP_SHELL
+        .filter((asset) => asset !== "./index.html")
+        .map(async (asset) => {
+          try {
+            const response = await fetch(asset, {
+              cache: "reload"
+            });
+
+            if (response.ok) {
+              await cache.put(asset, response);
+            } else {
+              console.warn(
+                `[SW] Optional precache skipped (${response.status}): ${asset}`
+              );
+            }
+          } catch (error) {
+            console.warn(
+              `[SW] Optional precache failed: ${asset}`,
+              error
+            );
+          }
+        })
+    );
 
     await self.skipWaiting();
   })());
 });
 
+/* ACTIVATE */
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
@@ -60,6 +105,7 @@ self.addEventListener("activate", (event) => {
   })());
 });
 
+/* FETCH */
 self.addEventListener("fetch", (event) => {
   const request = event.request;
 
@@ -69,38 +115,40 @@ self.addEventListener("fetch", (event) => {
 
   if (url.origin !== self.location.origin) return;
 
-  const isNavigation = request.mode === "navigate";
-  const isIndex = url.pathname.endsWith("/index.html");
+  const rootPath = new URL(APP_ROOT).pathname;
+  const indexPath = new URL(APP_INDEX).pathname;
 
-  // Network-first for app navigation and index.html.
-  if (isNavigation || isIndex) {
+  const isShellNavigation =
+    request.mode === "navigate" &&
+    (
+      url.pathname === rootPath ||
+      url.pathname === indexPath
+    );
+
+  const isIndex = url.pathname === indexPath;
+
+  /* APP SHELL: NETWORK FIRST */
+  if (isShellNavigation || isIndex) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
 
       try {
-        const fresh = await fetch(request);
+        const fresh = await fetchWithTimeout(request);
 
         if (fresh && fresh.ok) {
-          const canonical = new Request(
-            new URL(
-              "./index.html",
-              self.registration.scope
-            ).toString()
-          );
-
-          await cache.put(canonical, fresh.clone());
+          // Update both entries so root and index.html cannot diverge.
+          await cache.put(APP_INDEX, fresh.clone());
+          await cache.put(APP_ROOT, fresh.clone());
         }
 
         return fresh;
       } catch (error) {
         const cached =
-          await caches.match(request, { ignoreSearch: true }) ||
-          await caches.match(
-            new URL(
-              "./index.html",
-              self.registration.scope
-            ).toString()
-          );
+          await caches.match(request, {
+            ignoreSearch: true
+          }) ||
+          await cache.match(APP_ROOT) ||
+          await cache.match(APP_INDEX);
 
         if (cached) return cached;
 
@@ -111,7 +159,11 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-first for static resources.
+  // Other navigations are network-only.
+  // They must never overwrite the cached app shell.
+  if (request.mode === "navigate") return;
+
+  /* STATIC ASSETS: CACHE FIRST */
   event.respondWith((async () => {
     const cached = await caches.match(request);
 
