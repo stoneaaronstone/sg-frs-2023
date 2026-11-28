@@ -362,7 +362,7 @@
 
 
 
-    /* v1.7.17 compact mobile header. */
+    /* v1.7.18 compact mobile header. */
     @media (max-width: 899px) {
       .header-top { align-items:flex-start; flex-direction:column; }
       .header-actions { width:100%; }
@@ -372,15 +372,16 @@
       .app-status { margin-top:6px; }
     }
 
-    /* v1.7.17 desktop layout: retain the single-column mobile experience. */
+    /* v1.7.18 desktop layout: compact title row, full-width result and balanced input grids. */
     @media (min-width: 900px) {
       header {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(340px, 0.82fr);
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        grid-template-rows: auto auto;
         align-items: center;
         column-gap: 24px;
-        row-gap: 7px;
-        padding: 10px 28px 9px;
+        row-gap: 5px;
+        padding: 10px 28px 11px;
       }
       header > * {
         width: 100%;
@@ -390,35 +391,44 @@
       }
       .header-top {
         grid-column: 1;
-        margin: 0;
-        gap: 18px;
-      }
-      h1 { font-size: 1.08rem; }
-      .subtitle { font-size: 0.7rem; }
-      .header-actions { flex-shrink: 0; }
-      .btn-sm { padding: 6px 10px; }
-      .summary-card {
-        grid-column: 2;
         grid-row: 1;
-        padding: 8px 12px;
-        gap: 12px;
-        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0;
+        gap: 14px;
       }
-      .risk-label { font-size: 0.62rem; }
-      .risk-value { font-size: 1.55rem; margin: 1px 0; }
-      .risk-meta { font-size: 0.68rem; }
-      .badge { font-size: 0.68rem; padding: 5px 9px; }
+      h1 { font-size: 1.12rem; }
+      .subtitle { font-size: 0.7rem; }
       #swStatus {
-        grid-column: 1 / -1;
+        grid-column: 1;
+        grid-row: 2;
         width: fit-content;
         max-width: 100%;
         margin-top: 0 !important;
-        padding: 4px 8px !important;
-        font-size: 0.68rem !important;
-        line-height: 1.25;
+        margin-left: 0;
+        margin-right: auto;
       }
+      .app-status { gap: 5px; }
+      .status-chip { min-height: 20px; padding: 2px 7px; font-size: 0.62rem; }
+      .header-actions { flex-shrink: 0; gap: 5px; }
+      .btn-sm { padding: 6px 10px; }
+      .summary-card {
+        width: 100%;
+        grid-column: 2;
+        grid-row: 1 / 3;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-self: stretch;
+        padding: 10px 16px;
+        gap: 18px;
+        border-radius: 11px;
+      }
+      .risk-label { font-size: 0.66rem; }
+      .risk-value { font-size: 1.9rem; margin: 2px 0; }
+      .risk-meta { font-size: 0.72rem; }
+      .badge { font-size: 0.7rem; padding: 6px 10px; max-width: 250px; }
       main {
-        width: calc(100% - 48px);
+        width: calc(100% - 56px);
         max-width: 1440px;
         padding: 18px 0 0;
         display: grid;
@@ -429,34 +439,53 @@
       main > .intro-note,
       main > .section-banner,
       main > .screening-card,
+      main > .part-a-grid,
       main > .fh-assessment-card,
       main > .rx-card,
       main > .disclaimer,
       main > .footer-meta {
         grid-column: 1 / -1;
       }
-      main > .risk-input-card { grid-column: span 6; }
+      .part-a-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 14px;
+      }
+      .part-a-grid > .risk-input-card { min-width: 0; }
+      .bp-card { grid-column: 1 / -1; }
+      .bp-input-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(260px, 0.8fr);
+        align-items: center;
+        gap: 14px;
+      }
+      .bp-input-layout .seg-group { margin: 0 !important; }
       main > .ldl-card,
       main > .enhancers-card,
-      main > .crcl-card { grid-column: span 6; }
-      .section-banner {
-        padding: 7px 2px 0;
-        font-size: 0.76rem;
+      main > .crcl-card { grid-column: span 6; min-width: 0; }
+      .ldl-entry-layout {
+        display: grid;
+        grid-template-columns: minmax(180px, 0.38fr) minmax(0, 1fr);
+        align-items: start;
+        gap: 14px;
       }
+      .ldl-entry-layout .helper-note { margin-top: 0; }
+      .ldl-entry-layout > div { min-width: 0; }
       .card { padding: 16px; }
       .field-title { font-size: 0.92rem; }
+      .rx-card { padding: 20px 22px; }
+      .rx-heading { font-size: 1.12rem; }
+      .rx-list { max-width: 1120px; font-size: 0.88rem; }
     }
 
     @media (min-width: 1200px) {
-      main > .risk-input-card { grid-column: span 4; }
-      main > .ldl-card,
-      main > .enhancers-card,
-      main > .crcl-card { grid-column: span 6; }
+      .part-a-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
     @media (min-width: 900px) and (max-width: 1050px) {
       header {
-        grid-template-columns: minmax(0, 1fr) minmax(300px, 0.9fr);
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         column-gap: 14px;
         padding-left: 20px;
         padding-right: 20px;
@@ -464,6 +493,7 @@
       main { width: calc(100% - 40px); }
       .header-actions { gap: 4px; }
       .btn-sm { padding: 6px 8px; font-size: 0.72rem; }
+      .bp-input-layout { grid-template-columns: minmax(0, 1fr) minmax(220px, 0.9fr); }
     }
 
     @media print {
@@ -482,7 +512,7 @@
   <div class="header-top">
     <div>
       <h1>SG-FRS-2023 Cardiovascular Risk Calculator</h1>
-      <div class="subtitle">v1.7.17 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
+      <div class="subtitle">v1.7.18 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
     </div>
     <div class="header-actions">
       <button type="button" class="btn-sm" id="printBtn">Print</button>
@@ -529,7 +559,7 @@
   </section>
 
   <div class="section-banner">Part A: SG-FRS-2023 Risk Score Inputs (Ages 20–79)</div>
-
+  <div class="part-a-grid">
   <section class="card risk-input-card">
     <div class="field-header">
       <span class="field-title">1. Biological Sex</span>
@@ -615,24 +645,27 @@
     </div>
   </section>
 
-  <section class="card risk-input-card">
+  <section class="card risk-input-card bp-card" id="sbpCard">
     <div class="field-header">
       <label class="field-title" for="sbpSelect">7. Systolic Blood Pressure</label>
       <span class="pt-pill" id="sbpPtsPill">+1 pt</span>
     </div>
-    <div class="seg-group cols-2" id="bpTxGroup" role="group" aria-label="Blood pressure treatment status" style="margin-bottom: 10px;">
-      <button type="button" class="seg-btn" aria-pressed="false" data-val="untreated">Untreated BP</button>
-      <button type="button" class="seg-btn" aria-pressed="false" data-val="treated">Treated (On Meds)</button>
-    </div>
-    <select id="sbpSelect">
+    <div class="bp-input-layout">
+      <div class="seg-group cols-2" id="bpTxGroup" role="group" aria-label="Blood pressure treatment status">
+        <button type="button" class="seg-btn" aria-pressed="false" data-val="untreated">Untreated BP</button>
+        <button type="button" class="seg-btn" aria-pressed="false" data-val="treated">Treated (On Meds)</button>
+      </div>
+      <select id="sbpSelect">
       <option value="" selected disabled>Select...</option>
       <option value="0">&lt; 120 mmHg</option>
       <option value="1">120 – 129 mmHg</option>
       <option value="2">130 – 139 mmHg</option>
       <option value="3">140 – 159 mmHg</option>
       <option value="4">&ge; 160 mmHg</option>
-    </select>
+      </select>
+    </div>
   </section>
+  </div>
 
   <div class="section-banner">Part B: LDL-C, Box A Risk Enhancers, CrCl &amp; Treatment</div>
 
@@ -641,11 +674,15 @@
       <label class="field-title" for="ldlInput">8. Measured LDL-C (mmol/L, Optional)</label>
       <span class="pt-pill" id="ldlStatusPill">Not Entered</span>
     </div>
-    <input type="number" id="ldlInput" min="0.2" max="20" step="any" placeholder="e.g. 3.6 mmol/L" />
-    <div class="error-text" id="ldlError">Enter a valid LDL-C between 0.2 and 20.0 mmol/L.</div>
-    <div class="helper-note">In low-risk patients, if LDL-C remains &gt;4.1 mmol/L despite intensive lifestyle changes, consider a risk-benefit discussion. LDL-C &gt;4.9 mmol/L prompts secondary-cause and FH assessment. These are clinical prompts, not automatic diagnoses or treatment orders.</div>
+    <div class="ldl-entry-layout">
+      <div>
+        <input type="number" id="ldlInput" min="0.2" max="20" step="any" placeholder="e.g. 3.6 mmol/L" />
+        <div class="error-text" id="ldlError">Enter a valid LDL-C between 0.2 and 20.0 mmol/L.</div>
+      </div>
+      <div class="helper-note">In low-risk patients, if LDL-C remains &gt;4.1 mmol/L despite intensive lifestyle changes, consider a risk-benefit discussion. LDL-C &gt;4.9 mmol/L prompts secondary-cause and FH assessment. These are clinical prompts, not automatic diagnoses or treatment orders.</div>
+    </div>
     <div class="exclusion-alert" id="ldlFhAlert" aria-live="polite"></div>
-    <button type="button" class="btn-sm" id="copyLdlToUntreated" style="display:none;margin-top:10px;width:100%;">Copy measured LDL-C to untreated LDL-C field (confirm untreated status)</button>
+    <button type="button" class="btn-sm" id="copyLdlToUntreated" style="display:none;margin-top:10px;">Copy measured LDL-C to untreated LDL-C field (confirm untreated status)</button>
   </section>
 
   <section class="card fh-assessment-card" id="severeLdlCard">
@@ -797,7 +834,7 @@
   </div>
   <div class="footer-meta">
     <strong>Browser compatibility:</strong> Safari 14+ (iOS/iPadOS 14+), Chrome 67+, Edge 79+, or Firefox 68+. Older browsers may not support the exact-decimal Cockcroft–Gault calculation.
-    <br />Independent, unofficial tool · App v1.7.17
+    <br />Independent, unofficial tool · App v1.7.18
   </div>
 </main>
 
@@ -907,7 +944,7 @@
     moderate: "Atorvastatin 10–20 mg daily; Rosuvastatin 5–10 mg daily; Pitavastatin 1–4 mg daily; Pravastatin 40–80 mg daily (ACE moderate-intensity classification; verify product-specific local prescribing information); Simvastatin 20–40 mg daily; Lovastatin 40–80 mg daily with evening meal (30–49% LDL-C reduction; avoid simvastatin 80 mg)"
   };
 
-  const APP_VERSION = "v1.7.17";
+  const APP_VERSION = "v1.7.18";
 
   const defaultState = {
     excl: { ascvd: false, fh: false, dm: false, ckd: false },
