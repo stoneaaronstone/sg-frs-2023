@@ -68,7 +68,7 @@
     header {
       background: var(--primary);
       color: #fff;
-      padding: 14px 16px;
+      padding: 9px 12px 10px;
       position: sticky;
       top: 0;
       z-index: 30;
@@ -78,19 +78,19 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
-      gap: 8px;
+      margin-bottom: 7px;
+      gap: 7px;
     }
-    h1 { font-size: 1.02rem; margin: 0; font-weight: 700; }
-    .subtitle { font-size: 0.7rem; color: #94a3b8; margin-top: 2px; }
-    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    h1 { font-size: 0.94rem; line-height: 1.2; margin: 0; font-weight: 700; }
+    .subtitle { font-size: 0.66rem; color: #94a3b8; margin-top: 2px; }
+    .header-actions { display: flex; gap: 5px; flex-wrap: nowrap; }
     .btn-sm {
       border: 1px solid #334155;
       background: #1e293b;
       color: #f8fafc;
-      padding: 7px 10px;
-      border-radius: 10px;
-      font-size: 0.78rem;
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 0.72rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -101,28 +101,36 @@
       background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
       border: 1px solid #334155;
       border-radius: var(--radius);
-      padding: 12px 14px;
+      padding: 8px 10px;
       display: grid;
-      grid-template-columns: 1fr auto;
+      grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
       gap: 10px;
     }
     .risk-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; font-weight: 600; }
-    .risk-value { font-size: 2rem; font-weight: 800; line-height: 1.08; margin: 2px 0; color: #ffffff; }
-    .risk-meta { font-size: 0.74rem; color: #cbd5e1; }
+    .risk-value { font-size: 1.55rem; font-weight: 800; line-height: 1.08; margin: 1px 0; color: #ffffff; }
+    .risk-meta { font-size: 0.67rem; line-height: 1.3; color: #cbd5e1; }
     .badge {
-      padding: 6px 11px;
+      padding: 5px 8px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.66rem;
+      line-height: 1.25;
       font-weight: 700;
       text-align: center;
-      white-space: nowrap;
+      white-space: normal;
+      max-width: 124px;
       color: #fff;
     }
     .badge-low { background: var(--low); }
     .badge-borderline { background: var(--borderline); }
     .badge-intermediate { background: var(--intermediate); }
     .badge-high { background: var(--high); }
+    .app-status { display:flex; align-items:center; flex-wrap:wrap; gap:5px; margin-top:7px; }
+    .status-chip { display:inline-flex; align-items:center; min-height:22px; padding:3px 8px; border:1px solid #475569; border-radius:999px; background:#1e293b; color:#e2e8f0; font-size:.65rem; line-height:1.2; font-weight:650; white-space:nowrap; }
+    .status-chip[data-state="good"] { border-color:#166534; background:#14532d; color:#dcfce7; }
+    .status-chip[data-state="bad"] { border-color:#991b1b; background:#7f1d1d; color:#fee2e2; }
+    .status-chip[data-state="warning"] { border-color:#92400e; background:#78350f; color:#fef3c7; }
+    .status-chip[data-state="checking"] { border-color:#475569; background:#1e293b; color:#cbd5e1; }
 
     main {
       max-width: 580px;
@@ -333,6 +341,7 @@
       border-radius: var(--radius);
       padding: 12px;
     }
+    .footer-meta { color:var(--muted); font-size:.68rem; line-height:1.45; padding:2px 2px 8px; }
     .toast {
       position: fixed;
       bottom: 20px;
@@ -353,7 +362,17 @@
 
 
 
-    /* v1.7.16 desktop layout: retain the single-column mobile experience. */
+    /* v1.7.17 compact mobile header. */
+    @media (max-width: 899px) {
+      .header-top { align-items:flex-start; flex-direction:column; }
+      .header-actions { width:100%; }
+      .header-actions .btn-sm { flex:1 1 0; min-width:0; }
+      .summary-card { gap:7px; }
+      .risk-label { font-size:.62rem; }
+      .app-status { margin-top:6px; }
+    }
+
+    /* v1.7.17 desktop layout: retain the single-column mobile experience. */
     @media (min-width: 900px) {
       header {
         display: grid;
@@ -398,12 +417,6 @@
         font-size: 0.68rem !important;
         line-height: 1.25;
       }
-      header > .helper-note {
-        grid-column: 1 / -1;
-        margin-top: 0 !important;
-        font-size: 0.66rem;
-        line-height: 1.25;
-      }
       main {
         width: calc(100% - 48px);
         max-width: 1440px;
@@ -418,7 +431,8 @@
       main > .screening-card,
       main > .fh-assessment-card,
       main > .rx-card,
-      main > .disclaimer {
+      main > .disclaimer,
+      main > .footer-meta {
         grid-column: 1 / -1;
       }
       main > .risk-input-card { grid-column: span 6; }
@@ -468,7 +482,7 @@
   <div class="header-top">
     <div>
       <h1>SG-FRS-2023 Cardiovascular Risk Calculator</h1>
-      <div class="subtitle">v1.7.16 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
+      <div class="subtitle">v1.7.17 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
     </div>
     <div class="header-actions">
       <button type="button" class="btn-sm" id="printBtn">Print</button>
@@ -485,8 +499,10 @@
     </div>
     <div id="tierBadge" class="badge badge-borderline">Incomplete — select all risk inputs</div>
   </div>
-  <div id="swStatus" role="status" aria-live="polite" style="display:block;margin-top:8px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#334155;font-size:.78rem;font-weight:600;">App v1.7.16 · Checking service-worker cache status…</div>
-  <div class="helper-note" style="margin-top:6px;">Browser requirement: Safari 14+ (iOS/iPadOS 14+), Chrome 67+, Edge 79+, or Firefox 68+. Older browsers may not support the exact-decimal CrCl calculation.</div>
+  <div id="swStatus" class="app-status" role="status" aria-live="polite" aria-label="Connection and offline availability">
+    <span id="networkStatus" class="status-chip" data-state="checking" title="Online means the app server responded; Offline means the app server could not be reached or the device reports no connection.">Connection: Checking…</span>
+    <span id="cacheStatus" class="status-chip" data-state="checking" title="Offline-ready means the service worker has confirmed an app-shell cache outcome.">Cache: Checking…</span>
+  </div>
 </header>
 
 <main>
@@ -779,6 +795,10 @@
   <div class="disclaimer">
     <strong>Reference &amp; Clinical Disclaimer:</strong> Aligned with Singapore MOH ACE Clinical Guideline <em>Lipid management: focus on cardiovascular risk</em> (Dec 2023; v1.1 Jun 2025) and SG-FRS-2023 risk score sheets. Decision support only—does not replace clinical judgement, secondary cause evaluation, drug-interaction screening, or local formulary/product insert checks.
   </div>
+  <div class="footer-meta">
+    <strong>Browser compatibility:</strong> Safari 14+ (iOS/iPadOS 14+), Chrome 67+, Edge 79+, or Firefox 68+. Older browsers may not support the exact-decimal Cockcroft–Gault calculation.
+    <br />Independent, unofficial tool · App v1.7.17
+  </div>
 </main>
 
 <div class="toast" id="toast">Copied</div>
@@ -887,7 +907,7 @@
     moderate: "Atorvastatin 10–20 mg daily; Rosuvastatin 5–10 mg daily; Pitavastatin 1–4 mg daily; Pravastatin 40–80 mg daily (ACE moderate-intensity classification; verify product-specific local prescribing information); Simvastatin 20–40 mg daily; Lovastatin 40–80 mg daily with evening meal (30–49% LDL-C reduction; avoid simvastatin 80 mg)"
   };
 
-  const APP_VERSION = "v1.7.16";
+  const APP_VERSION = "v1.7.17";
 
   const defaultState = {
     excl: { ascvd: false, fh: false, dm: false, ckd: false },
@@ -1775,13 +1795,43 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   }
 
   function setSwStatus(message, warning = false) {
-    const status = document.getElementById("swStatus");
+    const status = document.getElementById("networkStatus");
     if (!status) return;
-    status.textContent = `${APP_VERSION} · ${message}`;
-    status.style.display = "block";
-    status.style.borderColor = warning ? "#f59e0b" : "#cbd5e1";
-    status.style.background = warning ? "#fffbeb" : "#f8fafc";
-    status.style.color = warning ? "#78350f" : "#334155";
+    const text = String(message || "").toLowerCase();
+    let label = "Status unavailable";
+    let state = "warning";
+    if (text === "online" || text.includes("network reachable")) {
+      label = "Online"; state = "good";
+    } else if (text === "offline" || text.startsWith("offline ·") || text.startsWith("offline ")) {
+      label = "Offline"; state = "bad";
+    } else if (text.includes("network unavailable")) {
+      label = navigator.onLine === false ? "Offline" : "Server unreachable"; state = "warning";
+    } else if (text.includes("checking")) {
+      label = "Checking…"; state = "checking";
+    } else if (text.includes("server returned")) {
+      label = "Online · server error"; state = "warning";
+    }
+    status.textContent = label;
+    status.dataset.state = warning && state === "good" ? "warning" : state;
+  }
+
+  function setCacheStatus(message, warning = false) {
+    const status = document.getElementById("cacheStatus");
+    if (!status) return;
+    const text = String(message || "").toLowerCase();
+    let label = "Status unavailable";
+    let state = "warning";
+    if (text.includes("offline-ready") || text.includes("app cached")) {
+      label = "Offline-ready"; state = "good";
+    } else if (text.includes("checking")) {
+      label = "Checking…"; state = "checking";
+    } else if (text.includes("pending")) {
+      label = "Setup pending"; state = "checking";
+    } else if (text.includes("not ready") || text.includes("unavailable") || text.includes("could not") || text.includes("does not support")) {
+      label = "Unavailable"; state = "bad";
+    }
+    status.textContent = label;
+    status.dataset.state = warning && state === "good" ? "warning" : state;
   }
 
   if ("serviceWorker" in navigator) {
@@ -1790,12 +1840,6 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     let latestNetworkProbeId = 0;
     let lastShellMeta = null;
     let probeInFlight = false;
-
-    function formatRefreshTime(value) {
-      if (!value) return "unknown";
-      const date = new Date(value);
-      return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
-    }
 
     function safePostMessage(worker, message, failureMessage) {
       try {
@@ -1812,16 +1856,11 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     function applyShellMeta(data) {
       if (!data || data.requestId !== swStatusRequestId) return;
       lastShellMeta = data;
-      // Persisted shell outcome is historical provenance, not live connectivity.
-      if (probeInFlight) return;
-      if (data.lastOutcome === "cache") {
-        setSwStatus(`App shell last served from cache. Last successful network refresh: ${formatRefreshTime(data.lastNetworkRefresh)}. Checking current connectivity…`, true);
-      } else if (data.lastOutcome === "network") {
-        setSwStatus(`App shell was last refreshed from network at ${formatRefreshTime(data.lastNetworkRefresh)}. Checking current connectivity…`);
-      } else if (data.lastOutcome === "install") {
-        setSwStatus(`App shell precached at ${formatRefreshTime(data.lastNetworkRefresh)}. Current connectivity not yet verified…`);
+      // Shell cache readiness is separate from the live connectivity probe.
+      if (["cache", "network", "install"].includes(data.lastOutcome)) {
+        setCacheStatus("Offline-ready");
       } else {
-        setSwStatus("Service worker active · app-shell cache status unavailable. Current connectivity not yet verified.", true);
+        setCacheStatus("Cache status unavailable", true);
       }
     }
 
@@ -1833,20 +1872,14 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
         swStatusRequestTimer = null;
       }
 
-      const lastNetwork = formatRefreshTime(
-        data.lastNetworkRefresh || (lastShellMeta && lastShellMeta.lastNetworkRefresh)
-      );
-
       if (data.reachable === true && data.serverOk === true) {
-        setSwStatus(`Network reachable · app server responded HTTP ${data.httpStatus || 200}. Last app-shell refresh: ${lastNetwork}.`);
+        setSwStatus("Online");
       } else if (data.reachable === true && data.serverOk === false) {
-        setSwStatus(`Network reachable, but app server returned HTTP ${data.httpStatus || "error"}. The latest app shell may be unavailable; cached app remains usable. Last successful refresh: ${lastNetwork}.`, true);
+        setSwStatus("Online · server returned an error", true);
+      } else if (navigator.onLine === false) {
+        setSwStatus("Offline", true);
       } else {
-        const detail = data.probeError ? ` (${data.probeError})` : "";
-        const deviceHint = navigator.onLine === false
-          ? "The device reports no network connection."
-          : "The app server could not be reached; this does not prove the entire device is offline.";
-        setSwStatus(`Network unavailable to app server${detail}. ${deviceHint} The calculator may remain usable if already loaded. Last successful refresh: ${lastNetwork}.`, true);
+        setSwStatus("Network unavailable to app server", true);
       }
     }
 
@@ -1858,7 +1891,8 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
           clearTimeout(swStatusRequestTimer);
           swStatusRequestTimer = null;
         }
-        setSwStatus("Network status unverified · this page is not controlled by the service worker. Reload while online to establish offline support.", true);
+        setSwStatus("Status unavailable", true);
+        setCacheStatus("Offline support not ready", true);
         return;
       }
 
@@ -1881,7 +1915,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
         if (requestId === latestNetworkProbeId && probeInFlight) {
           probeInFlight = false;
           swStatusRequestTimer = null;
-          setSwStatus("Network status unverified · connectivity check timed out. Do not interpret this as Online or Offline.", true);
+          setSwStatus("Status unavailable", true);
         }
       }, 6000);
     }
@@ -1902,7 +1936,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       if (sent) {
         setTimeout(() => {
           if (requestId === swStatusRequestId && (!lastShellMeta || lastShellMeta.requestId !== requestId)) {
-            setSwStatus("Network status unverified · service worker did not return app-shell metadata.", true);
+            setCacheStatus("Cache status unavailable", true);
           }
         }, 3000);
       }
@@ -1922,13 +1956,17 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
           lastNetworkRefresh: data.lastNetworkRefresh || data.updatedAt || (lastShellMeta && lastShellMeta.lastNetworkRefresh),
           lastOutcome: data.lastOutcome || (data.type === "APP_SHELL_CACHE" ? "cache" : "network")
         };
+        if (["cache", "network", "install"].includes(lastShellMeta.lastOutcome)) {
+          setCacheStatus("Offline-ready");
+        }
         if (!probeInFlight) requestNetworkProbe();
       }
     });
 
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       lastShellMeta = null;
-      setSwStatus("Service worker controller changed · verifying app-shell cache and network connectivity…");
+      setSwStatus("Checking connection…");
+      setCacheStatus("Checking offline support…");
       requestSwStatus();
     });
 
@@ -1939,8 +1977,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
         clearTimeout(swStatusRequestTimer);
         swStatusRequestTimer = null;
       }
-      const lastNetwork = formatRefreshTime(lastShellMeta && lastShellMeta.lastNetworkRefresh);
-      setSwStatus(`OFFLINE · device network interface reports disconnected. Last successful network refresh: ${lastNetwork}.`, true);
+      setSwStatus("Offline", true);
     });
 
     window.addEventListener("online", () => requestNetworkProbe());
@@ -1959,16 +1996,20 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       if (navigator.serviceWorker.controller) {
         requestSwStatus();
       } else if (registration.active) {
-        setSwStatus("Network status unverified · service worker is active but has not taken control. Close and reopen the installed app after reloading once online.", true);
+        setSwStatus("Status unavailable", true);
+        setCacheStatus("Setup pending", true);
       } else {
-        setSwStatus("Network status unverified · service worker installation is pending.", true);
+        setSwStatus("Checking connection…");
+        setCacheStatus("Setup pending", true);
       }
     }).catch((error) => {
       console.warn("SG-FRS service-worker registration failed; offline support may be unavailable:", error);
-      setSwStatus("Offline support could not be confirmed. Network status unverified; reload while connected or contact the app maintainer.", true);
+      setSwStatus("Status unavailable", true);
+      setCacheStatus("Offline support unavailable", true);
     });
   } else {
-    setSwStatus("This browser does not support service workers; offline support is unavailable.", true);
+    setSwStatus(navigator.onLine === false ? "Offline" : "Status unavailable", true);
+    setCacheStatus("Offline support unavailable", true);
   }
 
   calculateCockcroftGault();
