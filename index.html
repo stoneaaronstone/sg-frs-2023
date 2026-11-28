@@ -752,7 +752,7 @@
     moderate: "Atorvastatin 10–20 mg daily; Rosuvastatin 5–10 mg daily; Pitavastatin 1–4 mg daily; Pravastatin 40–80 mg daily (ACE moderate-intensity classification; verify product-specific local prescribing information); Simvastatin 20–40 mg daily; Lovastatin 40–80 mg daily with evening meal (30–49% LDL-C reduction; avoid simvastatin 80 mg)"
   };
 
-  const APP_VERSION = "v1.7.13";
+  const APP_VERSION = "v1.7.14";
 
   const defaultState = {
     excl: { ascvd: false, fh: false, dm: false, ckd: false },
@@ -1652,67 +1652,141 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   if ("serviceWorker" in navigator) {
     let swStatusRequestTimer = null;
     let swStatusRequestId = 0;
+    let latestNetworkProbeId = 0;
+    let lastShellMeta = null;
+    let probeInFlight = false;
 
-    function applySwStatus(data) {
+    function formatRefreshTime(value) {
+      if (!value) return "unknown";
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+    }
+
+    function applyShellMeta(data) {
       if (!data) return;
-      const lastNetwork = data.lastNetworkRefresh || data.updatedAt || "unknown";
-      if (data.lastOutcome === "cache" || data.type === "APP_SHELL_CACHE") {
-        setSwStatus(`WARNING: app shell served from cache after network failure / timeout. Last successful network refresh: ${lastNetwork}. Verify the displayed app version before clinical use.`, true);
-      } else if (data.lastOutcome === "network" || data.type === "APP_SHELL_NETWORK") {
-        setSwStatus(`Online · app shell refreshed from network at ${data.lastNetworkRefresh || data.updatedAt || "a recent time"}.`);
+      lastShellMeta = data;
+      // Persisted shell outcome describes the previous app-shell fetch, NOT
+      // the device's current network connectivity. Never label it Online.
+      // Do not overwrite a live connectivity probe that is already running.
+      if (probeInFlight) return;
+      if (data.lastOutcome === "cache") {
+        setSwStatus(`App shell last served from cache. Last successful network refresh: ${formatRefreshTime(data.lastNetworkRefresh)}. Checking current connectivity…`, true);
+      } else if (data.lastOutcome === "network") {
+        setSwStatus(`App shell was last refreshed from network at ${formatRefreshTime(data.lastNetworkRefresh)}. Checking current connectivity…`);
       } else if (data.lastOutcome === "install") {
-        setSwStatus(`Service worker active · app shell was precached at ${lastNetwork}. Current navigation source not yet established; verify connectivity before relying on updates.`);
+        setSwStatus(`App shell precached at ${formatRefreshTime(data.lastNetworkRefresh)}. Current connectivity not yet verified…`);
       } else {
-        setSwStatus(`Service worker active · cache status unavailable. Last successful network refresh: ${lastNetwork}.`, true);
+        setSwStatus(`Service worker active · app-shell cache status unavailable. Current connectivity not yet verified.`, true);
       }
+    }
+
+    function applyNetworkProbe(data) {
+      if (!data || data.requestId !== latestNetworkProbeId) return;
+      probeInFlight = false;
+      if (data.online === true) {
+        setSwStatus(`Network reachable · connectivity probe succeeded. Last app-shell refresh: ${formatRefreshTime(data.lastNetworkRefresh || (lastShellMeta && lastShellMeta.lastNetworkRefresh))}.`);
+      } else if (data.online === false) {
+        const lastNetwork = formatRefreshTime(data.lastNetworkRefresh || (lastShellMeta && lastShellMeta.lastNetworkRefresh));
+        const shellWasCached = data.lastOutcome === "cache" || (lastShellMeta && lastShellMeta.lastOutcome === "cache");
+        setSwStatus(`OFFLINE · ${shellWasCached ? "cached app shell is in use" : "calculator remains available in this loaded app"}. Last successful network refresh: ${lastNetwork}.`, true);
+      } else {
+        setSwStatus("Network status unverified · do not assume the latest app version is available. The calculator may remain usable if already loaded.", true);
+      }
+    }
+
+    function requestNetworkProbe() {
+      const worker = navigator.serviceWorker.controller;
+      if (!worker) {
+        probeInFlight = false;
+        setSwStatus("Network status unverified · this page is not controlled by the service worker. Reload while online to establish offline support.", true);
+        return;
+      }
+      const requestId = ++latestNetworkProbeId;
+      probeInFlight = true;
+      setSwStatus("Checking current network connectivity…");
+      worker.postMessage({ type: "CHECK_NETWORK_STATUS", requestId });
+      if (swStatusRequestTimer) clearTimeout(swStatusRequestTimer);
+      swStatusRequestTimer = setTimeout(() => {
+        if (requestId === latestNetworkProbeId && probeInFlight) {
+          probeInFlight = false;
+          setSwStatus("Network status unverified · connectivity check timed out. Do not interpret this as Online.", true);
+        }
+      }, 6000);
     }
 
     function requestSwStatus() {
       const worker = navigator.serviceWorker.controller;
       if (!worker) {
-        setSwStatus("Service worker registered but does not yet control this page. Reload once while online to establish offline control.", true);
+        setSwStatus("Network status unverified · service worker has not taken control of this page. Reload while online to establish offline support.", true);
         return;
       }
       const requestId = ++swStatusRequestId;
       worker.postMessage({ type: "GET_APP_SHELL_STATUS", requestId });
-      if (swStatusRequestTimer) clearTimeout(swStatusRequestTimer);
-      swStatusRequestTimer = setTimeout(() => {
-        if (requestId === swStatusRequestId) {
-          setSwStatus("WARNING: service worker is controlling this page but did not confirm cache status. Do not assume this app shell is current.", true);
+      setTimeout(() => {
+        if (requestId === swStatusRequestId && !lastShellMeta) {
+          setSwStatus("Network status unverified · service worker did not return app-shell metadata.", true);
         }
       }, 3000);
+      requestNetworkProbe();
     }
 
     navigator.serviceWorker.addEventListener("message", (event) => {
       const data = event.data || {};
       if (data.type === "APP_SHELL_STATUS") {
+        applyShellMeta(data);
+      } else if (data.type === "NETWORK_STATUS") {
         if (swStatusRequestTimer) clearTimeout(swStatusRequestTimer);
-        applySwStatus(data);
+        applyNetworkProbe(data);
       } else if (data.type === "APP_SHELL_NETWORK" || data.type === "APP_SHELL_CACHE") {
-        applySwStatus(data);
+        // Update shell provenance only. A fetch event is not a continuous
+        // connectivity monitor and must not overwrite the live probe result.
+        lastShellMeta = {
+          ...(lastShellMeta || {}),
+          lastNetworkRefresh: data.lastNetworkRefresh || data.updatedAt || (lastShellMeta && lastShellMeta.lastNetworkRefresh),
+          lastOutcome: data.lastOutcome || (data.type === "APP_SHELL_CACHE" ? "cache" : "network")
+        };
+        if (!probeInFlight) requestNetworkProbe();
       }
     });
 
     navigator.serviceWorker.addEventListener("controllerchange", () => {
-      setSwStatus("Service worker controller changed; checking app-shell status…");
+      lastShellMeta = null;
+      setSwStatus("Service worker controller changed · verifying app-shell cache and network connectivity…");
       requestSwStatus();
     });
 
-    // Register promptly, then query persisted SW metadata after the page listener exists.
+    // Browser events provide an immediate hint; the SW's no-store network
+    // probe is authoritative for the displayed connectivity state.
+    window.addEventListener("offline", () => {
+      latestNetworkProbeId++;
+      probeInFlight = false;
+      const lastNetwork = formatRefreshTime(lastShellMeta && lastShellMeta.lastNetworkRefresh);
+      setSwStatus(`OFFLINE · network interface reports disconnected. Last successful network refresh: ${lastNetwork}.`, true);
+    });
+    window.addEventListener("online", () => requestNetworkProbe());
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") requestNetworkProbe();
+    });
+    window.addEventListener("focus", () => requestNetworkProbe());
+
+    // Recheck periodically so a connection change is reflected even when iOS
+    // does not reliably dispatch online/offline events to an installed PWA.
+    const connectivityPoll = window.setInterval(() => {
+      if (document.visibilityState === "visible") requestNetworkProbe();
+    }, 30000);
+
     navigator.serviceWorker.register("./sw.js").then(async (registration) => {
-      try {
-        await navigator.serviceWorker.ready;
-      } catch (_) {}
+      try { await navigator.serviceWorker.ready; } catch (_) {}
       if (navigator.serviceWorker.controller) {
         requestSwStatus();
       } else if (registration.active) {
-        setSwStatus("Service worker is active but has not taken control of this page yet. Reload once to enable offline status reporting.", true);
+        setSwStatus("Network status unverified · service worker is active but has not taken control. Close and reopen the installed app after reloading once online.", true);
       } else {
-        setSwStatus("Service worker registration completed; waiting for activation.", true);
+        setSwStatus("Network status unverified · service worker installation is pending.", true);
       }
     }).catch((error) => {
       console.warn("SG-FRS service-worker registration failed; offline support may be unavailable:", error);
-      setSwStatus("Offline support could not be enabled. The calculator may still work online; reload when connected or contact the app maintainer.", true);
+      setSwStatus("Offline support could not be confirmed. Network status unverified; reload while connected or contact the app maintainer.", true);
     });
   } else {
     setSwStatus("This browser does not support service workers; offline support is unavailable.", true);
