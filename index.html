@@ -320,7 +320,7 @@
     .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
     @media print {
-       .header-actions, .crcl-toggle-btn, .crcl-panel, #resetBtn, #copyBtn, #printBtn, .toast, #swStatus { display: none !important; }
+       .header-actions, .crcl-toggle-btn, .crcl-panel, #resetBtn, #copyBtn, #printBtn, .toast { display: none !important; }
       header { position: static; box-shadow: none; break-inside: avoid; }
       .summary-card { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
       body { background: #fff; padding-bottom: 0; }
@@ -334,7 +334,7 @@
   <div class="header-top">
     <div>
       <h1>SG-FRS-2023 + ACE Lipid Rx</h1>
-      <div class="subtitle">v1.7.11 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
+      <div class="subtitle">v1.7.12 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
     </div>
     <div class="header-actions">
       <button type="button" class="btn-sm" id="printBtn">Print</button>
@@ -351,7 +351,8 @@
     </div>
     <div id="tierBadge" class="badge badge-borderline">Incomplete — select all risk inputs</div>
   </div>
-  <div id="swStatus" role="status" aria-live="polite" style="display:none;margin-top:8px;padding:8px 10px;border:1px solid #f59e0b;border-radius:8px;background:#fffbeb;color:#78350f;font-size:.78rem;font-weight:600;"></div>
+  <div id="swStatus" role="status" aria-live="polite" style="display:block;margin-top:8px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#334155;font-size:.78rem;font-weight:600;">App v1.7.12 · Offline/cache status awaiting service-worker confirmation.</div>
+  <div class="helper-note" style="margin-top:6px;">Browser requirement: Safari 14+ (iOS/iPadOS 14+), Chrome 67+, Edge 79+, or Firefox 68+. Older browsers may not support the exact-decimal CrCl calculation.</div>
 </header>
 
 <main>
@@ -435,6 +436,7 @@
       <option value="3">6.2 – 7.2 mmol/L (240–279 mg/dL)</option>
       <option value="4">&ge; 7.3 mmol/L (&ge;280 mg/dL)</option>
     </select>
+    <div class="helper-note">Source discrepancy requiring governance clarification: ACE lipid resource Tables A1/A3 are reported to print the top total-cholesterol band as &gt;7.3 mmol/L, whereas the original NUS SG-FRS report Appendix A reportedly prints ≥7.3 mmol/L. This app retains ≥7.3 mmol/L pending written ACE/MOH clarification; verify a value exactly 7.3 mmol/L against the locally approved source.</div>
   </section>
 
   <section class="card">
@@ -490,7 +492,7 @@
     </div>
     <input type="number" id="ldlInput" min="0.2" max="20" step="any" placeholder="e.g. 3.6 mmol/L" />
     <div class="error-text" id="ldlError">Enter a valid LDL-C between 0.2 and 20.0 mmol/L.</div>
-    <div class="helper-note">Flags LDL-C &gt;4.1 mmol/L (&gt;160 mg/dL) in low risk and &gt;4.9 mmol/L (&gt;190 mg/dL) for secondary causes / FH evaluation. Source discrepancy requiring governance clarification: ACE lipid resource Tables A1/A3 are reported to print the top total-cholesterol band as &gt;7.3 mmol/L, whereas the original NUS SG-FRS report Appendix A prints ≥7.3 mmol/L. This app retains ≥7.3 mmol/L pending written ACE/MOH clarification; verify a value exactly 7.3 mmol/L against the locally approved source.</div>
+    <div class="helper-note">In low-risk patients, if LDL-C remains &gt;4.1 mmol/L despite intensive lifestyle changes, consider a risk-benefit discussion. LDL-C &gt;4.9 mmol/L prompts secondary-cause and FH assessment. These are clinical prompts, not automatic diagnoses or treatment orders.</div>
     <div class="exclusion-alert" id="ldlFhAlert" aria-live="polite"></div>
     <button type="button" class="btn-sm" id="copyLdlToUntreated" style="display:none;margin-top:10px;width:100%;">Copy measured LDL-C to untreated LDL-C field (confirm untreated status)</button>
   </section>
@@ -601,7 +603,7 @@
       </div>
       <div class="grid-2">
         <div>
-          <label class="mini-lbl" for="cgWeight">Weight (kg)</label>
+          <label class="mini-lbl" for="cgWeight">Body weight entered (kg)</label>
           <input type="number" id="cgWeight" min="20" max="250" step="0.1" placeholder="kg" />
         </div>
         <div>
@@ -616,7 +618,7 @@
         <label class="mini-lbl" for="cgScr" id="cgScrLabel">Serum Creatinine (&mu;mol/L)</label>
         <input type="number" id="cgScr" min="10" max="2000" step="1" placeholder="e.g. 85" />
       </div>
-      <div class="helper-note" style="margin-bottom:8px;">Cockcroft–Gault formula: [(140 &minus; Age) &times; Weight(kg)] / [72 &times; SCr(mg/dL)] (&times;0.85 if female). Use clinical judgement for obesity/fluid overload.</div>
+      <div class="helper-note" style="margin-bottom:8px;">Cockcroft–Gault formula: [(140 &minus; Age) &times; entered body weight (kg)] / [72 &times; SCr(mg/dL)] (&times;0.85 if female). The calculator uses the entered weight without automatic adjustment. In obesity, oedema, ascites or fluid overload, confirm the appropriate weight scalar (actual, ideal or adjusted) against local clinical guidance before applying the result.</div>
       <div class="crcl-result-bar">
         <span id="cgCalcOutput">Calculated CrCl: — (enter weight &amp; SCr)</span>
         <button type="button" class="btn-apply" id="applyCrclBtn">Use This CrCl</button>
@@ -747,8 +749,10 @@
 
   const ACE_STATIN_DOSES = {
     high: "Atorvastatin 40–80 mg daily; Rosuvastatin 20–40 mg daily (≥50% LDL-C reduction)",
-    moderate: "Atorvastatin 10–20 mg daily; Rosuvastatin 5–10 mg daily; Pitavastatin 1–4 mg daily; Pravastatin 40–80 mg daily; Simvastatin 20–40 mg daily; Lovastatin 40–80 mg daily with evening meal (30–49% LDL-C reduction; avoid simvastatin 80 mg)"
+    moderate: "Atorvastatin 10–20 mg daily; Rosuvastatin 5–10 mg daily; Pitavastatin 1–4 mg daily; Pravastatin 40–80 mg daily (ACE moderate-intensity classification; verify product-specific local prescribing information); Simvastatin 20–40 mg daily; Lovastatin 40–80 mg daily with evening meal (30–49% LDL-C reduction; avoid simvastatin 80 mg)"
   };
+
+  const APP_VERSION = "v1.7.12";
 
   const defaultState = {
     excl: { ascvd: false, fh: false, dm: false, ckd: false },
@@ -1005,8 +1009,12 @@
 
   function htmlToPlainText(html) {
     const node = document.createElement("div");
-    node.innerHTML = html || "";
-    return (node.innerText || node.textContent || "").replace(/\s+/g, " ").trim();
+    node.innerHTML = (html || "").replace(/<br\s*\/?\s*>/gi, "<br>\n");
+    return (node.innerText || node.textContent || "")
+      .split(/\r?\n/)
+      .map((line) => line.replace(/[ \t]+/g, " ").trim())
+      .filter(Boolean)
+      .join("\n");
   }
 
   function renderUnsafe() {
@@ -1147,13 +1155,11 @@
       targetLabel = "ACE CKD target: < 2.6 mmol/L (< 100 mg/dL), consider lower if appropriate";
       treatmentPill = "Moderate intensity";
       headline = "CKD: Moderate-Intensity Statin Pathway";
-      bullets.push("<strong>ACE Recommendation 5:</strong> For non-dialysis-dependent CKD, use moderate-intensity statin ± ezetimibe; titrate cautiously, especially if eGFR <30 mL/min/1.73m².");
       if (document.getElementById("ckdDialysis").checked) {
-        treatmentPill = "Individualise";
+        treatmentPill = "Individualise (dialysis)";
         headline = "Dialysis-Dependent CKD: Individualise Lipid Therapy";
-        bullets.push("<strong>ACE Recommendation 5 caveat:</strong> The benefit of initiating statins has not been demonstrated in dialysis-dependent patients. Do not automatically initiate the non-dialysis CKD regimen; individualise with renal / cardiovascular specialist input.");
       } else {
-        bullets.push("<strong>Dialysis caveat:</strong> Benefit of initiating statins has not been demonstrated in dialysis-dependent patients; if dialysis status is uncertain, clarify before applying this pathway.");
+        bullets.push("<strong>ACE Recommendation 5:</strong> For non-dialysis-dependent CKD, use moderate-intensity statin ± ezetimibe; titrate cautiously, especially if eGFR <30 mL/min/1.73m².");
       }
     } else if (isSevereLdl) {
       pathway = "LDL-C >4.9";
@@ -1225,7 +1231,9 @@
     if (ldl !== null && Number.isFinite(ldl)) {
       if (ldl > 4.9) {
         ldlPill.textContent = `${formatClinicalNumber(ldl)} (>4.9 FH/Eval)`;
-        ldlNote = `<strong>Severe Hypercholesterolaemia (LDL-C ${formatClinicalNumber(ldl)} mmol/L &gt; 4.9 mmol/L / &gt;190 mg/dL):</strong> Exclude secondary causes and evaluate for FH; consider at least moderate-intensity statin.`;
+        ldlNote = document.getElementById("ckdDialysis").checked
+          ? `<strong>Severe Hypercholesterolaemia (LDL-C ${formatClinicalNumber(ldl)} mmol/L &gt; 4.9 mmol/L / &gt;190 mg/dL):</strong> Exclude secondary causes and evaluate for FH. Because the patient is dialysis-dependent, do not treat the usual severe-LDL statin suggestion as an automatic initiation instruction; individualise initiation versus continuation with renal / cardiovascular specialist input.`
+          : `<strong>Severe Hypercholesterolaemia (LDL-C ${formatClinicalNumber(ldl)} mmol/L &gt; 4.9 mmol/L / &gt;190 mg/dL):</strong> Exclude secondary causes and evaluate for FH; consider at least moderate-intensity statin.`;
       } else if (targetMmol !== null && ldl >= targetMmol) {
         ldlPill.textContent = `${formatClinicalNumber(ldl)} (Above ${targetMmol})`;
         ldlNote = `<strong>LDL-C vs Target:</strong> Measured LDL-C ${formatClinicalNumber(ldl)} mmol/L is above the tier reference threshold (&lt;${targetMmol} mmol/L).`;
@@ -1276,7 +1284,7 @@
       } else {
         bullets.unshift("<strong>Dialysis and higher-priority pathway:</strong> The displayed ASCVD / FH / DM pathway and target are retained because the ACE hierarchy gives these conditions priority over CKD. Dialysis requires renal / cardiovascular specialist review; do not interpret the target as an automatic instruction to initiate or intensify treatment.");
       }
-      bullets.unshift("<strong>Dialysis safety caveat (ACE Recommendation 5):</strong> The benefit of initiating statins has not been demonstrated in dialysis-dependent patients. Individualise decisions with renal / cardiovascular specialist input. ACE does not establish a blanket recommendation to stop an existing statin; distinguish initiation from continuation, particularly in established ASCVD.");
+      bullets.unshift("<strong>Dialysis-specific treatment caution:</strong> ACE reports that benefit from initiating statins has not been demonstrated in dialysis-dependent patients. For a statin-naive patient, do not automatically initiate a statin solely because of the non-dialysis CKD or severe-LDL pathway; individualise after reviewing indication, competing risks, patient preferences and renal / cardiovascular specialist advice. If the patient was already taking a statin when dialysis began, do not automatically stop it; review continuation in the context of the underlying ASCVD / FH / DM indication.");
     }
 
     // The LDL comparison is initially prepared before dialysis routing. For CKD-only
@@ -1295,20 +1303,54 @@
     bullets.push("<strong>Follow-up and safety:</strong> Reassess lipid profile, adherence, tolerability and modifiable risk factors. Check baseline liver transaminases, renal function, pregnancy / preconception and breastfeeding status where relevant, myopathy risks and drug interactions. Avoid statins during pregnancy, breastfeeding, and when planning to conceive; stop and seek clinician review if pregnancy is planned or occurs. Exceptional very-high-risk situations require specialist-led individualisation. Review renal dosing for the selected statin; rosuvastatin-specific limits are shown above. Lifestyle intervention applies to all risk groups.");
     document.getElementById("rxBullets").innerHTML = bullets.map((b) => `<li>${b}</li>`).join("");
 
+    const selectedText = (id) => {
+      const el = document.getElementById(id);
+      if (!el) return "Not available";
+      if (el.tagName === "SELECT") return el.selectedOptions[0]?.text || "Not selected";
+      return el.value.trim() || "Not entered";
+    };
+    const yesNo = (id) => document.getElementById(id).checked ? "Yes" : "No";
+    const crclRecord = state.crcl !== null && Number.isFinite(state.crcl)
+      ? `${formatCrclDisplay(state.crcl, state.crclBand)}; source: ${state.crclSource === "calculator" ? "Cockcroft–Gault calculator" : state.crclSource === "manual" ? "manually entered" : "unknown"}`
+      : "Not entered";
+    const generatedAt = new Date().toLocaleString();
     latestSummary = [
-      `SG-FRS-2023 (${state.ethnicity || "Ethnicity not selected"} ${sexLabel}, ${document.getElementById("ageSelect").selectedOptions[0]?.text || "Age not selected"})`,
+      `SG-FRS-2023 + ACE Lipid Rx — ${APP_VERSION}`,
+      `Generated: ${generatedAt}`,
+      "--- Patient inputs ---",
+      `Biological sex: ${state.sex || "Not selected"}`,
+      `Ethnicity: ${state.ethnicity || "Not selected"}`,
+      `Age band: ${selectedText("ageSelect")}`,
+      `Total cholesterol band: ${selectedText("tcSelect")}`,
+      `HDL-C band: ${selectedText("hdlSelect")}`,
+      `Smoking status: ${state.smoker || "Not selected"}`,
+      `BP treatment: ${state.bpTx || "Not selected"}`,
+      `Systolic BP band: ${selectedText("sbpSelect")}`,
+      `Measured LDL-C: ${ldl !== null && Number.isFinite(ldl) ? `${formatClinicalNumber(ldl)} mmol/L` : (ldl !== null && !Number.isFinite(ldl) ? "Invalid — correct input" : "Not entered")}`,
+      `Untreated / historical LDL-C: ${dlcn.validUntreated && dlcn.untreated !== null ? `${formatClinicalNumber(dlcn.untreated)} mmol/L` : (document.getElementById("fhUntreatedLdl").value.trim() ? "Invalid — correct input" : "Not entered")}`,
+      `FH age at diagnosis: ${selectedText("fhAge")}`,
+      `FH family history domain: ${selectedText("fhFamily")}`,
+      `FH clinical history domain: ${selectedText("fhClinical")}`,
+      `FH physical examination domain: ${selectedText("fhPhysical")}`,
+      `Pathogenic / likely pathogenic FH variant marked: ${yesNo("fhGenetic")}`,
+      `ASCVD: ${yesNo("exclAscvd")} | ACS: ${yesNo("ascvdAcs")} | FH: ${yesNo("exclFh")} | DM: ${yesNo("exclDm")} | CKD: ${yesNo("exclCkd")} | Dialysis: ${yesNo("ckdDialysis")}`,
+      `DM-specific additional risk: ${yesNo("dmAdditionalRisk")}`,
+      `Box A risk enhancers: ${state.enhancers.length ? state.enhancers.join("; ") : "None selected"}`,
+      `Secondary causes reviewed: ${Array.from(document.querySelectorAll(".secondary-cause:checked")).map(x => x.value).join("; ") || "None marked"}`,
+      `CrCl: ${crclRecord}`,
+      `Cockcroft–Gault inputs: age ${selectedText("cgAge")}; sex ${selectedText("cgSex")}; entered body weight ${selectedText("cgWeight")} kg; SCr ${selectedText("cgScr")} ${document.getElementById("cgUnit").value === "umol" ? "µmol/L" : "mg/dL"}`,
+      "--- Calculated assessment ---",
       `10-Year CAD Risk: ${scoreNotApplicable ? "Not applicable (condition-specific pathway)" : scoreReady ? `${riskStr} (${tierText}) | Score: ${totalPts} pts` : "Incomplete — no risk estimate generated"}`,
-      activeExcls.length ? `Pathway flags: ${activeExcls.join(", ")}` : "Pathway flags: None",
-      `Measured LDL-C: ${ldl !== null && Number.isFinite(ldl) ? `${formatClinicalNumber(ldl)} mmol/L` : (ldl !== null && !Number.isFinite(ldl) ? "Invalid — correct input" : "Not entered")} | Untreated LDL-C: ${dlcn.validUntreated && dlcn.untreated !== null ? `${formatClinicalNumber(dlcn.untreated)} mmol/L` : (document.getElementById("fhUntreatedLdl").value.trim() ? "Invalid — correct input" : "Not entered")} | Box A Enhancers: ${state.enhancers.length ? state.enhancers.join(", ") : "None"}`,
+      `Pathway flags: ${activeExcls.length ? activeExcls.join(", ") : "None"}`,
       `ACE pathway: ${pathway}`,
       `Guidance: ${headline} — ${targetLabel}`,
       `Clinician-entered FH flag: ${state.excl.fh ? "Yes" : "No"} | DLCN-derived FH flag: ${probableOrDefiniteFH ? `Yes (${dlcn.total}, ${dlcn.category})` : "No"}`,
-      `DLCN: ${dlcn.assessed && dlcn.validUntreated ? `${dlcn.total} (${dlcn.category})` : "not assessed / invalid input"}`,
-      `CKD dialysis-dependent: ${document.getElementById("ckdDialysis").checked ? "Yes" : "No / not marked"}`,
-      `Secondary causes reviewed: ${Array.from(document.querySelectorAll(".secondary-cause:checked")).map(x => x.value).join(", ") || "none marked"}`,
+      `DLCN: ${dlcn.assessed && dlcn.validUntreated ? `${dlcn.total} (${dlcn.category})` : "Not assessed / invalid input"}`,
       `Renal safety: ${renal.shortNote}`,
-      `FH / GAC alert: ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
-      `Clinical pathway notes and safety warnings:\n${bullets.map(htmlToPlainText).filter(Boolean).map((line) => `- ${line}`).join("\n") || "- None"}`
+      `FH / GAC alert:
+${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
+      "--- Clinical pathway notes and safety warnings ---",
+      bullets.map(htmlToPlainText).filter(Boolean).map((line) => `- ${line}`).join("\n") || "- None"
     ].join("\n");
   }
 
@@ -1597,20 +1639,40 @@
     setTimeout(() => t.classList.remove("show"), 2000);
   }
 
+  function setSwStatus(message, warning = false) {
+    const status = document.getElementById("swStatus");
+    if (!status) return;
+    status.textContent = `${APP_VERSION} · ${message}`;
+    status.style.display = "block";
+    status.style.borderColor = warning ? "#f59e0b" : "#cbd5e1";
+    status.style.background = warning ? "#fffbeb" : "#f8fafc";
+    status.style.color = warning ? "#78350f" : "#334155";
+  }
+
   if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.addEventListener("message", (event) => {
+      const data = event.data || {};
+      if (data.type === "APP_SHELL_NETWORK") {
+        setSwStatus(`Online · app shell refreshed from network at ${data.updatedAt || "a recent time"}.`);
+      } else if (data.type === "APP_SHELL_CACHE") {
+        setSwStatus(`WARNING: app shell served from cache after network failure / timeout. Last successful network refresh: ${data.updatedAt || "unknown"}. Verify the displayed app version before clinical use.`, true);
+      }
+    });
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      setSwStatus("Service worker updated; reload once to ensure the latest app shell is in use.", true);
+    });
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").then(() => {
-        const status = document.getElementById("swStatus");
-        if (status) { status.style.display = "none"; status.textContent = ""; }
+        if (!navigator.serviceWorker.controller) {
+          setSwStatus("Service worker registered; it will control this page after reload. Offline/cache status not yet confirmed.");
+        }
       }).catch((error) => {
         console.warn("SG-FRS service-worker registration failed; offline support may be unavailable:", error);
-        const status = document.getElementById("swStatus");
-        if (status) {
-          status.textContent = "Offline support could not be enabled. The calculator may still work online; reload when connected or contact the app maintainer.";
-          status.style.display = "block";
-        }
+        setSwStatus("Offline support could not be enabled. The calculator may still work online; reload when connected or contact the app maintainer.", true);
       });
     });
+  } else {
+    setSwStatus("This browser does not support service workers; offline support is unavailable.", true);
   }
 
   calculateCockcroftGault();
