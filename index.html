@@ -2,16 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
- <meta name="mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="icon" href="./icon-192.png" type="image/png" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SG-FRS 2023" />
   <title>SG-FRS-2023 Calculator &amp; ACE Lipid Guide</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <link rel="icon" href="./icon-192.png" type="image/png">
   <style>
     :root {
       --bg: #f1f5f9;
@@ -332,7 +332,7 @@
   <div class="header-top">
     <div>
       <h1>SG-FRS-2023 + ACE Lipid Rx</h1>
-      <div class="subtitle">v1.7.4 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
+      <div class="subtitle">v1.7.5 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
     </div>
     <div class="header-actions">
       <button type="button" class="btn-sm" id="printBtn">Print</button>
@@ -367,7 +367,7 @@
     <div class="exclusion-alert" id="exclusionAlert"></div>
     <div class="fh-grid" style="margin-top:10px;">
       <label class="chk-item"><input type="checkbox" id="ascvdAcs" /><span>ASCVD: history of ACS (use target &lt;1.4 mmol/L)</span></label>
-      <label class="chk-item"><input type="checkbox" id="dmAdditionalRisk" /><span>DM-specific risk factors present (CKD, multiple microvascular complications, duration &gt;10 years, or persistently above-target glycaemia)</span></label>
+      <label class="chk-item"><input type="checkbox" id="dmAdditionalRisk" /><span>DM-specific risk factors present (CKD, multiple microvascular complications, duration &ge;10 years, or persistently above-target glycaemia)</span></label>
       <label class="chk-item"><input type="checkbox" id="ckdDialysis" /><span>CKD: dialysis-dependent</span></label>
     </div>
 
@@ -381,7 +381,7 @@
       <span class="pt-pill" id="tableRefPill">Tables A1 &amp; A2</span>
     </div>
     <div class="seg-group cols-2" id="sexGroup">
-      <button type="button" class="seg-btn active" data-val="male">Male</button>
+      <button type="button" class="seg-btn" data-val="male">Male</button>
       <button type="button" class="seg-btn" data-val="female">Female</button>
     </div>
   </section>
@@ -392,7 +392,7 @@
       <span class="pt-pill">SG-FRS-2023</span>
     </div>
     <div class="seg-group cols-3" id="ethnicityGroup">
-      <button type="button" class="seg-btn active" data-val="Chinese">Chinese</button>
+      <button type="button" class="seg-btn" data-val="Chinese">Chinese</button>
       <button type="button" class="seg-btn" data-val="Malay">Malay</button>
       <button type="button" class="seg-btn" data-val="Indian">Indian</button>
     </div>
@@ -404,9 +404,10 @@
       <span class="pt-pill" id="agePtsPill">0 pts</span>
     </div>
     <select id="ageSelect">
+      <option value="" selected disabled>Select...</option>
       <option value="0">20 – 34 years</option>
       <option value="1">35 – 39 years</option>
-      <option value="2" selected>40 – 44 years</option>
+      <option value="2">40 – 44 years</option>
       <option value="3">45 – 49 years</option>
       <option value="4">50 – 54 years</option>
       <option value="5">55 – 59 years</option>
@@ -424,8 +425,9 @@
       <span class="pt-pill" id="tcPtsPill">+3 pts</span>
     </div>
     <select id="tcSelect">
+      <option value="" selected disabled>Select...</option>
       <option value="0">&lt; 4.1 mmol/L (&lt;160 mg/dL)</option>
-      <option value="1" selected>4.1 – 5.1 mmol/L (160–199 mg/dL)</option>
+      <option value="1">4.1 – 5.1 mmol/L (160–199 mg/dL)</option>
       <option value="2">5.2 – 6.1 mmol/L (200–239 mg/dL)</option>
       <option value="3">6.2 – 7.2 mmol/L (240–279 mg/dL)</option>
       <option value="4">&ge; 7.3 mmol/L (&ge;280 mg/dL)</option>
@@ -438,8 +440,9 @@
       <span class="pt-pill" id="hdlPtsPill">0 pts</span>
     </div>
     <select id="hdlSelect">
+      <option value="" selected disabled>Select...</option>
       <option value="0">&ge; 1.6 mmol/L (&ge;60 mg/dL)</option>
-      <option value="1" selected>1.3 – 1.5 mmol/L (50–59 mg/dL)</option>
+      <option value="1">1.3 – 1.5 mmol/L (50–59 mg/dL)</option>
       <option value="2">1.0 – 1.2 mmol/L (40–49 mg/dL)</option>
       <option value="3">&lt; 1.0 mmol/L (&lt;40 mg/dL)</option>
     </select>
@@ -451,7 +454,7 @@
       <span class="pt-pill" id="smokePtsPill">0 pts</span>
     </div>
     <div class="seg-group cols-2" id="smokeGroup">
-      <button type="button" class="seg-btn active" data-val="non-smoker">Non-Smoker</button>
+      <button type="button" class="seg-btn" data-val="non-smoker">Non-Smoker</button>
       <button type="button" class="seg-btn" data-val="smoker">Current Smoker</button>
     </div>
   </section>
@@ -462,13 +465,14 @@
       <span class="pt-pill" id="sbpPtsPill">+1 pt</span>
     </div>
     <div class="seg-group cols-2" id="bpTxGroup" style="margin-bottom: 10px;">
-      <button type="button" class="seg-btn active" data-val="untreated">Untreated BP</button>
+      <button type="button" class="seg-btn" data-val="untreated">Untreated BP</button>
       <button type="button" class="seg-btn" data-val="treated">Treated (On Meds)</button>
     </div>
     <select id="sbpSelect">
+      <option value="" selected disabled>Select...</option>
       <option value="0">&lt; 120 mmHg</option>
       <option value="1">120 – 129 mmHg</option>
-      <option value="2" selected>130 – 139 mmHg</option>
+      <option value="2">130 – 139 mmHg</option>
       <option value="3">140 – 159 mmHg</option>
       <option value="4">&ge; 160 mmHg</option>
     </select>
@@ -715,17 +719,17 @@
         "6":  { Chinese: "<1%", Malay: "<1%", Indian: "<1%" },
         "7":  { Chinese: "<1%", Malay: "<1%", Indian: "<1%" },
         "8":  { Chinese: "<1%", Malay: "<1%", Indian: "<1%" },
-        "9":  { Chinese: "<1%", Malay: "1%",  Indian: "<1%" },
+        "9":  { Chinese: "<1%", Malay: "<1%", Indian: "1%"  },
         "10": { Chinese: "<1%", Malay: "1%",  Indian: "1%"  },
         "11": { Chinese: "<1%", Malay: "1%",  Indian: "1%"  },
         "12": { Chinese: "<1%", Malay: "1%",  Indian: "1%"  },
-        "13": { Chinese: "1%",  Malay: "2%",  Indian: "1%"  },
-        "14": { Chinese: "1%",  Malay: "2%",  Indian: "1%"  },
+        "13": { Chinese: "1%",  Malay: "1%",  Indian: "2%"  },
+        "14": { Chinese: "1%",  Malay: "1%",  Indian: "2%"  },
         "15": { Chinese: "1%",  Malay: "2%",  Indian: "3%"  },
-        "16": { Chinese: "1%",  Malay: "3%",  Indian: "2%"  },
-        "17": { Chinese: "2%",  Malay: "4%",  Indian: "3%"  },
-        "18": { Chinese: "2%",  Malay: "6%",  Indian: "4%"  },
-        "19": { Chinese: "3%",  Malay: "7%",  Indian: "5%"  },
+        "16": { Chinese: "1%",  Malay: "2%",  Indian: "3%"  },
+        "17": { Chinese: "2%",  Malay: "3%",  Indian: "4%"  },
+        "18": { Chinese: "2%",  Malay: "4%",  Indian: "6%"  },
+        "19": { Chinese: "3%",  Malay: "5%",  Indian: "7%"  },
         "20": { Chinese: "4%",  Malay: "7%",  Indian: "10%" },
         "21": { Chinese: "5%",  Malay: "9%",  Indian: "12%" },
         "22": { Chinese: "7%",  Malay: "11%", Indian: "16%" },
@@ -745,14 +749,14 @@
 
   const defaultState = {
     excl: { ascvd: false, fh: false, dm: false, ckd: false },
-    sex: "male",
-    ethnicity: "Chinese",
-    ageIdx: 2,
-    tcIdx: 1,
-    hdlIdx: 1,
-    smoker: "non-smoker",
-    bpTx: "untreated",
-    sbpIdx: 2,
+    sex: null,
+    ethnicity: null,
+    ageIdx: null,
+    tcIdx: null,
+    hdlIdx: null,
+    smoker: null,
+    bpTx: null,
+    sbpIdx: null,
     ldlMmol: null,
     enhancers: [],
     crcl: null
@@ -913,44 +917,44 @@
       exclAlert.textContent = "";
     }
 
-    const model = SG_FRS_2023_DATA[state.sex];
-    const stratum = SG_FRS_2023_DATA.ageStratumMap[state.ageIdx];
-    const agePts = model.agePoints[state.ageIdx];
-    const tcPts = model.tcPoints[state.tcIdx][stratum];
-    const hdlPts = model.hdlPoints[state.hdlIdx];
-    const smokePts = state.smoker === "smoker" ? model.smokerPoints[stratum] : 0;
-    const sbpPts = model.sbpPoints[state.bpTx][state.sbpIdx];
+    const scoreReady = Boolean(state.sex && state.ethnicity && Number.isInteger(state.ageIdx) && Number.isInteger(state.tcIdx) && Number.isInteger(state.hdlIdx) && state.smoker && state.bpTx && Number.isInteger(state.sbpIdx));
+    const model = scoreReady ? SG_FRS_2023_DATA[state.sex] : null;
+    const stratum = scoreReady ? SG_FRS_2023_DATA.ageStratumMap[state.ageIdx] : null;
+    const agePts = scoreReady ? model.agePoints[state.ageIdx] : 0;
+    const tcPts = scoreReady ? model.tcPoints[state.tcIdx][stratum] : 0;
+    const hdlPts = scoreReady ? model.hdlPoints[state.hdlIdx] : 0;
+    const smokePts = scoreReady && state.smoker === "smoker" ? model.smokerPoints[stratum] : 0;
+    const sbpPts = scoreReady ? model.sbpPoints[state.bpTx][state.sbpIdx] : 0;
     const totalPts = agePts + tcPts + hdlPts + smokePts + sbpPts;
 
-    let riskStr;
-    if (totalPts <= model.minPoints) {
+    let riskStr = null;
+    if (scoreReady && totalPts <= model.minPoints) {
       riskStr = model.riskTable[String(model.minPoints)][state.ethnicity];
-    } else if (totalPts >= model.maxPoints) {
+    } else if (scoreReady && totalPts >= model.maxPoints) {
       const topVal = model.riskTable[String(model.maxPoints)][state.ethnicity];
       riskStr = totalPts > model.maxPoints ? `≥${topVal}` : topVal;
-    } else {
+    } else if (scoreReady) {
       riskStr = model.riskTable[String(totalPts)][state.ethnicity];
     }
 
-    const numericRisk = riskStr === "<1%" ? 0.5 : parseFloat(riskStr.replace(/[^0-9.]/g, ""));
-    let tierText = "Low Risk (<5%)";
+    const numericRisk = scoreReady ? (riskStr === "<1%" ? 0.5 : parseFloat(riskStr.replace(/[^0-9.]/g, ""))) : null;
+    let tierText = scoreReady ? "Low Risk (<5%)" : "Incomplete — select all risk inputs";
     let tierClass = "badge-low";
-    if (numericRisk > 20) { tierText = "High Risk (>20%)"; tierClass = "badge-high"; }
-    else if (numericRisk >= 10) { tierText = "Intermediate (10–20%)"; tierClass = "badge-intermediate"; }
-    else if (numericRisk >= 5) { tierText = "Borderline (5–<10%)"; tierClass = "badge-borderline"; }
+    if (scoreReady && numericRisk > 20) { tierText = "High Risk (>20%)"; tierClass = "badge-high"; }
+    else if (scoreReady && numericRisk >= 10) { tierText = "Intermediate (10–20%)"; tierClass = "badge-intermediate"; }
+    else if (scoreReady && numericRisk >= 5) { tierText = "Borderline (5–<10%)"; tierClass = "badge-borderline"; }
 
-    document.getElementById("tableRefPill").textContent = state.sex === "male" ? "Tables A1 & A2" : "Tables A3 & A4";
+    document.getElementById("tableRefPill").textContent = state.sex === "male" ? "Tables A1 & A2" : state.sex === "female" ? "Tables A3 & A4" : "Select sex";
     document.getElementById("agePtsPill").textContent = fmtPts(agePts);
     document.getElementById("tcPtsPill").textContent = fmtPts(tcPts);
     document.getElementById("hdlPtsPill").textContent = fmtPts(hdlPts);
     document.getElementById("smokePtsPill").textContent = fmtPts(smokePts);
     document.getElementById("sbpPtsPill").textContent = fmtPts(sbpPts);
 
-    const sexLabel = state.sex === "male" ? "Male" : "Female";
-    document.getElementById("summarySubLabel").textContent = `10-Year CAD Risk • ${state.ethnicity} ${sexLabel}`;
-    document.getElementById("riskOutput").textContent = riskStr;
-    document.getElementById("pointsOutput").textContent =
-      `Total: ${totalPts} pts (Age ${agePts} • TC ${tcPts} • HDL ${hdlPts} • Smoke ${smokePts} • SBP ${sbpPts})`;
+    const sexLabel = state.sex === "male" ? "Male" : state.sex === "female" ? "Female" : "Sex not selected";
+    document.getElementById("summarySubLabel").textContent = scoreReady ? `10-Year CAD Risk • ${state.ethnicity} ${sexLabel}` : "10-Year CAD Risk • Complete all required inputs";
+    document.getElementById("riskOutput").textContent = scoreReady ? riskStr : "Incomplete";
+    document.getElementById("pointsOutput").textContent = scoreReady ? `Total: ${totalPts} pts (Age ${agePts} • TC ${tcPts} • HDL ${hdlPts} • Smoke ${smokePts} • SBP ${sbpPts})` : "No risk estimate until all required fields are selected";
 
     const badge = document.getElementById("tierBadge");
     badge.textContent = tierText;
@@ -960,15 +964,17 @@
     const ldl = state.ldlMmol;
     updateLdlFhAlert(ldl);
     const dlcn = updateDLCNDisplay();
-    const probableOrDefiniteFH = dlcn.validUntreated && dlcn.assessed && dlcn.total >= 6;
+    const dlcnNonLdlPoints = Number(document.getElementById("fhFamily").value) + Number(document.getElementById("fhClinical").value) + Number(document.getElementById("fhPhysical").value) + (document.getElementById("fhGenetic").checked ? 8 : 0);
+    const probableOrDefiniteFH = dlcn.validUntreated && dlcn.assessed && dlcn.total >= 6 && dlcnNonLdlPoints > 0;
     const isFH = state.excl.fh || probableOrDefiniteFH;
     if (probableOrDefiniteFH && !state.excl.fh) {
       activeExcls.push("FH (DLCN)");
-      document.getElementById("exclStatusPill").textContent = "Flagged: FH (DLCN)";
+      document.getElementById("exclStatusPill").textContent = `Flagged: ${activeExcls.join(", ")}`;
       document.getElementById("exclusionAlert").classList.add("show");
-      document.getElementById("exclusionAlert").innerHTML = "<strong>ACE Figure 1 Routing Notice (DLCN):</strong> The entered DLCN score is in the probable / definite range. Confirm the history and examination clinically; the SG-FRS is not applicable if FH is diagnosed.";
+      document.getElementById("exclusionAlert").innerHTML = `<strong>ACE Figure 1 Routing Notice (${activeExcls.join(", ")}):</strong> DLCN score ${dlcn.total} is in the probable / definite range. Confirm FH clinically. Where multiple conditions coexist, treatment routing follows ASCVD > FH > DM > CKD.`;
     }
-    const isSevereLdl = ldl !== null && Number.isFinite(ldl) && ldl > 4.9;
+    const untreatedLdlForRouting = dlcn.validUntreated ? dlcn.untreated : null;
+    const isSevereLdl = (ldl !== null && Number.isFinite(ldl) && ldl > 4.9) || (untreatedLdlForRouting !== null && untreatedLdlForRouting > 4.9);
     let pathway = "SG-FRS";
     let targetMmol = 3.4;
     let targetLabel = "Ideal LDL-C target: < 3.4 mmol/L (< 130 mg/dL)";
@@ -989,11 +995,11 @@
     } else if (isFH) {
       pathway = "FH";
       const ageRaw = document.getElementById("fhAge").value.trim();
-      const ageYears = ageRaw === "" ? null : Number(ageRaw);
+      const ageYears = ageRaw === "" ? (Number.isInteger(state.ageIdx) ? [20, 35, 40, 45, 50, 55, 60, 65, 70, 75][state.ageIdx] : null) : Number(ageRaw);
       const hasAdditionalRisk = state.excl.dm || state.excl.ckd || state.smoker === "smoker" ||
         state.bpTx === "treated" || state.sbpIdx >= 3;
       targetMmol = (ageYears !== null && Number.isFinite(ageYears) && ageYears > 40) || hasAdditionalRisk ? 1.8 : 2.6;
-      if (ageYears === null && !hasAdditionalRisk) bullets.push("<strong>Target caveat:</strong> Enter exact age to determine whether the ACE FH <1.8 mmol/L criterion (>40 years) applies; the <2.6 mmol/L target is shown provisionally.");
+      if (ageYears === null && !hasAdditionalRisk) bullets.push("<strong>Target caveat:</strong> Age is not available; confirm whether the ACE FH age >40 criterion applies.");
       targetLabel = targetMmol === 1.8 ? "ACE FH target to consider: < 1.8 mmol/L (< 70 mg/dL)" : "ACE FH target to consider: < 2.6 mmol/L (< 100 mg/dL)";
       treatmentPill = "Maximally tolerated";
       headline = "FH: Intensive Lipid-Lowering Pathway";
@@ -1010,7 +1016,7 @@
       bullets.push(dmComplicated
         ? "<strong>ACE Recommendation 5:</strong> With DM-specific risk factors, consider maximally-tolerated statin ± ezetimibe."
         : `<strong>ACE Recommendation 5:</strong> Use at least a moderate-intensity statin (${ACE_STATIN_DOSES.moderate}).`);
-      bullets.push("<strong>DM-specific risk factors:</strong> CKD, multiple microvascular complications, DM duration >10 years, or glycaemic level persistently above target despite optimal treatment.");
+      bullets.push("<strong>DM-specific risk factors:</strong> CKD, multiple microvascular complications, DM duration ≥10 years, or glycaemic level persistently above target despite optimal treatment.");
     } else if (state.excl.ckd) {
       pathway = "CKD";
       targetMmol = 2.6;
@@ -1027,13 +1033,20 @@
       }
     } else if (isSevereLdl) {
       pathway = "LDL-C >4.9";
-      targetMmol = numericRisk > 20 ? 1.8 : numericRisk >= 10 ? 2.6 : 3.4;
+      targetMmol = !scoreReady ? null : numericRisk > 20 ? 1.8 : numericRisk >= 10 ? 2.6 : 3.4;
       targetLabel = `LDL-C >4.9 mmol/L and FH not established: use SG-FRS / clinical risk to guide target (reference < ${targetMmol.toFixed(1)} mmol/L)`;
       treatmentPill = "At least moderate";
       headline = "Severe Hypercholesterolaemia: Evaluate Secondary Causes and FH";
       bullets.push("<strong>ACE Figure 1:</strong> Consider at least a moderate-intensity statin even if FH is not established; use overall CV risk to guide the LDL-C target.");
       bullets.push("<strong>FH work-up:</strong> Review untreated LDL-C, family history, premature ASCVD, tendon xanthomata and corneal arcus; use DLCN or Simon Broome criteria. Consider specialist referral, genetic testing eligibility and cascade screening.");
       bullets.push("<strong>Secondary causes:</strong> Review thyroid function, nephrotic syndrome / proteinuria, cholestatic liver disease (including PBC), medications and dietary / other systemic causes.");
+    } else if (!scoreReady) {
+      pathway = "Incomplete";
+      targetMmol = null;
+      targetLabel = "No LDL-C target generated until required SG-FRS inputs are complete or a condition-specific pathway applies";
+      treatmentPill = "Incomplete";
+      headline = "Complete Required Risk Inputs";
+      bullets.push("<strong>Incomplete assessment:</strong> Select sex, ethnicity, age, total cholesterol, HDL-C, smoking status, BP treatment status and systolic BP category. No favourable risk estimate or primary-prevention recommendation is generated from defaults.");
     } else if (numericRisk > 20) {
       pathway = "SG-FRS >20%";
       targetMmol = 1.8;
@@ -1079,40 +1092,62 @@
 
     const ldlPill = document.getElementById("ldlStatusPill");
     let ldlNote = null;
+    if (state.ldlMmol !== null && !Number.isFinite(state.ldlMmol)) {
+      ldlPill.textContent = "Invalid — correct value";
+      ldlNote = "<strong>Invalid LDL-C input:</strong> The entered value is outside the accepted range. Correct or clear it before interpreting LDL-C status; it is not treated as a normal or absent result.";
+    }
     if (ldl !== null && Number.isFinite(ldl)) {
       if (ldl > 4.9) {
         ldlPill.textContent = `${ldl.toFixed(1)} (>4.9 FH/Eval)`;
         ldlNote = `<strong>Severe Hypercholesterolaemia (LDL-C ${ldl.toFixed(1)} mmol/L &gt; 4.9 mmol/L / &gt;190 mg/dL):</strong> Exclude secondary causes and evaluate for FH; consider at least moderate-intensity statin.`;
-      } else if (ldl >= targetMmol) {
+      } else if (targetMmol !== null && ldl >= targetMmol) {
         ldlPill.textContent = `${ldl.toFixed(1)} (Above ${targetMmol})`;
         ldlNote = `<strong>LDL-C vs Target:</strong> Measured LDL-C ${ldl.toFixed(1)} mmol/L is above the tier reference threshold (&lt;${targetMmol} mmol/L).`;
+      } else if (targetMmol === null) {
+        ldlPill.textContent = `${ldl.toFixed(1)} (target pending)`;
+        ldlNote = "<strong>LDL-C:</strong> A treatment target is pending completion of the risk assessment or confirmation of a condition-specific pathway.";
       } else {
         ldlPill.textContent = `${ldl.toFixed(1)} (At/Below ${targetMmol})`;
         ldlNote = `<strong>LDL-C vs Target:</strong> Measured LDL-C ${ldl.toFixed(1)} mmol/L is below ${targetMmol} mmol/L.`;
       }
-    } else {
+    } else if (ldl === null) {
       ldlPill.textContent = "Not Entered";
     }
 
     document.getElementById("enhancerCountPill").textContent = `${state.enhancers.length} Selected`;
 
     const renal = evaluateRosuvastatinRenal(state.crcl);
+    if (Number.isFinite(state.crcl) && state.crcl < 60) bullets.push("<strong>Renal impairment prompt:</strong> CrCl <60 mL/min warrants review for CKD and confirmation using eGFR / urine ACR and chronicity. Cockcroft–Gault CrCl alone does not establish CKD or replace eGFR/ACR criteria.");
     document.getElementById("crclBandPill").textContent = renal.bandLabel;
     const renalBox = document.getElementById("rosuRenalBox");
     renalBox.className = `renal-box ${renal.boxClass}`;
     renalBox.innerHTML = renal.html;
+
+    if (document.getElementById("ascvdAcs").checked && !state.excl.ascvd) bullets.push("<strong>Input consistency warning:</strong> ACS is selected but established ASCVD is not. Select ASCVD if the patient has established ASCVD; the ACS target is otherwise not applied.");
+    if (document.getElementById("dmAdditionalRisk").checked && !state.excl.dm) bullets.push("<strong>Input consistency warning:</strong> DM-specific risk factors are selected without DM; they are not used to determine the DM pathway.");
+    if (document.getElementById("ckdDialysis").checked && !state.excl.ckd) bullets.push("<strong>Input consistency warning:</strong> Dialysis status should be linked to CKD; select CKD or confirm the dialysis entry.");
+
+    const dialysisDependent = document.getElementById("ckdDialysis").checked;
+    if (dialysisDependent) {
+      treatmentPill = "Individualise (dialysis)";
+      targetMmol = null;
+      targetLabel = "Dialysis-dependent: individualise lipid-lowering decisions; do not automatically apply a routine LDL-C target";
+      document.getElementById("rxIntensityPill").textContent = treatmentPill;
+      document.getElementById("rxTarget").textContent = targetLabel;
+      bullets.unshift("<strong>Dialysis safety caveat (ACE Recommendation 5):</strong> The benefit of initiating statins in dialysis-dependent patients has not been demonstrated. Individualise decisions with renal / cardiovascular specialist input. ACE does not establish a blanket recommendation to stop an existing statin; distinguish initiation from continuation, particularly in established ASCVD.");
+    }
 
     if (state.enhancers.length > 0 && ["SG-FRS 10–20%", "SG-FRS 5–<10%"].includes(pathway)) {
       bullets.push(`<strong>Risk enhancers (Box A):</strong> ${state.enhancers.join("; ")}.`);
     }
     if (ldlNote) bullets.push(ldlNote);
     bullets.push(renal.html);
-    bullets.push("<strong>Follow-up and safety:</strong> Reassess lipid profile, adherence, tolerability and modifiable risk factors. Check baseline liver transaminases, renal function, pregnancy / preconception status where relevant, myopathy risks and drug interactions. Lifestyle intervention applies to all risk groups.");
+    bullets.push("<strong>Follow-up and safety:</strong> Reassess lipid profile, adherence, tolerability and modifiable risk factors. Check baseline liver transaminases, renal function, pregnancy / preconception and breastfeeding status where relevant, myopathy risks and drug interactions. Statin therapy is generally stopped during pregnancy and breastfeeding; exceptional very-high-risk situations require specialist-led individualisation. Review renal dosing for the selected statin; rosuvastatin-specific limits are shown above. Lifestyle intervention applies to all risk groups.");
     document.getElementById("rxBullets").innerHTML = bullets.map((b) => `<li>${b}</li>`).join("");
 
     latestSummary = [
       `SG-FRS-2023 (${state.ethnicity} ${sexLabel}, ${document.getElementById("ageSelect").selectedOptions[0].text})`,
-      `10-Year CAD Risk: ${scoreNotApplicable ? "Not applicable (condition-specific pathway)" : `${riskStr} (${tierText}) | Score: ${totalPts} pts`}`,
+      `10-Year CAD Risk: ${scoreNotApplicable ? "Not applicable (condition-specific pathway)" : scoreReady ? `${riskStr} (${tierText}) | Score: ${totalPts} pts` : "Incomplete — no risk estimate generated"}`,
       activeExcls.length ? `Exclusions Flagged: ${activeExcls.join(", ")}` : "Exclusions Flagged: None",
       `LDL-C: ${ldl !== null && Number.isFinite(ldl) ? `${ldl.toFixed(1)} mmol/L` : "Not entered"} | Box A Enhancers: ${state.enhancers.length ? state.enhancers.join(", ") : "None"}`,
       `ACE pathway: ${pathway}`,
@@ -1165,7 +1200,13 @@
     document.getElementById(id).addEventListener("change", () => { updateDLCNDisplay(); render(); });
   });
   ["ascvdAcs", "dmAdditionalRisk", "ckdDialysis"].forEach((id) => {
-    document.getElementById(id).addEventListener("change", render);
+    document.getElementById(id).addEventListener("change", () => {
+      if (id === "ckdDialysis" && document.getElementById("ckdDialysis").checked) {
+        document.getElementById("exclCkd").checked = true;
+        state.excl.ckd = true;
+      }
+      render();
+    });
   });
   document.querySelectorAll(".secondary-cause").forEach((el) => {
     el.addEventListener("change", render);
@@ -1238,25 +1279,27 @@
   });
   document.getElementById("applyCrclBtn").addEventListener("click", () => {
     const val = calculateCockcroftGault();
-    if (val !== null) {
+    if (val !== null && Number.isFinite(val) && val >= 1 && val <= 250) {
       state.crcl = val;
       document.getElementById("crclInput").value = val.toFixed(1);
       document.getElementById("crclError").classList.remove("show");
       render();
       showToast(`Applied CrCl ${val.toFixed(1)} mL/min`);
     } else {
-      showToast("Enter valid age, weight, and SCr");
+      state.crcl = null;
+      document.getElementById("crclInput").value = "";
+      document.getElementById("crclError").classList.add("show");
+      render();
+      showToast("Calculated CrCl outside 1–250 mL/min or invalid inputs; not applied");
     }
   });
 
   document.getElementById("resetBtn").addEventListener("click", () => {
     state = { ...defaultState, excl: { ...defaultState.excl }, enhancers: [] };
-    ["exclAscvd", "exclFh", "exclDm", "exclCkd"].forEach((id) => { document.getElementById(id).checked = false; });
+    ["exclAscvd", "exclFh", "exclDm", "exclCkd", "ascvdAcs", "dmAdditionalRisk", "ckdDialysis"].forEach((id) => { document.getElementById(id).checked = false; });
     document.querySelectorAll(".enh-chk").forEach((c) => { c.checked = false; });
-    document.getElementById("ageSelect").value = state.ageIdx;
-    document.getElementById("tcSelect").value = state.tcIdx;
-    document.getElementById("hdlSelect").value = state.hdlIdx;
-    document.getElementById("sbpSelect").value = state.sbpIdx;
+    ["ageSelect", "tcSelect", "hdlSelect", "sbpSelect"].forEach((id) => { document.getElementById(id).value = ""; });
+    ["sexGroup", "ethnicityGroup", "smokeGroup", "bpTxGroup"].forEach((id) => document.querySelectorAll(`#${id} .seg-btn`).forEach((b) => b.classList.remove("active")));
     document.getElementById("ldlInput").value = "";
     document.getElementById("crclInput").value = "";
     document.getElementById("fhUntreatedLdl").value = "";
