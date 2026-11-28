@@ -332,7 +332,7 @@
   <div class="header-top">
     <div>
       <h1>SG-FRS-2023 + ACE Lipid Rx</h1>
-      <div class="subtitle">v1.7.6 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
+      <div class="subtitle">v1.7.7 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
     </div>
     <div class="header-actions">
       <button type="button" class="btn-sm" id="printBtn">Print</button>
@@ -1003,13 +1003,17 @@
         state.bpTx === "treated" || state.sbpIdx >= 3;
       const ageCriterionMet = ageYears !== null && Number.isFinite(ageYears) && ageYears > 40;
       const ageCriterionUncertain = ageBand40to44Indeterminate || ageYears === null || !exactAgeValid;
+      const invalidExactAge = ageRaw !== "" && !exactAgeValid;
       targetMmol = hasAdditionalRisk || ageCriterionMet ? 1.8 : ageCriterionUncertain ? null : 2.6;
-      if (ageCriterionUncertain && !hasAdditionalRisk) bullets.push("<strong>Target caveat:</strong> The selected age band does not establish whether the patient is >40 years. Enter exact age to determine the ACE FH age criterion; until confirmed, no age-based LDL-C target is assigned.");
-      targetLabel = targetMmol === 1.8
-        ? "ACE FH target to consider: < 1.8 mmol/L (< 70 mg/dL)"
-        : targetMmol === 2.6
-          ? "ACE FH target to consider: < 2.6 mmol/L (< 100 mg/dL)"
-          : "ACE FH target pending: enter exact age for the 40–44-year band (or confirm additional risk factors)";
+      if (invalidExactAge) bullets.push("<strong>Invalid age input:</strong> Enter an exact age from 18 to 120 years. No age-based FH LDL-C target is assigned until corrected.");
+      else if (ageCriterionUncertain && !hasAdditionalRisk) bullets.push("<strong>Target caveat:</strong> The selected age band does not establish whether the patient is >40 years. Enter exact age to determine the ACE FH age criterion; until confirmed, no age-based LDL-C target is assigned.");
+      targetLabel = invalidExactAge && !hasAdditionalRisk
+        ? "ACE FH target pending: invalid exact age — enter an age from 18 to 120 years"
+        : targetMmol === 1.8
+          ? "ACE FH target to consider: < 1.8 mmol/L (< 70 mg/dL)"
+          : targetMmol === 2.6
+            ? "ACE FH target to consider: < 2.6 mmol/L (< 100 mg/dL)"
+            : "ACE FH target pending: enter exact age for the 40–44-year band (or confirm additional risk factors)";
       treatmentPill = "Maximally tolerated";
       headline = "FH: Intensive Lipid-Lowering Pathway";
       bullets.push("<strong>ACE Recommendation 4:</strong> Use high-intensity or maximally-tolerated statin; add ezetimibe 10 mg daily if needed.");
@@ -1194,6 +1198,33 @@
         banner.textContent = "CALCULATION ERROR — DO NOT USE THE DISPLAYED CLINICAL OUTPUT. Correct the inputs or reload the app. Seek independent clinical verification.";
         document.body.prepend(banner);
       }
+      // Remove potentially stale clinical recommendations and calculated values.
+      const safeText = {
+        summarySubLabel: "Calculation error — outputs unavailable",
+        riskOutput: "Unavailable",
+        pointsOutput: "Calculation error — do not use",
+        tierBadge: "Calculation error",
+        ldlStatusPill: "Unavailable",
+        crclBandPill: "Unavailable",
+        rxIntensityPill: "Unavailable",
+        rxHeadline: "Clinical guidance unavailable",
+        rxTarget: "No LDL-C target can be displayed because calculation failed",
+        rxPathwayLabel: "ACE pathway: unavailable"
+      };
+      Object.entries(safeText).forEach(([id, value]) => {
+        const node = document.getElementById(id);
+        if (node) node.textContent = value;
+      });
+      const tier = document.getElementById("tierBadge");
+      if (tier) tier.className = "badge badge-borderline";
+      const bullets = document.getElementById("rxBullets");
+      if (bullets) bullets.replaceChildren();
+      const renal = document.getElementById("rosuRenalBox");
+      if (renal) {
+        renal.className = "renal-box pending";
+        renal.textContent = "Renal dosing output unavailable because calculation failed. Do not use.";
+      }
+      latestSummary = "CALCULATION ERROR — DO NOT USE. Clinical outputs are unavailable; recalculate after correcting inputs and independently verify.";
     }
   }
 
@@ -1338,7 +1369,7 @@
     ["exclAscvd", "exclFh", "exclDm", "exclCkd", "ascvdAcs", "dmAdditionalRisk", "ckdDialysis"].forEach((id) => { document.getElementById(id).checked = false; });
     document.querySelectorAll(".enh-chk").forEach((c) => { c.checked = false; });
     ["ageSelect", "tcSelect", "hdlSelect", "sbpSelect"].forEach((id) => { document.getElementById(id).value = ""; });
-    ["sexGroup", "ethnicityGroup", "smokeGroup", "bpTxGroup"].forEach((id) => document.querySelectorAll(`#${id} .seg-btn`).forEach((b) => b.classList.remove("active")));
+    ["sexGroup", "ethnicityGroup", "smokeGroup", "bpTxGroup"].forEach((id) => document.querySelectorAll(`#${id} .seg-btn`).forEach((b) => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); }));
     document.getElementById("ldlInput").value = "";
     document.getElementById("crclInput").value = "";
     document.getElementById("fhUntreatedLdl").value = "";
@@ -1359,7 +1390,11 @@
     document.getElementById("ldlError").classList.remove("show");
     document.getElementById("crclError").classList.remove("show");
     const resetSeg = (id, val) => {
-      document.getElementById(id).querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.val === val));
+      document.getElementById(id).querySelectorAll(".seg-btn").forEach((b) => {
+        const selected = val !== null && val !== undefined && b.dataset.val === val;
+        b.classList.toggle("active", selected);
+        b.setAttribute("aria-pressed", selected ? "true" : "false");
+      });
     };
     resetSeg("sexGroup", state.sex);
     resetSeg("ethnicityGroup", state.ethnicity);
