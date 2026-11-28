@@ -58,6 +58,7 @@
       --ok-border: #22c55e;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { max-width: 100%; overflow-x: hidden; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -68,64 +69,69 @@
     header {
       background: var(--primary);
       color: #fff;
-      padding: 9px 12px 10px;
+      padding: 10px 14px;
       position: sticky;
       top: 0;
       z-index: 30;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.14);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.16);
     }
     .header-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 7px;
-      gap: 7px;
+      margin-bottom: 8px;
+      gap: 8px;
+      min-width: 0;
     }
-    h1 { font-size: 0.94rem; line-height: 1.2; margin: 0; font-weight: 700; }
-    .subtitle { font-size: 0.66rem; color: #94a3b8; margin-top: 2px; }
-    .header-actions { display: flex; gap: 5px; flex-wrap: nowrap; }
+    .header-top > div { min-width: 0; }
+    h1 { font-size: 0.96rem; line-height: 1.25; margin: 0; font-weight: 700; }
+    .subtitle { font-size: 0.68rem; color: #94a3b8; margin-top: 2px; }
+    .header-actions { display: flex; gap: 6px; flex-wrap: nowrap; flex-shrink: 0; }
     .btn-sm {
       border: 1px solid #334155;
       background: #1e293b;
       color: #f8fafc;
-      padding: 6px 9px;
-      border-radius: 8px;
-      font-size: 0.72rem;
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 0.74rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .btn-sm:active { transform: scale(0.97); }
+    .btn-sm:active { transform: scale(0.98); }
     .btn-copy { background: var(--accent); border-color: var(--accent); }
 
     .summary-card {
       background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
       border: 1px solid #334155;
       border-radius: var(--radius);
-      padding: 8px 10px;
+      padding: 10px 12px;
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+      min-width: 0;
     }
+    .summary-card > div { min-width: 0; }
     .risk-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; font-weight: 600; }
-    .risk-value { font-size: 1.55rem; font-weight: 800; line-height: 1.08; margin: 1px 0; color: #ffffff; }
-    .risk-meta { font-size: 0.67rem; line-height: 1.3; color: #cbd5e1; }
+    .risk-value { font-size: 1.55rem; font-weight: 800; line-height: 1.1; margin: 2px 0; color: #ffffff; }
+    .risk-meta { font-size: 0.68rem; line-height: 1.35; color: #cbd5e1; }
     .badge {
-      padding: 5px 8px;
+      padding: 6px 10px;
       border-radius: 999px;
-      font-size: 0.66rem;
+      font-size: 0.68rem;
       line-height: 1.25;
       font-weight: 700;
       text-align: center;
       white-space: normal;
-      max-width: 124px;
+      max-width: 148px;
       color: #fff;
     }
     .badge-low { background: var(--low); }
     .badge-borderline { background: var(--borderline); }
     .badge-intermediate { background: var(--intermediate); }
     .badge-high { background: var(--high); }
-    .app-status { display:flex; align-items:center; flex-wrap:wrap; gap:5px; margin-top:7px; }
+    .app-status { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-top:8px; }
     .status-chip { display:inline-flex; align-items:center; min-height:22px; padding:3px 8px; border:1px solid #475569; border-radius:999px; background:#1e293b; color:#e2e8f0; font-size:.65rem; line-height:1.2; font-weight:650; white-space:nowrap; }
     .status-chip[data-state="good"] { border-color:#166534; background:#14532d; color:#dcfce7; }
     .status-chip[data-state="bad"] { border-color:#991b1b; background:#7f1d1d; color:#fee2e2; }
@@ -139,6 +145,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      min-width: 0;
     }
     .section-banner {
       font-size: 0.74rem;
@@ -151,9 +158,10 @@
     .card {
       background: var(--surface);
       border-radius: var(--radius);
-      padding: 14px;
+      padding: 15px;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
       border: 1px solid #e2e8f0;
+      min-width: 0;
     }
     .field-header {
       display: flex;
@@ -161,6 +169,7 @@
       align-items: baseline;
       gap: 8px;
       margin-bottom: 10px;
+      min-width: 0;
     }
     .field-title { font-size: 0.9rem; font-weight: 700; color: var(--primary); }
     .pt-pill {
@@ -171,12 +180,14 @@
       background: var(--accent-soft);
       color: var(--accent);
       white-space: nowrap;
+      flex-shrink: 0;
     }
     .seg-group { display: grid; gap: 8px; }
     .cols-2 { grid-template-columns: 1fr 1fr; }
     .cols-3 { grid-template-columns: 1fr 1fr 1fr; }
     .seg-btn {
       min-height: 44px;
+      padding: 0 10px;
       border: 1.5px solid var(--border);
       background: #fff;
       color: var(--text);
@@ -203,8 +214,8 @@
       border: 1.5px solid var(--border);
       border-radius: 10px;
     }
-    .helper-note { font-size: 0.74rem; color: var(--muted); margin-top: 6px; line-height: 1.38; }
-    .error-text { font-size: 0.75rem; color: var(--high); font-weight: 600; margin-top: 5px; display: none; }
+    .helper-note { font-size: 0.75rem; color: var(--muted); margin-top: 8px; line-height: 1.42; }
+    .error-text { font-size: 0.75rem; color: var(--high); font-weight: 600; margin-top: 6px; display: none; }
     .error-text.show { display: block; }
 
     .screen-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -212,12 +223,12 @@
       display: flex;
       align-items: flex-start;
       gap: 8px;
-      padding: 8px 10px;
+      padding: 9px 10px;
       border: 1px solid #e2e8f0;
       border-radius: 10px;
       background: #f8fafc;
       font-size: 0.82rem;
-      line-height: 1.32;
+      line-height: 1.35;
       cursor: pointer;
     }
     .chk-item input { margin-top: 2px; flex-shrink: 0; }
@@ -231,23 +242,23 @@
       background: var(--warn-bg);
       color: #78350f;
       font-size: 0.82rem;
-      line-height: 1.42;
+      line-height: 1.45;
     }
     .exclusion-alert.show { display: block; }
 
     .rx-card { border-left: 5px solid var(--accent); }
-    .rx-heading { font-size: 0.98rem; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
+    .rx-heading { font-size: 1rem; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
     .rx-target {
       display: inline-block;
-      font-size: 0.78rem;
+      font-size: 0.79rem;
       font-weight: 700;
       background: #f1f5f9;
       color: #0f172a;
-      padding: 4px 10px;
+      padding: 5px 10px;
       border-radius: 8px;
       margin-bottom: 10px;
     }
-    .rx-list { margin: 0; padding-left: 18px; font-size: 0.84rem; line-height: 1.48; color: #334155; }
+    .rx-list { margin: 0; padding-left: 18px; font-size: 0.85rem; line-height: 1.5; color: #334155; }
     .rx-list li { margin-bottom: 6px; }
 
     .renal-box {
@@ -266,7 +277,7 @@
 
     .crcl-toggle-btn {
       width: 100%;
-      min-height: 42px;
+      min-height: 44px;
       margin-top: 10px;
       border: 1.5px dashed #94a3b8;
       background: #f8fafc;
@@ -297,6 +308,7 @@
       color: #fff;
       border: none;
       border-radius: 7px;
+      min-height: 36px;
       padding: 7px 11px;
       font-size: 0.78rem;
       font-weight: 700;
@@ -320,28 +332,28 @@
     .secondary-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px; }
     .secondary-checks label { font-size: 0.78rem; line-height: 1.35; display:flex; gap:7px; align-items:flex-start; }
     .pathway-tag { font-weight: 800; color: #1d4ed8; }
-    .field-note { font-size: 0.75rem; color: #475569; line-height: 1.4; margin-top: 6px; }
-    @media (max-width: 420px) { .fh-grid, .secondary-checks { grid-template-columns: 1fr; } }
+    .field-note { font-size: 0.75rem; color: #475569; line-height: 1.42; margin-top: 6px; }
+    @media (max-width: 480px) { .screen-grid, .fh-grid, .secondary-checks, .grid-2 { grid-template-columns: 1fr; } }
 
     .intro-note {
-      font-size: 0.78rem;
-      line-height: 1.45;
+      font-size: 0.8rem;
+      line-height: 1.5;
       color: var(--text);
       background: var(--surface);
       border: 1px solid #e2e8f0;
       border-radius: var(--radius);
-      padding: 11px 14px;
+      padding: 12px 15px;
     }
     .disclaimer {
-      font-size: 0.73rem;
-      line-height: 1.45;
+      font-size: 0.74rem;
+      line-height: 1.48;
       color: var(--muted);
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: var(--radius);
-      padding: 12px;
+      padding: 12px 15px;
     }
-    .footer-meta { color:var(--muted); font-size:.68rem; line-height:1.45; padding:2px 2px 8px; }
+    .footer-meta { color:var(--muted); font-size:.7rem; line-height:1.5; padding:2px 2px 8px; }
     .toast {
       position: fixed;
       bottom: 20px;
@@ -360,34 +372,33 @@
     }
     .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
-
-
-    /* v1.7.18 compact mobile header. */
+    /* Compact mobile header and single-column stacking below desktop breakpoint. */
     @media (max-width: 899px) {
       .header-top { align-items:flex-start; flex-direction:column; }
       .header-actions { width:100%; }
       .header-actions .btn-sm { flex:1 1 0; min-width:0; }
-      .summary-card { gap:7px; }
-      .risk-label { font-size:.62rem; }
+      .summary-card { gap:8px; }
+      .risk-label { font-size:.64rem; }
       .app-status { margin-top:6px; }
     }
 
-    /* v1.7.18 desktop layout: compact title row, full-width result and balanced input grids. */
+    /* v1.7.19 consistent two-column desktop layout with equal-height paired cards. */
     @media (min-width: 900px) {
       header {
         display: grid;
-        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         grid-template-rows: auto auto;
         align-items: center;
-        column-gap: 24px;
-        row-gap: 5px;
-        padding: 10px 28px 11px;
+        column-gap: 20px;
+        row-gap: 6px;
+        padding: 12px 28px;
       }
       header > * {
         width: 100%;
-        max-width: 1440px;
+        max-width: 1360px;
         margin-left: auto;
         margin-right: auto;
+        min-width: 0;
       }
       .header-top {
         grid-column: 1;
@@ -396,9 +407,9 @@
         align-items: center;
         justify-content: space-between;
         margin: 0;
-        gap: 14px;
+        gap: 12px;
       }
-      h1 { font-size: 1.12rem; }
+      h1 { font-size: 1.08rem; }
       .subtitle { font-size: 0.7rem; }
       #swStatus {
         grid-column: 1;
@@ -409,32 +420,32 @@
         margin-left: 0;
         margin-right: auto;
       }
-      .app-status { gap: 5px; }
-      .status-chip { min-height: 20px; padding: 2px 7px; font-size: 0.62rem; }
-      .header-actions { flex-shrink: 0; gap: 5px; }
-      .btn-sm { padding: 6px 10px; }
+      .app-status { gap: 6px; }
+      .status-chip { min-height: 22px; padding: 2px 8px; font-size: 0.64rem; }
+      .header-actions { flex-shrink: 0; gap: 6px; }
       .summary-card {
         width: 100%;
         grid-column: 2;
         grid-row: 1 / 3;
         grid-template-columns: minmax(0, 1fr) auto;
         align-self: stretch;
-        padding: 10px 16px;
-        gap: 18px;
-        border-radius: 11px;
+        padding: 12px 16px;
+        gap: 16px;
+        border-radius: var(--radius);
       }
-      .risk-label { font-size: 0.66rem; }
-      .risk-value { font-size: 1.9rem; margin: 2px 0; }
+      .risk-label { font-size: 0.68rem; }
+      .risk-value { font-size: 1.8rem; margin: 2px 0; }
       .risk-meta { font-size: 0.72rem; }
-      .badge { font-size: 0.7rem; padding: 6px 10px; max-width: 250px; }
+      .badge { font-size: 0.7rem; padding: 6px 12px; max-width: 240px; }
+
       main {
         width: calc(100% - 56px);
-        max-width: 1440px;
+        max-width: 1360px;
         padding: 18px 0 0;
         display: grid;
-        grid-template-columns: repeat(12, minmax(0, 1fr));
-        align-items: start;
-        gap: 14px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 16px;
       }
       main > .intro-note,
       main > .section-banner,
@@ -446,46 +457,63 @@
       main > .footer-meta {
         grid-column: 1 / -1;
       }
+
       .part-a-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        align-items: start;
-        gap: 14px;
+        align-items: stretch;
+        gap: 16px;
       }
-      .part-a-grid > .risk-input-card { min-width: 0; }
-      .bp-card { grid-column: 1 / -1; }
+      .part-a-grid > .risk-input-card {
+        min-width: 0;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+      .bp-card {
+        grid-column: 1 / -1;
+        height: auto;
+      }
       .bp-input-layout {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(260px, 0.8fr);
+        grid-template-columns: minmax(0, 1fr) minmax(240px, 0.9fr);
         align-items: center;
         gap: 14px;
       }
       .bp-input-layout .seg-group { margin: 0 !important; }
+
       main > .ldl-card,
       main > .enhancers-card,
-      main > .crcl-card { grid-column: span 6; min-width: 0; }
+      main > .crcl-card {
+        grid-column: span 1;
+        min-width: 0;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+      main > .crcl-card {
+        grid-column: 1 / -1;
+        height: auto;
+      }
+
       .ldl-entry-layout {
         display: grid;
-        grid-template-columns: minmax(180px, 0.38fr) minmax(0, 1fr);
+        grid-template-columns: minmax(220px, 1fr) minmax(0, 1.35fr);
         align-items: start;
         gap: 14px;
       }
       .ldl-entry-layout .helper-note { margin-top: 0; }
       .ldl-entry-layout > div { min-width: 0; }
-      .card { padding: 16px; }
+
+      .card { padding: 16px; border-radius: var(--radius); }
       .field-title { font-size: 0.92rem; }
-      .rx-card { padding: 20px 22px; }
+      .rx-card { padding: 20px 22px; border-left-width: 6px; }
       .rx-heading { font-size: 1.12rem; }
       .rx-list { max-width: 1120px; font-size: 0.88rem; }
     }
 
-    @media (min-width: 1200px) {
-      .part-a-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-
     @media (min-width: 900px) and (max-width: 1050px) {
       header {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         column-gap: 14px;
         padding-left: 20px;
         padding-right: 20px;
@@ -493,11 +521,12 @@
       main { width: calc(100% - 40px); }
       .header-actions { gap: 4px; }
       .btn-sm { padding: 6px 8px; font-size: 0.72rem; }
-      .bp-input-layout { grid-template-columns: minmax(0, 1fr) minmax(220px, 0.9fr); }
+      .bp-input-layout { grid-template-columns: minmax(0, 1fr) minmax(210px, 0.9fr); }
+      .ldl-entry-layout { grid-template-columns: minmax(190px, 1fr) minmax(0, 1.2fr); }
     }
 
     @media print {
-       .header-actions, .crcl-toggle-btn, .crcl-panel, #resetBtn, #copyBtn, #printBtn, .toast { display: none !important; }
+      .header-actions, .crcl-toggle-btn, .crcl-panel, #resetBtn, #copyBtn, #printBtn, .toast { display: none !important; }
       header { position: static; display: block; box-shadow: none; break-inside: avoid; }
       main { display: flex; width: auto; max-width: 580px; }
       .summary-card { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
@@ -512,7 +541,7 @@
   <div class="header-top">
     <div>
       <h1>SG-FRS-2023 Cardiovascular Risk Calculator</h1>
-      <div class="subtitle">v1.7.18 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
+      <div class="subtitle">v1.7.19 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
     </div>
     <div class="header-actions">
       <button type="button" class="btn-sm" id="printBtn">Print</button>
@@ -685,6 +714,23 @@
     <button type="button" class="btn-sm" id="copyLdlToUntreated" style="display:none;margin-top:10px;">Copy measured LDL-C to untreated LDL-C field (confirm untreated status)</button>
   </section>
 
+  <section class="card enhancers-card">
+    <div class="field-header">
+      <span class="field-title">9. ACE Risk Enhancers (Box A)</span>
+      <span class="pt-pill" id="enhancerCountPill">0 Selected</span>
+    </div>
+    <div class="screen-grid">
+      <label class="chk-item"><input type="checkbox" class="enh-chk" value="Family history of premature ASCVD" /><span>Family history of premature ASCVD</span></label>
+      <label class="chk-item"><input type="checkbox" class="enh-chk" value="Chronic inflammatory/autoimmune disorder (RA, SLE, HIV)" /><span>Autoimmune / inflammatory (RA, SLE, HIV)</span></label>
+      <label class="chk-item"><input type="checkbox" class="enh-chk" value="Persistently elevated triglycerides (>1.7 mmol/L or >150 mg/dL)" /><span>Persistent TG &gt;1.7 mmol/L (&gt;150 mg/dL)</span></label>
+      <label class="chk-item"><input type="checkbox" class="enh-chk" value="Metabolic syndrome" /><span>Metabolic syndrome</span></label>
+      <label class="chk-item"><input type="checkbox" class="enh-chk" value="Premature menopause (<40 years)" /><span>Premature menopause (&lt;40 yrs)</span></label>
+      <label class="chk-item"><input type="checkbox" class="enh-chk" value="Severe mental illness" /><span>Severe mental illness</span></label>
+      <label class="chk-item"><input type="checkbox" class="enh-chk" value="Abnormal ABI (<0.9) without symptomatic PAD" /><span>ABI &lt;0.9 (asymptomatic PAD)</span></label>
+      <label class="chk-item"><input type="checkbox" class="enh-chk" value="Elevated lipoprotein(a)" /><span>Elevated lipoprotein(a)</span></label>
+    </div>
+  </section>
+
   <section class="card fh-assessment-card" id="severeLdlCard">
     <div class="field-header">
       <span class="field-title">High LDL-C / Familial Hypercholesterolaemia Assessment</span>
@@ -744,23 +790,6 @@
       <div class="field-note">Checklist only: checked items mean reviewed / considered, not that the cause is present or excluded. Investigate according to history and examination.</div>
     </div>
     <div class="helper-note"><strong>Singapore FH genetic testing programme:</strong> MOH subsidised proband testing is a separate eligibility pathway for Singapore Citizens / PRs with LDL-C ≥5.5 mmol/L. Clinical suspicion at &gt;4.9 mmol/L should still prompt FH assessment even if the programme threshold is not met. Consider referral to a lipid / cardiovascular genetics service and cascade screening when FH is diagnosed.</div>
-  </section>
-
-  <section class="card enhancers-card">
-    <div class="field-header">
-      <span class="field-title">9. ACE Risk Enhancers (Box A)</span>
-      <span class="pt-pill" id="enhancerCountPill">0 Selected</span>
-    </div>
-    <div class="screen-grid">
-      <label class="chk-item"><input type="checkbox" class="enh-chk" value="Family history of premature ASCVD" /><span>Family history of premature ASCVD</span></label>
-      <label class="chk-item"><input type="checkbox" class="enh-chk" value="Chronic inflammatory/autoimmune disorder (RA, SLE, HIV)" /><span>Autoimmune / inflammatory (RA, SLE, HIV)</span></label>
-      <label class="chk-item"><input type="checkbox" class="enh-chk" value="Persistently elevated triglycerides (>1.7 mmol/L or >150 mg/dL)" /><span>Persistent TG &gt;1.7 mmol/L (&gt;150 mg/dL)</span></label>
-      <label class="chk-item"><input type="checkbox" class="enh-chk" value="Metabolic syndrome" /><span>Metabolic syndrome</span></label>
-      <label class="chk-item"><input type="checkbox" class="enh-chk" value="Premature menopause (<40 years)" /><span>Premature menopause (&lt;40 yrs)</span></label>
-      <label class="chk-item"><input type="checkbox" class="enh-chk" value="Severe mental illness" /><span>Severe mental illness</span></label>
-      <label class="chk-item"><input type="checkbox" class="enh-chk" value="Abnormal ABI (<0.9) without symptomatic PAD" /><span>ABI &lt;0.9 (asymptomatic PAD)</span></label>
-      <label class="chk-item"><input type="checkbox" class="enh-chk" value="Elevated lipoprotein(a)" /><span>Elevated lipoprotein(a)</span></label>
-    </div>
   </section>
 
   <section class="card crcl-card">
@@ -834,7 +863,7 @@
   </div>
   <div class="footer-meta">
     <strong>Browser compatibility:</strong> Safari 14+ (iOS/iPadOS 14+), Chrome 67+, Edge 79+, or Firefox 68+. Older browsers may not support the exact-decimal Cockcroft–Gault calculation.
-    <br />Independent, unofficial tool · App v1.7.18
+    <br />Independent, unofficial tool · App v1.7.19
   </div>
 </main>
 
@@ -944,7 +973,7 @@
     moderate: "Atorvastatin 10–20 mg daily; Rosuvastatin 5–10 mg daily; Pitavastatin 1–4 mg daily; Pravastatin 40–80 mg daily (ACE moderate-intensity classification; verify product-specific local prescribing information); Simvastatin 20–40 mg daily; Lovastatin 40–80 mg daily with evening meal (30–49% LDL-C reduction; avoid simvastatin 80 mg)"
   };
 
-  const APP_VERSION = "v1.7.18";
+  const APP_VERSION = "v1.7.19";
 
   const defaultState = {
     excl: { ascvd: false, fh: false, dm: false, ckd: false },
@@ -2054,3 +2083,4 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
 </script>
 </body>
 </html>
+```[cite: 1]
