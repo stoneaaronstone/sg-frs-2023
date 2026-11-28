@@ -334,7 +334,7 @@
   <div class="header-top">
     <div>
       <h1>SG-FRS-2023 + ACE Lipid Rx</h1>
-      <div class="subtitle">v1.7.9 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
+      <div class="subtitle">v1.7.10 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
     </div>
     <div class="header-actions">
       <button type="button" class="btn-sm" id="printBtn">Print</button>
@@ -774,6 +774,16 @@
 
   const fmtPts = (n) => (n > 0 ? `+${n} pt${n === 1 ? "" : "s"}` : `${n} pt${Math.abs(n) === 1 ? "" : "s"}`);
 
+  function formatCrclDisplay(crcl) {
+    if (!Number.isFinite(crcl)) return "Invalid";
+    const rounded = Number(crcl.toFixed(3));
+    // If display rounding lands exactly on/across a decision boundary while the
+    // raw value remains below it, state the raw threshold classification explicitly.
+    if (crcl < 30 && rounded >= 30) return `${crcl.toFixed(3)} mL/min (actual value <30)`;
+    if (crcl < 60 && rounded >= 60) return `${crcl.toFixed(3)} mL/min (actual value <60)`;
+    return `${crcl.toFixed(3)} mL/min`;
+  }
+
   function evaluateRosuvastatinRenal(crcl) {
     if (crcl === null) {
       return {
@@ -793,25 +803,25 @@
     }
     if (crcl < 30) {
       return {
-        bandLabel: `CrCl ${crcl.toFixed(2)} (<30)`,
+        bandLabel: `CrCl ${formatCrclDisplay(crcl)} (<30)`,
         boxClass: "danger",
-        shortNote: `Rosuvastatin CONTRAINDICATED (CrCl ${crcl.toFixed(2)} < 30 mL/min).`,
-        html: `<strong>Rosuvastatin CONTRAINDICATED (CrCl ${crcl.toFixed(2)} mL/min &lt; 30):</strong> Avoid rosuvastatin. Consider alternative non-renally restricted lipid therapy (e.g., atorvastatin 10–80 mg; avoid fibrates when CrCl &lt;30 mL/min).`
+        shortNote: `Rosuvastatin CONTRAINDICATED (CrCl ${formatCrclDisplay(crcl)} < 30 mL/min).`,
+        html: `<strong>Rosuvastatin CONTRAINDICATED (CrCl ${formatCrclDisplay(crcl)} &lt; 30):</strong> Avoid rosuvastatin. Consider alternative non-renally restricted lipid therapy (e.g., atorvastatin 10–80 mg; avoid fibrates when CrCl &lt;30 mL/min).`
       };
     }
     if (crcl < 60) {
       return {
-        bandLabel: `CrCl ${crcl.toFixed(2)} (30–59)`,
+        bandLabel: `CrCl ${formatCrclDisplay(crcl)} (30–59)`,
         boxClass: "warn",
-        shortNote: `Rosuvastatin capped at MAX 20 mg/day (CrCl ${crcl.toFixed(2)} < 60 mL/min).`,
-        html: `<strong>Rosuvastatin Renal Cap — Max 20 mg Daily (CrCl ${crcl.toFixed(2)} mL/min &lt; 60):</strong> Doses &gt;20 mg daily must not be used (avoid 40 mg high-intensity rosuvastatin; start conservatively at 5 mg daily in Asian patients with cautious titration).`
+        shortNote: `Rosuvastatin capped at MAX 20 mg/day (CrCl ${formatCrclDisplay(crcl)} < 60 mL/min).`,
+        html: `<strong>Rosuvastatin Renal Cap — Max 20 mg Daily (CrCl ${formatCrclDisplay(crcl)} &lt; 60):</strong> Doses &gt;20 mg daily must not be used (avoid 40 mg high-intensity rosuvastatin; start conservatively at 5 mg daily in Asian patients with cautious titration).`
       };
     }
     return {
-      bandLabel: `CrCl ${crcl.toFixed(2)} (≥60)`,
+      bandLabel: `CrCl ${formatCrclDisplay(crcl)} (≥60)`,
       boxClass: "",
       shortNote: `Rosuvastatin CrCl ≥60 mL/min: Asian start 5 mg/day, maintenance up to 20 mg/day (caution >20 mg/day).`,
-      html: `<strong>Rosuvastatin Renal &amp; Asian Dosing (CrCl ${crcl.toFixed(2)} mL/min &ge;60):</strong> Asian initial dose <strong>5 mg once daily</strong>; maintenance <strong>up to 20 mg once daily</strong>. Doses <strong>&gt;20 mg daily</strong> require caution (specialist supervision and renal monitoring if 40 mg is used).`
+      html: `<strong>Rosuvastatin Renal &amp; Asian Dosing (CrCl ${formatCrclDisplay(crcl)} &ge;60):</strong> Asian initial dose <strong>5 mg once daily</strong>; maintenance <strong>up to 20 mg once daily</strong>. Doses <strong>&gt;20 mg daily</strong> require caution (specialist supervision and renal monitoring if 40 mg is used).`
     };
   }
 
@@ -904,7 +914,7 @@
     }
     // Preserve full calculation precision for every renal threshold comparison.
     // Round only the human-readable output; never feed the rounded value into state.
-    document.getElementById("cgCalcOutput").textContent = `Calculated CrCl: ${crcl.toFixed(2)} mL/min`;
+    document.getElementById("cgCalcOutput").textContent = `Calculated CrCl: ${formatCrclDisplay(crcl)}`;
     return crcl;
   }
 
@@ -1176,6 +1186,14 @@
       bullets.unshift("<strong>Dialysis safety caveat (ACE Recommendation 5):</strong> The benefit of initiating statins has not been demonstrated in dialysis-dependent patients. Individualise decisions with renal / cardiovascular specialist input. ACE does not establish a blanket recommendation to stop an existing statin; distinguish initiation from continuation, particularly in established ASCVD.");
     }
 
+    // The LDL comparison is initially prepared before dialysis routing. For CKD-only
+    // dialysis, remove that stale 2.6 mmol/L comparison after the target is cleared.
+    // Preserve the independent severe-LDL (>4.9 mmol/L) evaluation.
+    if (dialysisDependent && pathway === "CKD" && ldl !== null && Number.isFinite(ldl) && ldl <= 4.9) {
+      ldlPill.textContent = "Individualise (dialysis)";
+      ldlNote = "<strong>LDL-C:</strong> No routine LDL-C initiation target is assigned in this CKD-only dialysis pathway. Individualise lipid-lowering decisions with renal / cardiovascular specialist input; do not interpret the non-dialysis CKD target of <2.6 mmol/L as applicable here.";
+    }
+
     if (state.enhancers.length > 0 && ["SG-FRS 10–20%", "SG-FRS 5–<10%"].includes(pathway)) {
       bullets.push(`<strong>Risk enhancers (Box A):</strong> ${state.enhancers.join("; ")}.`);
     }
@@ -1391,7 +1409,7 @@
       document.getElementById("crclInput").value = String(val);
       document.getElementById("crclError").classList.remove("show");
       render();
-      showToast(`Applied CrCl ${val.toFixed(2)} mL/min`);
+      showToast(`Applied CrCl ${formatCrclDisplay(val)}`);
     } else {
       state.crcl = null;
       document.getElementById("crclInput").value = "";
