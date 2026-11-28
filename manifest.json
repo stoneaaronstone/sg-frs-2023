@@ -1,0 +1,18 @@
+{
+  "name": "SG-FRS-2023 Cardiovascular Risk Calculator",
+  "short_name": "SG-FRS 2023",
+  "description": "Recalibrated Singapore-Modified Framingham Risk Score (SG-FRS-2023) offline clinical calculator.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
