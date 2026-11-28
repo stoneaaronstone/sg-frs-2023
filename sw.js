@@ -1,5 +1,5 @@
 
-/* SG-FRS-2023 PWA service worker v13
+/* SG-FRS-2023 PWA service worker v14
  * - Requires the core index.html app shell to precache successfully.
  * - Network-first only for the app-shell navigation and index.html.
  * - Fresh app-shell responses update both ./ and ./index.html cache entries.
@@ -7,7 +7,7 @@
  * - Bounded network wait prevents indefinite hangs on very slow connections.
  */
 
-const CACHE_NAME = "sg-frs-2023-v13";
+const CACHE_NAME = "sg-frs-2023-v14";
 const APP_ROOT = new URL("./", self.registration.scope).toString();
 const APP_INDEX = new URL("./index.html", self.registration.scope).toString();
 
