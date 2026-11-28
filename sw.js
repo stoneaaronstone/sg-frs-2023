@@ -1,13 +1,13 @@
-
-/* SG-FRS-2023 PWA service worker v14
+/* SG-FRS-2023 PWA service worker v15
  * - Requires the core index.html app shell to precache successfully.
  * - Network-first only for the app-shell navigation and index.html.
  * - Fresh app-shell responses update both ./ and ./index.html cache entries.
+ * - HTTP error responses trigger cached app-shell fallback.
  * - Offline navigation ignores query strings; non-shell pages are never cached as the app.
  * - Bounded network wait prevents indefinite hangs on very slow connections.
  */
 
-const CACHE_NAME = "sg-frs-2023-v14";
+const CACHE_NAME = "sg-frs-2023-v15";
 const APP_ROOT = new URL("./", self.registration.scope).toString();
 const APP_INDEX = new URL("./index.html", self.registration.scope).toString();
 
@@ -22,6 +22,7 @@ const NETWORK_TIMEOUT_MS = 4000;
 
 async function fetchWithTimeout(request) {
   const controller = new AbortController();
+
   const timeout = setTimeout(
     () => controller.abort(),
     NETWORK_TIMEOUT_MS
@@ -34,6 +35,16 @@ async function fetchWithTimeout(request) {
   } finally {
     clearTimeout(timeout);
   }
+}
+
+async function getCachedAppShell(cache, request) {
+  return (
+    await caches.match(request, {
+      ignoreSearch: true
+    }) ||
+    await cache.match(APP_ROOT) ||
+    await cache.match(APP_INDEX)
+  );
 }
 
 /* INSTALL */
@@ -139,18 +150,33 @@ self.addEventListener("fetch", (event) => {
           // Update both entries so root and index.html cannot diverge.
           await cache.put(APP_INDEX, fresh.clone());
           await cache.put(APP_ROOT, fresh.clone());
+
+          return fresh;
         }
 
-        return fresh;
-      } catch (error) {
-        const cached =
-          await caches.match(request, {
-            ignoreSearch: true
-          }) ||
-          await cache.match(APP_ROOT) ||
-          await cache.match(APP_INDEX);
+        // HTTP errors (e.g. 503) should use the cached app shell.
+        const cached = await getCachedAppShell(cache, request);
 
-        if (cached) return cached;
+        if (cached) {
+          console.warn(
+            `[SW] Network returned ${fresh.status}; serving cached app shell.`
+          );
+          return cached;
+        }
+
+        // No cached shell exists: return the original HTTP error response.
+        return fresh;
+
+      } catch (error) {
+        const cached = await getCachedAppShell(cache, request);
+
+        if (cached) {
+          console.warn(
+            "[SW] Network unavailable; serving cached app shell.",
+            error
+          );
+          return cached;
+        }
 
         throw error;
       }
