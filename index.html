@@ -351,9 +351,111 @@
     }
     .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
+
+
+    /* v1.7.16 desktop layout: retain the single-column mobile experience. */
+    @media (min-width: 900px) {
+      header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(340px, 0.82fr);
+        align-items: center;
+        column-gap: 24px;
+        row-gap: 7px;
+        padding: 10px 28px 9px;
+      }
+      header > * {
+        width: 100%;
+        max-width: 1440px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .header-top {
+        grid-column: 1;
+        margin: 0;
+        gap: 18px;
+      }
+      h1 { font-size: 1.08rem; }
+      .subtitle { font-size: 0.7rem; }
+      .header-actions { flex-shrink: 0; }
+      .btn-sm { padding: 6px 10px; }
+      .summary-card {
+        grid-column: 2;
+        grid-row: 1;
+        padding: 8px 12px;
+        gap: 12px;
+        border-radius: 11px;
+      }
+      .risk-label { font-size: 0.62rem; }
+      .risk-value { font-size: 1.55rem; margin: 1px 0; }
+      .risk-meta { font-size: 0.68rem; }
+      .badge { font-size: 0.68rem; padding: 5px 9px; }
+      #swStatus {
+        grid-column: 1 / -1;
+        width: fit-content;
+        max-width: 100%;
+        margin-top: 0 !important;
+        padding: 4px 8px !important;
+        font-size: 0.68rem !important;
+        line-height: 1.25;
+      }
+      header > .helper-note {
+        grid-column: 1 / -1;
+        margin-top: 0 !important;
+        font-size: 0.66rem;
+        line-height: 1.25;
+      }
+      main {
+        width: calc(100% - 48px);
+        max-width: 1440px;
+        padding: 18px 0 0;
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        align-items: start;
+        gap: 14px;
+      }
+      main > .intro-note,
+      main > .section-banner,
+      main > .screening-card,
+      main > .fh-assessment-card,
+      main > .rx-card,
+      main > .disclaimer {
+        grid-column: 1 / -1;
+      }
+      main > .risk-input-card { grid-column: span 6; }
+      main > .ldl-card,
+      main > .enhancers-card,
+      main > .crcl-card { grid-column: span 6; }
+      .section-banner {
+        padding: 7px 2px 0;
+        font-size: 0.76rem;
+      }
+      .card { padding: 16px; }
+      .field-title { font-size: 0.92rem; }
+    }
+
+    @media (min-width: 1200px) {
+      main > .risk-input-card { grid-column: span 4; }
+      main > .ldl-card,
+      main > .enhancers-card,
+      main > .crcl-card { grid-column: span 6; }
+    }
+
+    @media (min-width: 900px) and (max-width: 1050px) {
+      header {
+        grid-template-columns: minmax(0, 1fr) minmax(300px, 0.9fr);
+        column-gap: 14px;
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+      main { width: calc(100% - 40px); }
+      .header-actions { gap: 4px; }
+      .btn-sm { padding: 6px 8px; font-size: 0.72rem; }
+    }
+
     @media print {
        .header-actions, .crcl-toggle-btn, .crcl-panel, #resetBtn, #copyBtn, #printBtn, .toast { display: none !important; }
-      header { position: static; box-shadow: none; break-inside: avoid; }
+      header { position: static; display: block; box-shadow: none; break-inside: avoid; }
+      main { display: flex; width: auto; max-width: 580px; }
       .summary-card { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
       body { background: #fff; padding-bottom: 0; }
       .card, .disclaimer { box-shadow: none; break-inside: avoid; }
@@ -366,7 +468,7 @@
   <div class="header-top">
     <div>
       <h1>SG-FRS-2023 Cardiovascular Risk Calculator</h1>
-      <div class="subtitle">v1.7.15 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
+      <div class="subtitle">v1.7.16 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
     </div>
     <div class="header-actions">
       <button type="button" class="btn-sm" id="printBtn">Print</button>
@@ -383,14 +485,14 @@
     </div>
     <div id="tierBadge" class="badge badge-borderline">Incomplete — select all risk inputs</div>
   </div>
-  <div id="swStatus" role="status" aria-live="polite" style="display:block;margin-top:8px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#334155;font-size:.78rem;font-weight:600;">App v1.7.15 · Checking service-worker cache status…</div>
+  <div id="swStatus" role="status" aria-live="polite" style="display:block;margin-top:8px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#334155;font-size:.78rem;font-weight:600;">App v1.7.16 · Checking service-worker cache status…</div>
   <div class="helper-note" style="margin-top:6px;">Browser requirement: Safari 14+ (iOS/iPadOS 14+), Chrome 67+, Edge 79+, or Firefox 68+. Older browsers may not support the exact-decimal CrCl calculation.</div>
 </header>
 
 <main>
   <p class="intro-note" style="margin:0;">Independent clinical calculator and reference toolkit supporting SG-FRS-2023 10-year cardiovascular risk estimation, ACE lipid management guidance, familial hypercholesterolaemia (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance calculation, and rosuvastatin renal dosing reference.</p>
   <div class="section-banner">Step 0: High-Risk Exclusion Screening (ACE Fig. 1)</div>
-  <section class="card">
+  <section class="card screening-card">
     <div class="field-header">
       <span class="field-title">Comorbidities / High-Risk Conditions</span>
       <span class="pt-pill" id="exclStatusPill">Primary Prev. Eligible</span>
@@ -412,7 +514,7 @@
 
   <div class="section-banner">Part A: SG-FRS-2023 Risk Score Inputs (Ages 20–79)</div>
 
-  <section class="card">
+  <section class="card risk-input-card">
     <div class="field-header">
       <span class="field-title">1. Biological Sex</span>
       <span class="pt-pill" id="tableRefPill">Tables A1 &amp; A2</span>
@@ -423,7 +525,7 @@
     </div>
   </section>
 
-  <section class="card">
+  <section class="card risk-input-card">
     <div class="field-header">
       <span class="field-title">2. Ethnicity</span>
       <span class="pt-pill">SG-FRS-2023</span>
@@ -435,7 +537,7 @@
     </div>
   </section>
 
-  <section class="card">
+  <section class="card risk-input-card">
     <div class="field-header">
       <label class="field-title" for="ageSelect">3. Age (Years)</label>
       <span class="pt-pill" id="agePtsPill">0 pts</span>
@@ -456,7 +558,7 @@
     <div class="helper-note">Note: Direct evidence for intensive primary-prevention lipid lowering in age &gt;75 without ASCVD is limited; individualise based on frailty, life expectancy, and preferences.</div>
   </section>
 
-  <section class="card">
+  <section class="card risk-input-card">
     <div class="field-header">
       <label class="field-title" for="tcSelect">4. Total Cholesterol</label>
       <span class="pt-pill" id="tcPtsPill">+3 pts</span>
@@ -472,7 +574,7 @@
     <div class="helper-note">Source discrepancy requiring governance clarification: ACE lipid resource Tables A1/A3 are reported to print the top total-cholesterol band as &gt;7.3 mmol/L, whereas the original NUS SG-FRS report Appendix A reportedly prints ≥7.3 mmol/L. This app retains ≥7.3 mmol/L pending written ACE/MOH clarification; verify a value exactly 7.3 mmol/L against the locally approved source.</div>
   </section>
 
-  <section class="card">
+  <section class="card risk-input-card">
     <div class="field-header">
       <label class="field-title" for="hdlSelect">5. HDL Cholesterol</label>
       <span class="pt-pill" id="hdlPtsPill">0 pts</span>
@@ -486,7 +588,7 @@
     </select>
   </section>
 
-  <section class="card">
+  <section class="card risk-input-card">
     <div class="field-header">
       <span class="field-title">6. Smoking Status</span>
       <span class="pt-pill" id="smokePtsPill">0 pts</span>
@@ -497,7 +599,7 @@
     </div>
   </section>
 
-  <section class="card">
+  <section class="card risk-input-card">
     <div class="field-header">
       <label class="field-title" for="sbpSelect">7. Systolic Blood Pressure</label>
       <span class="pt-pill" id="sbpPtsPill">+1 pt</span>
@@ -518,7 +620,7 @@
 
   <div class="section-banner">Part B: LDL-C, Box A Risk Enhancers, CrCl &amp; Treatment</div>
 
-  <section class="card">
+  <section class="card ldl-card">
     <div class="field-header">
       <label class="field-title" for="ldlInput">8. Measured LDL-C (mmol/L, Optional)</label>
       <span class="pt-pill" id="ldlStatusPill">Not Entered</span>
@@ -530,7 +632,7 @@
     <button type="button" class="btn-sm" id="copyLdlToUntreated" style="display:none;margin-top:10px;width:100%;">Copy measured LDL-C to untreated LDL-C field (confirm untreated status)</button>
   </section>
 
-  <section class="card" id="severeLdlCard">
+  <section class="card fh-assessment-card" id="severeLdlCard">
     <div class="field-header">
       <span class="field-title">High LDL-C / Familial Hypercholesterolaemia Assessment</span>
       <span class="pt-pill" id="fhScorePill">DLCN not assessed</span>
@@ -591,7 +693,7 @@
     <div class="helper-note"><strong>Singapore FH genetic testing programme:</strong> MOH subsidised proband testing is a separate eligibility pathway for Singapore Citizens / PRs with LDL-C ≥5.5 mmol/L. Clinical suspicion at &gt;4.9 mmol/L should still prompt FH assessment even if the programme threshold is not met. Consider referral to a lipid / cardiovascular genetics service and cascade screening when FH is diagnosed.</div>
   </section>
 
-  <section class="card">
+  <section class="card enhancers-card">
     <div class="field-header">
       <span class="field-title">9. ACE Risk Enhancers (Box A)</span>
       <span class="pt-pill" id="enhancerCountPill">0 Selected</span>
@@ -608,7 +710,7 @@
     </div>
   </section>
 
-  <section class="card">
+  <section class="card crcl-card">
     <div class="field-header">
       <label class="field-title" for="crclInput">10. Creatinine Clearance (CrCl, mL/min)</label>
       <span class="pt-pill" id="crclBandPill">Not Entered</span>
@@ -785,7 +887,7 @@
     moderate: "Atorvastatin 10–20 mg daily; Rosuvastatin 5–10 mg daily; Pitavastatin 1–4 mg daily; Pravastatin 40–80 mg daily (ACE moderate-intensity classification; verify product-specific local prescribing information); Simvastatin 20–40 mg daily; Lovastatin 40–80 mg daily with evening meal (30–49% LDL-C reduction; avoid simvastatin 80 mg)"
   };
 
-  const APP_VERSION = "v1.7.15";
+  const APP_VERSION = "v1.7.16";
 
   const defaultState = {
     excl: { ascvd: false, fh: false, dm: false, ckd: false },
