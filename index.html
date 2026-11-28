@@ -330,7 +330,7 @@
   <div class="header-top">
     <div>
       <h1>SG-FRS-2023 + ACE Lipid Rx</h1>
-      <div class="subtitle">v1.7.3 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
+      <div class="subtitle">v1.7.4 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
     </div>
     <div class="header-actions">
       <button type="button" class="btn-sm" id="printBtn">Print</button>
@@ -482,6 +482,8 @@
     <input type="number" id="ldlInput" min="0.2" max="20" step="0.1" placeholder="e.g. 3.6 mmol/L" />
     <div class="error-text" id="ldlError">Enter a valid LDL-C between 0.2 and 20.0 mmol/L.</div>
     <div class="helper-note">Flags LDL-C &gt;4.1 mmol/L (&gt;160 mg/dL) in low risk and &gt;4.9 mmol/L (&gt;190 mg/dL) for secondary causes / FH evaluation. Note: the official female Table A3 prints the top total-cholesterol band as &gt;7.3 mmol/L, whereas the male table uses ≥7.3; clarify a value exactly 7.3 mmol/L against the source table.</div>
+    <div class="exclusion-alert" id="ldlFhAlert" aria-live="polite"></div>
+    <button type="button" class="btn-sm" id="copyLdlToUntreated" style="display:none;margin-top:10px;width:100%;">Copy measured LDL-C to untreated LDL-C field (confirm untreated status)</button>
   </section>
 
   <section class="card" id="severeLdlCard">
@@ -804,6 +806,24 @@
     };
   }
 
+  function updateLdlFhAlert(ldl) {
+    const alertBox = document.getElementById("ldlFhAlert");
+    const copyButton = document.getElementById("copyLdlToUntreated");
+    alertBox.classList.remove("show");
+    alertBox.innerHTML = "";
+    copyButton.style.display = "none";
+
+    if (ldl === null || !Number.isFinite(ldl) || ldl <= 4.9) return;
+
+    let message = `<strong>FH assessment indicated:</strong> LDL-C ${ldl.toFixed(1)} mmol/L is >4.9 mmol/L. Review secondary causes and assess for FH using DLCN or Simon Broome criteria. This LDL-C result alone does not establish an FH diagnosis.`;
+    if (ldl >= 5.5) {
+      message += `<br><br><strong>MOH FH genetic-testing threshold reached:</strong> LDL-C is ≥5.5 mmol/L. Consider referral through an approved Genomic Assessment Centre if the patient meets the current Singapore Citizen / PR and programme eligibility requirements. This threshold is a referral criterion, not an FH diagnosis; document whether the result is untreated and review the programme's current criteria.`;
+    }
+    alertBox.innerHTML = message;
+    alertBox.classList.add("show");
+    copyButton.style.display = "block";
+  }
+
   function calculateDLCN() {
     const untreatedRaw = document.getElementById("fhUntreatedLdl").value.trim();
     const untreated = untreatedRaw === "" ? null : Number(untreatedRaw);
@@ -936,6 +956,7 @@
 
     // ACE pathway: use the highest-risk applicable condition, not SG-FRS alone.
     const ldl = state.ldlMmol;
+    updateLdlFhAlert(ldl);
     const dlcn = updateDLCNDisplay();
     const probableOrDefiniteFH = dlcn.validUntreated && dlcn.assessed && dlcn.total >= 6;
     const isFH = state.excl.fh || probableOrDefiniteFH;
@@ -1171,6 +1192,18 @@
       err.classList.remove("show");
     }
     render();
+  });
+
+  document.getElementById("copyLdlToUntreated").addEventListener("click", () => {
+    const ldl = state.ldlMmol;
+    if (ldl === null || !Number.isFinite(ldl) || ldl <= 4.9) {
+      showToast("Enter LDL-C >4.9 mmol/L first");
+      return;
+    }
+    document.getElementById("fhUntreatedLdl").value = ldl.toFixed(1);
+    updateDLCNDisplay();
+    render();
+    showToast("Copied — confirm this was a pre-treatment LDL-C");
   });
 
   document.getElementById("crclInput").addEventListener("input", (e) => {
