@@ -7,9 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SG-FRS 2023" />
-  <title>SG-FRS-2023 Calculator</title>
+  <title>SG-FRS-2023 Calculator &amp; Lipid Guide</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
     :root {
       --bg: #f1f5f9;
@@ -25,6 +25,12 @@
       --borderline: #d97706;
       --intermediate: #ea580c;
       --high: #dc2626;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --danger-bg: #fef2f2;
+      --danger-border: #ef4444;
+      --ok-bg: #f0fdf4;
+      --ok-border: #22c55e;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -32,31 +38,31 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 32px;
+      padding-bottom: 36px;
     }
     header {
       background: var(--primary);
       color: #fff;
-      padding: 16px 16px 14px;
+      padding: 14px 16px;
       position: sticky;
       top: 0;
       z-index: 30;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.14);
     }
     .header-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     h1 {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       margin: 0;
       font-weight: 700;
       letter-spacing: -0.01em;
     }
     .subtitle {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: #94a3b8;
       margin-top: 2px;
     }
@@ -85,34 +91,34 @@
       background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
       border: 1px solid #334155;
       border-radius: var(--radius);
-      padding: 14px 16px;
+      padding: 12px 14px;
       display: grid;
       grid-template-columns: 1fr auto;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
     .risk-label {
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: #94a3b8;
       font-weight: 600;
     }
     .risk-value {
-      font-size: 2.15rem;
+      font-size: 2rem;
       font-weight: 800;
-      line-height: 1.1;
+      line-height: 1.08;
       margin: 2px 0;
       color: #ffffff;
     }
     .risk-meta {
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       color: #cbd5e1;
     }
     .badge {
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 700;
       text-align: center;
       white-space: nowrap;
@@ -124,12 +130,20 @@
     .badge-high { background: var(--high); }
 
     main {
-      max-width: 540px;
+      max-width: 560px;
       margin: 0 auto;
       padding: 14px 14px 0;
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+    .section-banner {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #475569;
+      padding: 4px 2px 0;
     }
     .card {
       background: var(--surface);
@@ -142,6 +156,7 @@
       display: flex;
       justify-content: space-between;
       align-items: baseline;
+      gap: 8px;
       margin-bottom: 10px;
     }
     .field-title {
@@ -150,15 +165,16 @@
       color: var(--primary);
     }
     .pt-pill {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       padding: 2px 8px;
       border-radius: 6px;
       background: var(--accent-soft);
       color: var(--accent);
+      white-space: nowrap;
     }
 
-    /* Segmented Controls (Thumb-Friendly) */
+    /* Segmented Controls */
     .seg-group {
       display: grid;
       gap: 8px;
@@ -171,7 +187,7 @@
       background: #fff;
       color: var(--text);
       border-radius: 10px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.12s ease;
@@ -183,31 +199,146 @@
       box-shadow: inset 0 0 0 1px var(--accent);
     }
 
-    /* Large Select Dropdowns & Sliders */
-    select {
+    select, input[type="number"] {
       width: 100%;
-      min-height: 48px;
+      min-height: 46px;
       padding: 0 12px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-weight: 600;
       color: var(--text);
       background: #f8fafc;
       border: 1.5px solid var(--border);
       border-radius: 10px;
+    }
+    select {
       appearance: none;
       background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23334155' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
       background-repeat: no-repeat;
       background-position: right 12px center;
       background-size: 18px;
     }
-    select:focus {
+    select:focus, input[type="number"]:focus {
       outline: none;
       border-color: var(--accent);
       background-color: #fff;
     }
 
+    /* Treatment Recommendation Card */
+    .rx-card {
+      border-left: 5px solid var(--accent);
+    }
+    .rx-heading {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .rx-target {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 4px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .rx-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.85rem;
+      line-height: 1.48;
+      color: #334155;
+    }
+    .rx-list li {
+      margin-bottom: 6px;
+    }
+
+    /* Renal & Rosuvastatin Box */
+    .renal-box {
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      line-height: 1.45;
+      border: 1px solid var(--ok-border);
+      background: var(--ok-bg);
+      color: #14532d;
+    }
+    .renal-box.warn {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: #78350f;
+    }
+    .renal-box.danger {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: #7f1d1d;
+    }
+
+    /* Collapsible CrCl Calculator */
+    .crcl-toggle-btn {
+      width: 100%;
+      min-height: 44px;
+      margin-top: 10px;
+      border: 1.5px dashed #94a3b8;
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .crcl-panel {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+    }
+    .crcl-panel.open {
+      display: block;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .mini-lbl {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    .crcl-result-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      gap: 8px;
+    }
+    .btn-apply {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     .disclaimer {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       line-height: 1.45;
       color: var(--muted);
       background: #f8fafc;
@@ -242,8 +373,8 @@
 <header>
   <div class="header-top">
     <div>
-      <h1>SG-FRS-2023 Risk Calculator</h1>
-      <div class="subtitle">Recalibrated 10-Year CAD Risk (ACE Dec 2023)</div>
+      <h1>SG-FRS-2023 + Lipid Rx</h1>
+      <div class="subtitle">10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
     </div>
     <div class="header-actions">
       <button type="button" class="btn-sm" id="resetBtn">Reset</button>
@@ -255,13 +386,15 @@
     <div>
       <div class="risk-label" id="summarySubLabel">10-Year CAD Risk • Chinese Male</div>
       <div class="risk-value" id="riskOutput">1%</div>
-      <div class="risk-meta" id="pointsOutput">Total Score: 4 pts (Age 0 • TC 3 • Smoke 0 • HDL 0 • SBP 1)</div>
+      <div class="risk-meta" id="pointsOutput">Total: 4 pts (Age 0 • TC 3 • HDL 0 • Smoke 0 • SBP 1)</div>
     </div>
     <div id="tierBadge" class="badge badge-low">Low Risk (&lt;5%)</div>
   </div>
 </header>
 
 <main>
+  <div class="section-banner">Part A: SG-FRS-2023 Risk Score Inputs</div>
+
   <!-- 1. Sex -->
   <section class="card">
     <div class="field-header">
@@ -278,7 +411,7 @@
   <section class="card">
     <div class="field-header">
       <span class="field-title">2. Ethnicity</span>
-      <span class="pt-pill">Recalibrated Cohort</span>
+      <span class="pt-pill">SG-FRS-2023</span>
     </div>
     <div class="seg-group cols-3" id="ethnicityGroup">
       <button type="button" class="seg-btn active" data-val="Chinese">Chinese</button>
@@ -367,8 +500,88 @@
     </select>
   </section>
 
+  <div class="section-banner">Part B: Modifiers, Renal CrCl &amp; Treatment Recommendation</div>
+
+  <!-- 8. Clinical Modifiers & Renal CrCl -->
+  <section class="card">
+    <div class="field-header">
+      <span class="field-title">8. Risk Enhancers &amp; Persisted LDL-C</span>
+      <span class="pt-pill">ACE Box A / Fig 1</span>
+    </div>
+    <div class="seg-group cols-2" id="enhancerGroup" style="margin-bottom: 8px;">
+      <button type="button" class="seg-btn active" data-val="no">No Risk Enhancers</button>
+      <button type="button" class="seg-btn" data-val="yes">Risk Enhancers (+)</button>
+    </div>
+    <div class="seg-group cols-2" id="ldlHighGroup">
+      <button type="button" class="seg-btn active" data-val="no">LDL-C &le; 4.1 mmol/L</button>
+      <button type="button" class="seg-btn" data-val="yes">Persisted LDL-C &gt; 4.1</button>
+    </div>
+
+    <div class="field-header" style="margin-top: 14px;">
+      <span class="field-title">9. Creatinine Clearance (CrCl, mL/min)</span>
+      <span class="pt-pill" id="crclBandPill">CrCl &ge; 60</span>
+    </div>
+    <input type="number" id="crclInput" min="1" max="250" step="0.1" value="85" placeholder="Enter CrCl in mL/min" />
+
+    <button type="button" class="crcl-toggle-btn" id="toggleCrclCalcBtn">
+      No CrCl available? Open Cockcroft–Gault CrCl Calculator
+    </button>
+
+    <div class="crcl-panel" id="crclPanel">
+      <div class="grid-2">
+        <div>
+          <label class="mini-lbl" for="cgAge">Age (years)</label>
+          <input type="number" id="cgAge" min="18" max="120" value="42" />
+        </div>
+        <div>
+          <label class="mini-lbl" for="cgSex">Sex (for CG factor)</label>
+          <select id="cgSex">
+            <option value="male" selected>Male (1.00)</option>
+            <option value="female">Female (0.85)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="mini-lbl" for="cgWeight">Weight (kg)</label>
+          <input type="number" id="cgWeight" min="20" max="250" step="0.1" value="65" />
+        </div>
+        <div>
+          <label class="mini-lbl" for="cgUnit">Creatinine Unit</label>
+          <select id="cgUnit">
+            <option value="umol" selected>&mu;mol/L</option>
+            <option value="mgdl">mg/dL</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-bottom: 10px;">
+        <label class="mini-lbl" for="cgScr" id="cgScrLabel">Serum Creatinine (&mu;mol/L)</label>
+        <input type="number" id="cgScr" min="10" max="2000" step="1" value="80" />
+      </div>
+      <div class="crcl-result-bar">
+        <span id="cgCalcOutput">Calculated CrCl: 100.2 mL/min</span>
+        <button type="button" class="btn-apply" id="applyCrclBtn">Use This CrCl</button>
+      </div>
+    </div>
+
+    <div class="renal-box" id="rosuRenalBox">
+      <strong>Rosuvastatin Renal &amp; Asian Dosing:</strong> CrCl &ge; 60 mL/min. Start <strong>5 mg once daily</strong> in Asian patients; maintenance up to <strong>20 mg once daily</strong> (caution &gt; 20 mg; specialist supervision &amp; renal monitoring if 40 mg).
+    </div>
+  </section>
+
+  <!-- 10. Treatment & Statin Recommendation Output -->
+  <section class="card rx-card" id="rxCard">
+    <div class="field-header">
+      <span class="field-title">10. Recommended Starting Approach</span>
+      <span class="pt-pill" id="rxIntensityPill">Lifestyle First</span>
+    </div>
+    <div class="rx-heading" id="rxHeadline">Focus on Lifestyle Intervention</div>
+    <div class="rx-target" id="rxTarget">Ideal LDL-C Target: &lt; 3.4 mmol/L (&lt; 130 mg/dL)</div>
+    <ul class="rx-list" id="rxBullets"></ul>
+  </section>
+
   <div class="disclaimer">
-    <strong>Clinical Practice Reminder (ACE Dec 2023):</strong> Estimates 10-year risk of non-fatal MI or coronary death. <strong>Not applicable</strong> to patients with established CVD, diabetes mellitus, familial hypercholesterolaemia, or CKD (eGFR &lt;60 mL/min/1.73m² and/or ACR &ge;3 mg/mmol). Does not predict ischaemic stroke.
+    <strong>ACE Clinical Guideline Reminder (Dec 2023 / v1.1 Jun 2025):</strong> For primary prevention in individuals without ASCVD, FH, DM, or CKD. Clinical judgement, drug-drug interactions (Supplement 1 Table 3), liver function, and patient preference always apply.
   </div>
 </main>
 
@@ -377,41 +590,27 @@
 <script>
   /**
    * ============================================================================
-   * HARDCODED SG-FRS-2023 CLINICAL TABLES (ACE CLINICAL GUIDANCE, DEC 2023)
-   * Easy to update if future MOH/ACE tables are revised.
+   * HARDCODED SG-FRS-2023 & ACE LIPID GUIDELINE DATA (DEC 2023 / V1.1 JUN 2025)
    * ============================================================================
    */
   const SG_FRS_2023_DATA = {
-    // Maps the 10 age dropdown indices (0..9) to the 5 age-stratified column indices (0..4)
-    // 0: 20-39 | 1: 40-49 | 2: 50-59 | 3: 60-69 | 4: 70-79
     ageStratumMap: [0, 0, 1, 1, 2, 2, 3, 3, 4, 4],
 
     male: {
-      // Table A1: Age points [20-34, 35-39, 40-44, 45-49, 50-54, 55-59, 60-64, 65-69, 70-74, 75-79]
       agePoints: [-9, -4, 0, 3, 6, 8, 10, 11, 12, 13],
-
-      // Table A1: Total Cholesterol points [row = TC tier 0..4][col = age stratum 0..4]
       tcPoints: [
-        [0, 0, 0, 0, 0],   // < 4.1 mmol/L
-        [4, 3, 2, 1, 0],   // 4.1 - 5.1 mmol/L
-        [7, 5, 3, 1, 0],   // 5.2 - 6.1 mmol/L
-        [9, 6, 4, 2, 1],   // 6.2 - 7.2 mmol/L
-        [11, 8, 5, 3, 1]   // >= 7.3 mmol/L
+        [0, 0, 0, 0, 0],
+        [4, 3, 2, 1, 0],
+        [7, 5, 3, 1, 0],
+        [9, 6, 4, 2, 1],
+        [11, 8, 5, 3, 1]
       ],
-
-      // Table A1: Smoker points by age stratum [20-39, 40-49, 50-59, 60-69, 70-79]
       smokerPoints: [8, 5, 3, 1, 1],
-
-      // Table A1: HDL Cholesterol points [>=1.6, 1.3-1.5, 1.0-1.2, <1.0]
       hdlPoints: [-1, 0, 1, 2],
-
-      // Table A1: Systolic BP points [<120, 120-129, 130-139, 140-159, >=160]
       sbpPoints: {
         untreated: [0, 0, 1, 1, 2],
         treated:   [0, 1, 2, 2, 3]
       },
-
-      // Table A2: 10-Year CAD Risk (%) by Total Points (-5 to 20)
       minPoints: -5,
       maxPoints: 20,
       riskTable: {
@@ -445,32 +644,20 @@
     },
 
     female: {
-      // Table A3: Age points [20-34, 35-39, 40-44, 45-49, 50-54, 55-59, 60-64, 65-69, 70-74, 75-79]
       agePoints: [-7, -3, 0, 3, 6, 8, 10, 12, 14, 16],
-
-      // Table A3: Total Cholesterol points [row = TC tier 0..4][col = age stratum 0..4]
       tcPoints: [
-        [0, 0, 0, 0, 0],   // < 4.1 mmol/L
-        [4, 3, 2, 1, 1],   // 4.1 - 5.1 mmol/L
-        [8, 6, 4, 2, 1],   // 5.2 - 6.1 mmol/L
-        [11, 8, 5, 3, 2],  // 6.2 - 7.2 mmol/L
-        [13, 10, 7, 4, 2]  // >= 7.3 mmol/L
+        [0, 0, 0, 0, 0],
+        [4, 3, 2, 1, 1],
+        [8, 6, 4, 2, 1],
+        [11, 8, 5, 3, 2],
+        [13, 10, 7, 4, 2]
       ],
-
-      // Table A3: Smoker points by age stratum [20-39, 40-49, 50-59, 60-69, 70-79]
       smokerPoints: [9, 7, 4, 2, 1],
-
-      // Table A3: HDL Cholesterol points [>=1.6, 1.3-1.5, 1.0-1.2, <1.0]
       hdlPoints: [-1, 0, 1, 2],
-
-      // Table A3: Systolic BP points [<120, 120-129, 130-139, 140-159, >=160]
       sbpPoints: {
         untreated: [0, 1, 2, 3, 4],
         treated:   [0, 3, 4, 5, 6]
       },
-
-      // Table A4: 10-Year CAD Risk (%) by Total Points (0 to 27)
-      // Note: PDF Table A4 orders columns Chinese | Indian | Malay; mapped explicitly by key below
       minPoints: 0,
       maxPoints: 27,
       riskTable: {
@@ -506,7 +693,13 @@
     }
   };
 
-  // Application State
+  // ACE Table 1 & Table 2 Reference Dosages
+  const ACE_STATIN_DOSES = {
+    highIntensity: "Atorvastatin 40–80 mg daily; Rosuvastatin 20–40 mg daily (≥50% LDL-C reduction)",
+    moderateIntensity: "Atorvastatin 10–20 mg daily; Rosuvastatin 5–10 mg daily; Pitavastatin 1–4 mg daily; Pravastatin 40–80 mg daily; Simvastatin 20–40 mg daily; Lovastatin 40–80 mg daily with evening meal (30–49% LDL-C reduction)",
+    lowIntensity: "Pravastatin 10–20 mg daily; Simvastatin 10 mg daily; Lovastatin 20 mg daily (<30% LDL-C reduction; note simvastatin 80 mg is not recommended)"
+  };
+
   const defaultState = {
     sex: "male",
     ethnicity: "Chinese",
@@ -515,12 +708,129 @@
     hdlIdx: 1,
     smoker: "non-smoker",
     bpTx: "untreated",
-    sbpIdx: 2
+    sbpIdx: 2,
+    hasEnhancers: "no",
+    highLdl: "no",
+    crcl: 85
   };
-  let state = { ...defaultState };
 
-  // Helper to format point badges
+  let state = { ...defaultState };
+  let latestSummaryForCopy = "";
+
   const fmtPts = (n) => (n > 0 ? `+${n} pt${n === 1 ? "" : "s"}` : `${n} pt${Math.abs(n) === 1 ? "" : "s"}`);
+
+  function evaluateRosuvastatinRenal(crcl) {
+    if (!Number.isFinite(crcl) || crcl <= 0) {
+      return {
+        bandLabel: "CrCl Missing",
+        boxClass: "warn",
+        shortNote: "Enter CrCl (mL/min) or use the Cockcroft–Gault calculator to verify rosuvastatin renal dosing.",
+        text: "<strong>Rosuvastatin CrCl Check:</strong> Enter a valid CrCl value (mL/min) to check renal dose limits (&lt;30 contraindicated; &lt;60 max 20 mg/day; Asian initial 5 mg/day)."
+      };
+    }
+    if (crcl < 30) {
+      return {
+        bandLabel: `CrCl ${crcl.toFixed(1)} (<30)`,
+        boxClass: "danger",
+        shortNote: `Rosuvastatin CONTRAINDICATED (CrCl ${crcl.toFixed(1)} < 30 mL/min).`,
+        text: `<strong>Rosuvastatin CONTRAINDICATED (CrCl ${crcl.toFixed(1)} mL/min &lt; 30):</strong> Do not prescribe rosuvastatin. Consider alternative non-renally restricted lipid therapy (e.g., atorvastatin 10–80 mg; avoid fibrates with CrCl &lt; 30).`
+      };
+    }
+    if (crcl < 60) {
+      return {
+        bandLabel: `CrCl ${crcl.toFixed(1)} (30–59)`,
+        boxClass: "warn",
+        shortNote: `Rosuvastatin capped at MAX 20 mg/day (CrCl ${crcl.toFixed(1)} < 60 mL/min; avoid 40 mg).`,
+        text: `<strong>Rosuvastatin Renal Cap — Max 20 mg Daily (CrCl ${crcl.toFixed(1)} mL/min &lt; 60):</strong> Doses above <strong>20 mg daily must NOT be used</strong> (avoid high-intensity 40 mg rosuvastatin; start conservatively, e.g., 5 mg daily in Asian patients, and titrate with caution).`
+      };
+    }
+    return {
+      bandLabel: `CrCl ${crcl.toFixed(1)} (≥60)`,
+      boxClass: "",
+      shortNote: `Rosuvastatin CrCl ≥ 60 mL/min: Asian initial 5 mg/day, maintenance up to 20 mg/day (caution >20 mg).`,
+      text: `<strong>Rosuvastatin Renal &amp; Asian Dosing (CrCl ${crcl.toFixed(1)} mL/min &ge; 60):</strong> Start at <strong>5 mg once daily</strong> for Asian patients; maintenance <strong>up to 20 mg once daily</strong>. Doses <strong>&gt; 20 mg daily</strong> require caution (and specialist supervision + renal monitoring if 40 mg).`
+    };
+  }
+
+  function buildTreatmentRecommendation(numericRisk, riskStr, hasEnhancers, highLdl, renalInfo) {
+    const bullets = [];
+    let headline = "";
+    let pill = "";
+    let target = "";
+
+    if (numericRisk > 20) {
+      pill = "High-Intensity / Max-Tolerated";
+      headline = "Consider Maximally-Tolerated Statin (± Ezetimibe)";
+      target = "Consider LDL-C < 1.8 mmol/L (< 70 mg/dL)";
+      bullets.push(`<strong>Statin Intensity:</strong> High-intensity statin or maximally-tolerated statin alongside lifestyle intervention regardless of baseline LDL-C (${ACE_STATIN_DOSES.highIntensity}).`);
+      bullets.push("<strong>Add-On Therapy:</strong> Consider adding <strong>ezetimibe 10 mg once daily</strong> (additional ~15–20% LDL-C reduction) if LDL-C target is not met on maximally-tolerated statin.");
+    } else if (numericRisk >= 10) {
+      pill = "Moderate-Intensity Statin";
+      headline = hasEnhancers
+        ? "Moderate-Intensity Statin Recommended (Risk Enhancers Present)"
+        : "Consider Moderate-Intensity Statin";
+      target = "Consider LDL-C < 2.6 mmol/L (< 100 mg/dL)";
+      bullets.push(`<strong>Statin Intensity:</strong> Moderate-intensity statin (${ACE_STATIN_DOSES.moderateIntensity}), especially when risk enhancers (Box A: premature ASCVD family history, autoimmune/inflammatory disease, persistent TG &gt; 1.7 mmol/L, metabolic syndrome, premature menopause, severe mental illness) are present.`);
+      bullets.push("<strong>Shared Decision-Making:</strong> Discuss absolute 10-year risk reduction versus potential adverse effects (e.g., myalgia, new-onset diabetes risk) and patient preference.");
+    } else if (numericRisk >= 5) {
+      pill = hasEnhancers || highLdl ? "Risk-Benefit Discussion" : "Lifestyle + Risk Enhancer Check";
+      headline = hasEnhancers
+        ? "Discuss Statin Risk-Benefit (Risk Enhancers Present)"
+        : "Lifestyle Intervention; Assess Risk Enhancers for Statin Discussion";
+      target = "Consider LDL-C < 3.4 mmol/L (< 130 mg/dL)";
+      bullets.push("<strong>Lifestyle First:</strong> Focus on cardioprotective diet (My Healthy Plate), 150–300 min/week moderate physical activity, weight management, and smoking cessation.");
+      bullets.push(`<strong>Statin Consideration:</strong> In borderline risk (5–&lt;10%), hold a risk-benefit discussion for a statin if risk enhancers are present (or consider at least moderate-intensity statin if LDL-C &gt; 4.9 mmol/L non-FH); moderate-intensity options: ${ACE_STATIN_DOSES.moderateIntensity}.`);
+    } else {
+      pill = highLdl ? "Lifestyle + LDL >4.1 Discussion" : "Lifestyle Intervention";
+      headline = highLdl
+        ? "Lifestyle Intervention + Discuss Statin (Persisted LDL-C > 4.1 mmol/L)"
+        : "Focus on Lifestyle Intervention";
+      target = "Ideal LDL-C Target: < 3.4 mmol/L (< 130 mg/dL)";
+      bullets.push("<strong>Lifestyle First:</strong> Emphasise healthy diet, regular physical activity, smoking cessation, and weight/alcohol control; reassess lipid profile and 10-year risk in 3–6 months.");
+      if (highLdl) {
+        bullets.push(`<strong>Persisted LDL-C &gt; 4.1 mmol/L:</strong> Consider a risk-benefit discussion for statin therapy alongside lifestyle optimisation (moderate-intensity options: ${ACE_STATIN_DOSES.moderateIntensity}).`);
+      } else {
+        bullets.push("<strong>Pharmacotherapy:</strong> Statin therapy is generally not required in low risk (&lt;5%) unless LDL-C remains persistently &gt; 4.1 mmol/L (or &gt; 4.9 mmol/L non-FH).");
+      }
+    }
+
+    bullets.push(renalInfo.text);
+    bullets.push("<strong>Safety &amp; Monitoring:</strong> Check baseline LFTs and myopathy risk factors; avoid statins in pregnancy, breastfeeding, or when planning to conceive; review drug-drug interactions.");
+
+    return { headline, pill, target, bullets };
+  }
+
+  function calculateCockcroftGault() {
+    const age = parseFloat(document.getElementById("cgAge").value);
+    const sex = document.getElementById("cgSex").value;
+    const weight = parseFloat(document.getElementById("cgWeight").value);
+    const unit = document.getElementById("cgUnit").value;
+    const scrRaw = parseFloat(document.getElementById("cgScr").value);
+
+    document.getElementById("cgScrLabel").textContent =
+      unit === "umol" ? "Serum Creatinine (μmol/L)" : "Serum Creatinine (mg/dL)";
+
+    if (!(age > 0 && weight > 0 && scrRaw > 0)) {
+      document.getElementById("cgCalcOutput").textContent = "Calculated CrCl: — (enter valid values)";
+      return null;
+    }
+
+    // Cockcroft-Gault:
+    // Using umol/L: ((140 - age) * weight) / (0.814 * scr_umol) * (0.85 if female)
+    // Using mg/dL: ((140 - age) * weight) / (72 * scr_mgdl) * (0.85 if female)
+    const scrUmol = unit === "umol" ? scrRaw : scrRaw * 88.4;
+    const sexFactor = sex === "female" ? 0.85 : 1.0;
+    const crcl = (((140 - age) * weight) / (0.814 * scrUmol)) * sexFactor;
+
+    if (!Number.isFinite(crcl) || crcl <= 0) {
+      document.getElementById("cgCalcOutput").textContent = "Calculated CrCl: —";
+      return null;
+    }
+
+    const rounded = Number(crcl.toFixed(1));
+    document.getElementById("cgCalcOutput").textContent = `Calculated CrCl: ${rounded.toFixed(1)} mL/min`;
+    return rounded;
+  }
 
   function calculateAndRender() {
     const model = SG_FRS_2023_DATA[state.sex];
@@ -531,10 +841,8 @@
     const hdlPts = model.hdlPoints[state.hdlIdx];
     const smokePts = state.smoker === "smoker" ? model.smokerPoints[stratum] : 0;
     const sbpPts = model.sbpPoints[state.bpTx][state.sbpIdx];
-
     const totalPts = agePts + tcPts + hdlPts + smokePts + sbpPts;
 
-    // Lookup 10-year CAD risk percentage
     let riskStr = "";
     if (totalPts <= model.minPoints) {
       riskStr = model.riskTable[String(model.minPoints)][state.ethnicity];
@@ -545,7 +853,6 @@
       riskStr = model.riskTable[String(totalPts)][state.ethnicity];
     }
 
-    // Determine ACE Risk Category
     const numericRisk = riskStr === "<1%" ? 0.5 : parseFloat(riskStr.replace(/[^0-9.]/g, ""));
     let tierText = "Low Risk (<5%)";
     let tierClass = "badge-low";
@@ -560,7 +867,6 @@
       tierClass = "badge-borderline";
     }
 
-    // Update UI
     document.getElementById("tableRefPill").textContent = state.sex === "male" ? "Tables A1 & A2" : "Tables A3 & A4";
     document.getElementById("agePtsPill").textContent = fmtPts(agePts);
     document.getElementById("tcPtsPill").textContent = fmtPts(tcPts);
@@ -577,9 +883,41 @@
     const badge = document.getElementById("tierBadge");
     badge.textContent = tierText;
     badge.className = `badge ${tierClass}`;
+
+    // Renal & Treatment Recommendation
+    const renalInfo = evaluateRosuvastatinRenal(state.crcl);
+    document.getElementById("crclBandPill").textContent = renalInfo.bandLabel;
+    const renalBox = document.getElementById("rosuRenalBox");
+    renalBox.className = `renal-box ${renalInfo.boxClass}`;
+    renalBox.innerHTML = renalInfo.text;
+
+    const rx = buildTreatmentRecommendation(
+      numericRisk,
+      riskStr,
+      state.hasEnhancers === "yes",
+      state.highLdl === "yes",
+      renalInfo
+    );
+
+    document.getElementById("rxIntensityPill").textContent = rx.pill;
+    document.getElementById("rxHeadline").textContent = rx.headline;
+    document.getElementById("rxTarget").textContent = rx.target;
+    document.getElementById("rxBullets").innerHTML = rx.bullets.map((b) => `<li>${b}</li>`).join("");
+
+    const ageText = document.getElementById("ageSelect").selectedOptions[0].text;
+    const tcText = document.getElementById("tcSelect").selectedOptions[0].text.split(" (")[0];
+    const hdlText = document.getElementById("hdlSelect").selectedOptions[0].text.split(" (")[0];
+    const sbpText = document.getElementById("sbpSelect").selectedOptions[0].text;
+
+    latestSummaryForCopy = [
+      `SG-FRS-2023 (${state.ethnicity} ${sexLabel}, ${ageText})`,
+      `10-Year CAD Risk: ${riskStr} — ${tierText} | Score: ${totalPts} pts`,
+      `Inputs: TC ${tcText} | HDL ${hdlText} | ${state.smoker === "smoker" ? "Smoker" : "Non-smoker"} | SBP ${sbpText} (${state.bpTx})`,
+      `Recommendation: ${rx.headline} (${rx.target})`,
+      `${renalInfo.shortNote}`
+    ].join("\n");
   }
 
-  // Bind Segmented Buttons
   function bindSegmentedGroup(groupId, stateKey) {
     const group = document.getElementById(groupId);
     group.addEventListener("click", (e) => {
@@ -596,12 +934,37 @@
   bindSegmentedGroup("ethnicityGroup", "ethnicity");
   bindSegmentedGroup("smokeGroup", "smoker");
   bindSegmentedGroup("bpTxGroup", "bpTx");
+  bindSegmentedGroup("enhancerGroup", "hasEnhancers");
+  bindSegmentedGroup("ldlHighGroup", "highLdl");
 
-  // Bind Dropdowns
   document.getElementById("ageSelect").addEventListener("change", (e) => { state.ageIdx = Number(e.target.value); calculateAndRender(); });
   document.getElementById("tcSelect").addEventListener("change", (e) => { state.tcIdx = Number(e.target.value); calculateAndRender(); });
   document.getElementById("hdlSelect").addEventListener("change", (e) => { state.hdlIdx = Number(e.target.value); calculateAndRender(); });
   document.getElementById("sbpSelect").addEventListener("change", (e) => { state.sbpIdx = Number(e.target.value); calculateAndRender(); });
+  document.getElementById("crclInput").addEventListener("input", (e) => {
+    const val = parseFloat(e.target.value);
+    state.crcl = Number.isFinite(val) ? val : NaN;
+    calculateAndRender();
+  });
+
+  // CrCl Calculator Toggle & Calculation
+  document.getElementById("toggleCrclCalcBtn").addEventListener("click", () => {
+    document.getElementById("crclPanel").classList.toggle("open");
+    calculateCockcroftGault();
+  });
+  ["cgAge", "cgSex", "cgWeight", "cgUnit", "cgScr"].forEach((id) => {
+    document.getElementById(id).addEventListener("input", calculateCockcroftGault);
+    document.getElementById(id).addEventListener("change", calculateCockcroftGault);
+  });
+  document.getElementById("applyCrclBtn").addEventListener("click", () => {
+    const val = calculateCockcroftGault();
+    if (val !== null) {
+      state.crcl = val;
+      document.getElementById("crclInput").value = val.toFixed(1);
+      calculateAndRender();
+      showToast(`Applied CrCl ${val.toFixed(1)} mL/min`);
+    }
+  });
 
   // Reset Button
   document.getElementById("resetBtn").addEventListener("click", () => {
@@ -610,6 +973,7 @@
     document.getElementById("tcSelect").value = state.tcIdx;
     document.getElementById("hdlSelect").value = state.hdlIdx;
     document.getElementById("sbpSelect").value = state.sbpIdx;
+    document.getElementById("crclInput").value = state.crcl;
 
     const resetGroup = (id, val) => {
       document.getElementById(id).querySelectorAll(".seg-btn").forEach((b) => {
@@ -620,6 +984,8 @@
     resetGroup("ethnicityGroup", state.ethnicity);
     resetGroup("smokeGroup", state.smoker);
     resetGroup("bpTxGroup", state.bpTx);
+    resetGroup("enhancerGroup", state.hasEnhancers);
+    resetGroup("ldlHighGroup", state.highLdl);
 
     calculateAndRender();
     showToast("Inputs reset");
@@ -627,24 +993,9 @@
 
   // Copy Result Button
   document.getElementById("copyBtn").addEventListener("click", async () => {
-    const ageText = document.getElementById("ageSelect").selectedOptions[0].text;
-    const tcText = document.getElementById("tcSelect").selectedOptions[0].text.split(" (")[0];
-    const hdlText = document.getElementById("hdlSelect").selectedOptions[0].text.split(" (")[0];
-    const sbpText = document.getElementById("sbpSelect").selectedOptions[0].text;
-    const riskVal = document.getElementById("riskOutput").textContent;
-    const tierVal = document.getElementById("tierBadge").textContent;
-    const ptsSummary = document.getElementById("pointsOutput").textContent;
-
-    const summaryText = [
-      `SG-FRS-2023 Assessment (${state.ethnicity} ${state.sex === "male" ? "Male" : "Female"}, ${ageText})`,
-      `10-Year CAD Risk: ${riskVal} — ${tierVal}`,
-      `${ptsSummary}`,
-      `Inputs: TC ${tcText} | HDL ${hdlText} | ${state.smoker === "smoker" ? "Smoker" : "Non-smoker"} | SBP ${sbpText} (${state.bpTx})`
-    ].join("\n");
-
     try {
-      await navigator.clipboard.writeText(summaryText);
-      showToast("Result copied to clipboard");
+      await navigator.clipboard.writeText(latestSummaryForCopy);
+      showToast("Summary & Rx copied");
     } catch {
       showToast("Unable to access clipboard");
     }
@@ -657,14 +1008,13 @@
     setTimeout(() => toast.classList.remove("show"), 2000);
   }
 
-  // Register Service Worker for Offline PWA Support
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     });
   }
 
-  // Initial Calculation
+  calculateCockcroftGault();
   calculateAndRender();
 </script>
 </body>
