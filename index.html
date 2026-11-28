@@ -334,7 +334,7 @@
   <div class="header-top">
     <div>
       <h1>SG-FRS-2023 + ACE Lipid Rx</h1>
-      <div class="subtitle">v1.7.12 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
+      <div class="subtitle">v1.7.13 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
     </div>
     <div class="header-actions">
       <button type="button" class="btn-sm" id="printBtn">Print</button>
@@ -351,7 +351,7 @@
     </div>
     <div id="tierBadge" class="badge badge-borderline">Incomplete — select all risk inputs</div>
   </div>
-  <div id="swStatus" role="status" aria-live="polite" style="display:block;margin-top:8px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#334155;font-size:.78rem;font-weight:600;">App v1.7.12 · Offline/cache status awaiting service-worker confirmation.</div>
+  <div id="swStatus" role="status" aria-live="polite" style="display:block;margin-top:8px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#334155;font-size:.78rem;font-weight:600;">App v1.7.13 · Checking service-worker cache status…</div>
   <div class="helper-note" style="margin-top:6px;">Browser requirement: Safari 14+ (iOS/iPadOS 14+), Chrome 67+, Edge 79+, or Firefox 68+. Older browsers may not support the exact-decimal CrCl calculation.</div>
 </header>
 
@@ -752,7 +752,7 @@
     moderate: "Atorvastatin 10–20 mg daily; Rosuvastatin 5–10 mg daily; Pitavastatin 1–4 mg daily; Pravastatin 40–80 mg daily (ACE moderate-intensity classification; verify product-specific local prescribing information); Simvastatin 20–40 mg daily; Lovastatin 40–80 mg daily with evening meal (30–49% LDL-C reduction; avoid simvastatin 80 mg)"
   };
 
-  const APP_VERSION = "v1.7.12";
+  const APP_VERSION = "v1.7.13";
 
   const defaultState = {
     excl: { ascvd: false, fh: false, dm: false, ckd: false },
@@ -1650,26 +1650,69 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   }
 
   if ("serviceWorker" in navigator) {
+    let swStatusRequestTimer = null;
+    let swStatusRequestId = 0;
+
+    function applySwStatus(data) {
+      if (!data) return;
+      const lastNetwork = data.lastNetworkRefresh || data.updatedAt || "unknown";
+      if (data.lastOutcome === "cache" || data.type === "APP_SHELL_CACHE") {
+        setSwStatus(`WARNING: app shell served from cache after network failure / timeout. Last successful network refresh: ${lastNetwork}. Verify the displayed app version before clinical use.`, true);
+      } else if (data.lastOutcome === "network" || data.type === "APP_SHELL_NETWORK") {
+        setSwStatus(`Online · app shell refreshed from network at ${data.lastNetworkRefresh || data.updatedAt || "a recent time"}.`);
+      } else if (data.lastOutcome === "install") {
+        setSwStatus(`Service worker active · app shell was precached at ${lastNetwork}. Current navigation source not yet established; verify connectivity before relying on updates.`);
+      } else {
+        setSwStatus(`Service worker active · cache status unavailable. Last successful network refresh: ${lastNetwork}.`, true);
+      }
+    }
+
+    function requestSwStatus() {
+      const worker = navigator.serviceWorker.controller;
+      if (!worker) {
+        setSwStatus("Service worker registered but does not yet control this page. Reload once while online to establish offline control.", true);
+        return;
+      }
+      const requestId = ++swStatusRequestId;
+      worker.postMessage({ type: "GET_APP_SHELL_STATUS", requestId });
+      if (swStatusRequestTimer) clearTimeout(swStatusRequestTimer);
+      swStatusRequestTimer = setTimeout(() => {
+        if (requestId === swStatusRequestId) {
+          setSwStatus("WARNING: service worker is controlling this page but did not confirm cache status. Do not assume this app shell is current.", true);
+        }
+      }, 3000);
+    }
+
     navigator.serviceWorker.addEventListener("message", (event) => {
       const data = event.data || {};
-      if (data.type === "APP_SHELL_NETWORK") {
-        setSwStatus(`Online · app shell refreshed from network at ${data.updatedAt || "a recent time"}.`);
-      } else if (data.type === "APP_SHELL_CACHE") {
-        setSwStatus(`WARNING: app shell served from cache after network failure / timeout. Last successful network refresh: ${data.updatedAt || "unknown"}. Verify the displayed app version before clinical use.`, true);
+      if (data.type === "APP_SHELL_STATUS") {
+        if (swStatusRequestTimer) clearTimeout(swStatusRequestTimer);
+        applySwStatus(data);
+      } else if (data.type === "APP_SHELL_NETWORK" || data.type === "APP_SHELL_CACHE") {
+        applySwStatus(data);
       }
     });
+
     navigator.serviceWorker.addEventListener("controllerchange", () => {
-      setSwStatus("Service worker updated; reload once to ensure the latest app shell is in use.", true);
+      setSwStatus("Service worker controller changed; checking app-shell status…");
+      requestSwStatus();
     });
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").then(() => {
-        if (!navigator.serviceWorker.controller) {
-          setSwStatus("Service worker registered; it will control this page after reload. Offline/cache status not yet confirmed.");
-        }
-      }).catch((error) => {
-        console.warn("SG-FRS service-worker registration failed; offline support may be unavailable:", error);
-        setSwStatus("Offline support could not be enabled. The calculator may still work online; reload when connected or contact the app maintainer.", true);
-      });
+
+    // Register promptly, then query persisted SW metadata after the page listener exists.
+    navigator.serviceWorker.register("./sw.js").then(async (registration) => {
+      try {
+        await navigator.serviceWorker.ready;
+      } catch (_) {}
+      if (navigator.serviceWorker.controller) {
+        requestSwStatus();
+      } else if (registration.active) {
+        setSwStatus("Service worker is active but has not taken control of this page yet. Reload once to enable offline status reporting.", true);
+      } else {
+        setSwStatus("Service worker registration completed; waiting for activation.", true);
+      }
+    }).catch((error) => {
+      console.warn("SG-FRS service-worker registration failed; offline support may be unavailable:", error);
+      setSwStatus("Offline support could not be enabled. The calculator may still work online; reload when connected or contact the app maintainer.", true);
     });
   } else {
     setSwStatus("This browser does not support service workers; offline support is unavailable.", true);
