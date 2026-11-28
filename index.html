@@ -334,7 +334,7 @@
   <div class="header-top">
     <div>
       <h1>SG-FRS-2023 + ACE Lipid Rx</h1>
-      <div class="subtitle">v1.7.10 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
+      <div class="subtitle">v1.7.11 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
     </div>
     <div class="header-actions">
       <button type="button" class="btn-sm" id="printBtn">Print</button>
@@ -762,7 +762,9 @@
     sbpIdx: null,
     ldlMmol: null,
     enhancers: [],
-    crcl: null
+    crcl: null,
+    crclBand: null,
+    crclSource: null
   };
 
   let state = {
@@ -774,17 +776,57 @@
 
   const fmtPts = (n) => (n > 0 ? `+${n} pt${n === 1 ? "" : "s"}` : `${n} pt${Math.abs(n) === 1 ? "" : "s"}`);
 
-  function formatCrclDisplay(crcl) {
+  // Convert a decimal input string to an exact BigInt fraction. This avoids
+  // binary floating-point artefacts at the clinically important 30/60 cut-offs.
+  function decimalToFraction(raw) {
+    const text = String(raw ?? "").trim();
+    const match = text.match(/^([+-]?)(\d+)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/);
+    if (!match) return null;
+    const sign = match[1] === "-" ? -1n : 1n;
+    const whole = match[2];
+    const decimal = match[3] || "";
+    const exponent = Number(match[4] || 0);
+    if (!Number.isSafeInteger(exponent) || Math.abs(exponent) > 100) return null;
+    let numerator = BigInt(whole + decimal) * sign;
+    let denominator = 10n ** BigInt(decimal.length);
+    if (exponent > 0) numerator *= 10n ** BigInt(exponent);
+    if (exponent < 0) denominator *= 10n ** BigInt(-exponent);
+    return { n: numerator, d: denominator };
+  }
+
+  function compareFractionToInteger(fraction, integer) {
+    if (!fraction || fraction.d <= 0n) return null;
+    const rhs = BigInt(integer) * fraction.d;
+    return fraction.n < rhs ? -1 : fraction.n > rhs ? 1 : 0;
+  }
+
+  function crclBandFromFraction(fraction) {
+    if (!fraction || fraction.n <= 0n || fraction.d <= 0n) return null;
+    if (compareFractionToInteger(fraction, 30) < 0) return "lt30";
+    if (compareFractionToInteger(fraction, 60) < 0) return "30to59";
+    return "ge60";
+  }
+
+  function crclBandFromDecimal(raw) {
+    return crclBandFromFraction(decimalToFraction(raw));
+  }
+
+  function fractionToNumber(fraction) {
+    return fraction ? Number(fraction.n) / Number(fraction.d) : NaN;
+  }
+
+  function formatCrclDisplay(crcl, exactBand = null) {
     if (!Number.isFinite(crcl)) return "Invalid";
     const rounded = Number(crcl.toFixed(3));
-    // If display rounding lands exactly on/across a decision boundary while the
-    // raw value remains below it, state the raw threshold classification explicitly.
-    if (crcl < 30 && rounded >= 30) return `${crcl.toFixed(3)} mL/min (actual value <30)`;
-    if (crcl < 60 && rounded >= 60) return `${crcl.toFixed(3)} mL/min (actual value <60)`;
+    // Add a boundary note only when the exact input/formula classification is
+    // below the threshold; do not let binary float noise mislabel an exact 30/60.
+    const band = exactBand || (crcl < 30 ? "lt30" : crcl < 60 ? "30to59" : "ge60");
+    if (band === "lt30" && rounded >= 30) return `${crcl.toFixed(3)} mL/min (actual value <30)`;
+    if (band === "30to59" && rounded >= 60) return `${crcl.toFixed(3)} mL/min (actual value <60)`;
     return `${crcl.toFixed(3)} mL/min`;
   }
 
-  function evaluateRosuvastatinRenal(crcl) {
+  function evaluateRosuvastatinRenal(crcl, exactBand = null) {
     if (crcl === null) {
       return {
         bandLabel: "Not Entered",
@@ -801,27 +843,28 @@
         html: "<strong>Invalid CrCl:</strong> Correct the input or calculate Cockcroft–Gault before selecting rosuvastatin dose."
       };
     }
-    if (crcl < 30) {
+    const renalBand = exactBand || (crcl < 30 ? "lt30" : crcl < 60 ? "30to59" : "ge60");
+    if (renalBand === "lt30") {
       return {
-        bandLabel: `CrCl ${formatCrclDisplay(crcl)} (<30)`,
+        bandLabel: `CrCl ${formatCrclDisplay(crcl, renalBand)} (<30)`,
         boxClass: "danger",
-        shortNote: `Rosuvastatin CONTRAINDICATED (CrCl ${formatCrclDisplay(crcl)} < 30 mL/min).`,
-        html: `<strong>Rosuvastatin CONTRAINDICATED (CrCl ${formatCrclDisplay(crcl)} &lt; 30):</strong> Avoid rosuvastatin. Consider alternative non-renally restricted lipid therapy (e.g., atorvastatin 10–80 mg; avoid fibrates when CrCl &lt;30 mL/min).`
+        shortNote: `Rosuvastatin CONTRAINDICATED (CrCl ${formatCrclDisplay(crcl, renalBand)} < 30 mL/min).`,
+        html: `<strong>Rosuvastatin CONTRAINDICATED (CrCl ${formatCrclDisplay(crcl, renalBand)} &lt; 30):</strong> Avoid rosuvastatin. Consider alternative non-renally restricted lipid therapy (e.g., atorvastatin 10–80 mg; avoid fibrates when CrCl &lt;30 mL/min).`
       };
     }
-    if (crcl < 60) {
+    if (renalBand === "30to59") {
       return {
-        bandLabel: `CrCl ${formatCrclDisplay(crcl)} (30–59)`,
+        bandLabel: `CrCl ${formatCrclDisplay(crcl, renalBand)} (30–59)`,
         boxClass: "warn",
-        shortNote: `Rosuvastatin capped at MAX 20 mg/day (CrCl ${formatCrclDisplay(crcl)} < 60 mL/min).`,
-        html: `<strong>Rosuvastatin Renal Cap — Max 20 mg Daily (CrCl ${formatCrclDisplay(crcl)} &lt; 60):</strong> Doses &gt;20 mg daily must not be used (avoid 40 mg high-intensity rosuvastatin; start conservatively at 5 mg daily in Asian patients with cautious titration).`
+        shortNote: `Rosuvastatin capped at MAX 20 mg/day (CrCl ${formatCrclDisplay(crcl, renalBand)} < 60 mL/min).`,
+        html: `<strong>Rosuvastatin Renal Cap — Max 20 mg Daily (CrCl ${formatCrclDisplay(crcl, renalBand)} &lt; 60):</strong> Doses &gt;20 mg daily must not be used (avoid 40 mg high-intensity rosuvastatin; start conservatively at 5 mg daily in Asian patients with cautious titration).`
       };
     }
     return {
-      bandLabel: `CrCl ${formatCrclDisplay(crcl)} (≥60)`,
+      bandLabel: `CrCl ${formatCrclDisplay(crcl, renalBand)} (≥60)`,
       boxClass: "",
       shortNote: `Rosuvastatin CrCl ≥60 mL/min: Asian start 5 mg/day, maintenance up to 20 mg/day (caution >20 mg/day).`,
-      html: `<strong>Rosuvastatin Renal &amp; Asian Dosing (CrCl ${formatCrclDisplay(crcl)} &ge;60):</strong> Asian initial dose <strong>5 mg once daily</strong>; maintenance <strong>up to 20 mg once daily</strong>. Doses <strong>&gt;20 mg daily</strong> require caution (specialist supervision and renal monitoring if 40 mg is used).`
+      html: `<strong>Rosuvastatin Renal &amp; Asian Dosing (CrCl ${formatCrclDisplay(crcl, renalBand)} &ge;60):</strong> Asian initial dose <strong>5 mg once daily</strong>; maintenance <strong>up to 20 mg once daily</strong>. Doses <strong>&gt;20 mg daily</strong> require caution (specialist supervision and renal monitoring if 40 mg is used).`
     };
   }
 
@@ -834,19 +877,39 @@
   function updateLdlFhAlert(ldl) {
     const alertBox = document.getElementById("ldlFhAlert");
     const copyButton = document.getElementById("copyLdlToUntreated");
+    const untreatedRaw = document.getElementById("fhUntreatedLdl").value.trim();
+    const untreated = untreatedRaw === "" ? null : Number(untreatedRaw);
+    const currentValid = ldl !== null && Number.isFinite(ldl);
+    const untreatedValid = untreated !== null && Number.isFinite(untreated) && untreated >= 0 && untreated <= 20;
+    const currentSevere = currentValid && ldl > 4.9;
+    const untreatedSevere = untreatedValid && untreated > 4.9;
+    const currentGac = currentValid && ldl >= 5.5;
+    const historicalGac = untreatedValid && untreated >= 5.5;
+
     alertBox.classList.remove("show");
     alertBox.innerHTML = "";
     copyButton.style.display = "none";
 
-    if (ldl === null || !Number.isFinite(ldl) || ldl <= 4.9) return;
+    if (!currentSevere && !untreatedSevere && !currentGac && !historicalGac) return;
 
-    let message = `<strong>FH assessment indicated:</strong> LDL-C ${formatClinicalNumber(ldl)} mmol/L is >4.9 mmol/L. Review secondary causes and assess for FH using DLCN or Simon Broome criteria. This LDL-C result alone does not establish an FH diagnosis.`;
-    if (ldl >= 5.5) {
-      message += `<br><br><strong>MOH FH genetic-testing threshold reached:</strong> LDL-C is ≥5.5 mmol/L. Consider referral through an approved Genomic Assessment Centre if the patient meets the current Singapore Citizen / PR and programme eligibility requirements. This threshold is a referral criterion, not an FH diagnosis; document whether the result is untreated and review the programme's current criteria.`;
+    const severeSources = [];
+    if (currentSevere) severeSources.push(`current measured LDL-C ${formatClinicalNumber(ldl)} mmol/L`);
+    if (untreatedSevere) severeSources.push(`documented untreated LDL-C ${formatClinicalNumber(untreated)} mmol/L`);
+    let message = "";
+    if (severeSources.length) {
+      message = `<strong>FH / secondary-cause assessment indicated:</strong> ${severeSources.join(" and ")} exceed 4.9 mmol/L. Review secondary causes and assess for FH using DLCN or Simon Broome criteria. LDL-C alone does not establish an FH diagnosis.`;
     }
+
+    if (currentGac || historicalGac) {
+      const sources = [];
+      if (currentGac) sources.push(`current measured LDL-C ${formatClinicalNumber(ldl)} mmol/L`);
+      if (historicalGac) sources.push(`documented historical untreated LDL-C ${formatClinicalNumber(untreated)} mmol/L`);
+      message += `${message ? "<br><br>" : ""}<strong>MOH Genomic Assessment Centre (GAC) LDL-C threshold reached:</strong> ${sources.join(" and ")} meet the ≥5.5 mmol/L threshold. A historical result must be supported by an objective laboratory report and be clearly documented as pre-treatment. Consider referral only if current Singapore Citizen / PR and programme eligibility criteria are met. This is a referral criterion, not an FH diagnosis.`;
+    }
+
     alertBox.innerHTML = message;
     alertBox.classList.add("show");
-    copyButton.style.display = "block";
+    if (currentSevere) copyButton.style.display = "block";
   }
 
   function calculateDLCN() {
@@ -892,30 +955,58 @@
     return d;
   }
 
+  let lastCalculatedCrclBand = null;
+
   function calculateCockcroftGault() {
-    const age = parseFloat(document.getElementById("cgAge").value);
+    const ageRaw = document.getElementById("cgAge").value.trim();
+    const weightRaw = document.getElementById("cgWeight").value.trim();
+    const scrText = document.getElementById("cgScr").value.trim();
+    const age = Number(ageRaw);
     const sex = document.getElementById("cgSex").value;
-    const weight = parseFloat(document.getElementById("cgWeight").value);
+    const weight = Number(weightRaw);
     const unit = document.getElementById("cgUnit").value;
-    const scrRaw = parseFloat(document.getElementById("cgScr").value);
+    const scrRaw = Number(scrText);
     document.getElementById("cgScrLabel").textContent = unit === "umol" ? "Serum Creatinine (μmol/L)" : "Serum Creatinine (mg/dL)";
-    if (!(Number.isFinite(age) && age >= 18 && age <= 120 &&
+    if (!(Number.isInteger(age) && age >= 18 && age <= 120 &&
           Number.isFinite(weight) && weight >= 20 && weight <= 250 &&
           Number.isFinite(scrRaw) && scrRaw > 0 && scrRaw <= (unit === "umol" ? 2000 : 25))) {
+      lastCalculatedCrclBand = null;
       document.getElementById("cgCalcOutput").textContent = "Calculated CrCl: — (enter weight & SCr)";
       return null;
     }
-    const scrMgdl = unit === "umol" ? scrRaw / 88.4 : scrRaw;
-    const factor = sex === "female" ? 0.85 : 1.0;
-    const crcl = (((140 - age) * weight) / (72 * scrMgdl)) * factor;
-    if (!Number.isFinite(crcl) || crcl <= 0 || age >= 140) {
+    const weightFraction = decimalToFraction(weightRaw);
+    const scrFraction = decimalToFraction(scrText);
+    if (!weightFraction || !scrFraction || age >= 140) {
+      lastCalculatedCrclBand = null;
       document.getElementById("cgCalcOutput").textContent = "Calculated CrCl: — (check inputs)";
       return null;
     }
-    // Preserve full calculation precision for every renal threshold comparison.
-    // Round only the human-readable output; never feed the rounded value into state.
-    document.getElementById("cgCalcOutput").textContent = `Calculated CrCl: ${formatCrclDisplay(crcl)}`;
+
+    // Exact Cockcroft–Gault rational value. For µmol/L, multiply by 88.4;
+    // for female patients, apply the exact 0.85 factor before classifying.
+    const factorNumerator = sex === "female" ? 85n : 1n;
+    const factorDenominator = sex === "female" ? 100n : 1n;
+    const conversionNumerator = unit === "umol" ? 884n : 1n;
+    const conversionDenominator = unit === "umol" ? 10n : 1n;
+    const exactCrcl = {
+      n: BigInt(140 - age) * weightFraction.n * conversionNumerator * scrFraction.d * factorNumerator,
+      d: weightFraction.d * conversionDenominator * 72n * scrFraction.n * factorDenominator
+    };
+    const crcl = fractionToNumber(exactCrcl);
+    lastCalculatedCrclBand = crclBandFromFraction(exactCrcl);
+    if (!Number.isFinite(crcl) || crcl <= 0 || age >= 140 || !lastCalculatedCrclBand) {
+      lastCalculatedCrclBand = null;
+      document.getElementById("cgCalcOutput").textContent = "Calculated CrCl: — (check inputs)";
+      return null;
+    }
+    document.getElementById("cgCalcOutput").textContent = `Calculated CrCl: ${formatCrclDisplay(crcl, lastCalculatedCrclBand)}`;
     return crcl;
+  }
+
+  function htmlToPlainText(html) {
+    const node = document.createElement("div");
+    node.innerHTML = html || "";
+    return (node.innerText || node.textContent || "").replace(/\s+/g, " ").trim();
   }
 
   function renderUnsafe() {
@@ -1157,10 +1248,12 @@
 
     document.getElementById("enhancerCountPill").textContent = `${state.enhancers.length} Selected`;
 
-    const renal = evaluateRosuvastatinRenal(state.crcl);
-    if (Number.isFinite(state.crcl) && state.crcl < 60) bullets.push("<strong>Renal impairment prompt:</strong> CrCl <60 mL/min warrants review for CKD and confirmation using eGFR / urine ACR and chronicity. Cockcroft–Gault CrCl alone does not establish CKD or replace eGFR/ACR criteria.");
-    if (Number.isFinite(state.crcl) && state.crcl < 30) bullets.push("<strong>Lovastatin renal caution (ACE Supplement 1, Table 2):</strong> In CrCl <30 mL/min, use caution with lovastatin doses >20 mg/day; the moderate-intensity range listed above includes 40–80 mg/day, so do not treat that range as routinely suitable in severe renal impairment. Confirm the current product information and specialist advice.");
-    if (Number.isFinite(state.crcl) && state.crcl < 60) bullets.push("<strong>Alternative statin renal-dose checks (ACE Supplement Table 2):</strong> Pitavastatin: use 1–2 mg/day when CrCl is 15–60 mL/min; do not present 4 mg as a routine option in this range. Pravastatin: consider a 10 mg initial dose in renal impairment, then titrate cautiously according to response and local product information. Simvastatin: if eGFR is <60 mL/min/1.73m², use caution with doses >20 mg/day; CrCl alone is not interchangeable with eGFR for this specific caveat. Confirm the current product information and interactions before prescribing.");
+    const renal = evaluateRosuvastatinRenal(state.crcl, state.crclBand);
+    const crclBelow30 = state.crclBand === "lt30";
+    const crclBelow60 = crclBelow30 || state.crclBand === "30to59";
+    if (Number.isFinite(state.crcl) && crclBelow60) bullets.push("<strong>Renal impairment prompt:</strong> CrCl <60 mL/min warrants review for CKD and confirmation using eGFR / urine ACR and chronicity. Cockcroft–Gault CrCl alone does not establish CKD or replace eGFR/ACR criteria.");
+    if (Number.isFinite(state.crcl) && crclBelow30) bullets.push("<strong>Lovastatin renal caution (ACE Supplement 1, Table 2):</strong> In CrCl <30 mL/min, use caution with lovastatin doses >20 mg/day; the moderate-intensity range listed above includes 40–80 mg/day, so do not treat that range as routinely suitable in severe renal impairment. Confirm the current product information and specialist advice.");
+    if (Number.isFinite(state.crcl) && crclBelow60) bullets.push("<strong>Alternative statin renal-dose checks (ACE Supplement Table 2):</strong> Pitavastatin: use 1–2 mg/day when CrCl is 15–60 mL/min; do not present 4 mg as a routine option in this range. Pravastatin: consider a 10 mg initial dose in renal impairment, then titrate cautiously according to response and local product information. Simvastatin: if eGFR is <60 mL/min/1.73m², use caution with doses >20 mg/day; CrCl alone is not interchangeable with eGFR for this specific caveat. Confirm the current product information and interactions before prescribing.");
     document.getElementById("crclBandPill").textContent = renal.bandLabel;
     const renalBox = document.getElementById("rosuRenalBox");
     renalBox.className = `renal-box ${renal.boxClass}`;
@@ -1213,7 +1306,9 @@
       `DLCN: ${dlcn.assessed && dlcn.validUntreated ? `${dlcn.total} (${dlcn.category})` : "not assessed / invalid input"}`,
       `CKD dialysis-dependent: ${document.getElementById("ckdDialysis").checked ? "Yes" : "No / not marked"}`,
       `Secondary causes reviewed: ${Array.from(document.querySelectorAll(".secondary-cause:checked")).map(x => x.value).join(", ") || "none marked"}`,
-      renal.shortNote
+      `Renal safety: ${renal.shortNote}`,
+      `FH / GAC alert: ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
+      `Clinical pathway notes and safety warnings:\n${bullets.map(htmlToPlainText).filter(Boolean).map((line) => `- ${line}`).join("\n") || "- None"}`
     ].join("\n");
   }
 
@@ -1290,7 +1385,7 @@
   bindSeg("sexGroup", "sex");
   document.getElementById("sexGroup").addEventListener("click", () => {
     document.getElementById("cgSex").value = state.sex;
-    calculateCockcroftGault();
+    invalidateAppliedCrclForCalculatorChange();
   });
   bindSeg("ethnicityGroup", "ethnicity");
   bindSeg("smokeGroup", "smoker");
@@ -1377,16 +1472,23 @@
     const err = document.getElementById("crclError");
     if (raw === "") {
       state.crcl = null;
+      state.crclBand = null;
+      state.crclSource = null;
       err.classList.remove("show");
       render();
       return;
     }
-    const v = parseFloat(raw);
-    if (!Number.isFinite(v) || v < 1 || v > 250) {
+    const v = Number(raw);
+    const exactBand = crclBandFromDecimal(raw);
+    if (!Number.isFinite(v) || v < 1 || v > 250 || !exactBand) {
       state.crcl = NaN;
+      state.crclBand = null;
+      state.crclSource = null;
       err.classList.add("show");
     } else {
       state.crcl = v;
+      state.crclBand = exactBand;
+      state.crclSource = "manual";
       err.classList.remove("show");
     }
     render();
@@ -1396,9 +1498,21 @@
     document.getElementById("crclPanel").classList.toggle("open");
     calculateCockcroftGault();
   });
+  function invalidateAppliedCrclForCalculatorChange() {
+    if (state.crclSource === "calculator") {
+      state.crcl = null;
+      state.crclBand = null;
+      state.crclSource = null;
+      document.getElementById("crclInput").value = "";
+      document.getElementById("crclError").classList.remove("show");
+      render();
+    }
+    calculateCockcroftGault();
+  }
+
   ["cgAge", "cgSex", "cgWeight", "cgUnit", "cgScr"].forEach((id) => {
-    document.getElementById(id).addEventListener("input", calculateCockcroftGault);
-    document.getElementById(id).addEventListener("change", calculateCockcroftGault);
+    document.getElementById(id).addEventListener("input", invalidateAppliedCrclForCalculatorChange);
+    document.getElementById(id).addEventListener("change", invalidateAppliedCrclForCalculatorChange);
   });
   document.getElementById("applyCrclBtn").addEventListener("click", () => {
     const val = calculateCockcroftGault();
@@ -1406,12 +1520,16 @@
       // Keep the unrounded CrCl in application state and the editable field.
       // Formatting is confined to the visible result/toast.
       state.crcl = val;
+      state.crclBand = lastCalculatedCrclBand;
+      state.crclSource = "calculator";
       document.getElementById("crclInput").value = String(val);
       document.getElementById("crclError").classList.remove("show");
       render();
-      showToast(`Applied CrCl ${formatCrclDisplay(val)}`);
+      showToast(`Applied CrCl ${formatCrclDisplay(val, lastCalculatedCrclBand)}`);
     } else {
       state.crcl = null;
+      state.crclBand = null;
+      state.crclSource = null;
       document.getElementById("crclInput").value = "";
       document.getElementById("crclError").classList.add("show");
       render();
@@ -1421,6 +1539,7 @@
 
   document.getElementById("resetBtn").addEventListener("click", () => {
     state = { ...defaultState, excl: { ...defaultState.excl }, enhancers: [] };
+    lastCalculatedCrclBand = null;
     ["exclAscvd", "exclFh", "exclDm", "exclCkd", "ascvdAcs", "dmAdditionalRisk", "ckdDialysis"].forEach((id) => { document.getElementById(id).checked = false; });
     document.querySelectorAll(".enh-chk").forEach((c) => { c.checked = false; });
     ["ageSelect", "tcSelect", "hdlSelect", "sbpSelect"].forEach((id) => { document.getElementById(id).value = ""; });
