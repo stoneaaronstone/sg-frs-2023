@@ -1,4 +1,4 @@
-const CACHE_NAME = "sg-frs-2023-v4";
+const CACHE_NAME = "sg-frs-2023-v5";
 const ASSETS = [
   "./",
   "./index.html",
