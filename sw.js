@@ -1,15 +1,17 @@
-/* SG-FRS-2023 PWA service worker v15
+
+/* SG-FRS-2023 PWA service worker v16
  * - Requires the core index.html app shell to precache successfully.
- * - Network-first only for the app-shell navigation and index.html.
- * - Fresh app-shell responses update both ./ and ./index.html cache entries.
- * - HTTP error responses trigger cached app-shell fallback.
- * - Offline navigation ignores query strings; non-shell pages are never cached as the app.
- * - Bounded network wait prevents indefinite hangs on very slow connections.
+ * - Network-first for app-shell navigation and index.html only.
+ * - Refreshes both ./ and ./index.html cache entries on successful network responses.
+ * - Falls back to the cached shell on network errors, timeout, or non-OK HTTP responses.
+ * - Notifies open clients when the cached shell is used and reports its last successful refresh.
+ * - Other navigations are network-only; non-shell pages are never cached as the app.
  */
 
-const CACHE_NAME = "sg-frs-2023-v15";
+const CACHE_NAME = "sg-frs-2023-v16";
 const APP_ROOT = new URL("./", self.registration.scope).toString();
 const APP_INDEX = new URL("./index.html", self.registration.scope).toString();
+const APP_META = new URL("./.app-shell-meta", self.registration.scope).toString();
 
 const APP_SHELL = [
   "./index.html",
@@ -22,7 +24,6 @@ const NETWORK_TIMEOUT_MS = 4000;
 
 async function fetchWithTimeout(request) {
   const controller = new AbortController();
-
   const timeout = setTimeout(
     () => controller.abort(),
     NETWORK_TIMEOUT_MS
@@ -37,22 +38,63 @@ async function fetchWithTimeout(request) {
   }
 }
 
-async function getCachedAppShell(cache, request) {
-  return (
-    await caches.match(request, {
-      ignoreSearch: true
-    }) ||
-    await cache.match(APP_ROOT) ||
-    await cache.match(APP_INDEX)
+async function writeLastUpdated(cache) {
+  const updatedAt = new Date().toISOString();
+
+  await cache.put(
+    APP_META,
+    new Response(updatedAt, {
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8"
+      }
+    })
   );
+
+  return updatedAt;
 }
 
-/* INSTALL */
+async function readLastUpdated(cache) {
+  try {
+    const response = await cache.match(APP_META);
+    return response ? await response.text() : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function notifyClients(message) {
+  const clients = await self.clients.matchAll({
+    type: "window",
+    includeUncontrolled: true
+  });
+
+  for (const client of clients) {
+    client.postMessage(message);
+  }
+}
+
+async function cachedShellResponse(request, cache) {
+  const cached =
+    await caches.match(request, { ignoreSearch: true }) ||
+    await cache.match(APP_ROOT) ||
+    await cache.match(APP_INDEX);
+
+  if (!cached) return null;
+
+  const updatedAt = await readLastUpdated(cache);
+
+  await notifyClients({
+    type: "APP_SHELL_CACHE",
+    updatedAt
+  });
+
+  return cached;
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
 
-    // Core app shell is mandatory.
     const core = await fetch("./index.html", {
       cache: "reload"
     });
@@ -63,11 +105,11 @@ self.addEventListener("install", (event) => {
       );
     }
 
-    // Keep both root and index.html copies synchronised.
     await cache.put(APP_INDEX, core.clone());
     await cache.put(APP_ROOT, core.clone());
 
-    // Optional assets must not prevent installation.
+    await writeLastUpdated(cache);
+
     await Promise.all(
       APP_SHELL
         .filter((asset) => asset !== "./index.html")
@@ -97,7 +139,6 @@ self.addEventListener("install", (event) => {
   })());
 });
 
-/* ACTIVATE */
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
@@ -116,7 +157,6 @@ self.addEventListener("activate", (event) => {
   })());
 });
 
-/* FETCH */
 self.addEventListener("fetch", (event) => {
   const request = event.request;
 
@@ -138,7 +178,6 @@ self.addEventListener("fetch", (event) => {
 
   const isIndex = url.pathname === indexPath;
 
-  /* APP SHELL: NETWORK FIRST */
   if (isShellNavigation || isIndex) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
@@ -147,36 +186,35 @@ self.addEventListener("fetch", (event) => {
         const fresh = await fetchWithTimeout(request);
 
         if (fresh && fresh.ok) {
-          // Update both entries so root and index.html cannot diverge.
           await cache.put(APP_INDEX, fresh.clone());
           await cache.put(APP_ROOT, fresh.clone());
+
+          const updatedAt = await writeLastUpdated(cache);
+
+          await notifyClients({
+            type: "APP_SHELL_NETWORK",
+            updatedAt
+          });
 
           return fresh;
         }
 
-        // HTTP errors (e.g. 503) should use the cached app shell.
-        const cached = await getCachedAppShell(cache, request);
+        // HTTP errors such as 503 must not replace a working cached shell.
+        const fallback = await cachedShellResponse(
+          request,
+          cache
+        );
 
-        if (cached) {
-          console.warn(
-            `[SW] Network returned ${fresh.status}; serving cached app shell.`
-          );
-          return cached;
-        }
+        if (fallback) return fallback;
 
-        // No cached shell exists: return the original HTTP error response.
         return fresh;
-
       } catch (error) {
-        const cached = await getCachedAppShell(cache, request);
+        const fallback = await cachedShellResponse(
+          request,
+          cache
+        );
 
-        if (cached) {
-          console.warn(
-            "[SW] Network unavailable; serving cached app shell.",
-            error
-          );
-          return cached;
-        }
+        if (fallback) return fallback;
 
         throw error;
       }
@@ -186,10 +224,9 @@ self.addEventListener("fetch", (event) => {
   }
 
   // Other navigations are network-only.
-  // They must never overwrite the cached app shell.
+  // Never let an unrelated HTML page replace the app shell.
   if (request.mode === "navigate") return;
 
-  /* STATIC ASSETS: CACHE FIRST */
   event.respondWith((async () => {
     const cached = await caches.match(request);
 
