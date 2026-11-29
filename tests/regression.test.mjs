@@ -150,7 +150,7 @@ test("SG-FRS score tables cover every encoded input combination and ethnicity", 
 });
 
 test("SG-FRS-2023 point allocations and ethnicity-specific risk tables match the official ACE score sheets", () => {
-  const data = loadScoreData();
+  const data = JSON.parse(JSON.stringify(loadScoreData()));
   assert.deepEqual(data.ageStratumMap, [0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
 
   const expected = {
