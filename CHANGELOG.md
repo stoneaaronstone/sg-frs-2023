@@ -1,0 +1,28 @@
+# Changelog
+
+All notable application changes are documented here. Dates use the release date in Singapore time.
+
+## [1.7.26] - 2026-11-29
+
+### Added
+- Automatically synchronise the SG-FRS age-band selector from the shared exact patient-age field whenever the SG-FRS primary-prevention pathway applies.
+- Add dependency-free Node.js regression tests and a GitHub Actions workflow for core calculation and release invariants.
+- Add repository security-reporting guidance, a custom 404 page, \`robots.txt\` and \`sitemap.xml\`.
+
+### Changed
+- Exact ages 20–34 map to the first SG-FRS age band; ages 35–79 map to their corresponding five-year band.
+- Ages outside the SG-FRS 20–79 range do not receive an age band.
+- Preserve a manually selected age band if the exact-age field is blank.
+- Do not auto-select SG-FRS age bands while a condition-specific pathway makes SG-FRS inapplicable.
+- Allow any display orientation for installed PWA use.
+- Bump the application version to v1.7.26 and service-worker cache to v21.
+
+### Clinical scope
+- No SG-FRS numerical tables, clinical thresholds, DLCN scoring rules or ACE treatment recommendations were changed in this release.
+- Automated tests are software regression checks, not independent clinical validation.
+
+## [1.7.25] - 2026-11-29
+
+- FH-specific risk assessment remains available independently of the SG-FRS Part A inputs.
+- Correct FH risk-factor assessment and LDL-only DLCN interpretation.
+- Update pravastatin dose wording to require verification against current Singapore product information.
