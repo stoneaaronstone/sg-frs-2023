@@ -191,9 +191,9 @@ The web app's privacy notice is published separately at:
 
 **https://stoneaaronstone.github.io/sg-frs-2023/privacy.html**
 
-That URL will become live after `privacy.html` is committed to the
-GitHub Pages repository. Update it if the hosting path or repository
-name changes. If analytics, advertising, crash reporting, accounts,
+The policy file is present in the repository. Confirm the deployed
+page after each GitHub Pages publication. Update it if the hosting path
+or repository name changes. If analytics, advertising, crash reporting, accounts,
 cloud sync or an Android wrapper are added, revise the policy and the
 relevant store disclosures before release.
 
