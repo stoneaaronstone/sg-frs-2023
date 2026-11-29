@@ -2238,6 +2238,8 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     ["exclAscvd", "exclFh", "exclDm", "exclCkd", "ascvdAcs", "dmAdditionalRisk", "ckdDialysis"].forEach((id) => { document.getElementById(id).checked = false; });
     document.querySelectorAll(".enh-chk").forEach((c) => { c.checked = false; });
     ["ageSelect", "tcSelect", "hdlSelect", "sbpSelect"].forEach((id) => { document.getElementById(id).value = ""; });
+    ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"].forEach((id) => { document.getElementById(id).value = ""; });
+    ["fhRiskNoDm", "fhRiskNoCkd"].forEach((id) => { document.getElementById(id).checked = false; });
     ["sexGroup", "ethnicityGroup", "smokeGroup", "bpTxGroup"].forEach((id) => document.querySelectorAll(`#${id} .seg-btn`).forEach((b) => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); }));
     document.getElementById("ldlInput").value = "";
     document.getElementById("crclInput").value = "";
