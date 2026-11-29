@@ -66,6 +66,7 @@
       color: var(--text);
       padding-bottom: 40px;
     }
+    [hidden] { display: none !important; }
     header {
       background: var(--primary);
       color: #fff;
@@ -154,6 +155,15 @@
       letter-spacing: 0.06em;
       color: #475569;
       padding: 4px 2px 0;
+    }
+    .ascvd-na-note {
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.82rem;
+      line-height: 1.45;
     }
     .card {
       background: var(--surface);
@@ -316,6 +326,25 @@
       white-space: nowrap;
     }
 
+    .fh-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .fh-toggle-btn {
+      min-height: 36px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--primary);
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .fh-body[hidden] { display: none !important; }
     .fh-panel {
       margin-top: 10px;
       padding: 12px;
@@ -548,6 +577,7 @@
       }
       main > .intro-note,
       main > .section-banner,
+      main > .ascvd-na-note,
       main > .screening-card,
       main > .part-a-grid,
       main > .fh-assessment-card,
@@ -626,7 +656,7 @@
     }
 
     @media print {
-      .header-actions, .crcl-toggle-btn, .crcl-panel, #resetBtn, #copyBtn, #printBtn, .install-card, .install-footer-link, .toast { display: none !important; }
+      .header-actions, .crcl-toggle-btn, .crcl-panel, .fh-toggle-btn, #resetBtn, #copyBtn, #printBtn, .install-card, .install-footer-link, .toast { display: none !important; }
       header { position: static; display: block; box-shadow: none; break-inside: avoid; }
       main { display: flex; width: auto; max-width: 580px; }
       .summary-card { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
@@ -641,7 +671,7 @@
   <div class="header-top">
     <div>
       <h1>SG-FRS-2023 Cardiovascular Risk Calculator</h1>
-      <div class="subtitle">v1.7.20 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
+      <div class="subtitle">v1.7.21 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
     </div>
     <div class="header-actions">
       <button type="button" class="btn-sm" id="printBtn">Print</button>
@@ -687,8 +717,11 @@
 
   </section>
 
-  <div class="section-banner">Part A: SG-FRS-2023 Risk Score Inputs (Ages 20–79)</div>
-  <div class="part-a-grid">
+  <div class="section-banner" id="partABanner">Part A: SG-FRS-2023 Risk Score Inputs (Ages 20–79)</div>
+  <div class="ascvd-na-note" id="ascvdPartANote" role="note" hidden>
+    <strong>SG-FRS primary-prevention risk calculation is not applicable:</strong> Established ASCVD is selected, so Part A primary-prevention SG-FRS risk score inputs are hidden while lipid management, LDL-C, FH assessment, and renal dosing remain available below.
+  </div>
+  <div class="part-a-grid" id="partAGrid">
   <section class="card risk-input-card">
     <div class="field-header">
       <span class="field-title">1. Biological Sex</span>
@@ -834,62 +867,67 @@
   <section class="card fh-assessment-card" id="severeLdlCard">
     <div class="field-header">
       <span class="field-title">High LDL-C / Familial Hypercholesterolaemia Assessment</span>
-      <span class="pt-pill" id="fhScorePill">DLCN not assessed</span>
-    </div>
-    <div class="helper-note">For LDL-C &gt;4.9 mmol/L, ACE advises excluding secondary causes and evaluating for FH. This structured screen supports clinical assessment; it does not establish or exclude FH.</div>
-    <div class="fh-panel">
-      <strong style="font-size:0.84rem;">Dutch Lipid Clinic Network (DLCN) estimate</strong>
-      <div class="field-note">Use the highest applicable score within each clinical domain. Enter an untreated / pre-treatment LDL-C; do not use an on-treatment value for LDL scoring. Premature coronary disease: men &lt;55 years, women &lt;60 years. Premature cerebral / peripheral vascular disease: men &lt;55 years, women &lt;60 years.</div>
-      <div class="fh-grid">
-        <div>
-          <label class="mini-lbl" for="fhUntreatedLdl">Untreated LDL-C (mmol/L)</label>
-          <input type="number" id="fhUntreatedLdl" min="0" max="20" step="0.1" placeholder="If known" />
-        </div>
-        <div>
-          <label class="mini-lbl" for="fhAge">Exact age (years, for FH target)</label>
-          <input type="number" id="fhAge" min="18" max="120" step="1" placeholder="If known" />
-        </div>
-        <div>
-          <label class="mini-lbl" for="fhFamily">Family history (highest applicable)</label>
-          <select id="fhFamily">
-            <option value="0">None / unknown (0)</option>
-            <option value="1">1st-degree relative premature ASCVD or LDL-C &gt;95th percentile (1)</option>
-            <option value="2">1st-degree relative tendon xanthoma / corneal arcus, or child &lt;18 with LDL-C &gt;95th percentile (2)</option>
-          </select>
-        </div>
-        <div>
-          <label class="mini-lbl" for="fhClinical">Personal clinical history (highest)</label>
-          <select id="fhClinical">
-            <option value="0">None (0)</option>
-            <option value="1">Premature cerebral / peripheral vascular disease (1)</option>
-            <option value="2">Premature coronary artery disease (2)</option>
-          </select>
-        </div>
-        <div>
-          <label class="mini-lbl" for="fhPhysical">Physical examination (highest)</label>
-          <select id="fhPhysical">
-            <option value="0">None / not assessed (0)</option>
-            <option value="4">Corneal arcus before age 45 (4)</option>
-            <option value="6">Tendon xanthomata (6)</option>
-          </select>
-        </div>
+      <div class="fh-header-actions">
+        <span class="pt-pill" id="fhScorePill">DLCN not assessed</span>
+        <button type="button" class="fh-toggle-btn" id="fhToggleBtn" aria-expanded="false" aria-controls="fhAssessmentBody">Show FH / DLCN</button>
       </div>
-      <label class="chk-item"><input type="checkbox" id="fhGenetic" /><span>Pathogenic variant in LDLR, APOB or PCSK9 (+8 DLCN points)</span></label>
-      <div class="fh-result" id="fhScoreResult" aria-live="polite">DLCN score: not assessed. Enter untreated LDL-C and clinical history where known.</div>
     </div>
-    <div class="fh-panel">
-      <strong style="font-size:0.84rem;">Secondary causes to review (LDL-C &gt;4.9 mmol/L)</strong>
-      <div class="secondary-checks">
-        <label><input type="checkbox" class="secondary-cause" value="Hypothyroidism (TSH)" /> Hypothyroidism (TSH)</label>
-        <label><input type="checkbox" class="secondary-cause" value="Nephrotic-range proteinuria / nephrotic syndrome" /> Nephrotic syndrome (urine protein/ACR, albumin)</label>
-        <label><input type="checkbox" class="secondary-cause" value="Cholestatic liver disease / primary biliary cholangitis" /> Cholestatic liver disease / PBC (ALP, bilirubin)</label>
-        <label><input type="checkbox" class="secondary-cause" value="Medication-associated dyslipidaemia" /> Medication-associated dyslipidaemia</label>
-        <label><input type="checkbox" class="secondary-cause" value="Dietary saturated fat / dietary pattern" /> Diet (saturated fat / dietary pattern)</label>
-        <label><input type="checkbox" class="secondary-cause" value="Other hepatic / systemic causes" /> Other hepatic / systemic causes</label>
+    <div id="fhAssessmentBody" class="fh-body" hidden>
+      <div class="helper-note">For LDL-C &gt;4.9 mmol/L, ACE advises excluding secondary causes and evaluating for FH. An LDL-C value &le;4.9 mmol/L does not exclude FH, especially in patients already on lipid-lowering therapy. This structured screen supports clinical assessment; it does not establish or exclude FH.</div>
+      <div class="fh-panel">
+        <strong style="font-size:0.84rem;">Dutch Lipid Clinic Network (DLCN) estimate</strong>
+        <div class="field-note">Use the highest applicable score within each clinical domain. Enter an untreated / pre-treatment LDL-C; do not use an on-treatment value for LDL scoring. Premature coronary disease: men &lt;55 years, women &lt;60 years. Premature cerebral / peripheral vascular disease: men &lt;55 years, women &lt;60 years.</div>
+        <div class="fh-grid">
+          <div>
+            <label class="mini-lbl" for="fhUntreatedLdl">Untreated LDL-C (mmol/L)</label>
+            <input type="number" id="fhUntreatedLdl" min="0" max="20" step="0.1" placeholder="If known" />
+          </div>
+          <div>
+            <label class="mini-lbl" for="fhAge">Exact age (years, for FH target)</label>
+            <input type="number" id="fhAge" min="18" max="120" step="1" placeholder="If known" />
+          </div>
+          <div>
+            <label class="mini-lbl" for="fhFamily">Family history (highest applicable)</label>
+            <select id="fhFamily">
+              <option value="0">None / unknown (0)</option>
+              <option value="1">1st-degree relative premature ASCVD or LDL-C &gt;95th percentile (1)</option>
+              <option value="2">1st-degree relative tendon xanthoma / corneal arcus, or child &lt;18 with LDL-C &gt;95th percentile (2)</option>
+            </select>
+          </div>
+          <div>
+            <label class="mini-lbl" for="fhClinical">Personal clinical history (highest)</label>
+            <select id="fhClinical">
+              <option value="0">None (0)</option>
+              <option value="1">Premature cerebral / peripheral vascular disease (1)</option>
+              <option value="2">Premature coronary artery disease (2)</option>
+            </select>
+          </div>
+          <div>
+            <label class="mini-lbl" for="fhPhysical">Physical examination (highest)</label>
+            <select id="fhPhysical">
+              <option value="0">None / not assessed (0)</option>
+              <option value="4">Corneal arcus before age 45 (4)</option>
+              <option value="6">Tendon xanthomata (6)</option>
+            </select>
+          </div>
+        </div>
+        <label class="chk-item"><input type="checkbox" id="fhGenetic" /><span>Pathogenic variant in LDLR, APOB or PCSK9 (+8 DLCN points)</span></label>
+        <div class="fh-result" id="fhScoreResult" aria-live="polite">DLCN score: not assessed. Enter untreated LDL-C and clinical history where known.</div>
       </div>
-      <div class="field-note">Checklist only: checked items mean reviewed / considered, not that the cause is present or excluded. Investigate according to history and examination.</div>
+      <div class="fh-panel">
+        <strong style="font-size:0.84rem;">Secondary causes to review (LDL-C &gt;4.9 mmol/L)</strong>
+        <div class="secondary-checks">
+          <label><input type="checkbox" class="secondary-cause" value="Hypothyroidism (TSH)" /> Hypothyroidism (TSH)</label>
+          <label><input type="checkbox" class="secondary-cause" value="Nephrotic-range proteinuria / nephrotic syndrome" /> Nephrotic syndrome (urine protein/ACR, albumin)</label>
+          <label><input type="checkbox" class="secondary-cause" value="Cholestatic liver disease / primary biliary cholangitis" /> Cholestatic liver disease / PBC (ALP, bilirubin)</label>
+          <label><input type="checkbox" class="secondary-cause" value="Medication-associated dyslipidaemia" /> Medication-associated dyslipidaemia</label>
+          <label><input type="checkbox" class="secondary-cause" value="Dietary saturated fat / dietary pattern" /> Diet (saturated fat / dietary pattern)</label>
+          <label><input type="checkbox" class="secondary-cause" value="Other hepatic / systemic causes" /> Other hepatic / systemic causes</label>
+        </div>
+        <div class="field-note">Checklist only: checked items mean reviewed / considered, not that the cause is present or excluded. Investigate according to history and examination.</div>
+      </div>
+      <div class="helper-note"><strong>Singapore FH genetic testing programme:</strong> MOH subsidised proband testing is a separate eligibility pathway for Singapore Citizens / PRs with LDL-C ≥5.5 mmol/L. Clinical suspicion at &gt;4.9 mmol/L should still prompt FH assessment even if the programme threshold is not met. Consider referral to a lipid / cardiovascular genetics service and cascade screening when FH is diagnosed.</div>
     </div>
-    <div class="helper-note"><strong>Singapore FH genetic testing programme:</strong> MOH subsidised proband testing is a separate eligibility pathway for Singapore Citizens / PRs with LDL-C ≥5.5 mmol/L. Clinical suspicion at &gt;4.9 mmol/L should still prompt FH assessment even if the programme threshold is not met. Consider referral to a lipid / cardiovascular genetics service and cascade screening when FH is diagnosed.</div>
   </section>
 
   <section class="card crcl-card">
@@ -988,7 +1026,7 @@
   </div>
   <div class="footer-meta">
     <strong>Browser compatibility:</strong> Safari 14+ (iOS/iPadOS 14+), Chrome 67+, Edge 79+, or Firefox 68+. Older browsers may not support the exact-decimal Cockcroft–Gault calculation.
-    <br />Independent, unofficial tool · App v1.7.20
+    <br />Independent, unofficial tool · App v1.7.21
     <br />
     <button type="button" class="install-footer-link"
             id="showInstallHelpBtn" style="display:none;">
@@ -1103,7 +1141,7 @@
     moderate: "Atorvastatin 10–20 mg daily; Rosuvastatin 5–10 mg daily; Pitavastatin 1–4 mg daily; Pravastatin 40–80 mg daily (ACE moderate-intensity classification; verify product-specific local prescribing information); Simvastatin 20–40 mg daily; Lovastatin 40–80 mg daily with evening meal (30–49% LDL-C reduction; avoid simvastatin 80 mg)"
   };
 
-  const APP_VERSION = "v1.7.20";
+  const APP_VERSION = "v1.7.21";
 
   const defaultState = {
     excl: { ascvd: false, fh: false, dm: false, ckd: false },
@@ -1128,6 +1166,7 @@
     enhancers: []
   };
   let latestSummary = "";
+  let fhExpanded = false;
 
   const fmtPts = (n) => (n > 0 ? `+${n} pt${n === 1 ? "" : "s"}` : `${n} pt${Math.abs(n) === 1 ? "" : "s"}`);
 
@@ -1267,6 +1306,35 @@
     if (currentSevere) copyButton.style.display = "block";
   }
 
+  function setSectionInteractiveHidden(el, shouldHide) {
+    if (!el) return;
+    el.hidden = shouldHide;
+    if ("inert" in el) {
+      el.inert = shouldHide;
+    }
+  }
+
+  function updateProgressiveDisclosure() {
+    const ascvdActive = Boolean(state.excl.ascvd);
+    const partABanner = document.getElementById("partABanner");
+    const partAGrid = document.getElementById("partAGrid");
+    const ascvdPartANote = document.getElementById("ascvdPartANote");
+
+    setSectionInteractiveHidden(partABanner, ascvdActive);
+    setSectionInteractiveHidden(partAGrid, ascvdActive);
+    if (ascvdPartANote) {
+      ascvdPartANote.hidden = !ascvdActive;
+    }
+
+    const fhBody = document.getElementById("fhAssessmentBody");
+    const fhToggleBtn = document.getElementById("fhToggleBtn");
+    setSectionInteractiveHidden(fhBody, !fhExpanded);
+    if (fhToggleBtn) {
+      fhToggleBtn.setAttribute("aria-expanded", fhExpanded ? "true" : "false");
+      fhToggleBtn.textContent = fhExpanded ? "Hide FH / DLCN" : "Show FH / DLCN";
+    }
+  }
+
   function calculateDLCN() {
     const untreatedRaw = document.getElementById("fhUntreatedLdl").value.trim();
     const untreated = untreatedRaw === "" ? null : Number(untreatedRaw);
@@ -1369,6 +1437,8 @@
   }
 
   function renderUnsafe() {
+    updateProgressiveDisclosure();
+
     const activeExcls = [];
     if (state.excl.ascvd) activeExcls.push("ASCVD");
     if (state.excl.fh) activeExcls.push("FH");
@@ -1806,6 +1876,11 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     });
   });
 
+  document.getElementById("fhToggleBtn").addEventListener("click", () => {
+    fhExpanded = !fhExpanded;
+    updateProgressiveDisclosure();
+  });
+
   ["fhUntreatedLdl", "fhAge", "fhFamily", "fhClinical", "fhPhysical", "fhGenetic"].forEach((id) => {
     document.getElementById(id).addEventListener("input", () => { updateDLCNDisplay(); render(); });
     document.getElementById(id).addEventListener("change", () => { updateDLCNDisplay(); render(); });
@@ -1844,6 +1919,9 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     } else {
       state.ldlMmol = v;
       err.classList.remove("show");
+      if (v > 4.9) {
+        fhExpanded = true;
+      }
     }
     render();
   });
@@ -1932,6 +2010,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
 
   document.getElementById("resetBtn").addEventListener("click", () => {
     state = { ...defaultState, excl: { ...defaultState.excl }, enhancers: [] };
+    fhExpanded = false;
     lastCalculatedCrclBand = null;
     ["exclAscvd", "exclFh", "exclDm", "exclCkd", "ascvdAcs", "dmAdditionalRisk", "ckdDialysis"].forEach((id) => { document.getElementById(id).checked = false; });
     document.querySelectorAll(".enh-chk").forEach((c) => { c.checked = false; });
