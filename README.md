@@ -131,6 +131,19 @@ other materials. - Ownership of contributions and code.
 
 ## Development
 
+### Automated regression tests
+
+The repository includes dependency-free Node.js regression tests for the SG-FRS lookup tables, age-band mapping, DLCN scoring boundaries, Cockcroft–Gault renal-band classification, rosuvastatin renal guidance, pathway precedence, reset controls and service-worker release metadata.
+
+Use Node.js 20 or later and run:
+
+```bash
+node --test tests/*.test.mjs
+```
+
+GitHub Actions runs this suite on pushes, pull requests and manual workflow dispatch. These tests are software regression checks; they do not replace source verification, browser/device acceptance testing or independent clinician validation.
+
+
 The application is primarily a static web application. The repository is
 hosted using GitHub Pages.
 
