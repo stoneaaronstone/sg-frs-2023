@@ -731,7 +731,7 @@
   <div class="header-top">
     <div>
       <h1>SG-FRS-2023 Cardiovascular Risk Calculator</h1>
-      <div class="subtitle">v1.7.23 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
+      <div class="subtitle">v1.7.24 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
     </div>
     <div class="header-actions">
       <button type="button" class="btn-sm" id="printBtn">Print</button>
@@ -776,8 +776,9 @@
       <label class="chk-item"><input type="checkbox" id="ckdDialysis" /><span>CKD: dialysis-dependent</span></label>
     </div>
     <div style="margin-top:10px;">
-      <label class="mini-lbl" for="sharedCurrentAge">Current Patient Age (years — shared across pathways including FH; separate from DLCN diagnostic criteria)</label>
-      <input type="number" id="sharedCurrentAge" min="18" max="120" step="1" placeholder="e.g. 42 (years)" />
+      <label class="mini-lbl" for="sharedCurrentAge">Current patient age (years; used for the age-based FH LDL-C target)</label>
+      <input type="number" id="sharedCurrentAge" min="18" max="120" step="1" placeholder="Enter exact age if assessing FH target" />
+      <div class="helper-note">Enter exact current age when using the FH pathway. The SG-FRS age band is a separate scoring input; age itself does not contribute points to the DLCN score.</div>
     </div>
   </section>
 
@@ -948,10 +949,6 @@
             <input type="number" id="fhUntreatedLdl" min="0" max="20" step="0.1" placeholder="If known" />
           </div>
           <div>
-            <label class="mini-lbl" for="fhAge">Current age for FH target (years — synced)</label>
-            <input type="number" id="fhAge" min="18" max="120" step="1" placeholder="If known" />
-          </div>
-          <div>
             <label class="mini-lbl" for="fhFamily">Family history (highest applicable)</label>
             <select id="fhFamily">
               <option value="0">None / unknown (0)</option>
@@ -1093,7 +1090,7 @@
   </div>
   <div class="footer-meta">
     <strong>Browser compatibility:</strong> Safari 14+ (iOS/iPadOS 14+), Chrome 67+, Edge 79+, or Firefox 68+. Older browsers may not support the exact-decimal Cockcroft–Gault calculation.
-    <br />Independent, unofficial tool · App v1.7.23
+    <br />Independent, unofficial tool · App v1.7.24
     <br />
     <button type="button" class="install-footer-link"
             id="showInstallHelpBtn" style="display:none;">
@@ -1208,7 +1205,7 @@
     moderate: "Atorvastatin 10–20 mg daily; Rosuvastatin 5–10 mg daily; Pitavastatin 1–4 mg daily; Pravastatin 40–80 mg daily (ACE moderate-intensity classification; verify product-specific local prescribing information); Simvastatin 20–40 mg daily; Lovastatin 40–80 mg daily with evening meal (30–49% LDL-C reduction; avoid simvastatin 80 mg)"
   };
 
-  const APP_VERSION = "v1.7.23";
+  const APP_VERSION = "v1.7.24";
 
   const defaultState = {
     excl: { ascvd: false, fh: false, dm: false, ckd: false },
@@ -1682,23 +1679,21 @@
       bullets.push("<strong>Further escalation:</strong> If LDL-C remains ≥1.8 mmol/L despite maximally-tolerated statin plus ezetimibe, consider PCSK9 monoclonal antibody or inclisiran based on clinical need (especially post-ACS, recurrent or polyvascular ASCVD, or FH).");
     } else if (isFH) {
       pathway = "FH";
-      const sharedAgeRaw = (document.getElementById("sharedCurrentAge")?.value || "").trim();
-      const fhAgeRaw = document.getElementById("fhAge").value.trim();
-      const effectiveAgeRaw = sharedAgeRaw !== "" ? sharedAgeRaw : fhAgeRaw;
+      const effectiveAgeRaw = (document.getElementById("sharedCurrentAge")?.value || "").trim();
       const parsedExactAge = effectiveAgeRaw === "" ? null : Number(effectiveAgeRaw);
-      const exactAgeValid = effectiveAgeRaw === "" || (Number.isFinite(parsedExactAge) && parsedExactAge >= 18 && parsedExactAge <= 120);
-      const ageYears = effectiveAgeRaw === ""
-        ? (Number.isInteger(state.ageIdx) ? [27, 37, null, 47, 52, 57, 62, 67, 72, 77][state.ageIdx] : null)
-        : (exactAgeValid ? parsedExactAge : null);
-      const ageBand40to44Indeterminate = effectiveAgeRaw === "" && state.ageIdx === 2;
+      const exactAgeValid = effectiveAgeRaw === "" || (Number.isInteger(parsedExactAge) && parsedExactAge >= 18 && parsedExactAge <= 120);
+      const ageYears = effectiveAgeRaw === "" ? null : (exactAgeValid ? parsedExactAge : null);
       const hasAdditionalRisk = state.excl.dm || state.excl.ckd || state.smoker === "smoker" ||
         state.bpTx === "treated" || state.sbpIdx >= 3;
-      const additionalRiskConfirmedOrAbsent = state.excl.dm || state.excl.ckd ||
-        (state.smoker !== null && state.bpTx !== null);
+      // For patients aged ≤40, absence of additional risk factors can only be
+      // established after smoking, BP-treatment status AND untreated SBP are assessed.
+      // A missing SBP must never be interpreted as normotension.
+      const riskFactorAssessmentComplete = state.smoker !== null &&
+        state.bpTx !== null && Number.isInteger(state.sbpIdx);
       const ageCriterionMet = ageYears !== null && Number.isFinite(ageYears) && ageYears > 40;
-      const ageCriterionUncertain = ageBand40to44Indeterminate || ageYears === null || !exactAgeValid;
+      const ageCriterionUncertain = ageYears === null || !exactAgeValid;
       const invalidExactAge = effectiveAgeRaw !== "" && !exactAgeValid;
-      const riskFactorStatusUnknown = !hasAdditionalRisk && !additionalRiskConfirmedOrAbsent;
+      const riskFactorStatusUnknown = !hasAdditionalRisk && !riskFactorAssessmentComplete;
 
       if (invalidExactAge) {
         targetMmol = null;
@@ -1919,7 +1914,7 @@
       `Systolic BP band: ${selectedText("sbpSelect")}`,
       `Measured LDL-C: ${ldl !== null && Number.isFinite(ldl) ? `${formatClinicalNumber(ldl)} mmol/L` : (ldl !== null && !Number.isFinite(ldl) ? "Invalid — correct input" : "Not entered")}`,
       `Untreated / historical LDL-C: ${dlcn.validUntreated && dlcn.untreated !== null ? `${formatClinicalNumber(dlcn.untreated)} mmol/L` : (document.getElementById("fhUntreatedLdl").value.trim() ? "Invalid — correct input" : "Not entered")}`,
-      `Current age for FH target: ${selectedText("fhAge")}`,
+      `Current age for FH target: ${selectedText("sharedCurrentAge")}`,
       `FH family history domain: ${selectedText("fhFamily")}`,
       `FH clinical history domain: ${selectedText("fhClinical")}`,
       `FH physical examination domain: ${selectedText("fhPhysical")}`,
@@ -2062,32 +2057,15 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     }
   });
 
-  function syncCurrentAgeFields(sourceId) {
-    const src = document.getElementById(sourceId);
-    const otherId = sourceId === "sharedCurrentAge" ? "fhAge" : "sharedCurrentAge";
-    const dst = document.getElementById(otherId);
-    if (src && dst && dst.value !== src.value) {
-      dst.value = src.value;
-    }
-  }
+  document.getElementById("sharedCurrentAge").addEventListener("input", render);
+  document.getElementById("sharedCurrentAge").addEventListener("change", render);
 
-  document.getElementById("sharedCurrentAge").addEventListener("input", () => {
-    syncCurrentAgeFields("sharedCurrentAge");
-    render();
-  });
-  document.getElementById("sharedCurrentAge").addEventListener("change", () => {
-    syncCurrentAgeFields("sharedCurrentAge");
-    render();
-  });
-
-  ["fhUntreatedLdl", "fhAge", "fhFamily", "fhClinical", "fhPhysical", "fhGenetic"].forEach((id) => {
+  ["fhUntreatedLdl", "fhFamily", "fhClinical", "fhPhysical", "fhGenetic"].forEach((id) => {
     document.getElementById(id).addEventListener("input", () => {
-      if (id === "fhAge") syncCurrentAgeFields("fhAge");
       updateDLCNDisplay();
       render();
     });
     document.getElementById(id).addEventListener("change", () => {
-      if (id === "fhAge") syncCurrentAgeFields("fhAge");
       updateDLCNDisplay();
       render();
     });
@@ -2252,7 +2230,6 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     document.getElementById("crclInput").value = "";
     document.getElementById("sharedCurrentAge").value = "";
     document.getElementById("fhUntreatedLdl").value = "";
-    document.getElementById("fhAge").value = "";
     document.getElementById("cgAge").value = "";
     document.getElementById("cgSex").value = "male";
     document.getElementById("cgWeight").value = "";
