@@ -1,8 +1,8 @@
 
 /*
  * SG-FRS-2023 PWA
- * Application version: v1.7.26
- * Service worker version: v21
+ * Application version: v1.7.27
+ * Service worker version: v22
  *
  * - Requires the core index.html app shell to precache successfully.
  * - Network-first for app-shell navigation and index.html only.
@@ -14,7 +14,7 @@
  * - Other navigations and non-allowlisted GET requests remain network-only.
  */
 
-const CACHE_NAME = "sg-frs-2023-v21";
+const CACHE_NAME = "sg-frs-2023-v22";
 const APP_ROOT = new URL("./", self.registration.scope).toString();
 const APP_INDEX = new URL("./index.html", self.registration.scope).toString();
 const APP_META = new URL("./.app-shell-meta", self.registration.scope).toString();
