@@ -946,6 +946,7 @@
         <div><label class="mini-lbl" for="fhRiskHypertension">Hypertension</label><select id="fhRiskHypertension"><option value="">Not assessed</option><option value="yes">Diagnosed hypertension (treated or untreated)</option><option value="no">No known hypertension</option></select></div>
         <div><label class="mini-lbl" for="fhRiskAtherosclerosis">Subclinical atherosclerosis (if investigated)</label><select id="fhRiskAtherosclerosis"><option value="">Not assessed / not investigated</option><option value="yes">Present</option><option value="no">Investigated; not detected</option></select></div>
       </div>
+      <div class="fh-grid"><label class="chk-item"><input type="checkbox" id="fhRiskNoDm" /><span>No diabetes mellitus (confirmed; leave unchecked if present or uncertain)</span></label><label class="chk-item"><input type="checkbox" id="fhRiskNoCkd" /><span>No chronic kidney disease (confirmed; leave unchecked if present or uncertain)</span></label></div>
       <div class="field-note">Do not interpret “not assessed / not investigated” as absence. This assessment is separate from DLCN diagnostic scoring and does not establish FH.</div>
     </div>
     <div id="fhAssessmentBody" class="fh-body" hidden>
@@ -1699,7 +1700,7 @@
       const hasAdditionalRisk = state.excl.dm || state.excl.ckd || fhSmoking === "yes" || fhHypertension === "yes" || fhSubclinicalAtherosclerosis === "yes";
       // FH-specific risk inputs remain available when SG-FRS Part A is hidden.
       // "Not assessed" must never be interpreted as absence.
-      const riskFactorAssessmentComplete = fhSmoking !== "" && fhHypertension !== "" && fhSubclinicalAtherosclerosis !== "";
+      const riskFactorAssessmentComplete = fhSmoking !== "" && fhHypertension !== "" && fhSubclinicalAtherosclerosis !== "" && (state.excl.dm || document.getElementById("fhRiskNoDm").checked) && (state.excl.ckd || document.getElementById("fhRiskNoCkd").checked);
       const ageCriterionMet = ageYears !== null && Number.isFinite(ageYears) && ageYears > 40;
       const ageCriterionUncertain = ageYears === null || !exactAgeValid;
       const invalidExactAge = effectiveAgeRaw !== "" && !exactAgeValid;
@@ -2070,6 +2071,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   document.getElementById("sharedCurrentAge").addEventListener("input", render);
   document.getElementById("sharedCurrentAge").addEventListener("change", render);
   ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"].forEach((id) => document.getElementById(id).addEventListener("change", render));
+  ["fhRiskNoDm", "fhRiskNoCkd"].forEach((id) => document.getElementById(id).addEventListener("change", render));
 
   ["fhUntreatedLdl", "fhFamily", "fhClinical", "fhPhysical", "fhGenetic"].forEach((id) => {
     document.getElementById(id).addEventListener("input", () => {
