@@ -94,6 +94,7 @@ test("automatic age sync respects condition-specific pathways and preserves manu
     ["getSgFrsAgeBandIndex", "syncSgFrsAgeBandFromCurrentAge"], globals
   );
   functions.syncSgFrsAgeBandFromCurrentAge();
+  assert.match(inlineScript, /function render\(\) \{\s*try \{\s*syncSgFrsAgeBandFromCurrentAge\(\);\s*renderUnsafe\(\);/);
   assert.equal(context.state.ageIdx, 2);
   assert.equal(elements.ageSelect.value, "2");
 
