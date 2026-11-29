@@ -9,6 +9,12 @@ All notable application changes are documented here. Dates use the release date 
 - Keep the FH risk-assessment controls mounted while hidden so entered values are preserved if the pathway is toggled.
 - Bump the application version to v1.7.27 and service-worker cache to v22.
 
+### Maintenance
+- Add exact regression assertions for SG-FRS-2023 point allocations and ethnicity-specific risk tables against ACE score sheets A1–A4.
+- Finalise the README clinical disclaimer and update the clinical source register for v1.7.27.
+- Add a structured GitHub clinical-feedback template with explicit synthetic-data and no-patient-information safeguards.
+- Retain the no-analytics/no-advertising approach; no third-party tracking SDK was added.
+
 ### Clinical scope
 - No SG-FRS numerical tables, DLCN scoring thresholds, clinical targets or ACE treatment recommendations were changed.
 - The additional risk assessment remains available whenever the FH LDL-C target pathway is active.
