@@ -3,8 +3,9 @@
 **Project:** SG-FRS-2023 Calculator & ACE Lipid Guide\
 **Repository:** https://github.com/stoneaaronstone/sg-frs-2023/\
 **Live application:** https://stoneaaronstone.github.io/sg-frs-2023/\
-**Register date:** 28 November 2026\
-**Public source links rechecked:** 29 November 2026
+**Register date:** 29 November 2026\
+**Public source links rechecked:** 29 November 2026\
+**Application source reviewed:** v1.7.24; maintenance release: v1.7.25
 
 This register identifies the principal public references relevant to the
 calculator. It is a source map, not a claim of endorsement,
@@ -103,6 +104,12 @@ findings from variants of uncertain significance; document whether LDL-C
 is untreated; verify the exact category boundaries and any app-specific
 routing separately from the formal score classification.
 
+### Singapore National Familial Hypercholesterolaemia Genetic Testing Programme
+
+-   [MOH announcement: Launch of National Familial Hypercholesterolaemia Genetic Testing Programme (19 June 2025)](https://www.moh.gov.sg/newsroom/launch-of-national-familial-hypercholesterolaemia-genetic-testing-programme-/)
+-   [MOH Circular No. 36/2025 and Annex C: GAC clinical workflow (PDF)](https://isomer-user-content.by.gov.sg/7/d2fd0e28-132d-47f3-8c48-6c0edbfacf96/MOH%20Cir%2036_2025%20Key%20Amendments%20to%20the%20Moratorium%20on%20Genetic%20Testing%20and%20Insurance.pdf)
+
+**Relevant application use:** the national programme's subsidised proband referral criterion is for Singapore Citizens / Permanent Residents with LDL-C ≥5.5 mmol/L. This is distinct from the lower clinical threshold for suspecting FH (>4.9 mmol/L after excluding secondary causes). Historical untreated LDL-C should be supported by an objective laboratory report and clearly documented as pre-treatment.
 ## 4. Cockcroft--Gault creatinine clearance
 
 Cockcroft DW, Gault MH. *Prediction of creatinine clearance from serum
@@ -250,20 +257,11 @@ clinically validated merely because its URL has been added here.
   Date        App version Source/version     Code area /  Reviewer    Verification
                                              rule                     evidence
   ----------- ----------- ------------------ ------------ ----------- ----------------
-  28 Nov 2026 v1.7.x ---  SG-FRS-2023        Risk tables  Pending     Add test matrix
-              confirm     report + ACE v1.1  and lipid    named       / review record
-              deployed                       pathways     clinician   
-              build                                       review      
-
-  28 Nov 2026 v1.7.x ---  DLCN criteria      FH scoring   Pending     Add test cases
-              confirm                        and category named       for each score
-              deployed                       logic        clinician   band
-              build                                       review      
-
-  28 Nov 2026 v1.7.x ---  Cockcroft--Gault   CrCl and     Pending     Add threshold
-              confirm     1976 + Singapore   renal-dose   named       and
-              deployed    rosuvastatin       prompts      clinician   product-insert
-              build       insert                          review      checks
+  29 Nov 2026 v1.7.25 ACE v1.1;       FH risk      Pending     Static source
+              maintenance MOH FH GAC       assessment,   named       review only;
+              release    programme        DLCN routing, clinician   no browser or
+                         and Singapore    statin dose   review      clinical
+                         product info     reference                 validation
   ------------------------------------------------------------------------------------
 
 **Important:** the live GitHub `main` branch should be checked before
