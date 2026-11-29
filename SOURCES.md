@@ -5,7 +5,8 @@
 **Live application:** https://stoneaaronstone.github.io/sg-frs-2023/\
 **Register date:** 29 November 2026\
 **Public source links rechecked:** 29 November 2026\
-**Application source reviewed:** v1.7.24; maintenance release: v1.7.25
+**Application source reviewed:** v1.7.26 (maintenance release)\
+**Current code-level change:** exact-age synchronisation with SG-FRS age bands; no clinical thresholds or source tables changed in v1.7.26.
 
 This register identifies the principal public references relevant to the
 calculator. It is a source map, not a claim of endorsement,
