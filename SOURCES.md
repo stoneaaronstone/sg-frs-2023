@@ -1,271 +1,166 @@
 # Sources and clinical reference register
 
-**Project:** SG-FRS-2023 Calculator & ACE Lipid Guide\
-**Repository:** https://github.com/stoneaaronstone/sg-frs-2023/\
-**Live application:** https://stoneaaronstone.github.io/sg-frs-2023/\
-**Register date:** 29 November 2026\
-**Public source links rechecked:** 29 November 2026\
-**Application source reviewed:** v1.7.26 (maintenance release)\
-**Current code-level change:** exact-age synchronisation with SG-FRS age bands; no clinical thresholds or source tables changed in v1.7.26.
+**Project:** SG-FRS-2023 Calculator & ACE Lipid Guide  
+**Repository:** https://github.com/stoneaaronstone/sg-frs-2023/  
+**Live application:** https://stoneaaronstone.github.io/sg-frs-2023/  
+**Register date:** 29 November 2026  
+**Public source links rechecked:** 29 November 2026  
+**Application source reviewed:** v1.7.27  
+**Verification scope:** Source-to-code review of SG-FRS-2023 tables, ACE lipid-management pathways, DLCN scoring, Cockcroft–Gault calculation and rosuvastatin renal prompts.
 
-This register identifies the principal public references relevant to the
-calculator. It is a source map, not a claim of endorsement,
-certification, or permission to reproduce protected material. The
-application maintainer should keep a version-specific record of which
-tables, thresholds, equations and product-information statements are
-actually implemented.
+This register identifies the principal public references relevant to the calculator. It is a source map and verification record, not a claim of endorsement, certification, regulatory approval, independent clinician sign-off or permission to reproduce protected material. The application maintainer should keep a version-specific record of which tables, thresholds, equations and product-information statements are implemented.
 
 ## 1. Singapore-modified Framingham Risk Score 2023 (SG-FRS-2023)
 
 **Primary technical report**
 
-Charlie Lim, Saima Hilal, Stefen Ma, Xueling Sim, Tai E Shyong, Teo Yik
-Ying, Rob van Dam. *Recalibrated Singapore-modified Framingham Risk
-Score 2023 (SG-FRS-2023).* Saw Swee Hock School of Public Health,
-National University of Singapore / National University Health System,
-with the Ministry of Health, Singapore.
+Charlie Lim, Saima Hilal, Stefen Ma, Xueling Sim, Tai E Shyong, Teo Yik Ying, Rob van Dam. *Recalibrated Singapore-modified Framingham Risk Score 2023 (SG-FRS-2023).* Saw Swee Hock School of Public Health, National University of Singapore / National University Health System, with the Ministry of Health, Singapore.
 
--   [Full SG-FRS-2023 technical report (PDF,
-    NUS)](https://bpb-us-w2.wpmucdn.com/blog.nus.edu.sg/dist/4/6173/files/2023/10/2023_Recalibrated_Singapore-Modified_Framingham_Risk_Score_SG-FRS-2023_report.pdf)
--   [ACE-hosted additional resource: SG-FRS-2023 score sheets and
-    practice reminders
-    (PDF)](https://isomer-user-content.by.gov.sg/68/e6135535-74c7-43aa-b1a9-8a21aae5e675/additional-resource-for-CV-risk-assessment-using-SG-FRS-2023.pdf)
--   [ACE lipid-management guideline
-    page](https://www.ace-hta.gov.sg/healthcare-professionals/ace-repository-for-clinical-guidelines/lipid-management-focus-on-cardiovascular-risk/)
--   [MOH Circular No. 88/2023 --- search on MOH
-    site](https://www.moh.gov.sg/)
+- [Full SG-FRS-2023 technical report (PDF, NUS)](https://bpb-us-w2.wpmucdn.com/blog.nus.edu.sg/dist/4/6173/files/2023/10/2023_Recalibrated_Singapore-Modified_Framingham_Risk_Score_SG-FRS-2023_report.pdf)
+- [ACE-hosted SG-FRS-2023 score sheets and practice reminders (PDF)](https://isomer-user-content.by.gov.sg/68/e6135535-74c7-43aa-b1a9-8a21aae5e675/additional-resource-for-CV-risk-assessment-using-SG-FRS-2023.pdf)
+- [ACE online SG-FRS-2023 calculator link](https://go.gov.sg/acg-sgfrs-2023)
+- [ACE Clinical Guideline — Lipid management: focus on cardiovascular risk](https://www.ace-hta.gov.sg/healthcare-professionals/acg/lipids-title-test/)
 
-**Relevant application use:** sex- and ethnicity-specific point
-allocations and 10-year coronary heart disease risk lookup values. The
-ACE companion PDF identifies the score sheets for men and women and
-explains the 2023 recalibration.
+**Relevant application use:** sex- and ethnicity-specific point allocations and 10-year coronary heart disease risk lookup values.
 
-**Implementation checks to maintain:** document the exact appendix/table
-and cell mapping used in code; record whether values are manually
-transcribed or algorithmically calculated; retain an independently
-checked test set covering every sex/ethnicity/risk-table combination.
+**Source-to-code comparison:** The male and female age points, total-cholesterol points by age stratum, smoking points, HDL points, treated/untreated systolic BP points, and Chinese/Malay/Indian risk lookup tables were compared against ACE score-sheet Tables A1–A4. The encoded values and age-stratum mapping match the published score sheets in the reviewed v1.7.27 source.
 
-**Rights note:** The report and its tables are publicly accessible, but
-public accessibility is not itself a licence to reproduce the report,
-its table presentation, or a substantial compilation. Keep the app's
-implementation independently expressed and obtain clarification from the
-relevant rights holder about commercial use of the encoded risk-table
-data if needed. Do not use the original report's images, layout or prose
-without permission.
+**Interpretation and limitations:**
 
-## 2. ACE Clinical Guideline --- Lipid management: focus on cardiovascular risk
+- The SG-FRS-2023 estimates 10-year coronary heart disease risk; it does not predict ischaemic stroke or total ASCVD as an endpoint.
+- The score is not intended for people with established cardiovascular disease, FH, diabetes mellitus or CKD as defined in the ACE companion resource.
+- Risk estimates are population-derived and require clinical interpretation.
 
-**Current version identified on ACE's official page:** Version 1.1,
-published 15 December 2023 and amended 26 June 2025.
+**Implementation checks to maintain:** retain exact table-level regression assertions against the published score sheets; record the exact table/cell mapping used in code; test all sex, ethnicity, age, lipid, smoking and BP combinations.
 
--   [Official ACE guideline landing page and version
-    history](https://www.ace-hta.gov.sg/healthcare-professionals/ace-repository-for-clinical-guidelines/lipid-management-focus-on-cardiovascular-risk/)
--   [Full ACE Clinical Guideline v1.1
-    (PDF)](https://isomer-user-content.by.gov.sg/68/f441c966-179e-4e28-90eb-fdc3f5aa74ad/Lipid%20management%20focus%20on%20cardiovascular%20risk%20(Dec%202023)%20-%20v1.1%20%5BPDF%5D.pdf)
--   [ACE guideline references
-    (PDF)](https://isomer-user-content.by.gov.sg/68/38ea8dcc-ef4f-422d-a717-0d4b670d2f9f/Lipid%20management%20focus%20on%20cardiovascular%20risk%20references%20(Dec%202023).pdf)
--   [ACE-hosted SG-FRS-2023 additional resource
-    (PDF)](https://isomer-user-content.by.gov.sg/68/e6135535-74c7-43aa-b1a9-8a21aae5e675/additional-resource-for-CV-risk-assessment-using-SG-FRS-2023.pdf)
+**Rights note:** Public accessibility is not a licence to reproduce the report, its tables, layout or figures. Keep the app's implementation independently expressed and clarify rights/terms for commercial reuse of encoded risk-table data if needed.
 
-**Relevant application use:** risk stratification, LDL-C targets,
-treatment-intensity considerations, high-risk condition pathways,
-FH/CKD/diabetes/ASCVD management prompts, and statin-related cautions.
+## 2. ACE Clinical Guideline — Lipid management: focus on cardiovascular risk
 
-**Version-control note:** use the ACE landing page as the canonical
-version-check location. The page records v1.1 amendments dated 26 June
-2025, including updated advice on fenofibrate and statin
-co-administration. Do not rely on an older saved PDF if ACE has since
-published a newer version.
+**Current official ACE web page:** last updated 4 August 2026. The page identifies the underlying ACE Clinical Guideline as version 1.1, published 15 December 2023 and amended 26 June 2025. The page's update date and the guideline PDF's version/amendment date are distinct and should not be conflated.
 
-**Rights note:** Cite the guideline and independently implement its
-clinical recommendations. Do not assume the public PDF grants permission
-to reproduce its prose, figures, page design or tables. Check ACE's
-applicable website/document terms before reproducing material.
+- [Current ACE guideline web page and version information](https://www.ace-hta.gov.sg/healthcare-professionals/acg/lipids-title-test/)
+- [ACE Clinical Guideline v1.1 (PDF)](https://isomer-user-content.by.gov.sg/68/f441c966-179e-4e28-90eb-fdc3f5aa74ad/Lipid%20management%20focus%20on%20cardiovascular%20risk%20(Dec%202023)%20-%20v1.1%20%5BPDF%5D.pdf)
+- [ACE Supplement 1 — Lipid-lowering medications in Singapore (PDF)](https://isomer-user-content.by.gov.sg/68/17f7697c-001c-455c-9d78-bfb6b417edcd/lipids%20supplementary.pdf)
+- [ACE guideline references (PDF)](https://isomer-user-content.by.gov.sg/68/38ea8dcc-ef4f-422d-a717-0d4b670d2f9f/Lipid%20management%20focus%20on%20cardiovascular%20risk%20references%20(Dec%202023).pdf)
+- [ACE-hosted SG-FRS-2023 additional resource (PDF)](https://isomer-user-content.by.gov.sg/68/e6135535-74c7-43aa-b1a9-8a21aae5e675/additional-resource-for-CV-risk-assessment-using-SG-FRS-2023.pdf)
 
-## 3. Familial hypercholesterolaemia --- Dutch Lipid Clinic Network (DLCN) criteria
+**Relevant application use:** risk stratification, LDL-C targets, treatment-intensity prompts, high-risk condition pathways, FH assessment, risk enhancers, CKD/diabetes/ASCVD management prompts and rosuvastatin renal-dose reference.
 
-The DLCN score is a published diagnostic framework. The following
-accessible clinical references reproduce or describe the criteria:
+**Source-to-code comparison:** The application pathways were compared with ACE Figure 1 and the accompanying recommendations:
 
--   [2019 ESC/EAS Guidelines for the management of dyslipidaemias
-    (European Heart Journal)](https://doi.org/10.1093/eurheartj/ehz455)
--   [European Atherosclerosis Society consensus statement on familial
-    hypercholesterolaemia (full text, PubMed
-    Central)](https://pmc.ncbi.nlm.nih.gov/articles/pmid/23956253/)
--   [Singapore/Asian-population diagnostic performance paper (PubMed
-    Central)](https://pmc.ncbi.nlm.nih.gov/articles/PMC5644062/)
+- ASCVD takes precedence over FH, followed by DM and CKD when multiple conditions coexist.
+- ASCVD: LDL-C target to aim for is <1.4 mmol/L after ACS and <1.8 mmol/L for other ASCVD; maximally tolerated statin with ezetimibe as needed.
+- FH: consider LDL-C <1.8 mmol/L for age >40 years or additional CV risk factor(s); consider <2.6 mmol/L only for age ≤40 years with no additional risk factors.
+- DM: at least moderate-intensity statin; consider <1.8 mmol/L with DM-specific risk factors and <2.6 mmol/L otherwise.
+- Non-dialysis CKD: consider <2.6 mmol/L and moderate-intensity statin ± ezetimibe, with cautious titration. Dialysis-dependent CKD requires individualisation.
+- Primary prevention by SG-FRS: >20% high risk, 10–20% intermediate, 5–<10% borderline and <5% low risk, with the corresponding targets and treatment prompts reflected in Figure 1.
+- LDL-C >4.9 mmol/L prompts secondary-cause assessment and evaluation for FH; if FH is not established, use overall CV risk to guide the target and consider at least moderate-intensity statin.
 
-**Relevant application use:** point allocation across family history,
-personal clinical history, physical findings, untreated LDL-C and
-pathogenic genetic findings, and interpretation of the total score.
+The application encodes prompts and targets as a decision-support aid; ACE's use of “consider” and its statement that clinical judgement remains necessary must be preserved in interpretation.
 
-**Implementation checks to maintain:** award only the highest applicable
-score within each DLCN group; distinguish pathogenic/likely pathogenic
-findings from variants of uncertain significance; document whether LDL-C
-is untreated; verify the exact category boundaries and any app-specific
-routing separately from the formal score classification.
+**Rosuvastatin renal guidance:** ACE Supplement 1 provides Singapore-relevant product/dose information, including Asian initial dose 5 mg daily, maintenance up to 20 mg daily, caution with higher doses, no doses above 20 mg when CrCl <60 mL/min, and contraindication when CrCl <30 mL/min. Confirm the exact current local product insert before prescribing.
+
+**Version-control note:** use the current ACE web page as the canonical location for checking updates. Recheck the linked supplementary material and product information before future releases.
+
+**Rights note:** ACE's publication page states that reproduction of the guideline in whole or in part requires prior written permission. Cite the guideline and independently implement its recommendations; do not reproduce protected prose, figures, tables or page design without permission.
+
+## 3. Familial hypercholesterolaemia — Dutch Lipid Clinic Network (DLCN) criteria
+
+The DLCN score is a published diagnostic framework. The following references describe or reproduce the criteria:
+
+- [2019 ESC/EAS Guidelines for the management of dyslipidaemias (European Heart Journal)](https://doi.org/10.1093/eurheartj/ehz455)
+- [European Atherosclerosis Society consensus statement on familial hypercholesterolaemia (PubMed Central)](https://pmc.ncbi.nlm.nih.gov/articles/pmid/23956253/)
+- [DLCN criteria table (Oxford Academic)](https://academic.oup.com/view-large/6487994)
+- [Singapore/Asian-population diagnostic performance paper (PubMed Central)](https://pmc.ncbi.nlm.nih.gov/articles/PMC5644062/)
+
+**Relevant application use:** points across family history, personal clinical history, physical findings, untreated LDL-C and pathogenic genetic findings, plus formal DLCN score classification.
+
+**Source-to-code comparison:** The application uses the highest applicable score within each DLCN group; the LDL-C point bands; pathogenic-variant scoring; and category boundaries of unlikely (0–2), possible (3–5), probable (6–8) and definite (>8). The family-history, personal-history and physical-sign input choices were checked against the published criteria.
+
+**Interpretation safeguards:**
+
+- Use an untreated/pre-treatment LDL-C for the LDL scoring component.
+- Do not add multiple scores within the same DLCN group; use the highest applicable score.
+- A variant of uncertain significance is not equivalent to a pathogenic/likely pathogenic variant.
+- An LDL-C-only score in the probable/definite range does not by itself establish FH; assess secondary causes and the remaining clinical criteria.
+- The application's additional routing safeguard requires non-LDL evidence before automatically activating the FH pathway from a DLCN-derived score. A clinician may still select the FH pathway when clinically indicated.
 
 ### Singapore National Familial Hypercholesterolaemia Genetic Testing Programme
 
--   [MOH announcement: Launch of National Familial Hypercholesterolaemia Genetic Testing Programme (19 June 2025)](https://www.moh.gov.sg/newsroom/launch-of-national-familial-hypercholesterolaemia-genetic-testing-programme-/)
--   [MOH Circular No. 36/2025 and Annex C: GAC clinical workflow (PDF)](https://isomer-user-content.by.gov.sg/7/d2fd0e28-132d-47f3-8c48-6c0edbfacf96/MOH%20Cir%2036_2025%20Key%20Amendments%20to%20the%20Moratorium%20on%20Genetic%20Testing%20and%20Insurance.pdf)
+- [MOH announcement: Launch of National Familial Hypercholesterolaemia Genetic Testing Programme (19 June 2025)](https://www.moh.gov.sg/newsroom/launch-of-national-familial-hypercholesterolaemia-genetic-testing-programme-/)
+- [MOH current subsidies for genetic tests](https://www.moh.gov.sg/managing-expenses/schemes-and-subsidies/genetic-testing/subsidies-for-genetic-tests/)
 
-**Relevant application use:** the national programme's subsidised proband referral criterion is for Singapore Citizens / Permanent Residents with LDL-C ≥5.5 mmol/L. This is distinct from the lower clinical threshold for suspecting FH (>4.9 mmol/L after excluding secondary causes). Historical untreated LDL-C should be supported by an objective laboratory report and clearly documented as pre-treatment.
-## 4. Cockcroft--Gault creatinine clearance
+The national programme's subsidised proband-testing criterion includes LDL-C ≥5.5 mmol/L and eligibility requirements for Singapore Citizens / Permanent Residents. This programme threshold is distinct from the clinical threshold for evaluating possible FH at LDL-C >4.9 mmol/L. Check the current MOH programme criteria and approved clinical pathway before referral.
 
-Cockcroft DW, Gault MH. *Prediction of creatinine clearance from serum
-creatinine.* Nephron. 1976;16(1):31--41. DOI: 10.1159/000180580. PMID:
-1244564.
+## 4. Cockcroft–Gault creatinine clearance
 
--   [PubMed record and DOI](https://pubmed.ncbi.nlm.nih.gov/1244564/)
--   [Publisher DOI landing page](https://doi.org/10.1159/000180580)
+Cockcroft DW, Gault MH. *Prediction of creatinine clearance from serum creatinine.* Nephron. 1976;16(1):31–41. DOI: 10.1159/000180580. PMID: 1244564.
 
-**Relevant application use:** estimated creatinine clearance using age,
-body weight, serum creatinine and the sex adjustment described in the
-original equation.
+- [PubMed record and DOI](https://pubmed.ncbi.nlm.nih.gov/1244564/)
+- [Publisher DOI landing page](https://doi.org/10.1159/000180580)
+- [National Kidney Foundation — Cockcroft–Gault equation and limitations](https://www.kidney.org/professionals/kdoqi/cockcroft-gault-equation-estimating-creatinine-clearance)
 
-**Implementation checks to maintain:** document the weight convention
-used; document serum-creatinine unit conversion; preserve adequate
-internal precision; test values immediately below, at and above every
-downstream renal-dose threshold. The equation estimates creatinine
-clearance and should not be labelled as eGFR.
+**Relevant application use:** estimated creatinine clearance using age, entered body weight, serum creatinine and the 0.85 female factor.
 
-## 5. Rosuvastatin --- Singapore product information
+**Source-to-code comparison:** The formula, female adjustment and conversion of serum creatinine from µmol/L to mg/dL (divide by 88.4) were checked against the original equation and standard formula references. The exact renal-band classification boundaries are <30, 30–59 and ≥60 mL/min.
 
-Use Singapore-authorised product information rather than relying solely
-on foreign prescribing labels.
+**Interpretation and limitations:**
 
--   [Singapore National Drug Formulary --- rosuvastatin
-    overview](https://www.ndf.gov.sg/about-drugs/active-ingredient/m00946/)
--   [Crestor 10 mg Singapore product-information
-    page](https://www.ndf.gov.sg/about-drugs/product-information/sin12158p/)
--   [HSA Infosearch --- official source for registered product package
-    inserts and patient information
-    leaflets](https://eservice.hsa.gov.sg/)
+- The calculator uses the body weight entered by the user; it does not automatically select actual, ideal or adjusted body weight.
+- Confirm the appropriate weight scalar against local clinical guidance, particularly in obesity, oedema, ascites or fluid overload.
+- Cockcroft–Gault estimates CrCl in mL/min; it is not eGFR and is not indexed to 1.73 m².
+- The equation has recognised limitations, including its historical derivation cohort, serum-creatinine assay context and weight-selection variability. Follow current local dosing guidance and product information.
 
-The National Drug Formulary states that its clinical/product information
-is drawn from the relevant package insert or patient information leaflet
-available through HSA Infosearch. Select the exact product/strength used
-by the app and verify the current Singapore insert.
+## 5. Rosuvastatin — Singapore product information
 
-**Relevant application use:** renal impairment restrictions,
-starting-dose considerations, Asian-patient dosing statements,
-contraindications and precautions.
+Use Singapore-authorised product information rather than relying solely on foreign prescribing labels.
 
-**Implementation checks to maintain:** record the exact product name,
-registration number, manufacturer, insert revision/date, and section
-supporting each statement. Reconcile product-specific instructions with
-ACE recommendations; where they differ, explain which source the app
-follows and why.
+- [Singapore National Drug Formulary — rosuvastatin overview](https://www.ndf.gov.sg/about-drugs/active-ingredient/m00946/)
+- [Crestor 10 mg Singapore product-information page](https://www.ndf.gov.sg/about-drugs/product-information/sin12158p/)
+- [HSA Infosearch — registered product package inserts and patient information leaflets](https://eservice.hsa.gov.sg/)
+- [ACE Supplement 1 — Lipid-lowering medications in Singapore](https://isomer-user-content.by.gov.sg/68/17f7697c-001c-455c-9d78-bfb6b417edcd/lipids%20supplementary.pdf)
 
-## 6. HSA regulatory guidance --- SaMD and CDSS
+**Relevant application use:** renal impairment restrictions, Asian-patient dosing prompts and precautions.
 
--   [HSA guidance documents for medical devices --- official
-    index](https://www.hsa.gov.sg/medical-devices/guidance-documents/)
--   [GL-07 Revision 2, July 2025 --- Guidelines on Risk Classification
-    of Software as a Medical Device (SaMD) and Qualification of Clinical
-    Decision Support Software (CDSS)
-    (PDF)](https://isomer-user-content.by.gov.sg/409/ae814059-a3ff-4ce3-8192-4534a43ddc6f/gl-07-r2-guidelines-risk-classification-samd-cdss-%282025-jul%29-pub.pdf)
--   [HSA announcement dated 21 July 2025 describing the GL-07
-    update](https://www.hsa.gov.sg/announcements/update-for-guidelines-on-risk-classification-of-samd-and-qualification-of-clinical-decision-support-software--cdss-/)
+**Implementation checks to maintain:** record the exact product name, registration number, manufacturer, insert revision/date and section supporting each statement. Reconcile ACE guidance with the exact Singapore product information; where they differ, explain which source the app follows and why.
 
-**Project use:** assess the app's actual intended purpose, functionality
-and outputs against current HSA criteria. The HSA guideline includes an
-additional criterion concerning CDSS outputs/recommendations being
-solely based on established clinical guidelines.
+## 6. HSA regulatory guidance — SaMD and CDSS
 
-**Status:** This reference is not a classification decision for this
-app. Obtain HSA's written view if the regulatory status is uncertain
-before commercial distribution.
+- [HSA guidance documents for medical devices](https://www.hsa.gov.sg/medical-devices/guidance-documents/)
+- [GL-07 Revision 2, July 2025 — Guidelines on Risk Classification of Software as a Medical Device (SaMD) and Qualification of Clinical Decision Support Software (CDSS) (PDF)](https://isomer-user-content.by.gov.sg/409/ae814059-a3ff-4ce3-8192-4534a43ddc6f/gl-07-r2-guidelines-risk-classification-samd-cdss-%282025-jul%29-pub.pdf)
+- [HSA announcement describing the GL-07 update (21 July 2025)](https://www.hsa.gov.sg/announcements/update-for-guidelines-on-risk-classification-of-samd-and-qualification-of-clinical-decision-support-software--cdss-/)
+
+**Project use:** assess the app's actual intended purpose, functionality and outputs against current HSA criteria. This register is not an HSA classification decision. Obtain HSA's written view if the regulatory status is uncertain before commercial distribution.
 
 ## 7. Privacy and hosting references
 
--   [GitHub Pages documentation](https://docs.github.com/en/pages)
--   [GitHub Privacy
-    Statement](https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement)
--   [Singapore Personal Data Protection
-    Commission](https://www.pdpc.gov.sg/)
--   [Singapore PDPA --- Personal Data Protection Act 2012 (Singapore
-    Statutes Online)](https://sso.agc.gov.sg/Act/PDPA2012)
+- [GitHub Pages documentation](https://docs.github.com/en/pages)
+- [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement)
+- [Singapore Personal Data Protection Commission](https://www.pdpc.gov.sg/)
+- [Singapore Personal Data Protection Act 2012](https://sso.agc.gov.sg/Act/PDPA2012)
+- [Project privacy policy](https://stoneaaronstone.github.io/sg-frs-2023/privacy.html)
 
-The web app's privacy notice is published separately at:
+The current web app does not include an analytics or advertising SDK. GitHub Pages hosting may process technical request information under GitHub's own policies. GitHub issue reports are public by default; the feedback template instructs contributors to use synthetic examples only and not submit patient information.
 
-**https://stoneaaronstone.github.io/sg-frs-2023/privacy.html**
-
-The policy file is present in the repository. Confirm the deployed
-page after each GitHub Pages publication. Update it if the hosting path
-or repository name changes. If analytics, advertising, crash reporting, accounts,
-cloud sync or an Android wrapper are added, revise the policy and the
-relevant store disclosures before release.
+If analytics, advertising, crash reporting, accounts, cloud sync or an Android/iOS wrapper are added, review the privacy policy and any applicable store disclosures before deployment.
 
 ## 8. Copyright, permissions and source-use record
 
 Useful starting points:
 
--   [Singapore Copyright Act 2021](https://sso.agc.gov.sg/Act/CA2021)
--   [Intellectual Property Office of Singapore
-    (IPOS)](https://www.ipos.gov.sg/)
--   [ACE official website](https://www.ace-hta.gov.sg/)
--   [HSA official website](https://www.hsa.gov.sg/)
+- [Singapore Copyright Act 2021](https://sso.agc.gov.sg/Act/CA2021)
+- [Intellectual Property Office of Singapore (IPOS)](https://www.ipos.gov.sg/)
+- [ACE official website](https://www.ace-hta.gov.sg/)
+- [HSA official website](https://www.hsa.gov.sg/)
 
-Keep a separate record of permission/licence questions. A link to a
-public source is a citation, not a licence.
-
-  -----------------------------------------------------------------------
-  Material                Public source           Rights / permission
-                          identified              status
-  ----------------------- ----------------------- -----------------------
-  SG-FRS-2023 report and  NUS technical report    Publicly accessible;
-  risk-table data         and ACE companion PDF   confirm rights/terms
-                          above                   for commercial reuse of
-                                                  encoded table data
-
-  ACE guideline text,     ACE official guideline  Publicly accessible; do
-  figures and tables      page and PDF above      not reproduce protected
-                                                  expression or figures
-                                                  without checking terms
-
-  DLCN criteria           ESC/EAS and EAS         Cite source; maintain
-                          clinical references     independent
-                          above                   implementation; check
-                                                  reuse terms for copied
-                                                  tables
-
-  Cockcroft--Gault        PubMed / DOI above      Cite original
-  equation                                        publication; do not
-                                                  reproduce article text
-
-  Rosuvastatin product    NDF and HSA Infosearch  Use exact current
-  information             above                   Singapore product
-                                                  insert; check
-                                                  applicable
-                                                  product-information
-                                                  terms
-
-  HSA GL-07               HSA official index and  Regulatory reference;
-                          PDF above               do not imply HSA
-                                                  endorsement or
-                                                  classification
-  -----------------------------------------------------------------------
+A link to a public source is a citation, not a licence. Keep a separate record of permission and licensing questions, particularly for SG-FRS numerical data, ACE documents and third-party product information. Do not reproduce protected figures, tables, text or logos without checking applicable terms.
 
 ## 9. Source-to-code verification log
 
-Update this table whenever a source or encoded rule changes. Add exact
-file/function names and test evidence; do not mark a source as
-clinically validated merely because its URL has been added here.
+| Date | App version | Sources checked | Code areas / rules | Verification evidence and status |
+|---|---|---|---|---|
+| 29 Nov 2026 | v1.7.27 | ACE current guideline page (last updated 4 Aug 2026; ACG v1.1 amended 26 Jun 2025), ACE Supplement 1, ACE SG-FRS-2023 score sheets, DLCN references, Cockcroft–Gault original equation and NKF limitations | `SG_FRS_2023_DATA`, `renderUnsafe()`, `calculateDLCN()`, `calculateCockcroftGault()`, `evaluateRosuvastatinRenal()`, pathway precedence | SG-FRS points and ethnicity-specific risk tables compared with ACE Tables A1–A4; ACE Figure 1 targets and condition precedence checked; DLCN scoring bands and category cut-offs checked; Cockcroft–Gault formula, unit conversion and CrCl boundaries checked against references. Source-to-code review completed; maintainer/independent clinician sign-off and device acceptance testing remain separate steps. |
+| 29 Nov 2026 | v1.7.27 | Application maintenance changes | FH progressive disclosure and reset; exact-age SG-FRS mapping | Regression tests cover pathway disclosure, ASCVD precedence, reset controls, exact age mapping and release metadata. Automated tests are software checks, not clinical validation. |
 
-  ------------------------------------------------------------------------------------
-  Date        App version Source/version     Code area /  Reviewer    Verification
-                                             rule                     evidence
-  ----------- ----------- ------------------ ------------ ----------- ----------------
-  29 Nov 2026 v1.7.25 ACE v1.1;       FH risk      Pending     Static source
-              maintenance MOH FH GAC       assessment,   named       review only;
-              release    programme        DLCN routing, clinician   no browser or
-                         and Singapore    statin dose   review      clinical
-                         product info     reference                 validation
-  ------------------------------------------------------------------------------------
-
-**Important:** the live GitHub `main` branch should be checked before
-treating any version number in this register as the currently deployed
-release. The register date is the requested project snapshot date; the
-public links were rechecked on 29 November 2026.
+**Important:** Check the live `main` branch and deployed application version before treating this register as a record of the current release. Recheck the official sources whenever a clinical source or encoded rule changes.
