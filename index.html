@@ -481,7 +481,7 @@
       .app-status { margin-top:6px; }
     }
 
-    /* v1.7.20 consistent two-column desktop layout with equal-height paired cards. */
+    /* v1.7.19 consistent two-column desktop layout with equal-height paired cards. */
     @media (min-width: 900px) {
       header {
         display: grid;
@@ -974,10 +974,9 @@
     </div>
 
     <div class="install-instructions" id="installInstructions">
-      <strong>To install on iPhone or iPad:</strong>
+      <strong>To add to your Home Screen on iPhone or iPad:</strong>
       <ol>
-        <li>Open this page in Safari.</li>
-        <li>Tap the Share button.</li>
+        <li>Tap the Share button in your browser toolbar.</li>
         <li>Select "Add to Home Screen".</li>
         <li>Tap "Add" to confirm.</li>
       </ol>
@@ -2220,22 +2219,16 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     if (!card || !action || !dismiss || !instructions || !footerLink) return;
 
     let deferredPrompt = null;
-    let interactionTimer = null;
     let installed = false;
 
     const isStandalone = () =>
       window.matchMedia("(display-mode: standalone)").matches ||
       window.navigator.standalone === true;
 
-    const isIosSafari = () => {
+    const isIosManualInstallBrowser = () => {
       const ua = navigator.userAgent;
-      const ios = /iPhone|iPad|iPod/i.test(ua) ||
+      return /iPhone|iPad|iPod/i.test(ua) ||
         (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-
-      const safari = /Safari/i.test(ua) &&
-        !/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/i.test(ua);
-
-      return ios && safari;
     };
 
     const safeGet = (key) => {
@@ -2257,10 +2250,14 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     };
 
     const showCard = () => {
-      if (installed || isStandalone()) return;
+      if (installed || isStandalone()) {
+        hideCard();
+        footerLink.style.display = "none";
+        return;
+      }
       if (safeGet("sgfrs_install_dismissed") === "1") return;
 
-      if (!deferredPrompt && !isIosSafari()) return;
+      if (!deferredPrompt && !isIosManualInstallBrowser()) return;
 
       if (deferredPrompt) {
         action.textContent = "Install app";
@@ -2271,15 +2268,6 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
 
       card.classList.add("show");
       footerLink.style.display = "inline";
-    };
-
-    const schedulePrompt = () => {
-      if (interactionTimer) return;
-
-      interactionTimer = window.setTimeout(() => {
-        interactionTimer = null;
-        showCard();
-      }, 15000);
     };
 
     window.addEventListener("beforeinstallprompt", (event) => {
@@ -2299,12 +2287,20 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       } catch (_) {}
     });
 
+    window.matchMedia("(display-mode: standalone)").addEventListener?.("change", () => {
+      if (isStandalone()) {
+        installed = true;
+        hideCard();
+        footerLink.style.display = "none";
+      }
+    });
+
     if (isStandalone()) {
       installed = true;
+      hideCard();
       footerLink.style.display = "none";
-    } else if (isIosSafari()) {
-      document.addEventListener("pointerdown", schedulePrompt, { once: true });
-      document.addEventListener("keydown", schedulePrompt, { once: true });
+    } else if (isIosManualInstallBrowser()) {
+      showCard();
     }
 
     action.addEventListener("click", async () => {
@@ -2329,7 +2325,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
         return;
       }
 
-      if (isIosSafari()) {
+      if (isIosManualInstallBrowser()) {
         instructions.classList.toggle("show");
       }
     });
@@ -2340,13 +2336,19 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     });
 
     footerLink.addEventListener("click", () => {
+      if (installed || isStandalone()) {
+        hideCard();
+        footerLink.style.display = "none";
+        return;
+      }
+
       try {
         localStorage.removeItem("sgfrs_install_dismissed");
       } catch (_) {}
 
       showCard();
 
-      if (isIosSafari()) {
+      if (isIosManualInstallBrowser()) {
         instructions.classList.add("show");
       }
 
