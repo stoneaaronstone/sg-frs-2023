@@ -149,6 +149,67 @@ test("SG-FRS score tables cover every encoded input combination and ethnicity", 
   assert.equal(combinations, 8000);
 });
 
+test("SG-FRS-2023 point allocations and ethnicity-specific risk tables match the official ACE score sheets", () => {
+  const data = loadScoreData();
+  assert.deepEqual(data.ageStratumMap, [0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
+
+  const expected = {
+    male: {
+      agePoints: [-9, -4, 0, 3, 6, 8, 10, 11, 12, 13],
+      tcPoints: [[0, 0, 0, 0, 0], [4, 3, 2, 1, 0], [7, 5, 3, 1, 0], [9, 6, 4, 2, 1], [11, 8, 5, 3, 1]],
+      smokerPoints: [8, 5, 3, 1, 1],
+      hdlPoints: [-1, 0, 1, 2],
+      sbpPoints: { untreated: [0, 0, 1, 1, 2], treated: [0, 1, 2, 2, 3] },
+      minPoints: -5,
+      maxPoints: 20,
+      riskRows: [
+        ["<1%", "<1%", "<1%"], ["<1%", "<1%", "<1%"], ["<1%", "<1%", "<1%"],
+        ["<1%", "<1%", "<1%"], ["<1%", "<1%", "<1%"], ["<1%", "<1%", "<1%"],
+        ["<1%", "<1%", "1%"], ["<1%", "1%", "1%"], ["<1%", "1%", "1%"],
+        ["1%", "1%", "1%"], ["1%", "1%", "2%"], ["1%", "2%", "2%"],
+        ["1%", "2%", "3%"], ["2%", "3%", "4%"], ["2%", "3%", "5%"],
+        ["3%", "4%", "6%"], ["3%", "5%", "7%"], ["4%", "7%", "10%"],
+        ["5%", "9%", "12%"], ["7%", "11%", "15%"], ["9%", "14%", "19%"],
+        ["11%", "18%", "24%"], ["14%", "22%", "30%"], ["18%", "28%", "37%"],
+        ["23%", "34%", "45%"], ["28%", "42%", "54%"]
+      ]
+    },
+    female: {
+      agePoints: [-7, -3, 0, 3, 6, 8, 10, 12, 14, 16],
+      tcPoints: [[0, 0, 0, 0, 0], [4, 3, 2, 1, 1], [8, 6, 4, 2, 1], [11, 8, 5, 3, 2], [13, 10, 7, 4, 2]],
+      smokerPoints: [9, 7, 4, 2, 1],
+      hdlPoints: [-1, 0, 1, 2],
+      sbpPoints: { untreated: [0, 1, 2, 3, 4], treated: [0, 3, 4, 5, 6] },
+      minPoints: 0,
+      maxPoints: 27,
+      riskRows: [
+        ["<1%", "<1%", "<1%"], ["<1%", "<1%", "<1%"], ["<1%", "<1%", "<1%"],
+        ["<1%", "<1%", "<1%"], ["<1%", "<1%", "<1%"], ["<1%", "<1%", "<1%"],
+        ["<1%", "<1%", "<1%"], ["<1%", "<1%", "<1%"], ["<1%", "<1%", "<1%"],
+        ["<1%", "<1%", "1%"], ["<1%", "1%", "1%"], ["<1%", "1%", "1%"],
+        ["<1%", "1%", "1%"], ["1%", "1%", "2%"], ["1%", "1%", "2%"],
+        ["1%", "2%", "3%"], ["1%", "2%", "3%"], ["2%", "3%", "4%"],
+        ["2%", "4%", "6%"], ["3%", "5%", "7%"], ["4%", "7%", "10%"],
+        ["5%", "9%", "12%"], ["7%", "11%", "16%"], ["8%", "14%", "20%"],
+        ["11%", "18%", "25%"], ["14%", "23%", "31%"], ["18%", "29%", "39%"],
+        ["22%", "36%", "47%"]
+      ]
+    }
+  };
+
+  for (const sex of ["male", "female"]) {
+    const actual = data[sex], reference = expected[sex];
+    for (const key of ["agePoints", "tcPoints", "smokerPoints", "hdlPoints", "sbpPoints", "minPoints", "maxPoints"]) {
+      assert.deepEqual(actual[key], reference[key], sex + " " + key + " must match official Table A" + (sex === "male" ? "1" : "3"));
+    }
+    const firstPoint = reference.minPoints;
+    const actualRows = Object.keys(actual.riskTable).map(Number).sort((a, b) => a - b)
+      .map((points) => [actual.riskTable[String(points)].Chinese, actual.riskTable[String(points)].Malay, actual.riskTable[String(points)].Indian]);
+    assert.deepEqual(actualRows, reference.riskRows, sex + " ethnicity risk values must match official Table A" + (sex === "male" ? "2" : "4"));
+    assert.equal(actualRows.length, reference.maxPoints - firstPoint + 1);
+  }
+});
+
 test("SG-FRS risk values do not decrease as score points increase", () => {
   const data = loadScoreData();
   for (const sex of ["male", "female"]) {
