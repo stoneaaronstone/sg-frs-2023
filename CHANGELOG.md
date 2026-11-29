@@ -2,6 +2,17 @@
 
 All notable application changes are documented here. Dates use the release date in Singapore time.
 
+## [1.7.27] - 2026-11-29
+
+### Changed
+- Hide the FH-specific additional cardiovascular risk assessment unless the clinician selects the FH pathway or the DLCN assessment reaches the probable/definite FH threshold.
+- Keep the FH risk-assessment controls mounted while hidden so entered values are preserved if the pathway is toggled.
+- Bump the application version to v1.7.27 and service-worker cache to v22.
+
+### Clinical scope
+- No SG-FRS numerical tables, DLCN scoring thresholds, clinical targets or ACE treatment recommendations were changed.
+- The additional risk assessment remains available whenever the FH LDL-C target pathway is active.
+
 ## [1.7.26] - 2026-11-29
 
 ### Added
