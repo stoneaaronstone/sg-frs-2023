@@ -938,6 +938,16 @@
         <button type="button" class="fh-toggle-btn" id="fhToggleBtn" aria-expanded="false" aria-controls="fhAssessmentBody">Show FH / DLCN</button>
       </div>
     </div>
+    <div class="fh-panel fh-risk-assessment" id="fhRiskAssessment">
+      <strong style="font-size:0.84rem;">FH LDL-C target: additional cardiovascular risk assessment</strong>
+      <div class="field-note">Complete these FH-specific fields even when the SG-FRS section is hidden. A positive additional risk factor is sufficient for the more intensive FH target; the less intensive target is only considered when age is ≤40 and all listed risk factors have been assessed and are absent. DM and CKD are taken from the condition flags above.</div>
+      <div class="fh-grid">
+        <div><label class="mini-lbl" for="fhRiskSmoking">Current smoking status</label><select id="fhRiskSmoking"><option value="">Not assessed</option><option value="yes">Current smoker</option><option value="no">Not currently smoking</option></select></div>
+        <div><label class="mini-lbl" for="fhRiskHypertension">Hypertension</label><select id="fhRiskHypertension"><option value="">Not assessed</option><option value="yes">Diagnosed hypertension (treated or untreated)</option><option value="no">No known hypertension</option></select></div>
+        <div><label class="mini-lbl" for="fhRiskAtherosclerosis">Subclinical atherosclerosis (if investigated)</label><select id="fhRiskAtherosclerosis"><option value="">Not assessed / not investigated</option><option value="yes">Present</option><option value="no">Investigated; not detected</option></select></div>
+      </div>
+      <div class="field-note">Do not interpret “not assessed / not investigated” as absence. This assessment is separate from DLCN diagnostic scoring and does not establish FH.</div>
+    </div>
     <div id="fhAssessmentBody" class="fh-body" hidden>
       <div class="helper-note">For LDL-C &gt;4.9 mmol/L, ACE advises excluding secondary causes and evaluating for FH. An LDL-C value &le;4.9 mmol/L does not exclude FH, especially in patients already on lipid-lowering therapy. This structured screen supports clinical assessment; it does not establish or exclude FH.</div>
       <div class="fh-panel">
@@ -1202,10 +1212,10 @@
 
   const ACE_STATIN_DOSES = {
     high: "Atorvastatin 40–80 mg daily; Rosuvastatin 20–40 mg daily (≥50% LDL-C reduction)",
-    moderate: "Atorvastatin 10–20 mg daily; Rosuvastatin 5–10 mg daily; Pitavastatin 1–4 mg daily; Pravastatin 40–80 mg daily (ACE moderate-intensity classification; verify product-specific local prescribing information); Simvastatin 20–40 mg daily; Lovastatin 40–80 mg daily with evening meal (30–49% LDL-C reduction; avoid simvastatin 80 mg)"
+    moderate: "Atorvastatin 10–20 mg daily; Rosuvastatin 5–10 mg daily; Pitavastatin 1–4 mg daily; Pravastatin 40 mg daily (verify current Singapore product information); Simvastatin 20–40 mg daily; Lovastatin 40–80 mg daily with evening meal (30–49% LDL-C reduction; avoid simvastatin 80 mg)"
   };
 
-  const APP_VERSION = "v1.7.24";
+  const APP_VERSION = "v1.7.25";
 
   const defaultState = {
     excl: { ascvd: false, fh: false, dm: false, ckd: false },
@@ -1461,7 +1471,7 @@
     }
     const ldlOnlyMismatch = d.total >= 6 && d.nonLdlPoints === 0;
     const mismatchNote = ldlOnlyMismatch
-      ? `<br><strong>Routing note:</strong> ${d.category} FH by LDL-C score alone — routed as severe LDL-C pending clinical confirmation (automatic FH routing requires non-LDL DLCN criteria; this calculator does not independently establish a clinical FH diagnosis).`
+      ? `<br><strong>Important clinical interpretation:</strong> The formal DLCN total is in the ${d.category.toLowerCase()} FH range, but all points arise from untreated LDL-C alone. The app deliberately does not auto-label this as established FH. Exclude secondary causes, verify the pre-treatment result and assess family history / clinical signs. Do not overlook the probable-FH score; seek clinical or specialist confirmation and use the FH pathway if FH is confirmed.`
       : "";
     result.innerHTML = `<strong>DLCN score: ${d.total} — ${d.category} FH.</strong><br>Family history ${document.getElementById("fhFamily").value} + personal history ${document.getElementById("fhClinical").value} + physical signs ${document.getElementById("fhPhysical").value} + untreated LDL-C ${d.ldlPoints} + genetic result ${document.getElementById("fhGenetic").checked ? 8 : 0} points.${mismatchNote}`;
     pill.textContent = `${d.total} points: ${d.category}`;
@@ -1683,13 +1693,13 @@
       const parsedExactAge = effectiveAgeRaw === "" ? null : Number(effectiveAgeRaw);
       const exactAgeValid = effectiveAgeRaw === "" || (Number.isInteger(parsedExactAge) && parsedExactAge >= 18 && parsedExactAge <= 120);
       const ageYears = effectiveAgeRaw === "" ? null : (exactAgeValid ? parsedExactAge : null);
-      const hasAdditionalRisk = state.excl.dm || state.excl.ckd || state.smoker === "smoker" ||
-        state.bpTx === "treated" || state.sbpIdx >= 3;
-      // For patients aged ≤40, absence of additional risk factors can only be
-      // established after smoking, BP-treatment status AND untreated SBP are assessed.
-      // A missing SBP must never be interpreted as normotension.
-      const riskFactorAssessmentComplete = state.smoker !== null &&
-        state.bpTx !== null && Number.isInteger(state.sbpIdx);
+      const fhSmoking = document.getElementById("fhRiskSmoking").value;
+      const fhHypertension = document.getElementById("fhRiskHypertension").value;
+      const fhSubclinicalAtherosclerosis = document.getElementById("fhRiskAtherosclerosis").value;
+      const hasAdditionalRisk = state.excl.dm || state.excl.ckd || fhSmoking === "yes" || fhHypertension === "yes" || fhSubclinicalAtherosclerosis === "yes";
+      // FH-specific risk inputs remain available when SG-FRS Part A is hidden.
+      // "Not assessed" must never be interpreted as absence.
+      const riskFactorAssessmentComplete = fhSmoking !== "" && fhHypertension !== "" && fhSubclinicalAtherosclerosis !== "";
       const ageCriterionMet = ageYears !== null && Number.isFinite(ageYears) && ageYears > 40;
       const ageCriterionUncertain = ageYears === null || !exactAgeValid;
       const invalidExactAge = effectiveAgeRaw !== "" && !exactAgeValid;
@@ -1708,8 +1718,8 @@
         bullets.push("<strong>Target caveat:</strong> Current age is not confirmed (or falls in the 40–44-year SG-FRS band without exact age). Enter current age to determine the ACE FH age criterion; do not assume a less intensive target until confirmed.");
       } else if (riskFactorStatusUnknown) {
         targetMmol = null;
-        targetLabel = "ACE FH target pending: confirm smoking and BP / additional CV risk-factor status";
-        bullets.push("<strong>Risk-factor confirmation needed:</strong> Age is ≤40, but smoking / BP / additional CV risk-factor status is not fully confirmed. Confirm risk factors before assigning <2.6 mmol/L.");
+        targetLabel = "ACE FH target pending: assess smoking, hypertension and subclinical atherosclerosis";
+        bullets.push("<strong>Risk-factor confirmation needed:</strong> Age is ≤40, but one or more FH-specific risk factors are not assessed. Complete the FH risk assessment before considering <2.6 mmol/L.");
       } else {
         targetMmol = 2.6;
         targetLabel = "ACE FH target to consider: < 2.6 mmol/L (< 100 mg/dL)";
@@ -2059,6 +2069,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
 
   document.getElementById("sharedCurrentAge").addEventListener("input", render);
   document.getElementById("sharedCurrentAge").addEventListener("change", render);
+  ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"].forEach((id) => document.getElementById(id).addEventListener("change", render));
 
   ["fhUntreatedLdl", "fhFamily", "fhClinical", "fhPhysical", "fhGenetic"].forEach((id) => {
     document.getElementById(id).addEventListener("input", () => {
