@@ -1,0 +1,254 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+import vm from "node:vm";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const html = readFileSync(path.join(root, "index.html"), "utf8");
+const sw = readFileSync(path.join(root, "sw.js"), "utf8");
+const manifest = JSON.parse(readFileSync(path.join(root, "manifest.json"), "utf8"));
+const inlineScript = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+  .find((match) => match[2].includes("const SG_FRS_2023_DATA"))?.[2];
+assert.ok(inlineScript, "main application script must exist");
+
+function findBalancedBlock(source, openIndex) {
+  const opener = source[openIndex];
+  const closer = opener === "{" ? "}" : opener === "[" ? "]" : null;
+  assert.ok(closer, "balanced-block opener must be { or [");
+  let depth = 0, quote = null, escaped = false, lineComment = false, blockComment = false;
+  for (let i = openIndex; i < source.length; i += 1) {
+    const ch = source[i], next = source[i + 1];
+    if (lineComment) { if (ch === "\n") lineComment = false; continue; }
+    if (blockComment) { if (ch === "*" && next === "/") { blockComment = false; i += 1; } continue; }
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === "/" && next === "/") { lineComment = true; i += 1; continue; }
+    if (ch === "/" && next === "*") { blockComment = true; i += 1; continue; }
+    if (ch === "'" || ch === '"' || ch === "\`") { quote = ch; continue; }
+    if (ch === opener) depth += 1;
+    if (ch === closer && --depth === 0) return i + 1;
+  }
+  throw new Error("Unclosed balanced block");
+}
+
+function extractFunction(name) {
+  const start = inlineScript.indexOf("function " + name + "(");
+  assert.notEqual(start, -1, "function " + name + " must exist in application source");
+  const open = inlineScript.indexOf("{", start);
+  return inlineScript.slice(start, findBalancedBlock(inlineScript, open));
+}
+
+function loadFunctions(names, globals = {}) {
+  const context = vm.createContext({ ...globals });
+  const declarations = names.map(extractFunction).join("\n");
+  const exports = names.map((name) => JSON.stringify(name) + ": " + name).join(", ");
+  vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
+  return { functions: context.__exports, context };
+}
+
+function loadScoreData() {
+  const marker = "const SG_FRS_2023_DATA =";
+  const markerIndex = inlineScript.indexOf(marker);
+  assert.notEqual(markerIndex, -1, "SG-FRS data object must exist");
+  const open = inlineScript.indexOf("{", markerIndex);
+  const end = findBalancedBlock(inlineScript, open);
+  return vm.runInNewContext("(" + inlineScript.slice(open, end) + ")");
+}
+
+test("application and service-worker JavaScript parse", () => {
+  assert.doesNotThrow(() => new vm.Script(inlineScript));
+  assert.doesNotThrow(() => new vm.Script(sw));
+});
+
+test("exact patient age maps to the correct SG-FRS age band", () => {
+  const { functions } = loadFunctions(["getSgFrsAgeBandIndex"]);
+  const expected = [
+    [20, 0], [34, 0], [35, 1], [39, 1], [40, 2], [44, 2],
+    [45, 3], [49, 3], [50, 4], [54, 4], [55, 5], [59, 5],
+    [60, 6], [64, 6], [65, 7], [69, 7], [70, 8], [74, 8],
+    [75, 9], [79, 9]
+  ];
+  for (const [age, band] of expected) {
+    assert.equal(functions.getSgFrsAgeBandIndex(age), band, "age " + age);
+  }
+  for (const age of [null, "", 19, 80, 120, 20.5, NaN, "not an age"]) {
+    assert.equal(functions.getSgFrsAgeBandIndex(age), null, "invalid/out-of-range age " + age);
+  }
+});
+
+test("automatic age sync respects condition-specific pathways and preserves manual selection if age is blank", () => {
+  const elements = { sharedCurrentAge: { value: "40" }, ageSelect: { value: "" } };
+  let notApplicable = false;
+  const globals = {
+    state: { ageIdx: null },
+    document: { getElementById: (id) => elements[id] },
+    isSgFrsNotApplicable: () => notApplicable
+  };
+  const { functions, context } = loadFunctions(
+    ["getSgFrsAgeBandIndex", "syncSgFrsAgeBandFromCurrentAge"], globals
+  );
+  functions.syncSgFrsAgeBandFromCurrentAge();
+  assert.equal(context.state.ageIdx, 2);
+  assert.equal(elements.ageSelect.value, "2");
+
+  elements.sharedCurrentAge.value = "80";
+  functions.syncSgFrsAgeBandFromCurrentAge();
+  assert.equal(context.state.ageIdx, null);
+  assert.equal(elements.ageSelect.value, "");
+
+  context.state.ageIdx = 4;
+  elements.ageSelect.value = "4";
+  elements.sharedCurrentAge.value = "";
+  functions.syncSgFrsAgeBandFromCurrentAge();
+  assert.equal(context.state.ageIdx, 4);
+  assert.equal(elements.ageSelect.value, "4");
+
+  elements.sharedCurrentAge.value = "50";
+  notApplicable = true;
+  functions.syncSgFrsAgeBandFromCurrentAge();
+  assert.equal(context.state.ageIdx, 4);
+  assert.equal(elements.ageSelect.value, "4");
+});
+
+test("SG-FRS score tables cover every encoded input combination and ethnicity", () => {
+  const data = loadScoreData(), ethnicities = ["Chinese", "Malay", "Indian"];
+  let combinations = 0;
+  for (const sex of ["male", "female"]) {
+    const model = data[sex];
+    for (let age = 0; age < 10; age += 1) {
+      for (let tc = 0; tc < 5; tc += 1) {
+        for (let hdl = 0; hdl < 4; hdl += 1) {
+          for (const smoker of [false, true]) {
+            for (const bpTreatment of ["untreated", "treated"]) {
+              for (let sbp = 0; sbp < 5; sbp += 1) {
+                const stratum = data.ageStratumMap[age];
+                const points = model.agePoints[age] + model.tcPoints[tc][stratum] +
+                  model.hdlPoints[hdl] + (smoker ? model.smokerPoints[stratum] : 0) +
+                  model.sbpPoints[bpTreatment][sbp];
+                const bounded = Math.max(model.minPoints, Math.min(model.maxPoints, points));
+                const row = model.riskTable[String(bounded)];
+                assert.ok(row, sex + ", score " + bounded);
+                for (const ethnicity of ethnicities) {
+                  assert.match(row[ethnicity], /^(?:<)?\d+%$/, sex + " " + bounded + " " + ethnicity);
+                }
+                combinations += 1;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  assert.equal(combinations, 8000);
+});
+
+test("SG-FRS risk values do not decrease as score points increase", () => {
+  const data = loadScoreData();
+  for (const sex of ["male", "female"]) {
+    const model = data[sex], keys = Object.keys(model.riskTable).map(Number).sort((a, b) => a - b);
+    for (const ethnicity of ["Chinese", "Malay", "Indian"]) {
+      let previous = -Infinity;
+      for (const key of keys) {
+        const raw = model.riskTable[String(key)][ethnicity];
+        const current = raw.startsWith("<") ? 0.5 : Number(raw.replace("%", ""));
+        assert.ok(current >= previous, sex + " " + ethnicity + " risk falls at score " + key);
+        previous = current;
+      }
+    }
+  }
+});
+
+test("DLCN LDL-C point thresholds and category boundaries are correct", () => {
+  const fields = {
+    fhUntreatedLdl: { value: "" }, fhFamily: { value: "0" },
+    fhClinical: { value: "0" }, fhPhysical: { value: "0" }, fhGenetic: { checked: false }
+  };
+  const document = { getElementById: (id) => fields[id] };
+  const { functions } = loadFunctions(["calculateDLCN"], { document });
+  const cases = [[3.99, 0], [4.0, 1], [4.99, 1], [5.0, 3], [6.49, 3], [6.5, 5], [8.49, 5], [8.5, 8]];
+  for (const [ldl, points] of cases) {
+    assert.equal(functions.calculateDLCN().ldlPoints, points, "untreated LDL-C " + ldl);
+    fields.fhUntreatedLdl.value = String(ldl);
+  }
+  fields.fhUntreatedLdl.value = "";
+  for (const [family, total, category] of [
+    [2, 2, "Unlikely"], [3, 3, "Possible"], [6, 6, "Probable"], [9, 9, "Definite"]
+  ]) {
+    fields.fhFamily.value = String(family);
+    const result = functions.calculateDLCN();
+    assert.equal(result.total, total);
+    assert.equal(result.category, category);
+  }
+  fields.fhFamily.value = "0";
+  fields.fhUntreatedLdl.value = "20.01";
+  assert.equal(functions.calculateDLCN().validUntreated, false);
+});
+
+test("Cockcroft-Gault renal bands classify exact 30 and 60 boundaries correctly", () => {
+  const { functions } = loadFunctions([
+    "decimalToFraction", "compareFractionToInteger", "crclBandFromFraction", "crclBandFromDecimal"
+  ]);
+  const cases = [
+    ["29.999", "lt30"], ["30", "30to59"], ["59.999", "30to59"],
+    ["60", "ge60"], ["60.001", "ge60"], ["0", null], ["", null], ["-1", null]
+  ];
+  for (const [value, expected] of cases) {
+    assert.equal(functions.crclBandFromDecimal(value), expected, "CrCl " + value);
+  }
+});
+
+test("rosuvastatin renal guidance changes at the correct CrCl boundaries", () => {
+  const formatCrclDisplay = (value) => Number(value).toFixed(3) + " mL/min";
+  const { functions } = loadFunctions(["evaluateRosuvastatinRenal"], { formatCrclDisplay });
+  assert.match(functions.evaluateRosuvastatinRenal(null).shortNote, /pending/i);
+  assert.match(functions.evaluateRosuvastatinRenal(29.999, "lt30").shortNote, /CONTRAINDICATED/i);
+  assert.match(functions.evaluateRosuvastatinRenal(30, "30to59").shortNote, /MAX 20 mg\/day/i);
+  assert.match(functions.evaluateRosuvastatinRenal(59.999, "30to59").shortNote, /MAX 20 mg\/day/i);
+  assert.match(functions.evaluateRosuvastatinRenal(60, "ge60").shortNote, /Asian start 5 mg\/day/i);
+});
+
+test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () => {
+  const start = inlineScript.indexOf("function renderUnsafe()");
+  const end = inlineScript.indexOf("function render()", start);
+  const renderSource = inlineScript.slice(start, end);
+  const conditions = [
+    "if (state.excl.ascvd)", "else if (isFH)",
+    "else if (state.excl.dm)", "else if (state.excl.ckd)"
+  ].map((condition) => renderSource.indexOf(condition));
+  assert.ok(conditions.every((index) => index >= 0));
+  assert.deepEqual([...conditions].sort((a, b) => a - b), conditions);
+  assert.match(inlineScript, /function isSgFrsNotApplicable[\s\S]*?state\.excl\.ascvd \|\| isFH \|\| state\.excl\.dm \|\| state\.excl\.ckd/);
+});
+
+test("FH and severe-LDL thresholds remain explicitly represented", () => {
+  assert.match(inlineScript, /untreatedLdlForRouting > 4\.9/);
+  assert.match(inlineScript, /currentGac = currentValid && ldl >= 5\.5/);
+  assert.match(inlineScript, /historicalGac = untreatedValid && untreated >= 5\.5/);
+  assert.match(inlineScript, /ageYears > 40/);
+});
+
+test("reset clears all five FH risk-assessment controls", () => {
+  for (const id of ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis", "fhRiskNoDm", "fhRiskNoCkd"]) {
+    assert.ok(inlineScript.includes('"' + id + '"'), id + " should be included in reset logic");
+  }
+  assert.match(inlineScript, /\["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"\][\s\S]*?\["fhRiskNoDm", "fhRiskNoCkd"\]/);
+});
+
+test("release versions, manifest assets and orientation are aligned", () => {
+  assert.match(inlineScript, /const APP_VERSION = "v1\.7\.26"/);
+  assert.match(sw, /Application version: v1\.7\.26/);
+  assert.match(sw, /Service worker version: v21/);
+  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v21"/);
+  assert.equal(manifest.orientation, "any");
+  for (const icon of manifest.icons) {
+    assert.ok(existsSync(path.join(root, icon.src.replace(/^\.\//, ""))), icon.src);
+  }
+  assert.match(sw, /self\.addEventListener\("activate"/);
+  assert.match(sw, /self\.addEventListener\("fetch"/);
+});
