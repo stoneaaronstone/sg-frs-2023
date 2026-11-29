@@ -1420,7 +1420,7 @@
 
   function updateProgressiveDisclosure(probableOrDefiniteFH = deriveProbableOrDefiniteFH()) {
     const sgFrsNotApplicable = isSgFrsNotApplicable(probableOrDefiniteFH);
-    const fhPathwayActive = Boolean(state.excl.fh || probableOrDefiniteFH);
+    const fhPathwayActive = Boolean(!state.excl.ascvd && (state.excl.fh || probableOrDefiniteFH));
     const fhRiskAssessment = document.getElementById("fhRiskAssessment");
     // FH-specific target modifiers are relevant only when the FH pathway applies.
     // Keep the controls mounted so their values are preserved if the pathway changes.
