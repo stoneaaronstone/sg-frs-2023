@@ -241,6 +241,10 @@ test("FH-specific cardiovascular risk assessment is disclosed only for the FH pa
   globals.state.excl.fh = false;
   functions.updateProgressiveDisclosure(true);
   assert.equal(elements.fhRiskAssessment.hidden, false, "show when DLCN-derived probable/definite FH activates the FH pathway");
+
+  globals.state.excl.ascvd = true;
+  functions.updateProgressiveDisclosure(true);
+  assert.equal(elements.fhRiskAssessment.hidden, true, "hide when ASCVD takes precedence over the FH target pathway");
 });
 
 test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () => {
