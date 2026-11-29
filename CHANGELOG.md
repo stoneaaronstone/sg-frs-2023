@@ -5,7 +5,7 @@ All notable application changes are documented here. Dates use the release date 
 ## [1.7.27] - 2026-11-29
 
 ### Changed
-- Hide the FH-specific additional cardiovascular risk assessment unless the clinician selects the FH pathway or the DLCN assessment reaches the probable/definite FH threshold.
+- Hide the FH-specific additional cardiovascular risk assessment unless the FH pathway is active (clinician-selected FH or DLCN probable/definite FH); keep it hidden when established ASCVD takes precedence.
 - Keep the FH risk-assessment controls mounted while hidden so entered values are preserved if the pathway is toggled.
 - Bump the application version to v1.7.27 and service-worker cache to v22.
 
