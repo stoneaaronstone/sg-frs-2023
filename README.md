@@ -4,7 +4,8 @@ An independent, Singapore-focused clinical calculation and reference
 tool for healthcare professionals.
 
 **Website:** https://stoneaaronstone.github.io/sg-frs-2023/\
-**Source repository:** https://github.com/stoneaaronstone/sg-frs-2023/\\
+**Source repository:** https://github.com/stoneaaronstone/sg-frs-2023/
+
 **Release history:** [CHANGELOG.md](./CHANGELOG.md)
 
 > **Important:** This is an independently developed tool. It is not an
