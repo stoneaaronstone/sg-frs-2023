@@ -1,0 +1,80 @@
+name: Clinical feedback or bug report
+description: Report a suspected calculation, clinical pathway, source, or technical issue using synthetic data only.
+title: "[Clinical feedback]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Privacy and safety notice**
+
+        This repository is public. Do not include patient names, NRIC/FIN numbers, dates of birth, contact details, medical-record numbers, identifiable screenshots, medical records, credentials, or confidential institutional information.
+
+        Use synthetic, non-identifiable example inputs only. Do not use this form for urgent patient-care questions.
+  - type: input
+    id: app-version
+    attributes:
+      label: Application version
+      description: Copy the version displayed in the application.
+      placeholder: "v1.7.27"
+    validations:
+      required: true
+  - type: dropdown
+    id: report-type
+    attributes:
+      label: Type of feedback
+      options:
+        - Possible calculation error
+        - Clinical pathway or recommendation
+        - Source or guideline update
+        - Warning, wording or interpretation
+        - Technical issue or browser compatibility
+        - Usability or accessibility suggestion
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and device
+      description: Include browser version and device/operating system if relevant.
+      placeholder: "Chrome on Windows 11"
+    validations:
+      required: false
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Describe the sequence of selections and actions. Use synthetic data only.
+      placeholder: "1. Select ... 2. Enter synthetic values ... 3. Observe ..."
+    validations:
+      required: true
+  - type: textarea
+    id: inputs
+    attributes:
+      label: Synthetic example inputs
+      description: List only the non-identifiable test values needed to reproduce the issue.
+    validations:
+      required: false
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result and supporting source
+      description: State what you expected and provide the guideline, publication, table or product-information link and relevant section.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: State what the application displayed or did.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy-confirmation
+    attributes:
+      label: Privacy confirmation
+      options:
+        - label: I confirm that this report contains no patient-identifiable information, medical records, credentials or confidential clinical material.
+          required: true
+    validations:
+      required: true
