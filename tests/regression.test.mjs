@@ -252,6 +252,44 @@ test("DLCN LDL-C point thresholds and category boundaries are correct", () => {
   assert.equal(functions.calculateDLCN().validUntreated, false);
 });
 
+test("Cockcroft-Gault calculation matches the published equation and SI conversion", () => {
+  const fields = {
+    cgAge: { value: "40" },
+    cgWeight: { value: "72" },
+    cgScr: { value: "1" },
+    cgSex: { value: "male" },
+    cgUnit: { value: "mgdl" },
+    cgValidationMsg: { textContent: "", classList: { add() {}, remove() {} } },
+    cgCalcOutput: { textContent: "" }
+  };
+  const globals = {
+    document: { getElementById: (id) => fields[id] },
+    syncCgScrUnitAttributes() {},
+    lastCalculatedCrclBand: null
+  };
+  const { functions, context } = loadFunctions([
+    "decimalToFraction", "compareFractionToInteger", "crclBandFromFraction",
+    "fractionToNumber", "formatCrclDisplay", "calculateCockcroftGault"
+  ], globals);
+
+  const maleMgDl = functions.calculateCockcroftGault();
+  assert.ok(Math.abs(maleMgDl - 100) < 1e-10);
+  assert.equal(context.lastCalculatedCrclBand, "ge60");
+
+  fields.cgSex.value = "female";
+  const femaleMgDl = functions.calculateCockcroftGault();
+  assert.ok(Math.abs(femaleMgDl - 85) < 1e-10);
+
+  fields.cgSex.value = "male";
+  fields.cgUnit.value = "umol";
+  fields.cgScr.value = "88.4";
+  const maleUmol = functions.calculateCockcroftGault();
+  assert.ok(Math.abs(maleUmol - 100) < 1e-10);
+
+  fields.cgScr.value = "0";
+  assert.equal(functions.calculateCockcroftGault(), null);
+});
+
 test("Cockcroft-Gault renal bands classify exact 30 and 60 boundaries correctly", () => {
   const { functions } = loadFunctions([
     "decimalToFraction", "compareFractionToInteger", "crclBandFromFraction", "crclBandFromDecimal"
