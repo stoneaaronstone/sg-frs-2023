@@ -352,7 +352,7 @@
 
     .fh-assessment-card .field-header {
       align-items: center;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       row-gap: 8px;
     }
     .fh-header-actions {
@@ -363,7 +363,7 @@
     }
     .fh-toggle-btn {
       min-height: 36px;
-      padding: 6px 12px;
+      padding: 6px 10px;
       border: 1px solid var(--border);
       background: #f8fafc;
       color: var(--primary);
@@ -396,12 +396,20 @@
     @media (max-width: 480px) {
       .screen-grid, .fh-grid, .secondary-checks, .grid-2 { grid-template-columns: 1fr; }
       .fh-assessment-card .field-header {
-        flex-direction: column;
-        align-items: flex-start;
+        align-items: center;
+        gap: 6px;
+      }
+      .fh-assessment-card .field-title {
+        font-size: 0.84rem;
+        line-height: 1.25;
       }
       .fh-header-actions {
-        width: 100%;
-        justify-content: space-between;
+        gap: 6px;
+      }
+      .fh-toggle-btn {
+        min-height: 36px;
+        padding: 6px 9px;
+        font-size: 0.72rem;
       }
     }
 
@@ -712,7 +720,7 @@
   <div class="header-top">
     <div>
       <h1>SG-FRS-2023 Cardiovascular Risk Calculator</h1>
-      <div class="subtitle">v1.7.22 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
+      <div class="subtitle">v1.7.23 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
     </div>
     <div class="header-actions">
       <button type="button" class="btn-sm" id="printBtn">Print</button>
@@ -747,8 +755,9 @@
       <label class="chk-item"><input type="checkbox" id="exclAscvd" /><span>Established ASCVD (ACS, IHD, stroke/TIA, PAD, AAA, revasc)</span></label>
       <label class="chk-item"><input type="checkbox" id="exclFh" /><span>Clinician-entered suspected / confirmed Familial Hypercholesterolaemia (FH)</span></label>
       <label class="chk-item"><input type="checkbox" id="exclDm" /><span>Diabetes Mellitus (DM)</span></label>
-      <label class="chk-item"><input type="checkbox" id="exclCkd" /><span>CKD (eGFR &lt;60 mL/min/1.73m&sup2; and/or ACR &ge;3 mg/mmol)</span></label>
+      <label class="chk-item"><input type="checkbox" id="exclCkd" /><span>CKD (eGFR &lt;60 mL/min/1.73m&sup2; and/or ACR &ge;3 mg/mmol, sustained &ge;3 months)</span></label>
     </div>
+    <div class="helper-note">Enter CKD when renal abnormality (eGFR &lt;60 mL/min/1.73m&sup2; and/or ACR &ge;3 mg/mmol) is sustained for &ge;3 months rather than a single isolated reading.</div>
     <div class="exclusion-alert" id="exclusionAlert"></div>
     <div class="fh-grid" style="margin-top:10px;">
       <label class="chk-item"><input type="checkbox" id="ascvdAcs" /><span>ASCVD: history of ACS (use target &lt;1.4 mmol/L)</span></label>
@@ -820,7 +829,7 @@
       <option value="3">6.2 – 7.2 mmol/L (240–279 mg/dL)</option>
       <option value="4">&ge; 7.3 mmol/L (&ge;280 mg/dL)</option>
     </select>
-    <div class="helper-note">Source discrepancy requiring governance clarification: ACE lipid resource Tables A1/A3 are reported to print the top total-cholesterol band as &gt;7.3 mmol/L, whereas the original NUS SG-FRS report Appendix A reportedly prints ≥7.3 mmol/L. This app retains ≥7.3 mmol/L pending written ACE/MOH clarification; verify a value exactly 7.3 mmol/L against the locally approved source.</div>
+    <div class="helper-note">SG-FRS-2023 total cholesterol bands: &lt;4.1, 4.1–5.1, 5.2–6.1, 6.2–7.2, and &ge;7.3 mmol/L (including female Table A3 &ge;7.3 mmol/L).</div>
   </section>
 
   <section class="card risk-input-card">
@@ -925,7 +934,7 @@
             <input type="number" id="fhUntreatedLdl" min="0" max="20" step="0.1" placeholder="If known" />
           </div>
           <div>
-            <label class="mini-lbl" for="fhAge">Exact age (years, for FH target)</label>
+            <label class="mini-lbl" for="fhAge">Current age for FH target (years)</label>
             <input type="number" id="fhAge" min="18" max="120" step="1" placeholder="If known" />
           </div>
           <div>
@@ -1013,7 +1022,7 @@
       </div>
       <div style="margin-bottom: 10px;">
         <label class="mini-lbl" for="cgScr" id="cgScrLabel">Serum Creatinine (&mu;mol/L)</label>
-        <input type="number" id="cgScr" min="10" max="2000" step="1" placeholder="e.g. 85" />
+        <input type="number" id="cgScr" min="10" max="2000" step="1" placeholder="85" />
       </div>
       <div class="helper-note" style="margin-bottom:8px;">Cockcroft–Gault formula: [(140 &minus; Age) &times; entered body weight (kg)] / [72 &times; SCr(mg/dL)] (&times;0.85 if female). The calculator uses the entered weight without automatic adjustment. In obesity, oedema, ascites or fluid overload, confirm the appropriate weight scalar (actual, ideal or adjusted) against local clinical guidance before applying the result.</div>
       <div class="crcl-result-bar">
@@ -1068,7 +1077,7 @@
   </div>
   <div class="footer-meta">
     <strong>Browser compatibility:</strong> Safari 14+ (iOS/iPadOS 14+), Chrome 67+, Edge 79+, or Firefox 68+. Older browsers may not support the exact-decimal Cockcroft–Gault calculation.
-    <br />Independent, unofficial tool · App v1.7.22
+    <br />Independent, unofficial tool · App v1.7.23
     <br />
     <button type="button" class="install-footer-link"
             id="showInstallHelpBtn" style="display:none;">
@@ -1183,7 +1192,7 @@
     moderate: "Atorvastatin 10–20 mg daily; Rosuvastatin 5–10 mg daily; Pitavastatin 1–4 mg daily; Pravastatin 40–80 mg daily (ACE moderate-intensity classification; verify product-specific local prescribing information); Simvastatin 20–40 mg daily; Lovastatin 40–80 mg daily with evening meal (30–49% LDL-C reduction; avoid simvastatin 80 mg)"
   };
 
-  const APP_VERSION = "v1.7.22";
+  const APP_VERSION = "v1.7.23";
 
   const defaultState = {
     excl: { ascvd: false, fh: false, dm: false, ckd: false },
@@ -1363,19 +1372,27 @@
   }
 
   function updateProgressiveDisclosure(probableOrDefiniteFH = false) {
-    const ascvdActive = Boolean(state.excl.ascvd);
+    const sgFrsNotApplicable = isSgFrsNotApplicable(probableOrDefiniteFH);
     const partABanner = document.getElementById("partABanner");
     const partAGrid = document.getElementById("partAGrid");
     const ascvdPartANote = document.getElementById("ascvdPartANote");
 
-    setSectionInteractiveHidden(partABanner, ascvdActive);
-    setSectionInteractiveHidden(partAGrid, ascvdActive);
+    setSectionInteractiveHidden(partABanner, sgFrsNotApplicable);
+    setSectionInteractiveHidden(partAGrid, sgFrsNotApplicable);
     if (ascvdPartANote) {
-      ascvdPartANote.hidden = !ascvdActive;
+      if (state.excl.ascvd) {
+        ascvdPartANote.innerHTML = "<strong>SG-FRS primary-prevention risk calculation is not applicable:</strong> Established ASCVD is selected, so Part A primary-prevention SG-FRS risk score inputs are hidden while lipid management, LDL-C, FH assessment, and renal dosing remain available below.";
+        ascvdPartANote.hidden = false;
+      } else if (sgFrsNotApplicable) {
+        ascvdPartANote.innerHTML = "<strong>SG-FRS primary-prevention risk calculation is not applicable:</strong> A condition-specific pathway (FH, DM, or CKD) applies, so Part A SG-FRS risk score inputs are hidden while condition-specific lipid guidance, LDL-C, FH assessment, and renal dosing remain available below.";
+        ascvdPartANote.hidden = false;
+      } else {
+        ascvdPartANote.hidden = true;
+      }
     }
 
     const enhancersCard = document.getElementById("enhancersCard");
-    setSectionInteractiveHidden(enhancersCard, isSgFrsNotApplicable(probableOrDefiniteFH));
+    setSectionInteractiveHidden(enhancersCard, sgFrsNotApplicable);
 
     const fhBody = document.getElementById("fhAssessmentBody");
     const fhToggleBtn = document.getElementById("fhToggleBtn");
@@ -1431,7 +1448,31 @@
 
   let lastCalculatedCrclBand = null;
 
+  function syncCgScrUnitAttributes() {
+    const unit = document.getElementById("cgUnit").value;
+    const scrLabel = document.getElementById("cgScrLabel");
+    const scrInput = document.getElementById("cgScr");
+    if (unit === "umol") {
+      if (scrLabel) scrLabel.textContent = "Serum Creatinine (μmol/L)";
+      if (scrInput) {
+        scrInput.min = "10";
+        scrInput.max = "2000";
+        scrInput.step = "1";
+        scrInput.placeholder = "85";
+      }
+    } else {
+      if (scrLabel) scrLabel.textContent = "Serum Creatinine (mg/dL)";
+      if (scrInput) {
+        scrInput.min = "0.1";
+        scrInput.max = "25";
+        scrInput.step = "0.01";
+        scrInput.placeholder = "0.9";
+      }
+    }
+  }
+
   function calculateCockcroftGault() {
+    syncCgScrUnitAttributes();
     const ageRaw = document.getElementById("cgAge").value.trim();
     const weightRaw = document.getElementById("cgWeight").value.trim();
     const scrText = document.getElementById("cgScr").value.trim();
@@ -1440,7 +1481,6 @@
     const weight = Number(weightRaw);
     const unit = document.getElementById("cgUnit").value;
     const scrRaw = Number(scrText);
-    document.getElementById("cgScrLabel").textContent = unit === "umol" ? "Serum Creatinine (μmol/L)" : "Serum Creatinine (mg/dL)";
     if (!(Number.isInteger(age) && age >= 18 && age <= 120 &&
           Number.isFinite(weight) && weight >= 20 && weight <= 250 &&
           Number.isFinite(scrRaw) && scrRaw > 0 && scrRaw <= (unit === "umol" ? 2000 : 25))) {
@@ -1801,7 +1841,7 @@
       `Systolic BP band: ${selectedText("sbpSelect")}`,
       `Measured LDL-C: ${ldl !== null && Number.isFinite(ldl) ? `${formatClinicalNumber(ldl)} mmol/L` : (ldl !== null && !Number.isFinite(ldl) ? "Invalid — correct input" : "Not entered")}`,
       `Untreated / historical LDL-C: ${dlcn.validUntreated && dlcn.untreated !== null ? `${formatClinicalNumber(dlcn.untreated)} mmol/L` : (document.getElementById("fhUntreatedLdl").value.trim() ? "Invalid — correct input" : "Not entered")}`,
-      `FH age at diagnosis: ${selectedText("fhAge")}`,
+      `Current age for FH target: ${selectedText("fhAge")}`,
       `FH family history domain: ${selectedText("fhFamily")}`,
       `FH clinical history domain: ${selectedText("fhClinical")}`,
       `FH physical examination domain: ${selectedText("fhPhysical")}`,
@@ -2087,6 +2127,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     document.getElementById("cgWeight").value = "";
     document.getElementById("cgScr").value = "";
     document.getElementById("cgUnit").value = "umol";
+    syncCgScrUnitAttributes();
     document.getElementById("fhFamily").value = "0";
     document.getElementById("fhClinical").value = "0";
     document.getElementById("fhPhysical").value = "0";
@@ -2390,12 +2431,23 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       card.classList.remove("show");
     };
 
+    const syncFooterLink = () => {
+      if (installed || isStandalone()) {
+        footerLink.style.display = "none";
+        return;
+      }
+      if (deferredPrompt || isIosManualInstallBrowser()) {
+        footerLink.style.display = "inline";
+      }
+    };
+
     const showCard = () => {
       if (installed || isStandalone()) {
         hideCard();
         footerLink.style.display = "none";
         return;
       }
+      syncFooterLink();
       if (safeGet("sgfrs_install_dismissed") === "1") return;
 
       if (!deferredPrompt && !isIosManualInstallBrowser()) return;
@@ -2408,7 +2460,6 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       }
 
       card.classList.add("show");
-      footerLink.style.display = "inline";
     };
 
     window.addEventListener("beforeinstallprompt", (event) => {
