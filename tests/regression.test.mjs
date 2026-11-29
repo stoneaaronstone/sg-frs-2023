@@ -173,8 +173,8 @@ test("DLCN LDL-C point thresholds and category boundaries are correct", () => {
   const { functions } = loadFunctions(["calculateDLCN"], { document });
   const cases = [[3.99, 0], [4.0, 1], [4.99, 1], [5.0, 3], [6.49, 3], [6.5, 5], [8.49, 5], [8.5, 8]];
   for (const [ldl, points] of cases) {
-    assert.equal(functions.calculateDLCN().ldlPoints, points, "untreated LDL-C " + ldl);
     fields.fhUntreatedLdl.value = String(ldl);
+    assert.equal(functions.calculateDLCN().ldlPoints, points, "untreated LDL-C " + ldl);
   }
   fields.fhUntreatedLdl.value = "";
   for (const [family, total, category] of [
