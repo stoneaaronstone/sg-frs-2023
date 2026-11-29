@@ -90,7 +90,7 @@ deployed code and any third-party services. If analytics, advertising,
 crash-reporting or other SDKs are added, the privacy documentation must
 be updated before release.
 
-The public web-app privacy policy is published at the following URL after `privacy.html` is committed to the GitHub Pages repository:
+The public web-app privacy policy is published at the following URL which is present in the repository and published at:
 
 - **Privacy policy:** https://stoneaaronstone.github.io/sg-frs-2023/privacy.html
 - **Source register:** [SOURCES.md](./SOURCES.md)
