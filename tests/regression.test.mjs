@@ -214,6 +214,35 @@ test("rosuvastatin renal guidance changes at the correct CrCl boundaries", () =>
   assert.match(functions.evaluateRosuvastatinRenal(60, "ge60").shortNote, /Asian start 5 mg\/day/i);
 });
 
+test("FH-specific cardiovascular risk assessment is disclosed only for the FH pathway", () => {
+  const ids = ["partABanner", "partAGrid", "ascvdPartANote", "enhancersCard", "fhBody", "fhToggleBtn", "fhRiskAssessment", "ckdDialysis"];
+  const elements = Object.fromEntries(ids.map((id) => [id, {
+    hidden: false, inert: false, checked: false, innerHTML: "", textContent: "",
+    setAttribute() {}
+  }]));
+  const globals = {
+    state: { excl: { ascvd: false, fh: false, dm: false, ckd: false } },
+    fhExpanded: false,
+    document: { getElementById: (id) => elements[id] },
+    deriveProbableOrDefiniteFH: () => false
+  };
+  const { functions } = loadFunctions([
+    "setSectionInteractiveHidden", "isSgFrsNotApplicable", "updateProgressiveDisclosure"
+  ], globals);
+
+  functions.updateProgressiveDisclosure(false);
+  assert.equal(elements.fhRiskAssessment.hidden, true, "hide when no FH pathway is active");
+  assert.equal(elements.fhRiskAssessment.inert, true, "hidden controls must not remain interactive");
+
+  globals.state.excl.fh = true;
+  functions.updateProgressiveDisclosure(false);
+  assert.equal(elements.fhRiskAssessment.hidden, false, "show when clinician selects FH");
+
+  globals.state.excl.fh = false;
+  functions.updateProgressiveDisclosure(true);
+  assert.equal(elements.fhRiskAssessment.hidden, false, "show when DLCN-derived probable/definite FH activates the FH pathway");
+});
+
 test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () => {
   const start = inlineScript.indexOf("function renderUnsafe()");
   const end = inlineScript.indexOf("function render()", start);
