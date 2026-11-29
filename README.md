@@ -90,12 +90,12 @@ deployed code and any third-party services. If analytics, advertising,
 crash-reporting or other SDKs are added, the privacy documentation must
 be updated before release.
 
-The public web-app privacy policy is published at the following URL which is present in the repository and published at:
+The public web-app privacy policy is published at:
 
 - **Privacy policy:** https://stoneaaronstone.github.io/sg-frs-2023/privacy.html
 - **Source register:** [SOURCES.md](./SOURCES.md)
-allow the service worker to update. 3. Confirm the displayed application
-version. 4. Test offline behaviour on the target device.
+
+After a release, allow the service worker to update, confirm the displayed application version and test offline behaviour on the target device.
 
 A cached application may not contain the latest clinical references. If
 the app reports that it is using a cached shell or cannot verify
