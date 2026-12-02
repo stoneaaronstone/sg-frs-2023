@@ -825,7 +825,7 @@
       <span class="pt-pill" id="exclStatusPill">Primary Prev. Eligible</span>
     </div>
     <div class="screen-grid">
-      <label class="chk-item"><input type="checkbox" id="exclAscvd" /><span>Established ASCVD (ACS, IHD, stroke/TIA, PAD, AAA, revasc)</span></label>
+      <label class="chk-item"><input type="checkbox" id="exclAscvd" /><span>Established ASCVD (including ACS, IHD, stroke/TIA, PAD, AAA, revascularisation)</span></label>
       <label class="chk-item"><input type="checkbox" id="exclFh" /><span>Clinician-entered suspected / confirmed Familial Hypercholesterolaemia (FH)</span></label>
       <label class="chk-item"><input type="checkbox" id="exclDm" /><span>Diabetes Mellitus (DM)</span></label>
       <label class="chk-item"><input type="checkbox" id="exclCkd" /><span>CKD (eGFR &lt;60 mL/min/1.73m&sup2; and/or ACR &ge;3 mg/mmol, sustained &ge;3 months)</span></label>
@@ -833,7 +833,7 @@
     <div class="helper-note">Enter CKD when renal abnormality (eGFR &lt;60 mL/min/1.73m&sup2; and/or ACR &ge;3 mg/mmol) is sustained for &ge;3 months rather than a single isolated reading.</div>
     <div class="exclusion-alert" id="exclusionAlert"></div>
     <div class="fh-grid" style="margin-top:10px;">
-      <label class="chk-item"><input type="checkbox" id="ascvdAcs" /><span>ASCVD: history of ACS (use target &lt;1.4 mmol/L)</span></label>
+      <label class="chk-item"><input type="checkbox" id="ascvdAcs" /><span>History of ACS (MI / unstable angina): automatically activates the ASCVD pathway and LDL-C target &lt;1.4 mmol/L</span></label>
       <label class="chk-item"><input type="checkbox" id="dmAdditionalRisk" /><span>DM-specific risk factors present (CKD, multiple microvascular complications, duration &ge;10 years, or persistently above-target glycaemia)</span></label>
       <label class="chk-item"><input type="checkbox" id="ckdDialysis" /><span>CKD: dialysis-dependent</span></label>
     </div>
@@ -2378,9 +2378,20 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
         render();
         return;
       }
+      if (id === "exclAscvd" && !e.target.checked) {
+        document.getElementById("ascvdAcs").checked = false;
+      }
       state.excl[map[id]] = e.target.checked;
       render();
     });
+  });
+
+  document.getElementById("ascvdAcs").addEventListener("change", (e) => {
+    if (e.target.checked) {
+      document.getElementById("exclAscvd").checked = true;
+      state.excl.ascvd = true;
+    }
+    render();
   });
 
   document.querySelectorAll(".enh-chk").forEach((chk) => {
