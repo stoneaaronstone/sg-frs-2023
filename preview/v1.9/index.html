@@ -3106,11 +3106,6 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     document.getElementById("treatmentDose").value = "";
     updateTreatmentControls();
   }));
-  document.getElementById("interactionReviewConfirmed").addEventListener("change", () => {
-    document.getElementById("treatmentDose").value = "";
-    updateTreatmentControls();
-  });
-
   bindSeg("sexGroup", "sex");
   document.getElementById("sexGroup").addEventListener("click", () => {
     syncCgDemographics();
