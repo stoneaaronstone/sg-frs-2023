@@ -1046,6 +1046,12 @@ test("obsolete untreated-LDL reveal control and duplicate event handlers are abs
   assert.equal((inlineScript.match(/document\.getElementById\("sexGroup"\)\.addEventListener\("click"/g) || []).length, 0);
 });
 
+test("clearing ASCVD exclusion clears both ACS and other-ASCVD subtype selections once", () => {
+  const parentHandler = inlineScript.slice(inlineScript.indexOf('if (id === "exclAscvd" && !e.target.checked)'), inlineScript.indexOf("state.excl[map[id]]", inlineScript.indexOf('if (id === "exclAscvd" && !e.target.checked)')));
+  assert.equal((parentHandler.match(/getElementById\("ascvdAcs"\)\.checked = false/g) || []).length, 1);
+  assert.equal((parentHandler.match(/getElementById\("ascvdOther"\)\.checked = false/g) || []).length, 1);
+});
+
 
 test("GAC referral threshold accepts current treated LDL-C and separately verified historical LDL-C", () => {
   const fields = {
