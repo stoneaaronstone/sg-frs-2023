@@ -411,13 +411,14 @@ test("release versions, manifest assets and orientation are aligned", () => {
   assert.match(sw, /self\.addEventListener\("fetch"/);
 });
 
-test("v1.9 screens FH before SG-FRS and keeps current LDL / treatment status after target", () => {
+test("v1.9 places LDL-C before FH screening and SG-FRS, with treatment response after recommendation", () => {
   const screening = html.indexOf('id="screeningCard"');
+  const ldl = html.indexOf('id="ldlCard"');
   const fh = html.indexOf('id="severeLdlCard"');
   const sgFrs = html.indexOf('id="partABanner"');
   const target = html.indexOf('id="rxCard"');
-  const currentLdl = html.indexOf('id="ldlCard"');
-  assert.ok(screening < fh && fh < sgFrs && sgFrs < target && target < currentLdl);
+  const currentTherapy = html.indexOf('id="currentTherapyCard"');
+  assert.ok(screening < ldl && ldl < fh && fh < sgFrs && sgFrs < target && target < currentTherapy);
   assert.match(html, /id="fhUntreatedLdl"/);
   assert.match(html, /id="ldlTreatmentStatus"/);
   assert.match(inlineScript, /const fhPathwayActive = Boolean\(!state\.excl\.ascvd && state\.excl\.fh\)/);
@@ -466,7 +467,7 @@ test("clinical workflow jump navigation targets existing sections and hides inap
   assert.match(html, /<nav class="workflow-nav" aria-label="Jump to clinical workflow section">[\s\S]*?<a href="#screeningCard">/);
   assert.match(html, /<section class="card screening-card" id="screeningCard">/);
   assert.match(html, /<a href="#partAGrid" id="workflowRiskJump">/);
-  assert.match(html, /<a href="#severeLdlCard">/);
+  assert.match(html, /<a href="#severeLdlCard" id="workflowFhJump" hidden>/);
   assert.match(html, /<a href="#rxCard">/);
   assert.match(inlineScript, /const riskJump = document\.getElementById\("workflowRiskJump"\);[\s\S]*?riskJump\.hidden = sgFrsNotApplicable/);
 });
@@ -497,16 +498,16 @@ test("statin interaction quick-check is explicitly limited to selected ACE Suppl
 });
 
 
-test("v1.9 workflow screens FH before SG-FRS and places current LDL after the target", () => {
+test("v1.9 workflow places LDL before risk scoring and carries it through recommendation and treatment", () => {
   const screening = html.indexOf('id="screeningCard"');
+  const ldl = html.indexOf('id="ldlCard"');
   const fh = html.indexOf('id="severeLdlCard"');
   const sgFrs = html.indexOf('id="partABanner"');
   const recommendation = html.indexOf('id="rxCard"');
-  const ldl = html.indexOf('id="ldlCard"');
   const currentTherapy = html.indexOf('id="currentTherapyCard"');
   const options = html.indexOf('id="treatmentOptionsCard"');
-  assert.ok(screening >= 0 && screening < fh && fh < sgFrs);
-  assert.ok(sgFrs < recommendation && recommendation < ldl && ldl < currentTherapy && currentTherapy < options);
+  assert.ok(screening >= 0 && screening < ldl && ldl < fh && fh < sgFrs);
+  assert.ok(sgFrs < recommendation && recommendation < currentTherapy && currentTherapy < options);
   for (const id of ["ldlTreatmentStatusGroup", "currentStatin", "currentStatinDose", "currentEzetimibe", "currentTherapyDurationGroup", "ldlDecisionCard", "treatmentStrategyOutput"]) {
     assert.match(html, new RegExp('id="' + id + '"'));
   }
@@ -721,8 +722,8 @@ test("statin interaction checker follows the selected treatment statin and appea
 });
 
 test("workflow navigation links to treatment options", () => {
-  assert.match(html, /<a href="#treatmentOptionsCard">6 · Treatment<\/a>/);
-  assert.match(html, /<a href="#triglycerideCard">7 · TG<\/a>/);
+  assert.match(html, /<a href="#treatmentOptionsCard">5 · Treatment<\/a>/);
+  assert.match(html, /<a href="#triglycerideCard">6 · TG<\/a>/);
   assert.match(html, /id="treatmentOptionsCard"/);
 });
 
