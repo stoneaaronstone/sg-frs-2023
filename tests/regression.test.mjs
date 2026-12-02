@@ -501,3 +501,13 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
   assert.match(inlineScript, /const crclRelevant = rosu \|\| pitava \|\| prava \|\| lova/);
   assert.match(inlineScript, /const renalPending = \(rosu \|\| pitava\) && !crclValid/);
 });
+
+test("pitavastatin dose options follow the ACE CrCl 15–60 mL/min band inclusively", () => {
+  const { functions } = loadFunctions(["pitavastatinDoseOptionsForCrCl"]);
+  assert.deepEqual(functions.pitavastatinDoseOptionsForCrCl(null), []);
+  assert.deepEqual(functions.pitavastatinDoseOptionsForCrCl(14.999), []);
+  assert.deepEqual(functions.pitavastatinDoseOptionsForCrCl(15), ["1 mg once daily", "2 mg once daily"]);
+  assert.deepEqual(functions.pitavastatinDoseOptionsForCrCl(29.999), ["1 mg once daily", "2 mg once daily"]);
+  assert.deepEqual(functions.pitavastatinDoseOptionsForCrCl(60), ["1 mg once daily", "2 mg once daily"]);
+  assert.deepEqual(functions.pitavastatinDoseOptionsForCrCl(60.001), ["1 mg once daily", "2 mg once daily", "4 mg once daily"]);
+});
