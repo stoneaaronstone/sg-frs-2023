@@ -738,7 +738,7 @@ test("ASCVD requires an explicit ACS versus other-ASCVD subtype before assigning
 });
 
 test("dose change handler does not pass the browser event as a new recommendation", () => {
-  assert.ok(inlineScript.includes('treatmentDose").addEventListener("change", () => updateTreatmentControls());'));
+  assert.ok(inlineScript.includes('treatmentDose").addEventListener("change", () => { updateTreatmentControls(); updateSelectedTreatmentSummary(); });'));
   assert.ok(!inlineScript.includes('treatmentDose").addEventListener("change", updateTreatmentControls);'));
 });
 
@@ -884,7 +884,7 @@ test("v1.9 fully hides SG-FRS inputs and placeholder note when a condition-speci
 
 
 test("treated LDL-C automatically exposes a documented pre-treatment field", () => {
-  assert.match(html, /id="openUntreatedLdlBtn" hidden/);
+  assert.doesNotMatch(html, /id="openUntreatedLdlBtn"/);
   assert.match(html, /id="previousUntreatedLdlPanel" class="fh-panel" hidden/);
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(valid && ldlTreatmentStatus === "treated"\)/);
   assert.match(html, /pre-treatment \(untreated\) LDL-C for DLCN/);
@@ -949,9 +949,10 @@ test("LDL recommendations are moved below medication and dose options, with a di
   assert.doesNotMatch(html, /id="rxBullets"/);
   assert.match(html, /OPTIONAL · SEPARATE COMPONENT[\s\S]*?<h2>Triglyceride assessment<\/h2>/);
   assert.match(html, /6 · TG \(optional\)/);
-  assert.match(inlineScript, /state\.excl\.dm && ldl === null/);
-  assert.match(inlineScript, /topRecommendations\.hidden = !showTopRecommendations/);
-  assert.match(inlineScript, /bottomRecommendations\.hidden = showTopRecommendations \|\| !recommendationReady/);
+  assert.match(html, /id="clinicalGuidanceDetails"/);
+  assert.match(inlineScript, /guidanceContent\.innerHTML = recommendationReady \? recommendationHtml : ""/);
+  assert.match(inlineScript, /topRecommendations\.hidden = true/);
+  assert.match(inlineScript, /bottomRecommendations\.hidden = true/);
   assert.doesNotMatch(inlineScript, /bullets\.push\(renal\.html\)/);
   assert.doesNotMatch(inlineScript, /rosuvastatin-specific limits are shown above/);
 });
@@ -1033,10 +1034,8 @@ test("reset leaves DLCN domains unassessed rather than falsely recording zero po
   const resetEnd = inlineScript.indexOf('document.getElementById("copyBtn").addEventListener("click"', resetStart);
   assert.ok(resetStart >= 0 && resetEnd > resetStart, "reset handler boundaries must exist");
   const resetSource = inlineScript.slice(resetStart, resetEnd);
-  for (const id of ["fhFamily", "fhClinical", "fhPhysical"]) {
-    assert.match(resetSource, new RegExp('document\\.getElementById\\("' + id + '"\\)\\.value = ""'));
-    assert.doesNotMatch(resetSource, new RegExp('document\\.getElementById\\("' + id + '"\\)\\.value = "0"'));
-  }
+  assert.match(resetSource, /\["fhFamily", "fhClinical", "fhPhysical"\]\.forEach\(\(id\) => \{ document\.getElementById\(id\)\.value = ""/);
+  assert.doesNotMatch(resetSource, /fhFamily[^\n]*value = "0"|fhClinical[^\n]*value = "0"|fhPhysical[^\n]*value = "0"/);
 });
 
 test("obsolete untreated-LDL reveal control and duplicate event handlers are absent", () => {
