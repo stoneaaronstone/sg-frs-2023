@@ -923,6 +923,13 @@
           <input type="number" id="fhUntreatedLdl" min="0" max="20" step="0.1" placeholder="Enter documented pre-treatment result" />
           <div class="helper-note">Use the highest documented untreated LDL-C, supported by a laboratory result where possible. This value is used for DLCN scoring; do not enter an on-treatment result here.</div>
         </div>
+        <div class="fh-panel" style="margin-top:10px;">
+          <strong style="font-size:0.84rem;">Separate historical LDL-C record for MOH GAC referral (not used for DLCN scoring)</strong>
+          <label class="mini-lbl" for="fhHistoricalGacLdl" style="margin-top:8px;">Documented historical LDL-C (mmol/L)</label>
+          <input type="number" id="fhHistoricalGacLdl" min="0.2" max="20" step="0.1" placeholder="Enter historical laboratory result" />
+          <label class="chk-item" style="margin-top:8px;"><input type="checkbox" id="fhHistoricalGacVerified" /><span>Verified on an objective medical / laboratory report</span></label>
+          <div class="helper-note">MOH's FAQ recognises historical LDL-C ≥5.5 mmol/L even when the patient's current LDL-C is lower, regardless of current treatment status. Keep this separate from untreated LDL-C used for DLCN scoring.</div>
+        </div>
       </div>
       <div class="helper-note">Enter the current measured LDL-C and select whether it was measured on treatment. LDL-C &gt;4.9 mmol/L triggers FH / secondary-cause assessment whether treated or untreated. If treated, the pre-treatment LDL-C field appears automatically; enter a documented baseline if available. Never use the treated value as untreated DLCN input.</div>
     </div>
@@ -1010,7 +1017,7 @@
         </div>
         <div class="field-note">Checklist only: checked items mean reviewed / considered, not that the cause is present or excluded. Investigate according to history and examination.</div>
       </div>
-      <div class="helper-note"><strong>Referral and genetic-testing pathway (Singapore):</strong><ul><li><strong>Clinical suspicion:</strong> LDL-C &gt;4.9 mmol/L after excluding secondary causes, or a DLCN score suggesting possible / probable / definite FH, warrants clinical FH assessment. Consider referral to a lipid specialist / relevant SOC for further evaluation.</li><li><strong>MOH National FH Genetic Testing Programme (GAC):</strong> Consider GAC referral only if the patient is a Singapore Citizen / PR and has a clearly documented LDL-C ≥5.5 mmol/L (including an objectively documented historical pre-treatment result). GAC referral and subsidy requirements are separate; use the current MOH referral pathway.</li><li><strong>Below GAC threshold:</strong> Do not refer to GAC solely for subsidised testing if LDL-C is &gt;4.9 but &lt;5.5 mmol/L. If clinical suspicion remains and genetic testing may change management, consider referral to an appropriate specialist outside the GAC for further evaluation / possible testing.</li><li><strong>After a pathogenic / likely pathogenic variant:</strong> discuss cascade testing of first-degree biological relatives through the appropriate pathway.</li></ul><strong>Important:</strong> A high on-treatment LDL-C triggers assessment but must not be entered as untreated LDL-C for DLCN scoring. Verify the actual documented LDL result and eligibility before referral.</div>
+      <div class="helper-note"><strong>Referral and genetic-testing pathway (Singapore):</strong><ul><li><strong>Clinical suspicion:</strong> LDL-C &gt;4.9 mmol/L after excluding secondary causes, or a DLCN score suggesting possible / probable / definite FH, warrants clinical FH assessment. Consider referral to a lipid specialist / relevant SOC for further evaluation.</li><li><strong>MOH National FH Genetic Testing Programme (GAC):</strong> Consider GAC referral only if the patient is a Singapore Citizen / PR and has a current or objectively documented historical LDL-C ≥5.5 mmol/L. A historical result remains relevant even if the current LDL-C is lower and regardless of the patient's current lipid-lowering treatment status. Verify the report and current programme eligibility before referral.</li><li><strong>Below GAC threshold:</strong> Do not refer to GAC solely for subsidised testing if LDL-C is &gt;4.9 but &lt;5.5 mmol/L. If clinical suspicion remains and genetic testing may change management, consider referral to an appropriate specialist outside the GAC for further evaluation / possible testing.</li><li><strong>After a pathogenic / likely pathogenic variant:</strong> discuss cascade testing of first-degree biological relatives through the appropriate pathway.</li></ul><strong>Important:</strong> A high on-treatment LDL-C triggers assessment but must not be entered as untreated LDL-C for DLCN scoring. Verify the actual documented LDL result and eligibility before referral.</div>
     </div>
   </section>
 
@@ -2048,6 +2055,9 @@
   function updateLdlFhAlert(ldl) {
     const alertBox = document.getElementById("ldlFhAlert");
     const historicalRaw = document.getElementById("fhUntreatedLdl").value.trim();
+    const gacHistoricalRaw = document.getElementById("fhHistoricalGacLdl").value.trim();
+    const gacHistoricalValue = gacHistoricalRaw === "" ? null : Number(gacHistoricalRaw);
+    const gacHistoricalVerified = document.getElementById("fhHistoricalGacVerified").checked;
     const currentRaw = document.getElementById("ldlInput").value.trim();
     const currentValue = currentRaw === "" ? null : Number(currentRaw);
     const historicalValue = historicalRaw === "" ? null : Number(historicalRaw);
@@ -2060,8 +2070,8 @@
     const currentSevere = currentValid && ldlTreatmentStatus === "untreated" && ldl > 4.9;
     const currentTreatedSevere = currentValid && ldlTreatmentStatus === "treated" && ldl > 4.9;
     const untreatedSevere = untreatedValid && untreated > 4.9;
-    const currentGac = currentValid && ldlTreatmentStatus === "untreated" && ldl >= 5.5;
-    const historicalGac = untreatedValid && untreated >= 5.5;
+    const currentGac = currentValid && ldl >= 5.5;
+    const historicalGac = gacHistoricalVerified && gacHistoricalValue !== null && Number.isFinite(gacHistoricalValue) && gacHistoricalValue >= 5.5 && gacHistoricalValue <= 20;
 
     alertBox.classList.remove("show");
     alertBox.innerHTML = "";
@@ -2081,8 +2091,8 @@
     if (currentGac || historicalGac) {
       const sources = [];
       if (currentGac) sources.push(`current measured LDL-C ${formatClinicalNumber(ldl)} mmol/L`);
-      if (historicalGac) sources.push(`documented historical untreated LDL-C ${formatClinicalNumber(untreated)} mmol/L`);
-      message += `${message ? "<br><br>" : ""}<strong>MOH Genomic Assessment Centre (GAC) LDL-C threshold reached:</strong> ${sources.join(" and ")} meet the ≥5.5 mmol/L threshold. A historical result must be supported by an objective laboratory report and be clearly documented as pre-treatment. Consider referral only if current Singapore Citizen / PR and programme eligibility criteria are met. This is a referral criterion, not an FH diagnosis.`;
+      if (historicalGac) sources.push(`verified historical LDL-C ${formatClinicalNumber(gacHistoricalValue)} mmol/L`);
+      message += `${message ? "<br><br>" : ""}<strong>MOH Genomic Assessment Centre (GAC) LDL-C threshold reached:</strong> ${sources.join(" and ")} meet the ≥5.5 mmol/L threshold. Historical results must be clearly documented on an objective medical / laboratory report; the patient's current treatment status does not invalidate an otherwise qualifying historical result. Consider referral only if Singapore Citizen / PR and current programme eligibility criteria are met. This is a referral criterion, not an FH diagnosis. The separate untreated LDL-C field is used for DLCN scoring only.`;
     }
 
     alertBox.innerHTML = message;
@@ -3065,7 +3075,8 @@
       `High-intensity statin not tolerated / contraindicated: ${yesNo("currentHighIntensityNotTolerated")}`,
       `Adequate treatment trial confirmed: ${currentTherapyDuration || "Not selected"}`,
       `LDL-C response: ${htmlToPlainText(document.getElementById("ldlDecisionOutput").innerHTML) || "Not assessed"}`,
-      `Untreated / historical LDL-C: ${dlcn.validUntreated && dlcn.untreated !== null ? `${formatClinicalNumber(dlcn.untreated)} mmol/L` : (document.getElementById("fhUntreatedLdl").value.trim() ? "Invalid — correct input" : "Not entered")}`,
+      `Untreated LDL-C for DLCN: ${dlcn.validUntreated && dlcn.untreated !== null ? `${formatClinicalNumber(dlcn.untreated)} mmol/L` : (document.getElementById("fhUntreatedLdl").value.trim() ? "Invalid — correct input" : "Not entered")}`,
+      `Historical LDL-C for GAC: ${document.getElementById("fhHistoricalGacLdl").value.trim() || "Not entered"} mmol/L | Objective report verified: ${yesNo("fhHistoricalGacVerified")}`,
       `Current age for FH target: ${selectedText("sharedCurrentAge")}`,
       `FH family history domain: ${selectedText("fhFamily")}`,
       `FH clinical history domain: ${selectedText("fhClinical")}`,
@@ -3294,7 +3305,9 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   document.getElementById("sharedCurrentAge").addEventListener("input", () => { syncCgDemographics(); invalidateAppliedCrclForCalculatorChange(); render(); });
   document.getElementById("sharedCurrentAge").addEventListener("change", () => { syncCgDemographics(); invalidateAppliedCrclForCalculatorChange(); render(); });
   ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"].forEach((id) => document.getElementById(id).addEventListener("change", render));
-  ["fhRiskNoDm", "fhRiskNoCkd"].forEach((id) => document.getElementById(id).addEventListener("change", render));
+  ["fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalGacVerified"].forEach((id) => document.getElementById(id).addEventListener("change", render));
+  document.getElementById("fhHistoricalGacLdl").addEventListener("input", render);
+  document.getElementById("fhHistoricalGacLdl").addEventListener("change", render);
 
   ["fhUntreatedLdl", "fhFamily", "fhClinical", "fhPhysical", "fhGenetic"].forEach((id) => {
     document.getElementById(id).addEventListener("input", () => {
@@ -3479,7 +3492,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     document.querySelectorAll(".enh-chk").forEach((c) => { c.checked = false; });
     ["ageSelect", "tcSelect", "hdlSelect", "sbpSelect"].forEach((id) => { document.getElementById(id).value = ""; });
     ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"].forEach((id) => { document.getElementById(id).value = ""; });
-    ["fhRiskNoDm", "fhRiskNoCkd"].forEach((id) => { document.getElementById(id).checked = false; });
+    ["fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalGacVerified"].forEach((id) => { document.getElementById(id).checked = false; });
     ["sexGroup", "ethnicityGroup", "smokeGroup", "bpTxGroup"].forEach((id) => document.querySelectorAll(`#${id} .seg-btn`).forEach((b) => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); }));
     document.getElementById("ldlInput").value = "";
     document.getElementById("tgInput").value = "";
@@ -3493,6 +3506,8 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     document.getElementById("crclInput").value = "";
     document.getElementById("sharedCurrentAge").value = "";
     document.getElementById("fhUntreatedLdl").value = "";
+    document.getElementById("fhHistoricalGacLdl").value = "";
+    ["fhFamily", "fhClinical", "fhPhysical"].forEach((id) => { document.getElementById(id).value = ""; });
     document.getElementById("cgAge").value = "";
     document.getElementById("cgSex").value = "";
     document.getElementById("cgHeight").value = "";
