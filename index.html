@@ -1700,13 +1700,15 @@
         renalHtml = "<strong>Pitavastatin:</strong> CrCl ≥60 mL/min — ACE Supplement 1 does not specify a renal dose reduction. Standard dose range may be considered, subject to other patient factors.";
       }
     } else if (prava) {
-      renalClass = "warn";
-      renalHtml = "<strong>Pravastatin:</strong> ACE Supplement 1 advises an initial dose of 10 mg once daily in moderate-to-severe renal impairment, but does not define a numeric CrCl threshold. Use the calculated CrCl as clinical context; assess renal impairment clinically. The 10 mg option is shown as the renal starting dose, not a moderate-intensity dose.";
+      renalClass = "pending";
+      renalHtml = "<strong>Pravastatin:</strong> ACE Supplement 1 advises an initial dose of 10 mg once daily in moderate-to-severe renal impairment, but does not define a numeric CrCl threshold. Use CrCl as clinical context and assess renal impairment clinically. The 10 mg option is shown as the renal starting dose, not a moderate-intensity dose.";
     } else if (lova) {
       renalClass = crclValid && state.crclBand === "lt30" ? "warn" : "pending";
       renalHtml = crclValid && state.crclBand === "lt30"
         ? "<strong>Lovastatin caution:</strong> CrCl &lt;30 mL/min — ACE Supplement 1 advises caution with doses &gt;20 mg/day. The moderate-intensity doses shown exceed 20 mg; consider an alternative or verify product information before proceeding."
-        : "<strong>Lovastatin:</strong> If CrCl is &lt;30 mL/min, ACE Supplement 1 advises caution with doses &gt;20 mg/day. Enter or calculate CrCl to check this precaution.";
+        : crclValid
+          ? "<strong>Lovastatin:</strong> CrCl is not below 30 mL/min. ACE Supplement 1 renal caution applies to doses &gt;20 mg/day when CrCl is &lt;30 mL/min; reassess if renal function changes."
+          : "<strong>Lovastatin:</strong> If CrCl is &lt;30 mL/min, ACE Supplement 1 advises caution with doses &gt;20 mg/day. Enter or calculate CrCl to check this precaution.";
     } else if (drug === "atorvastatin") {
       renalClass = "";
       renalHtml = "<strong>Atorvastatin:</strong> ACE Supplement 1 states that renal dose adjustment is not required. In advanced CKD, titrate cautiously and monitor for adverse effects.";
@@ -1726,7 +1728,7 @@
     else if (pitavaOutsideAceRange) { doseStatus.textContent = "CrCl below 30 mL/min is outside the ACE pitavastatin dosing band. Verify current product information; no dose options are offered."; dosePill.textContent = "Review required"; }
     else if (rosu && state.crclBand === "30to59") { doseStatus.textContent = "CrCl 30–59 mL/min: do not exceed 20 mg/day. For Asian patients, start conservatively at 5 mg/day and titrate cautiously."; dosePill.textContent = "Renal cap applies"; }
     else if (pitavaRenalDoseBand) { doseStatus.textContent = "CrCl 15–60 mL/min: initial 1 mg daily; maximum 2 mg daily. The 4 mg dose is not offered."; dosePill.textContent = "Renal cap applies"; }
-    else if (prava) { doseStatus.textContent = "Renal impairment context entered. ACE recommends pravastatin 10 mg daily as the initial dose in moderate-to-severe renal impairment; numeric CrCl threshold is not specified. Confirm whether this applies clinically."; dosePill.textContent = "Starting dose review"; }
+    else if (prava) { doseStatus.textContent = "ACE recommends pravastatin 10 mg daily as the initial dose in moderate-to-severe renal impairment; no numeric CrCl threshold is specified. Assess renal impairment clinically and select the 10 mg starting dose if applicable."; dosePill.textContent = "Starting dose review"; }
     else if (lova && crclValid && state.crclBand === "lt30") { doseStatus.textContent = "Caution: ACE advises caution with lovastatin doses above 20 mg/day when CrCl is below 30 mL/min. This is a caution, not a stated contraindication."; dosePill.textContent = "Caution applies"; }
     else if (rosu) { doseStatus.textContent = "Renal check passed. Asian patients: initial 5 mg/day; maintenance up to 20 mg/day."; dosePill.textContent = "Renal check passed"; }
     else { doseStatus.textContent = "Dose shortlist reflects recommendation intensity. Review the agent-specific renal guidance above, product information and other patient factors."; dosePill.textContent = "Clinician review"; }
