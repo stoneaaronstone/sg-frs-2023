@@ -839,8 +839,8 @@
   <nav class="workflow-nav" aria-label="Jump to clinical workflow section">
     <a href="#screeningCard">1 · Screen</a>
     <a href="#partAGrid" id="workflowRiskJump">2 · SG-FRS</a>
-    <a href="#severeLdlCard">3 · LDL / FH</a>
-    <a href="#rxCard">4 · Guidance</a>
+    <a href="#rxCard">3 · LDL target</a>
+    <a href="#severeLdlCard">4 · LDL / FH</a>
     <a href="#treatmentOptionsCard">5 · Treatment options</a>
   </nav>
   <div class="section-banner">Step 0: High-Risk Exclusion Screening (ACE Fig. 1)</div>
@@ -988,24 +988,7 @@
   </section>
   </div>
 
-  <div class="section-banner">Part B: LDL-C, Box A Risk Enhancers, CrCl &amp; Treatment</div>
-
-  <section class="card ldl-card">
-    <div class="field-header">
-      <label class="field-title" for="ldlInput">8. Measured LDL-C (mmol/L, Optional)</label>
-      <span class="pt-pill" id="ldlStatusPill">Not Entered</span>
-    </div>
-    <div class="ldl-entry-layout">
-      <div>
-        <input type="number" id="ldlInput" min="0.2" max="20" step="any" placeholder="e.g. 3.6 mmol/L" />
-        <button type="button" class="untreated-ldl-link" id="openUntreatedLdlBtn">Have a previous untreated LDL-C result? Enter it for FH assessment.</button>
-        <div class="error-text" id="ldlError">Enter a valid LDL-C between 0.2 and 20.0 mmol/L.</div>
-      </div>
-      <div class="helper-note">In low-risk patients, if LDL-C remains &gt;4.1 mmol/L despite intensive lifestyle changes, consider a risk-benefit discussion. LDL-C &gt;4.9 mmol/L prompts secondary-cause and FH assessment. These are clinical prompts, not automatic diagnoses or treatment orders.</div>
-    </div>
-    <div class="exclusion-alert" id="ldlFhAlert" aria-live="polite"></div>
-    <button type="button" class="btn-sm" id="copyLdlToUntreated" style="display:none;margin-top:10px;">Copy measured LDL-C to untreated LDL-C field (confirm untreated status)</button>
-  </section>
+  <div class="section-banner">Step 2: LDL-C response and FH assessment</div>
 
   <section class="card enhancers-card" id="enhancersCard">
     <div class="field-header">
@@ -1024,7 +1007,55 @@
     </div>
   </section>
 
-  <section class="card fh-assessment-card" id="severeLdlCard">
+<section class="card rx-card" id="rxCard">
+    <div class="field-header">
+      <span class="field-title">11. Clinical Guidance &amp; Starting Approach</span>
+      <span class="pt-pill" id="rxIntensityPill">Lifestyle First</span>
+    </div>
+    <div class="rx-heading" id="rxHeadline">Focus on Lifestyle Intervention</div>
+    <div class="rx-target" id="rxTarget">Ideal LDL-C Target: &lt; 3.4 mmol/L (&lt; 130 mg/dL)</div>
+    <div class="field-note pathway-tag" id="rxPathwayLabel">ACE pathway: SG-FRS</div>
+    <ul class="rx-list" id="rxBullets"></ul>
+    <div class="rx-inline-disclaimer"><strong>Decision support only:</strong> Individualise treatment with clinical judgement, secondary-cause review, renal/hepatic/interaction checks, and Singapore MOH ACE Lipid Management guidance (v1.1).</div>
+  </section>
+
+<div class="section-banner">Part B: LDL-C, Box A Risk Enhancers, CrCl &amp; Treatment</div>
+
+  <section class="card ldl-card">
+    <div class="field-header">
+      <label class="field-title" for="ldlInput">Current LDL-C (mmol/L)</label>
+      <span class="pt-pill" id="ldlStatusPill">Not Entered</span>
+    </div>
+    <div class="ldl-entry-layout">
+      <div>
+        <input type="number" id="ldlInput" min="0.2" max="20" step="any" placeholder="e.g. 3.6 mmol/L" />
+        <button type="button" class="untreated-ldl-link" id="openUntreatedLdlBtn">Have a previous untreated LDL-C result? Enter it for FH assessment.</button>
+        <div class="error-text" id="ldlError">Enter a valid LDL-C between 0.2 and 20.0 mmol/L.</div>
+      </div>
+      <div class="helper-note">Enter the current measured LDL-C. The treatment comparison below uses the target established in Step 1. LDL-C &gt;4.9 mmol/L prompts assessment for FH and secondary causes; this is not an FH diagnosis.</div>
+    </div>
+    <div class="exclusion-alert" id="ldlFhAlert" aria-live="polite"></div>
+    <button type="button" class="btn-sm" id="copyLdlToUntreated" style="display:none;margin-top:10px;">Copy measured LDL-C to untreated LDL-C field (confirm untreated status)</button>
+  
+    <div id="ldlTreatmentStatus" class="fh-panel" hidden>
+      <strong style="font-size:0.84rem;">Is the patient currently receiving lipid-lowering treatment?</strong>
+      <div class="seg-group cols-2" id="ldlTreatmentStatusGroup" role="group" aria-label="Current lipid-lowering treatment status" style="margin-top:9px;">
+        <button type="button" class="seg-btn" data-val="untreated" aria-pressed="false">Untreated</button>
+        <button type="button" class="seg-btn" data-val="treated" aria-pressed="false">Treated</button>
+      </div>
+      <div class="helper-note">Choose treated if the current LDL-C was measured while taking lipid-lowering medication. Use a documented pre-treatment LDL-C for DLCN scoring whenever available.</div>
+    </div>
+  </section>
+    <div id="ldlTreatmentStatus" class="fh-panel" hidden>
+      <strong style="font-size:0.84rem;">Is the patient currently receiving lipid-lowering treatment?</strong>
+      <div class="seg-group cols-2" id="ldlTreatmentStatusGroup" role="group" aria-label="Current lipid-lowering treatment status" style="margin-top:9px;">
+        <button type="button" class="seg-btn" data-val="untreated" aria-pressed="false">Untreated</button>
+        <button type="button" class="seg-btn" data-val="treated" aria-pressed="false">Treated</button>
+      </div>
+      <div class="helper-note">Choose treated if the current LDL-C was measured while taking lipid-lowering medication. Use a documented pre-treatment LDL-C for DLCN scoring whenever available.</div>
+    </div>
+
+<section class="card fh-assessment-card" id="severeLdlCard">
     <div class="field-header">
       <span class="field-title">High LDL-C / Familial Hypercholesterolaemia Assessment</span>
       <div class="fh-header-actions">
@@ -1097,27 +1128,47 @@
     </div>
   </section>
 
-  
 
-  <section class="card rx-card" id="rxCard">
+  <section class="card" id="currentTherapyCard" hidden>
     <div class="field-header">
-      <span class="field-title">11. Clinical Guidance &amp; Starting Approach</span>
-      <span class="pt-pill" id="rxIntensityPill">Lifestyle First</span>
+      <span class="field-title">Current lipid-lowering regimen</span>
+      <span class="pt-pill">Treated patient</span>
     </div>
-    <div class="rx-heading" id="rxHeadline">Focus on Lifestyle Intervention</div>
-    <div class="rx-target" id="rxTarget">Ideal LDL-C Target: &lt; 3.4 mmol/L (&lt; 130 mg/dL)</div>
-    <div class="field-note pathway-tag" id="rxPathwayLabel">ACE pathway: SG-FRS</div>
-    <ul class="rx-list" id="rxBullets"></ul>
-    <div class="rx-inline-disclaimer"><strong>Decision support only:</strong> Individualise treatment with clinical judgement, secondary-cause review, renal/hepatic/interaction checks, and Singapore MOH ACE Lipid Management guidance (v1.1).</div>
+    <label class="mini-lbl" for="currentStatin">Current statin</label>
+    <select id="currentStatin">
+      <option value="">Select current statin…</option>
+      <option value="none">No statin / unable to tolerate</option>
+      <option value="atorvastatin">Atorvastatin</option>
+      <option value="rosuvastatin">Rosuvastatin</option>
+      <option value="simvastatin">Simvastatin</option>
+      <option value="pravastatin">Pravastatin</option>
+      <option value="pitavastatin">Pitavastatin</option>
+      <option value="lovastatin">Lovastatin</option>
+    </select>
+    <div id="currentStatinDoseWrap" hidden style="margin-top:9px;">
+      <label class="mini-lbl" for="currentStatinDose">Current daily dose</label>
+      <select id="currentStatinDose"><option value="">Select dose…</option></select>
+    </div>
+    <label class="chk-item" style="margin-top:10px;"><input type="checkbox" id="currentEzetimibe" /><span>Currently taking ezetimibe 10 mg once daily</span></label>
+    <div class="field-header" style="margin-top:12px;">
+      <span class="field-title" style="font-size:0.82rem;">Has the current regimen had an adequate trial?</span>
+    </div>
+    <div class="seg-group cols-2" id="currentTherapyDurationGroup" role="group" aria-label="Adequate duration of current treatment">
+      <button type="button" class="seg-btn" data-val="adequate" aria-pressed="false">Yes — adequate trial</button>
+      <button type="button" class="seg-btn" data-val="inadequate" aria-pressed="false">No / uncertain</button>
+    </div>
+    <div class="helper-note">ACE emphasises checking adherence, tolerability and administration before intensification but does not define a universal minimum treatment duration. For this tool, an adequate trial is operationally defined as a stable regimen for at least 4 weeks, with reasonable adherence and a lipid profile measured after the change. This is an app convention, not an ACE-mandated interval; consider a longer interval when clinically appropriate.</div>
+    <div class="field-note" id="currentTherapyPrompt" aria-live="polite">Enter the current regimen and confirm treatment duration, adherence and tolerability.</div>
   </section>
 
 
-  <section class="card treatment-options-card" id="treatmentOptionsCard">
+<section class="card treatment-options-card" id="treatmentOptionsCard">
     <div class="field-header">
       <span class="field-title">12. Treatment Options</span>
       <span class="pt-pill" id="treatmentIntensityPill">Awaiting recommendation</span>
     </div>
-    <p class="field-note">Options are displayed automatically from the treatment recommendation above. Select an agent to review dose options and relevant safety checks. The final prescribing decision remains with the clinician.</p>
+    <p class="field-note">Options appear when the measured LDL-C is above the recommended target and the current treatment status has been assessed. Select an agent to review dose options and relevant safety checks. The final prescribing decision remains with the clinician.</p>
+    <div class="medication-results" id="treatmentStrategyOutput" aria-live="polite">Complete the LDL-C and treatment-status assessment to generate next-step options.</div>
     <div id="treatmentMedicationWrap" hidden>
       <label class="mini-lbl" for="treatmentMedication">Recommended statin options</label>
       <select id="treatmentMedication"><option value="">Select statin…</option></select>
@@ -1412,6 +1463,8 @@
   let latestSummary = "";
   let fhExpanded = false;
   let currentStatinIntensity = "none";
+  let ldlTreatmentStatus = null;
+  let currentTherapyDuration = null;
 
   const fmtPts = (n) => (n > 0 ? `+${n} pt${n === 1 ? "" : "s"}` : `${n} pt${Math.abs(n) === 1 ? "" : "s"}`);
 
@@ -1862,6 +1915,49 @@
       fhToggleBtn.setAttribute("aria-expanded", fhExpanded ? "true" : "false");
       fhToggleBtn.textContent = fhExpanded ? "Hide FH / DLCN" : "Show FH / DLCN";
     }
+  }
+
+
+  function updateLdlWorkflowDisclosure() {
+    const raw = document.getElementById("ldlInput").value.trim();
+    const value = raw === "" ? null : Number(raw);
+    const valid = value !== null && Number.isFinite(value) && value >= 0.2 && value <= 20;
+    const statusCard = document.getElementById("ldlTreatmentStatus");
+    const therapyCard = document.getElementById("currentTherapyCard");
+    statusCard.hidden = !valid;
+    therapyCard.hidden = !(valid && ldlTreatmentStatus === "treated");
+    const optionsCard = document.getElementById("treatmentOptionsCard");
+    if (!valid || !ldlTreatmentStatus) optionsCard.hidden = true;
+    const buttons = document.querySelectorAll("#ldlTreatmentStatusGroup .seg-btn");
+    buttons.forEach(button => {
+      const active = button.dataset.val === ldlTreatmentStatus;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    document.querySelectorAll("#currentTherapyDurationGroup .seg-btn").forEach(button => {
+      const active = button.dataset.val === currentTherapyDuration;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
+
+  function updateCurrentStatinDoseOptions() {
+    const statin = document.getElementById("currentStatin").value;
+    const wrap = document.getElementById("currentStatinDoseWrap");
+    const dose = document.getElementById("currentStatinDose");
+    const options = {
+      atorvastatin: ["10 mg", "20 mg", "40 mg", "80 mg"],
+      rosuvastatin: ["5 mg", "10 mg", "20 mg", "40 mg"],
+      simvastatin: ["10 mg", "20 mg", "40 mg", "80 mg (long-term use only; not recommended for initiation)"],
+      pravastatin: ["10 mg", "20 mg", "40 mg", "80 mg"],
+      pitavastatin: ["1 mg", "2 mg", "4 mg"],
+      lovastatin: ["20 mg", "40 mg", "80 mg"]
+    };
+    const choices = options[statin] || [];
+    const previous = dose.value;
+    dose.innerHTML = '<option value="">Select dose…</option>' + choices.map(value => '<option value="' + value + '">' + value + '</option>').join("");
+    if (choices.includes(previous)) dose.value = previous;
+    wrap.hidden = choices.length === 0;
   }
 
   function calculateDLCN() {
@@ -2461,6 +2557,18 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     });
   }
 
+  document.querySelectorAll("#ldlTreatmentStatusGroup .seg-btn").forEach(button => button.addEventListener("click", () => {
+    ldlTreatmentStatus = button.dataset.val;
+    currentTherapyDuration = null;
+    render();
+    updateLdlWorkflowDisclosure();
+  }));
+  document.querySelectorAll("#currentTherapyDurationGroup .seg-btn").forEach(button => button.addEventListener("click", () => {
+    currentTherapyDuration = button.dataset.val;
+    updateLdlWorkflowDisclosure();
+    render();
+  }));
+  document.getElementById("currentStatin").addEventListener("change", updateCurrentStatinDoseOptions);
   document.getElementById("treatmentMedication").addEventListener("change", () => {
     document.getElementById("treatmentDose").value = "";
     updateTreatmentControls();
@@ -2584,6 +2692,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       }
     }
     render();
+    updateLdlWorkflowDisclosure();
   });
 
   document.getElementById("copyLdlToUntreated").addEventListener("click", () => {
@@ -2700,6 +2809,8 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   document.getElementById("resetBtn").addEventListener("click", () => {
     state = { ...defaultState, excl: { ...defaultState.excl }, enhancers: [] };
     fhExpanded = false;
+    ldlTreatmentStatus = null;
+    currentTherapyDuration = null;
     lastCalculatedCrclBand = null;
     ["exclAscvd", "exclFh", "exclDm", "exclCkd", "ascvdAcs", "dmAdditionalRisk", "ckdDialysis"].forEach((id) => { document.getElementById(id).checked = false; });
     document.querySelectorAll(".enh-chk").forEach((c) => { c.checked = false; });
@@ -2708,6 +2819,9 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     ["fhRiskNoDm", "fhRiskNoCkd"].forEach((id) => { document.getElementById(id).checked = false; });
     ["sexGroup", "ethnicityGroup", "smokeGroup", "bpTxGroup"].forEach((id) => document.querySelectorAll(`#${id} .seg-btn`).forEach((b) => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); }));
     document.getElementById("ldlInput").value = "";
+    document.getElementById("currentStatin").value = "";
+    document.getElementById("currentStatinDose").value = "";
+    document.getElementById("currentEzetimibe").checked = false;
     document.getElementById("crclInput").value = "";
     document.getElementById("sharedCurrentAge").value = "";
     document.getElementById("fhUntreatedLdl").value = "";
@@ -3146,6 +3260,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
 
   calculateCockcroftGault();
   render();
+  updateLdlWorkflowDisclosure();
 </script>
 </body>
 </html>
