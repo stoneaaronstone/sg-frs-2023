@@ -377,6 +377,9 @@ test("reset clears FH risk-assessment controls and clinician confirmation", () =
   }
   assert.match(inlineScript, /\["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"\][\s\S]*?\["fhRiskNoDm", "fhRiskNoCkd"\]/);
   assert.match(inlineScript, /"ckdDialysis", "fhClinicalConfirmed"\]\.forEach/);
+  assert.match(inlineScript, /"ascvdAcs", "ascvdOther"[\s\S]*?\.forEach/);
+  assert.match(inlineScript, /document\.getElementById\("ascvdOther"\)\.checked = false/);
+  assert.match(inlineScript, /document\.getElementById\("interactionReviewConfirmed"\)\.checked = false/);
 });
 
 test("reset clears v1.9 LDL treatment workflow selections", () => {
@@ -429,7 +432,7 @@ test("v1.9 TG module uses ACE thresholds and formulation-specific fenofibrate re
   const elements = {
     tgInput: { value: "5.0" }, tgCrclInput: { value: "59" },
     tgSecondaryReviewed: { checked: true }, tgPriorPancreatitis: { checked: false },
-    tgOnStatin: { checked: true }, tgDecisionOutput: { innerHTML: "" }
+    tgOnStatin: { checked: true }, tgDecisionOutput: { innerHTML: "", classList: { add(name) { this[name] = true; }, remove(name) { delete this[name]; } } }
   };
   const globals = {
     document: { getElementById: (id) => elements[id] },
@@ -443,10 +446,13 @@ test("v1.9 TG module uses ACE thresholds and formulation-specific fenofibrate re
   elements.tgInput.value = "4.5";
   functions.updateTriglycerideDecision();
   assert.match(elements.tgDecisionOutput.innerHTML, /Do not add a fibrate solely for cardiovascular risk reduction/i);
+  assert.equal(Boolean(elements.tgDecisionOutput.classList["tg-high-risk"]), false);
 
   elements.tgInput.value = "5.1";
   elements.tgCrclInput.value = "29.999";
   functions.updateTriglycerideDecision();
+  assert.match(elements.tgDecisionOutput.innerHTML, /HIGH PRIORITY — PANCREATITIS RISK/i);
+  assert.equal(elements.tgDecisionOutput.classList["tg-high-risk"], true);
   assert.match(elements.tgDecisionOutput.innerHTML, /Fenofibrate contraindicated/i);
 
   elements.tgInput.value = "10";
