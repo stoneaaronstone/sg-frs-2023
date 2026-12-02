@@ -326,6 +326,7 @@ test("FH-specific cardiovascular risk assessment is disclosed only for the FH pa
   const globals = {
     state: { excl: { ascvd: false, fh: false, dm: false, ckd: false } },
     fhExpanded: false,
+    ldlTreatmentStatus: null,
     document: { getElementById: (id) => elements[id] },
     deriveProbableOrDefiniteFH: () => false
   };
@@ -514,22 +515,21 @@ test("v1.9 workflow places LDL before risk scoring and carries it through recomm
 });
 
 
-test("on-treatment LDL-C is never copied into the untreated DLCN field automatically", () => {
+test("on-treatment LDL-C is not automatically treated as an untreated FH or GAC result", () => {
   function run(status) {
     const alertBox = { innerHTML: "", classList: { remove() {}, add() {} } };
-    const copyButton = { style: { display: "block" } };
     const untreatedInput = { value: "" };
-    const elements = { ldlFhAlert: alertBox, copyLdlToUntreated: copyButton, fhUntreatedLdl: untreatedInput };
+    const elements = { ldlFhAlert: alertBox, fhUntreatedLdl: untreatedInput };
     const globals = {
       ldlTreatmentStatus: status,
       document: { getElementById: (id) => elements[id] }
     };
     const { functions } = loadFunctions(["formatClinicalNumber", "updateLdlFhAlert"], globals);
     functions.updateLdlFhAlert(5.2);
-    return copyButton.style.display;
+    return alertBox.innerHTML;
   }
-  assert.equal(run("treated"), "none", "treated LDL-C must not be offered as untreated LDL-C");
-  assert.equal(run("untreated"), "block", "copy shortcut is available only when clinician selected untreated");
+  assert.doesNotMatch(run("treated"), /FH \/ secondary-cause assessment indicated|GAC LDL-C threshold reached/);
+  assert.match(run("untreated"), /FH \/ secondary-cause assessment indicated/);
 });
 
 test("v1.9 treatment workflow does not intensify an inadequate or uncertain trial", () => {
