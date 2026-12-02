@@ -549,6 +549,13 @@ test("v1.9 pitavastatin optimisation respects the ACE renal dose ceiling", () =>
   assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /increase pitavastatin/i);
 });
 
+test("changing a current statin or dose invalidates the adequate-trial confirmation", () => {
+  assert.match(inlineScript, /currentStatin").addEventListener\("change", \(\) => \{ currentTherapyDuration = null;/);
+  assert.match(inlineScript, /currentStatinDose").addEventListener\("change", \(\) => \{ currentTherapyDuration = null;/);
+  assert.match(inlineScript, /currentEzetimibe").addEventListener\("change", \(\) => \{ currentTherapyDuration = null;/);
+  assert.match(inlineScript, /dose\.value = "";/);
+});
+
 test("treatment dropdown contains no patient free-text fields or clinician decision capture", () => {
   assert.doesNotMatch(html, /id="treatmentRationale"|id="treatmentMonitoring"|id="treatmentFrequency"|id="treatmentDecision"/);
   assert.match(html, /id="treatmentMedication"[^>]*>/);
