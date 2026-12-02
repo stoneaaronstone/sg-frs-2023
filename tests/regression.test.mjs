@@ -8,6 +8,9 @@ import vm from "node:vm";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const html = readFileSync(path.join(root, "index.html"), "utf8");
 const previewHtml = readFileSync(path.join(root, "preview/v1.8/index.html"), "utf8");
+const preview19Html = readFileSync(path.join(root, "preview/v1.9/index.html"), "utf8");
+const preview19Sw = readFileSync(path.join(root, "preview/v1.9/sw.js"), "utf8");
+const preview19Manifest = JSON.parse(readFileSync(path.join(root, "preview/v1.9/manifest.json"), "utf8"));
 const sw = readFileSync(path.join(root, "sw.js"), "utf8");
 const manifest = JSON.parse(readFileSync(path.join(root, "manifest.json"), "utf8"));
 const readme = readFileSync(path.join(root, "README.md"), "utf8");
@@ -397,6 +400,17 @@ test("release versions, manifest assets and orientation are aligned", () => {
   }
   assert.match(sw, /self\.addEventListener\("activate"/);
   assert.match(sw, /self\.addEventListener\("fetch"/);
+});
+
+test("v1.9 development preview is isolated from the released application", () => {
+  assert.match(preview19Html, /const APP_VERSION = "v1\.9-dev PREVIEW"/);
+  assert.match(preview19Html, /<div class="subtitle">v1\.9-dev PREVIEW/);
+  assert.match(preview19Html, /Independent, unofficial tool · App v1\.9-dev PREVIEW/);
+  assert.match(preview19Html, /<meta name="robots" content="noindex, nofollow"/);
+  assert.match(preview19Sw, /const CACHE_NAME = "sg-frs-2023-v1\.9-preview-1"/);
+  assert.match(preview19Manifest.description, /Development preview only/);
+  assert.match(preview19Manifest.scope, /^\.\//);
+  assert.doesNotMatch(html, /v1\.9-dev PREVIEW/);
 });
 
 test("clinical workflow jump navigation targets existing sections and hides inapplicable SG-FRS link", () => {
