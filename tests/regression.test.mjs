@@ -401,3 +401,15 @@ test("workflow jump navigation accounts for the live sticky-header height", () =
   assert.match(inlineScript, /new ResizeObserver\(syncStickyHeaderOffset\)\.observe\(stickyHeader\)/);
   assert.match(inlineScript, /window\.addEventListener\("resize", syncStickyHeaderOffset/);
 });
+
+test("statin interaction quick-check is explicitly limited to selected ACE Supplement 1 entries", () => {
+  assert.match(html, /id="medicationSafetyCard"/);
+  assert.match(html, /id="interactionStatin"/);
+  assert.match(html, /id="interactionMedicines"/);
+  assert.match(inlineScript, /const ACE_STATIN_INTERACTIONS = \[/);
+  assert.match(inlineScript, /medicine: "gemfibrozil", statins: \["all"\]/);
+  assert.match(inlineScript, /medicine: "nirmatrelvir-ritonavir", statins: \["simvastatin"\]/);
+  assert.match(inlineScript, /function renderStatinInteractionCheck\(\)/);
+  assert.match(inlineScript, /This is not confirmation that no interaction exists/);
+  assert.match(html, /not a comprehensive interaction checker/i);
+});
