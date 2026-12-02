@@ -450,6 +450,13 @@ test("treatment dropdown contains no patient free-text fields or clinician decis
   assert.doesNotMatch(inlineScript, /treatmentRationale|treatmentMonitoring|treatmentFrequency|treatmentDecision/);
 });
 
+test("history of ACS automatically activates ASCVD and selects the lower LDL-C target", () => {
+  assert.match(html, /History of ACS \(MI \/ unstable angina\): automatically activates the ASCVD pathway and LDL-C target &lt;1\.4 mmol\/L/);
+  assert.match(inlineScript, /document\.getElementById\("ascvdAcs"\)\.addEventListener\("change", \(e\) => \{[\s\S]*?document\.getElementById\("exclAscvd"\)\.checked = true;[\s\S]*?state\.excl\.ascvd = true;[\s\S]*?render\(\);/);
+  assert.match(inlineScript, /const acs = document\.getElementById\("ascvdAcs"\)\.checked;\s*targetMmol = acs \? 1\.4 : 1\.8;/);
+  assert.match(inlineScript, /if \(id === "exclAscvd" && !e\.target\.checked\)[\s\S]*?document\.getElementById\("ascvdAcs"\)\.checked = false;/);
+});
+
 test("dose change handler does not pass the browser event as a new recommendation", () => {
   assert.ok(inlineScript.includes('treatmentDose").addEventListener("change", () => updateTreatmentControls());'));
   assert.ok(!inlineScript.includes('treatmentDose").addEventListener("change", updateTreatmentControls);'));
