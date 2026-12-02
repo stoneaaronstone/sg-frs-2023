@@ -895,8 +895,8 @@ test("current untreated LDL-C feeds DLCN when no historical untreated result is 
   assert.match(inlineScript, /never score an on-treatment value/);
 });
 
-test("LDL-triggered FH expansion and review alert are reversible when the severe untreated trigger resolves", () => {
-  assert.match(inlineScript, /if \(severeUntreatedLdlPresent\) \{\s*fhExpanded = true;\s*\} else if \(!state\.excl\.fh\) \{[\s\S]*?fhExpanded = false;/);
+test("severe untreated or on-treatment LDL-C automatically expands FH review; DLCN still requires untreated LDL-C", () => {
+  assert.match(inlineScript, /const severeTreatedLdlReview = ldlTreatmentStatus === "treated"[\s\S]*?ldl > 4\.9;\s*if \(severeUntreatedLdlPresent \|\| severeTreatedLdlReview\) \{\s*fhExpanded = true;\s*\} else if \(!state\.excl\.fh\) \{[\s\S]*?fhExpanded = false;/);
   assert.match(inlineScript, /else \{\s*fhReviewAlert\.classList\.remove\("show"\);\s*fhReviewAlert\.innerHTML = "";/);
   assert.match(inlineScript, /setSectionInteractiveHidden\(fhCard, !fhScreenTriggered\)/);
 });
