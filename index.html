@@ -181,7 +181,11 @@
       outline-offset: 2px;
     }
     .workflow-nav a[hidden] { display: none !important; }
-    main [id] { scroll-margin-top: 150px; }
+    html { scroll-padding-top: var(--sticky-header-offset, 220px); }
+    main [id] { scroll-margin-top: 12px; }
+    @media (prefers-reduced-motion: no-preference) {
+      html { scroll-behavior: smooth; }
+    }
 
     .section-banner {
       font-size: 0.74rem;
@@ -1256,6 +1260,18 @@
     high: "Atorvastatin 40–80 mg daily; Rosuvastatin 20–40 mg daily (≥50% LDL-C reduction)",
     moderate: "Atorvastatin 10–20 mg daily; Rosuvastatin 5–10 mg daily; Pitavastatin 1–4 mg daily; Pravastatin 40 mg daily (verify current Singapore product information); Simvastatin 20–40 mg daily; Lovastatin 40–80 mg daily with evening meal (30–49% LDL-C reduction; avoid simvastatin 80 mg)"
   };
+
+  const stickyHeader = document.querySelector("body > header");
+  const syncStickyHeaderOffset = () => {
+    if (!stickyHeader) return;
+    const headerHeight = Math.ceil(stickyHeader.getBoundingClientRect().height);
+    document.documentElement.style.setProperty("--sticky-header-offset", (headerHeight + 12) + "px");
+  };
+  syncStickyHeaderOffset();
+  window.addEventListener("resize", syncStickyHeaderOffset, { passive: true });
+  if (typeof ResizeObserver !== "undefined" && stickyHeader) {
+    new ResizeObserver(syncStickyHeaderOffset).observe(stickyHeader);
+  }
 
   const APP_VERSION = "v1.7.27";
 
