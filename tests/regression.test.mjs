@@ -455,7 +455,7 @@ test("v1.9 workflow places LDL-C and FH assessment after the initial target reco
 
 test("v1.9 treatment workflow does not intensify an inadequate or uncertain trial", () => {
   const elements = {
-    ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
     treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
     currentStatin: { value: "atorvastatin" }, currentStatinDose: { value: "40 mg" },
     currentEzetimibe: { checked: false }, currentTherapyPrompt: { textContent: "" }
@@ -473,7 +473,7 @@ test("v1.9 treatment workflow does not intensify an inadequate or uncertain tria
 
 test("v1.9 treatment workflow suggests statin optimisation and reserves PCSK9 review for ACE ASCVD/FH thresholds", () => {
   const elements = {
-    ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
     treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
     currentStatin: { value: "atorvastatin" }, currentStatinDose: { value: "40 mg" },
     currentEzetimibe: { checked: false }, currentTherapyPrompt: { textContent: "" }
@@ -496,7 +496,7 @@ test("v1.9 treatment workflow suggests statin optimisation and reserves PCSK9 re
 
 test("v1.9 low-risk LDL above the ideal level does not automatically trigger statin initiation", () => {
   const elements = {
-    ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
     treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
     currentStatin: { value: "" }, currentStatinDose: { value: "" },
     currentEzetimibe: { checked: false }, currentTherapyPrompt: { textContent: "" }
@@ -515,7 +515,7 @@ test("v1.9 low-risk LDL above the ideal level does not automatically trigger sta
 
 test("v1.9 pitavastatin optimisation respects the ACE renal dose ceiling", () => {
   const elements = {
-    ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
     treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
     currentStatin: { value: "pitavastatin" }, currentStatinDose: { value: "2 mg" },
     currentEzetimibe: { checked: false }, currentTherapyPrompt: { textContent: "" }
