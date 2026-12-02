@@ -1,8 +1,8 @@
 
 /*
  * SG-FRS-2023 PWA
- * Application version: v1.8.0
- * Service worker version: v25
+ * Application version: v1.9-dev PREVIEW
+ * Service worker version: v26
  *
  * - Requires the core index.html app shell to precache successfully.
  * - Network-first for app-shell navigation and index.html only.
@@ -14,13 +14,13 @@
  * - Other navigations and non-allowlisted GET requests remain network-only.
  */
 
-const CACHE_NAME = "sg-frs-2023-v25";
+const CACHE_NAME = "sg-frs-2023-v26";
 const APP_ROOT = new URL("./", self.registration.scope).toString();
 const APP_INDEX = new URL("./index.html", self.registration.scope).toString();
 const APP_META = new URL("./.app-shell-meta", self.registration.scope).toString();
-const APP_SHELL = ["./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+const APP_SHELL = ["./index.html", "./manifest.json", "./icon.svg", "./icon-maskable.svg", "./icon-192.png"];
 const STATIC_ASSET_URLS = new Set(
-  ["./manifest.json", "./icon-192.png", "./icon-512.png"].map(path => new URL(path, self.registration.scope).toString())
+  ["./manifest.json", "./icon.svg", "./icon-maskable.svg", "./icon-192.png"].map(path => new URL(path, self.registration.scope).toString())
 );
 const NETWORK_TIMEOUT_MS = 4000;
 
