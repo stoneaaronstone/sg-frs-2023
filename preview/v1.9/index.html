@@ -10,7 +10,7 @@ permalink: /preview/v1.9/index.html
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <link rel="icon" href="./icon.svg" type="image/png" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SG-FRS 2023" />
   <title>SG-FRS-2023 Calculator | Singapore Cardiovascular Risk &amp; Lipid Management</title>
@@ -34,7 +34,7 @@ permalink: /preview/v1.9/index.html
     "operatingSystem": "Web",
     "url": "https://stoneaaronstone.github.io/sg-frs-2023/",
     "isAccessibleForFree": true,
-    "description": "Free independent web-based clinical calculator and reference toolkit for Singapore Framingham Risk Score 2023 (SG-FRS-2023) 10-year cardiovascular risk estimation, ACE lipid management guidance, Dutch Lipid Clinic Network (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance calculation, and statin-specific renal dosing guidance."
+    "description": "Free independent web-based clinical calculator and reference toolkit for Singapore Framingham Risk Score 2023 (SG-FRS-2023) 10-year cardiovascular risk estimation, ACE lipid management guidance, familial hypercholesterolaemia assessment, statin treatment optimisation, and triglyceride / fenofibrate renal-dose decision support."
   }
   </script>
   <link rel="manifest" href="manifest.json" />
@@ -815,7 +815,7 @@ permalink: /preview/v1.9/index.html
   <div class="header-top">
     <div>
       <h1>SG-FRS-2023 Cardiovascular Risk Calculator</h1>
-      <div class="subtitle">v1.9-dev PREVIEW • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
+      <div class="subtitle">v1.9-dev PREVIEW • 10-Yr CAD Risk &amp; ACE Lipid Guidance (updated ACE guidance)</div>
     </div>
     <div class="header-actions">
       <button type="button" class="btn-sm" id="printBtn">Print</button>
@@ -841,13 +841,15 @@ permalink: /preview/v1.9/index.html
 <main>
   <p class="intro-note" style="margin:0;">Independent clinical calculator and reference toolkit supporting SG-FRS-2023 10-year cardiovascular risk estimation, ACE lipid management guidance, familial hypercholesterolaemia (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance calculation, and statin-specific renal dosing guidance.</p>
   <nav class="workflow-nav" aria-label="Jump to clinical workflow section">
-    <a href="#screeningCard">1 · Screen</a>
-    <a href="#partAGrid" id="workflowRiskJump">2 · SG-FRS</a>
-    <a href="#rxCard">3 · LDL target</a>
-    <a href="#severeLdlCard">4 · LDL / FH</a>
-    <a href="#treatmentOptionsCard">5 · Treatment options</a>
+    <a href="#screeningCard">1 · Conditions</a>
+    <a href="#severeLdlCard">2 · FH screen</a>
+    <a href="#partAGrid" id="workflowRiskJump">3 · SG-FRS</a>
+    <a href="#rxCard">4 · LDL target</a>
+    <a href="#ldlCard">5 · LDL response</a>
+    <a href="#treatmentOptionsCard">6 · Treatment</a>
+    <a href="#triglycerideCard">7 · TG</a>
   </nav>
-  <div class="section-banner">Step 0: High-Risk Exclusion Screening (ACE Fig. 1)</div>
+  <div class="section-banner">Step 0: Existing high-risk conditions (ACE Fig. 1)</div>
   <section class="card screening-card" id="screeningCard">
     <div class="field-header">
       <span class="field-title">Comorbidities / High-Risk Conditions</span>
@@ -880,9 +882,84 @@ permalink: /preview/v1.9/index.html
     </div>
   </section>
 
-  <div class="section-banner" id="partABanner">Part A: SG-FRS-2023 Risk Score Inputs (Ages 20–79)</div>
+  <div class="section-banner" id="fhScreenBanner">Step 0A: FH and severe LDL-C screening (before SG-FRS)</div>
+  <section class="card fh-assessment-card" id="severeLdlCard">
+    <div class="field-header">
+      <span class="field-title">FH screening and Dutch Lipid Clinic Network (DLCN) assessment</span>
+      <div class="fh-header-actions">
+        <span class="pt-pill" id="fhScorePill">DLCN not assessed</span>
+        <button type="button" class="fh-toggle-btn" id="fhToggleBtn" aria-expanded="false" aria-controls="fhAssessmentBody">Show FH / DLCN</button>
+      </div>
+    </div>
+    <div class="fh-panel fh-risk-assessment" id="fhRiskAssessment">
+      <strong style="font-size:0.84rem;">FH LDL-C target: additional cardiovascular risk assessment</strong>
+      <div class="field-note">Complete these FH-specific fields even when the SG-FRS section is hidden. A positive additional risk factor is sufficient for the more intensive FH target; the less intensive target is only considered when age is ≤40 and all listed risk factors have been assessed and are absent. DM and CKD are taken from the condition flags above.</div>
+      <div class="fh-grid">
+        <div><label class="mini-lbl" for="fhRiskSmoking">Current smoking status</label><select id="fhRiskSmoking"><option value="">Not assessed</option><option value="yes">Current smoker</option><option value="no">Not currently smoking</option></select></div>
+        <div><label class="mini-lbl" for="fhRiskHypertension">Hypertension</label><select id="fhRiskHypertension"><option value="">Not assessed</option><option value="yes">Diagnosed hypertension (treated or untreated)</option><option value="no">No known hypertension</option></select></div>
+        <div><label class="mini-lbl" for="fhRiskAtherosclerosis">Subclinical atherosclerosis (if investigated)</label><select id="fhRiskAtherosclerosis"><option value="">Not assessed / not investigated</option><option value="yes">Present</option><option value="no">Investigated; not detected</option></select></div>
+      </div>
+      <div class="fh-grid"><label class="chk-item"><input type="checkbox" id="fhRiskNoDm" /><span>No diabetes mellitus (confirmed; leave unchecked if present or uncertain)</span></label><label class="chk-item"><input type="checkbox" id="fhRiskNoCkd" /><span>No chronic kidney disease (confirmed; leave unchecked if present or uncertain)</span></label></div>
+      <div class="field-note">Do not interpret “not assessed / not investigated” as absence. This assessment is separate from DLCN diagnostic scoring and does not establish FH.</div>
+    </div>
+    <div id="fhAssessmentBody" class="fh-body" hidden>
+      <div class="helper-note">For untreated LDL-C &gt;4.9 mmol/L, ACE advises excluding secondary causes and evaluating for FH. An LDL-C value &le;4.9 mmol/L does not exclude FH, especially in patients already on lipid-lowering therapy. Complete this screen before SG-FRS where possible; it supports clinical assessment and does not establish or exclude FH.</div>
+      <div class="fh-panel">
+        <strong style="font-size:0.84rem;">Dutch Lipid Clinic Network (DLCN) estimate</strong>
+        <div class="field-note">Use the highest applicable score within each clinical domain. Enter an untreated / pre-treatment LDL-C; do not use an on-treatment value for LDL scoring. Premature coronary disease: men &lt;55 years, women &lt;60 years. Premature cerebral / peripheral vascular disease: men &lt;55 years, women &lt;60 years.</div>
+        <div class="fh-grid">
+          <div>
+            <label class="mini-lbl" for="fhUntreatedLdl">Previous / Untreated LDL-C (mmol/L)</label>
+            <input type="number" id="fhUntreatedLdl" min="0" max="20" step="0.1" placeholder="If known" />
+          </div>
+          <div>
+            <label class="mini-lbl" for="fhFamily">Family history (highest applicable)</label>
+            <select id="fhFamily">
+              <option value="0">None / unknown (0)</option>
+              <option value="1">1st-degree relative premature ASCVD or LDL-C &gt;95th percentile (1)</option>
+              <option value="2">1st-degree relative tendon xanthoma / corneal arcus, or child &lt;18 with LDL-C &gt;95th percentile (2)</option>
+            </select>
+          </div>
+          <div>
+            <label class="mini-lbl" for="fhClinical">Personal clinical history (highest)</label>
+            <select id="fhClinical">
+              <option value="0">None (0)</option>
+              <option value="1">Premature cerebral / peripheral vascular disease (1)</option>
+              <option value="2">Premature coronary artery disease (2)</option>
+            </select>
+          </div>
+          <div>
+            <label class="mini-lbl" for="fhPhysical">Physical examination (highest)</label>
+            <select id="fhPhysical">
+              <option value="0">None / not assessed (0)</option>
+              <option value="4">Corneal arcus before age 45 (4)</option>
+              <option value="6">Tendon xanthomata (6)</option>
+            </select>
+          </div>
+        </div>
+        <label class="chk-item"><input type="checkbox" id="fhGenetic" /><span>Pathogenic variant in LDLR, APOB or PCSK9 (+8 DLCN points)</span></label>
+        <div class="fh-result" id="fhScoreResult" aria-live="polite">DLCN score: not assessed. Enter untreated LDL-C and clinical history where known.</div>
+        <label class="chk-item" style="margin-top:10px;"><input type="checkbox" id="fhClinicalConfirmed" /><span><strong>Clinician-confirmed FH</strong> — activate the FH-specific target and management pathway</span></label>
+      </div>
+      <div class="fh-panel">
+        <strong style="font-size:0.84rem;">Secondary causes to review (LDL-C &gt;4.9 mmol/L)</strong>
+        <div class="secondary-checks">
+          <label><input type="checkbox" class="secondary-cause" value="Hypothyroidism (TSH)" /> Hypothyroidism (TSH)</label>
+          <label><input type="checkbox" class="secondary-cause" value="Nephrotic-range proteinuria / nephrotic syndrome" /> Nephrotic syndrome (urine protein/ACR, albumin)</label>
+          <label><input type="checkbox" class="secondary-cause" value="Cholestatic liver disease / primary biliary cholangitis" /> Cholestatic liver disease / PBC (ALP, bilirubin)</label>
+          <label><input type="checkbox" class="secondary-cause" value="Medication-associated dyslipidaemia" /> Medication-associated dyslipidaemia</label>
+          <label><input type="checkbox" class="secondary-cause" value="Dietary saturated fat / dietary pattern" /> Diet (saturated fat / dietary pattern)</label>
+          <label><input type="checkbox" class="secondary-cause" value="Other hepatic / systemic causes" /> Other hepatic / systemic causes</label>
+        </div>
+        <div class="field-note">Checklist only: checked items mean reviewed / considered, not that the cause is present or excluded. Investigate according to history and examination.</div>
+      </div>
+      <div class="helper-note"><strong>Singapore FH genetic testing programme:</strong> MOH subsidised proband testing is a separate eligibility pathway for Singapore Citizens / PRs with LDL-C ≥5.5 mmol/L. Clinical suspicion at &gt;4.9 mmol/L should still prompt FH assessment even if the programme threshold is not met. Consider referral to a lipid / cardiovascular genetics service and cascade screening when FH is diagnosed.</div>
+    </div>
+  </section>
+
+  <div class="section-banner" id="partABanner">Step 1: SG-FRS-2023 primary-prevention risk score (ages 20–79)</div>
   <div class="ascvd-na-note" id="ascvdPartANote" role="note" hidden>
-    <strong>SG-FRS primary-prevention risk calculation is not applicable:</strong> Established ASCVD is selected, so Part A primary-prevention SG-FRS risk score inputs are hidden while lipid management, LDL-C, FH assessment, and renal dosing remain available below.
+    <strong>SG-FRS primary-prevention risk calculation is not applicable:</strong> Established ASCVD is selected, so SG-FRS primary-prevention inputs are skipped. The FH/DLCN screen remains above; LDL-C target and treatment assessment follow after the risk pathway.
   </div>
   <div class="part-a-grid" id="partAGrid">
   <section class="card risk-input-card">
@@ -992,7 +1069,7 @@ permalink: /preview/v1.9/index.html
   </section>
   </div>
 
-  <div class="section-banner">Step 1: Risk enhancers and LDL-C target</div>
+  <div class="section-banner">Step 2: Risk enhancers and LDL-C target recommendation</div>
 
   <section class="card enhancers-card" id="enhancersCard">
     <div class="field-header">
@@ -1020,12 +1097,12 @@ permalink: /preview/v1.9/index.html
     <div class="rx-target" id="rxTarget">Ideal LDL-C Target: &lt; 3.4 mmol/L (&lt; 130 mg/dL)</div>
     <div class="field-note pathway-tag" id="rxPathwayLabel">ACE pathway: SG-FRS</div>
     <ul class="rx-list" id="rxBullets"></ul>
-    <div class="rx-inline-disclaimer"><strong>Decision support only:</strong> Individualise treatment with clinical judgement, secondary-cause review, renal/hepatic/interaction checks, and Singapore MOH ACE Lipid Management guidance (v1.1).</div>
+    <div class="rx-inline-disclaimer"><strong>Decision support only:</strong> Individualise treatment with clinical judgement, secondary-cause review, renal/hepatic/interaction checks, and Singapore MOH ACE Lipid Management guidance (updated 4 Aug 2026).</div>
   </section>
 
-<div class="section-banner">Step 2: Current LDL-C and FH assessment</div>
+<div class="section-banner">Step 3: Current LDL-C and treatment response</div>
 
-  <section class="card ldl-card">
+  <section class="card ldl-card" id="ldlCard">
     <div class="field-header">
       <label class="field-title" for="ldlInput">Current LDL-C (mmol/L)</label>
       <span class="pt-pill" id="ldlStatusPill">Not Entered</span>
@@ -1052,79 +1129,7 @@ permalink: /preview/v1.9/index.html
   </section>
     
 
-<section class="card fh-assessment-card" id="severeLdlCard">
-    <div class="field-header">
-      <span class="field-title">High LDL-C / Familial Hypercholesterolaemia Assessment</span>
-      <div class="fh-header-actions">
-        <span class="pt-pill" id="fhScorePill">DLCN not assessed</span>
-        <button type="button" class="fh-toggle-btn" id="fhToggleBtn" aria-expanded="false" aria-controls="fhAssessmentBody">Show FH / DLCN</button>
-      </div>
-    </div>
-    <div class="fh-panel fh-risk-assessment" id="fhRiskAssessment">
-      <strong style="font-size:0.84rem;">FH LDL-C target: additional cardiovascular risk assessment</strong>
-      <div class="field-note">Complete these FH-specific fields even when the SG-FRS section is hidden. A positive additional risk factor is sufficient for the more intensive FH target; the less intensive target is only considered when age is ≤40 and all listed risk factors have been assessed and are absent. DM and CKD are taken from the condition flags above.</div>
-      <div class="fh-grid">
-        <div><label class="mini-lbl" for="fhRiskSmoking">Current smoking status</label><select id="fhRiskSmoking"><option value="">Not assessed</option><option value="yes">Current smoker</option><option value="no">Not currently smoking</option></select></div>
-        <div><label class="mini-lbl" for="fhRiskHypertension">Hypertension</label><select id="fhRiskHypertension"><option value="">Not assessed</option><option value="yes">Diagnosed hypertension (treated or untreated)</option><option value="no">No known hypertension</option></select></div>
-        <div><label class="mini-lbl" for="fhRiskAtherosclerosis">Subclinical atherosclerosis (if investigated)</label><select id="fhRiskAtherosclerosis"><option value="">Not assessed / not investigated</option><option value="yes">Present</option><option value="no">Investigated; not detected</option></select></div>
-      </div>
-      <div class="fh-grid"><label class="chk-item"><input type="checkbox" id="fhRiskNoDm" /><span>No diabetes mellitus (confirmed; leave unchecked if present or uncertain)</span></label><label class="chk-item"><input type="checkbox" id="fhRiskNoCkd" /><span>No chronic kidney disease (confirmed; leave unchecked if present or uncertain)</span></label></div>
-      <div class="field-note">Do not interpret “not assessed / not investigated” as absence. This assessment is separate from DLCN diagnostic scoring and does not establish FH.</div>
-    </div>
-    <div id="fhAssessmentBody" class="fh-body" hidden>
-      <div class="helper-note">For LDL-C &gt;4.9 mmol/L, ACE advises excluding secondary causes and evaluating for FH. An LDL-C value &le;4.9 mmol/L does not exclude FH, especially in patients already on lipid-lowering therapy. This structured screen supports clinical assessment; it does not establish or exclude FH.</div>
-      <div class="fh-panel">
-        <strong style="font-size:0.84rem;">Dutch Lipid Clinic Network (DLCN) estimate</strong>
-        <div class="field-note">Use the highest applicable score within each clinical domain. Enter an untreated / pre-treatment LDL-C; do not use an on-treatment value for LDL scoring. Premature coronary disease: men &lt;55 years, women &lt;60 years. Premature cerebral / peripheral vascular disease: men &lt;55 years, women &lt;60 years.</div>
-        <div class="fh-grid">
-          <div>
-            <label class="mini-lbl" for="fhUntreatedLdl">Previous / Untreated LDL-C (mmol/L)</label>
-            <input type="number" id="fhUntreatedLdl" min="0" max="20" step="0.1" placeholder="If known" />
-          </div>
-          <div>
-            <label class="mini-lbl" for="fhFamily">Family history (highest applicable)</label>
-            <select id="fhFamily">
-              <option value="0">None / unknown (0)</option>
-              <option value="1">1st-degree relative premature ASCVD or LDL-C &gt;95th percentile (1)</option>
-              <option value="2">1st-degree relative tendon xanthoma / corneal arcus, or child &lt;18 with LDL-C &gt;95th percentile (2)</option>
-            </select>
-          </div>
-          <div>
-            <label class="mini-lbl" for="fhClinical">Personal clinical history (highest)</label>
-            <select id="fhClinical">
-              <option value="0">None (0)</option>
-              <option value="1">Premature cerebral / peripheral vascular disease (1)</option>
-              <option value="2">Premature coronary artery disease (2)</option>
-            </select>
-          </div>
-          <div>
-            <label class="mini-lbl" for="fhPhysical">Physical examination (highest)</label>
-            <select id="fhPhysical">
-              <option value="0">None / not assessed (0)</option>
-              <option value="4">Corneal arcus before age 45 (4)</option>
-              <option value="6">Tendon xanthomata (6)</option>
-            </select>
-          </div>
-        </div>
-        <label class="chk-item"><input type="checkbox" id="fhGenetic" /><span>Pathogenic variant in LDLR, APOB or PCSK9 (+8 DLCN points)</span></label>
-        <div class="fh-result" id="fhScoreResult" aria-live="polite">DLCN score: not assessed. Enter untreated LDL-C and clinical history where known.</div>
-        <label class="chk-item" style="margin-top:10px;"><input type="checkbox" id="fhClinicalConfirmed" /><span><strong>Clinician-confirmed FH</strong> — activate the FH-specific target and management pathway</span></label>
-      </div>
-      <div class="fh-panel">
-        <strong style="font-size:0.84rem;">Secondary causes to review (LDL-C &gt;4.9 mmol/L)</strong>
-        <div class="secondary-checks">
-          <label><input type="checkbox" class="secondary-cause" value="Hypothyroidism (TSH)" /> Hypothyroidism (TSH)</label>
-          <label><input type="checkbox" class="secondary-cause" value="Nephrotic-range proteinuria / nephrotic syndrome" /> Nephrotic syndrome (urine protein/ACR, albumin)</label>
-          <label><input type="checkbox" class="secondary-cause" value="Cholestatic liver disease / primary biliary cholangitis" /> Cholestatic liver disease / PBC (ALP, bilirubin)</label>
-          <label><input type="checkbox" class="secondary-cause" value="Medication-associated dyslipidaemia" /> Medication-associated dyslipidaemia</label>
-          <label><input type="checkbox" class="secondary-cause" value="Dietary saturated fat / dietary pattern" /> Diet (saturated fat / dietary pattern)</label>
-          <label><input type="checkbox" class="secondary-cause" value="Other hepatic / systemic causes" /> Other hepatic / systemic causes</label>
-        </div>
-        <div class="field-note">Checklist only: checked items mean reviewed / considered, not that the cause is present or excluded. Investigate according to history and examination.</div>
-      </div>
-      <div class="helper-note"><strong>Singapore FH genetic testing programme:</strong> MOH subsidised proband testing is a separate eligibility pathway for Singapore Citizens / PRs with LDL-C ≥5.5 mmol/L. Clinical suspicion at &gt;4.9 mmol/L should still prompt FH assessment even if the programme threshold is not met. Consider referral to a lipid / cardiovascular genetics service and cascade screening when FH is diagnosed.</div>
-    </div>
-  </section>
+
 
 
   <section class="card" id="currentTherapyCard" hidden>
@@ -1286,6 +1291,33 @@ permalink: /preview/v1.9/index.html
     <div class="helper-note">A medicine not listed here may still interact. Check the complete current Singapore product information and a comprehensive interaction resource before prescribing. Consider renal/hepatic function, dose, duration, patient-specific risk and the full medication list. Do not use this panel as a substitute for pharmacist or specialist advice.</div>
   </section>
 
+  <section class="card" id="triglycerideCard">
+    <div class="field-header">
+      <span class="field-title">Triglycerides and pancreatitis-risk assessment</span>
+      <span class="pt-pill">ACE Recommendation 8</span>
+    </div>
+    <p class="field-note">This is a separate pathway from LDL-C treatment. Enter the measured triglyceride level (mmol/L). ACE recommends addressing lifestyle and secondary causes; consider a fibrate when TG is &gt;4.5 mmol/L to reduce pancreatitis risk. Fibrates are not routinely added solely to reduce cardiovascular risk in patients already optimised on statins.</p>
+    <div class="grid-2">
+      <div>
+        <label class="mini-lbl" for="tgInput">Triglycerides (mmol/L)</label>
+        <input type="number" id="tgInput" min="0" max="100" step="any" placeholder="e.g. 5.2" />
+      </div>
+      <div>
+        <label class="mini-lbl" for="tgCrclInput">Cockcroft–Gault CrCl (mL/min)</label>
+        <input type="number" id="tgCrclInput" min="1" max="250" step="any" placeholder="Required before fenofibrate dosing" />
+        <button type="button" class="untreated-ldl-link" id="tgUseCrclBtn">Use CrCl entered in the statin safety section</button>
+      </div>
+    </div>
+    <div class="fh-grid" style="margin-top:8px;">
+      <label class="chk-item"><input type="checkbox" id="tgSecondaryReviewed" /><span>Secondary causes and lifestyle factors have been assessed and addressed as appropriate</span></label>
+      <label class="chk-item"><input type="checkbox" id="tgPriorPancreatitis" /><span>Previous hypertriglyceridaemia-associated pancreatitis</span></label>
+      <label class="chk-item"><input type="checkbox" id="tgOnStatin" /><span>Patient is currently taking a statin</span></label>
+    </div>
+    <div class="helper-note">Review diet (simple sugars, saturated fat and excess calories), weight, glycaemic control, alcohol, hypothyroidism and TG-raising medicines. Previous pancreatitis increases recurrence risk even when TG is more modest. Severe TG elevation (≥10 mmol/L) generally warrants specialist assessment.</div>
+    <div class="medication-results" id="tgDecisionOutput" aria-live="polite">Enter triglycerides to assess the need for lifestyle intervention, secondary-cause review or fibrate consideration.</div>
+    <div class="helper-note">Fenofibrate formulations are not interchangeable. ACE Supplement 1 advises CrCl 30–59 mL/min: if available, start with a 100 mg standard capsule; if no low-dose formulation is available, fenofibrate is not recommended. CrCl &lt;30 mL/min: contraindicated. At higher CrCl, use the exact formulation-specific Singapore product information / institutional formulary. Monitor liver transaminases and renal function; if combined with a statin, monitor for myopathy. Fenofibrate is preferred to gemfibrozil when a fibrate is used with a statin.</div>
+  </section>
+
   <section class="install-card" id="installCard" aria-live="polite">
     <div class="install-copy">
       <strong>Install SG-FRS-2023 on your device</strong>
@@ -1312,7 +1344,7 @@ permalink: /preview/v1.9/index.html
   </section>
 
   <div class="disclaimer">
-    <strong>Reference &amp; Clinical Disclaimer:</strong> Aligned with Singapore MOH ACE Clinical Guideline <em>Lipid management: focus on cardiovascular risk</em> (Dec 2023; v1.1 Jun 2025) and SG-FRS-2023 risk score sheets. Decision support only—does not replace clinical judgement, secondary cause evaluation, drug-interaction screening, or local formulary/product insert checks.
+    <strong>Reference &amp; Clinical Disclaimer:</strong> Aligned with Singapore MOH ACE Clinical Guideline <em>Lipid management: focus on cardiovascular risk</em> (web guidance last updated 4 Aug 2026; Supplement 1 v1.1) and SG-FRS-2023 risk score sheets. Decision support only—does not replace clinical judgement, secondary cause evaluation, drug-interaction screening, or local formulary/product insert checks.
   </div>
   <div class="footer-meta">
     <strong>Browser compatibility:</strong> Safari 14+ (iOS/iPadOS 14+), Chrome 67+, Edge 79+, or Firefox 68+. Older browsers may not support the exact-decimal Cockcroft–Gault calculation.
@@ -1905,7 +1937,7 @@ permalink: /preview/v1.9/index.html
         ascvdPartANote.innerHTML = "<strong>SG-FRS primary-prevention risk calculation is not applicable:</strong> Established ASCVD is selected, so Part A primary-prevention SG-FRS risk score inputs are hidden while lipid management, LDL-C, FH assessment, and renal dosing remain available below.";
         ascvdPartANote.hidden = false;
       } else if (sgFrsNotApplicable) {
-        ascvdPartANote.innerHTML = "<strong>SG-FRS primary-prevention risk calculation is not applicable:</strong> A condition-specific pathway (FH, DM, or CKD) applies, so Part A SG-FRS risk score inputs are hidden while condition-specific lipid guidance, LDL-C, FH assessment, and renal dosing remain available below.";
+        ascvdPartANote.innerHTML = "<strong>SG-FRS primary-prevention risk calculation is not applicable:</strong> A condition-specific pathway (FH, DM, or CKD) applies, so SG-FRS primary-prevention inputs are skipped. The FH/DLCN screen is above; LDL-C target and treatment assessment follow below.";
         ascvdPartANote.hidden = false;
       } else {
         ascvdPartANote.hidden = true;
@@ -1944,6 +1976,67 @@ permalink: /preview/v1.9/index.html
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", active ? "true" : "false");
     });
+  }
+
+  function updateTriglycerideDecision() {
+    const output = document.getElementById("tgDecisionOutput");
+    const raw = document.getElementById("tgInput").value.trim();
+    const tg = raw === "" ? null : Number(raw);
+    const crclRaw = document.getElementById("tgCrclInput").value.trim();
+    const crcl = crclRaw === "" ? null : Number(crclRaw);
+    const crclBand = crclRaw === "" ? null : crclBandFromDecimal(crclRaw);
+    const secondaryReviewed = document.getElementById("tgSecondaryReviewed").checked;
+    const priorPancreatitis = document.getElementById("tgPriorPancreatitis").checked;
+    const onStatin = document.getElementById("tgOnStatin").checked;
+    if (tg === null) {
+      output.innerHTML = "Enter triglycerides to assess the need for lifestyle intervention, secondary-cause review or fibrate consideration.";
+      return;
+    }
+    if (!Number.isFinite(tg) || tg < 0 || tg > 100) {
+      output.innerHTML = "<strong>Invalid TG value.</strong> Enter a value between 0 and 100 mmol/L.";
+      return;
+    }
+    if (tg <= 1.7) {
+      output.innerHTML = "<strong>TG is not above the ACE elevated-TG threshold (&gt;1.7 mmol/L).</strong> Continue routine lipid and cardiovascular risk management.";
+      return;
+    }
+    if (tg <= 4.5) {
+      output.innerHTML = "<strong>Elevated TG (&gt;1.7 to 4.5 mmol/L):</strong> Address lifestyle and secondary causes (dietary sugars / excess calories, weight, glycaemic control, alcohol, hypothyroidism and medicines). Do not add a fibrate solely for cardiovascular risk reduction; ACE notes no significant additional CV benefit from fibrates in patients optimised on statins.";
+      if (priorPancreatitis) output.innerHTML += "<br><br><strong>Previous pancreatitis:</strong> This increases recurrence risk even at more modest TG levels. Individualise management and consider specialist advice rather than relying on the usual threshold alone.";
+      return;
+    }
+    let result = "<strong>TG &gt;4.5 mmol/L:</strong> After addressing reversible secondary causes and lifestyle factors, ACE advises considering a fibrate to reduce pancreatitis risk.";
+    if (tg >= 10) {
+      result += "<br><br><strong>Severe hypertriglyceridaemia (≥10 mmol/L):</strong> Specialist assessment is generally warranted. Do not use this tool to select or delay urgent management.";
+      output.innerHTML = result;
+      return;
+    }
+    if (priorPancreatitis) result += "<br><br><strong>Previous pancreatitis:</strong> Higher recurrence concern; consider prompt specialist assessment and individualise the treatment threshold.";
+    if (!secondaryReviewed) {
+      result += "<br><br><strong>Before considering a fibrate:</strong> Confirm that secondary causes and lifestyle factors have been assessed and addressed as appropriate. The dose suggestion is withheld until this is confirmed.";
+      output.innerHTML = result;
+      return;
+    }
+    if (crclRaw === "") {
+      result += "<br><br><strong>Renal dose check required:</strong> Enter Cockcroft–Gault CrCl above, or copy the CrCl already entered in the statin safety section. No fenofibrate dose is suggested until renal function is known.";
+      output.innerHTML = result;
+      return;
+    }
+    if (!Number.isFinite(crcl) || crcl < 1 || crcl > 250 || !crclBand) {
+      output.innerHTML = result + "<br><br><strong>Invalid CrCl:</strong> Enter a valid Cockcroft–Gault CrCl between 1 and 250 mL/min.";
+      return;
+    }
+    if (crclBand === "lt30") {
+      result += "<br><br><strong>Fenofibrate contraindicated:</strong> CrCl &lt;30 mL/min. Do not start fenofibrate; seek specialist advice for severe hypertriglyceridaemia.";
+    } else if (crclBand === "30to59") {
+      result += "<br><br><strong>Renal impairment (CrCl 30–59 mL/min):</strong> ACE Supplement 1 advises starting with a 100 mg standard capsule if available. If a low-dose formulation is not available, fenofibrate is not recommended. Do not substitute a 145 mg nanoparticle tablet or 160 mg micronised formulation without checking its specific Singapore product information.";
+    } else {
+      result += "<br><br><strong>CrCl ≥60 mL/min:</strong> Use a formulation-specific standard dose according to the Singapore product information / institutional formulary (ACE lists, for example, 145 mg nanoparticle tablet once daily or micronised 160 mg once daily with food). These formulations are not dose-equivalent; verify the exact product.";
+    }
+    if (onStatin) {
+      result += "<br><br><strong>Concomitant statin:</strong> If a fibrate is needed, fenofibrate is preferred over gemfibrozil because of a lower interaction risk. Monitor for muscle pain, tenderness or weakness, liver transaminases and renal function; verify statin-specific product information and interaction guidance.";
+    }
+    output.innerHTML = result;
   }
 
   function updateCurrentStatinDoseOptions() {
@@ -2610,6 +2703,7 @@ permalink: /preview/v1.9/index.html
     if (ldlNote) bullets.push(ldlNote);
     updateTreatmentControls(treatmentPill, pathway);
     updateLdlTreatmentDecision(ldl, targetMmol, pathway, dialysisDependent, treatmentPill);
+    updateTriglycerideDecision();
     bullets.push(renal.html);
     bullets.push("<strong>Follow-up and safety:</strong> Reassess lipid profile, adherence, tolerability and modifiable risk factors. Check baseline liver transaminases, renal function, pregnancy / preconception and breastfeeding status where relevant, myopathy risks and drug interactions. Avoid statins during pregnancy, breastfeeding, and when planning to conceive; stop and seek clinician review if pregnancy is planned or occurs. Exceptional very-high-risk situations require specialist-led individualisation. Review renal dosing for the selected statin; rosuvastatin-specific limits are shown above. Lifestyle intervention applies to all risk groups.");
     document.getElementById("rxBullets").innerHTML = bullets.map((b) => `<li>${b}</li>`).join("");
@@ -2669,6 +2763,8 @@ permalink: /preview/v1.9/index.html
       `Renal safety: ${renal.shortNote}`,
       `FH / GAC alert:
 ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
+      `Triglycerides: ${document.getElementById("tgInput").value.trim() || "Not entered"} mmol/L | CrCl for fenofibrate: ${document.getElementById("tgCrclInput").value.trim() || "Not entered"} mL/min`,
+      `TG / fenofibrate assessment: ${htmlToPlainText(document.getElementById("tgDecisionOutput").innerHTML) || "Not assessed"}`,
       "--- Clinical pathway notes and safety warnings ---",
       bullets.map(htmlToPlainText).filter(Boolean).map((line) => `- ${line}`).join("\n") || "- None"
     ].join("\n");
@@ -2931,6 +3027,22 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     render();
   });
 
+  ["tgInput", "tgCrclInput"].forEach((id) => {
+    document.getElementById(id).addEventListener("input", render);
+    document.getElementById(id).addEventListener("change", render);
+  });
+  ["tgSecondaryReviewed", "tgPriorPancreatitis", "tgOnStatin"].forEach((id) => {
+    document.getElementById(id).addEventListener("change", render);
+  });
+  document.getElementById("tgUseCrclBtn").addEventListener("click", () => {
+    if (state.crcl === null || !Number.isFinite(state.crcl)) {
+      showToast("Enter or calculate CrCl in the statin safety section first");
+      return;
+    }
+    document.getElementById("tgCrclInput").value = String(state.crcl);
+    render();
+  });
+
   document.getElementById("toggleCrclCalcBtn").addEventListener("click", () => {
     document.getElementById("crclPanel").classList.toggle("open");
     calculateCockcroftGault();
@@ -3016,6 +3128,9 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     ["fhRiskNoDm", "fhRiskNoCkd"].forEach((id) => { document.getElementById(id).checked = false; });
     ["sexGroup", "ethnicityGroup", "smokeGroup", "bpTxGroup"].forEach((id) => document.querySelectorAll(`#${id} .seg-btn`).forEach((b) => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); }));
     document.getElementById("ldlInput").value = "";
+    document.getElementById("tgInput").value = "";
+    document.getElementById("tgCrclInput").value = "";
+    ["tgSecondaryReviewed", "tgPriorPancreatitis", "tgOnStatin"].forEach((id) => { document.getElementById(id).checked = false; });
     document.getElementById("currentStatin").value = "";
     document.getElementById("currentStatinDose").value = "";
     document.getElementById("currentEzetimibe").checked = false;
