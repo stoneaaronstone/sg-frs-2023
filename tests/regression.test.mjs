@@ -750,6 +750,10 @@ test("statin interaction rules cap or block unsafe dose options", () => {
   assert.equal(functions.getStatinInteractionDoseRule("pitavastatin", ["erythromycin"]).maxDoseMg, 1);
   assert.match(inlineScript, /doseSelect\.disabled = Boolean\(drug && \(!medicationReviewComplete \|\| interactionRule\.blocked \|\| doses\.length === 0\)\)/);
   assert.match(inlineScript, /doses = doses\.filter\(\(dose\) =>/);
+  assert.match(inlineScript, /DO NOT PROCEED: this statin has an avoid \/ stop interaction/);
+  assert.match(inlineScript, /DOSE LIMIT EXCEEDED:[\s\S]*?interaction-related maximum/);
+  assert.match(inlineScript, /currentStatin === statin && currentDose/);
+  assert.match(inlineScript, /proposedStatin === statin && proposedDose/);
 });
 
 test("statin interaction review appears before dose selection and must be reconfirmed after changes", () => {
