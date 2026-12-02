@@ -5,7 +5,7 @@
 **Live application:** https://stoneaaronstone.github.io/sg-frs-2023/  
 **Register date:** 2 December 2026  
 **Public source links rechecked:** 29 November 2026  
-**Application source reviewed:** v1.8 development  
+**Application source reviewed:** v1.8.0 release  
 **Verification scope:** Source-to-code review of SG-FRS-2023 tables, ACE lipid-management pathways, DLCN scoring, Cockcroft–Gault calculation and statin-specific renal dosing prompts.
 
 This register identifies the principal public references relevant to the calculator. It is a source map and verification record, not a claim of endorsement, certification, regulatory approval, independent clinician sign-off or permission to reproduce protected material. The application maintainer should keep a version-specific record of which tables, thresholds, equations and product-information statements are implemented.
@@ -23,7 +23,7 @@ Charlie Lim, Saima Hilal, Stefen Ma, Xueling Sim, Tai E Shyong, Teo Yik Ying, Ro
 
 **Relevant application use:** sex- and ethnicity-specific point allocations and 10-year coronary heart disease risk lookup values.
 
-**Source-to-code comparison:** The male and female age points, total-cholesterol points by age stratum, smoking points, HDL points, treated/untreated systolic BP points, and Chinese/Malay/Indian risk lookup tables were compared against ACE score-sheet Tables A1–A4. The encoded values and age-stratum mapping match the published score sheets in the reviewed v1.7.27 source.
+**Source-to-code comparison:** The male and female age points, total-cholesterol points by age stratum, smoking points, HDL points, treated/untreated systolic BP points, and Chinese/Malay/Indian risk lookup tables were compared against ACE score-sheet Tables A1–A4. The encoded values and age-stratum mapping match the published score sheets in the v1.8.0 release source; the underlying SG-FRS numerical tables were not changed in v1.8.0.
 
 **Interpretation and limitations:**
 
@@ -41,7 +41,7 @@ Charlie Lim, Saima Hilal, Stefen Ma, Xueling Sim, Tai E Shyong, Teo Yik Ying, Ro
 
 - [Current ACE guideline web page and version information](https://www.ace-hta.gov.sg/healthcare-professionals/acg/lipids-title-test/)
 - [ACE Clinical Guideline v1.1 (PDF)](https://isomer-user-content.by.gov.sg/68/f441c966-179e-4e28-90eb-fdc3f5aa74ad/Lipid%20management%20focus%20on%20cardiovascular%20risk%20(Dec%202023)%20-%20v1.1%20%5BPDF%5D.pdf)
-- [ACE Supplement 1 — Lipid-lowering medications in Singapore (PDF)](https://isomer-user-content.by.gov.sg/68/17f7697c-001c-455c-9d78-bfb6b417edcd/lipids%20supplementary.pdf)\n\n**Statin renal-dose mapping (Supplement 1, Table 2):** Atorvastatin and simvastatin require no renal dose adjustment; pitavastatin CrCl 15–60 mL/min: initial 1 mg daily, maximum 2 mg daily; pravastatin in moderate-to-severe renal impairment: initial 10 mg daily (ACE does not specify a numeric CrCl threshold); lovastatin CrCl <30 mL/min: caution with doses >20 mg daily; rosuvastatin CrCl <60 mL/min: do not use doses >20 mg daily and CrCl <30 mL/min: contraindicated. The application uses the CrCl calculator to surface these points; clinical assessment and current Singapore product information remain necessary.
+- [ACE Supplement 1 — Lipid-lowering medications in Singapore (PDF)](https://isomer-user-content.by.gov.sg/68/17f7697c-001c-455c-9d78-bfb6b417edcd/lipids%20supplementary.pdf)\n\n**Statin renal-dose mapping (Supplement 1, Table 2):** Atorvastatin and simvastatin require no renal dose adjustment; pitavastatin CrCl 15–60 mL/min: initial 1 mg daily, maximum 2 mg daily; pravastatin in moderate-to-severe renal impairment: initial 10 mg daily (ACE does not specify a numeric CrCl threshold); lovastatin CrCl <30 mL/min: caution with doses >20 mg daily; rosuvastatin CrCl <60 mL/min: do not use doses >20 mg daily and CrCl <30 mL/min: contraindicated. The v1.8.0 application uses the CrCl calculator to surface these points for selected statins; clinical assessment and current Singapore product information remain necessary.
 - [ACE guideline references (PDF)](https://isomer-user-content.by.gov.sg/68/38ea8dcc-ef4f-422d-a717-0d4b670d2f9f/Lipid%20management%20focus%20on%20cardiovascular%20risk%20references%20(Dec%202023).pdf)
 - [ACE-hosted SG-FRS-2023 additional resource (PDF)](https://isomer-user-content.by.gov.sg/68/e6135535-74c7-43aa-b1a9-8a21aae5e675/additional-resource-for-CV-risk-assessment-using-SG-FRS-2023.pdf)
 
@@ -123,6 +123,8 @@ Use Singapore-authorised product information rather than relying solely on forei
 
 **Relevant application use:** renal impairment restrictions, Asian-patient dosing prompts and precautions.
 
+The v1.8.0 treatment workflow also exposes selected concomitant-medicine interaction entries from ACE Supplement 1 Table 3 after a statin and dose have been selected. This focused reference is not a comprehensive interaction checker. Absence of a listed pair must not be interpreted as evidence that a combination is safe; clinicians must check the complete medication list, current Singapore product information and an appropriate comprehensive interaction resource. The table mapping and software behaviour are covered by regression assertions, but this does not constitute independent pharmacist/clinical validation of every interaction in every dose, duration or patient context.
+
 **Implementation checks to maintain:** record the exact product name, registration number, manufacturer, insert revision/date and section supporting each statement. Reconcile ACE guidance with the exact Singapore product information; where they differ, explain which source the app follows and why.
 
 ## 6. HSA regulatory guidance — SaMD and CDSS
@@ -160,7 +162,8 @@ A link to a public source is a citation, not a licence. Keep a separate record o
 
 | Date | App version | Sources checked | Code areas / rules | Verification evidence and status |
 |---|---|---|---|---|
+| 2 Dec 2026 | v1.8.0 | ACE Clinical Guideline v1.1 (amended 26 Jun 2025), ACE Supplement 1 Tables 2–3, ACE SG-FRS-2023 score sheets, DLCN references and Cockcroft–Gault references | Treatment-options workflow; statin-specific CrCl prompts; selected statin–medicine interaction entries; ACS subtype routing; release metadata | Source-to-code review and regression assertions cover the v1.8 workflow, selected renal-dose mappings and the represented ACE interaction-table entries. Automated tests verify software behaviour and table representation only; they do not establish comprehensive interaction safety, independent clinical sign-off, regulatory approval or device acceptance testing. SG-FRS score tables and core risk thresholds were unchanged from the prior release. |
 | 29 Nov 2026 | v1.7.27 | ACE current guideline page (last updated 4 Aug 2026; ACG v1.1 amended 26 Jun 2025), ACE Supplement 1, ACE SG-FRS-2023 score sheets, DLCN references, Cockcroft–Gault original equation and NKF limitations | `SG_FRS_2023_DATA`, `renderUnsafe()`, `calculateDLCN()`, `calculateCockcroftGault()`, `evaluateRosuvastatinRenal()`, pathway precedence | SG-FRS points and ethnicity-specific risk tables compared with ACE Tables A1–A4; ACE Figure 1 targets and condition precedence checked; DLCN scoring bands and category cut-offs checked; Cockcroft–Gault formula, unit conversion and CrCl boundaries checked against references. Source-to-code review completed; maintainer/independent clinician sign-off and device acceptance testing remain separate steps. |
 | 29 Nov 2026 | v1.7.27 | Application maintenance changes | FH progressive disclosure and reset; exact-age SG-FRS mapping | Regression tests cover pathway disclosure, ASCVD precedence, reset controls, exact age mapping and release metadata. Automated tests are software checks, not clinical validation. |
 
-**Important:** Check the live `main` branch and deployed application version before treating this register as a record of the current release. Recheck the official sources whenever a clinical source or encoded rule changes.
+**Important:** This register describes the v1.8.0 source-to-code review scope. It is not independent clinical validation or clinician sign-off. Recheck the official sources whenever a clinical source, product insert or encoded rule changes.
