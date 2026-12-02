@@ -2094,8 +2094,9 @@
       strategy.innerHTML = "<strong>Safety review required:</strong> The recorded dose is above the dose ceiling used by this decision aid. Resolve this discrepancy before adding or increasing medication.";
       return;
     }
-    if (highIntensityNotTolerated) maxDose = currentDose;
-    const highIntensityRequired = /maximally tolerated|high-intensity/i.test(treatmentPill || "") && !highIntensityNotTolerated;
+    const highIntensityRequiredByPathway = /maximally tolerated|high-intensity/i.test(treatmentPill || "");
+    if (highIntensityNotTolerated && highIntensityRequiredByPathway) maxDose = currentDose;
+    const highIntensityRequired = highIntensityRequiredByPathway && !highIntensityNotTolerated;
     const currentHighIntensity = (statin === "atorvastatin" && currentDose >= 40) || (statin === "rosuvastatin" && currentDose >= 20);
     if (highIntensityRequired && !currentHighIntensity) {
       if (statin === "atorvastatin" && currentDose < 40) {
