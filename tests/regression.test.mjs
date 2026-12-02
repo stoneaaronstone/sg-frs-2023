@@ -318,9 +318,9 @@ test("rosuvastatin renal guidance changes at the correct CrCl boundaries", () =>
 });
 
 test("FH-specific cardiovascular risk assessment is disclosed only for the FH pathway", () => {
-  const ids = ["partABanner", "partAGrid", "ascvdPartANote", "enhancersCard", "fhBody", "fhToggleBtn", "fhRiskAssessment", "fhClinicalConfirmed", "ckdDialysis"];
+  const ids = ["partABanner", "partAGrid", "ascvdPartANote", "enhancersCard", "fhBody", "fhToggleBtn", "fhRiskAssessment", "fhClinicalConfirmed", "ckdDialysis", "ldlInput", "fhUntreatedLdl", "severeLdlCard", "fhScreenBanner", "workflowFhJump"];
   const elements = Object.fromEntries(ids.map((id) => [id, {
-    hidden: false, inert: false, checked: false, innerHTML: "", textContent: "",
+    hidden: false, inert: false, checked: false, value: "", innerHTML: "", textContent: "",
     setAttribute() {}
   }]));
   const globals = {
