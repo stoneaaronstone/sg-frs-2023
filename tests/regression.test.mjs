@@ -479,7 +479,7 @@ test("v1.9 treatment workflow does not intensify an inadequate or uncertain tria
     currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
     treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
     currentStatin: { value: "atorvastatin" }, currentStatinDose: { value: "40 mg" },
-    currentEzetimibe: { checked: false }, currentTherapyPrompt: { textContent: "" }
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false }, currentTherapyPrompt: { textContent: "" }
   };
   const globals = {
     ldlTreatmentStatus: "treated", currentTherapyDuration: "inadequate",
@@ -497,7 +497,7 @@ test("v1.9 treatment workflow suggests statin optimisation and reserves PCSK9 re
     currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
     treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
     currentStatin: { value: "atorvastatin" }, currentStatinDose: { value: "40 mg" },
-    currentEzetimibe: { checked: false }, currentTherapyPrompt: { textContent: "" }
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false }, currentTherapyPrompt: { textContent: "" }
   };
   const globals = {
     ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
@@ -520,7 +520,7 @@ test("v1.9 requires high-intensity statin optimisation before PCSK9 escalation i
     currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
     treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
     currentStatin: { value: "simvastatin" }, currentStatinDose: { value: "40 mg" },
-    currentEzetimibe: { checked: true }, currentTherapyPrompt: { textContent: "" }
+    currentEzetimibe: { checked: true }, currentHighIntensityNotTolerated: { checked: false }, currentTherapyPrompt: { textContent: "" }
   };
   const globals = {
     ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate", state: { crclBand: "ge60" },
@@ -538,7 +538,7 @@ test("v1.9 does not recommend escalation above the app's recorded statin dose ce
     currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
     treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
     currentStatin: { value: "rosuvastatin" }, currentStatinDose: { value: "40 mg" },
-    currentEzetimibe: { checked: false }, currentTherapyPrompt: { textContent: "" }
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false }, currentTherapyPrompt: { textContent: "" }
   };
   const globals = {
     ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate", state: { crclBand: "ge60" },
@@ -551,12 +551,29 @@ test("v1.9 does not recommend escalation above the app's recorded statin dose ce
   assert.equal(elements.treatmentOptionsCard.hidden, true);
 });
 
+test("v1.9 respects documented high-intensity statin intolerance", () => {
+  const elements = {
+    currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    currentStatin: { value: "simvastatin" }, currentStatinDose: { value: "40 mg" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: true }, currentTherapyPrompt: { textContent: "" }
+  };
+  const globals = {
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate", state: { crclBand: "ge60" },
+    document: { getElementById: (id) => elements[id] }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
+  functions.updateLdlTreatmentDecision(2.0, 1.8, "ASCVD", false, "Maximally tolerated");
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /adding ezetimibe 10 mg once daily/i);
+  assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /switching to high-intensity/i);
+});
+
 test("v1.9 low-risk LDL above the ideal level does not automatically trigger statin initiation", () => {
   const elements = {
     currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
     treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
     currentStatin: { value: "" }, currentStatinDose: { value: "" },
-    currentEzetimibe: { checked: false }, currentTherapyPrompt: { textContent: "" }
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false }, currentTherapyPrompt: { textContent: "" }
   };
   const globals = {
     ldlTreatmentStatus: "untreated", currentTherapyDuration: null,
@@ -575,7 +592,7 @@ test("v1.9 pitavastatin optimisation respects the ACE renal dose ceiling", () =>
     currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
     treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
     currentStatin: { value: "pitavastatin" }, currentStatinDose: { value: "2 mg" },
-    currentEzetimibe: { checked: false }, currentTherapyPrompt: { textContent: "" }
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false }, currentTherapyPrompt: { textContent: "" }
   };
   const globals = {
     ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
