@@ -917,6 +917,8 @@ test("CrCl remains available for patients already taking rosuvastatin and checks
   assert.match(inlineScript, /const crclRelevant = \[drug, hasCurrentRegimenStatin \? currentRegimenStatin : ""\]/);
   assert.match(inlineScript, /renalBox\.hidden = !drug && !hasCurrentRegimenStatin/);
   assert.match(inlineScript, /Current rosuvastatin regimen/);
+  assert.match(inlineScript, /Current pitavastatin regimen/);
+  assert.match(inlineScript, /Current lovastatin regimen/);
   assert.match(inlineScript, /CrCl is &lt;30 mL\/min/);
   assert.match(inlineScript, /CrCl 30–59 mL\/min, do not exceed 20 mg\/day/);
 });
