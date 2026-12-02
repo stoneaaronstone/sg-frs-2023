@@ -1956,13 +1956,17 @@
           renalClass = Number.isFinite(currentDoseMg) && currentDoseMg > 20 ? "danger" : "warn";
         } else {
           const asianDoseWarning = ["Chinese", "Malay", "Indian"].includes(state.ethnicity) && Number.isFinite(currentDoseMg) && currentDoseMg > 20;
+          renalClass = asianDoseWarning ? "warn" : "";
           currentRegimenSafety = asianDoseWarning
             ? "<strong>Current rosuvastatin regimen (" + doseLabel + "): review dose.</strong> CrCl is ≥60 mL/min, but ACE Asian-patient guidance recommends an initial 5 mg/day and maintenance up to 20 mg/day; doses above 20 mg/day require caution."
             : "<strong>Current rosuvastatin regimen (" + doseLabel + "):</strong> CrCl is ≥60 mL/min. For Asian patients, ACE advises an initial 5 mg/day and maintenance up to 20 mg/day; higher doses require caution.";
           if (asianDoseWarning) renalClass = "warn";
         }
-      } else if (currentRegimenStatin === "pitavastatin" && crclValid) {
-        if (state.crcl < 15) {
+      } else if (currentRegimenStatin === "pitavastatin") {
+        if (!crclValid) {
+          currentRegimenSafety = "<strong>Current pitavastatin regimen:</strong> Enter or calculate CrCl to verify renal dosing. ACE Supplement 1 specifies 1 mg/day initially and a 2 mg/day maximum at CrCl 15–60 mL/min.";
+          renalClass = "pending";
+        } else if (state.crcl < 15) {
           currentRegimenSafety = "<strong>Current pitavastatin regimen:</strong> CrCl &lt;15 mL/min is outside the ACE Supplement 1 dosing band. Verify current product information and seek clinical/pharmacy advice.";
           renalClass = "danger";
         } else if (state.crcl <= 60 && Number.isFinite(currentDoseMg) && currentDoseMg > 2) {
@@ -1971,10 +1975,21 @@
         } else if (state.crcl <= 60) {
           currentRegimenSafety = "<strong>Current pitavastatin regimen:</strong> At CrCl 15–60 mL/min, start 1 mg/day; maximum 2 mg/day.";
           renalClass = "warn";
+        } else {
+          currentRegimenSafety = "<strong>Current pitavastatin regimen:</strong> CrCl is &gt;60 mL/min; ACE Supplement 1 does not specify a renal dose reduction. Verify the selected dose against current product information and other patient factors.";
+          renalClass = "";
         }
-      } else if (currentRegimenStatin === "lovastatin" && crclValid && state.crclBand === "lt30" && Number.isFinite(currentDoseMg) && currentDoseMg > 20) {
-        currentRegimenSafety = "<strong>Current lovastatin regimen (" + currentDoseText + "): caution.</strong> ACE advises caution with doses above 20 mg/day when CrCl is &lt;30 mL/min.";
-        renalClass = "warn";
+      } else if (currentRegimenStatin === "lovastatin") {
+        if (!crclValid) {
+          currentRegimenSafety = "<strong>Current lovastatin regimen:</strong> Enter or calculate CrCl to assess the ACE caution for doses &gt;20 mg/day when CrCl is &lt;30 mL/min.";
+          renalClass = "pending";
+        } else if (state.crclBand === "lt30" && Number.isFinite(currentDoseMg) && currentDoseMg > 20) {
+          currentRegimenSafety = "<strong>Current lovastatin regimen (" + currentDoseText + "): caution.</strong> ACE advises caution with doses above 20 mg/day when CrCl is &lt;30 mL/min.";
+          renalClass = "warn";
+        } else {
+          currentRegimenSafety = "<strong>Current lovastatin regimen:</strong> The ACE renal caution applies to doses &gt;20 mg/day when CrCl is &lt;30 mL/min. Review again if renal function or dose changes.";
+          renalClass = "";
+        }
       } else if (currentRegimenStatin === "pravastatin") {
         currentRegimenSafety = "<strong>Current pravastatin regimen:</strong> ACE advises an initial dose of 10 mg/day in moderate-to-severe renal impairment; it does not specify a numeric CrCl threshold. Assess renal impairment clinically.";
       }
