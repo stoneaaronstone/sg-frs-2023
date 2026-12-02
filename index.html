@@ -2246,7 +2246,13 @@
   }
 
   function calculateDLCN() {
-    const untreatedRaw = document.getElementById("fhUntreatedLdl").value.trim();
+    const historicalRaw = document.getElementById("fhUntreatedLdl").value.trim();
+    const currentRaw = document.getElementById("ldlInput").value.trim();
+    // Prefer a documented pre-treatment result. Otherwise, use the current LDL-C
+    // only when it was measured untreated; never score an on-treatment value.
+    const untreatedRaw = historicalRaw !== ""
+      ? historicalRaw
+      : (ldlTreatmentStatus === "untreated" ? currentRaw : "");
     const untreated = untreatedRaw === "" ? null : Number(untreatedRaw);
     const family = Number(document.getElementById("fhFamily").value);
     const clinical = Number(document.getElementById("fhClinical").value);
@@ -2477,15 +2483,28 @@
     updateLdlFhAlert(ldl);
     const dlcn = updateDLCNDisplay();
     const historicalUntreatedLdl = dlcn.validUntreated ? dlcn.untreated : null;
-    if ((ldl !== null && Number.isFinite(ldl) && ldl > 4.9) || (historicalUntreatedLdl !== null && historicalUntreatedLdl > 4.9)) fhExpanded = true;
+    const severeUntreatedLdlPresent =
+      (ldlTreatmentStatus === "untreated" && ldl !== null && Number.isFinite(ldl) && ldl > 4.9) ||
+      (historicalUntreatedLdl !== null && historicalUntreatedLdl > 4.9);
+    if (severeUntreatedLdlPresent) {
+      fhExpanded = true;
+    } else if (!state.excl.fh) {
+      // Auto-expanded screening must collapse again when its LDL trigger resolves.
+      // Preserve the open assessment when FH has been independently confirmed.
+      fhExpanded = false;
+    }
     const probableOrDefiniteFH = deriveProbableOrDefiniteFH();
     const isFH = state.excl.fh;
 
     updateProgressiveDisclosure(probableOrDefiniteFH);
 
+    const fhReviewAlert = document.getElementById("exclusionAlert");
     if (probableOrDefiniteFH && !state.excl.fh) {
-      document.getElementById("exclusionAlert").classList.add("show");
-      document.getElementById("exclusionAlert").innerHTML = `<strong>DLCN clinical review prompt:</strong> Score ${dlcn.total} is in the ${dlcn.category.toLowerCase()} FH range. This is not a confirmed diagnosis. Review secondary causes and clinical criteria; tick “Clinician-confirmed FH” in the FH section only after clinical confirmation. The FH-specific target and pathway will then be applied.`;
+      fhReviewAlert.classList.add("show");
+      fhReviewAlert.innerHTML = `<strong>DLCN clinical review prompt:</strong> Score ${dlcn.total} is in the ${dlcn.category.toLowerCase()} FH range. This is not a confirmed diagnosis. Review secondary causes and clinical criteria; tick “Clinician-confirmed FH” in the FH section only after clinical confirmation. The FH-specific target and pathway will then be applied.`;
+    } else {
+      fhReviewAlert.classList.remove("show");
+      fhReviewAlert.innerHTML = "";
     }
     const untreatedLdlForRouting = dlcn.validUntreated ? dlcn.untreated : null;
     const isSevereLdl = (ldlTreatmentStatus === "untreated" && ldl !== null && Number.isFinite(ldl) && ldl > 4.9) || (untreatedLdlForRouting !== null && untreatedLdlForRouting > 4.9);
