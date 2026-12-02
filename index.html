@@ -2252,7 +2252,7 @@
     // only when it was measured untreated; never score an on-treatment value.
     const untreatedRaw = historicalRaw !== ""
       ? historicalRaw
-      : (ldlTreatmentStatus === "untreated" ? currentRaw : "");
+      : (typeof ldlTreatmentStatus !== "undefined" && ldlTreatmentStatus === "untreated" ? currentRaw : "");
     const untreated = untreatedRaw === "" ? null : Number(untreatedRaw);
     const family = Number(document.getElementById("fhFamily").value);
     const clinical = Number(document.getElementById("fhClinical").value);
