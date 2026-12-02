@@ -2247,7 +2247,7 @@
 
   function calculateDLCN() {
     const historicalRaw = document.getElementById("fhUntreatedLdl").value.trim();
-    const currentRaw = document.getElementById("ldlInput").value.trim();
+    const currentRaw = document.getElementById("ldlInput")?.value.trim() || "";
     // Prefer a documented pre-treatment result. Otherwise, use the current LDL-C
     // only when it was measured untreated; never score an on-treatment value.
     const untreatedRaw = historicalRaw !== ""
