@@ -859,7 +859,7 @@
           <div class="helper-note" id="ascvdOtherSubtypeNote" style="margin-top:7px;"><strong>No history of ACS?</strong> Leave the ACS box unchecked. The calculator will use the other-ASCVD LDL-C target of &lt;1.8 mmol/L.</div>
         </div>
       </div>
-      <label class="chk-item"><input type="checkbox" id="exclFh" /><span>Clinician-entered suspected / confirmed Familial Hypercholesterolaemia (FH)</span></label>
+      <label class="chk-item"><input type="checkbox" id="exclFh" /><span>Clinician-confirmed Familial Hypercholesterolaemia (FH)</span></label>
       <label class="chk-item"><input type="checkbox" id="exclDm" /><span>Diabetes Mellitus (DM)</span></label>
       <label class="chk-item"><input type="checkbox" id="exclCkd" /><span>CKD (eGFR &lt;60 mL/min/1.73m&sup2; and/or ACR &ge;3 mg/mmol, sustained &ge;3 months)</span></label>
     </div>
@@ -1104,6 +1104,7 @@
         </div>
         <label class="chk-item"><input type="checkbox" id="fhGenetic" /><span>Pathogenic variant in LDLR, APOB or PCSK9 (+8 DLCN points)</span></label>
         <div class="fh-result" id="fhScoreResult" aria-live="polite">DLCN score: not assessed. Enter untreated LDL-C and clinical history where known.</div>
+        <label class="chk-item" style="margin-top:10px;"><input type="checkbox" id="fhClinicalConfirmed" /><span><strong>Clinician-confirmed FH</strong> — activate the FH-specific target and management pathway</span></label>
       </div>
       <div class="fh-panel">
         <strong style="font-size:0.84rem;">Secondary causes to review (LDL-C &gt;4.9 mmol/L)</strong>
@@ -1874,7 +1875,7 @@
   }
 
   function isSgFrsNotApplicable(probableOrDefiniteFH = deriveProbableOrDefiniteFH()) {
-    const isFH = Boolean(state.excl.fh || probableOrDefiniteFH);
+    const isFH = Boolean(state.excl.fh);
     const dialysisDependent = Boolean(document.getElementById("ckdDialysis")?.checked);
     return Boolean(state.excl.ascvd || isFH || state.excl.dm || state.excl.ckd || dialysisDependent);
   }
@@ -1883,7 +1884,7 @@
     const sgFrsNotApplicable = isSgFrsNotApplicable(probableOrDefiniteFH);
     const riskJump = document.getElementById("workflowRiskJump");
     if (riskJump) riskJump.hidden = sgFrsNotApplicable;
-    const fhPathwayActive = Boolean(!state.excl.ascvd && (state.excl.fh || probableOrDefiniteFH));
+    const fhPathwayActive = Boolean(!state.excl.ascvd && state.excl.fh);
     const fhRiskAssessment = document.getElementById("fhRiskAssessment");
     // FH-specific target modifiers are relevant only when the FH pathway applies.
     // Keep the controls mounted so their values are preserved if the pathway changes.
@@ -1909,6 +1910,8 @@
     const enhancersCard = document.getElementById("enhancersCard");
     setSectionInteractiveHidden(enhancersCard, sgFrsNotApplicable);
 
+    const fhConfirmedControl = document.getElementById("fhClinicalConfirmed");
+    if (fhConfirmedControl) fhConfirmedControl.checked = Boolean(state.excl.fh);
     const fhBody = document.getElementById("fhAssessmentBody");
     const fhToggleBtn = document.getElementById("fhToggleBtn");
     setSectionInteractiveHidden(fhBody, !fhExpanded);
@@ -2292,15 +2295,13 @@
     const historicalUntreatedLdl = dlcn.validUntreated ? dlcn.untreated : null;
     if ((ldl !== null && Number.isFinite(ldl) && ldl > 4.9) || (historicalUntreatedLdl !== null && historicalUntreatedLdl > 4.9)) fhExpanded = true;
     const probableOrDefiniteFH = deriveProbableOrDefiniteFH();
-    const isFH = state.excl.fh || probableOrDefiniteFH;
+    const isFH = state.excl.fh;
 
     updateProgressiveDisclosure(probableOrDefiniteFH);
 
     if (probableOrDefiniteFH && !state.excl.fh) {
-      activeExcls.push("FH (DLCN)");
-      document.getElementById("exclStatusPill").textContent = `Flagged: ${activeExcls.join(", ")}`;
       document.getElementById("exclusionAlert").classList.add("show");
-      document.getElementById("exclusionAlert").innerHTML = `<strong>ACE Figure 1 Routing Notice (${activeExcls.join(", ")}):</strong> SG-FRS is not applicable in this clinical pathway. DLCN score ${dlcn.total} is in the probable / definite range; confirm FH clinically. Where multiple conditions coexist, treatment routing follows ASCVD > FH > DM > CKD.`;
+      document.getElementById("exclusionAlert").innerHTML = `<strong>DLCN clinical review prompt:</strong> Score ${dlcn.total} is in the ${dlcn.category.toLowerCase()} FH range. This is not a confirmed diagnosis. Review secondary causes and clinical criteria; tick “Clinician-confirmed FH” in the FH section only after clinical confirmation. The FH-specific target and pathway will then be applied.`;
     }
     const untreatedLdlForRouting = dlcn.validUntreated ? dlcn.untreated : null;
     const isSevereLdl = (ldl !== null && Number.isFinite(ldl) && ldl > 4.9) || (untreatedLdlForRouting !== null && untreatedLdlForRouting > 4.9);
@@ -2725,6 +2726,12 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     });
   });
 
+  document.getElementById("fhClinicalConfirmed").addEventListener("change", (event) => {
+    document.getElementById("exclFh").checked = event.target.checked;
+    state.excl.fh = event.target.checked;
+    render();
+  });
+
   document.getElementById("fhToggleBtn").addEventListener("click", () => {
     fhExpanded = !fhExpanded;
     updateProgressiveDisclosure();
@@ -2916,7 +2923,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     ldlTreatmentStatus = null;
     currentTherapyDuration = null;
     lastCalculatedCrclBand = null;
-    ["exclAscvd", "exclFh", "exclDm", "exclCkd", "ascvdAcs", "dmAdditionalRisk", "ckdDialysis"].forEach((id) => { document.getElementById(id).checked = false; });
+    ["exclAscvd", "exclFh", "exclDm", "exclCkd", "ascvdAcs", "dmAdditionalRisk", "ckdDialysis", "fhClinicalConfirmed"].forEach((id) => { document.getElementById(id).checked = false; });
     document.querySelectorAll(".enh-chk").forEach((c) => { c.checked = false; });
     ["ageSelect", "tcSelect", "hdlSelect", "sbpSelect"].forEach((id) => { document.getElementById(id).value = ""; });
     ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"].forEach((id) => { document.getElementById(id).value = ""; });
