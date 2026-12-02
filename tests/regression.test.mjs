@@ -720,6 +720,38 @@ test("dose change handler does not pass the browser event as a new recommendatio
   assert.ok(!inlineScript.includes('treatmentDose").addEventListener("change", updateTreatmentControls);'));
 });
 
+test("statin interaction rules cap or block unsafe dose options", () => {
+  const objectValue = (name) => {
+    const marker = "const " + name + " =";
+    const start = inlineScript.indexOf(marker);
+    assert.notEqual(start, -1, name + " must exist");
+    const open = inlineScript.indexOf("{", start);
+    const end = findBalancedBlock(inlineScript, open);
+    return vm.runInNewContext("(" + inlineScript.slice(open, end) + ")");
+  };
+  const arrayValue = (name) => {
+    const marker = "const " + name + " = new Set(";
+    const start = inlineScript.indexOf(marker);
+    assert.notEqual(start, -1, name + " must exist");
+    const open = inlineScript.indexOf("[", start);
+    const end = findBalancedBlock(inlineScript, open);
+    return new Set(vm.runInNewContext("(" + inlineScript.slice(open, end) + ")"));
+  };
+  const { functions } = loadFunctions(["getStatinInteractionDoseRule"], {
+    ACE_STATIN_DOSE_RULES: objectValue("ACE_STATIN_DOSE_RULES"),
+    ACE_STATIN_AVOID_PAIRS: arrayValue("ACE_STATIN_AVOID_PAIRS")
+  });
+  assert.equal(functions.getStatinInteractionDoseRule("simvastatin", ["amlodipine"]).maxDoseMg, 20);
+  assert.equal(functions.getStatinInteractionDoseRule("simvastatin", ["diltiazem"]).maxDoseMg, 10);
+  assert.equal(functions.getStatinInteractionDoseRule("simvastatin", ["nirmatrelvir-ritonavir"]).blocked, true);
+  assert.equal(functions.getStatinInteractionDoseRule("lovastatin", ["clarithromycin"]).blocked, true);
+  assert.equal(functions.getStatinInteractionDoseRule("rosuvastatin", ["gemfibrozil"]).maxDoseMg, 10);
+  assert.equal(functions.getStatinInteractionDoseRule("atorvastatin", ["gemfibrozil"]).blocked, true);
+  assert.equal(functions.getStatinInteractionDoseRule("pitavastatin", ["erythromycin"]).maxDoseMg, 1);
+  assert.match(inlineScript, /doseSelect\.disabled = Boolean\(drug && \(!medicationReviewComplete \|\| interactionRule\.blocked \|\| doses\.length === 0\)\)/);
+  assert.match(inlineScript, /doses = doses\.filter\(\(dose\) =>/);
+});
+
 test("statin interaction review appears before dose selection and must be reconfirmed after changes", () => {
   assert.match(html, /id="medicationSafetyCard" hidden/);
   assert.match(html, /id="interactionReviewConfirmed"/);
