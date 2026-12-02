@@ -804,3 +804,16 @@ test("treated patients can enter their current regimen after the recommendation 
   assert.match(inlineScript, /therapyCard\.hidden = ldlTreatmentStatus !== "treated"/);
   assert.ok(html.indexOf('id="rxCard"') < html.indexOf('id="currentTherapyCard"'));
 });
+
+
+test("current untreated LDL-C feeds DLCN when no historical untreated result is entered", () => {
+  assert.match(inlineScript, /const historicalRaw = document\.getElementById\("fhUntreatedLdl"\)\.value\.trim\(\);[\s\S]*?const currentRaw = document\.getElementById\("ldlInput"\)\.value\.trim\(\);[\s\S]*?ldlTreatmentStatus === "untreated" \? currentRaw : ""/);
+  assert.match(inlineScript, /Prefer a documented pre-treatment result/);
+  assert.match(inlineScript, /never score an on-treatment value/);
+});
+
+test("LDL-triggered FH expansion and review alert are reversible when the severe untreated trigger resolves", () => {
+  assert.match(inlineScript, /if \(severeUntreatedLdlPresent\) \{\s*fhExpanded = true;\s*\} else if \(!state\.excl\.fh\) \{[\s\S]*?fhExpanded = false;/);
+  assert.match(inlineScript, /else \{\s*fhReviewAlert\.classList\.remove\("show"\);\s*fhReviewAlert\.innerHTML = "";/);
+  assert.match(inlineScript, /setSectionInteractiveHidden\(fhCard, !fhScreenTriggered\)/);
+});
