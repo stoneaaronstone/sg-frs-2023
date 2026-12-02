@@ -696,17 +696,17 @@ test("treatment dropdown contains no patient free-text fields or clinician decis
   assert.doesNotMatch(inlineScript, /treatmentRationale|treatmentMonitoring|treatmentFrequency|treatmentDecision/);
 });
 
-test("history of ACS automatically activates ASCVD and selects the lower LDL-C target", () => {
+test("ASCVD requires an explicit ACS versus other-ASCVD subtype before assigning a target", () => {
   assert.match(html, /id="ascvdSubtypePrompt" role="note" hidden/);
-  assert.match(html, /<div class="ascvd-option-group">[\s\S]*?id="exclAscvd"[\s\S]*?id="ascvdSubtypePrompt"/);
-  assert.match(html, /No history of ACS\?[\s\S]*?Leave the ACS box unchecked/);
-  assert.match(inlineScript, /ascvdSubtypePrompt\.hidden = !state\.excl\.ascvd/);
-  assert.match(inlineScript, /ascvdOtherSubtypeNote\.hidden = document\.getElementById\("ascvdAcs"\)\.checked/);
-  assert.match(html, /Yes — history of ACS/);
-  assert.ok(html.includes("The LDL-C target will be &lt;1.4 mmol/L"));
-  assert.match(inlineScript, /document\.getElementById\("ascvdAcs"\)\.addEventListener\("change", \(e\) => \{[\s\S]*?document\.getElementById\("exclAscvd"\)\.checked = true;[\s\S]*?state\.excl\.ascvd = true;[\s\S]*?render\(\);/);
-  assert.match(inlineScript, /const acs = document\.getElementById\("ascvdAcs"\)\.checked;\s*targetMmol = acs \? 1\.4 : 1\.8;/);
-  assert.match(inlineScript, /if \(id === "exclAscvd" && !e\.target\.checked\)[\s\S]*?document\.getElementById\("ascvdAcs"\)\.checked = false;/);
+  assert.match(html, /type="radio" name="ascvdSubtype" id="ascvdAcs" value="acs"/);
+  assert.match(html, /type="radio" name="ascvdSubtype" id="ascvdOther" value="other"/);
+  assert.match(html, /Select exactly one option before an LDL-C target or treatment recommendation is generated/);
+  assert.match(inlineScript, /\["ascvdAcs", "ascvdOther"\]\.forEach/);
+  assert.match(inlineScript, /if \(!acs && !otherAscvd\)[\s\S]*?targetMmol = null;[\s\S]*?treatmentPill = "Incomplete"/);
+  assert.match(inlineScript, /targetMmol = acs \? 1\.4 : 1\.8/);
+  assert.match(inlineScript, /if \(id === "exclAscvd" && !e\.target\.checked\)[\s\S]*?ascvdOther/);
+  assert.match(inlineScript, /recommendationReady = Boolean[\s\S]*?scoreReady/);
+  assert.match(html, /id="rxCard" hidden/);
 });
 
 test("dose change handler does not pass the browser event as a new recommendation", () => {
@@ -714,11 +714,42 @@ test("dose change handler does not pass the browser event as a new recommendatio
   assert.ok(!inlineScript.includes('treatmentDose").addEventListener("change", updateTreatmentControls);'));
 });
 
-test("statin interaction checker follows the selected treatment statin and appears after dose selection", () => {
+test("statin interaction review appears before dose selection and must be reconfirmed after changes", () => {
   assert.match(html, /id="medicationSafetyCard" hidden/);
-  assert.match(inlineScript, /document\.getElementById\("interactionStatin"\)\.value = drug/);
-  assert.match(inlineScript, /#interactionMedicines input[\s\S]*?addEventListener\("change", renderStatinInteractionCheck\)/);
-  assert.match(inlineScript, /interactionResults"\)\.textContent = "Select a statin, complete any required CrCl check and choose a dose/);
+  assert.match(html, /id="interactionReviewConfirmed"/);
+  assert.ok(html.indexOf('id="medicationSafetyCard"') < html.indexOf('id="treatmentDoseCard"'));
+  assert.match(inlineScript, /const interactionDrug = drug \|\| \(currentRegimenStatin[\s\S]*?medCard\.hidden = !interactionDrug/);
+  assert.match(inlineScript, /doseSelect\.disabled = Boolean\(drug && !medicationReviewComplete\)/);
+  assert.match(inlineScript, /interactionReviewConfirmed"\)\.checked = false/);
+  assert.match(inlineScript, /interactionStatin"\)\.value = interactionDrug/);
+  assert.match(inlineScript, /#interactionMedicines input[\s\S]*?interactionReviewConfirmed[\s\S]*?updateTreatmentControls\(\)/);
+});
+
+test("CrCl demographics are synced from Step 0 and missing sex cannot silently default to male", () => {
+  assert.match(html, /id="cgAge"[^>]*readonly/);
+  assert.match(html, /id="cgSex" disabled/);
+  assert.match(html, /id="sexGroup"/);
+  assert.ok(html.indexOf('id="sexGroup"') < html.indexOf('id="partABanner"'), "sex remains available when SG-FRS is hidden");
+  assert.match(inlineScript, /function syncCgDemographics\(\)[\s\S]*?cgAge"[\s\S]*?cgSex"[\s\S]*?state\.sex/);
+  assert.match(inlineScript, /Select biological sex in Step 0/);
+  assert.match(html, /Calculate &amp; apply CrCl/);
+});
+
+test("CrCl BMI prompt flags obesity without silently choosing a weight scalar", () => {
+  assert.match(html, /id="cgHeight"/);
+  assert.match(inlineScript, /BMI \$\{bmi\.toFixed\(1\)\} kg\/m² \(≥30\)[\s\S]*?does not choose one automatically/);
+  assert.match(inlineScript, /actual, ideal or adjusted weight scalar/);
+});
+
+test("recommendation card is withheld until a valid risk or condition-specific pathway exists", () => {
+  assert.match(html, /id="rxCard" hidden/);
+  assert.match(inlineScript, /recommendationReady = Boolean\(state\.excl\.ascvd \|\| state\.excl\.fh \|\| state\.excl\.dm \|\| state\.excl\.ckd \|\| isSevereLdl \|\| scoreReady\)/);
+  assert.match(inlineScript, /document\.getElementById\("rxCard"\)\.hidden = !recommendationReady/);
+});
+
+test("non-Chinese/Malay/Indian ethnicity is not silently mapped to a proxy SG-FRS table", () => {
+  assert.match(html, /Other \/ mixed ethnicity/);
+  assert.match(html, /Do not select a proxy ethnicity to force a score/);
 });
 
 test("workflow navigation links to treatment options", () => {
