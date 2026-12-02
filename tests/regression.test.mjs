@@ -952,7 +952,7 @@ test("LDL recommendations are moved below medication and dose options, with a di
   assert.match(html, /id="clinicalGuidanceDetails"/);
   assert.match(inlineScript, /bottomRecommendations\.innerHTML = recommendationReady \? recommendationHtml : ""/);
   assert.match(inlineScript, /topRecommendations\.hidden = true/);
-  assert.match(inlineScript, /bottomRecommendations\.hidden = true/);
+  assert.match(inlineScript, /bottomRecommendations\.hidden = !recommendationReady/);
   assert.doesNotMatch(inlineScript, /bullets\.push\(renal\.html\)/);
   assert.doesNotMatch(inlineScript, /rosuvastatin-specific limits are shown above/);
 });
