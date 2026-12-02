@@ -1,7 +1,7 @@
 {
   "name": "SG-FRS-2023 Cardiovascular Risk Calculator",
   "short_name": "SG-FRS 2023",
-  "description": "Recalibrated Singapore-Modified Framingham Risk Score (SG-FRS-2023) offline clinical calculator.",
+  "description": "Independent SG-FRS-2023 and ACE lipid-management reference tool with FH/DLCN assessment, Cockcroft–Gault CrCl and statin-specific treatment-safety prompts.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0f172a",
