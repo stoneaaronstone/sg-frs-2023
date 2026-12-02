@@ -168,7 +168,13 @@ Useful starting points:
 
 A link to a public source is a citation, not a licence. Keep a separate record of permission and licensing questions, particularly for SG-FRS numerical data, ACE documents and third-party product information. Do not reproduce protected figures, tables, text or logos without checking applicable terms.
 
-## 9. Source-to-code verification log
+## 9. Triglyceride / fenofibrate guidance (v1.9-dev)
+
+- **ACE Clinical Guideline webpage:** [Lipid management: focus on cardiovascular risk ACG](https://www.ace-hta.gov.sg/healthcare-professionals/acg/lipids-title-test/) (last updated 4 August 2026). Recommendation 8: assess and manage lifestyle-related and secondary causes; at TG >4.5 mmol/L, consider fibrates to lower pancreatitis risk. TG >1.7 mmol/L contributes to cardiovascular risk. The updated guidance notes that fibrates have not shown significant additional CV risk reduction in patients already optimised on statins. TG ≥10 mmol/L generally warrants specialist assessment.
+- **ACE Supplement 1:** [Supplement 1. Lipid-lowering medications in Singapore](https://www.ams.edu.sg/view-pdf.aspx?file=media%5C7526_fi_25.pdf&ofile=ACG+Lipids_25+March.pdf#page=15). Fenofibrate: CrCl 30–59 mL/min, if available, start with 100 mg standard capsule; CrCl <30 mL/min, contraindicated. Multiple formulations exist and their dosing is product-specific. Monitor transaminases and renal function; monitor for myopathy with statin co-administration.
+- **Decision-support implementation:** The app does not recommend fibrates solely for CV risk reduction in statin-optimised patients. For TG >4.5 mmol/L, it requires confirmation that secondary causes / lifestyle have been addressed and a CrCl entry before showing a formulation-specific renal prompt. TG ≥10 mmol/L routes to specialist assessment rather than automated dose selection.
+
+## 10. Source-to-code verification log
 
 | Date | App version | Sources checked | Code areas / rules | Verification evidence and status |
 |---|---|---|---|---|
@@ -176,4 +182,4 @@ A link to a public source is a citation, not a licence. Keep a separate record o
 | 29 Nov 2026 | v1.7.27 | ACE current guideline page (last updated 4 Aug 2026; ACG v1.1 amended 26 Jun 2025), ACE Supplement 1, ACE SG-FRS-2023 score sheets, DLCN references, Cockcroft–Gault original equation and NKF limitations | `SG_FRS_2023_DATA`, `renderUnsafe()`, `calculateDLCN()`, `calculateCockcroftGault()`, `evaluateRosuvastatinRenal()`, pathway precedence | SG-FRS points and ethnicity-specific risk tables compared with ACE Tables A1–A4; ACE Figure 1 targets and condition precedence checked; DLCN scoring bands and category cut-offs checked; Cockcroft–Gault formula, unit conversion and CrCl boundaries checked against references. Source-to-code review completed; maintainer/independent clinician sign-off and device acceptance testing remain separate steps. |
 | 29 Nov 2026 | v1.7.27 | Application maintenance changes | FH progressive disclosure and reset; exact-age SG-FRS mapping | Regression tests cover pathway disclosure, ASCVD precedence, reset controls, exact age mapping and release metadata. Automated tests are software checks, not clinical validation. |
 
-**Important:** This register describes the v1.8.0 source-to-code review scope. It is not independent clinical validation or clinician sign-off. Recheck the official sources whenever a clinical source, product insert or encoded rule changes.
+**Important:** This register describes the v1.8.0 source-to-code review scope plus the v1.9-dev triglyceride and workflow changes. It is not independent clinical validation or clinician sign-off. Recheck the official sources whenever a clinical source, product insert or encoded rule changes.
