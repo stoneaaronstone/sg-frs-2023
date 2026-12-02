@@ -16,6 +16,7 @@ permalink: /preview/v1.9/index.html
   <title>SG-FRS-2023 Calculator | Singapore Cardiovascular Risk &amp; Lipid Management</title>
   <meta name="description" content="Free independent SG-FRS-2023 cardiovascular risk calculator with ACE lipid management guidance, familial hypercholesterolaemia (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance and statin-specific renal dosing guidance." />
   <meta name="robots" content="noindex, nofollow" />
+  <link rel="canonical" href="https://stoneaaronstone.github.io/sg-frs-2023/" />
   <meta property="og:title" content="SG-FRS-2023 Calculator | Singapore Cardiovascular Risk &amp; Lipid Management" />
   <meta property="og:description" content="Free independent SG-FRS-2023 cardiovascular risk calculator with ACE lipid management guidance, familial hypercholesterolaemia (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance and statin-specific renal dosing guidance." />
   <meta property="og:url" content="https://stoneaaronstone.github.io/sg-frs-2023/" />
@@ -37,7 +38,7 @@ permalink: /preview/v1.9/index.html
   }
   </script>
   <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
     :root {
       --bg: #f1f5f9;
@@ -841,12 +842,12 @@ permalink: /preview/v1.9/index.html
   <p class="intro-note" style="margin:0;">Independent clinical calculator and reference toolkit supporting SG-FRS-2023 10-year cardiovascular risk estimation, ACE lipid management guidance, familial hypercholesterolaemia (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance calculation, and statin-specific renal dosing guidance.</p>
   <nav class="workflow-nav" aria-label="Jump to clinical workflow section">
     <a href="#screeningCard">1 · Conditions</a>
-    <a href="#severeLdlCard">2 · FH screen</a>
+    <a href="#ldlCard">2 · LDL-C</a>
+    <a href="#severeLdlCard" id="workflowFhJump" hidden>3 · FH assessment</a>
     <a href="#partAGrid" id="workflowRiskJump">3 · SG-FRS</a>
-    <a href="#rxCard">4 · LDL target</a>
-    <a href="#ldlCard">5 · LDL response</a>
-    <a href="#treatmentOptionsCard">6 · Treatment</a>
-    <a href="#triglycerideCard">7 · TG</a>
+    <a href="#rxCard">4 · Recommendation</a>
+    <a href="#treatmentOptionsCard">5 · Treatment</a>
+    <a href="#triglycerideCard">6 · TG</a>
   </nav>
   <div class="section-banner">Step 0: Existing high-risk conditions (ACE Fig. 1)</div>
   <section class="card screening-card" id="screeningCard">
@@ -881,6 +882,34 @@ permalink: /preview/v1.9/index.html
     </div>
   </section>
 
+<div class="section-banner">Step 1: Current LDL-C and FH trigger</div>
+
+  <section class="card ldl-card" id="ldlCard">
+    <div class="field-header">
+      <label class="field-title" for="ldlInput">Current LDL-C (mmol/L)</label>
+      <span class="pt-pill" id="ldlStatusPill">Not Entered</span>
+    </div>
+    <div class="ldl-entry-layout">
+      <div>
+        <input type="number" id="ldlInput" min="0.2" max="20" step="any" placeholder="e.g. 3.6 mmol/L" />
+        <button type="button" class="untreated-ldl-link" id="openUntreatedLdlBtn">Have a previous untreated LDL-C result? Enter it for FH assessment.</button>
+        <div class="error-text" id="ldlError">Enter a valid LDL-C between 0.2 and 20.0 mmol/L.</div>
+      </div>
+      <div class="helper-note">Enter the current measured LDL-C once. LDL-C &gt;4.9 mmol/L prompts FH / secondary-cause assessment; this value is also carried forward to the treatment recommendation.</div>
+    </div>
+    <div class="exclusion-alert" id="ldlFhAlert" aria-live="polite"></div>
+    <button type="button" class="btn-sm" id="copyLdlToUntreated" style="display:none;margin-top:10px;">Copy measured LDL-C to untreated LDL-C field (confirm untreated status)</button>
+  
+    <div id="ldlTreatmentStatus" class="fh-panel" hidden>
+      <strong style="font-size:0.84rem;">Is the patient currently receiving lipid-lowering treatment?</strong>
+      <div class="seg-group cols-2" id="ldlTreatmentStatusGroup" role="group" aria-label="Current lipid-lowering treatment status" style="margin-top:9px;">
+        <button type="button" class="seg-btn" data-val="untreated" aria-pressed="false">Untreated</button>
+        <button type="button" class="seg-btn" data-val="treated" aria-pressed="false">Treated</button>
+      </div>
+      <div class="helper-note">Choose treated if the current LDL-C was measured while taking lipid-lowering medication. Use a documented pre-treatment LDL-C for DLCN scoring whenever available.</div>
+    </div>
+  </section>
+
   <div class="section-banner" id="fhScreenBanner">Step 0A: FH and severe LDL-C screening (before SG-FRS)</div>
   <section class="card fh-assessment-card" id="severeLdlCard">
     <div class="field-header">
@@ -902,7 +931,7 @@ permalink: /preview/v1.9/index.html
       <div class="field-note">Do not interpret “not assessed / not investigated” as absence. This assessment is separate from DLCN diagnostic scoring and does not establish FH.</div>
     </div>
     <div id="fhAssessmentBody" class="fh-body" hidden>
-      <div class="helper-note">For untreated LDL-C &gt;4.9 mmol/L, ACE advises excluding secondary causes and evaluating for FH. An LDL-C value &le;4.9 mmol/L does not exclude FH, especially in patients already on lipid-lowering therapy. Complete this screen before SG-FRS where possible; it supports clinical assessment and does not establish or exclude FH.</div>
+      <div class="helper-note">An LDL-C &gt;4.9 mmol/L triggers this FH assessment. Exclude secondary causes and evaluate clinically; LDL-C alone does not diagnose FH. An LDL-C value &le;4.9 mmol/L does not exclude FH, especially in patients already on lipid-lowering therapy. Complete this screen before SG-FRS where possible; it supports clinical assessment and does not establish or exclude FH.</div>
       <div class="fh-panel">
         <strong style="font-size:0.84rem;">Dutch Lipid Clinic Network (DLCN) estimate</strong>
         <div class="field-note">Use the highest applicable score within each clinical domain. Enter an untreated / pre-treatment LDL-C; do not use an on-treatment value for LDL scoring. Premature coronary disease: men &lt;55 years, women &lt;60 years. Premature cerebral / peripheral vascular disease: men &lt;55 years, women &lt;60 years.</div>
@@ -1099,39 +1128,7 @@ permalink: /preview/v1.9/index.html
     <div class="rx-inline-disclaimer"><strong>Decision support only:</strong> Individualise treatment with clinical judgement, secondary-cause review, renal/hepatic/interaction checks, and Singapore MOH ACE Lipid Management guidance (updated 4 Aug 2026).</div>
   </section>
 
-<div class="section-banner">Step 3: Current LDL-C and treatment response</div>
-
-  <section class="card ldl-card" id="ldlCard">
-    <div class="field-header">
-      <label class="field-title" for="ldlInput">Current LDL-C (mmol/L)</label>
-      <span class="pt-pill" id="ldlStatusPill">Not Entered</span>
-    </div>
-    <div class="ldl-entry-layout">
-      <div>
-        <input type="number" id="ldlInput" min="0.2" max="20" step="any" placeholder="e.g. 3.6 mmol/L" />
-        <button type="button" class="untreated-ldl-link" id="openUntreatedLdlBtn">Have a previous untreated LDL-C result? Enter it for FH assessment.</button>
-        <div class="error-text" id="ldlError">Enter a valid LDL-C between 0.2 and 20.0 mmol/L.</div>
-      </div>
-      <div class="helper-note">Enter the current measured LDL-C. The treatment comparison below uses the target established in Step 2. LDL-C &gt;4.9 mmol/L prompts assessment for FH and secondary causes; this is not an FH diagnosis.</div>
-    </div>
-    <div class="exclusion-alert" id="ldlFhAlert" aria-live="polite"></div>
-    <button type="button" class="btn-sm" id="copyLdlToUntreated" style="display:none;margin-top:10px;">Copy measured LDL-C to untreated LDL-C field (confirm untreated status)</button>
-  
-    <div id="ldlTreatmentStatus" class="fh-panel" hidden>
-      <strong style="font-size:0.84rem;">Is the patient currently receiving lipid-lowering treatment?</strong>
-      <div class="seg-group cols-2" id="ldlTreatmentStatusGroup" role="group" aria-label="Current lipid-lowering treatment status" style="margin-top:9px;">
-        <button type="button" class="seg-btn" data-val="untreated" aria-pressed="false">Untreated</button>
-        <button type="button" class="seg-btn" data-val="treated" aria-pressed="false">Treated</button>
-      </div>
-      <div class="helper-note">Choose treated if the current LDL-C was measured while taking lipid-lowering medication. Use a documented pre-treatment LDL-C for DLCN scoring whenever available.</div>
-    </div>
-  </section>
-    
-
-
-
-
-  <section class="card" id="currentTherapyCard" hidden>
+<section class="card" id="currentTherapyCard" hidden>
     <div class="field-header">
       <span class="field-title">Current lipid-lowering regimen</span>
       <span class="pt-pill">Treated patient</span>
@@ -1920,6 +1917,19 @@ permalink: /preview/v1.9/index.html
     const sgFrsNotApplicable = isSgFrsNotApplicable(probableOrDefiniteFH);
     const riskJump = document.getElementById("workflowRiskJump");
     if (riskJump) riskJump.hidden = sgFrsNotApplicable;
+    const currentLdlRaw = document.getElementById("ldlInput").value.trim();
+    const currentLdl = currentLdlRaw === "" ? null : Number(currentLdlRaw);
+    const untreatedLdlRaw = document.getElementById("fhUntreatedLdl").value.trim();
+    const untreatedLdl = untreatedLdlRaw === "" ? null : Number(untreatedLdlRaw);
+    const fhScreenTriggered = Boolean(state.excl.fh ||
+      (Number.isFinite(currentLdl) && currentLdl > 4.9) ||
+      (Number.isFinite(untreatedLdl) && untreatedLdl > 4.9));
+    const fhCard = document.getElementById("severeLdlCard");
+    const fhBanner = document.getElementById("fhScreenBanner");
+    setSectionInteractiveHidden(fhCard, !fhScreenTriggered);
+    setSectionInteractiveHidden(fhBanner, !fhScreenTriggered);
+    const fhJump = document.getElementById("workflowFhJump");
+    if (fhJump) fhJump.hidden = !fhScreenTriggered;
     const fhPathwayActive = Boolean(!state.excl.ascvd && state.excl.fh);
     const fhRiskAssessment = document.getElementById("fhRiskAssessment");
     // FH-specific target modifiers are relevant only when the FH pathway applies.
@@ -1932,15 +1942,8 @@ permalink: /preview/v1.9/index.html
     setSectionInteractiveHidden(partABanner, sgFrsNotApplicable);
     setSectionInteractiveHidden(partAGrid, sgFrsNotApplicable);
     if (ascvdPartANote) {
-      if (state.excl.ascvd) {
-        ascvdPartANote.innerHTML = "<strong>SG-FRS primary-prevention risk calculation is not applicable:</strong> Established ASCVD is selected, so Part A primary-prevention SG-FRS risk score inputs are hidden while lipid management, LDL-C, FH assessment, and renal dosing remain available below.";
-        ascvdPartANote.hidden = false;
-      } else if (sgFrsNotApplicable) {
-        ascvdPartANote.innerHTML = "<strong>SG-FRS primary-prevention risk calculation is not applicable:</strong> A condition-specific pathway (FH, DM, or CKD) applies, so SG-FRS primary-prevention inputs are skipped. The FH/DLCN screen is above; LDL-C target and treatment assessment follow below.";
-        ascvdPartANote.hidden = false;
-      } else {
-        ascvdPartANote.hidden = true;
-      }
+      // SG-FRS is not applicable: hide it rather than showing a placeholder.
+      ascvdPartANote.hidden = true;
     }
 
     const enhancersCard = document.getElementById("enhancersCard");
