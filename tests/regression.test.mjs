@@ -413,3 +413,30 @@ test("statin interaction quick-check is explicitly limited to selected ACE Suppl
   assert.match(inlineScript, /This is not confirmation that no interaction exists/);
   assert.match(html, /not a comprehensive interaction checker/i);
 });
+
+
+test("v1.8 clinician treatment decision is placed after recommendations and before CrCl and medication safety", () => {
+  const recommendation = html.indexOf('<section class="card rx-card" id="rxCard">');
+  const decision = html.indexOf('<section class="card clinician-decision-card" id="clinicianDecisionCard">');
+  const crcl = html.indexOf('<section class="card crcl-card">');
+  const medication = html.indexOf('<section class="card medication-card" id="medicationSafetyCard">');
+  assert.ok(recommendation >= 0 && recommendation < decision);
+  assert.ok(decision < crcl && crcl < medication);
+  for (const id of ["treatmentDecision", "treatmentMedication", "treatmentDose", "treatmentFrequency", "treatmentRationale", "treatmentMonitoring"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+  assert.match(inlineScript, /Clinician treatment decision:/);
+  assert.match(inlineScript, /Selected medication:/);
+});
+
+test("clinician treatment decision is manual documentation and resettable, not an automated prescription", () => {
+  assert.match(html, /records clinician judgement; it does not prescribe/i);
+  assert.match(inlineScript, /document\.getElementById\("treatmentDecision"\)\.value = ""/);
+  assert.match(inlineScript, /\["treatmentMedication", "treatmentDose", "treatmentFrequency", "treatmentRationale", "treatmentMonitoring"\]/);
+});
+
+test("statin interaction quick-check controls trigger updates and reset to the initial state", () => {
+  assert.match(inlineScript, /interactionStatin"\)\.addEventListener\("change", renderStatinInteractionCheck\)/);
+  assert.match(inlineScript, /#interactionMedicines input[\s\S]*?addEventListener\("change", renderStatinInteractionCheck\)/);
+  assert.match(inlineScript, /interactionResults"\)\.textContent = "Select a statin/);
+});
