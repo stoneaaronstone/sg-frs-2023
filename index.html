@@ -1144,6 +1144,7 @@
       <select id="currentStatinDose"><option value="">Select dose…</option></select>
     </div>
     <label class="chk-item" style="margin-top:10px;"><input type="checkbox" id="currentEzetimibe" /><span>Currently taking ezetimibe 10 mg once daily</span></label>
+    <label class="chk-item" style="margin-top:8px;"><input type="checkbox" id="currentHighIntensityNotTolerated" /><span>High-intensity statin not tolerated / contraindicated (clinically assessed)</span></label>
     <div class="field-header" style="margin-top:12px;">
       <span class="field-title" style="font-size:0.82rem;">Has the current regimen had an adequate trial?</span>
     </div>
@@ -2052,6 +2053,7 @@
     const maxima = { atorvastatin: 80, rosuvastatin: 20, simvastatin: 40, pravastatin: 80, pitavastatin: 4, lovastatin: 80 };
     const names = { atorvastatin: "atorvastatin", rosuvastatin: "rosuvastatin", simvastatin: "simvastatin", pravastatin: "pravastatin", pitavastatin: "pitavastatin", lovastatin: "lovastatin" };
     const currentDose = Number.parseInt(doseText, 10);
+    const highIntensityNotTolerated = document.getElementById("currentHighIntensityNotTolerated").checked;
     const renalBand = typeof state !== "undefined" ? state.crclBand : null;
     let maxDose = maxima[statin];
     if (statin === "rosuvastatin") {
@@ -2092,7 +2094,8 @@
       strategy.innerHTML = "<strong>Safety review required:</strong> The recorded dose is above the dose ceiling used by this decision aid. Resolve this discrepancy before adding or increasing medication.";
       return;
     }
-    const highIntensityRequired = /maximally tolerated|high-intensity/i.test(treatmentPill || "");
+    if (highIntensityNotTolerated) maxDose = currentDose;
+    const highIntensityRequired = /maximally tolerated|high-intensity/i.test(treatmentPill || "") && !highIntensityNotTolerated;
     const currentHighIntensity = (statin === "atorvastatin" && currentDose >= 40) || (statin === "rosuvastatin" && currentDose >= 20);
     if (highIntensityRequired && !currentHighIntensity) {
       if (statin === "atorvastatin" && currentDose < 40) {
@@ -2634,6 +2637,7 @@
       `Current lipid-lowering status: ${ldlTreatmentStatus || "Not selected"}`,
       `Current statin: ${selectedText("currentStatin")}; dose: ${selectedText("currentStatinDose")}`,
       `Current ezetimibe: ${yesNo("currentEzetimibe")}`,
+      `High-intensity statin not tolerated / contraindicated: ${yesNo("currentHighIntensityNotTolerated")}`,
       `Adequate treatment trial confirmed: ${currentTherapyDuration || "Not selected"}`,
       `LDL-C response: ${htmlToPlainText(document.getElementById("ldlDecisionOutput").innerHTML) || "Not assessed"}`,
       `Untreated / historical LDL-C: ${dlcn.validUntreated && dlcn.untreated !== null ? `${formatClinicalNumber(dlcn.untreated)} mmol/L` : (document.getElementById("fhUntreatedLdl").value.trim() ? "Invalid — correct input" : "Not entered")}`,
@@ -2750,6 +2754,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   document.getElementById("currentStatin").addEventListener("change", () => { currentTherapyDuration = null; updateCurrentStatinDoseOptions(); render(); });
   document.getElementById("currentStatinDose").addEventListener("change", () => { currentTherapyDuration = null; render(); });
   document.getElementById("currentEzetimibe").addEventListener("change", () => { currentTherapyDuration = null; render(); });
+  document.getElementById("currentHighIntensityNotTolerated").addEventListener("change", () => { currentTherapyDuration = null; render(); });
   document.getElementById("treatmentMedication").addEventListener("change", () => {
     document.getElementById("treatmentDose").value = "";
     updateTreatmentControls();
@@ -3009,6 +3014,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     document.getElementById("currentStatin").value = "";
     document.getElementById("currentStatinDose").value = "";
     document.getElementById("currentEzetimibe").checked = false;
+    document.getElementById("currentHighIntensityNotTolerated").checked = false;
     document.getElementById("crclInput").value = "";
     document.getElementById("sharedCurrentAge").value = "";
     document.getElementById("fhUntreatedLdl").value = "";
