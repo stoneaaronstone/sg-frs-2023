@@ -2,6 +2,26 @@
 
 All notable application changes are documented here. Dates use the release date in Singapore time.
 
+## [Unreleased] — v1.9 development
+
+### Clinical workflow (development branch only)
+- Reorder the workflow so the risk-based LDL-C target recommendation appears before current LDL-C interpretation.
+- Add an explicit treated / untreated LDL-C status selection after entering the current LDL-C.
+- Move the DLCN/FH assessment below the target recommendation; automatically expand it when current or historical untreated LDL-C is >4.9 mmol/L, while retaining a collapsed manual assessment option.
+- Require explicit clinician confirmation of FH before activating the FH-specific target pathway; a probable / definite DLCN score prompts clinical review but does not itself establish FH.
+- Prevent an on-treatment LDL-C result from being copied into the untreated DLCN LDL-C field.
+- For treated patients above target, collect current statin, dose, ezetimibe use and whether the current regimen has had an adequate trial. Reset the trial confirmation whenever the regimen changes.
+- Add stepwise suggestions for statin optimisation, ezetimibe add-on and specialist review for selected patients who remain above target despite maximally tolerated oral therapy.
+- Apply ACE-specific PCSK9 / inclisiran consideration thresholds only to ASCVD (LDL-C ≥1.8 mmol/L) and FH without ASCVD (LDL-C ≥2.6 mmol/L); do not extrapolate these thresholds to other risk groups.
+- Keep LDL-C target attainment distinct from pharmacotherapy indication. In low-risk patients, an LDL-C of 3.4–4.1 mmol/L is not an automatic statin indication; persistent LDL-C >4.1 mmol/L despite intensive lifestyle changes prompts a risk-benefit discussion.
+
+### Clinical scope and limitations
+- The 4-week stable-regimen definition is an operational app convention only. ACE emphasises adherence, tolerability, medication administration and response assessment but does not specify a universal minimum duration.
+- A probable / definite DLCN score is a prompt for clinical confirmation, not an automatic FH diagnosis.
+- Treatment suggestions are decision-support prompts, not prescribing instructions. Consider patient preference, contraindications, intolerance, renal/hepatic function, interactions and local product information.
+- Automated tests are software verification only; browser-based clinical usability testing, independent clinical validation and clinician sign-off remain outstanding.
+- This development branch is not a released clinical build.
+
 ## [1.8.0] - 2026-12-02
 
 ### Clinical workflow
