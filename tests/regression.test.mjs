@@ -394,3 +394,10 @@ test("clinical workflow jump navigation targets existing sections and hides inap
   assert.match(html, /<a href="#rxCard">/);
   assert.match(inlineScript, /const riskJump = document\.getElementById\("workflowRiskJump"\);[\s\S]*?riskJump\.hidden = sgFrsNotApplicable/);
 });
+
+test("workflow jump navigation accounts for the live sticky-header height", () => {
+  assert.match(html, /html \{ scroll-padding-top: var\(--sticky-header-offset, 220px\); \}/);
+  assert.match(inlineScript, /const syncStickyHeaderOffset = \(\) => \{[\s\S]*?getBoundingClientRect\(\)\.height[\s\S]*?setProperty\("--sticky-header-offset"/);
+  assert.match(inlineScript, /new ResizeObserver\(syncStickyHeaderOffset\)\.observe\(stickyHeader\)/);
+  assert.match(inlineScript, /window\.addEventListener\("resize", syncStickyHeaderOffset/);
+});
