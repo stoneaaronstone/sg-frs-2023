@@ -386,6 +386,10 @@
     #treatmentMedicationWrap { margin-top:10px; }
     #treatmentMedicationWrap select, #treatmentDoseCard select { width:100%; min-height:42px; }
     #crclCard[hidden], #treatmentDoseCard[hidden], #medicationSafetyCard[hidden], #treatmentMedicationWrap[hidden] { display:none !important; }
+    .crcl-inline { margin:10px 0; padding:10px 11px; border:1px solid #cbd5e1; border-radius:10px; background:#f8fafc; }
+    #crclCard .field-header { margin-bottom:7px; }
+    #crclCard > #crclInput { width:100%; }
+    #crclHostStatin:empty, #crclHostTg:empty { display:none; }
 
     .renal-box {
       margin-top: 10px;
@@ -850,14 +854,12 @@
 
 <main>
   <p class="intro-note" style="margin:0;">Independent clinical calculator and reference toolkit supporting SG-FRS-2023 10-year cardiovascular risk estimation, ACE lipid management guidance, familial hypercholesterolaemia (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance calculation, and statin-specific renal dosing guidance.</p>
-  <section class="card" aria-label="How to use this calculator"><div class="field-title">How to use</div><ol style="margin:7px 0 0;padding-left:20px;font-size:.82rem;line-height:1.5;color:#334155;"><li>Enter conditions and current LDL-C.</li><li>Complete the risk / FH assessment and review the LDL-C target.</li><li>For treated patients, enter the current regimen and select a treatment option and dose if indicated.</li><li>Use the separate CrCl calculator when renal dosing is relevant; TG assessment is optional.</li></ol></section>
   <nav class="workflow-nav" aria-label="Jump to clinical workflow section">
     <a href="#screeningCard">1 · Conditions</a>
     <a href="#ldlCard">2 · LDL-C</a>
     <a href="#severeLdlCard" id="workflowFhJump" hidden>3 · FH assessment</a>
     <a href="#partAGrid" id="workflowRiskJump">3 · SG-FRS</a>
     <a href="#clinicalWorkflowPanel">4 · Plan &amp; safety</a>
-    <a href="#crclCard">5 · CrCl</a>
     <a href="#triglycerideCard">6 · TG (optional)</a>
   </nav>
   <div class="section-banner">Step 0: Existing high-risk conditions (ACE Fig. 1)</div>
@@ -1202,6 +1204,7 @@
     <div id="treatmentMedicationWrap" hidden>
       <label class="mini-lbl" for="treatmentMedication">Recommended statin options</label>
       <select id="treatmentMedication"><option value="">Select statin…</option></select>
+      <div id="crclHostStatin"></div>
     </div>
     <div class="helper-note" id="treatmentChoiceNote" aria-live="polite">Complete the assessment to generate treatment options.</div>
 
@@ -1242,6 +1245,10 @@
     </div>
     
     <div class="medication-results" id="interactionResults" role="status" aria-live="polite">Select a statin and any concomitant medicines to view the corresponding ACE interaction notes.</div>
+
+    <div class="renal-box pending" id="rosuRenalBox">
+      Select a statin to display its renal dosing considerations. The Cockcroft–Gault calculator can be used where relevant.
+    </div>
     
   <div class="dose-inline" id="treatmentDoseCard" hidden>
     <div class="field-header"><span class="field-title">Dose selection</span><span class="pt-pill" id="treatmentDosePill">Awaiting selection</span></div>
@@ -1254,7 +1261,24 @@
   <div class="clinical-recommendation-details" id="clinicalRecommendationBottom" hidden></div>
   </section>
 
-  <section class="card crcl-card" id="crclCard" hidden>
+
+  <section class="card" id="triglycerideCard">
+    <div class="tg-section-heading">
+      <div>
+        <div class="tg-section-eyebrow">OPTIONAL · SEPARATE COMPONENT</div>
+        <h2>Triglyceride assessment</h2>
+        <p>Independent of the LDL-C assessment and treatment pathway.</p>
+      </div>
+      <span class="pt-pill">ACE Recommendation 8</span>
+    </div>
+    <p class="field-note">This is a separate pathway from LDL-C treatment. Enter the measured triglyceride level (mmol/L). ACE recommends addressing lifestyle and secondary causes; consider a fibrate when TG is &gt;4.5 mmol/L to reduce pancreatitis risk. Fibrates are not routinely added solely to reduce cardiovascular risk in patients already optimised on statins.</p>
+    <div class="grid-2">
+      <div>
+        <label class="mini-lbl" for="tgInput">Triglycerides (mmol/L)</label>
+        <input type="number" id="tgInput" min="0" max="100" step="any" placeholder="e.g. 5.2" />
+      </div>
+    </div>
+    <div id="crclHostTg">  <section class="crcl-inline" id="crclCard" hidden>
     <div class="field-header">
       <label class="field-title" for="crclInput">Cockcroft–Gault creatinine clearance</label>
       <span class="pt-pill" id="crclBandPill">Not Entered</span>
@@ -1312,33 +1336,8 @@
         <div class="helper-note">CrCl is calculated and applied automatically when age, sex, weight and serum creatinine are valid.</div>
       </div>
     </div>
-
-    <div class="renal-box pending" id="rosuRenalBox">
-      Select a statin to display its renal dosing considerations. The Cockcroft–Gault calculator can be used where relevant.
-    </div>
   </section>
-
-  <section class="card" id="triglycerideCard">
-    <div class="tg-section-heading">
-      <div>
-        <div class="tg-section-eyebrow">OPTIONAL · SEPARATE COMPONENT</div>
-        <h2>Triglyceride assessment</h2>
-        <p>Independent of the LDL-C assessment and treatment pathway.</p>
-      </div>
-      <span class="pt-pill">ACE Recommendation 8</span>
-    </div>
-    <p class="field-note">This is a separate pathway from LDL-C treatment. Enter the measured triglyceride level (mmol/L). ACE recommends addressing lifestyle and secondary causes; consider a fibrate when TG is &gt;4.5 mmol/L to reduce pancreatitis risk. Fibrates are not routinely added solely to reduce cardiovascular risk in patients already optimised on statins.</p>
-    <div class="grid-2">
-      <div>
-        <label class="mini-lbl" for="tgInput">Triglycerides (mmol/L)</label>
-        <input type="number" id="tgInput" min="0" max="100" step="any" placeholder="e.g. 5.2" />
-      </div>
-      <div>
-        <label class="mini-lbl" for="tgCrclInput">CrCl for fenofibrate (mL/min)</label>
-        <input type="number" id="tgCrclInput" min="1" max="250" step="any" placeholder="Auto-filled from CrCl calculator; editable" />
-        <div class="helper-note">Automatically uses the CrCl calculated or entered above. You can edit this value if a separately verified result is required.</div>
-      </div>
-    </div>
+</div>
     <div class="fh-grid" style="margin-top:8px;">
       <label class="chk-item"><input type="checkbox" id="tgSecondaryReviewed" /><span>Secondary causes and lifestyle factors have been assessed and addressed as appropriate</span></label>
       <label class="chk-item"><input type="checkbox" id="tgPriorPancreatitis" /><span>Previous hypertriglyceridaemia-associated pancreatitis</span></label>
@@ -1374,19 +1373,16 @@
     </div>
   </section>
 
-  <div class="disclaimer">
-    <strong>Reference &amp; Clinical Disclaimer:</strong> Aligned with Singapore MOH ACE Clinical Guideline <em>Lipid management: focus on cardiovascular risk</em> (web guidance last updated 4 Aug 2026; Supplement 1 v1.1) and SG-FRS-2023 risk score sheets. Decision support only—does not replace clinical judgement, secondary cause evaluation, drug-interaction screening, or local formulary/product insert checks.
-  </div>
-  <div class="footer-meta">
-    <strong>Browser compatibility:</strong> Safari 14+ (iOS/iPadOS 14+), Chrome 67+, Edge 79+, or Firefox 68+. Older browsers may not support the exact-decimal Cockcroft–Gault calculation.
-    <br />Independent, unofficial tool · App v1.9-dev PREVIEW
-    <br />
-    <button type="button" class="install-footer-link"
-            id="showInstallHelpBtn" style="display:none;">
-      Install this app
-    </button>
-  </div>
-<details class="card" id="clinicalGuidanceDetails" style="margin-top:12px;"><summary style="font-weight:750;cursor:pointer;">Clinical guidance, limitations &amp; safety notes</summary><div id="clinicalGuidanceContent" class="clinical-recommendation-details" style="padding-left:0;padding-right:0;"></div><p class="helper-note">Decision support only. Confirm the indication, patient factors, current Singapore product information, contraindications and monitoring before prescribing. Do not enter patient identifiers.</p><p class="helper-note">The interaction panel covers selected ACE-listed interactions only. Reconcile the full medication list and check a comprehensive interaction resource; medicines not listed may still interact. It is not a medication-reconciliation attestation or prescribing gate. Consider renal and hepatic function, dose, duration and patient-specific risk.</p></details>
+  <details class="card" id="referenceNotes" style="margin-top:12px;">
+    <summary style="font-weight:750;cursor:pointer;">References, disclaimers &amp; limitations</summary>
+    <div class="clinical-recommendation-details" style="padding-left:0;padding-right:0;">
+      <p><strong>Clinical references:</strong> Singapore MOH ACE Clinical Guideline <em>Lipid management: focus on cardiovascular risk</em> (web guidance last updated 4 Aug 2026; Supplement 1 v1.1), and SG-FRS-2023 risk score sheets.</p>
+      <p><strong>Disclaimer:</strong> Independent, unofficial clinical decision-support tool. It does not replace clinical judgement, secondary-cause evaluation, full drug-interaction screening, current Singapore product information or local formulary checks. Confirm indication, patient factors, contraindications and monitoring before prescribing. Do not enter patient identifiers.</p>
+      <p><strong>Interaction checker limitation:</strong> The interaction panel covers selected ACE-listed interactions only. Reconcile the full medication list and check a comprehensive interaction resource; medicines not listed may still interact. It is not a medication-reconciliation attestation or prescribing gate.</p>
+      <p><strong>Browser compatibility:</strong> Safari 14+ (iOS/iPadOS 14+), Chrome 67+, Edge 79+, or Firefox 68+. Older browsers may not support the exact-decimal Cockcroft–Gault calculation.</p>
+      <p>App v1.9-dev PREVIEW · Do not enter patient-identifiable information.</p>
+    </div>
+  </details>
   </main>
 
 <div class="toast" id="toast">Copied</div>
@@ -1819,6 +1815,40 @@
     return ["1 mg once daily","2 mg once daily","4 mg once daily"];
   }
 
+  function updateCrclContext() {
+    const card = document.getElementById("crclCard");
+    const tgRaw = document.getElementById("tgInput")?.value?.trim() || "";
+    const tg = tgRaw === "" ? null : Number(tgRaw);
+    const secondaryReviewed = Boolean(document.getElementById("tgSecondaryReviewed")?.checked);
+    const tgNeedsCrcl = Number.isFinite(tg) && tg > 4.5 && tg < 10 && secondaryReviewed;
+    const drug = document.getElementById("treatmentMedication")?.value || "";
+    const current = document.getElementById("currentStatin")?.value || "";
+    const statinNeedsCrcl = [drug, current].some(statin =>
+      ["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"].includes(statin)
+    );
+    const context = statinNeedsCrcl ? "statin" : tgNeedsCrcl ? "tg" : "";
+    const host = context === "statin" ? document.getElementById("crclHostStatin")
+      : context === "tg" ? document.getElementById("crclHostTg") : null;
+    if (!context || !host) {
+      card.hidden = true;
+      card.dataset.context = "";
+      document.getElementById("crclPanel").classList.remove("open");
+      return;
+    }
+    if (card.parentElement !== host) host.appendChild(card);
+    card.hidden = false;
+    const valid = Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
+    const previousContext = card.dataset.context || "";
+    const previousValid = card.dataset.hasValid === "true";
+    if (previousContext !== context || previousValid !== valid) {
+      document.getElementById("crclPanel").classList.toggle("open", !valid);
+    }
+    card.dataset.context = context;
+    card.dataset.hasValid = String(valid);
+    document.getElementById("toggleCrclCalcBtn").textContent = valid
+      ? "View / update Cockcroft–Gault CrCl" : "Calculate Cockcroft–Gault CrCl";
+  }
+
   function updateTreatmentControls(treatmentPill, pathway) {
     // Only a full calculator render may refresh the recommendation and rebuild
     // the statin shortlist. User selection events update downstream controls only.
@@ -1879,17 +1909,14 @@
     const pitava = drug === "pitavastatin";
     const prava = drug === "pravastatin";
     const lova = drug === "lovastatin";
-    const tgForCrcl = Number(document.getElementById("tgInput")?.value);
-    const tgNeedsRenalAssessment = Number.isFinite(tgForCrcl) && tgForCrcl > 4.5 && tgForCrcl < 10;
     const crclRelevant = [drug, hasCurrentRegimenStatin ? currentRegimenStatin : ""]
-      .some(statin => ["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"].includes(statin)) || tgNeedsRenalAssessment;
+      .some(statin => ["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"].includes(statin));
     const crclValid = Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
     const renalBlocked = rosu && crclValid && state.crclBand === "lt30";
     const renalPending = (rosu || pitava) && !crclValid;
     const pitavaOutsideAceRange = pitava && crclValid && state.crcl < 15;
     const pitavaRenalDoseBand = pitava && crclValid && state.crcl >= 15 && state.crcl <= 60;
-    crclCard.hidden = !crclRelevant;
-    if (crclCard.hidden) document.getElementById("crclPanel").classList.remove("open");
+    // The shared calculator is placed contextually by updateCrclContext().
     doseCard.hidden = !drug || renalBlocked || renalPending || pitavaOutsideAceRange;
 
     let doses = drug ? (STATIN_DOSE_OPTIONS[currentStatinIntensity]?.[drug] || []) : [];
@@ -2042,6 +2069,7 @@
     if (!drug) document.getElementById("interactionResults").textContent = "Select a statin to view interaction guidance.";
     renderStatinInteractionCheck();
     updateSelectedTreatmentSummary();
+    updateCrclContext();
   }
 
   function formatClinicalNumber(value) {
@@ -2225,13 +2253,8 @@
     output.classList?.remove("tg-high-risk");
     const raw = document.getElementById("tgInput").value.trim();
     const tg = raw === "" ? null : Number(raw);
-    const tgCrclInput = document.getElementById("tgCrclInput");
-    if (tgCrclInput && tgCrclInput.dataset && typeof state !== "undefined" && tgCrclInput.dataset.source !== "manual") {
-      const sharedCrclValid = Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
-      tgCrclInput.value = sharedCrclValid ? String(state.crcl) : "";
-      tgCrclInput.dataset.source = sharedCrclValid ? "auto" : "";
-    }
-    const crclRaw = tgCrclInput?.value?.trim() || "";
+    const sharedCrclInput = document.getElementById("crclInput");
+    const crclRaw = sharedCrclInput?.value?.trim() || "";
     const crcl = crclRaw === "" ? null : Number(crclRaw);
     const crclBand = crclRaw === "" ? null : crclBandFromDecimal(crclRaw);
     const secondaryReviewed = document.getElementById("tgSecondaryReviewed").checked;
@@ -2273,7 +2296,7 @@
       return;
     }
     if (crclRaw === "") {
-      result += "<br><br><strong>Renal dose check required:</strong> Enter Cockcroft–Gault CrCl above, or copy the CrCl already entered in the statin safety section. No fenofibrate dose is suggested until renal function is known.";
+      result += "<br><br><strong>Renal dose check required:</strong> Use the Cockcroft–Gault calculator shown in this TG section. No fenofibrate dose is suggested until renal function is known.";
       output.innerHTML = result;
       return;
     }
@@ -3042,6 +3065,7 @@
     updateTreatmentControls(treatmentPill, pathway);
     updateLdlTreatmentDecision(ldl, targetMmol, pathway, dialysisDependent, treatmentPill);
     updateTriglycerideDecision();
+    updateCrclContext();
     bullets.push("<strong>Follow-up and safety:</strong> Reassess lipid profile, adherence, tolerability and modifiable risk factors. Check baseline liver transaminases, renal function, pregnancy / preconception and breastfeeding status where relevant, myopathy risks and drug interactions. Avoid statins during pregnancy, breastfeeding, and when planning to conceive; stop and seek clinician review if pregnancy is planned or occurs. Exceptional very-high-risk situations require specialist-led individualisation. Review the selected agent-specific renal and interaction checks shown in the prescribing section. Lifestyle intervention applies to all risk groups.");
     const recommendationHtml = `<div class="clinical-recommendation-heading">Clinical guidance and safety notes</div><ul>${bullets.map((b) => `<li>${b}</li>`).join("")}</ul>`;
     const topRecommendations = document.getElementById("clinicalRecommendationTop");
@@ -3109,7 +3133,7 @@
       `Renal safety: ${renal.shortNote}`,
       `FH / GAC alert:
 ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
-      `Triglycerides: ${document.getElementById("tgInput").value.trim() || "Not entered"} mmol/L | CrCl for fenofibrate: ${document.getElementById("tgCrclInput").value.trim() || "Not entered"} mL/min`,
+      `Triglycerides: ${document.getElementById("tgInput").value.trim() || "Not entered"} mmol/L | CrCl: ${document.getElementById("crclInput").value.trim() || "Not entered"} mL/min`,
       `TG / fenofibrate assessment: ${htmlToPlainText(document.getElementById("tgDecisionOutput").innerHTML) || "Not assessed"}`,
       "--- Clinical pathway notes and safety warnings ---",
       bullets.map(htmlToPlainText).filter(Boolean).map((line) => `- ${line}`).join("\n") || "- None"
@@ -3399,10 +3423,6 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
 
   document.getElementById("tgInput").addEventListener("input", render);
   document.getElementById("tgInput").addEventListener("change", render);
-  ["input", "change"].forEach(eventName => document.getElementById("tgCrclInput").addEventListener(eventName, () => {
-    document.getElementById("tgCrclInput").dataset.source = "manual";
-    render();
-  }));
   ["tgSecondaryReviewed", "tgPriorPancreatitis", "tgOnStatin"].forEach((id) => {
     document.getElementById(id).addEventListener("change", render);
   });
@@ -3496,7 +3516,6 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     ["sexGroup", "ethnicityGroup", "smokeGroup", "bpTxGroup"].forEach((id) => document.querySelectorAll(`#${id} .seg-btn`).forEach((b) => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); }));
     document.getElementById("ldlInput").value = "";
     document.getElementById("tgInput").value = "";
-    document.getElementById("tgCrclInput").value = "";
     ["tgSecondaryReviewed", "tgPriorPancreatitis", "tgOnStatin"].forEach((id) => { document.getElementById(id).checked = false; });
     document.getElementById("currentStatin").value = "";
     document.getElementById("currentStatinDose").value = "";
