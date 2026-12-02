@@ -519,7 +519,7 @@ test("on-treatment LDL-C is not automatically treated as an untreated FH or GAC 
   function run(status) {
     const alertBox = { innerHTML: "", classList: { remove() {}, add() {} } };
     const untreatedInput = { value: "" };
-    const elements = { ldlFhAlert: alertBox, fhUntreatedLdl: untreatedInput };
+    const elements = { ldlFhAlert: alertBox, fhUntreatedLdl: untreatedInput, ldlInput: { value: "5.2" } };
     const globals = {
       ldlTreatmentStatus: status,
       document: { getElementById: (id) => elements[id] }
