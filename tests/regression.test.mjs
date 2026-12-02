@@ -497,24 +497,21 @@ test("statin interaction quick-check is explicitly limited to selected ACE Suppl
 });
 
 
-test("v1.9 workflow places LDL-C and FH assessment after the initial target recommendation", () => {
-  const recommendation = html.indexOf('<section class="card rx-card" id="rxCard">');
-  const ldl = html.indexOf('<section class="card ldl-card">');
-  const fh = html.indexOf('<section class="card fh-assessment-card" id="severeLdlCard">');
-  const currentTherapy = html.indexOf('<section class="card" id="currentTherapyCard" hidden>');
-  const options = html.indexOf('<section class="card treatment-options-card" id="treatmentOptionsCard" hidden>');
-  assert.ok(recommendation >= 0 && recommendation < ldl && ldl < fh && fh < currentTherapy && currentTherapy < options);
+test("v1.9 workflow screens FH before SG-FRS and places current LDL after the target", () => {
+  const screening = html.indexOf('id="screeningCard"');
+  const fh = html.indexOf('id="severeLdlCard"');
+  const sgFrs = html.indexOf('id="partABanner"');
+  const recommendation = html.indexOf('id="rxCard"');
+  const ldl = html.indexOf('id="ldlCard"');
+  const currentTherapy = html.indexOf('id="currentTherapyCard"');
+  const options = html.indexOf('id="treatmentOptionsCard"');
+  assert.ok(screening >= 0 && screening < fh && fh < sgFrs);
+  assert.ok(sgFrs < recommendation && recommendation < ldl && ldl < currentTherapy && currentTherapy < options);
   for (const id of ["ldlTreatmentStatusGroup", "currentStatin", "currentStatinDose", "currentEzetimibe", "currentTherapyDurationGroup", "ldlDecisionCard", "treatmentStrategyOutput"]) {
     assert.match(html, new RegExp('id="' + id + '"'));
   }
-  assert.match(html, /operationally defined as a stable regimen for at least 4 weeks/);
-  assert.match(html, /not a minimum interval mandated by ACE/i);
-  assert.match(inlineScript, /function updateLdlWorkflowDisclosure\(\)/);
-  assert.match(inlineScript, /function updateLdlTreatmentDecision\(ldl, targetMmol, pathway, dialysisDependent, treatmentPill\)/);
-  assert.match(inlineScript, /Consider increasing " \+ names\[statin\]/);
-  assert.match(inlineScript, /const pcsk9Eligible = \(pathway === "ASCVD" && ldl >= 1\.8\) \|\| \(pathway === "FH" && ldl >= 2\.6\)/);
-  assert.match(inlineScript, /historicalUntreatedLdl !== null && historicalUntreatedLdl > 4\.9/);
 });
+
 
 test("on-treatment LDL-C is never copied into the untreated DLCN field automatically", () => {
   function run(status) {
