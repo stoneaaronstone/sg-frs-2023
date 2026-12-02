@@ -1047,3 +1047,10 @@ test("GAC referral threshold accepts current treated LDL-C and separately verifi
   functions.updateLdlFhAlert(3.0);
   assert.match(fields.ldlFhAlert.innerHTML, /verified historical LDL-C 5\.7/);
 });
+
+
+test("incomplete DLCN minimum score is not described as LDL-only after unassessed domains", () => {
+  assert.match(inlineScript, /const ldlOnlyMismatch = d\.complete && d\.total >= 3 && d\.nonLdlPoints === 0/);
+  assert.match(inlineScript, /minimum known score; incomplete assessment/);
+  assert.match(html, /routine imaging is not required/);
+});
