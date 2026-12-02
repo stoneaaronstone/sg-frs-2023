@@ -988,7 +988,7 @@
         </div>
         <div class="field-note">Checklist only: checked items mean reviewed / considered, not that the cause is present or excluded. Investigate according to history and examination.</div>
       </div>
-      <div class="helper-note"><strong>Singapore FH genetic testing programme:</strong> MOH subsidised proband testing is a separate eligibility pathway for Singapore Citizens / PRs with LDL-C ≥5.5 mmol/L. Clinical suspicion at &gt;4.9 mmol/L should still prompt FH assessment even if the programme threshold is not met. Consider referral to a lipid / cardiovascular genetics service and cascade screening when FH is diagnosed.</div>
+      <div class="helper-note"><strong>Referral and genetic-testing pathway (Singapore):</strong><ul><li><strong>Clinical suspicion:</strong> LDL-C &gt;4.9 mmol/L after excluding secondary causes, or a DLCN score suggesting possible / probable / definite FH, warrants clinical FH assessment. Consider referral to a lipid specialist / relevant SOC for further evaluation.</li><li><strong>MOH National FH Genetic Testing Programme (GAC):</strong> Consider GAC referral only if the patient is a Singapore Citizen / PR and has a clearly documented LDL-C ≥5.5 mmol/L (including an objectively documented historical pre-treatment result). GAC referral and subsidy requirements are separate; use the current MOH referral pathway.</li><li><strong>Below GAC threshold:</strong> Do not refer to GAC solely for subsidised testing if LDL-C is &gt;4.9 but &lt;5.5 mmol/L. If clinical suspicion remains and genetic testing may change management, consider referral to an appropriate specialist outside the GAC for further evaluation / possible testing.</li><li><strong>After a pathogenic / likely pathogenic variant:</strong> discuss cascade testing of first-degree biological relatives through the appropriate pathway.</li></ul><strong>Important:</strong> A high on-treatment LDL-C triggers assessment but must not be entered as untreated LDL-C for DLCN scoring. Verify the actual documented LDL result and eligibility before referral.</div>
     </div>
   </section>
 
@@ -2747,7 +2747,7 @@
       treatmentPill = "Maximally tolerated";
       headline = "FH: Intensive Lipid-Lowering Pathway";
       bullets.push("<strong>ACE Recommendation 4:</strong> Use high-intensity or maximally-tolerated statin; add ezetimibe 10 mg daily if needed.");
-      bullets.push("<strong>Specialist / escalation:</strong> Consider lipid or cardiovascular genetics referral. Consider PCSK9 monoclonal antibody or inclisiran if LDL-C remains ≥2.6 mmol/L despite maximally-tolerated statin plus ezetimibe.");
+      bullets.push("<strong>Specialist evaluation:</strong> For suspected / undiagnosed FH (including a DLCN possible, probable or definite category), consider referral to a lipid specialist / relevant SOC for diagnostic review and treatment planning. If the patient is a Singapore Citizen / PR with a clearly documented LDL-C ≥5.5 mmol/L (including a documented historical pre-treatment result), consider referral to an MOH Genomic Assessment Centre under the National FH Genetic Testing Programme. If LDL-C is >4.9 but <5.5 mmol/L, do not refer to GAC solely for subsidised testing; consider specialist referral outside GAC if genetic testing may be beneficial. If a pathogenic / likely pathogenic variant is identified, discuss first-degree relative cascade testing. Consider PCSK9 monoclonal antibody or inclisiran if LDL-C remains ≥2.6 mmol/L despite maximally-tolerated statin plus ezetimibe.");
       if (probableOrDefiniteFH && !state.excl.fh) bullets.push(`<strong>Automated flag:</strong> DLCN score ${dlcn.total} (${dlcn.category} FH) meets the probable/definite threshold; confirm clinical details before coding or referral.`);
     } else if (state.excl.dm) {
       pathway = "DM";
@@ -2789,7 +2789,7 @@
       if (dlcn.validUntreated && dlcn.total >= 6 && dlcn.nonLdlPoints === 0) {
         bullets.push(`<strong>DLCN vs routing note:</strong> ${dlcn.category} FH by LDL-C score alone — routed as severe LDL-C pending clinical confirmation.`);
       }
-      bullets.push("<strong>FH work-up:</strong> Review untreated LDL-C, family history, premature ASCVD, tendon xanthomata and corneal arcus; use DLCN or Simon Broome criteria. Consider specialist referral, genetic testing eligibility and cascade screening.");
+      bullets.push("<strong>FH work-up / referral:</strong> Review documented untreated LDL-C, family history, premature ASCVD, tendon xanthomata and corneal arcus; use DLCN or Simon Broome criteria. Consider lipid-specialist referral for suspected FH. GAC genetic testing referral is a separate pathway for eligible SC / PR patients with documented LDL-C ≥5.5 mmol/L; if LDL-C is >4.9 but <5.5 mmol/L, consider specialist referral outside GAC if genetic testing may change management.");
       bullets.push("<strong>Secondary causes:</strong> Review thyroid function, nephrotic syndrome / proteinuria, cholestatic liver disease (including PBC), medications and dietary / other systemic causes.");
     } else if (!scoreReady) {
       pathway = "Incomplete";
