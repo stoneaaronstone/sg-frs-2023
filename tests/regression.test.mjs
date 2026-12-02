@@ -383,12 +383,14 @@ test("reset clears v1.9 LDL treatment workflow selections", () => {
   assert.match(inlineScript, /currentTherapyDuration = null;/);
   assert.ok(inlineScript.includes('currentHighIntensityNotTolerated").checked = false;'));
   assert.ok(inlineScript.includes('currentEzetimibe").checked = false;'));
+  assert.ok(inlineScript.includes('document.getElementById("tgInput").value = "";'));
+  assert.ok(inlineScript.includes('document.getElementById("tgCrclInput").value = "";'));
 });
 
 test("release versions, manifest assets and orientation are aligned", () => {
-  assert.match(inlineScript, /const APP_VERSION = "v1\.8\.0"/);
-  assert.match(html, /<div class="subtitle">v1\.8\.0/);
-  assert.match(html, /Independent, unofficial tool · App v1\.8\.0/);
+  assert.match(inlineScript, /const APP_VERSION = "v1\.9-dev PREVIEW"/);
+  assert.match(html, /<div class="subtitle">v1\.9-dev PREVIEW/);
+  assert.match(html, /Independent, unofficial tool · App v1\.9-dev PREVIEW/);
   assert.match(previewHtml, /<div class="subtitle">v1\.8-dev PREVIEW/);
   assert.match(previewHtml, /Independent, unofficial tool · App v1\.8-dev PREVIEW/);
   assert.doesNotMatch(html, /v1\.7\.27/);
@@ -398,15 +400,66 @@ test("release versions, manifest assets and orientation are aligned", () => {
   assert.match(changelog, /^## \[Unreleased\] — v1\.9 development/m);
   assert.match(changelog, /^## \[1\.8\.0\] - 2026-12-02/m);
   assert.match(sources, /Application source reviewed:\*\* v1\.9-dev development branch/);
-  assert.match(sw, /Application version: v1.8.0/);
-  assert.match(sw, /Service worker version: v25/);
-  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v25"/);
+  assert.match(sw, /Application version: v1.9-dev PREVIEW/);
+  assert.match(sw, /Service worker version: v26/);
+  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v26"/);
   assert.equal(manifest.orientation, "any");
   for (const icon of manifest.icons) {
     assert.ok(existsSync(path.join(root, icon.src.replace(/^\.\//, ""))), icon.src);
   }
   assert.match(sw, /self\.addEventListener\("activate"/);
   assert.match(sw, /self\.addEventListener\("fetch"/);
+});
+
+test("v1.9 screens FH before SG-FRS and keeps current LDL / treatment status after target", () => {
+  const screening = html.indexOf('id="screeningCard"');
+  const fh = html.indexOf('id="severeLdlCard"');
+  const sgFrs = html.indexOf('id="partABanner"');
+  const target = html.indexOf('id="rxCard"');
+  const currentLdl = html.indexOf('id="ldlCard"');
+  assert.ok(screening < fh && fh < sgFrs && sgFrs < target && target < currentLdl);
+  assert.match(html, /id="fhUntreatedLdl"/);
+  assert.match(html, /id="ldlTreatmentStatus"/);
+  assert.match(inlineScript, /const fhPathwayActive = Boolean\(!state\.excl\.ascvd && state\.excl\.fh\)/);
+});
+
+test("v1.9 TG module uses ACE thresholds and formulation-specific fenofibrate renal prompts", () => {
+  const elements = {
+    tgInput: { value: "5.0" }, tgCrclInput: { value: "59" },
+    tgSecondaryReviewed: { checked: true }, tgPriorPancreatitis: { checked: false },
+    tgOnStatin: { checked: true }, tgDecisionOutput: { innerHTML: "" }
+  };
+  const globals = {
+    document: { getElementById: (id) => elements[id] },
+    crclBandFromDecimal: (raw) => Number(raw) < 30 ? "lt30" : Number(raw) < 60 ? "30to59" : "ge60"
+  };
+  const { functions } = loadFunctions(["updateTriglycerideDecision"], globals);
+  functions.updateTriglycerideDecision();
+  assert.match(elements.tgDecisionOutput.innerHTML, /100 mg standard capsule/i);
+  assert.match(elements.tgDecisionOutput.innerHTML, /fenofibrate is preferred over gemfibrozil/i);
+
+  elements.tgInput.value = "4.5";
+  functions.updateTriglycerideDecision();
+  assert.match(elements.tgDecisionOutput.innerHTML, /Do not add a fibrate solely for cardiovascular risk reduction/i);
+
+  elements.tgInput.value = "5.1";
+  elements.tgCrclInput.value = "29.999";
+  functions.updateTriglycerideDecision();
+  assert.match(elements.tgDecisionOutput.innerHTML, /Fenofibrate contraindicated/i);
+
+  elements.tgInput.value = "10";
+  functions.updateTriglycerideDecision();
+  assert.match(elements.tgDecisionOutput.innerHTML, /Specialist assessment is generally warranted/i);
+  assert.doesNotMatch(elements.tgDecisionOutput.innerHTML, /100 mg standard capsule/i);
+});
+
+test("v1.9 app icon and manifest provide full-bleed SVG any and maskable assets", () => {
+  assert.match(html, /<link rel="icon" href="\.\/icon\.svg" type="image\/svg\+xml"/);
+  assert.match(manifest.icons.find(icon => icon.purpose === "any").src, /icon\.svg/);
+  assert.match(manifest.icons.find(icon => icon.purpose === "maskable").src, /icon-maskable\.svg/);
+  assert.match(sw, /"\.\/icon\.svg", "\.\/icon-maskable\.svg"/);
+  assert.match(readFileSync(path.join(root, "icon.svg"), "utf8"), /<rect width="512" height="512" fill="url\(#bg\)"/);
+  assert.match(readFileSync(path.join(root, "icon-maskable.svg"), "utf8"), /<rect width="512" height="512" fill="url\(#bg\)"/);
 });
 
 test("clinical workflow jump navigation targets existing sections and hides inapplicable SG-FRS link", () => {
@@ -671,7 +724,8 @@ test("statin interaction checker follows the selected treatment statin and appea
 });
 
 test("workflow navigation links to treatment options", () => {
-  assert.match(html, /<a href="#treatmentOptionsCard">5 · Treatment options<\/a>/);
+  assert.match(html, /<a href="#treatmentOptionsCard">6 · Treatment<\/a>/);
+  assert.match(html, /<a href="#triglycerideCard">7 · TG<\/a>/);
   assert.match(html, /id="treatmentOptionsCard"/);
 });
 
