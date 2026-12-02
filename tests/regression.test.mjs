@@ -950,7 +950,7 @@ test("LDL recommendations are moved below medication and dose options, with a di
   assert.match(html, /OPTIONAL · SEPARATE COMPONENT[\s\S]*?<h2>Triglyceride assessment<\/h2>/);
   assert.match(html, /6 · TG \(optional\)/);
   assert.match(html, /id="clinicalGuidanceDetails"/);
-  assert.match(inlineScript, /guidanceContent\.innerHTML = recommendationReady \? recommendationHtml : ""/);
+  assert.match(inlineScript, /bottomRecommendations\.innerHTML = recommendationReady \? recommendationHtml : ""/);
   assert.match(inlineScript, /topRecommendations\.hidden = true/);
   assert.match(inlineScript, /bottomRecommendations\.hidden = true/);
   assert.doesNotMatch(inlineScript, /bullets\.push\(renal\.html\)/);
