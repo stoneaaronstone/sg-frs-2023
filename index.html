@@ -957,7 +957,7 @@
     </div>
     <div class="fh-panel fh-risk-assessment" id="fhRiskAssessment">
       <strong style="font-size:0.84rem;">FH LDL-C target: additional cardiovascular risk assessment</strong>
-      <div class="field-note">Complete these FH-specific fields even when the SG-FRS section is hidden. A positive additional risk factor is sufficient for the more intensive FH target; the less intensive target is only considered when age is ≤40 and all listed risk factors have been assessed and are absent. DM and CKD are taken from the condition flags above.</div>
+      <div class="field-note">Complete these FH-specific fields even when the SG-FRS section is hidden. A positive additional risk factor is sufficient for the more intensive FH target. The less intensive target is considered when age is ≤40 and no additional cardiovascular risk factors are identified. Assess smoking, hypertension, DM and CKD; count subclinical atherosclerosis if already identified, but routine imaging is not required. DM and CKD are taken from the condition flags above.</div>
       <div class="fh-grid">
         <div><label class="mini-lbl" for="fhRiskSmoking">Current smoking status</label><select id="fhRiskSmoking"><option value="">Not assessed</option><option value="yes">Current smoker</option><option value="no">Not currently smoking</option></select></div>
         <div><label class="mini-lbl" for="fhRiskHypertension">Hypertension</label><select id="fhRiskHypertension"><option value="">Not assessed</option><option value="yes">Diagnosed hypertension (treated or untreated)</option><option value="no">No known hypertension</option></select></div>
@@ -2540,7 +2540,7 @@
       pill.textContent = "DLCN not assessed";
       return d;
     }
-    const ldlOnlyMismatch = d.total >= 3 && d.nonLdlPoints === 0;
+    const ldlOnlyMismatch = d.complete && d.total >= 3 && d.nonLdlPoints === 0;
     const incompleteNote = d.complete ? "" : "<br><strong>Assessment incomplete:</strong> This is the minimum known score; one or more DLCN domains or untreated LDL-C have not been assessed / documented. Do not interpret missing information as a negative finding.";
     const categoryLabel = d.complete ? "DLCN score" : "Minimum known DLCN score";
     const familyLabel = document.getElementById("fhFamily").value === "" ? "not assessed" : document.getElementById("fhFamily").value;
@@ -3098,7 +3098,7 @@
       `ACE pathway: ${pathway}`,
       `Guidance: ${headline} — ${targetLabel}`,
       `Clinician-entered FH flag: ${state.excl.fh ? "Yes" : "No"} | DLCN-derived FH flag: ${probableOrDefiniteFH ? `Yes (${dlcn.total}, ${dlcn.category})` : "No"}`,
-      `DLCN: ${dlcn.assessed && dlcn.validUntreated ? `${dlcn.total} (${dlcn.category})` : "Not assessed / invalid input"}`,
+      `DLCN: ${dlcn.assessed && dlcn.validUntreated ? `${dlcn.total} (${dlcn.category})${dlcn.complete ? "" : " — minimum known score; incomplete assessment"}` : "Not assessed / invalid input"}`,
       `Selected statin: ${document.getElementById("treatmentMedication").selectedOptions[0]?.textContent || "Not selected"}`,
       `Selected dose: ${document.getElementById("treatmentDose").selectedOptions[0]?.textContent || "Not selected"}`,
       `Renal safety: ${renal.shortNote}`,
