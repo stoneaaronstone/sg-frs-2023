@@ -1,7 +1,7 @@
 {
   "name": "SG-FRS-2023 Cardiovascular Risk Calculator — v1.9 Preview",
   "short_name": "SG-FRS v1.9",
-  "description": "Development preview only. FH-first risk routing, SG-FRS when applicable, LDL-C treatment optimisation and ACE triglyceride / fenofibrate renal-safety prompts.",
+  "description": "Development preview only. LDL-C first, FH assessment when triggered, SG-FRS only when applicable, then an integrated LDL-C recommendation and treatment optimisation.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0f172a",
