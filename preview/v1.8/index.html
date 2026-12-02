@@ -1,4 +1,6 @@
 ---
+layout: null
+permalink: /preview/v1.8/index.html
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -8,7 +10,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <link rel="icon" href="./icon-192.png" type="image/png" />
+  <link rel="icon" href="./icon.svg" type="image/png" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SG-FRS 2023" />
   <title>SG-FRS-2023 Calculator | Singapore Cardiovascular Risk &amp; Lipid Management</title>
@@ -320,6 +322,19 @@
       line-height: 1.45;
     }
     .exclusion-alert.show { display: block; }
+    .ascvd-subtype-prompt {
+      margin-top: 10px;
+      padding: 11px 12px;
+      border: 1px solid var(--warn-border);
+      border-left: 4px solid var(--warn-border);
+      border-radius: 10px;
+      background: var(--warn-bg);
+      color: #78350f;
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+    .ascvd-subtype-prompt[hidden] { display: none; }
+    .ascvd-subtype-prompt .chk-item { margin-top: 6px; background: rgba(255,255,255,.7); }
 
     .rx-card { border-left: 5px solid var(--accent); }
     .rx-heading { font-size: 1rem; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
@@ -786,7 +801,7 @@
   <div class="header-top">
     <div>
       <h1>SG-FRS-2023 Cardiovascular Risk Calculator</h1>
-      <div class="subtitle">v1.8-dev PREVIEW • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
+      <div class="subtitle">v1.7.27 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (v1.1)</div>
     </div>
     <div class="header-actions">
       <button type="button" class="btn-sm" id="printBtn">Print</button>
@@ -830,10 +845,15 @@
       <label class="chk-item"><input type="checkbox" id="exclDm" /><span>Diabetes Mellitus (DM)</span></label>
       <label class="chk-item"><input type="checkbox" id="exclCkd" /><span>CKD (eGFR &lt;60 mL/min/1.73m&sup2; and/or ACR &ge;3 mg/mmol, sustained &ge;3 months)</span></label>
     </div>
+    <div class="ascvd-subtype-prompt" id="ascvdSubtypePrompt" role="note" hidden>
+      <strong>Confirm the ASCVD subtype before applying the LDL-C target.</strong>
+      <div class="helper-note" style="margin:5px 0 8px;">Was the patient's established ASCVD due to an acute coronary syndrome (ACS: myocardial infarction or unstable angina)? Select below if yes. If not, leave it unticked for the other ASCVD pathway.</div>
+      <label class="chk-item"><input type="checkbox" id="ascvdAcs" /><span><strong>Yes — history of ACS</strong> (MI / unstable angina): applies LDL-C target &lt;1.4 mmol/L</span></label>
+      <div class="helper-note" id="ascvdOtherSubtypeNote" style="margin-top:7px;">No ACS selected: the calculator uses the other-ASCVD LDL-C target of &lt;1.8 mmol/L. Confirm this is appropriate for the patient.</div>
+    </div>
     <div class="helper-note">Enter CKD when renal abnormality (eGFR &lt;60 mL/min/1.73m&sup2; and/or ACR &ge;3 mg/mmol) is sustained for &ge;3 months rather than a single isolated reading.</div>
     <div class="exclusion-alert" id="exclusionAlert"></div>
     <div class="fh-grid" style="margin-top:10px;">
-      <label class="chk-item"><input type="checkbox" id="ascvdAcs" /><span>History of ACS (MI / unstable angina): automatically activates the ASCVD pathway and LDL-C target &lt;1.4 mmol/L</span></label>
       <label class="chk-item"><input type="checkbox" id="dmAdditionalRisk" /><span>DM-specific risk factors present (CKD, multiple microvascular complications, duration &ge;10 years, or persistently above-target glycaemia)</span></label>
       <label class="chk-item"><input type="checkbox" id="ckdDialysis" /><span>CKD: dialysis-dependent</span></label>
     </div>
@@ -1353,7 +1373,7 @@
     new ResizeObserver(syncStickyHeaderOffset).observe(stickyHeader);
   }
 
-  const APP_VERSION = "v1.8-dev PREVIEW"
+  const APP_VERSION = "v1.8-dev PREVIEW";
 
   const defaultState = {
     excl: { ascvd: false, fh: false, dm: false, ckd: false },
@@ -1930,6 +1950,10 @@
 
     const exclPill = document.getElementById("exclStatusPill");
     const exclAlert = document.getElementById("exclusionAlert");
+    const ascvdSubtypePrompt = document.getElementById("ascvdSubtypePrompt");
+    if (ascvdSubtypePrompt) ascvdSubtypePrompt.hidden = !state.excl.ascvd;
+    const ascvdOtherSubtypeNote = document.getElementById("ascvdOtherSubtypeNote");
+    if (ascvdOtherSubtypeNote) ascvdOtherSubtypeNote.hidden = document.getElementById("ascvdAcs").checked;
     if (activeExcls.length > 0) {
       exclPill.textContent = `Flagged: ${activeExcls.join(", ")}`;
       exclAlert.classList.add("show");
@@ -2379,6 +2403,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
         return;
       }
       if (id === "exclAscvd" && !e.target.checked) {
+        // Clearing the parent ASCVD pathway also clears its ACS subtype.
         document.getElementById("ascvdAcs").checked = false;
       }
       state.excl[map[id]] = e.target.checked;
@@ -2388,6 +2413,8 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
 
   document.getElementById("ascvdAcs").addEventListener("change", (e) => {
     if (e.target.checked) {
+      // A history of ACS is itself established ASCVD and must activate the
+      // ASCVD pathway automatically, including the specific <1.4 mmol/L target.
       document.getElementById("exclAscvd").checked = true;
       state.excl.ascvd = true;
     }
