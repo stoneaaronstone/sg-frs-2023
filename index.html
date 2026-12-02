@@ -1660,6 +1660,7 @@
     doseCard.hidden = !drug || renalBlocked || renalPending || pitavaOutsideAceRange;
 
     let doses = drug ? (STATIN_DOSE_OPTIONS[currentStatinIntensity]?.[drug] || []) : [];
+    if (pitava) doses = pitavastatinDoseOptionsForCrCl(crclValid ? state.crcl : null);
     if (prava) {
       doses = ["10 mg once daily (renal-impairment starting dose)","40 mg once daily (moderate-intensity dose; not the renal starting dose)"];
     }
