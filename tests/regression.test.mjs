@@ -318,7 +318,7 @@ test("rosuvastatin renal guidance changes at the correct CrCl boundaries", () =>
 });
 
 test("FH-specific cardiovascular risk assessment is disclosed only for the FH pathway", () => {
-  const ids = ["partABanner", "partAGrid", "ascvdPartANote", "enhancersCard", "fhBody", "fhToggleBtn", "fhRiskAssessment", "ckdDialysis"];
+  const ids = ["partABanner", "partAGrid", "ascvdPartANote", "enhancersCard", "fhBody", "fhToggleBtn", "fhRiskAssessment", "fhClinicalConfirmed", "ckdDialysis"];
   const elements = Object.fromEntries(ids.map((id) => [id, {
     hidden: false, inert: false, checked: false, innerHTML: "", textContent: "",
     setAttribute() {}
@@ -343,7 +343,7 @@ test("FH-specific cardiovascular risk assessment is disclosed only for the FH pa
 
   globals.state.excl.fh = false;
   functions.updateProgressiveDisclosure(true);
-  assert.equal(elements.fhRiskAssessment.hidden, false, "show when DLCN-derived probable/definite FH activates the FH pathway");
+  assert.equal(elements.fhRiskAssessment.hidden, true, "a probable/definite DLCN score prompts review but does not activate the FH pathway until clinician confirmation");
 
   globals.state.excl.ascvd = true;
   functions.updateProgressiveDisclosure(true);
