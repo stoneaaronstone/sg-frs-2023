@@ -1019,7 +1019,7 @@
     <div class="rx-inline-disclaimer"><strong>Decision support only:</strong> Individualise treatment with clinical judgement, secondary-cause review, renal/hepatic/interaction checks, and Singapore MOH ACE Lipid Management guidance (v1.1).</div>
   </section>
 
-<div class="section-banner">Part B: LDL-C, Box A Risk Enhancers, CrCl &amp; Treatment</div>
+<div class="section-banner">Step 2: Current LDL-C and FH assessment</div>
 
   <section class="card ldl-card">
     <div class="field-header">
@@ -1046,14 +1046,7 @@
       <div class="helper-note">Choose treated if the current LDL-C was measured while taking lipid-lowering medication. Use a documented pre-treatment LDL-C for DLCN scoring whenever available.</div>
     </div>
   </section>
-    <div id="ldlTreatmentStatus" class="fh-panel" hidden>
-      <strong style="font-size:0.84rem;">Is the patient currently receiving lipid-lowering treatment?</strong>
-      <div class="seg-group cols-2" id="ldlTreatmentStatusGroup" role="group" aria-label="Current lipid-lowering treatment status" style="margin-top:9px;">
-        <button type="button" class="seg-btn" data-val="untreated" aria-pressed="false">Untreated</button>
-        <button type="button" class="seg-btn" data-val="treated" aria-pressed="false">Treated</button>
-      </div>
-      <div class="helper-note">Choose treated if the current LDL-C was measured while taking lipid-lowering medication. Use a documented pre-treatment LDL-C for DLCN scoring whenever available.</div>
-    </div>
+    
 
 <section class="card fh-assessment-card" id="severeLdlCard">
     <div class="field-header">
@@ -1162,7 +1155,7 @@
   </section>
 
 
-<section class="card treatment-options-card" id="treatmentOptionsCard">
+<section class="card treatment-options-card" id="treatmentOptionsCard" hidden>
     <div class="field-header">
       <span class="field-title">12. Treatment Options</span>
       <span class="pt-pill" id="treatmentIntensityPill">Awaiting recommendation</span>
@@ -1927,7 +1920,7 @@
     statusCard.hidden = !valid;
     therapyCard.hidden = !(valid && ldlTreatmentStatus === "treated");
     const optionsCard = document.getElementById("treatmentOptionsCard");
-    if (!valid || !ldlTreatmentStatus) optionsCard.hidden = true;
+    optionsCard.hidden = !(valid && ldlTreatmentStatus);
     const buttons = document.querySelectorAll("#ldlTreatmentStatusGroup .seg-btn");
     buttons.forEach(button => {
       const active = button.dataset.val === ldlTreatmentStatus;
@@ -2491,6 +2484,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     try {
       syncSgFrsAgeBandFromCurrentAge();
       renderUnsafe();
+      updateLdlWorkflowDisclosure();
       const existing = document.getElementById("calculationErrorBanner");
       if (existing) existing.remove();
     } catch (error) {
@@ -2568,7 +2562,9 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     updateLdlWorkflowDisclosure();
     render();
   }));
-  document.getElementById("currentStatin").addEventListener("change", updateCurrentStatinDoseOptions);
+  document.getElementById("currentStatin").addEventListener("change", () => { updateCurrentStatinDoseOptions(); render(); });
+  document.getElementById("currentStatinDose").addEventListener("change", render);
+  document.getElementById("currentEzetimibe").addEventListener("change", render);
   document.getElementById("treatmentMedication").addEventListener("change", () => {
     document.getElementById("treatmentDose").value = "";
     updateTreatmentControls();
