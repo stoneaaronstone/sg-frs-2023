@@ -454,20 +454,21 @@ test("v1.9 workflow places LDL-C and FH assessment after the initial target reco
 });
 
 test("on-treatment LDL-C is never copied into the untreated DLCN field automatically", () => {
-  const alertBox = { innerHTML: "", classList: { remove() {}, add() {} } };
-  const copyButton = { style: { display: "block" } };
-  const untreatedInput = { value: "" };
-  const elements = { ldlFhAlert: alertBox, copyLdlToUntreated: copyButton, fhUntreatedLdl: untreatedInput };
-  const globals = {
-    ldlTreatmentStatus: "treated",
-    document: { getElementById: (id) => elements[id] }
-  };
-  const { functions } = loadFunctions(["formatClinicalNumber", "updateLdlFhAlert"], globals);
-  functions.updateLdlFhAlert(5.2);
-  assert.equal(copyButton.style.display, "none", "treated LDL-C must not be offered as untreated LDL-C");
-  globals.ldlTreatmentStatus = "untreated";
-  functions.updateLdlFhAlert(5.2);
-  assert.equal(copyButton.style.display, "block", "copy shortcut is available only when clinician selected untreated");
+  function run(status) {
+    const alertBox = { innerHTML: "", classList: { remove() {}, add() {} } };
+    const copyButton = { style: { display: "block" } };
+    const untreatedInput = { value: "" };
+    const elements = { ldlFhAlert: alertBox, copyLdlToUntreated: copyButton, fhUntreatedLdl: untreatedInput };
+    const globals = {
+      ldlTreatmentStatus: status,
+      document: { getElementById: (id) => elements[id] }
+    };
+    const { functions } = loadFunctions(["formatClinicalNumber", "updateLdlFhAlert"], globals);
+    functions.updateLdlFhAlert(5.2);
+    return copyButton.style.display;
+  }
+  assert.equal(run("treated"), "none", "treated LDL-C must not be offered as untreated LDL-C");
+  assert.equal(run("untreated"), "block", "copy shortcut is available only when clinician selected untreated");
 });
 
 test("v1.9 treatment workflow does not intensify an inadequate or uncertain trial", () => {
