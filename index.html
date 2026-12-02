@@ -1835,7 +1835,7 @@
 
     alertBox.innerHTML = message;
     alertBox.classList.add("show");
-    if (currentSevere) copyButton.style.display = "block";
+    if (currentSevere && ldlTreatmentStatus === "untreated") copyButton.style.display = "block";
   }
 
   function setSectionInteractiveHidden(el, shouldHide) {
