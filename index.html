@@ -1832,7 +1832,6 @@
 
   function updateLdlFhAlert(ldl) {
     const alertBox = document.getElementById("ldlFhAlert");
-    const copyButton = document.getElementById("copyLdlToUntreated");
     const historicalRaw = document.getElementById("fhUntreatedLdl").value.trim();
     const currentRaw = document.getElementById("ldlInput").value.trim();
     const currentValue = currentRaw === "" ? null : Number(currentRaw);
@@ -1850,7 +1849,6 @@
 
     alertBox.classList.remove("show");
     alertBox.innerHTML = "";
-    copyButton.style.display = "none";
 
     if (!currentSevere && !untreatedSevere && !currentGac && !historicalGac) return;
 
@@ -1871,7 +1869,7 @@
 
     alertBox.innerHTML = message;
     alertBox.classList.add("show");
-    
+
   }
 
   function setSectionInteractiveHidden(el, shouldHide) {
@@ -2824,9 +2822,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
         const node = document.getElementById(id);
         if (node) { node.classList.remove("show"); node.textContent = ""; }
       });
-      const copyLdl = document.getElementById("copyLdlToUntreated");
-      if (copyLdl) copyLdl.style.display = "none";
-      const tier = document.getElementById("tierBadge");
+        const tier = document.getElementById("tierBadge");
       if (tier) tier.className = "badge badge-borderline";
       const bullets = document.getElementById("rxBullets");
       if (bullets) bullets.replaceChildren();
