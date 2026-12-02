@@ -407,20 +407,25 @@ test("v1.9 development preview is isolated from the released application", () =>
   assert.match(preview19Html, /<div class="subtitle">v1\.9-dev PREVIEW/);
   assert.match(preview19Html, /Independent, unofficial tool · App v1\.9-dev PREVIEW/);
   assert.match(preview19Html, /<meta name="robots" content="noindex, nofollow"/);
-  assert.match(preview19Sw, /const CACHE_NAME = "sg-frs-2023-v1\.9-preview-6"/);
+  assert.match(preview19Sw, /const CACHE_NAME = "sg-frs-2023-v1\.9-preview-7"/);
   assert.match(preview19Manifest.description, /Development preview only/);
   assert.match(preview19Manifest.scope, /^\.\//);
   assert.doesNotMatch(html, /v1\.9-dev PREVIEW/);
 });
 
-test("v1.9 preview follows LDL-first conditional workflow", () => {
+test("v1.9 preview uses treatment-aware LDL-first FH routing", () => {
   const conditions = preview19Html.indexOf('id="screeningCard"');
   const ldl = preview19Html.indexOf('id="ldlCard"');
   const fh = preview19Html.indexOf('id="severeLdlCard"');
   const sgfrs = preview19Html.indexOf('id="partABanner"');
   const recommendation = preview19Html.indexOf('id="rxCard"');
-  assert.ok(conditions < ldl && ldl < fh && fh < sgfrs && sgfrs < recommendation);
-  assert.match(preview19Html, /const fhScreenTriggered = Boolean\(!sgFrsNotApplicable/);
+  const currentTherapy = preview19Html.indexOf('id="currentTherapyCard"');
+  assert.ok(conditions < ldl && ldl < fh && fh < sgfrs && sgfrs < recommendation && recommendation < currentTherapy);
+  assert.match(preview19Html, /id="openUntreatedLdlBtn" hidden/);
+  assert.match(preview19Html, /previousLdlLink\.hidden = !\(valid && ldlTreatmentStatus === "treated"\)/);
+  assert.match(preview19Html, /const currentUntreatedSevere = ldlTreatmentStatus === "untreated"/);
+  assert.match(preview19Html, /const untreated = historicalValue !== null/);
+  assert.match(preview19Html, /therapyCard\.hidden = ldlTreatmentStatus !== "treated"/);
   assert.match(preview19Html, /ascvdPartANote\.hidden = true/);
 });
 
