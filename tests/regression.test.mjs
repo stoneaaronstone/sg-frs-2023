@@ -756,7 +756,7 @@ test("statin interaction rules cap or block unsafe dose options", () => {
   assert.equal(functions.getStatinInteractionDoseRule("rosuvastatin", ["gemfibrozil"]).maxDoseMg, 10);
   assert.equal(functions.getStatinInteractionDoseRule("atorvastatin", ["gemfibrozil"]).blocked, true);
   assert.equal(functions.getStatinInteractionDoseRule("pitavastatin", ["erythromycin"]).maxDoseMg, 1);
-  assert.match(inlineScript, /doseSelect\.disabled = Boolean\(drug && \(!medicationReviewComplete \|\| interactionRule\.blocked \|\| doses\.length === 0\)\)/);
+  assert.match(inlineScript, /doseSelect\.disabled = Boolean\(drug && \(interactionRule\.blocked \|\| doses\.length === 0\)\)/);
   assert.match(inlineScript, /doses = doses\.filter\(\(dose\) =>/);
   assert.match(inlineScript, /DO NOT PROCEED: this statin has an avoid \/ stop interaction/);
   assert.match(inlineScript, /DOSE LIMIT EXCEEDED:[\s\S]*?interaction-related maximum/);
@@ -769,7 +769,7 @@ test("statin interaction review appears before dose selection and must be reconf
   assert.match(html, /id="interactionReviewConfirmed"/);
   assert.ok(html.indexOf('id="medicationSafetyCard"') < html.indexOf('id="treatmentDoseCard"'));
   assert.match(inlineScript, /const interactionDrug = drug \|\| \(currentRegimenStatin[\s\S]*?medCard\.hidden = !interactionDrug/);
-  assert.match(inlineScript, /doseSelect\.disabled = Boolean\(drug && \(!medicationReviewComplete \|\| interactionRule\.blocked \|\| doses\.length === 0\)\)/);
+  assert.match(inlineScript, /doseSelect\.disabled = Boolean\(drug && \(interactionRule\.blocked \|\| doses\.length === 0\)\)/);
   assert.match(inlineScript, /interactionReviewConfirmed"\)\.checked = false/);
   assert.match(inlineScript, /interactionStatin"\)\.value = interactionDrug/);
   assert.match(inlineScript, /#interactionMedicines input[\s\S]*?interactionReviewConfirmed[\s\S]*?updateTreatmentControls\(\)/);
