@@ -345,12 +345,9 @@
 
 
     .decision-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
-    .clinician-decision-card textarea,
-    .clinician-decision-card input[type="text"] {
-      width:100%; min-height:42px; padding:9px 11px; font:inherit; font-size:.86rem;
-      color:var(--text); background:#f8fafc; border:1.5px solid var(--border); border-radius:10px;
-    }
-    .clinician-decision-card textarea { min-height:72px; resize:vertical; line-height:1.4; }
+    .decision-grid > div { min-width:0; }
+    #treatmentDoseCard select { width:100%; min-height:42px; }
+    #crclCard[hidden], #treatmentDoseCard[hidden], #medicationSafetyCard[hidden], #treatmentMedicationWrap[hidden] { display:none !important; }
     @media (max-width:480px) { .decision-grid { grid-template-columns:1fr; } }
 
     .renal-box {
@@ -1086,46 +1083,31 @@
   <section class="card clinician-decision-card" id="clinicianDecisionCard">
     <div class="field-header">
       <span class="field-title">12. Clinician Review &amp; Treatment Decision</span>
-      <span class="pt-pill">Clinician-entered</span>
+      <span class="pt-pill">Structured choices only</span>
     </div>
-    <p class="field-note">Review the calculated pathway, LDL-C target and clinical guidance above, then document the treatment decision. This section records clinician judgement; it does not prescribe, select a regimen or validate a dose.</p>
+    <p class="field-note">Review the recommendation above, then record the decision using the dropdowns. No free-text clinical notes or patient-identifying details are collected here.</p>
     <div class="decision-grid">
       <div>
         <label class="mini-lbl" for="treatmentDecision">Treatment decision</label>
         <select id="treatmentDecision">
-          <option value="">Not documented</option>
-          <option value="start">Start new lipid-lowering therapy</option>
-          <option value="continue">Continue current therapy</option>
-          <option value="modify">Modify current therapy</option>
+          <option value="">Not selected</option>
+          <option value="start">Start statin</option>
+          <option value="continue">Continue current statin</option>
+          <option value="modify">Modify statin therapy</option>
           <option value="defer">Defer treatment pending review</option>
           <option value="no-treatment">No medication indicated / agreed</option>
         </select>
       </div>
-      <div>
-        <label class="mini-lbl" for="treatmentMedication">Medication selected by clinician</label>
-        <input type="text" id="treatmentMedication" maxlength="120" placeholder="e.g. atorvastatin" />
-      </div>
-      <div>
-        <label class="mini-lbl" for="treatmentDose">Dose</label>
-        <input type="text" id="treatmentDose" maxlength="80" placeholder="e.g. 10 mg" />
-      </div>
-      <div>
-        <label class="mini-lbl" for="treatmentFrequency">Frequency / instructions</label>
-        <input type="text" id="treatmentFrequency" maxlength="120" placeholder="e.g. once daily" />
+      <div id="treatmentMedicationWrap" hidden>
+        <label class="mini-lbl" for="treatmentMedication">Select statin</label>
+        <select id="treatmentMedication"><option value="">Select statin…</option></select>
       </div>
     </div>
-    <div style="margin-top:10px;">
-      <label class="mini-lbl" for="treatmentRationale">Clinical rationale / discussion</label>
-      <textarea id="treatmentRationale" rows="3" maxlength="1000" placeholder="Document shared decision-making, contraindications, patient preference or reason for deferring treatment."></textarea>
-    </div>
-    <div style="margin-top:10px;">
-      <label class="mini-lbl" for="treatmentMonitoring">Monitoring / follow-up plan</label>
-      <textarea id="treatmentMonitoring" rows="2" maxlength="500" placeholder="e.g. lipid profile and safety bloods; review interval"></textarea>
-    </div>
-    <div class="rx-inline-disclaimer">Confirm the selected drug, dose, contraindications, renal/hepatic considerations, interactions, pregnancy considerations where relevant, and monitoring against current Singapore product information and local guidance before prescribing.</div>
+    <div class="helper-note" id="treatmentChoiceNote" aria-live="polite">Medication choices will appear after the recommendation and treatment decision are reviewed.</div>
+    <div class="rx-inline-disclaimer">The list is a decision-support shortlist, not a prescription. Confirm indication, patient factors, product information, dose, contraindications and monitoring before prescribing. No patient identifiers should be entered into this calculator.</div>
   </section>
 
-<section class="card crcl-card">
+<section class="card crcl-card" id="crclCard" hidden>
     <div class="field-header">
       <label class="field-title" for="crclInput">10. Creatinine Clearance (CrCl, mL/min)</label>
       <span class="pt-pill" id="crclBandPill">Not Entered</span>
@@ -1183,23 +1165,23 @@
 
 
 
-  <section class="card medication-card" id="medicationSafetyCard">
+  <section class="card" id="treatmentDoseCard" hidden>
+    <div class="field-header"><span class="field-title">13. Dose Safety Review</span><span class="pt-pill" id="treatmentDosePill">Awaiting selection</span></div>
+    <label class="mini-lbl" for="treatmentDose">Dose / frequency</label>
+    <select id="treatmentDose"><option value="">Select dose…</option></select>
+    <div class="helper-note" id="treatmentDoseStatus" aria-live="polite">Select a statin to view dose options.</div>
+  </section>
+
+  <section class="card medication-card" id="medicationSafetyCard" hidden>
     <div class="field-header">
-      <span class="field-title">14. Statin Medication Safety Quick-check</span>
+      <span class="field-title">14. Drug Interaction Check</span>
       <span class="pt-pill">ACE selected interactions</span>
     </div>
-    <p class="field-note">Select the statin and relevant concomitant medicines to display selected interaction guidance from ACE Supplement 1, Table 3. This is a focused reference, not a comprehensive interaction checker.</p>
+    <p class="field-note">The selected statin is linked automatically from the treatment choice above. Select relevant concomitant medicines to display the matching interaction notes. This is a focused reference, not a comprehensive interaction checker.</p>
     <div class="med-check-grid">
       <div>
-        <label class="mini-lbl" for="interactionStatin">Statin being considered / prescribed</label>
-        <select id="interactionStatin">
-          <option value="">Select statin…</option>
-          <option value="atorvastatin">Atorvastatin</option>
-          <option value="lovastatin">Lovastatin</option>
-          <option value="pitavastatin">Pitavastatin</option>
-          <option value="pravastatin">Pravastatin</option>
-          <option value="rosuvastatin">Rosuvastatin</option>
-          <option value="simvastatin">Simvastatin</option>
+        <select id="interactionStatin" aria-hidden="true" tabindex="-1" style="display:none">
+          <option value="">Select statin…</option><option value="atorvastatin">Atorvastatin</option><option value="lovastatin">Lovastatin</option><option value="pitavastatin">Pitavastatin</option><option value="pravastatin">Pravastatin</option><option value="rosuvastatin">Rosuvastatin</option><option value="simvastatin">Simvastatin</option>
         </select>
       </div>
       <div>
@@ -1410,6 +1392,7 @@
   };
   let latestSummary = "";
   let fhExpanded = false;
+  let currentStatinIntensity = "none";
 
   const fmtPts = (n) => (n > 0 ? `+${n} pt${n === 1 ? "" : "s"}` : `${n} pt${Math.abs(n) === 1 ? "" : "s"}`);
 
@@ -1568,6 +1551,68 @@
       output.append(note);
     }
     if (!matched.length && !unmatched.length) output.textContent = "No selected interaction entries found. This is not confirmation that the combination is safe.";
+  }
+
+  function recommendedStatinIntensity(treatmentPill, pathway) {
+    if (document.getElementById("ckdDialysis").checked || pathway === "Incomplete") return "none";
+    if (/maximally tolerated|high-intensity/i.test(treatmentPill)) return "high";
+    if (/moderate|risk-benefit discussion/i.test(treatmentPill)) return "moderate";
+    return "none";
+  }
+  const STATIN_LABELS = { atorvastatin:"Atorvastatin", rosuvastatin:"Rosuvastatin", pitavastatin:"Pitavastatin", pravastatin:"Pravastatin", simvastatin:"Simvastatin", lovastatin:"Lovastatin" };
+  const STATIN_DOSE_OPTIONS = {
+    high: { atorvastatin:["40 mg once daily","80 mg once daily"], rosuvastatin:["20 mg once daily"] },
+    moderate: {
+      atorvastatin:["10 mg once daily","20 mg once daily"], rosuvastatin:["5 mg once daily","10 mg once daily"],
+      pitavastatin:["1 mg once daily","2 mg once daily","4 mg once daily"], pravastatin:["40 mg once daily"],
+      simvastatin:["20 mg once daily","40 mg once daily"], lovastatin:["40 mg once daily with evening meal","80 mg once daily with evening meal"]
+    }
+  };
+  function updateTreatmentControls(treatmentPill, pathway) {
+    if (treatmentPill !== undefined) currentStatinIntensity = recommendedStatinIntensity(treatmentPill, pathway);
+    const decision = document.getElementById("treatmentDecision").value;
+    const wantsMedication = ["start","continue","modify"].includes(decision);
+    const medSelect = document.getElementById("treatmentMedication");
+    const doseSelect = document.getElementById("treatmentDose");
+    const medWrap = document.getElementById("treatmentMedicationWrap");
+    const crclCard = document.getElementById("crclCard");
+    const doseCard = document.getElementById("treatmentDoseCard");
+    const medCard = document.getElementById("medicationSafetyCard");
+    const note = document.getElementById("treatmentChoiceNote");
+    const priorDrug = medSelect.value;
+    const priorDose = doseSelect.value;
+    medWrap.hidden = !wantsMedication || currentStatinIntensity === "none";
+    if (!wantsMedication) note.textContent = "Select Start, Continue or Modify if a statin decision is being made.";
+    else if (currentStatinIntensity === "none") note.textContent = "This pathway does not routinely recommend statin initiation or requires individualised specialist review. No automatic statin shortlist is offered.";
+    else note.textContent = currentStatinIntensity === "high" ? "High-intensity / maximally tolerated pathway: choose an appropriate high-intensity statin." : "Moderate-intensity pathway: choose an appropriate moderate-intensity statin.";
+    const allowed = currentStatinIntensity === "high" ? ["atorvastatin","rosuvastatin"] :
+      currentStatinIntensity === "moderate" ? ["atorvastatin","rosuvastatin","pitavastatin","pravastatin","simvastatin","lovastatin"] : [];
+    const allowedMarkup = '<option value="">Select statin…</option>' + allowed.map(v=>'<option value="'+v+'">'+STATIN_LABELS[v]+'</option>').join("");
+    if (medSelect.innerHTML !== allowedMarkup) medSelect.innerHTML = allowedMarkup;
+    if (!allowed.includes(priorDrug)) { medSelect.value=""; doseSelect.innerHTML='<option value="">Select dose…</option>'; doseSelect.value=""; }
+    const drug = medSelect.value;
+    const rosu = drug === "rosuvastatin";
+    const crclValid = Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
+    const renalBlocked = rosu && crclValid && state.crclBand === "lt30";
+    const renalPending = rosu && !crclValid;
+    crclCard.hidden = !wantsMedication || !rosu || currentStatinIntensity === "none";
+    doseCard.hidden = !wantsMedication || !drug || renalBlocked || renalPending;
+    const doses = drug ? (STATIN_DOSE_OPTIONS[currentStatinIntensity][drug] || []) : [];
+    const doseMarkup = '<option value="">Select dose…</option>' + doses.map(v=>'<option value="'+v+'">'+v+'</option>').join("");
+    if (doseSelect.innerHTML !== doseMarkup) { doseSelect.innerHTML=doseMarkup; if(doses.includes(priorDose)) doseSelect.value=priorDose; }
+    const doseStatus = document.getElementById("treatmentDoseStatus");
+    const dosePill = document.getElementById("treatmentDosePill");
+    if (!drug) { doseStatus.textContent="Select a statin to view dose options."; dosePill.textContent="Awaiting selection"; }
+    else if (renalPending) { doseStatus.textContent="Rosuvastatin selected: complete or enter CrCl first. Dose choices remain locked until renal safety is assessed."; dosePill.textContent="CrCl required"; }
+    else if (renalBlocked) { doseStatus.textContent="Do not proceed: rosuvastatin is contraindicated when CrCl is below 30 mL/min. Reassess the agent with current product information and clinical advice."; dosePill.textContent="Contraindicated"; }
+    else if (rosu && state.crclBand === "30to59") { doseStatus.textContent="CrCl 30–59 mL/min: do not exceed 20 mg/day. For Asian patients, start conservatively at 5 mg/day and titrate cautiously; confirm the selected dose."; dosePill.textContent="Renal cap applies"; }
+    else if (rosu) { doseStatus.textContent="Renal check passed. Asian patients: initial 5 mg/day; maintenance up to 20 mg/day. Doses above 20 mg/day are not offered in this shortlist."; dosePill.textContent="Renal check passed"; }
+    else { doseStatus.textContent="Dose shortlist reflects the recommendation intensity. Check agent-specific renal/hepatic considerations and current Singapore product information."; dosePill.textContent="Clinician review"; }
+    document.getElementById("interactionStatin").value = drug || "";
+    const doseChosen = Boolean(wantsMedication && drug && doseSelect.value && !renalBlocked && !renalPending);
+    medCard.hidden = !doseChosen;
+    if (!doseChosen) document.getElementById("interactionResults").textContent = "Select a statin, complete any required CrCl check and choose a dose to view interaction guidance.";
+    renderStatinInteractionCheck();
   }
 
   function formatClinicalNumber(value) {
@@ -2158,6 +2203,7 @@
       bullets.push(`<strong>Risk enhancers (Box A):</strong> ${state.enhancers.join("; ")}.`);
     }
     if (ldlNote) bullets.push(ldlNote);
+    updateTreatmentControls(treatmentPill, pathway);
     bullets.push(renal.html);
     bullets.push("<strong>Follow-up and safety:</strong> Reassess lipid profile, adherence, tolerability and modifiable risk factors. Check baseline liver transaminases, renal function, pregnancy / preconception and breastfeeding status where relevant, myopathy risks and drug interactions. Avoid statins during pregnancy, breastfeeding, and when planning to conceive; stop and seek clinician review if pregnancy is planned or occurs. Exceptional very-high-risk situations require specialist-led individualisation. Review renal dosing for the selected statin; rosuvastatin-specific limits are shown above. Lifestyle intervention applies to all risk groups.");
     document.getElementById("rxBullets").innerHTML = bullets.map((b) => `<li>${b}</li>`).join("");
@@ -2207,9 +2253,8 @@
       `Clinician-entered FH flag: ${state.excl.fh ? "Yes" : "No"} | DLCN-derived FH flag: ${probableOrDefiniteFH ? `Yes (${dlcn.total}, ${dlcn.category})` : "No"}`,
       `DLCN: ${dlcn.assessed && dlcn.validUntreated ? `${dlcn.total} (${dlcn.category})` : "Not assessed / invalid input"}`,
       `Clinician treatment decision: ${document.getElementById("treatmentDecision").selectedOptions[0]?.textContent || "Not documented"}`,
-      `Selected medication: ${document.getElementById("treatmentMedication").value.trim() || "Not entered"} | Dose: ${document.getElementById("treatmentDose").value.trim() || "Not entered"} | Frequency: ${document.getElementById("treatmentFrequency").value.trim() || "Not entered"}`,
-      `Clinical rationale: ${document.getElementById("treatmentRationale").value.trim() || "Not entered"}`,
-      `Monitoring / follow-up: ${document.getElementById("treatmentMonitoring").value.trim() || "Not entered"}`,
+      `Selected statin: ${document.getElementById("treatmentMedication").selectedOptions[0]?.textContent || "Not selected"}`,
+      `Selected dose: ${document.getElementById("treatmentDose").selectedOptions[0]?.textContent || "Not selected"}`,
       `Renal safety: ${renal.shortNote}`,
       `FH / GAC alert:
 ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
@@ -2288,7 +2333,16 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     });
   }
 
-  document.getElementById("interactionStatin").addEventListener("change", renderStatinInteractionCheck);
+  document.getElementById("treatmentDecision").addEventListener("change", () => {
+    document.getElementById("treatmentMedication").value = "";
+    document.getElementById("treatmentDose").value = "";
+    render();
+  });
+  document.getElementById("treatmentMedication").addEventListener("change", () => {
+    document.getElementById("treatmentDose").value = "";
+    updateTreatmentControls();
+  });
+  document.getElementById("treatmentDose").addEventListener("change", updateTreatmentControls);
   document.querySelectorAll("#interactionMedicines input").forEach((input) => input.addEventListener("change", renderStatinInteractionCheck));
 
   bindSeg("sexGroup", "sex");
@@ -2502,7 +2556,6 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     }
   });
 
-  document.getElementById("interactionStatin").addEventListener("change", renderStatinInteractionCheck);
   document.querySelectorAll("#interactionMedicines input").forEach((input) => {
     input.addEventListener("change", renderStatinInteractionCheck);
   });
@@ -2526,12 +2579,11 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     document.getElementById("cgWeight").value = "";
     document.getElementById("cgScr").value = "";
     document.getElementById("treatmentDecision").value = "";
-    ["treatmentMedication", "treatmentDose", "treatmentFrequency", "treatmentRationale", "treatmentMonitoring"].forEach((id) => {
-      document.getElementById(id).value = "";
-    });
+    document.getElementById("treatmentMedication").value = "";
+    document.getElementById("treatmentDose").value = "";
     document.getElementById("interactionStatin").value = "";
     document.querySelectorAll("#interactionMedicines input").forEach((input) => { input.checked = false; });
-    document.getElementById("interactionResults").textContent = "Select a statin and any concomitant medicines to view the corresponding ACE interaction notes.";
+    document.getElementById("interactionResults").textContent = "Select a statin, complete any required CrCl check and choose a dose to view interaction guidance.";
     document.getElementById("cgUnit").value = "umol";
     previousCgUnit = "umol";
     syncCgScrUnitAttributes();
@@ -2559,6 +2611,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     resetSeg("smokeGroup", state.smoker);
     resetSeg("bpTxGroup", state.bpTx);
     calculateCockcroftGault();
+    currentStatinIntensity = "none";
     render();
     showToast("Reset complete");
   });
