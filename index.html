@@ -1831,7 +1831,6 @@
     else { doseStatus.textContent = "Dose shortlist reflects recommendation intensity. Review the agent-specific renal guidance above, product information and other patient factors."; dosePill.textContent = "Clinician review"; }
 
     document.getElementById("interactionStatin").value = interactionDrug;
-    const doseChosen = Boolean(drug && medicationReviewComplete && doseSelect.value && !renalBlocked && !renalPending && !pitavaOutsideAceRange);
     medCard.hidden = !interactionDrug;
     if (!drug) document.getElementById("interactionResults").textContent = "Select a statin to view interaction guidance.";
     renderStatinInteractionCheck();
@@ -2462,8 +2461,6 @@
     const exclAlert = document.getElementById("exclusionAlert");
     const ascvdSubtypePrompt = document.getElementById("ascvdSubtypePrompt");
     if (ascvdSubtypePrompt) ascvdSubtypePrompt.hidden = !state.excl.ascvd;
-    const ascvdOtherSubtypeNote = document.getElementById("ascvdOtherSubtypeNote");
-    if (ascvdOtherSubtypeNote) ascvdOtherSubtypeNote.hidden = document.getElementById("ascvdAcs").checked;
     if (activeExcls.length > 0) {
       exclPill.textContent = `Flagged: ${activeExcls.join(", ")}`;
       exclAlert.classList.add("show");
@@ -3200,17 +3197,13 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     }
   });
 
-  document.querySelectorAll("#interactionMedicines input").forEach((input) => {
-    input.addEventListener("change", renderStatinInteractionCheck);
-  });
-
   document.getElementById("resetBtn").addEventListener("click", () => {
     state = { ...defaultState, excl: { ...defaultState.excl }, enhancers: [] };
     fhExpanded = false;
     ldlTreatmentStatus = null;
     currentTherapyDuration = null;
     lastCalculatedCrclBand = null;
-    ["exclAscvd", "exclFh", "exclDm", "exclCkd", "ascvdAcs", "dmAdditionalRisk", "ckdDialysis", "fhClinicalConfirmed"].forEach((id) => { document.getElementById(id).checked = false; });
+    ["exclAscvd", "exclFh", "exclDm", "exclCkd", "ascvdAcs", "ascvdOther", "dmAdditionalRisk", "ckdDialysis", "fhClinicalConfirmed"].forEach((id) => { document.getElementById(id).checked = false; });
     document.querySelectorAll(".enh-chk").forEach((c) => { c.checked = false; });
     ["ageSelect", "tcSelect", "hdlSelect", "sbpSelect"].forEach((id) => { document.getElementById(id).value = ""; });
     ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"].forEach((id) => { document.getElementById(id).value = ""; });
@@ -3231,7 +3224,6 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     document.getElementById("cgAge").value = "";
     document.getElementById("cgSex").value = "";
     document.getElementById("cgHeight").value = "";
-    document.getElementById("interactionReviewConfirmed").checked = false;
     document.getElementById("cgWeight").value = "";
     document.getElementById("cgScr").value = "";
     document.getElementById("treatmentMedication").value = "";
@@ -3247,6 +3239,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     document.getElementById("fhPhysical").value = "0";
     document.getElementById("fhGenetic").checked = false;
     document.getElementById("ascvdAcs").checked = false;
+    document.getElementById("ascvdOther").checked = false;
     document.getElementById("dmAdditionalRisk").checked = false;
     document.getElementById("ckdDialysis").checked = false;
     document.querySelectorAll(".secondary-cause").forEach((c) => { c.checked = false; });
