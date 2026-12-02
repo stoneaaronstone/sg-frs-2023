@@ -372,6 +372,11 @@ test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () =
   assert.ok(conditions.every((index) => index >= 0));
   assert.deepEqual([...conditions].sort((a, b) => a - b), conditions);
   assert.match(inlineScript, /function isSgFrsNotApplicable[\s\S]*?state\.excl\.ascvd \|\| isFH \|\| state\.excl\.dm \|\| state\.excl\.ckd/);
+  const ascvdBranch = renderSource.slice(renderSource.indexOf("if (state.excl.ascvd)"), renderSource.indexOf("} else if (isFH)"));
+  assert.match(ascvdBranch, /const acs = document\.getElementById\("ascvdAcs"\)\.checked/);
+  assert.match(ascvdBranch, /targetMmol = acs \? 1\.4 : 1\.8/);
+  assert.match(ascvdBranch, /ACE target: < 1\.4 mmol\/L \(< 55 mg\/dL\) after ACS/);
+  assert.ok(renderSource.indexOf("if (state.excl.ascvd)") < renderSource.indexOf("} else if (isFH)"), "ASCVD must win when ASCVD and FH are both selected");
 });
 
 test("FH and severe-LDL thresholds remain explicitly represented", () => {
@@ -1021,6 +1026,24 @@ test("reset clears newly separated GAC history and DLCN domain values", () => {
   assert.match(inlineScript, /"fhHistoricalGacVerified"/);
   assert.match(inlineScript, /fhHistoricalGacLdl"\)\.value = ""/);
   assert.match(inlineScript, /\["fhFamily", "fhClinical", "fhPhysical"\][\s\S]*?value = ""/);
+});
+
+test("reset leaves DLCN domains unassessed rather than falsely recording zero points", () => {
+  const resetStart = inlineScript.indexOf('document.getElementById("resetBtn").addEventListener("click"');
+  const resetEnd = inlineScript.indexOf('document.getElementById("copyBtn").addEventListener("click"', resetStart);
+  assert.ok(resetStart >= 0 && resetEnd > resetStart, "reset handler boundaries must exist");
+  const resetSource = inlineScript.slice(resetStart, resetEnd);
+  for (const id of ["fhFamily", "fhClinical", "fhPhysical"]) {
+    assert.match(resetSource, new RegExp('document\\.getElementById\\("' + id + '"\\)\\.value = ""'));
+    assert.doesNotMatch(resetSource, new RegExp('document\\.getElementById\\("' + id + '"\\)\\.value = "0"'));
+  }
+});
+
+test("obsolete untreated-LDL reveal control and duplicate event handlers are absent", () => {
+  assert.doesNotMatch(html, /id="openUntreatedLdlBtn"/);
+  assert.doesNotMatch(inlineScript, /openUntreatedLdlBtn/);
+  assert.equal((inlineScript.match(/bindSeg\("sexGroup", "sex"\)/g) || []).length, 1);
+  assert.equal((inlineScript.match(/document\.getElementById\("sexGroup"\)\.addEventListener\("click"/g) || []).length, 0);
 });
 
 
