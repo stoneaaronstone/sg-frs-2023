@@ -768,8 +768,8 @@ test("v1.9 LDL-C is entered before FH assessment and SG-FRS, with one shared LDL
   assert.match(html, /id="workflowFhJump" hidden/);
 });
 
-test("v1.9 hides the FH screen unless current or historical untreated LDL-C exceeds 4.9 or FH is confirmed", () => {
-  assert.match(inlineScript, /const fhScreenTriggered = Boolean\(state\.excl\.fh \|\|[\s\S]*?currentLdl > 4\.9[\s\S]*?untreatedLdl > 4\.9/);
+test("v1.9 shows FH assessment only for severe LDL-C when no condition-specific pathway already applies", () => {
+  assert.match(inlineScript, /const fhScreenTriggered = Boolean\(!sgFrsNotApplicable &&[\s\S]*?currentLdl > 4\.9[\s\S]*?untreatedLdl > 4\.9/);
   assert.match(inlineScript, /setSectionInteractiveHidden\(fhCard, !fhScreenTriggered\)/);
   assert.match(inlineScript, /if \(fhJump\) fhJump\.hidden = !fhScreenTriggered/);
 });
