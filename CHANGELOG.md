@@ -2,6 +2,16 @@
 
 All notable application changes are documented here. Dates use the release date in Singapore time.
 
+## [Unreleased] — v1.8 development
+
+### Clinical workflow
+- Replace the clinician treatment-decision form with a recommendation-driven treatment-options panel; clinicians are not asked to record a treat/defer decision.
+- Automatically show a high-intensity or moderate-intensity statin shortlist based on the generated ACE pathway recommendation; risk-benefit discussion pathways are explicitly labelled as discussion support, not an automatic treatment instruction.
+- Keep the statin selector, dose selector and interaction checker structured; no free-text clinical rationale, monitoring notes or patient identifiers are collected.
+- Show the Cockcroft–Gault CrCl calculator for rosuvastatin, pitavastatin, pravastatin and lovastatin when selected; require valid CrCl before rosuvastatin and pitavastatin dose selection, block rosuvastatin below 30 mL/min, and apply pitavastatin 1 mg initial / 2 mg maximum for CrCl 15–60 mL/min (including 60).\n- Display pravastatin 10 mg as the renal-impairment starting-dose option without inventing a numeric CrCl threshold; display the ACE lovastatin caution for doses >20 mg/day when CrCl is <30 mL/min.
+- Reveal the existing interaction checker only after an agent and dose are selected, with its statin linked automatically to the treatment selection.
+- No SG-FRS score tables, risk thresholds, LDL-C targets or ACE treatment recommendations changed.
+
 ## [1.7.27] - 2026-11-29
 
 ### Changed
