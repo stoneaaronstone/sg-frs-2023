@@ -819,6 +819,7 @@
     <a href="#partAGrid" id="workflowRiskJump">2 · SG-FRS</a>
     <a href="#severeLdlCard">3 · LDL / FH</a>
     <a href="#rxCard">4 · Guidance</a>
+    <a href="#clinicianDecisionCard">5 · Treatment</a>
   </nav>
   <div class="section-banner">Step 0: High-Risk Exclusion Screening (ACE Fig. 1)</div>
   <section class="card screening-card" id="screeningCard">
@@ -2564,6 +2565,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
 
   document.getElementById("copyBtn").addEventListener("click", async () => {
     try {
+      render();
       await navigator.clipboard.writeText(latestSummary);
       showToast("Summary copied");
     } catch {
