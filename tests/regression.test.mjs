@@ -451,8 +451,8 @@ test("treatment dropdown contains no patient free-text fields or clinician decis
 });
 
 test("dose change handler does not pass the browser event as a new recommendation", () => {
-  assert.match(inlineScript, /treatmentDose").addEventListener\("change", \(\) => updateTreatmentControls\(\)\)/);
-  assert.doesNotMatch(inlineScript, /treatmentDose").addEventListener\("change", updateTreatmentControls\)/);
+  assert.ok(inlineScript.includes('treatmentDose").addEventListener("change", () => updateTreatmentControls());'));
+  assert.ok(!inlineScript.includes('treatmentDose").addEventListener("change", updateTreatmentControls);'));
 });
 
 test("statin interaction checker follows the selected treatment statin and appears after dose selection", () => {
