@@ -1117,7 +1117,7 @@ test("TG assessment automatically reuses the shared CrCl and flags fenofibrate c
   const tgEnd = inlineScript.indexOf("\n  function ", tgStart + 10);
   const tgSource = inlineScript.slice(tgStart, tgEnd);
   assert.ok(tgSource.indexOf('crclBand === "lt30"') < tgSource.indexOf("if (!secondaryReviewed)"));
-  assert.match(tgSource, /Fenofibrate is contraindicated at CrCl &lt;30 mL\/min/);
+  assert.match(tgSource, /Fenofibrate contraindicated: CrCl &lt;30 mL\/min/);
 });
 
 test("selected medication and dose produce a concise treatment summary", () => {
