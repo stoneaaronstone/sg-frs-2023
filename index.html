@@ -916,7 +916,6 @@
     <div class="ldl-entry-layout">
       <div>
         <input type="number" id="ldlInput" min="0.2" max="20" step="any" placeholder="e.g. 3.6 mmol/L" />
-        <button type="button" class="untreated-ldl-link" id="openUntreatedLdlBtn" hidden>Have a previous untreated LDL-C result? Enter it for FH assessment.</button>
         <div class="error-text" id="ldlError">Enter a valid LDL-C between 0.2 and 20.0 mmol/L.</div>
         <div id="previousUntreatedLdlPanel" class="fh-panel" hidden style="margin-top:10px;">
           <label class="mini-lbl" for="fhUntreatedLdl">Documented pre-treatment (untreated) LDL-C for DLCN (mmol/L)</label>
@@ -2206,11 +2205,9 @@
     const valid = value !== null && Number.isFinite(value) && value >= 0.2 && value <= 20;
     const statusCard = document.getElementById("ldlTreatmentStatus");
     statusCard.hidden = !valid;
-    const previousLdlLink = document.getElementById("openUntreatedLdlBtn");
     const previousLdlPanel = document.getElementById("previousUntreatedLdlPanel");
     const previousLdlInput = document.getElementById("fhUntreatedLdl");
     const hasPreviousLdl = Boolean(previousLdlInput && previousLdlInput.value.trim() !== "");
-    if (previousLdlLink) previousLdlLink.hidden = true;
     if (previousLdlPanel) previousLdlPanel.hidden = !(valid && ldlTreatmentStatus === "treated");
     const buttons = document.querySelectorAll("#ldlTreatmentStatusGroup .seg-btn");
     buttons.forEach(button => {
@@ -3237,11 +3234,6 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     document.getElementById("treatmentDose").value = "";
     updateTreatmentControls();
   }));
-  bindSeg("sexGroup", "sex");
-  document.getElementById("sexGroup").addEventListener("click", () => {
-    syncCgDemographics();
-    invalidateAppliedCrclForCalculatorChange();
-  });
   bindSeg("ethnicityGroup", "ethnicity");
   bindSeg("smokeGroup", "smoker");
   bindSeg("bpTxGroup", "bpTx");
@@ -3258,10 +3250,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       }
       if (id === "exclAscvd" && !e.target.checked) {
         // Clearing the parent ASCVD pathway also clears its ACS subtype.
-        document.getElementById("ascvdAcs").checked = false;
-    document.getElementById("ascvdOther").checked = false;
-        document.getElementById("ascvdOther").checked = false;
-      }
+        document.getElementById("ascvdAcs").checked = false;      }
       state.excl[map[id]] = e.target.checked;
       render();
     });
@@ -3294,16 +3283,6 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     fhExpanded = !fhExpanded;
     updateProgressiveDisclosure();
     render();
-  });
-
-  document.getElementById("openUntreatedLdlBtn").addEventListener("click", () => {
-    const panel = document.getElementById("previousUntreatedLdlPanel");
-    const input = document.getElementById("fhUntreatedLdl");
-    if (panel) panel.hidden = false;
-    if (input) {
-      input.focus();
-      input.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
   });
 
   document.getElementById("sharedCurrentAge").addEventListener("input", () => { syncCgDemographics(); invalidateAppliedCrclForCalculatorChange(); render(); });
@@ -3525,9 +3504,6 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     document.getElementById("cgUnit").value = "umol";
     previousCgUnit = "umol";
     syncCgScrUnitAttributes();
-    document.getElementById("fhFamily").value = "0";
-    document.getElementById("fhClinical").value = "0";
-    document.getElementById("fhPhysical").value = "0";
     document.getElementById("fhGenetic").checked = false;
     document.getElementById("ascvdAcs").checked = false;
     document.getElementById("ascvdOther").checked = false;
