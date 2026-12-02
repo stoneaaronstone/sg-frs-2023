@@ -3234,7 +3234,8 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     document.getElementById("treatmentDose").value = "";
     updateTreatmentControls();
   }));
-  bindSeg("ethnicityGroup", "ethnicity");
+  bindSeg("sexGroup", "sex");
+    bindSeg("ethnicityGroup", "ethnicity");
   bindSeg("smokeGroup", "smoker");
   bindSeg("bpTxGroup", "bpTx");
 
@@ -3250,7 +3251,9 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       }
       if (id === "exclAscvd" && !e.target.checked) {
         // Clearing the parent ASCVD pathway also clears its ACS subtype.
-        document.getElementById("ascvdAcs").checked = false;      }
+        document.getElementById("ascvdAcs").checked = false;
+        document.getElementById("ascvdOther").checked = false;
+      }
       state.excl[map[id]] = e.target.checked;
       render();
     });
