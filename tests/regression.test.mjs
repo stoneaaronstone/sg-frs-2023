@@ -434,6 +434,7 @@ test("v1.8 structured treatment workflow follows recommendation, CrCl, dose and 
   assert.match(inlineScript, /CrCl 30–59 mL\/min: do not exceed 20 mg\/day/i);
   assert.match(inlineScript, /interactionStatin"\)\.value = drug/);
   assert.match(inlineScript, /const doseChosen = Boolean\(wantsMedication && drug && doseSelect\.value && !renalBlocked && !renalPending\)/);
+  assert.match(inlineScript, /if \(allowed\.includes\(priorDrug\)\) medSelect\.value = priorDrug/);
 });
 
 test("structured treatment workflow contains no free-text rationale, monitoring or manual medication/dose fields", () => {
