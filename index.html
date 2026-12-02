@@ -1954,9 +1954,8 @@
       lovastatin: ["20 mg", "40 mg", "80 mg"]
     };
     const choices = options[statin] || [];
-    const previous = dose.value;
     dose.innerHTML = '<option value="">Select dose…</option>' + choices.map(value => '<option value="' + value + '">' + value + '</option>').join("");
-    if (choices.includes(previous)) dose.value = previous;
+    dose.value = "";
     wrap.hidden = choices.length === 0;
   }
 
@@ -2729,9 +2728,9 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     updateLdlWorkflowDisclosure();
     render();
   }));
-  document.getElementById("currentStatin").addEventListener("change", () => { updateCurrentStatinDoseOptions(); render(); });
-  document.getElementById("currentStatinDose").addEventListener("change", render);
-  document.getElementById("currentEzetimibe").addEventListener("change", render);
+  document.getElementById("currentStatin").addEventListener("change", () => { currentTherapyDuration = null; updateCurrentStatinDoseOptions(); render(); });
+  document.getElementById("currentStatinDose").addEventListener("change", () => { currentTherapyDuration = null; render(); });
+  document.getElementById("currentEzetimibe").addEventListener("change", () => { currentTherapyDuration = null; render(); });
   document.getElementById("treatmentMedication").addEventListener("change", () => {
     document.getElementById("treatmentDose").value = "";
     updateTreatmentControls();
