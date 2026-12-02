@@ -412,7 +412,7 @@ test("statin interaction quick-check is explicitly limited to selected ACE Suppl
   const interactionStart = inlineScript.indexOf("const ACE_STATIN_INTERACTIONS = [");
   const interactionEnd = inlineScript.indexOf("\n  ];", interactionStart);
   const interactionBlock = inlineScript.slice(interactionStart, interactionEnd);
-  assert.equal((interactionBlock.match(/\\{ medicine:/g) || []).length, 31, "all 31 ACE Supplement 1 Table 3 pairs are represented");
+  assert.equal(interactionBlock.split("{ medicine:").length - 1, 31, "all 31 ACE Supplement 1 Table 3 pairs are represented");
   assert.ok(inlineScript.includes('medicine: "erythromycin", statins: ["atorvastatin"]'));
   assert.ok(inlineScript.includes('medicine: "fluconazole", statins: ["atorvastatin"]'));
   assert.match(inlineScript, /function renderStatinInteractionCheck\(\)/);
