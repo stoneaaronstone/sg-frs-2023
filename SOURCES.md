@@ -4,9 +4,9 @@
 **Repository:** https://github.com/stoneaaronstone/sg-frs-2023/  
 **Live application:** https://stoneaaronstone.github.io/sg-frs-2023/  
 **Register date:** 2 December 2026  
-**Public source links rechecked:** 29 November 2026  
-**Application source reviewed:** v1.8.0 release  
-**Verification scope:** Source-to-code review of SG-FRS-2023 tables, ACE lipid-management pathways, DLCN scoring, Cockcroft–Gault calculation and statin-specific renal dosing prompts.
+**Public source links rechecked:** 2 December 2026  
+**Application source reviewed:** v1.9-dev development branch (not released; implementation and verification in progress)  
+**Verification scope:** Source-to-code review of SG-FRS-2023 tables, ACE lipid-management pathways, DLCN scoring, LDL-C target attainment and treatment-status workflow, statin optimisation prompts, Cockcroft–Gault calculation and statin-specific renal dosing prompts.
 
 This register identifies the principal public references relevant to the calculator. It is a source map and verification record, not a claim of endorsement, certification, regulatory approval, independent clinician sign-off or permission to reproduce protected material. The application maintainer should keep a version-specific record of which tables, thresholds, equations and product-information statements are implemented.
 
@@ -47,7 +47,7 @@ Charlie Lim, Saima Hilal, Stefen Ma, Xueling Sim, Tai E Shyong, Teo Yik Ying, Ro
 - [ACE guideline references (PDF)](https://isomer-user-content.by.gov.sg/68/38ea8dcc-ef4f-422d-a717-0d4b670d2f9f/Lipid%20management%20focus%20on%20cardiovascular%20risk%20references%20(Dec%202023).pdf)
 - [ACE-hosted SG-FRS-2023 additional resource (PDF)](https://isomer-user-content.by.gov.sg/68/e6135535-74c7-43aa-b1a9-8a21aae5e675/additional-resource-for-CV-risk-assessment-using-SG-FRS-2023.pdf)
 
-**Relevant application use:** risk stratification, LDL-C targets, treatment-intensity prompts, high-risk condition pathways, FH assessment, risk enhancers, CKD/diabetes/ASCVD management prompts and statin renal-dose reference.
+**Relevant application use:** risk stratification, LDL-C targets, treatment-intensity prompts, high-risk condition pathways, FH assessment, risk enhancers, CKD/diabetes/ASCVD management prompts, treated-versus-untreated LDL-C interpretation, statin optimisation, ezetimibe add-on and specialist escalation prompts.
 
 **Source-to-code comparison:** The application pathways were compared with ACE Figure 1 and the accompanying recommendations:
 
@@ -60,6 +60,14 @@ Charlie Lim, Saima Hilal, Stefen Ma, Xueling Sim, Tai E Shyong, Teo Yik Ying, Ro
 - LDL-C >4.9 mmol/L prompts secondary-cause assessment and evaluation for FH; if FH is not established, use overall CV risk to guide the target and consider at least moderate-intensity statin.
 
 The application encodes prompts and targets as a decision-support aid; ACE's use of “consider” and its statement that clinical judgement remains necessary must be preserved in interpretation.
+
+**LDL-C response and treatment optimisation (v1.9-dev):** ACE states that LDL-C targets can help monitor progress, but target attainment must be interpreted in context. When a target is not reached, clinicians should check adherence, adverse effects, misperceptions and medication administration before increasing statin dose or adding another class. If pre-treatment LDL-C is available, percentage reduction from baseline can be considered alongside the absolute target. The application therefore asks whether the patient is untreated or already treated, captures current statin / dose / ezetimibe use for treated patients above target, and distinguishes an adequate trial from an inadequate or uncertain trial.
+
+**Adequate treatment duration:** ACE does not specify a universal minimum treatment duration for defining an adequate trial. The v1.9-dev interface uses at least 4 weeks on an unchanged regimen, reasonable adherence and a post-change LDL-C measurement as an explicitly labelled operational app convention. It must not be represented as an ACE-mandated interval. Clinical context may warrant a longer interval or earlier action.
+
+**FH confirmation:** LDL-C >4.9 mmol/L suggests possible FH and warrants assessment using DLCN or Simon Broome criteria plus review for secondary causes. A probable / definite DLCN score alone is not treated as a confirmed diagnosis by the v1.9-dev pathway; explicit clinician confirmation is required before the FH-specific target pathway activates. DLCN LDL scoring uses untreated / pre-treatment LDL-C, not an on-treatment result.
+
+**Treatment escalation:** For ASCVD / FH, ACE advises titrating statin to high-intensity or maximally tolerated therapy and adding ezetimibe if LDL-C remains above goal. For selected ASCVD patients, consider PCSK9 monoclonal antibody or inclisiran when LDL-C remains ≥1.8 mmol/L despite adherence to maximally tolerated statin plus ezetimibe; for FH without ASCVD, the corresponding consideration threshold is persistent LDL-C ≥2.6 mmol/L. The application labels this as specialist suitability review, not automatic prescribing. ACE does not define these thresholds for all other risk groups.
 
 **Rosuvastatin renal guidance:** ACE Supplement 1 provides Singapore-relevant product/dose information, including Asian initial dose 5 mg daily, maintenance up to 20 mg daily, caution with higher doses, no doses above 20 mg when CrCl <60 mL/min, and contraindication when CrCl <30 mL/min. Confirm the exact current local product insert before prescribing.
 
