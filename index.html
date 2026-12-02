@@ -963,12 +963,13 @@
       <div class="helper-note">An LDL-C &gt;4.9 mmol/L triggers this FH assessment. Exclude secondary causes and evaluate clinically; LDL-C alone does not diagnose FH. An LDL-C value &le;4.9 mmol/L does not exclude FH, especially in patients already on lipid-lowering therapy. Complete this screen before SG-FRS where possible; it supports clinical assessment and does not establish or exclude FH.</div>
       <div class="fh-panel">
         <strong style="font-size:0.84rem;">Dutch Lipid Clinic Network (DLCN) estimate</strong>
-        <div class="field-note">Use the highest applicable score within each clinical domain. Enter an untreated / pre-treatment LDL-C; do not use an on-treatment value for LDL scoring. Premature coronary disease: men &lt;55 years, women &lt;60 years. Premature cerebral / peripheral vascular disease: men &lt;55 years, women &lt;60 years.</div>
+        <div class="field-note">Use the highest applicable score within each clinical domain. Mark each domain as assessed only after reviewing it; leave it as “Not assessed” if information is unavailable. Enter an untreated / pre-treatment LDL-C; do not use an on-treatment value for LDL scoring. Premature coronary disease: men &lt;55 years, women &lt;60 years. Premature cerebral / peripheral vascular disease: men &lt;55 years, women &lt;60 years.</div>
         <div class="fh-grid">
           <div>
             <label class="mini-lbl" for="fhFamily">Family history (highest applicable)</label>
             <select id="fhFamily">
-              <option value="0">None / unknown (0)</option>
+              <option value="">Not assessed</option>
+              <option value="0">Assessed: no qualifying family history (0)</option>
               <option value="1">1st-degree relative premature ASCVD or LDL-C &gt;95th percentile (1)</option>
               <option value="2">1st-degree relative tendon xanthoma / corneal arcus, or child &lt;18 with LDL-C &gt;95th percentile (2)</option>
             </select>
@@ -976,7 +977,8 @@
           <div>
             <label class="mini-lbl" for="fhClinical">Personal clinical history (highest)</label>
             <select id="fhClinical">
-              <option value="0">None (0)</option>
+              <option value="">Not assessed</option>
+              <option value="0">Assessed: no qualifying personal history (0)</option>
               <option value="1">Premature cerebral / peripheral vascular disease (1)</option>
               <option value="2">Premature coronary artery disease (2)</option>
             </select>
@@ -984,13 +986,15 @@
           <div>
             <label class="mini-lbl" for="fhPhysical">Physical examination (highest)</label>
             <select id="fhPhysical">
-              <option value="0">None / not assessed (0)</option>
+              <option value="">Not assessed</option>
+              <option value="0">Examined: no qualifying physical signs (0)</option>
               <option value="4">Corneal arcus before age 45 (4)</option>
               <option value="6">Tendon xanthomata (6)</option>
             </select>
           </div>
         </div>
-        <label class="chk-item"><input type="checkbox" id="fhGenetic" /><span>Pathogenic variant in LDLR, APOB or PCSK9 (+8 DLCN points)</span></label>
+        <label class="chk-item"><input type="checkbox" id="fhGenetic" /><span>Pathogenic or likely pathogenic variant in LDLR, APOB or PCSK9 (+8 DLCN points)</span></label>
+        <div class="field-note">Select only when a clinical genetic report classifies the variant as pathogenic or likely pathogenic. Do not score a variant of uncertain significance (VUS), likely benign or benign variant.</div>
         <div class="fh-result" id="fhScoreResult" aria-live="polite">DLCN score: not assessed. Enter untreated LDL-C and clinical history where known.</div>
         <label class="chk-item" style="margin-top:10px;"><input type="checkbox" id="fhClinicalConfirmed" /><span><strong>Clinician-confirmed FH</strong> — activate the FH-specific target and management pathway</span></label>
       </div>
@@ -2417,9 +2421,18 @@
       decisionOutput.innerHTML = "<strong>Current statin dose is missing.</strong> Select the current daily dose before the app suggests titration or add-on treatment.";
       return;
     }
-    if (currentDose > maxDose) {
+    const establishedSimvastatin80 = statin === "simvastatin" && currentDose === 80;
+    if (currentDose > maxDose && !establishedSimvastatin80) {
       decisionOutput.innerHTML = "<strong>Recorded dose exceeds the app's usual or renal dose ceiling.</strong> Do not use the automatic escalation suggestion. Verify the current Singapore product information, renal function, ethnicity-specific guidance and whether the dose is appropriate; consider an alternative statin or specialist / pharmacist review.";
       strategy.innerHTML = "<strong>Safety review required:</strong> The recorded dose is above the dose ceiling used by this decision aid. Resolve this discrepancy before adding or increasing medication.";
+      return;
+    }
+    if (establishedSimvastatin80) {
+      decisionOutput.innerHTML = "<strong>Existing simvastatin 80 mg regimen — restricted long-term-use exception.</strong> ACE does not recommend this dose for initiation; it should be retained only if the patient has taken it long-term without evidence of myopathy. Verify duration, myopathy history and interacting medicines. Do not initiate or titrate to 80 mg.";
+      strategy.innerHTML = ezetimibe
+        ? "<strong>Suggested next step:</strong> Do not increase simvastatin. If LDL-C remains above target, review adherence, interactions and tolerability, then consider specialist-guided additional LDL-lowering therapy."
+        : "<strong>Suggested next step:</strong> Do not increase simvastatin. If LDL-C remains above target and no contraindication exists, consider adding ezetimibe 10 mg once daily after reviewing adherence, interactions and tolerability.";
+      optionsCard.hidden = false;
       return;
     }
     const highIntensityRequiredByPathway = /maximally tolerated|high-intensity/i.test(treatmentPill || "");
@@ -2473,9 +2486,12 @@
       ? historicalRaw
       : (typeof ldlTreatmentStatus !== "undefined" && ldlTreatmentStatus === "untreated" ? currentRaw : "");
     const untreated = untreatedRaw === "" ? null : Number(untreatedRaw);
-    const family = Number(document.getElementById("fhFamily").value);
-    const clinical = Number(document.getElementById("fhClinical").value);
-    const physical = Number(document.getElementById("fhPhysical").value);
+    const familyRaw = document.getElementById("fhFamily").value;
+    const clinicalRaw = document.getElementById("fhClinical").value;
+    const physicalRaw = document.getElementById("fhPhysical").value;
+    const family = familyRaw === "" ? 0 : Number(familyRaw);
+    const clinical = clinicalRaw === "" ? 0 : Number(clinicalRaw);
+    const physical = physicalRaw === "" ? 0 : Number(physicalRaw);
     const genetic = document.getElementById("fhGenetic").checked ? 8 : 0;
     let ldlPoints = 0;
     if (untreated !== null && Number.isFinite(untreated) && untreated >= 4.0) {
@@ -2490,9 +2506,10 @@
     if (total > 8) category = "Definite";
     else if (total >= 6) category = "Probable";
     else if (total >= 3) category = "Possible";
-    const assessed = (untreatedRaw !== "" || family > 0 || clinical > 0 || physical > 0 || genetic > 0);
+    const assessed = (untreatedRaw !== "" || familyRaw !== "" || clinicalRaw !== "" || physicalRaw !== "" || genetic > 0);
+    const complete = untreatedRaw !== "" && familyRaw !== "" && clinicalRaw !== "" && physicalRaw !== "";
     const nonLdlPoints = family + clinical + physical + genetic;
-    return { total, category, ldlPoints, nonLdlPoints, assessed, validUntreated, untreated };
+    return { total, category, ldlPoints, nonLdlPoints, assessed, complete, validUntreated, untreated };
   }
 
   function updateDLCNDisplay() {
@@ -2505,11 +2522,16 @@
       return d;
     }
     if (!d.assessed) {
-      result.textContent = "DLCN score: not assessed. Enter untreated LDL-C and clinical history where known.";
+      result.textContent = "DLCN assessment not started. Enter untreated LDL-C and assess each clinical domain where information is available.";
       pill.textContent = "DLCN not assessed";
       return d;
     }
     const ldlOnlyMismatch = d.total >= 3 && d.nonLdlPoints === 0;
+    const incompleteNote = d.complete ? "" : "<br><strong>Assessment incomplete:</strong> This is the minimum known score; one or more DLCN domains or untreated LDL-C have not been assessed / documented. Do not interpret missing information as a negative finding.";
+    const categoryLabel = d.complete ? "DLCN score" : "Minimum known DLCN score";
+    const familyLabel = document.getElementById("fhFamily").value === "" ? "not assessed" : document.getElementById("fhFamily").value;
+    const clinicalLabel = document.getElementById("fhClinical").value === "" ? "not assessed" : document.getElementById("fhClinical").value;
+    const physicalLabel = document.getElementById("fhPhysical").value === "" ? "not assessed" : document.getElementById("fhPhysical").value;
     const treatedWithoutBaseline = ldlTreatmentStatus === "treated" && !document.getElementById("fhUntreatedLdl").value.trim();
     const mismatchNote = ldlOnlyMismatch
       ? `<br><strong>Clinical interpretation:</strong> The DLCN category is driven by untreated LDL-C alone. This supports FH assessment but does not establish the diagnosis. Review secondary causes and clinical/family features.`
@@ -2517,8 +2539,8 @@
     const treatedNote = treatedWithoutBaseline
       ? `<br><strong>On-treatment LDL-C caveat:</strong> The current treated LDL-C is not scored as untreated LDL-C. Without a documented pre-treatment result, the DLCN score may underestimate the untreated phenotype and is incomplete. A very high treated LDL-C still triggers FH/secondary-cause assessment because the result may change clinical management.`
       : "";
-    result.innerHTML = `<strong>DLCN score: ${d.total} — ${d.category} FH.</strong><br>Family history ${document.getElementById("fhFamily").value} + personal history ${document.getElementById("fhClinical").value} + physical signs ${document.getElementById("fhPhysical").value} + untreated LDL-C ${d.ldlPoints} + genetic result ${document.getElementById("fhGenetic").checked ? 8 : 0} points.${mismatchNote}${treatedNote}`;
-    pill.textContent = `${d.total} points: ${d.category}`;
+    result.innerHTML = `<strong>${categoryLabel}: ${d.total} — ${d.category} FH.</strong><br>Family history ${familyLabel} + personal history ${clinicalLabel} + physical signs ${physicalLabel} + untreated LDL-C ${d.ldlPoints} + genetic result ${document.getElementById("fhGenetic").checked ? 8 : 0} points.${incompleteNote}${mismatchNote}${treatedNote}`;
+    pill.textContent = d.complete ? `${d.total} points: ${d.category}` : `Incomplete · minimum ${d.total} points`;
     return d;
   }
 
@@ -2804,7 +2826,7 @@
       const hasAdditionalRisk = state.excl.dm || state.excl.ckd || fhSmoking === "yes" || fhHypertension === "yes" || fhSubclinicalAtherosclerosis === "yes";
       // FH-specific risk inputs remain available when SG-FRS Part A is hidden.
       // "Not assessed" must never be interpreted as absence.
-      const riskFactorAssessmentComplete = fhSmoking !== "" && fhHypertension !== "" && fhSubclinicalAtherosclerosis !== "" && (state.excl.dm || document.getElementById("fhRiskNoDm").checked) && (state.excl.ckd || document.getElementById("fhRiskNoCkd").checked);
+      const riskFactorAssessmentComplete = fhSmoking !== "" && fhHypertension !== "" && (state.excl.dm || document.getElementById("fhRiskNoDm").checked) && (state.excl.ckd || document.getElementById("fhRiskNoCkd").checked);
       const ageCriterionMet = ageYears !== null && Number.isFinite(ageYears) && ageYears > 40;
       const ageCriterionUncertain = ageYears === null || !exactAgeValid;
       const invalidExactAge = effectiveAgeRaw !== "" && !exactAgeValid;
@@ -2823,8 +2845,8 @@
         bullets.push("<strong>Target caveat:</strong> Current age is not confirmed (or falls in the 40–44-year SG-FRS band without exact age). Enter current age to determine the ACE FH age criterion; do not assume a less intensive target until confirmed.");
       } else if (riskFactorStatusUnknown) {
         targetMmol = null;
-        targetLabel = "ACE FH target pending: assess smoking, hypertension and subclinical atherosclerosis";
-        bullets.push("<strong>Risk-factor confirmation needed:</strong> Age is ≤40, but one or more FH-specific risk factors are not assessed. Complete the FH risk assessment before considering <2.6 mmol/L.");
+        targetLabel = "ACE FH target pending: assess smoking, hypertension and confirm DM / CKD status";
+        bullets.push("<strong>Risk-factor confirmation needed:</strong> Age is ≤40 and no additional risk factor is currently identified, but smoking, hypertension or DM / CKD status remains unassessed. Subclinical atherosclerosis investigation is not required routinely; count it as an additional risk factor if already identified.");
       } else {
         targetMmol = 2.6;
         targetLabel = "ACE FH target to consider: < 2.6 mmol/L (< 100 mg/dL)";
@@ -2834,7 +2856,7 @@
       headline = "FH: Intensive Lipid-Lowering Pathway";
       bullets.push("<strong>ACE Recommendation 4:</strong> Use high-intensity or maximally-tolerated statin; add ezetimibe 10 mg daily if needed.");
       bullets.push("<strong>Specialist evaluation:</strong> For suspected / undiagnosed FH (including a DLCN possible, probable or definite category), consider referral to a lipid specialist / relevant SOC for diagnostic review and treatment planning. If the patient is a Singapore Citizen / PR with a clearly documented LDL-C ≥5.5 mmol/L (including a documented historical pre-treatment result), consider referral to an MOH Genomic Assessment Centre under the National FH Genetic Testing Programme. If LDL-C is >4.9 but <5.5 mmol/L, do not refer to GAC solely for subsidised testing; consider specialist referral outside GAC if genetic testing may be beneficial. If a pathogenic / likely pathogenic variant is identified, discuss first-degree relative cascade testing. Consider PCSK9 monoclonal antibody or inclisiran if LDL-C remains ≥2.6 mmol/L despite maximally-tolerated statin plus ezetimibe.");
-      if (probableOrDefiniteFH && !state.excl.fh) bullets.push(`<strong>Automated flag:</strong> DLCN score ${dlcn.total} (${dlcn.category} FH) meets the probable/definite threshold; confirm clinical details before coding or referral.`);
+      if (probableOrDefiniteFH && !state.excl.fh) bullets.push(`<strong>Automated flag:</strong> Minimum known DLCN score ${dlcn.total} (${dlcn.category} FH) meets the possible-FH threshold (≥3). ${dlcn.complete ? "Review the clinical details before coding or referral." : "Assessment is incomplete; missing domains are not scored as negative. Complete the assessment and review the clinical details before coding or referral."}`);
     } else if (state.excl.dm) {
       pathway = "DM";
       const dmComplicated = document.getElementById("dmAdditionalRisk").checked || state.excl.ckd;
