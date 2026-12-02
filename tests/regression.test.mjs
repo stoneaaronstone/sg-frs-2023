@@ -813,10 +813,11 @@ test("non-Chinese/Malay/Indian ethnicity is not silently mapped to a proxy SG-FR
   assert.match(html, /Do not select a proxy ethnicity to force a score/);
 });
 
-test("workflow navigation links to treatment options", () => {
-  assert.match(html, /<a href="#treatmentOptionsCard">5 · Treatment<\/a>/);
-  assert.match(html, /<a href="#triglycerideCard">6 · TG<\/a>/);
+test("workflow navigation groups recommendation and medication safety into one destination", () => {
+  assert.match(html, /<a href="#clinicalWorkflowPanel">4 · Plan &amp; safety<\/a>/);
+  assert.match(html, /id="clinicalWorkflowPanel"/);
   assert.match(html, /id="treatmentOptionsCard"/);
+  assert.match(html, /id="triglycerideCard"/);
 });
 
 test("copy action refreshes the clinical summary so clinician-entered decisions are current", () => {
@@ -834,7 +835,7 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
   assert.match(inlineScript, /caution with doses &gt;20 mg\/day/);
   assert.match(inlineScript, /Atorvastatin:<\/strong> ACE Supplement 1 states that renal dose adjustment is not required/);
   assert.match(inlineScript, /Simvastatin:<\/strong> ACE Supplement 1 states that renal dose adjustment is not required/);
-  assert.match(inlineScript, /const crclRelevant = rosu \|\| pitava \|\| prava \|\| lova/);
+  assert.match(inlineScript, /const crclRelevant = \[drug, hasCurrentRegimenStatin \? currentRegimenStatin : ""\][\s\S]*?includes\(statin\)/);
   assert.match(inlineScript, /const renalPending = \(rosu \|\| pitava\) && !crclValid/);
 });
 
@@ -909,4 +910,21 @@ test("severe untreated or on-treatment LDL-C automatically expands FH review; DL
   assert.match(inlineScript, /const severeTreatedLdlReview = ldlTreatmentStatus === "treated"[\s\S]*?ldl > 4\.9;\s*if \(severeUntreatedLdlPresent \|\| severeTreatedLdlReview\) \{\s*fhExpanded = true;\s*\} else if \(!state\.excl\.fh\) \{[\s\S]*?fhExpanded = false;/);
   assert.match(inlineScript, /else \{\s*fhReviewAlert\.classList\.remove\("show"\);\s*fhReviewAlert\.innerHTML = "";/);
   assert.match(inlineScript, /setSectionInteractiveHidden\(fhCard, !fhScreenTriggered\)/);
+});
+
+
+test("CrCl remains available for patients already taking rosuvastatin and checks the current dose", () => {
+  assert.match(inlineScript, /const crclRelevant = \[drug, hasCurrentRegimenStatin \? currentRegimenStatin : ""\]/);
+  assert.match(inlineScript, /renalBox\.hidden = !drug && !hasCurrentRegimenStatin/);
+  assert.match(inlineScript, /Current rosuvastatin regimen/);
+  assert.match(inlineScript, /CrCl is &lt;30 mL\/min/);
+  assert.match(inlineScript, /CrCl 30–59 mL\/min, do not exceed 20 mg\/day/);
+});
+
+test("recommendations and medication safety are presented in one progressive workflow panel", () => {
+  assert.match(html, /id="clinicalWorkflowPanel" hidden aria-label="Clinical recommendation and medication safety"/);
+  assert.match(html, /workflow-panel-heading">Clinical recommendation &amp; treatment plan/);
+  assert.match(inlineScript, /function updateClinicalWorkflowPanelVisibility\(\)/);
+  assert.match(inlineScript, /panel\.hidden = !hasVisibleSection/);
+  assert.match(inlineScript, /updateClinicalWorkflowPanelVisibility\(\)/);
 });
