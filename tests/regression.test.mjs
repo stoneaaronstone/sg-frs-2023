@@ -755,3 +755,26 @@ test("pitavastatin dose options follow the ACE CrCl 15–60 mL/min band inclusiv
   assert.equal(options(60), JSON.stringify(["1 mg once daily", "2 mg once daily"]));
   assert.equal(options(60.001), JSON.stringify(["1 mg once daily", "2 mg once daily", "4 mg once daily"]));
 });
+
+
+test("v1.9 LDL-C is entered before FH assessment and SG-FRS, with one shared LDL field", () => {
+  const conditions = html.indexOf('id="screeningCard"');
+  const ldl = html.indexOf('id="ldlCard"');
+  const fh = html.indexOf('id="severeLdlCard"');
+  const sgfrs = html.indexOf('id="partABanner"');
+  assert.ok(conditions < ldl && ldl < fh && fh < sgfrs, "Expected conditions → LDL-C → FH assessment → SG-FRS");
+  assert.equal((html.match(/id="ldlInput"/g) || []).length, 1);
+  assert.match(html, /id="workflowFhJump" hidden/);
+});
+
+test("v1.9 hides the FH screen unless current or historical untreated LDL-C exceeds 4.9 or FH is confirmed", () => {
+  assert.match(inlineScript, /const fhScreenTriggered = Boolean\(state\.excl\.fh \|\|[\s\S]*?currentLdl > 4\.9[\s\S]*?untreatedLdl > 4\.9/);
+  assert.match(inlineScript, /setSectionInteractiveHidden\(fhCard, !fhScreenTriggered\)/);
+  assert.match(inlineScript, /if \(fhJump\) fhJump\.hidden = !fhScreenTriggered/);
+});
+
+test("v1.9 fully hides SG-FRS inputs and placeholder note when a condition-specific pathway applies", () => {
+  assert.match(inlineScript, /setSectionInteractiveHidden\(partABanner, sgFrsNotApplicable\)/);
+  assert.match(inlineScript, /setSectionInteractiveHidden\(partAGrid, sgFrsNotApplicable\)/);
+  assert.match(inlineScript, /ascvdPartANote\.hidden = true/);
+});
