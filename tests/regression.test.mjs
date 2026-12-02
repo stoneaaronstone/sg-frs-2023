@@ -415,48 +415,49 @@ test("statin interaction quick-check is explicitly limited to selected ACE Suppl
 });
 
 
-test("v1.8 structured treatment workflow follows recommendation, CrCl, dose and interaction gates", () => {
+test("v1.8 treatment options are generated directly from the recommendation without a clinician decision gate", () => {
   const recommendation = html.indexOf('<section class="card rx-card" id="rxCard">');
-  const decision = html.indexOf('<section class="card clinician-decision-card" id="clinicianDecisionCard">');
+  const options = html.indexOf('<section class="card treatment-options-card" id="treatmentOptionsCard">');
   const crcl = html.indexOf('<section class="card crcl-card" id="crclCard" hidden>');
   const dose = html.indexOf('<section class="card" id="treatmentDoseCard" hidden>');
   const medication = html.indexOf('<section class="card medication-card" id="medicationSafetyCard" hidden>');
-  assert.ok(recommendation >= 0 && recommendation < decision);
-  assert.ok(decision < crcl && crcl < dose && dose < medication);
-  for (const id of ["treatmentDecision", "treatmentMedication", "treatmentDose", "crclCard", "treatmentDoseCard", "medicationSafetyCard"]) {
+  assert.ok(recommendation >= 0 && recommendation < options);
+  assert.ok(options < crcl && crcl < dose && dose < medication);
+  for (const id of ["treatmentOptionsCard", "treatmentMedication", "treatmentDose", "crclCard", "treatmentDoseCard", "medicationSafetyCard"]) {
     assert.match(html, new RegExp('id="' + id + '"'));
   }
-  assert.doesNotMatch(html.slice(decision, crcl), /<textarea|<input[^>]+type=["']text/i);
+  assert.doesNotMatch(html, /treatmentDecision|clinicianDecisionCard|<textarea/);
   assert.match(inlineScript, /function recommendedStatinIntensity/);
   assert.match(inlineScript, /function updateTreatmentControls/);
+  assert.match(inlineScript, /at least moderate|risk-benefit discussion/i);
   assert.match(inlineScript, /rosuvastatin selected: complete or enter CrCl first/i);
   assert.match(inlineScript, /CrCl is below 30 mL\/min/i);
   assert.match(inlineScript, /CrCl 30–59 mL\/min: do not exceed 20 mg\/day/i);
   assert.match(inlineScript, /interactionStatin"\)\.value = drug/);
-  assert.match(inlineScript, /const doseChosen = Boolean\(wantsMedication && drug && doseSelect\.value && !renalBlocked && !renalPending\)/);
+  assert.match(inlineScript, /const doseChosen = Boolean\(drug && doseSelect\.value && !renalBlocked && !renalPending\)/);
   assert.match(inlineScript, /if \(allowed\.includes\(priorDrug\)\) medSelect\.value = priorDrug/);
 });
 
-test("structured treatment workflow contains no free-text rationale, monitoring or manual medication/dose fields", () => {
-  assert.doesNotMatch(html, /id="treatmentRationale"|id="treatmentMonitoring"|id="treatmentFrequency"/);
+test("treatment dropdown contains no patient free-text fields or clinician decision capture", () => {
+  assert.doesNotMatch(html, /id="treatmentRationale"|id="treatmentMonitoring"|id="treatmentFrequency"|id="treatmentDecision"/);
   assert.match(html, /id="treatmentMedication"[^>]*>/);
   assert.match(html, /id="treatmentDose"[^>]*>/);
   assert.match(inlineScript, /Selected statin:/);
   assert.match(inlineScript, /Selected dose:/);
-  assert.doesNotMatch(inlineScript, /treatmentRationale|treatmentMonitoring|treatmentFrequency/);
+  assert.doesNotMatch(inlineScript, /treatmentRationale|treatmentMonitoring|treatmentFrequency|treatmentDecision/);
 });
 
-test("statin interaction checker is automatically linked to the selected treatment statin and only revealed after dose selection", () => {
+test("statin interaction checker follows the selected treatment statin and appears after dose selection", () => {
   assert.match(html, /id="medicationSafetyCard" hidden/);
   assert.match(inlineScript, /document\.getElementById\("interactionStatin"\)\.value = drug/);
-  assert.match(inlineScript, /const doseChosen = Boolean\(wantsMedication && drug && doseSelect\.value && !renalBlocked && !renalPending\)/);
+  assert.match(inlineScript, /const doseChosen = Boolean\(drug && doseSelect\.value && !renalBlocked && !renalPending\)/);
   assert.match(inlineScript, /#interactionMedicines input[\s\S]*?addEventListener\("change", renderStatinInteractionCheck\)/);
   assert.match(inlineScript, /interactionResults"\)\.textContent = "Select a statin, complete any required CrCl check and choose a dose/);
 });
 
-test("workflow navigation includes the clinician treatment-decision section", () => {
-  assert.match(html, /<a href="#clinicianDecisionCard">5 · Treatment<\/a>/);
-  assert.match(html, /id="clinicianDecisionCard"/);
+test("workflow navigation links to treatment options", () => {
+  assert.match(html, /<a href="#treatmentOptionsCard">5 · Treatment options<\/a>/);
+  assert.match(html, /id="treatmentOptionsCard"/);
 });
 
 test("copy action refreshes the clinical summary so clinician-entered decisions are current", () => {
