@@ -1629,6 +1629,54 @@
     { medicine: "verapamil", statins: ["simvastatin"], note: "Limit simvastatin to 10 mg daily.", level: "dose" }
   ];
 
+  const ACE_STATIN_DOSE_RULES = {
+    "simvastatin|amlodipine": { maxDoseMg: 20 },
+    "simvastatin|amiodarone": { maxDoseMg: 20 },
+    "simvastatin|diltiazem": { maxDoseMg: 10, note: "Diltiazem dose is not captured; the tool applies a conservative 10 mg simvastatin ceiling until dose-specific product information is checked." },
+    "simvastatin|verapamil": { maxDoseMg: 10 },
+    "simvastatin|ticagrelor": { maxDoseMg: 40 },
+    "lovastatin|amlodipine": { maxDoseMg: 20 },
+    "lovastatin|amiodarone": { maxDoseMg: 40 },
+    "lovastatin|diltiazem": { maxDoseMg: 20 },
+    "lovastatin|ticagrelor": { maxDoseMg: 40 },
+    "lovastatin|verapamil": { maxDoseMg: 20 },
+    "atorvastatin|clarithromycin": { maxDoseMg: 20 },
+    "atorvastatin|itraconazole": { maxDoseMg: 20 },
+    "pitavastatin|erythromycin": { maxDoseMg: 1 },
+    "pravastatin|clarithromycin": { maxDoseMg: 40 },
+    "rosuvastatin|clopidogrel": { maxDoseMg: 20 },
+    "rosuvastatin|fenofibrate": { maxDoseMg: 10 },
+    "rosuvastatin|gemfibrozil": { maxDoseMg: 10 }
+  };
+  const ACE_STATIN_AVOID_PAIRS = new Set([
+    "simvastatin|clarithromycin", "simvastatin|erythromycin", "simvastatin|itraconazole",
+    "simvastatin|nirmatrelvir-ritonavir",
+    "lovastatin|clarithromycin", "lovastatin|erythromycin", "lovastatin|itraconazole"
+  ]);
+
+  function getStatinInteractionDoseRule(statin, medicines) {
+    let maxDoseMg = Infinity;
+    let blocked = false;
+    const notes = [];
+    for (const medicine of medicines) {
+      const key = statin + "|" + medicine;
+      if (ACE_STATIN_AVOID_PAIRS.has(key)) {
+        blocked = true;
+        notes.push(medicine + ": avoid this statin combination");
+      }
+      if (medicine === "gemfibrozil" && statin !== "rosuvastatin") {
+        blocked = true;
+        notes.push("gemfibrozil: avoid combination where possible; consider an alternative statin");
+      }
+      const rule = ACE_STATIN_DOSE_RULES[key];
+      if (rule) {
+        maxDoseMg = Math.min(maxDoseMg, rule.maxDoseMg);
+        if (rule.note) notes.push(rule.note);
+      }
+    }
+    return { blocked, maxDoseMg: Number.isFinite(maxDoseMg) ? maxDoseMg : null, notes };
+  }
+
   function renderStatinInteractionCheck() {
     const statin = document.getElementById("interactionStatin").value;
     const selected = Array.from(document.querySelectorAll("#interactionMedicines input:checked")).map((input) => input.value);
@@ -1700,6 +1748,8 @@
     const doseCard = document.getElementById("treatmentDoseCard");
     const medCard = document.getElementById("medicationSafetyCard");
     const interactionReviewConfirmed = document.getElementById("interactionReviewConfirmed");
+    const selectedInteractionMedicines = Array.from(document.querySelectorAll("#interactionMedicines input:checked")).map((input) => input.value);
+    const interactionRule = getStatinInteractionDoseRule(drug, selectedInteractionMedicines);
     const note = document.getElementById("treatmentChoiceNote");
     const intensityPill = document.getElementById("treatmentIntensityPill");
     const renalBox = document.getElementById("rosuRenalBox");
@@ -1760,6 +1810,14 @@
     if (prava) {
       doses = ["10 mg once daily (renal-impairment starting dose)","40 mg once daily (moderate-intensity dose; not the renal starting dose)"];
     }
+    if (interactionRule.blocked) {
+      doses = [];
+    } else if (interactionRule.maxDoseMg !== null) {
+      doses = doses.filter((dose) => {
+        const match = dose.match(/^([0-9]+(?:\\.[0-9]+)?)/);
+        return match && Number(match[1]) <= interactionRule.maxDoseMg;
+      });
+    }
     const doseMarkup = '<option value="">Select dose…</option>' + doses.map(v=>'<option value="'+v+'">'+v+'</option>').join("");
     const existingDoseValues = Array.from(doseSelect.options).map(option => option.value);
     if (existingDoseValues.join("|") !== (["", ...doses]).join("|")) {
@@ -1816,14 +1874,17 @@
     renalBox.innerHTML = renalHtml;
     renalBox.hidden = !drug;
 
-    doseSelect.disabled = Boolean(drug && !medicationReviewComplete);
+    doseSelect.disabled = Boolean(drug && (!medicationReviewComplete || interactionRule.blocked || doses.length === 0));
     const doseStatus = document.getElementById("treatmentDoseStatus");
     const dosePill = document.getElementById("treatmentDosePill");
     if (!drug) { doseStatus.textContent = "Select a statin to view dose options."; dosePill.textContent = "Awaiting selection"; }
     else if (renalPending) { doseStatus.textContent = drug === "rosuvastatin" ? "Rosuvastatin selected: complete or enter CrCl first. Dose choices remain locked until renal safety is assessed." : "Pitavastatin selected: complete or enter CrCl first. Dose choices remain locked until renal dosing is assessed."; dosePill.textContent = "CrCl required"; }
     else if (renalBlocked) { doseStatus.textContent = "Do not proceed: rosuvastatin is contraindicated when CrCl is below 30 mL/min. Reassess the agent with current product information and clinical advice."; dosePill.textContent = "Contraindicated"; }
     else if (pitavaOutsideAceRange) { doseStatus.textContent = "CrCl below 30 mL/min is outside the ACE pitavastatin dosing band. Verify current product information; no dose options are offered."; dosePill.textContent = "Review required"; }
+    else if (interactionRule.blocked) { doseStatus.textContent = "Do not proceed with this statin–medicine combination. Select an alternative statin or resolve the interacting medicine and recheck current product information."; dosePill.textContent = "Interaction block"; }
+    else if (interactionRule.maxDoseMg !== null && doses.length === 0) { doseStatus.textContent = "No dose in the recommended shortlist is within the interaction-related maximum of " + interactionRule.maxDoseMg + " mg/day. Select an alternative statin or review the interacting medicine."; dosePill.textContent = "Dose limit — no safe option"; }
     else if (!medicationReviewComplete) { doseStatus.textContent = "Review the full medication list and confirm the interaction check above before selecting a dose."; dosePill.textContent = "Medication review required"; }
+    else if (interactionRule.maxDoseMg !== null) { doseStatus.textContent = "Interaction-related dose limit: maximum " + interactionRule.maxDoseMg + " mg/day. " + interactionRule.notes.join(" "); dosePill.textContent = "Interaction dose cap"; }
     else if (rosu && state.crclBand === "30to59") { doseStatus.textContent = "CrCl 30–59 mL/min: do not exceed 20 mg/day. For Asian patients, start conservatively at 5 mg/day and titrate cautiously."; dosePill.textContent = "Renal cap applies"; }
     else if (pitavaRenalDoseBand) { doseStatus.textContent = "CrCl 15–60 mL/min: initial 1 mg daily; maximum 2 mg daily. The 4 mg dose is not offered."; dosePill.textContent = "Renal cap applies"; }
     else if (prava) { doseStatus.textContent = "ACE recommends pravastatin 10 mg daily as the initial dose in moderate-to-severe renal impairment; no numeric CrCl threshold is specified. Assess renal impairment clinically and select the 10 mg starting dose if applicable."; dosePill.textContent = "Starting dose review"; }
