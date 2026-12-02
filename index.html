@@ -1802,7 +1802,6 @@
     const crclCard = document.getElementById("crclCard");
     const doseCard = document.getElementById("treatmentDoseCard");
     const medCard = document.getElementById("medicationSafetyCard");
-    const interactionReviewConfirmed = null; // legacy attestation removed; advisory interactions do not gate prescribing.
     const selectedInteractionMedicines = Array.from(document.querySelectorAll("#interactionMedicines input:checked")).map((input) => input.value);
     const note = document.getElementById("treatmentChoiceNote");
     const intensityPill = document.getElementById("treatmentIntensityPill");
@@ -1846,7 +1845,6 @@
     const interactionRule = getStatinInteractionDoseRule(drug, selectedInteractionMedicines);
     const currentRegimenStatin = document.getElementById("currentStatin").value;
     const interactionDrug = drug || (currentRegimenStatin && currentRegimenStatin !== "none" ? currentRegimenStatin : "");
-    const medicationReviewComplete = true; // no separate attestation gate.
     const rosu = drug === "rosuvastatin";
     const pitava = drug === "pitavastatin";
     const prava = drug === "pravastatin";
@@ -2029,7 +2027,7 @@
     if (ageSelect) ageSelect.value = ageBandIndex === null ? "" : String(ageBandIndex);
   }
 
-  function deriveProbableOrDefiniteFH() {
+  function deriveDlcNTriggeredFH() {
     const d = calculateDLCN();
     const nonLdlPts = Number(document.getElementById("fhFamily").value) +
       Number(document.getElementById("fhClinical").value) +
@@ -2040,15 +2038,13 @@
     return Boolean(d.validUntreated && d.assessed && d.total >= 3);
   }
 
-  function isSgFrsNotApplicable(probableOrDefiniteFH = deriveProbableOrDefiniteFH()) {
-    const dlcn = calculateDLCN();
-    const dlcnSuggestsFH = Boolean(dlcn.validUntreated && dlcn.assessed && dlcn.total >= 3);
+  function isSgFrsNotApplicable(dlcnSuggestsFH = deriveDlcNTriggeredFH()) {
     const isFH = Boolean(state.excl.fh || dlcnSuggestsFH);
     const dialysisDependent = Boolean(document.getElementById("ckdDialysis")?.checked);
     return Boolean(state.excl.ascvd || isFH || state.excl.dm || state.excl.ckd || dialysisDependent);
   }
 
-  function updateProgressiveDisclosure(probableOrDefiniteFH = deriveProbableOrDefiniteFH()) {
+  function updateProgressiveDisclosure(probableOrDefiniteFH = deriveDlcNTriggeredFH()) {
     const sgFrsNotApplicable = isSgFrsNotApplicable(probableOrDefiniteFH);
     const riskJump = document.getElementById("workflowRiskJump");
     if (riskJump) riskJump.hidden = sgFrsNotApplicable;
@@ -2068,8 +2064,7 @@
     setSectionInteractiveHidden(fhBanner, !fhScreenTriggered);
     const fhJump = document.getElementById("workflowFhJump");
     if (fhJump) fhJump.hidden = !fhScreenTriggered;
-    const dlcnForDisclosure = calculateDLCN();
-    const dlcnSuggestsFH = Boolean(dlcnForDisclosure.validUntreated && dlcnForDisclosure.assessed && dlcnForDisclosure.total >= 3);
+    const dlcnSuggestsFH = Boolean(probableOrDefiniteFH);
     const fhPathwayActive = Boolean(!state.excl.ascvd && (state.excl.fh || dlcnSuggestsFH));
     const fhRiskAssessment = document.getElementById("fhRiskAssessment");
     // FH-specific target modifiers are relevant only when the FH pathway applies.
@@ -2666,7 +2661,7 @@
       // Preserve the open assessment when FH has been independently confirmed.
       fhExpanded = false;
     }
-    const probableOrDefiniteFH = deriveProbableOrDefiniteFH();
+    const probableOrDefiniteFH = deriveDlcNTriggeredFH();
     const isFH = Boolean(state.excl.fh || probableOrDefiniteFH);
 
     updateProgressiveDisclosure(probableOrDefiniteFH);
@@ -2828,7 +2823,7 @@
       headline = "Low Risk: Focus on Lifestyle Intervention";
       bullets.push("<strong>ACE Recommendation 7:</strong> Statin therapy is generally not needed at low 10-year risk. If LDL-C remains >4.1 mmol/L despite intensive lifestyle changes, consider a risk-benefit discussion.");
     }
-    const recommendationReady = Boolean(state.excl.ascvd || state.excl.fh || state.excl.dm || state.excl.ckd || isSevereLdl || scoreReady);
+    const recommendationReady = Boolean(state.excl.ascvd || isFH || state.excl.dm || state.excl.ckd || isSevereLdl || scoreReady);
     document.getElementById("rxCard").hidden = !recommendationReady;
     document.getElementById("rxIntensityPill").textContent = treatmentPill;
     document.getElementById("rxHeadline").textContent = headline;
