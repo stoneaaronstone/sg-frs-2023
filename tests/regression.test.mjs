@@ -840,7 +840,8 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
   assert.match(inlineScript, /caution with doses &gt;20 mg\/day/);
   assert.match(inlineScript, /Atorvastatin:<\/strong> ACE Supplement 1 states that renal dose adjustment is not required/);
   assert.match(inlineScript, /Simvastatin:<\/strong> ACE Supplement 1 states that renal dose adjustment is not required/);
-  assert.match(inlineScript, /const crclRelevant = \[drug, hasCurrentRegimenStatin \? currentRegimenStatin : ""\][\s\S]*?includes\(statin\)/);
+  assert.match(inlineScript, /const statinNeedsCrcl = \[drug, current\]\.some\(statin =>/);
+  assert.match(inlineScript, /\["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"\]/);
   assert.match(inlineScript, /const renalPending = \(rosu \|\| pitava\) && !crclValid/);
 });
 
