@@ -1005,3 +1005,20 @@ test("FH lower-intensity target does not require routine subclinical atheroscler
   assert.match(inlineScript, /Subclinical atherosclerosis investigation is not required routinely/);
   assert.match(src, /minimum known DLCN score ≥3 activates FH consideration/);
 });
+
+
+test("GAC historical LDL-C eligibility is separate from untreated DLCN scoring", () => {
+  assert.match(html, /id="fhHistoricalGacLdl"/);
+  assert.match(html, /id="fhHistoricalGacVerified"/);
+  assert.match(inlineScript, /currentGac = currentValid && ldl >= 5\.5/);
+  assert.match(inlineScript, /historicalGac = gacHistoricalVerified && gacHistoricalValue !== null[\s\S]*?gacHistoricalValue >= 5\.5/);
+  assert.match(inlineScript, /const untreatedRaw = historicalRaw !== ""[\s\S]*?never score an on-treatment value/);
+  assert.match(html, /historical result remains relevant[\s\S]*?regardless of the patient's current lipid-lowering treatment status/);
+  assert.match(inlineScript, /fhHistoricalGacVerified/);
+});
+
+test("reset clears newly separated GAC history and DLCN domain values", () => {
+  assert.match(inlineScript, /"fhHistoricalGacVerified"/);
+  assert.match(inlineScript, /fhHistoricalGacLdl"\)\.value = ""/);
+  assert.match(inlineScript, /\["fhFamily", "fhClinical", "fhPhysical"\][\s\S]*?value = ""/);
+});
