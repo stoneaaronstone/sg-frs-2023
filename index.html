@@ -3133,8 +3133,10 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       });
         const tier = document.getElementById("tierBadge");
       if (tier) tier.className = "badge badge-borderline";
-      const bullets = document.getElementById("rxBullets");
-      if (bullets) bullets.replaceChildren();
+      ["clinicalRecommendationTop", "clinicalRecommendationBottom"].forEach(id => {
+        const node = document.getElementById(id);
+        if (node) { node.replaceChildren(); node.hidden = true; }
+      });
       const renal = document.getElementById("rosuRenalBox");
       if (renal) {
         renal.className = "renal-box pending";
