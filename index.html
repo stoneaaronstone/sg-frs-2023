@@ -1186,7 +1186,8 @@
       <label class="field-title" for="crclInput">13. Creatinine Clearance (CrCl, mL/min)</label>
       <span class="pt-pill" id="crclBandPill">Not Entered</span>
     </div>
-    <input type="number" id="crclInput" min="1" max="250" step="any" placeholder="Enter CrCl when relevant to the selected statin" />
+    <input type="number" id="crclInput" min="1" max="250" step="any" placeholder="Enter verified CrCl manually if needed" />
+    <div class="helper-note">Manual override: enter a verified CrCl from an external source if appropriate. The “Calculate &amp; apply CrCl” action below applies the Cockcroft–Gault result and replaces this value.</div>
     <div class="error-text" id="crclError">Enter a valid CrCl between 1 and 250 mL/min, or leave blank until calculated.</div>
 
     <button type="button" class="crcl-toggle-btn" id="toggleCrclCalcBtn">
