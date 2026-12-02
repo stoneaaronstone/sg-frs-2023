@@ -1115,6 +1115,7 @@ test("CrCl calculator is embedded contextually in the statin or TG component, ne
   assert.doesNotMatch(html, /href="#crclCard"/);
   assert.match(inlineScript, /function updateCrclContext\(\)/);
   assert.match(inlineScript, /tg > 4\.5 && tg < 10/);
+  assert.match(inlineScript, /const context = tgNeedsCrcl \? "tg" : statinNeedsCrcl \? "statin" : ""/);
   assert.match(inlineScript, /card\.dataset\.context = context/);
   assert.match(inlineScript, /classList\.toggle\("open", !valid\)/);
 });
