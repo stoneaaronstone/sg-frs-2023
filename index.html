@@ -794,6 +794,7 @@
     .medication-results ul { margin:6px 0 0; padding-left:20px; }
     .medication-results li + li { margin-top:6px; }
     .medication-results .med-alert { font-weight:700; }
+    .medication-results.tg-high-risk { border:2px solid var(--danger-border); background:var(--danger-bg); color:#7f1d1d; font-weight:600; }
     @media (max-width:640px) { .med-check-grid { grid-template-columns:1fr; } .medication-options { grid-template-columns:1fr; } }
     @media print {
       .header-actions, .crcl-toggle-btn, .crcl-panel, .fh-toggle-btn, .untreated-ldl-link, #resetBtn, #copyBtn, #printBtn, .install-card, .install-footer-link, .toast { display: none !important; }
@@ -2003,6 +2004,7 @@
 
   function updateTriglycerideDecision() {
     const output = document.getElementById("tgDecisionOutput");
+    output.classList?.remove("tg-high-risk");
     const raw = document.getElementById("tgInput").value.trim();
     const tg = raw === "" ? null : Number(raw);
     const crclRaw = document.getElementById("tgCrclInput").value.trim();
@@ -2028,7 +2030,8 @@
       if (priorPancreatitis) output.innerHTML += "<br><br><strong>Previous pancreatitis:</strong> This increases recurrence risk even at more modest TG levels. Individualise management and consider specialist advice rather than relying on the usual threshold alone.";
       return;
     }
-    let result = "<strong>TG &gt;4.5 mmol/L:</strong> After addressing reversible secondary causes and lifestyle factors, ACE advises considering a fibrate to reduce pancreatitis risk.";
+    output.classList?.add("tg-high-risk");
+    let result = "<strong>HIGH PRIORITY — PANCREATITIS RISK:</strong> TG &gt;4.5 mmol/L. After addressing reversible secondary causes and lifestyle factors, ACE advises considering a fibrate to reduce pancreatitis risk.";
     if (tg >= 10) {
       result += "<br><br><strong>Severe hypertriglyceridaemia (≥10 mmol/L):</strong> Specialist assessment is generally warranted. Do not use this tool to select or delay urgent management.";
       output.innerHTML = result;
@@ -2866,6 +2869,10 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
         banner.textContent = "CALCULATION ERROR — DO NOT USE THE DISPLAYED CLINICAL OUTPUT. Correct the inputs or reload the app. Seek independent clinical verification.";
         document.body.prepend(banner);
       }
+      ["rxCard", "treatmentOptionsCard", "ldlDecisionCard", "treatmentDoseCard", "medicationSafetyCard"].forEach((id) => {
+        const node = document.getElementById(id);
+        if (node) node.hidden = true;
+      });
       const safeText = {
         summarySubLabel: "Calculation error — outputs unavailable",
         riskOutput: "Unavailable",
