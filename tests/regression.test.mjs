@@ -374,14 +374,144 @@ test("reset clears all five FH risk-assessment controls", () => {
 });
 
 test("release versions, manifest assets and orientation are aligned", () => {
-  assert.match(inlineScript, /const APP_VERSION = "v1\.7\.27"/);
-  assert.match(sw, /Application version: v1.7.27/);
-  assert.match(sw, /Service worker version: v22/);
-  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v22"/);
+  assert.match(inlineScript, /const APP_VERSION = "v1\.8\.0"/);
+  assert.match(sw, /Application version: v1.8.0/);
+  assert.match(sw, /Service worker version: v25/);
+  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v25"/);
   assert.equal(manifest.orientation, "any");
   for (const icon of manifest.icons) {
     assert.ok(existsSync(path.join(root, icon.src.replace(/^\.\//, ""))), icon.src);
   }
   assert.match(sw, /self\.addEventListener\("activate"/);
   assert.match(sw, /self\.addEventListener\("fetch"/);
+});
+
+test("clinical workflow jump navigation targets existing sections and hides inapplicable SG-FRS link", () => {
+  assert.match(html, /<nav class="workflow-nav" aria-label="Jump to clinical workflow section">[\s\S]*?<a href="#screeningCard">/);
+  assert.match(html, /<section class="card screening-card" id="screeningCard">/);
+  assert.match(html, /<a href="#partAGrid" id="workflowRiskJump">/);
+  assert.match(html, /<a href="#severeLdlCard">/);
+  assert.match(html, /<a href="#rxCard">/);
+  assert.match(inlineScript, /const riskJump = document\.getElementById\("workflowRiskJump"\);[\s\S]*?riskJump\.hidden = sgFrsNotApplicable/);
+});
+
+test("workflow jump navigation accounts for the live sticky-header height", () => {
+  assert.match(html, /html \{ scroll-padding-top: var\(--sticky-header-offset, 220px\); \}/);
+  assert.match(inlineScript, /const syncStickyHeaderOffset = \(\) => \{[\s\S]*?getBoundingClientRect\(\)\.height[\s\S]*?setProperty\("--sticky-header-offset"/);
+  assert.match(inlineScript, /new ResizeObserver\(syncStickyHeaderOffset\)\.observe\(stickyHeader\)/);
+  assert.match(inlineScript, /window\.addEventListener\("resize", syncStickyHeaderOffset/);
+});
+
+test("statin interaction quick-check is explicitly limited to selected ACE Supplement 1 entries", () => {
+  assert.match(html, /id="medicationSafetyCard"/);
+  assert.match(html, /id="interactionStatin"/);
+  assert.match(html, /id="interactionMedicines"/);
+  assert.match(inlineScript, /const ACE_STATIN_INTERACTIONS = \[/);
+  assert.match(inlineScript, /medicine: "gemfibrozil", statins: \["all"\]/);
+  assert.match(inlineScript, /medicine: "nirmatrelvir-ritonavir", statins: \["simvastatin"\]/);
+  const interactionStart = inlineScript.indexOf("const ACE_STATIN_INTERACTIONS = [");
+  const interactionEnd = inlineScript.indexOf("\n  ];", interactionStart);
+  const interactionBlock = inlineScript.slice(interactionStart, interactionEnd);
+  assert.equal(interactionBlock.split("{ medicine:").length - 1, 31, "all 31 ACE Supplement 1 Table 3 pairs are represented");
+  assert.ok(inlineScript.includes('medicine: "erythromycin", statins: ["atorvastatin"]'));
+  assert.ok(inlineScript.includes('medicine: "fluconazole", statins: ["atorvastatin"]'));
+  assert.match(inlineScript, /function renderStatinInteractionCheck\(\)/);
+  assert.match(inlineScript, /This is not confirmation that no interaction exists/);
+  assert.match(html, /not a comprehensive interaction checker/i);
+});
+
+
+test("v1.8 treatment options are generated directly from the recommendation without a clinician decision gate", () => {
+  const recommendation = html.indexOf('<section class="card rx-card" id="rxCard">');
+  const options = html.indexOf('<section class="card treatment-options-card" id="treatmentOptionsCard">');
+  const crcl = html.indexOf('<section class="card crcl-card" id="crclCard" hidden>');
+  const dose = html.indexOf('<section class="card" id="treatmentDoseCard" hidden>');
+  const medication = html.indexOf('<section class="card medication-card" id="medicationSafetyCard" hidden>');
+  assert.ok(recommendation >= 0 && recommendation < options);
+  assert.ok(options < crcl && crcl < dose && dose < medication);
+  for (const id of ["treatmentOptionsCard", "treatmentMedication", "treatmentDose", "crclCard", "treatmentDoseCard", "medicationSafetyCard"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+  assert.doesNotMatch(html, /treatmentDecision|clinicianDecisionCard|<textarea/);
+  assert.match(inlineScript, /function recommendedStatinIntensity/);
+  assert.match(inlineScript, /function updateTreatmentControls/);
+  assert.match(inlineScript, /at least moderate|risk-benefit discussion/i);
+  assert.match(inlineScript, /rosuvastatin selected: complete or enter CrCl first/i);
+  assert.match(inlineScript, /CrCl is below 30 mL\/min/i);
+  assert.match(inlineScript, /CrCl 30–59 mL\/min: do not exceed 20 mg\/day/i);
+  assert.match(inlineScript, /interactionStatin"\)\.value = drug/);
+  assert.match(inlineScript, /const doseChosen = Boolean\(drug && doseSelect\.value && !renalBlocked && !renalPending && !pitavaOutsideAceRange\)/);
+  assert.match(inlineScript, /if \(allowed\.includes\(priorDrug\)\) medSelect\.value = priorDrug/);
+  assert.match(inlineScript, /const refreshRecommendation = treatmentPill !== undefined/);
+  assert.match(inlineScript, /if \(refreshRecommendation\) \{[\s\S]*?medWrap\.hidden = allowed\.length === 0/);
+  assert.match(inlineScript, /if \(refreshRecommendation\) \{[\s\S]*?const allowedMarkup/);
+});
+
+test("treatment dropdown contains no patient free-text fields or clinician decision capture", () => {
+  assert.doesNotMatch(html, /id="treatmentRationale"|id="treatmentMonitoring"|id="treatmentFrequency"|id="treatmentDecision"/);
+  assert.match(html, /id="treatmentMedication"[^>]*>/);
+  assert.match(html, /id="treatmentDose"[^>]*>/);
+  assert.match(inlineScript, /Selected statin:/);
+  assert.match(inlineScript, /Selected dose:/);
+  assert.doesNotMatch(inlineScript, /treatmentRationale|treatmentMonitoring|treatmentFrequency|treatmentDecision/);
+});
+
+test("history of ACS automatically activates ASCVD and selects the lower LDL-C target", () => {
+  assert.match(html, /id="ascvdSubtypePrompt" role="note" hidden/);
+  assert.match(html, /<div class="ascvd-option-group">[\s\S]*?id="exclAscvd"[\s\S]*?id="ascvdSubtypePrompt"/);
+  assert.match(html, /No history of ACS\?[\s\S]*?Leave the ACS box unchecked/);
+  assert.match(inlineScript, /ascvdSubtypePrompt\.hidden = !state\.excl\.ascvd/);
+  assert.match(inlineScript, /ascvdOtherSubtypeNote\.hidden = document\.getElementById\("ascvdAcs"\)\.checked/);
+  assert.match(html, /Yes — history of ACS/);
+  assert.ok(html.includes("The LDL-C target will be &lt;1.4 mmol/L"));
+  assert.match(inlineScript, /document\.getElementById\("ascvdAcs"\)\.addEventListener\("change", \(e\) => \{[\s\S]*?document\.getElementById\("exclAscvd"\)\.checked = true;[\s\S]*?state\.excl\.ascvd = true;[\s\S]*?render\(\);/);
+  assert.match(inlineScript, /const acs = document\.getElementById\("ascvdAcs"\)\.checked;\s*targetMmol = acs \? 1\.4 : 1\.8;/);
+  assert.match(inlineScript, /if \(id === "exclAscvd" && !e\.target\.checked\)[\s\S]*?document\.getElementById\("ascvdAcs"\)\.checked = false;/);
+});
+
+test("dose change handler does not pass the browser event as a new recommendation", () => {
+  assert.ok(inlineScript.includes('treatmentDose").addEventListener("change", () => updateTreatmentControls());'));
+  assert.ok(!inlineScript.includes('treatmentDose").addEventListener("change", updateTreatmentControls);'));
+});
+
+test("statin interaction checker follows the selected treatment statin and appears after dose selection", () => {
+  assert.match(html, /id="medicationSafetyCard" hidden/);
+  assert.match(inlineScript, /document\.getElementById\("interactionStatin"\)\.value = drug/);
+  assert.match(inlineScript, /#interactionMedicines input[\s\S]*?addEventListener\("change", renderStatinInteractionCheck\)/);
+  assert.match(inlineScript, /interactionResults"\)\.textContent = "Select a statin, complete any required CrCl check and choose a dose/);
+});
+
+test("workflow navigation links to treatment options", () => {
+  assert.match(html, /<a href="#treatmentOptionsCard">5 · Treatment options<\/a>/);
+  assert.match(html, /id="treatmentOptionsCard"/);
+});
+
+test("copy action refreshes the clinical summary so clinician-entered decisions are current", () => {
+  assert.match(inlineScript, /copyBtn[\s\S]*?render\(\);\s*await navigator\.clipboard\.writeText\(latestSummary\)/);
+});
+
+test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
+  assert.match(inlineScript, /const pitavaRenalDoseBand = pitava && crclValid && state\.crcl >= 15 && state\.crcl <= 60/);
+  assert.match(inlineScript, /maximum 2 mg once daily/);
+  assert.match(inlineScript, /CrCl 15–60 mL\/min/);
+  assert.match(inlineScript, /CrCl &lt;30 mL\/min is outside the ACE Supplement 1 dosing band/);
+  assert.match(inlineScript, /does not define a numeric CrCl threshold/);
+  assert.match(inlineScript, /assess renal impairment clinically/);
+  assert.match(inlineScript, /CrCl is not below 30 mL\/min/);
+  assert.match(inlineScript, /caution with doses &gt;20 mg\/day/);
+  assert.match(inlineScript, /Atorvastatin:<\/strong> ACE Supplement 1 states that renal dose adjustment is not required/);
+  assert.match(inlineScript, /Simvastatin:<\/strong> ACE Supplement 1 states that renal dose adjustment is not required/);
+  assert.match(inlineScript, /const crclRelevant = rosu \|\| pitava \|\| prava \|\| lova/);
+  assert.match(inlineScript, /const renalPending = \(rosu \|\| pitava\) && !crclValid/);
+});
+
+test("pitavastatin dose options follow the ACE CrCl 15–60 mL/min band inclusively", () => {
+  const { functions } = loadFunctions(["pitavastatinDoseOptionsForCrCl"]);
+  const options = (value) => JSON.stringify(functions.pitavastatinDoseOptionsForCrCl(value));
+  assert.equal(options(null), "[]");
+  assert.equal(options(14.999), "[]");
+  assert.equal(options(15), JSON.stringify(["1 mg once daily", "2 mg once daily"]));
+  assert.equal(options(29.999), JSON.stringify(["1 mg once daily", "2 mg once daily"]));
+  assert.equal(options(60), JSON.stringify(["1 mg once daily", "2 mg once daily"]));
+  assert.equal(options(60.001), JSON.stringify(["1 mg once daily", "2 mg once daily", "4 mg once daily"]));
 });
