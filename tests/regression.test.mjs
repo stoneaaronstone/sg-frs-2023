@@ -1054,3 +1054,22 @@ test("incomplete DLCN minimum score is not described as LDL-only after unassesse
   assert.match(inlineScript, /minimum known score; incomplete assessment/);
   assert.match(html, /routine imaging is not required/);
 });
+
+
+test("existing simvastatin 80 mg follows the restricted long-term exception and is not escalated", () => {
+  const elements = {
+    ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    currentTherapyCard: { hidden: true }, treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    currentStatin: { value: "simvastatin" }, currentStatinDose: { value: "80 mg (long-term use only; not recommended for initiation)" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false }, currentTherapyPrompt: { textContent: "" }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+    document: { getElementById: id => elements[id] },
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate", state: { crclBand: "ge60" }
+  });
+  functions.updateLdlTreatmentDecision(3.0, 2.6, "FH", false, "Maximally tolerated");
+  assert.match(elements.ldlDecisionOutput.innerHTML, /restricted long-term-use exception/);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /Do not increase simvastatin/);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /ezetimibe 10 mg once daily/);
+  assert.equal(elements.treatmentOptionsCard.hidden, false);
+});
