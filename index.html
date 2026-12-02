@@ -865,6 +865,7 @@
     <a href="#severeLdlCard" id="workflowFhJump" hidden>3 · FH assessment</a>
     <a href="#partAGrid" id="workflowRiskJump">3 · SG-FRS</a>
     <a href="#clinicalWorkflowPanel">4 · Plan &amp; safety</a>
+    <a href="#crclCard">5 · CrCl</a>
     <a href="#triglycerideCard">6 · TG (optional)</a>
   </nav>
   <div class="section-banner">Step 0: Existing high-risk conditions (ACE Fig. 1)</div>
@@ -1341,9 +1342,9 @@
         <input type="number" id="tgInput" min="0" max="100" step="any" placeholder="e.g. 5.2" />
       </div>
       <div>
-        <label class="mini-lbl" for="tgCrclInput">Cockcroft–Gault CrCl (mL/min)</label>
-        <input type="number" id="tgCrclInput" min="1" max="250" step="any" placeholder="Required before fenofibrate dosing" />
-        <button type="button" class="untreated-ldl-link" id="tgUseCrclBtn">Copy calculated / entered CrCl</button>
+        <label class="mini-lbl" for="tgCrclInput">CrCl for fenofibrate (mL/min)</label>
+        <input type="number" id="tgCrclInput" min="1" max="250" step="any" placeholder="Auto-filled from CrCl calculator; editable" />
+        <div class="helper-note">Automatically uses the CrCl calculated or entered above. You can edit this value if a separately verified result is required.</div>
       </div>
     </div>
     <div class="fh-grid" style="margin-top:8px;">
@@ -3414,15 +3415,6 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   ["tgSecondaryReviewed", "tgPriorPancreatitis", "tgOnStatin"].forEach((id) => {
     document.getElementById(id).addEventListener("change", render);
   });
-  document.getElementById("tgUseCrclBtn").addEventListener("click", () => {
-    if (state.crcl === null || !Number.isFinite(state.crcl)) {
-      showToast("Enter or calculate CrCl in the statin safety section first");
-      return;
-    }
-    document.getElementById("tgCrclInput").value = String(state.crcl);
-    render();
-  });
-
   document.getElementById("toggleCrclCalcBtn").addEventListener("click", () => {
     document.getElementById("crclPanel").classList.toggle("open");
     calculateCockcroftGault();
