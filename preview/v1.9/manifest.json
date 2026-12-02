@@ -1,7 +1,7 @@
 {
   "name": "SG-FRS-2023 Cardiovascular Risk Calculator — v1.9 Preview",
   "short_name": "SG-FRS v1.9",
-  "description": "Development preview only. Not a validated clinical release. Includes a redesigned LDL-C target, FH/DLCN and treatment-optimisation workflow.",
+  "description": "Development preview only. Not a validated clinical release. Includes a LDL-C target-first workflow, clinician-confirmed FH/DLCN assessment and risk-based treatment optimisation.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
