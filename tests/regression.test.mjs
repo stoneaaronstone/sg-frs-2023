@@ -544,7 +544,7 @@ test("very high treated LDL-C triggers FH assessment, is not scored as untreated
   }
   assert.match(run("treated"), /FH \/ secondary-cause assessment indicated/);
   assert.match(run("treated"), /may be falsely low relative to the untreated baseline/);
-  assert.match(run("treated"), /GAC LDL-C threshold reached/);
+  assert.match(run("treated"), /Genomic Assessment Centre \(GAC\) LDL-C threshold reached/);
 });
 
 test("v1.9 treatment workflow does not intensify an inadequate or uncertain trial", () => {
