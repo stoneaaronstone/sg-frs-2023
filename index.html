@@ -1649,7 +1649,7 @@
     const renalBlocked = rosu && crclValid && state.crclBand === "lt30";
     const renalPending = (rosu || pitava) && !crclValid;
     const pitavaOutsideAceRange = pitava && crclValid && state.crcl < 15;
-    const pitavaRenalDoseBand = pitava && crclValid && state.crcl >= 15 && state.crcl < 60;
+    const pitavaRenalDoseBand = pitava && crclValid && state.crcl >= 15 && state.crcl <= 60;
     crclCard.hidden = !crclRelevant;
     doseCard.hidden = !drug || renalBlocked || renalPending || pitavaOutsideAceRange;
 
