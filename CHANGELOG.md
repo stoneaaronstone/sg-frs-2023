@@ -12,6 +12,7 @@ All notable application changes are documented here. Dates use the release date 
 - Prevent an on-treatment LDL-C result from being copied into the untreated DLCN LDL-C field.
 - For treated patients above target, collect current statin, dose, ezetimibe use and whether the current regimen has had an adequate trial. Reset the trial confirmation whenever the regimen changes.
 - Add stepwise suggestions for statin optimisation, ezetimibe add-on and specialist review for selected patients who remain above target despite maximally tolerated oral therapy.
+- Require high-intensity statin optimisation before PCSK9 / inclisiran consideration in pathways where high-intensity treatment is recommended, unless high-intensity statin intolerance / contraindication is documented; apply renal-dose and local app dose-ceiling checks before suggesting escalation.
 - Apply ACE-specific PCSK9 / inclisiran consideration thresholds only to ASCVD (LDL-C ≥1.8 mmol/L) and FH without ASCVD (LDL-C ≥2.6 mmol/L); do not extrapolate these thresholds to other risk groups.
 - Keep LDL-C target attainment distinct from pharmacotherapy indication. In low-risk patients, an LDL-C of 3.4–4.1 mmol/L is not an automatic statin indication; persistent LDL-C >4.1 mmol/L despite intensive lifestyle changes prompts a risk-benefit discussion.
 
