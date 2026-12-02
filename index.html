@@ -1844,7 +1844,7 @@
     const untreatedValid = untreated !== null && Number.isFinite(untreated) && untreated >= 0 && untreated <= 20;
     const currentSevere = currentValid && ldlTreatmentStatus === "untreated" && ldl > 4.9;
     const untreatedSevere = untreatedValid && untreated > 4.9;
-    const currentGac = currentValid && ldl >= 5.5;
+    const currentGac = currentValid && ldlTreatmentStatus === "untreated" && ldl >= 5.5;
     const historicalGac = untreatedValid && untreated >= 5.5;
 
     alertBox.classList.remove("show");
@@ -2485,7 +2485,7 @@
       document.getElementById("exclusionAlert").innerHTML = `<strong>DLCN clinical review prompt:</strong> Score ${dlcn.total} is in the ${dlcn.category.toLowerCase()} FH range. This is not a confirmed diagnosis. Review secondary causes and clinical criteria; tick “Clinician-confirmed FH” in the FH section only after clinical confirmation. The FH-specific target and pathway will then be applied.`;
     }
     const untreatedLdlForRouting = dlcn.validUntreated ? dlcn.untreated : null;
-    const isSevereLdl = (ldl !== null && Number.isFinite(ldl) && ldl > 4.9) || (untreatedLdlForRouting !== null && untreatedLdlForRouting > 4.9);
+    const isSevereLdl = (ldlTreatmentStatus === "untreated" && ldl !== null && Number.isFinite(ldl) && ldl > 4.9) || (untreatedLdlForRouting !== null && untreatedLdlForRouting > 4.9);
     let pathway = "SG-FRS";
     let targetMmol = 3.4;
     let targetLabel = "Ideal LDL-C target: < 3.4 mmol/L (< 130 mg/dL)";
