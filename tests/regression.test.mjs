@@ -376,16 +376,16 @@ test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () =
 
 test("FH and severe-LDL thresholds remain explicitly represented", () => {
   assert.match(inlineScript, /untreatedLdlForRouting > 4\.9/);
-  assert.match(inlineScript, /currentGac = currentValid && ldlTreatmentStatus === "untreated" && ldl >= 5\.5/);
-  assert.match(inlineScript, /historicalGac = untreatedValid && untreated >= 5\.5/);
+  assert.match(inlineScript, /currentGac = currentValid && ldl >= 5\.5/);
+  assert.match(inlineScript, /historicalGac = historicalGacCandidate && gacHistoricalVerified/);
   assert.match(inlineScript, /ageYears > 40/);
 });
 
 test("reset clears FH risk-assessment controls and clinician confirmation", () => {
-  for (const id of ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis", "fhRiskNoDm", "fhRiskNoCkd"]) {
+  for (const id of ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis", "fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalGacVerified", "fhHistoricalGacLdl"]) {
     assert.ok(inlineScript.includes('"' + id + '"'), id + " should be included in reset logic");
   }
-  assert.match(inlineScript, /\["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"\][\s\S]*?\["fhRiskNoDm", "fhRiskNoCkd"\]/);
+  assert.match(inlineScript, /\["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"\][\s\S]*?\["fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalGacVerified"\]/);
   assert.match(inlineScript, /"ckdDialysis", "fhClinicalConfirmed"\]\.forEach/);
   assert.match(inlineScript, /"ascvdAcs", "ascvdOther"[\s\S]*?\.forEach/);
   assert.match(inlineScript, /document\.getElementById\("ascvdOther"\)\.checked = false/);
