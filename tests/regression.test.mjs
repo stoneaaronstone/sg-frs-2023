@@ -930,3 +930,29 @@ test("recommendations and medication safety are presented in one progressive wor
   assert.match(inlineScript, /panel\.hidden = !hasVisibleSection/);
   assert.match(inlineScript, /updateClinicalWorkflowPanelVisibility\(\)/);
 });
+
+
+test("LDL recommendations are moved below medication and dose options, with a diabetes missing-LDL exception", () => {
+  const rx = html.indexOf('id="rxCard"');
+  const target = html.indexOf('id="rxTarget"', rx);
+  const top = html.indexOf('id="clinicalRecommendationTop"', rx);
+  const dose = html.indexOf('id="treatmentDoseCard"');
+  const bottom = html.indexOf('id="clinicalRecommendationBottom"');
+  const tg = html.indexOf('id="triglycerideCard"');
+  assert.ok(rx >= 0 && target > rx && top > target);
+  assert.ok(dose > top && bottom > dose && tg > bottom);
+  assert.doesNotMatch(html, /id="rxBullets"/);
+  assert.match(html, /OPTIONAL · SEPARATE COMPONENT[\s\S]*?<h2>Triglyceride assessment<\/h2>/);
+  assert.match(html, /6 · TG \(optional\)/);
+  assert.match(inlineScript, /state\.excl\.dm && ldl === null/);
+  assert.match(inlineScript, /topRecommendations\.hidden = !showTopRecommendations/);
+  assert.match(inlineScript, /bottomRecommendations\.hidden = showTopRecommendations \|\| !recommendationReady/);
+  assert.doesNotMatch(inlineScript, /bullets\.push\(renal\.html\)/);
+  assert.doesNotMatch(inlineScript, /rosuvastatin-specific limits are shown above/);
+});
+
+test("TG component is labelled as optional and separate from the LDL pathway", () => {
+  assert.match(html, /OPTIONAL · SEPARATE COMPONENT/);
+  assert.match(html, /Independent of the LDL-C assessment and treatment pathway/);
+  assert.match(html, /\.tg-section-heading h2 \{[^}]*font-size: 1\.28rem/);
+});
