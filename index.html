@@ -220,6 +220,17 @@
     .clinical-workflow-panel > .card:not([hidden]) ~ .card:not([hidden]) { border-top: 1px solid #e2e8f0 !important; padding-top: 14px; margin-top: 14px; }
     .clinical-workflow-panel > .rx-card { border-left: 0; }
     .clinical-workflow-panel .rx-inline-disclaimer { margin-top: 9px; }
+    .clinical-recommendation-details { margin-top: 14px; padding: 12px 14px; border-top: 1px solid #e2e8f0; color: var(--text); font-size: 0.84rem; line-height: 1.55; }
+    .clinical-recommendation-details[hidden] { display: none !important; }
+    .clinical-recommendation-details ul { margin: 8px 0 0; padding-left: 19px; }
+    .clinical-recommendation-details li + li { margin-top: 7px; }
+    .clinical-recommendation-heading { font-size: 0.88rem; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
+    .tg-section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .tg-section-heading h2 { margin: 0; font-size: 1.28rem; line-height: 1.2; font-weight: 850; color: var(--primary); }
+    .tg-section-heading p { margin: 5px 0 0; font-size: 0.8rem; color: var(--muted); }
+    .tg-section-eyebrow { font-size: 0.68rem; font-weight: 850; letter-spacing: .07em; color: var(--accent); margin-bottom: 5px; }
+    @media (max-width: 520px) { .tg-section-heading { flex-direction: column; } }
+
     .field-header {
       display: flex;
       justify-content: space-between;
@@ -853,7 +864,7 @@
     <a href="#severeLdlCard" id="workflowFhJump" hidden>3 · FH assessment</a>
     <a href="#partAGrid" id="workflowRiskJump">3 · SG-FRS</a>
     <a href="#clinicalWorkflowPanel">4 · Plan &amp; safety</a>
-    <a href="#triglycerideCard">6 · TG</a>
+    <a href="#triglycerideCard">6 · TG (optional)</a>
   </nav>
   <div class="section-banner">Step 0: Existing high-risk conditions (ACE Fig. 1)</div>
   <section class="card screening-card" id="screeningCard">
@@ -1131,8 +1142,8 @@
     <div class="rx-heading" id="rxHeadline">Focus on Lifestyle Intervention</div>
     <div class="rx-target" id="rxTarget">Ideal LDL-C Target: &lt; 3.4 mmol/L (&lt; 130 mg/dL)</div>
     <div class="field-note pathway-tag" id="rxPathwayLabel">ACE pathway: SG-FRS</div>
-    <ul class="rx-list" id="rxBullets"></ul>
-    <div class="rx-inline-disclaimer"><strong>Decision support only:</strong> Individualise treatment with clinical judgement, secondary-cause review, renal/hepatic/interaction checks, and Singapore MOH ACE Lipid Management guidance (updated 4 Aug 2026).</div>
+    <div class="clinical-recommendation-details" id="clinicalRecommendationTop" hidden></div>
+    <div class="rx-inline-disclaimer"><strong>Decision support only:</strong> Individualise treatment with clinical judgement and current Singapore MOH ACE Lipid Management guidance.</div>
   </section>
 
 <section class="card" id="currentTherapyCard" hidden>
@@ -1301,14 +1312,16 @@
     <div class="helper-note" id="treatmentDoseStatus" aria-live="polite">Select a statin to view dose options.</div>
   </div>
   </section>
-
-
-
+  <div class="clinical-recommendation-details" id="clinicalRecommendationBottom" hidden></div>
   </section>
 
   <section class="card" id="triglycerideCard">
-    <div class="field-header">
-      <span class="field-title">Triglycerides and pancreatitis-risk assessment</span>
+    <div class="tg-section-heading">
+      <div>
+        <div class="tg-section-eyebrow">OPTIONAL · SEPARATE COMPONENT</div>
+        <h2>Triglyceride assessment</h2>
+        <p>Independent of the LDL-C assessment and treatment pathway.</p>
+      </div>
       <span class="pt-pill">ACE Recommendation 8</span>
     </div>
     <p class="field-note">This is a separate pathway from LDL-C treatment. Enter the measured triglyceride level (mmol/L). ACE recommends addressing lifestyle and secondary causes; consider a fibrate when TG is &gt;4.5 mmol/L to reduce pancreatitis risk. Fibrates are not routinely added solely to reduce cardiovascular risk in patients already optimised on statins.</p>
@@ -2884,7 +2897,7 @@
       targetLabel = "ACE target to consider: < 2.6 mmol/L (< 100 mg/dL)";
       treatmentPill = "Moderate intensity";
       headline = "Intermediate Risk: Consider Moderate-Intensity Statin";
-      bullets.push(`<strong>ACE Recommendation 6:</strong> Consider moderate-intensity statin (${ACE_STATIN_DOSES.moderate}), especially if Box A risk enhancers are present.`);
+      bullets.push("<strong>ACE Recommendation 6:</strong> Consider a moderate-intensity statin, especially if Box A risk enhancers are present.");
     } else if (numericRisk >= 5) {
       pathway = "SG-FRS 5–<10%";
       targetMmol = 3.4;
@@ -2954,8 +2967,6 @@
     const crclBelow30 = state.crclBand === "lt30";
     const crclBelow60 = crclBelow30 || state.crclBand === "30to59";
     if (Number.isFinite(state.crcl) && crclBelow60) bullets.push("<strong>Renal impairment prompt:</strong> CrCl <60 mL/min warrants review for CKD and confirmation using eGFR / urine ACR and chronicity. Cockcroft–Gault CrCl alone does not establish CKD or replace eGFR/ACR criteria.");
-    if (Number.isFinite(state.crcl) && crclBelow30) bullets.push("<strong>Lovastatin renal caution (ACE Supplement 1, Table 2):</strong> In CrCl <30 mL/min, use caution with lovastatin doses >20 mg/day; the moderate-intensity range listed above includes 40–80 mg/day, so do not treat that range as routinely suitable in severe renal impairment. Confirm the current product information and specialist advice.");
-    if (Number.isFinite(state.crcl) && crclBelow60) bullets.push("<strong>Alternative statin renal-dose checks (ACE Supplement Table 2):</strong> Pitavastatin: use 1–2 mg/day when CrCl is 15–60 mL/min; do not present 4 mg as a routine option in this range. Pravastatin: consider a 10 mg initial dose in renal impairment, then titrate cautiously according to response and local product information. Simvastatin: if eGFR is <60 mL/min/1.73m², use caution with doses >20 mg/day; CrCl alone is not interchangeable with eGFR for this specific caveat. Confirm the current product information and interactions before prescribing.");
     document.getElementById("crclBandPill").textContent = renal.bandLabel;
     const renalBox = document.getElementById("rosuRenalBox");
     renalBox.className = `renal-box ${renal.boxClass}`;
@@ -2991,9 +3002,15 @@
     updateTreatmentControls(treatmentPill, pathway);
     updateLdlTreatmentDecision(ldl, targetMmol, pathway, dialysisDependent, treatmentPill);
     updateTriglycerideDecision();
-    bullets.push(renal.html);
-    bullets.push("<strong>Follow-up and safety:</strong> Reassess lipid profile, adherence, tolerability and modifiable risk factors. Check baseline liver transaminases, renal function, pregnancy / preconception and breastfeeding status where relevant, myopathy risks and drug interactions. Avoid statins during pregnancy, breastfeeding, and when planning to conceive; stop and seek clinician review if pregnancy is planned or occurs. Exceptional very-high-risk situations require specialist-led individualisation. Review renal dosing for the selected statin; rosuvastatin-specific limits are shown above. Lifestyle intervention applies to all risk groups.");
-    document.getElementById("rxBullets").innerHTML = bullets.map((b) => `<li>${b}</li>`).join("");
+    bullets.push("<strong>Follow-up and safety:</strong> Reassess lipid profile, adherence, tolerability and modifiable risk factors. Check baseline liver transaminases, renal function, pregnancy / preconception and breastfeeding status where relevant, myopathy risks and drug interactions. Avoid statins during pregnancy, breastfeeding, and when planning to conceive; stop and seek clinician review if pregnancy is planned or occurs. Exceptional very-high-risk situations require specialist-led individualisation. Review the selected agent-specific renal and interaction checks shown in the prescribing section. Lifestyle intervention applies to all risk groups.");
+    const recommendationHtml = `<div class="clinical-recommendation-heading">Relevant clinical recommendations</div><ul>${bullets.map((b) => `<li>${b}</li>`).join("")}</ul>`;
+    const showTopRecommendations = Boolean(state.excl.dm && ldl === null);
+    const topRecommendations = document.getElementById("clinicalRecommendationTop");
+    const bottomRecommendations = document.getElementById("clinicalRecommendationBottom");
+    topRecommendations.innerHTML = showTopRecommendations ? recommendationHtml : "";
+    topRecommendations.hidden = !showTopRecommendations;
+    bottomRecommendations.innerHTML = showTopRecommendations ? "" : recommendationHtml;
+    bottomRecommendations.hidden = showTopRecommendations || !recommendationReady;
 
     const selectedText = (id) => {
       const el = document.getElementById(id);
