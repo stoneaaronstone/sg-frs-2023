@@ -558,6 +558,22 @@ test("v1.9 does not recommend escalation above the app's recorded statin dose ce
   assert.equal(elements.treatmentOptionsCard.hidden, true);
 });
 
+test("high-intensity intolerance does not block moderate-intensity optimisation in intermediate risk", () => {
+  const elements = {
+    currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    currentStatin: { value: "atorvastatin" }, currentStatinDose: { value: "10 mg" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: true }, currentTherapyPrompt: { textContent: "" }
+  };
+  const globals = {
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate", state: { crclBand: "ge60" },
+    document: { getElementById: (id) => elements[id] }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "SG-FRS 10–20%", false, "Moderate intensity statin");
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /atorvastatin from 10 mg to 20 mg/i);
+});
+
 test("v1.9 respects documented high-intensity statin intolerance", () => {
   const elements = {
     currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
