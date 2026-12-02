@@ -2,15 +2,21 @@
 
 All notable application changes are documented here. Dates use the release date in Singapore time.
 
-## [Unreleased] — v1.8 development
+## [1.8.0] - 2026-12-02
 
 ### Clinical workflow
 - Replace the clinician treatment-decision form with a recommendation-driven treatment-options panel; clinicians are not asked to record a treat/defer decision.
 - Automatically show a high-intensity or moderate-intensity statin shortlist based on the generated ACE pathway recommendation; risk-benefit discussion pathways are explicitly labelled as discussion support, not an automatic treatment instruction.
 - Keep the statin selector, dose selector and interaction checker structured; no free-text clinical rationale, monitoring notes or patient identifiers are collected.
 - Show the Cockcroft–Gault CrCl calculator for rosuvastatin, pitavastatin, pravastatin and lovastatin when selected; require valid CrCl before rosuvastatin and pitavastatin dose selection, block rosuvastatin below 30 mL/min, and apply pitavastatin 1 mg initial / 2 mg maximum for CrCl 15–60 mL/min (including 60).\n- Display pravastatin 10 mg as the renal-impairment starting-dose option without inventing a numeric CrCl threshold; display the ACE lovastatin caution for doses >20 mg/day when CrCl is <30 mL/min.
-- Reveal the existing interaction checker only after an agent and dose are selected, with its statin linked automatically to the treatment selection.
-- No SG-FRS score tables, risk thresholds, LDL-C targets or ACE treatment recommendations changed.
+- Reveal the focused interaction reference only after a statin and dose are selected, with the statin linked automatically to the treatment selection. It covers selected ACE Supplement 1 Table 3 entries and is not a comprehensive interaction checker.
+- Keep the ACS subtype reminder directly below Established ASCVD; selecting prior ACS activates the ACS-specific pathway, while other ASCVD remains on the separate target pathway.
+- Bump the application version to v1.8.0 and the service-worker cache to v25.
+
+### Clinical scope and limitations
+- No SG-FRS numerical tables, risk thresholds, LDL-C targets or ACE treatment recommendations were changed in this release.
+- Statin renal prompts implement the selected ACE Supplement 1 Table 2 guidance; verify current Singapore product information and individual clinical factors before prescribing.
+- Automated regression tests and source-to-code checks are software verification, not independent clinical validation or clinician sign-off.
 
 ## [1.7.27] - 2026-11-29
 
