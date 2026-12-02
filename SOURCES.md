@@ -3,10 +3,10 @@
 **Project:** SG-FRS-2023 Calculator & ACE Lipid Guide  
 **Repository:** https://github.com/stoneaaronstone/sg-frs-2023/  
 **Live application:** https://stoneaaronstone.github.io/sg-frs-2023/  
-**Register date:** 29 November 2026  
+**Register date:** 2 December 2026  
 **Public source links rechecked:** 29 November 2026  
-**Application source reviewed:** v1.7.27  
-**Verification scope:** Source-to-code review of SG-FRS-2023 tables, ACE lipid-management pathways, DLCN scoring, Cockcroft–Gault calculation and rosuvastatin renal prompts.
+**Application source reviewed:** v1.8 development  
+**Verification scope:** Source-to-code review of SG-FRS-2023 tables, ACE lipid-management pathways, DLCN scoring, Cockcroft–Gault calculation and statin-specific renal dosing prompts.
 
 This register identifies the principal public references relevant to the calculator. It is a source map and verification record, not a claim of endorsement, certification, regulatory approval, independent clinician sign-off or permission to reproduce protected material. The application maintainer should keep a version-specific record of which tables, thresholds, equations and product-information statements are implemented.
 
@@ -41,11 +41,11 @@ Charlie Lim, Saima Hilal, Stefen Ma, Xueling Sim, Tai E Shyong, Teo Yik Ying, Ro
 
 - [Current ACE guideline web page and version information](https://www.ace-hta.gov.sg/healthcare-professionals/acg/lipids-title-test/)
 - [ACE Clinical Guideline v1.1 (PDF)](https://isomer-user-content.by.gov.sg/68/f441c966-179e-4e28-90eb-fdc3f5aa74ad/Lipid%20management%20focus%20on%20cardiovascular%20risk%20(Dec%202023)%20-%20v1.1%20%5BPDF%5D.pdf)
-- [ACE Supplement 1 — Lipid-lowering medications in Singapore (PDF)](https://isomer-user-content.by.gov.sg/68/17f7697c-001c-455c-9d78-bfb6b417edcd/lipids%20supplementary.pdf)
+- [ACE Supplement 1 — Lipid-lowering medications in Singapore (PDF)](https://isomer-user-content.by.gov.sg/68/17f7697c-001c-455c-9d78-bfb6b417edcd/lipids%20supplementary.pdf)\n\n**Statin renal-dose mapping (Supplement 1, Table 2):** Atorvastatin and simvastatin require no renal dose adjustment; pitavastatin CrCl 15–60 mL/min: initial 1 mg daily, maximum 2 mg daily; pravastatin in moderate-to-severe renal impairment: initial 10 mg daily (ACE does not specify a numeric CrCl threshold); lovastatin CrCl <30 mL/min: caution with doses >20 mg daily; rosuvastatin CrCl <60 mL/min: do not use doses >20 mg daily and CrCl <30 mL/min: contraindicated. The application uses the CrCl calculator to surface these points; clinical assessment and current Singapore product information remain necessary.
 - [ACE guideline references (PDF)](https://isomer-user-content.by.gov.sg/68/38ea8dcc-ef4f-422d-a717-0d4b670d2f9f/Lipid%20management%20focus%20on%20cardiovascular%20risk%20references%20(Dec%202023).pdf)
 - [ACE-hosted SG-FRS-2023 additional resource (PDF)](https://isomer-user-content.by.gov.sg/68/e6135535-74c7-43aa-b1a9-8a21aae5e675/additional-resource-for-CV-risk-assessment-using-SG-FRS-2023.pdf)
 
-**Relevant application use:** risk stratification, LDL-C targets, treatment-intensity prompts, high-risk condition pathways, FH assessment, risk enhancers, CKD/diabetes/ASCVD management prompts and rosuvastatin renal-dose reference.
+**Relevant application use:** risk stratification, LDL-C targets, treatment-intensity prompts, high-risk condition pathways, FH assessment, risk enhancers, CKD/diabetes/ASCVD management prompts and statin renal-dose reference.
 
 **Source-to-code comparison:** The application pathways were compared with ACE Figure 1 and the accompanying recommendations:
 
