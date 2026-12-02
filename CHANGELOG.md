@@ -2,6 +2,14 @@
 
 All notable application changes are documented here. Dates use the release date in Singapore time.
 
+## [Unreleased] — v1.8 development
+
+### UX
+- Add compact clinical workflow jump navigation for screening, SG-FRS, LDL/FH assessment and clinical guidance.
+- Hide the SG-FRS jump link whenever a condition-specific pathway makes Part A inapplicable.
+- Preserve the existing clinical calculation and treatment logic; no clinical thresholds or recommendations changed.
+
+
 ## [1.7.27] - 2026-11-29
 
 ### Changed
