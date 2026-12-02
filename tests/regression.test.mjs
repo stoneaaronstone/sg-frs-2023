@@ -68,6 +68,18 @@ function loadScoreData() {
   return vm.runInNewContext("(" + inlineScript.slice(open, end) + ")");
 }
 
+test("FH pathway explains specialist referral, GAC genetic-testing criteria and cascade testing", () => {
+  assert.match(html, /Clinical suspicion:[\s\S]*DLCN/);
+  assert.match(html, /Singapore Citizen \/ PR[\s\S]*≥5\.5 mmol\/L/);
+  assert.match(html, /Below GAC threshold:[\s\S]*specialist referral outside GAC/);
+  assert.match(html, /cascade testing of first-degree biological relatives/);
+
+  assert.match(preview19Html, /Clinical suspicion:[\s\S]*DLCN/);
+  assert.match(preview19Html, /Singapore Citizen \/ PR[\s\S]*≥5\.5 mmol\/L/);
+  assert.match(preview19Html, /Below GAC threshold:[\s\S]*specialist referral outside GAC/);
+  assert.match(preview19Html, /cascade testing of first-degree biological relatives/);
+});
+ 
 test("application and service-worker JavaScript parse", () => {
   assert.doesNotThrow(() => new vm.Script(inlineScript));
   assert.doesNotThrow(() => new vm.Script(sw));
