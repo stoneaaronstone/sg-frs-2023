@@ -1826,7 +1826,7 @@
     const statinNeedsCrcl = [drug, current].some(statin =>
       ["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"].includes(statin)
     );
-    const context = statinNeedsCrcl ? "statin" : tgNeedsCrcl ? "tg" : "";
+    const context = tgNeedsCrcl ? "tg" : statinNeedsCrcl ? "statin" : "";
     const host = context === "statin" ? document.getElementById("crclHostStatin")
       : context === "tg" ? document.getElementById("crclHostTg") : null;
     if (!context || !host) {
