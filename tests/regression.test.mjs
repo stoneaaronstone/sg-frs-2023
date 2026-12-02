@@ -7,6 +7,7 @@ import vm from "node:vm";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const html = readFileSync(path.join(root, "index.html"), "utf8");
+const previewHtml = readFileSync(path.join(root, "preview/v1.8/index.html"), "utf8");
 const sw = readFileSync(path.join(root, "sw.js"), "utf8");
 const manifest = JSON.parse(readFileSync(path.join(root, "manifest.json"), "utf8"));
 const readme = readFileSync(path.join(root, "README.md"), "utf8");
@@ -380,6 +381,10 @@ test("release versions, manifest assets and orientation are aligned", () => {
   assert.match(inlineScript, /const APP_VERSION = "v1\.8\.0"/);
   assert.match(html, /<div class="subtitle">v1\.8\.0/);
   assert.match(html, /Independent, unofficial tool · App v1\.8\.0/);
+  assert.match(previewHtml, /<div class="subtitle">v1\.8-dev PREVIEW/);
+  assert.match(previewHtml, /Independent, unofficial tool · App v1\.8-dev PREVIEW/);
+  assert.doesNotMatch(html, /v1\.7\.27/);
+  assert.doesNotMatch(previewHtml, /v1\.7\.27/);
   assert.match(readme, /Current application version:\*\* v1\.8\.0/);
   assert.match(changelog, /^## \[1\.8\.0\] - 2026-12-02/m);
   assert.match(sources, /Application source reviewed:\*\* v1\.8\.0 release/);
