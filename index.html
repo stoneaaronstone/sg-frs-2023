@@ -988,7 +988,7 @@
   </section>
   </div>
 
-  <div class="section-banner">Step 2: LDL-C response and FH assessment</div>
+  <div class="section-banner">Step 1: Risk enhancers and LDL-C target</div>
 
   <section class="card enhancers-card" id="enhancersCard">
     <div class="field-header">
@@ -1962,7 +1962,7 @@
     wrap.hidden = choices.length === 0;
   }
 
-  function updateLdlTreatmentDecision(ldl, targetMmol, pathway, dialysisDependent) {
+  function updateLdlTreatmentDecision(ldl, targetMmol, pathway, dialysisDependent, treatmentPill) {
     const decisionCard = document.getElementById("ldlDecisionCard");
     const decisionOutput = document.getElementById("ldlDecisionOutput");
     const decisionPill = document.getElementById("ldlDecisionPill");
@@ -2000,10 +2000,37 @@
 
     decisionCard.hidden = false;
     decisionPill.textContent = "Above target";
+    const statinRecommended = ["ASCVD", "FH", "DM", "CKD", "SG-FRS >20%", "SG-FRS 10–20%", "LDL-C >4.9"].includes(pathway);
+    const statinDiscussion = pathway === "SG-FRS 5–<10%" && treatmentPill === "Risk-benefit discussion";
+    const lifestyleLed = pathway === "SG-FRS <5%" || (pathway === "SG-FRS 5–<10%" && !statinDiscussion);
+
     if (ldlTreatmentStatus === "untreated") {
-      decisionOutput.innerHTML = "<strong>LDL-C is above the recommended target.</strong> The patient is untreated. Review the risk-based indication, secondary causes, contraindications and preferences, then select an appropriate initial regimen below.";
+      decisionOutput.innerHTML = "<strong>LDL-C is above the displayed target.</strong> Interpret this alongside the Step 1 pharmacotherapy recommendation; an LDL-C target is not, by itself, an automatic statin indication.";
+      if (lifestyleLed) {
+        optionsCard.hidden = true;
+        strategy.innerHTML = pathway === "SG-FRS <5%" && ldl > 4.1
+          ? "<strong>Lifestyle and review:</strong> ACE generally does not recommend statins at low 10-year risk. If LDL-C remains >4.1 mmol/L despite intensive lifestyle changes, consider an individualised risk-benefit discussion. The displayed <3.4 mmol/L value is an ideal level for shared decision-making, not an automatic drug-treatment threshold."
+          : "<strong>Lifestyle and review:</strong> Pharmacotherapy is not routinely indicated solely because LDL-C is above the ideal reference level in this risk group. Optimise lifestyle and reassess; individualise if additional risk factors or persistent marked LDL-C elevation are present.";
+        return;
+      }
+      if (statinDiscussion) {
+        optionsCard.hidden = false;
+        strategy.innerHTML = "<strong>Shared decision-making:</strong> ACE supports an individualised risk-benefit discussion for borderline 10-year risk, particularly with risk enhancers. If the patient and clinician agree to pharmacotherapy, consider a moderate-intensity statin; this is not an automatic treatment instruction.";
+        return;
+      }
+      if (statinRecommended) {
+        optionsCard.hidden = false;
+        strategy.innerHTML = "<strong>Suggested next step:</strong> Offer or initiate the statin intensity specified by the Step 1 pathway, after reviewing secondary causes, contraindications, interactions and patient preferences. For ASCVD or FH, use a high-intensity or maximally tolerated statin; add ezetimibe when indicated and needed to achieve the agreed goal.";
+        return;
+      }
       optionsCard.hidden = false;
-      strategy.innerHTML = "<strong>Suggested next step:</strong> Initiate an appropriate statin intensity for the clinical pathway. For ASCVD or FH, use a high-intensity or maximally tolerated statin; for other pathways, follow the intensity in the recommendation above. Add ezetimibe when indicated and needed to achieve the agreed goal.";
+      strategy.innerHTML = "<strong>Clinical review:</strong> Follow the Step 1 pathway and individualise whether pharmacotherapy is indicated. Do not initiate treatment solely to achieve an ideal LDL-C value.";
+      return;
+    }
+
+    if (lifestyleLed && !statinRecommended) {
+      decisionOutput.innerHTML = "<strong>LDL-C is above the ideal reference level, but the risk pathway does not automatically call for statin intensification.</strong> Review lifestyle, adherence and the patient's overall risk; consider a risk-benefit discussion if LDL-C remains persistently elevated or risk enhancers are present.";
+      strategy.innerHTML = "<strong>Suggested next step:</strong> Do not automatically increase medication to reach an ideal LDL-C value. Individualise treatment according to the risk pathway and patient preference.";
       return;
     }
 
@@ -2530,7 +2557,7 @@
     }
     if (ldlNote) bullets.push(ldlNote);
     updateTreatmentControls(treatmentPill, pathway);
-    updateLdlTreatmentDecision(ldl, targetMmol, pathway, dialysisDependent);
+    updateLdlTreatmentDecision(ldl, targetMmol, pathway, dialysisDependent, treatmentPill);
     bullets.push(renal.html);
     bullets.push("<strong>Follow-up and safety:</strong> Reassess lipid profile, adherence, tolerability and modifiable risk factors. Check baseline liver transaminases, renal function, pregnancy / preconception and breastfeeding status where relevant, myopathy risks and drug interactions. Avoid statins during pregnancy, breastfeeding, and when planning to conceive; stop and seek clinician review if pregnancy is planned or occurs. Exceptional very-high-risk situations require specialist-led individualisation. Review renal dosing for the selected statin; rosuvastatin-specific limits are shown above. Lifestyle intervention applies to all risk groups.");
     document.getElementById("rxBullets").innerHTML = bullets.map((b) => `<li>${b}</li>`).join("");
@@ -2560,6 +2587,11 @@
       `BP treatment: ${state.bpTx || "Not selected"}`,
       `Systolic BP band: ${selectedText("sbpSelect")}`,
       `Measured LDL-C: ${ldl !== null && Number.isFinite(ldl) ? `${formatClinicalNumber(ldl)} mmol/L` : (ldl !== null && !Number.isFinite(ldl) ? "Invalid — correct input" : "Not entered")}`,
+      `Current lipid-lowering status: ${ldlTreatmentStatus || "Not selected"}`,
+      `Current statin: ${selectedText("currentStatin")}; dose: ${selectedText("currentStatinDose")}`,
+      `Current ezetimibe: ${yesNo("currentEzetimibe")}`,
+      `Adequate treatment trial confirmed: ${currentTherapyDuration || "Not selected"}`,
+      `LDL-C response: ${htmlToPlainText(document.getElementById("ldlDecisionOutput").innerHTML) || "Not assessed"}`,
       `Untreated / historical LDL-C: ${dlcn.validUntreated && dlcn.untreated !== null ? `${formatClinicalNumber(dlcn.untreated)} mmol/L` : (document.getElementById("fhUntreatedLdl").value.trim() ? "Invalid — correct input" : "Not entered")}`,
       `Current age for FH target: ${selectedText("sharedCurrentAge")}`,
       `FH family history domain: ${selectedText("fhFamily")}`,
