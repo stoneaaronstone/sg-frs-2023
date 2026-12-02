@@ -1729,7 +1729,7 @@
       if (currentStatin === statin && currentDose) doseCandidates.push(["Current regimen", currentDose]);
       if (proposedStatin === statin && proposedDose) doseCandidates.push(["Proposed regimen", proposedDose]);
       const excessive = doseCandidates.filter(([, dose]) => {
-        const match = dose.match(/^([0-9]+(?:\\.[0-9]+)?)/);
+        const match = dose.match(/^([0-9]+(?:\.[0-9]+)?)/);
         return match && Number(match[1]) > doseRule.maxDoseMg;
       });
       if (excessive.length) {
