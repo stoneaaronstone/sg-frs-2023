@@ -1738,6 +1738,8 @@
     }
 
     const drug = medSelect.value;
+    const currentRegimenStatin = document.getElementById("currentStatin").value;
+    const interactionDrug = drug || (currentRegimenStatin && currentRegimenStatin !== "none" ? currentRegimenStatin : "");
     const medicationReviewComplete = Boolean(interactionReviewConfirmed && interactionReviewConfirmed.checked);
     const rosu = drug === "rosuvastatin";
     const pitava = drug === "pitavastatin";
@@ -1828,9 +1830,9 @@
     else if (rosu) { doseStatus.textContent = "Renal check passed. Asian patients: initial 5 mg/day; maintenance up to 20 mg/day."; dosePill.textContent = "Renal check passed"; }
     else { doseStatus.textContent = "Dose shortlist reflects recommendation intensity. Review the agent-specific renal guidance above, product information and other patient factors."; dosePill.textContent = "Clinician review"; }
 
-    document.getElementById("interactionStatin").value = drug || "";
+    document.getElementById("interactionStatin").value = interactionDrug;
     const doseChosen = Boolean(drug && medicationReviewComplete && doseSelect.value && !renalBlocked && !renalPending && !pitavaOutsideAceRange);
-    medCard.hidden = !drug;
+    medCard.hidden = !interactionDrug;
     if (!drug) document.getElementById("interactionResults").textContent = "Select a statin to view interaction guidance.";
     renderStatinInteractionCheck();
   }
@@ -2928,8 +2930,17 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     updateLdlWorkflowDisclosure();
     render();
   }));
-  document.getElementById("currentStatin").addEventListener("change", () => { currentTherapyDuration = null; updateCurrentStatinDoseOptions(); render(); });
-  document.getElementById("currentStatinDose").addEventListener("change", () => { currentTherapyDuration = null; render(); });
+  document.getElementById("currentStatin").addEventListener("change", () => {
+    currentTherapyDuration = null;
+    document.getElementById("interactionReviewConfirmed").checked = false;
+    updateCurrentStatinDoseOptions();
+    render();
+  });
+  document.getElementById("currentStatinDose").addEventListener("change", () => {
+    currentTherapyDuration = null;
+    document.getElementById("interactionReviewConfirmed").checked = false;
+    render();
+  });
   document.getElementById("currentEzetimibe").addEventListener("change", () => { currentTherapyDuration = null; render(); });
   document.getElementById("currentHighIntensityNotTolerated").addEventListener("change", () => { currentTherapyDuration = null; render(); });
   document.getElementById("treatmentMedication").addEventListener("change", () => {
@@ -3211,6 +3222,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     ["tgSecondaryReviewed", "tgPriorPancreatitis", "tgOnStatin"].forEach((id) => { document.getElementById(id).checked = false; });
     document.getElementById("currentStatin").value = "";
     document.getElementById("currentStatinDose").value = "";
+    document.getElementById("interactionReviewConfirmed").checked = false;
     document.getElementById("currentEzetimibe").checked = false;
     document.getElementById("currentHighIntensityNotTolerated").checked = false;
     document.getElementById("crclInput").value = "";
