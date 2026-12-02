@@ -455,7 +455,8 @@ test("history of ACS automatically activates ASCVD and selects the lower LDL-C t
   assert.match(html, /Confirm the ASCVD subtype before applying the LDL-C target/);
   assert.match(inlineScript, /ascvdSubtypePrompt\.hidden = !state\.excl\.ascvd/);
   assert.match(inlineScript, /ascvdOtherSubtypeNote\.hidden = document\.getElementById\("ascvdAcs"\)\.checked/);
-  assert.match(html, /History of ACS \(MI \/ unstable angina\): automatically activates the ASCVD pathway and LDL-C target &lt;1\.4 mmol\/L/);
+  assert.match(html, /Yes — history of ACS/);
+  assert.match(html, /applies LDL-C target &lt;1\.4 mmol\/L/);
   assert.match(inlineScript, /document\.getElementById\("ascvdAcs"\)\.addEventListener\("change", \(e\) => \{[\s\S]*?document\.getElementById\("exclAscvd"\)\.checked = true;[\s\S]*?state\.excl\.ascvd = true;[\s\S]*?render\(\);/);
   assert.match(inlineScript, /const acs = document\.getElementById\("ascvdAcs"\)\.checked;\s*targetMmol = acs \? 1\.4 : 1\.8;/);
   assert.match(inlineScript, /if \(id === "exclAscvd" && !e\.target\.checked\)[\s\S]*?document\.getElementById\("ascvdAcs"\)\.checked = false;/);
