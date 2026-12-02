@@ -679,9 +679,9 @@ test("v1.9 pitavastatin optimisation respects the ACE renal dose ceiling", () =>
   assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /increase pitavastatin/i);
 });
 
-test("changing a current statin or dose invalidates the adequate-trial confirmation", () => {
-  assert.ok(inlineScript.includes('document.getElementById("currentStatin").addEventListener("change", () => { currentTherapyDuration = null;'));
-  assert.ok(inlineScript.includes('document.getElementById("currentStatinDose").addEventListener("change", () => { currentTherapyDuration = null;'));
+test("changing a current statin or dose invalidates adequate-trial and interaction-review confirmation", () => {
+  assert.match(inlineScript, /currentStatin"\)\.addEventListener\("change", \(\) => \{[\s\S]*?currentTherapyDuration = null;[\s\S]*?interactionReviewConfirmed"\)\.checked = false/);
+  assert.match(inlineScript, /currentStatinDose"\)\.addEventListener\("change", \(\) => \{[\s\S]*?currentTherapyDuration = null;[\s\S]*?interactionReviewConfirmed"\)\.checked = false/);
   assert.ok(inlineScript.includes('document.getElementById("currentEzetimibe").addEventListener("change", () => { currentTherapyDuration = null;'));
   assert.ok(inlineScript.includes('dose.value = "";'));
 });
