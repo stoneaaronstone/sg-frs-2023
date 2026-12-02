@@ -318,6 +318,19 @@
       line-height: 1.45;
     }
     .exclusion-alert.show { display: block; }
+    .ascvd-subtype-prompt {
+      margin-top: 10px;
+      padding: 11px 12px;
+      border: 1px solid var(--warn-border);
+      border-left: 4px solid var(--warn-border);
+      border-radius: 10px;
+      background: var(--warn-bg);
+      color: #78350f;
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+    .ascvd-subtype-prompt[hidden] { display: none; }
+    .ascvd-subtype-prompt .chk-item { margin-top: 6px; background: rgba(255,255,255,.7); }
 
     .rx-card { border-left: 5px solid var(--accent); }
     .rx-heading { font-size: 1rem; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
@@ -828,10 +841,15 @@
       <label class="chk-item"><input type="checkbox" id="exclDm" /><span>Diabetes Mellitus (DM)</span></label>
       <label class="chk-item"><input type="checkbox" id="exclCkd" /><span>CKD (eGFR &lt;60 mL/min/1.73m&sup2; and/or ACR &ge;3 mg/mmol, sustained &ge;3 months)</span></label>
     </div>
+    <div class="ascvd-subtype-prompt" id="ascvdSubtypePrompt" role="note" hidden>
+      <strong>Confirm the ASCVD subtype before applying the LDL-C target.</strong>
+      <div class="helper-note" style="margin:5px 0 8px;">Was the patient's established ASCVD due to an acute coronary syndrome (ACS: myocardial infarction or unstable angina)? Select below if yes. If not, leave it unticked for the other ASCVD pathway.</div>
+      <label class="chk-item"><input type="checkbox" id="ascvdAcs" /><span><strong>Yes — history of ACS</strong> (MI / unstable angina): applies LDL-C target &lt;1.4 mmol/L</span></label>
+      <div class="helper-note" id="ascvdOtherSubtypeNote" style="margin-top:7px;">No ACS selected: the calculator uses the other-ASCVD LDL-C target of &lt;1.8 mmol/L. Confirm this is appropriate for the patient.</div>
+    </div>
     <div class="helper-note">Enter CKD when renal abnormality (eGFR &lt;60 mL/min/1.73m&sup2; and/or ACR &ge;3 mg/mmol) is sustained for &ge;3 months rather than a single isolated reading.</div>
     <div class="exclusion-alert" id="exclusionAlert"></div>
     <div class="fh-grid" style="margin-top:10px;">
-      <label class="chk-item"><input type="checkbox" id="ascvdAcs" /><span>History of ACS (MI / unstable angina): automatically activates the ASCVD pathway and LDL-C target &lt;1.4 mmol/L</span></label>
       <label class="chk-item"><input type="checkbox" id="dmAdditionalRisk" /><span>DM-specific risk factors present (CKD, multiple microvascular complications, duration &ge;10 years, or persistently above-target glycaemia)</span></label>
       <label class="chk-item"><input type="checkbox" id="ckdDialysis" /><span>CKD: dialysis-dependent</span></label>
     </div>
@@ -1928,6 +1946,10 @@
 
     const exclPill = document.getElementById("exclStatusPill");
     const exclAlert = document.getElementById("exclusionAlert");
+    const ascvdSubtypePrompt = document.getElementById("ascvdSubtypePrompt");
+    if (ascvdSubtypePrompt) ascvdSubtypePrompt.hidden = !state.excl.ascvd;
+    const ascvdOtherSubtypeNote = document.getElementById("ascvdOtherSubtypeNote");
+    if (ascvdOtherSubtypeNote) ascvdOtherSubtypeNote.hidden = document.getElementById("ascvdAcs").checked;
     if (activeExcls.length > 0) {
       exclPill.textContent = `Flagged: ${activeExcls.join(", ")}`;
       exclAlert.classList.add("show");
