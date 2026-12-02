@@ -794,6 +794,7 @@
     .medication-results ul { margin:6px 0 0; padding-left:20px; }
     .medication-results li + li { margin-top:6px; }
     .medication-results .med-alert { font-weight:700; }
+    .medication-results .med-alert-danger { color:#991b1b; background:#fef2f2; border:1px solid #ef4444; border-radius:8px; padding:9px 10px; font-weight:800; }
     .medication-results.tg-high-risk { border:2px solid var(--danger-border); background:var(--danger-bg); color:#7f1d1d; font-weight:600; }
     @media (max-width:640px) { .med-check-grid { grid-template-columns:1fr; } .medication-options { grid-template-columns:1fr; } }
     @media print {
@@ -1712,6 +1713,32 @@
       output.append(note);
     }
     if (!matched.length && !unmatched.length) output.textContent = "No selected interaction entries found. This is not confirmation that the combination is safe.";
+
+    const doseRule = getStatinInteractionDoseRule(statin, selected);
+    if (doseRule.blocked) {
+      const alert = document.createElement("p");
+      alert.className = "med-alert-danger";
+      alert.textContent = "DO NOT PROCEED: this statin has an avoid / stop interaction with a selected concomitant medicine. Choose an alternative or resolve the interaction and verify current product information.";
+      output.append(alert);
+    } else if (doseRule.maxDoseMg !== null) {
+      const doseCandidates = [];
+      const currentStatin = document.getElementById("currentStatin").value;
+      const currentDose = document.getElementById("currentStatinDose").value;
+      const proposedStatin = document.getElementById("treatmentMedication").value;
+      const proposedDose = document.getElementById("treatmentDose").value;
+      if (currentStatin === statin && currentDose) doseCandidates.push(["Current regimen", currentDose]);
+      if (proposedStatin === statin && proposedDose) doseCandidates.push(["Proposed regimen", proposedDose]);
+      const excessive = doseCandidates.filter(([, dose]) => {
+        const match = dose.match(/^([0-9]+(?:\\.[0-9]+)?)/);
+        return match && Number(match[1]) > doseRule.maxDoseMg;
+      });
+      if (excessive.length) {
+        const alert = document.createElement("p");
+        alert.className = "med-alert-danger";
+        alert.textContent = "DOSE LIMIT EXCEEDED: " + excessive.map(([label, dose]) => label + " " + dose).join("; ") + " exceeds the interaction-related maximum of " + doseRule.maxDoseMg + " mg/day. Reduce the dose or select an alternative statin / interacting medicine.";
+        output.append(alert);
+      }
+    }
   }
 
   function recommendedStatinIntensity(treatmentPill, pathway) {
