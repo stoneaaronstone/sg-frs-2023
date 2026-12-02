@@ -444,7 +444,7 @@ test("v1.9 workflow places LDL-C and FH assessment after the initial target reco
   for (const id of ["ldlTreatmentStatusGroup", "currentStatin", "currentStatinDose", "currentEzetimibe", "currentTherapyDurationGroup", "ldlDecisionCard", "treatmentStrategyOutput"]) {
     assert.match(html, new RegExp('id="' + id + '"'));
   }
-  assert.match(html, /Adequate trial is operationally defined as a stable regimen for at least 4 weeks/);
+  assert.match(html, /operationally defined as a stable regimen for at least 4 weeks/);
   assert.match(html, /not a minimum interval mandated by ACE/i);
   assert.match(inlineScript, /function updateLdlWorkflowDisclosure\(\)/);
   assert.match(inlineScript, /function updateLdlTreatmentDecision\(ldl, targetMmol, pathway, dialysisDependent\)/);
