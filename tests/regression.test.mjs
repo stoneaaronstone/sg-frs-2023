@@ -532,11 +532,11 @@ test("v1.9 workflow places LDL before risk scoring and carries it through recomm
 });
 
 
-test("very high treated LDL-C triggers FH assessment but is never scored as untreated or used for GAC threshold", () => {
+test("very high treated LDL-C triggers FH assessment, is not scored as untreated, and can meet the GAC threshold", () => {
   function run(status) {
     const alertBox = { innerHTML: "", classList: { remove() {}, add() {} } };
     const untreatedInput = { value: "" };
-    const elements = { ldlFhAlert: alertBox, fhUntreatedLdl: untreatedInput, ldlInput: { value: "5.5" } };
+    const elements = { ldlFhAlert: alertBox, fhUntreatedLdl: untreatedInput, fhHistoricalGacLdl: { value: "" }, fhHistoricalGacVerified: { checked: false }, ldlInput: { value: "5.5" } };
     const globals = { ldlTreatmentStatus: status, document: { getElementById: (id) => elements[id] } };
     const { functions } = loadFunctions(["formatClinicalNumber", "updateLdlFhAlert"], globals);
     functions.updateLdlFhAlert(5.5);
@@ -544,7 +544,7 @@ test("very high treated LDL-C triggers FH assessment but is never scored as untr
   }
   assert.match(run("treated"), /FH \/ secondary-cause assessment indicated/);
   assert.match(run("treated"), /may be falsely low relative to the untreated baseline/);
-  assert.doesNotMatch(run("treated"), /GAC LDL-C threshold reached/);
+  assert.match(run("treated"), /GAC LDL-C threshold reached/);
 });
 
 test("v1.9 treatment workflow does not intensify an inadequate or uncertain trial", () => {
@@ -1003,7 +1003,7 @@ test("FH lower-intensity target does not require routine subclinical atheroscler
   assert.match(inlineScript, /riskFactorAssessmentComplete = fhSmoking !== "" && fhHypertension !== ""/);
   assert.doesNotMatch(inlineScript, /riskFactorAssessmentComplete =[^;]*fhSubclinicalAtherosclerosis !== ""/);
   assert.match(inlineScript, /Subclinical atherosclerosis investigation is not required routinely/);
-  assert.match(src, /minimum known DLCN score ≥3 activates FH consideration/);
+  assert.match(sources, /minimum known DLCN score ≥3 activates FH consideration/);
 });
 
 
