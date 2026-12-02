@@ -1749,7 +1749,6 @@
     const medCard = document.getElementById("medicationSafetyCard");
     const interactionReviewConfirmed = document.getElementById("interactionReviewConfirmed");
     const selectedInteractionMedicines = Array.from(document.querySelectorAll("#interactionMedicines input:checked")).map((input) => input.value);
-    const interactionRule = getStatinInteractionDoseRule(drug, selectedInteractionMedicines);
     const note = document.getElementById("treatmentChoiceNote");
     const intensityPill = document.getElementById("treatmentIntensityPill");
     const renalBox = document.getElementById("rosuRenalBox");
@@ -1789,6 +1788,7 @@
     }
 
     const drug = medSelect.value;
+    const interactionRule = getStatinInteractionDoseRule(drug, selectedInteractionMedicines);
     const currentRegimenStatin = document.getElementById("currentStatin").value;
     const interactionDrug = drug || (currentRegimenStatin && currentRegimenStatin !== "none" ? currentRegimenStatin : "");
     const medicationReviewComplete = Boolean(interactionReviewConfirmed && interactionReviewConfirmed.checked);
@@ -1814,7 +1814,7 @@
       doses = [];
     } else if (interactionRule.maxDoseMg !== null) {
       doses = doses.filter((dose) => {
-        const match = dose.match(/^([0-9]+(?:\\.[0-9]+)?)/);
+        const match = dose.match(/^([0-9]+(?:\.[0-9]+)?)/);
         return match && Number(match[1]) <= interactionRule.maxDoseMg;
       });
     }
