@@ -1109,7 +1109,7 @@
         <button type="button" class="untreated-ldl-link" id="openUntreatedLdlBtn">Have a previous untreated LDL-C result? Enter it for FH assessment.</button>
         <div class="error-text" id="ldlError">Enter a valid LDL-C between 0.2 and 20.0 mmol/L.</div>
       </div>
-      <div class="helper-note">Enter the current measured LDL-C. The treatment comparison below uses the target established in Step 1. LDL-C &gt;4.9 mmol/L prompts assessment for FH and secondary causes; this is not an FH diagnosis.</div>
+      <div class="helper-note">Enter the current measured LDL-C. The treatment comparison below uses the target established in Step 2. LDL-C &gt;4.9 mmol/L prompts assessment for FH and secondary causes; this is not an FH diagnosis.</div>
     </div>
     <div class="exclusion-alert" id="ldlFhAlert" aria-live="polite"></div>
     <button type="button" class="btn-sm" id="copyLdlToUntreated" style="display:none;margin-top:10px;">Copy measured LDL-C to untreated LDL-C field (confirm untreated status)</button>
@@ -2086,7 +2086,7 @@
       if (ldlTreatmentStatus === "treated") {
         decisionOutput.innerHTML = "<strong>LDL-C is at or below the recommended target.</strong> Continue the current tolerated regimen and reinforce adherence and lifestyle measures. Reassess according to clinical context and after any treatment change.";
       } else {
-        decisionOutput.innerHTML = "<strong>LDL-C is at or below the target.</strong> This result alone does not determine whether pharmacotherapy is indicated. Follow the Step 1 risk-based recommendation: initiate / offer treatment when the pathway recommends it, or use shared decision-making and lifestyle follow-up where treatment is discretionary.";
+        decisionOutput.innerHTML = "<strong>LDL-C is at or below the target.</strong> This result alone does not determine whether pharmacotherapy is indicated. Follow the Step 2 risk-based recommendation: initiate / offer treatment when the pathway recommends it, or use shared decision-making and lifestyle follow-up where treatment is discretionary.";
       }
       return;
     }
@@ -2098,7 +2098,7 @@
     const lifestyleLed = pathway === "SG-FRS <5%" || (pathway === "SG-FRS 5–<10%" && !statinDiscussion);
 
     if (ldlTreatmentStatus === "untreated") {
-      decisionOutput.innerHTML = "<strong>LDL-C is above the displayed target.</strong> Interpret this alongside the Step 1 pharmacotherapy recommendation; an LDL-C target is not, by itself, an automatic statin indication.";
+      decisionOutput.innerHTML = "<strong>LDL-C is above the displayed target.</strong> Interpret this alongside the Step 2 pharmacotherapy recommendation; an LDL-C target is not, by itself, an automatic statin indication.";
       if (lifestyleLed) {
         optionsCard.hidden = false;
         strategy.innerHTML = pathway === "SG-FRS <5%" && ldl > 4.1
@@ -2113,11 +2113,11 @@
       }
       if (statinRecommended) {
         optionsCard.hidden = false;
-        strategy.innerHTML = "<strong>Suggested next step:</strong> Offer or initiate the statin intensity specified by the Step 1 pathway, after reviewing secondary causes, contraindications, interactions and patient preferences. For ASCVD or FH, use a high-intensity or maximally tolerated statin; add ezetimibe when indicated and needed to achieve the agreed goal.";
+        strategy.innerHTML = "<strong>Suggested next step:</strong> Offer or initiate the statin intensity specified by the Step 2 pathway, after reviewing secondary causes, contraindications, interactions and patient preferences. For ASCVD or FH, use a high-intensity or maximally tolerated statin; add ezetimibe when indicated and needed to achieve the agreed goal.";
         return;
       }
       optionsCard.hidden = false;
-      strategy.innerHTML = "<strong>Clinical review:</strong> Follow the Step 1 pathway and individualise whether pharmacotherapy is indicated. Do not initiate treatment solely to achieve an ideal LDL-C value.";
+      strategy.innerHTML = "<strong>Clinical review:</strong> Follow the Step 2 pathway and individualise whether pharmacotherapy is indicated. Do not initiate treatment solely to achieve an ideal LDL-C value.";
       return;
     }
 
@@ -2991,8 +2991,10 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       return;
     }
     document.getElementById("fhUntreatedLdl").value = formatClinicalNumber(ldl);
+    fhExpanded = true;
     updateDLCNDisplay();
     render();
+    document.getElementById("severeLdlCard").scrollIntoView({ behavior: "smooth", block: "start" });
     showToast("Copied — confirm this was a pre-treatment LDL-C");
   });
 
