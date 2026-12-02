@@ -5,25 +5,12 @@ All notable application changes are documented here. Dates use the release date 
 ## [Unreleased] — v1.8 development
 
 ### Clinical workflow
-- Move the Cockcroft–Gault CrCl calculator below the clinical recommendations and clinician treatment-decision component, immediately above the statin medication safety quick-check.
-- Add a clinician-entered treatment decision record for start, continue, modify, defer or no-treatment decisions, with medication, dose, instructions, rationale and monitoring fields.
-- Include the documented decision in the copied clinical summary; refresh the summary at copy time, keep the decision entirely clinician-controlled and clear it on reset.
-- Add a direct Treatment jump link to the workflow navigation.
-- Wire the statin interaction quick-check controls to refresh results and reset selections with the form.
-- No clinical risk calculations, thresholds, targets or automated treatment recommendations changed.
-
-### UX
-- Add compact clinical workflow jump navigation for screening, SG-FRS, LDL/FH assessment and clinical guidance.
-- Hide the SG-FRS jump link whenever a condition-specific pathway makes Part A inapplicable.
-- Preserve the existing clinical calculation and treatment logic; no clinical thresholds or recommendations changed.
-
-
-### Medication safety reference
-- Add a statin interaction quick-check based on selected interactions in ACE Supplement 1, Table 3.
-- Require explicit statin selection and allow multiple concomitant medicines to be checked.
-- Display only matching selected-table guidance and explicitly warn that unmatched pairs are not evidence of no interaction.
-- Keep the checker separate from treatment recommendations; it does not select a statin, calculate a dose, or replace a comprehensive interaction resource.
-- No clinical risk calculations, LDL-C targets or ACE treatment pathways changed.
+- Replace free-text clinician rationale, monitoring and manual medication/dose entry with structured treatment-decision, statin and dose dropdowns.
+- Filter statin choices by the current ACE recommendation intensity; do not offer an automatic statin shortlist for incomplete or individualised dialysis pathways.
+- Show the CrCl calculator only when rosuvastatin is selected; require a valid CrCl before displaying dose options, block rosuvastatin when CrCl is <30 mL/min, and display the <60 mL/min dose ceiling and Asian starting-dose caution.
+- Reveal the existing interaction checker only after a statin and dose are selected, and link its statin automatically to the chosen medicine.
+- Remove patient free-text entry from the treatment-decision component; copied summaries contain structured choices only.
+- No SG-FRS score tables, risk thresholds, LDL-C targets or ACE treatment recommendations changed.
 
 ## [1.7.27] - 2026-11-29
 
