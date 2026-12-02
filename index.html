@@ -1927,9 +1927,7 @@
     const value = raw === "" ? null : Number(raw);
     const valid = value !== null && Number.isFinite(value) && value >= 0.2 && value <= 20;
     const statusCard = document.getElementById("ldlTreatmentStatus");
-    const therapyCard = document.getElementById("currentTherapyCard");
     statusCard.hidden = !valid;
-    therapyCard.hidden = !(valid && ldlTreatmentStatus === "treated");
     const buttons = document.querySelectorAll("#ldlTreatmentStatusGroup .seg-btn");
     buttons.forEach(button => {
       const active = button.dataset.val === ldlTreatmentStatus;
@@ -1966,11 +1964,13 @@
     const decisionCard = document.getElementById("ldlDecisionCard");
     const decisionOutput = document.getElementById("ldlDecisionOutput");
     const decisionPill = document.getElementById("ldlDecisionPill");
+    const therapyCard = document.getElementById("currentTherapyCard");
     const optionsCard = document.getElementById("treatmentOptionsCard");
     const strategy = document.getElementById("treatmentStrategyOutput");
     const validLdl = ldl !== null && Number.isFinite(ldl) && ldl >= 0.2 && ldl <= 20;
     const targetValid = targetMmol !== null && Number.isFinite(targetMmol);
     decisionCard.hidden = true;
+    therapyCard.hidden = true;
     optionsCard.hidden = true;
     if (!validLdl || !ldlTreatmentStatus) return;
 
@@ -2035,6 +2035,7 @@
       return;
     }
 
+    therapyCard.hidden = false;
     const duration = currentTherapyDuration;
     const statin = document.getElementById("currentStatin").value;
     const doseText = document.getElementById("currentStatinDose").value;
