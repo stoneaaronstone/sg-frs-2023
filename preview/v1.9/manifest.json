@@ -1,7 +1,7 @@
 {
   "name": "SG-FRS-2023 Cardiovascular Risk Calculator — v1.9 Preview",
-  "short_name": "SG-FRS v1.9",
-  "description": "Development preview only. LDL-C first; FH assessment only when severe LDL-C triggers it and no condition-specific pathway already applies; SG-FRS only when applicable; integrated LDL-C recommendation.",
+  "short_name": "SG-FRS v1.9 Preview",
+  "description": "Development preview for workflow testing only. Not validated for clinical use; independently verify decisions against current guidelines and local protocols.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0f172a",
@@ -21,5 +21,5 @@
       "purpose": "maskable"
     }
   ],
-  "scope": "./"
+  "id": "./"
 }
