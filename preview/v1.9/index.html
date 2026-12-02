@@ -892,13 +892,18 @@ permalink: /preview/v1.9/index.html
     <div class="ldl-entry-layout">
       <div>
         <input type="number" id="ldlInput" min="0.2" max="20" step="any" placeholder="e.g. 3.6 mmol/L" />
-        <button type="button" class="untreated-ldl-link" id="openUntreatedLdlBtn">Have a previous untreated LDL-C result? Enter it for FH assessment.</button>
+        <button type="button" class="untreated-ldl-link" id="openUntreatedLdlBtn" hidden>Have a previous untreated LDL-C result? Enter it for FH assessment.</button>
         <div class="error-text" id="ldlError">Enter a valid LDL-C between 0.2 and 20.0 mmol/L.</div>
+        <div id="previousUntreatedLdlPanel" class="fh-panel" hidden style="margin-top:10px;">
+          <label class="mini-lbl" for="fhUntreatedLdl">Previous untreated / pre-treatment LDL-C (mmol/L)</label>
+          <input type="number" id="fhUntreatedLdl" min="0" max="20" step="0.1" placeholder="Enter documented pre-treatment result" />
+          <div class="helper-note">Use the highest documented untreated LDL-C, supported by a laboratory result where possible. This value is used for DLCN scoring; do not enter an on-treatment result here.</div>
+        </div>
       </div>
-      <div class="helper-note">Enter the current measured LDL-C once. LDL-C &gt;4.9 mmol/L prompts FH / secondary-cause assessment; this value is also carried forward to the treatment recommendation.</div>
+      <div class="helper-note">Enter the current measured LDL-C and select whether it was measured on treatment. An untreated LDL-C &gt;4.9 mmol/L triggers FH / secondary-cause assessment. If treated, use the optional link for a documented pre-treatment LDL-C. The current LDL-C is carried forward to the recommendation.</div>
     </div>
     <div class="exclusion-alert" id="ldlFhAlert" aria-live="polite"></div>
-    <button type="button" class="btn-sm" id="copyLdlToUntreated" style="display:none;margin-top:10px;">Copy measured LDL-C to untreated LDL-C field (confirm untreated status)</button>
+    
   
     <div id="ldlTreatmentStatus" class="fh-panel" hidden>
       <strong style="font-size:0.84rem;">Is the patient currently receiving lipid-lowering treatment?</strong>
@@ -936,10 +941,6 @@ permalink: /preview/v1.9/index.html
         <strong style="font-size:0.84rem;">Dutch Lipid Clinic Network (DLCN) estimate</strong>
         <div class="field-note">Use the highest applicable score within each clinical domain. Enter an untreated / pre-treatment LDL-C; do not use an on-treatment value for LDL scoring. Premature coronary disease: men &lt;55 years, women &lt;60 years. Premature cerebral / peripheral vascular disease: men &lt;55 years, women &lt;60 years.</div>
         <div class="fh-grid">
-          <div>
-            <label class="mini-lbl" for="fhUntreatedLdl">Previous / Untreated LDL-C (mmol/L)</label>
-            <input type="number" id="fhUntreatedLdl" min="0" max="20" step="0.1" placeholder="If known" />
-          </div>
           <div>
             <label class="mini-lbl" for="fhFamily">Family history (highest applicable)</label>
             <select id="fhFamily">
@@ -1835,19 +1836,23 @@ permalink: /preview/v1.9/index.html
 
   function updateLdlFhAlert(ldl) {
     const alertBox = document.getElementById("ldlFhAlert");
-    const copyButton = document.getElementById("copyLdlToUntreated");
-    const untreatedRaw = document.getElementById("fhUntreatedLdl").value.trim();
-    const untreated = untreatedRaw === "" ? null : Number(untreatedRaw);
+    const historicalRaw = document.getElementById("fhUntreatedLdl").value.trim();
+    const currentRaw = document.getElementById("ldlInput").value.trim();
+    const currentValue = currentRaw === "" ? null : Number(currentRaw);
+    const historicalValue = historicalRaw === "" ? null : Number(historicalRaw);
+    const untreated = historicalValue !== null
+      ? historicalValue
+      : (ldlTreatmentStatus === "untreated" && currentValue !== null ? currentValue : null);
+    const untreatedRaw = historicalRaw !== "" ? historicalRaw : (ldlTreatmentStatus === "untreated" && currentValue !== null ? currentRaw : "");
     const currentValid = ldl !== null && Number.isFinite(ldl);
     const untreatedValid = untreated !== null && Number.isFinite(untreated) && untreated >= 0 && untreated <= 20;
-    const currentSevere = currentValid && ldl > 4.9;
+    const currentSevere = currentValid && ldlTreatmentStatus === "untreated" && ldl > 4.9;
     const untreatedSevere = untreatedValid && untreated > 4.9;
-    const currentGac = currentValid && ldl >= 5.5;
+    const currentGac = currentValid && ldlTreatmentStatus === "untreated" && ldl >= 5.5;
     const historicalGac = untreatedValid && untreated >= 5.5;
 
     alertBox.classList.remove("show");
     alertBox.innerHTML = "";
-    copyButton.style.display = "none";
 
     if (!currentSevere && !untreatedSevere && !currentGac && !historicalGac) return;
 
@@ -1868,7 +1873,7 @@ permalink: /preview/v1.9/index.html
 
     alertBox.innerHTML = message;
     alertBox.classList.add("show");
-    if (currentSevere && ldlTreatmentStatus === "untreated") copyButton.style.display = "block";
+
   }
 
   function setSectionInteractiveHidden(el, shouldHide) {
@@ -1921,9 +1926,12 @@ permalink: /preview/v1.9/index.html
     const currentLdl = currentLdlRaw === "" ? null : Number(currentLdlRaw);
     const untreatedLdlRaw = document.getElementById("fhUntreatedLdl").value.trim();
     const untreatedLdl = untreatedLdlRaw === "" ? null : Number(untreatedLdlRaw);
-    const fhScreenTriggered = Boolean(!sgFrsNotApplicable &&
-      ((Number.isFinite(currentLdl) && currentLdl > 4.9) ||
-      (Number.isFinite(untreatedLdl) && untreatedLdl > 4.9)));
+    const currentUntreatedSevere = ldlTreatmentStatus === "untreated" && Number.isFinite(currentLdl) && currentLdl > 4.9;
+    const historicalUntreatedSevere = Number.isFinite(untreatedLdl) && untreatedLdl > 4.9;
+    const fhScreenTriggered = Boolean(
+      (!state.excl.ascvd && state.excl.fh) ||
+      (!sgFrsNotApplicable && (currentUntreatedSevere || historicalUntreatedSevere))
+    );
     const fhCard = document.getElementById("severeLdlCard");
     const fhBanner = document.getElementById("fhScreenBanner");
     setSectionInteractiveHidden(fhCard, !fhScreenTriggered);
@@ -1967,6 +1975,12 @@ permalink: /preview/v1.9/index.html
     const valid = value !== null && Number.isFinite(value) && value >= 0.2 && value <= 20;
     const statusCard = document.getElementById("ldlTreatmentStatus");
     statusCard.hidden = !valid;
+    const previousLdlLink = document.getElementById("openUntreatedLdlBtn");
+    const previousLdlPanel = document.getElementById("previousUntreatedLdlPanel");
+    const previousLdlInput = document.getElementById("fhUntreatedLdl");
+    const hasPreviousLdl = Boolean(previousLdlInput && previousLdlInput.value.trim() !== "");
+    if (previousLdlLink) previousLdlLink.hidden = !(valid && ldlTreatmentStatus === "treated");
+    if (previousLdlPanel && ldlTreatmentStatus !== "treated") previousLdlPanel.hidden = true;
     const buttons = document.querySelectorAll("#ldlTreatmentStatusGroup .seg-btn");
     buttons.forEach(button => {
       const active = button.dataset.val === ldlTreatmentStatus;
@@ -2069,7 +2083,7 @@ permalink: /preview/v1.9/index.html
     const validLdl = ldl !== null && Number.isFinite(ldl) && ldl >= 0.2 && ldl <= 20;
     const targetValid = targetMmol !== null && Number.isFinite(targetMmol);
     decisionCard.hidden = true;
-    therapyCard.hidden = true;
+    therapyCard.hidden = ldlTreatmentStatus !== "treated";
     optionsCard.hidden = true;
     if (!validLdl || !ldlTreatmentStatus) return;
 
@@ -2478,7 +2492,7 @@ permalink: /preview/v1.9/index.html
       document.getElementById("exclusionAlert").innerHTML = `<strong>DLCN clinical review prompt:</strong> Score ${dlcn.total} is in the ${dlcn.category.toLowerCase()} FH range. This is not a confirmed diagnosis. Review secondary causes and clinical criteria; tick “Clinician-confirmed FH” in the FH section only after clinical confirmation. The FH-specific target and pathway will then be applied.`;
     }
     const untreatedLdlForRouting = dlcn.validUntreated ? dlcn.untreated : null;
-    const isSevereLdl = (ldl !== null && Number.isFinite(ldl) && ldl > 4.9) || (untreatedLdlForRouting !== null && untreatedLdlForRouting > 4.9);
+    const isSevereLdl = (ldlTreatmentStatus === "untreated" && ldl !== null && Number.isFinite(ldl) && ldl > 4.9) || (untreatedLdlForRouting !== null && untreatedLdlForRouting > 4.9);
     let pathway = "SG-FRS";
     let targetMmol = 3.4;
     let targetLabel = "Ideal LDL-C target: < 3.4 mmol/L (< 130 mg/dL)";
@@ -2815,9 +2829,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
         const node = document.getElementById(id);
         if (node) { node.classList.remove("show"); node.textContent = ""; }
       });
-      const copyLdl = document.getElementById("copyLdlToUntreated");
-      if (copyLdl) copyLdl.style.display = "none";
-      const tier = document.getElementById("tierBadge");
+        const tier = document.getElementById("tierBadge");
       if (tier) tier.className = "badge badge-borderline";
       const bullets = document.getElementById("rxBullets");
       if (bullets) bullets.replaceChildren();
@@ -2923,13 +2935,12 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   });
 
   document.getElementById("openUntreatedLdlBtn").addEventListener("click", () => {
-    fhExpanded = true;
-    updateProgressiveDisclosure();
-    render();
-    const untreatedInput = document.getElementById("fhUntreatedLdl");
-    if (untreatedInput) {
-      untreatedInput.focus();
-      untreatedInput.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    const panel = document.getElementById("previousUntreatedLdlPanel");
+    const input = document.getElementById("fhUntreatedLdl");
+    if (panel) panel.hidden = false;
+    if (input) {
+      input.focus();
+      input.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   });
 
@@ -2941,10 +2952,12 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   ["fhUntreatedLdl", "fhFamily", "fhClinical", "fhPhysical", "fhGenetic"].forEach((id) => {
     document.getElementById(id).addEventListener("input", () => {
       updateDLCNDisplay();
+      if (id === "fhUntreatedLdl" && Number(document.getElementById(id).value) > 4.9) fhExpanded = true;
       render();
     });
     document.getElementById(id).addEventListener("change", () => {
       updateDLCNDisplay();
+      if (id === "fhUntreatedLdl" && Number(document.getElementById(id).value) > 4.9) fhExpanded = true;
       render();
     });
   });
@@ -2982,26 +2995,12 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     } else {
       state.ldlMmol = v;
       err.classList.remove("show");
-      if (v > 4.9) {
+      if (v > 4.9 && ldlTreatmentStatus === "untreated") {
         fhExpanded = true;
       }
     }
     render();
     updateLdlWorkflowDisclosure();
-  });
-
-  document.getElementById("copyLdlToUntreated").addEventListener("click", () => {
-    const ldl = state.ldlMmol;
-    if (ldl === null || !Number.isFinite(ldl) || ldl <= 4.9) {
-      showToast("Enter LDL-C >4.9 mmol/L first");
-      return;
-    }
-    document.getElementById("fhUntreatedLdl").value = formatClinicalNumber(ldl);
-    fhExpanded = true;
-    updateDLCNDisplay();
-    render();
-    document.getElementById("severeLdlCard").scrollIntoView({ behavior: "smooth", block: "start" });
-    showToast("Copied — confirm this was a pre-treatment LDL-C");
   });
 
   document.getElementById("crclInput").addEventListener("input", (e) => {
