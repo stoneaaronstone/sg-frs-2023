@@ -860,7 +860,7 @@
     <a href="#severeLdlCard" id="workflowFhJump" hidden>3 · FH assessment</a>
     <a href="#partAGrid" id="workflowRiskJump">3 · SG-FRS</a>
     <a href="#clinicalWorkflowPanel">4 · Plan &amp; safety</a>
-    <a href="#triglycerideCard">6 · TG (optional)</a>
+    <a href="#triglycerideCard">5 · TG (optional)</a>
   </nav>
   <div class="section-banner">Step 0: Existing high-risk conditions (ACE Fig. 1)</div>
   <section class="card screening-card" id="screeningCard">
@@ -1204,9 +1204,9 @@
     <div id="treatmentMedicationWrap" hidden>
       <label class="mini-lbl" for="treatmentMedication">Recommended statin options</label>
       <select id="treatmentMedication"><option value="">Select statin…</option></select>
-      <div id="crclHostStatin"></div>
     </div>
     <div class="helper-note" id="treatmentChoiceNote" aria-live="polite">Complete the assessment to generate treatment options.</div>
+    <div id="crclHostStatin"></div>
 
   </section>
 
@@ -1247,7 +1247,7 @@
     <div class="medication-results" id="interactionResults" role="status" aria-live="polite">Select a statin and any concomitant medicines to view the corresponding ACE interaction notes.</div>
 
     <div class="renal-box pending" id="rosuRenalBox">
-      Select a statin to display its renal dosing considerations. The Cockcroft–Gault calculator can be used where relevant.
+      Select a statin to display its renal dosing considerations.
     </div>
     
   <div class="dose-inline" id="treatmentDoseCard" hidden>
@@ -1819,8 +1819,7 @@
     const card = document.getElementById("crclCard");
     const tgRaw = document.getElementById("tgInput")?.value?.trim() || "";
     const tg = tgRaw === "" ? null : Number(tgRaw);
-    const secondaryReviewed = Boolean(document.getElementById("tgSecondaryReviewed")?.checked);
-    const tgNeedsCrcl = Number.isFinite(tg) && tg > 4.5 && tg < 10 && secondaryReviewed;
+    const tgNeedsCrcl = Number.isFinite(tg) && tg > 4.5 && tg < 10;
     const drug = document.getElementById("treatmentMedication")?.value || "";
     const current = document.getElementById("currentStatin")?.value || "";
     const statinNeedsCrcl = [drug, current].some(statin =>
