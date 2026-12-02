@@ -381,8 +381,8 @@ test("reset clears FH risk-assessment controls and clinician confirmation", () =
 test("reset clears v1.9 LDL treatment workflow selections", () => {
   assert.match(inlineScript, /ldlTreatmentStatus = null;/);
   assert.match(inlineScript, /currentTherapyDuration = null;/);
-  assert.match(inlineScript, /currentHighIntensityNotTolerated").checked = false;/);
-  assert.match(inlineScript, /currentEzetimibe").checked = false;/);
+  assert.ok(inlineScript.includes('currentHighIntensityNotTolerated").checked = false;'));
+  assert.ok(inlineScript.includes('currentEzetimibe").checked = false;'));
 });
 
 test("release versions, manifest assets and orientation are aligned", () => {
