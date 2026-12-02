@@ -148,6 +148,41 @@
       gap: 12px;
       min-width: 0;
     }
+    .workflow-nav {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 1px 5px;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+    }
+    .workflow-nav a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      min-height: 36px;
+      padding: 7px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      background: #fff;
+      color: #1e293b;
+      font-size: 0.75rem;
+      font-weight: 700;
+      line-height: 1.2;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .workflow-nav a:hover,
+    .workflow-nav a:focus-visible {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      outline-offset: 2px;
+    }
+    .workflow-nav a[hidden] { display: none !important; }
+    main [id] { scroll-margin-top: 150px; }
+
     .section-banner {
       font-size: 0.74rem;
       font-weight: 800;
@@ -756,8 +791,14 @@
 
 <main>
   <p class="intro-note" style="margin:0;">Independent clinical calculator and reference toolkit supporting SG-FRS-2023 10-year cardiovascular risk estimation, ACE lipid management guidance, familial hypercholesterolaemia (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance calculation, and rosuvastatin renal dosing reference.</p>
+  <nav class="workflow-nav" aria-label="Jump to clinical workflow section">
+    <a href="#screeningCard">1 · Screen</a>
+    <a href="#partAGrid" id="workflowRiskJump">2 · SG-FRS</a>
+    <a href="#severeLdlCard">3 · LDL / FH</a>
+    <a href="#rxCard">4 · Guidance</a>
+  </nav>
   <div class="section-banner">Step 0: High-Risk Exclusion Screening (ACE Fig. 1)</div>
-  <section class="card screening-card">
+  <section class="card screening-card" id="screeningCard">
     <div class="field-header">
       <span class="field-title">Comorbidities / High-Risk Conditions</span>
       <span class="pt-pill" id="exclStatusPill">Primary Prev. Eligible</span>
@@ -1420,6 +1461,8 @@
 
   function updateProgressiveDisclosure(probableOrDefiniteFH = deriveProbableOrDefiniteFH()) {
     const sgFrsNotApplicable = isSgFrsNotApplicable(probableOrDefiniteFH);
+    const riskJump = document.getElementById("workflowRiskJump");
+    if (riskJump) riskJump.hidden = sgFrsNotApplicable;
     const fhPathwayActive = Boolean(!state.excl.ascvd && (state.excl.fh || probableOrDefiniteFH));
     const fhRiskAssessment = document.getElementById("fhRiskAssessment");
     // FH-specific target modifiers are relevant only when the FH pathway applies.
