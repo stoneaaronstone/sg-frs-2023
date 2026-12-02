@@ -343,6 +343,16 @@
       line-height: 1.4;
     }
 
+
+    .decision-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+    .clinician-decision-card textarea,
+    .clinician-decision-card input[type="text"] {
+      width:100%; min-height:42px; padding:9px 11px; font:inherit; font-size:.86rem;
+      color:var(--text); background:#f8fafc; border:1.5px solid var(--border); border-radius:10px;
+    }
+    .clinician-decision-card textarea { min-height:72px; resize:vertical; line-height:1.4; }
+    @media (max-width:480px) { .decision-grid { grid-template-columns:1fr; } }
+
     .renal-box {
       margin-top: 10px;
       padding: 11px 12px;
@@ -1057,7 +1067,64 @@
     </div>
   </section>
 
-  <section class="card crcl-card">
+  
+
+  <section class="card rx-card" id="rxCard">
+    <div class="field-header">
+      <span class="field-title">11. Clinical Guidance &amp; Starting Approach</span>
+      <span class="pt-pill" id="rxIntensityPill">Lifestyle First</span>
+    </div>
+    <div class="rx-heading" id="rxHeadline">Focus on Lifestyle Intervention</div>
+    <div class="rx-target" id="rxTarget">Ideal LDL-C Target: &lt; 3.4 mmol/L (&lt; 130 mg/dL)</div>
+    <div class="field-note pathway-tag" id="rxPathwayLabel">ACE pathway: SG-FRS</div>
+    <ul class="rx-list" id="rxBullets"></ul>
+    <div class="rx-inline-disclaimer"><strong>Decision support only:</strong> Individualise treatment with clinical judgement, secondary-cause review, renal/hepatic/interaction checks, and Singapore MOH ACE Lipid Management guidance (v1.1).</div>
+  </section>
+
+
+  <section class="card clinician-decision-card" id="clinicianDecisionCard">
+    <div class="field-header">
+      <span class="field-title">12. Clinician Review &amp; Treatment Decision</span>
+      <span class="pt-pill">Clinician-entered</span>
+    </div>
+    <p class="field-note">Review the calculated pathway, LDL-C target and clinical guidance above, then document the treatment decision. This section records clinician judgement; it does not prescribe, select a regimen or validate a dose.</p>
+    <div class="decision-grid">
+      <div>
+        <label class="mini-lbl" for="treatmentDecision">Treatment decision</label>
+        <select id="treatmentDecision">
+          <option value="">Not documented</option>
+          <option value="start">Start new lipid-lowering therapy</option>
+          <option value="continue">Continue current therapy</option>
+          <option value="modify">Modify current therapy</option>
+          <option value="defer">Defer treatment pending review</option>
+          <option value="no-treatment">No medication indicated / agreed</option>
+        </select>
+      </div>
+      <div>
+        <label class="mini-lbl" for="treatmentMedication">Medication selected by clinician</label>
+        <input type="text" id="treatmentMedication" maxlength="120" placeholder="e.g. atorvastatin" />
+      </div>
+      <div>
+        <label class="mini-lbl" for="treatmentDose">Dose</label>
+        <input type="text" id="treatmentDose" maxlength="80" placeholder="e.g. 10 mg" />
+      </div>
+      <div>
+        <label class="mini-lbl" for="treatmentFrequency">Frequency / instructions</label>
+        <input type="text" id="treatmentFrequency" maxlength="120" placeholder="e.g. once daily" />
+      </div>
+    </div>
+    <div style="margin-top:10px;">
+      <label class="mini-lbl" for="treatmentRationale">Clinical rationale / discussion</label>
+      <textarea id="treatmentRationale" rows="3" maxlength="1000" placeholder="Document shared decision-making, contraindications, patient preference or reason for deferring treatment."></textarea>
+    </div>
+    <div style="margin-top:10px;">
+      <label class="mini-lbl" for="treatmentMonitoring">Monitoring / follow-up plan</label>
+      <textarea id="treatmentMonitoring" rows="2" maxlength="500" placeholder="e.g. lipid profile and safety bloods; review interval"></textarea>
+    </div>
+    <div class="rx-inline-disclaimer">Confirm the selected drug, dose, contraindications, renal/hepatic considerations, interactions, pregnancy considerations where relevant, and monitoring against current Singapore product information and local guidance before prescribing.</div>
+  </section>
+
+<section class="card crcl-card">
     <div class="field-header">
       <label class="field-title" for="crclInput">10. Creatinine Clearance (CrCl, mL/min)</label>
       <span class="pt-pill" id="crclBandPill">Not Entered</span>
@@ -1113,21 +1180,11 @@
     </div>
   </section>
 
-  <section class="card rx-card" id="rxCard">
-    <div class="field-header">
-      <span class="field-title">11. Clinical Guidance &amp; Starting Approach</span>
-      <span class="pt-pill" id="rxIntensityPill">Lifestyle First</span>
-    </div>
-    <div class="rx-heading" id="rxHeadline">Focus on Lifestyle Intervention</div>
-    <div class="rx-target" id="rxTarget">Ideal LDL-C Target: &lt; 3.4 mmol/L (&lt; 130 mg/dL)</div>
-    <div class="field-note pathway-tag" id="rxPathwayLabel">ACE pathway: SG-FRS</div>
-    <ul class="rx-list" id="rxBullets"></ul>
-    <div class="rx-inline-disclaimer"><strong>Decision support only:</strong> Individualise treatment with clinical judgement, secondary-cause review, renal/hepatic/interaction checks, and Singapore MOH ACE Lipid Management guidance (v1.1).</div>
-  </section>
+
 
   <section class="card medication-card" id="medicationSafetyCard">
     <div class="field-header">
-      <span class="field-title">12. Statin Medication Safety Quick-check</span>
+      <span class="field-title">14. Statin Medication Safety Quick-check</span>
       <span class="pt-pill">ACE selected interactions</span>
     </div>
     <p class="field-note">Select the statin and relevant concomitant medicines to display selected interaction guidance from ACE Supplement 1, Table 3. This is a focused reference, not a comprehensive interaction checker.</p>
@@ -2148,6 +2205,10 @@
       `Guidance: ${headline} — ${targetLabel}`,
       `Clinician-entered FH flag: ${state.excl.fh ? "Yes" : "No"} | DLCN-derived FH flag: ${probableOrDefiniteFH ? `Yes (${dlcn.total}, ${dlcn.category})` : "No"}`,
       `DLCN: ${dlcn.assessed && dlcn.validUntreated ? `${dlcn.total} (${dlcn.category})` : "Not assessed / invalid input"}`,
+      `Clinician treatment decision: ${document.getElementById("treatmentDecision").selectedOptions[0]?.textContent || "Not documented"}`,
+      `Selected medication: ${document.getElementById("treatmentMedication").value.trim() || "Not entered"} | Dose: ${document.getElementById("treatmentDose").value.trim() || "Not entered"} | Frequency: ${document.getElementById("treatmentFrequency").value.trim() || "Not entered"}`,
+      `Clinical rationale: ${document.getElementById("treatmentRationale").value.trim() || "Not entered"}`,
+      `Monitoring / follow-up: ${document.getElementById("treatmentMonitoring").value.trim() || "Not entered"}`,
       `Renal safety: ${renal.shortNote}`,
       `FH / GAC alert:
 ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
@@ -2440,6 +2501,11 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     }
   });
 
+  document.getElementById("interactionStatin").addEventListener("change", renderStatinInteractionCheck);
+  document.querySelectorAll("#interactionMedicines input").forEach((input) => {
+    input.addEventListener("change", renderStatinInteractionCheck);
+  });
+
   document.getElementById("resetBtn").addEventListener("click", () => {
     state = { ...defaultState, excl: { ...defaultState.excl }, enhancers: [] };
     fhExpanded = false;
@@ -2458,6 +2524,13 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     document.getElementById("cgSex").value = "male";
     document.getElementById("cgWeight").value = "";
     document.getElementById("cgScr").value = "";
+    document.getElementById("treatmentDecision").value = "";
+    ["treatmentMedication", "treatmentDose", "treatmentFrequency", "treatmentRationale", "treatmentMonitoring"].forEach((id) => {
+      document.getElementById(id).value = "";
+    });
+    document.getElementById("interactionStatin").value = "";
+    document.querySelectorAll("#interactionMedicines input").forEach((input) => { input.checked = false; });
+    document.getElementById("interactionResults").textContent = "Select a statin and any concomitant medicines to view the corresponding ACE interaction notes.";
     document.getElementById("cgUnit").value = "umol";
     previousCgUnit = "umol";
     syncCgScrUnitAttributes();
