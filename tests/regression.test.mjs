@@ -382,7 +382,8 @@ test("reset clears FH risk-assessment controls and clinician confirmation", () =
   assert.match(inlineScript, /"ckdDialysis", "fhClinicalConfirmed"\]\.forEach/);
   assert.match(inlineScript, /"ascvdAcs", "ascvdOther"[\s\S]*?\.forEach/);
   assert.match(inlineScript, /document\.getElementById\("ascvdOther"\)\.checked = false/);
-  assert.doesNotMatch(html, /id="interactionReviewConfirmed"/);\n  assert.doesNotMatch(inlineScript, /interactionReviewConfirmed/);
+  assert.doesNotMatch(html, /id="interactionReviewConfirmed"/);
+  assert.doesNotMatch(inlineScript, /interactionReviewConfirmed/);
 });
 
 test("reset clears v1.9 LDL treatment workflow selections", () => {
