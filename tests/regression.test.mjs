@@ -584,7 +584,7 @@ test("v1.9 pitavastatin optimisation respects the ACE renal dose ceiling", () =>
   };
   const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
   functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
-  assert.match(elements.treatmentStrategyOutput.innerHTML, /Consider adding ezetimibe 10 mg once daily/i);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /switching to high-intensity atorvastatin 40–80 mg or rosuvastatin 20 mg/i);
   assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /increase pitavastatin/i);
 });
 
