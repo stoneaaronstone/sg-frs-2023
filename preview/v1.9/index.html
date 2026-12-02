@@ -1,7 +1,3 @@
----
-layout: null
-permalink: /preview/v1.9/index.html
----
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,9 +9,9 @@ permalink: /preview/v1.9/index.html
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SG-FRS 2023" />
-  <title>SG-FRS-2023 Calculator — v1.9 Preview | Singapore Cardiovascular Risk &amp; Lipid Management</title>
+  <title>SG-FRS-2023 Calculator | Singapore Cardiovascular Risk &amp; Lipid Management</title>
   <meta name="description" content="Free independent SG-FRS-2023 cardiovascular risk calculator with ACE lipid management guidance, familial hypercholesterolaemia (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance and statin-specific renal dosing guidance." />
-  <meta name="robots" content="noindex, nofollow" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://stoneaaronstone.github.io/sg-frs-2023/" />
   <meta property="og:title" content="SG-FRS-2023 Calculator | Singapore Cardiovascular Risk &amp; Lipid Management" />
   <meta property="og:description" content="Free independent SG-FRS-2023 cardiovascular risk calculator with ACE lipid management guidance, familial hypercholesterolaemia (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance and statin-specific renal dosing guidance." />
@@ -38,7 +34,7 @@ permalink: /preview/v1.9/index.html
   }
   </script>
   <link rel="manifest" href="manifest.json" />
-  
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
     :root {
       --bg: #f1f5f9;
@@ -223,7 +219,6 @@ permalink: /preview/v1.9/index.html
     .clinical-workflow-panel > .card { border: 0 !important; box-shadow: none !important; background: transparent !important; border-radius: 0; padding: 0; }
     .clinical-workflow-panel > .card:not([hidden]) ~ .card:not([hidden]) { border-top: 1px solid #e2e8f0 !important; padding-top: 14px; margin-top: 14px; }
     .clinical-workflow-panel > .rx-card { border-left: 0; }
-    .clinical-workflow-panel .rx-inline-disclaimer { margin-top: 9px; }
     .clinical-recommendation-details { margin-top: 14px; padding: 12px 14px; border-top: 1px solid #e2e8f0; color: var(--text); font-size: 0.84rem; line-height: 1.55; }
     .clinical-recommendation-details[hidden] { display: none !important; }
     .clinical-recommendation-details ul { margin: 8px 0 0; padding-left: 19px; }
@@ -385,14 +380,7 @@ permalink: /preview/v1.9/index.html
     .rx-list li { margin-bottom: 6px; }
 
     .dose-inline { margin-top: 12px; padding-top: 12px; border-top: 1px solid #e2e8f0; }
-  .rx-inline-disclaimer {
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid #e2e8f0;
-      font-size: 0.74rem;
-      color: var(--muted);
-      line-height: 1.4;
-    }
+
 
 
     #treatmentMedicationWrap { margin-top:10px; }
@@ -833,8 +821,6 @@ permalink: /preview/v1.9/index.html
 </head>
 <body>
 
-<div role="note" aria-label="Development preview warning" style="padding:9px 14px;background:#7c2d12;color:#fff;font-size:0.78rem;font-weight:700;line-height:1.4;text-align:center;">DEVELOPMENT PREVIEW — For workflow testing only. Not validated for clinical use; independently verify decisions against current guidelines and local protocols.</div>
-
 <header>
   <div class="header-top">
     <div>
@@ -864,12 +850,14 @@ permalink: /preview/v1.9/index.html
 
 <main>
   <p class="intro-note" style="margin:0;">Independent clinical calculator and reference toolkit supporting SG-FRS-2023 10-year cardiovascular risk estimation, ACE lipid management guidance, familial hypercholesterolaemia (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance calculation, and statin-specific renal dosing guidance.</p>
+  <section class="card" aria-label="How to use this calculator"><div class="field-title">How to use</div><ol style="margin:7px 0 0;padding-left:20px;font-size:.82rem;line-height:1.5;color:#334155;"><li>Enter conditions and current LDL-C.</li><li>Complete the risk / FH assessment and review the LDL-C target.</li><li>For treated patients, enter the current regimen and select a treatment option and dose if indicated.</li><li>Use the separate CrCl calculator when renal dosing is relevant; TG assessment is optional.</li></ol></section>
   <nav class="workflow-nav" aria-label="Jump to clinical workflow section">
     <a href="#screeningCard">1 · Conditions</a>
     <a href="#ldlCard">2 · LDL-C</a>
     <a href="#severeLdlCard" id="workflowFhJump" hidden>3 · FH assessment</a>
     <a href="#partAGrid" id="workflowRiskJump">3 · SG-FRS</a>
     <a href="#clinicalWorkflowPanel">4 · Plan &amp; safety</a>
+    <a href="#crclCard">5 · CrCl</a>
     <a href="#triglycerideCard">6 · TG (optional)</a>
   </nav>
   <div class="section-banner">Step 0: Existing high-risk conditions (ACE Fig. 1)</div>
@@ -922,12 +910,18 @@ permalink: /preview/v1.9/index.html
     <div class="ldl-entry-layout">
       <div>
         <input type="number" id="ldlInput" min="0.2" max="20" step="any" placeholder="e.g. 3.6 mmol/L" />
-        <button type="button" class="untreated-ldl-link" id="openUntreatedLdlBtn" hidden>Have a previous untreated LDL-C result? Enter it for FH assessment.</button>
         <div class="error-text" id="ldlError">Enter a valid LDL-C between 0.2 and 20.0 mmol/L.</div>
         <div id="previousUntreatedLdlPanel" class="fh-panel" hidden style="margin-top:10px;">
           <label class="mini-lbl" for="fhUntreatedLdl">Documented pre-treatment (untreated) LDL-C for DLCN (mmol/L)</label>
           <input type="number" id="fhUntreatedLdl" min="0" max="20" step="0.1" placeholder="Enter documented pre-treatment result" />
           <div class="helper-note">Use the highest documented untreated LDL-C, supported by a laboratory result where possible. This value is used for DLCN scoring; do not enter an on-treatment result here.</div>
+        </div>
+        <div class="fh-panel" style="margin-top:10px;">
+          <strong style="font-size:0.84rem;">Separate historical LDL-C record for MOH GAC referral (not used for DLCN scoring)</strong>
+          <label class="mini-lbl" for="fhHistoricalGacLdl" style="margin-top:8px;">Documented historical LDL-C (mmol/L)</label>
+          <input type="number" id="fhHistoricalGacLdl" min="0.2" max="20" step="0.1" placeholder="Enter historical laboratory result" />
+          <label class="chk-item" style="margin-top:8px;"><input type="checkbox" id="fhHistoricalGacVerified" /><span>Verified on an objective medical / laboratory report</span></label>
+          <div class="helper-note">MOH's FAQ recognises historical LDL-C ≥5.5 mmol/L even when the patient's current LDL-C is lower, regardless of current treatment status. Keep this separate from untreated LDL-C used for DLCN scoring.</div>
         </div>
       </div>
       <div class="helper-note">Enter the current measured LDL-C and select whether it was measured on treatment. LDL-C &gt;4.9 mmol/L triggers FH / secondary-cause assessment whether treated or untreated. If treated, the pre-treatment LDL-C field appears automatically; enter a documented baseline if available. Never use the treated value as untreated DLCN input.</div>
@@ -956,7 +950,7 @@ permalink: /preview/v1.9/index.html
     </div>
     <div class="fh-panel fh-risk-assessment" id="fhRiskAssessment">
       <strong style="font-size:0.84rem;">FH LDL-C target: additional cardiovascular risk assessment</strong>
-      <div class="field-note">Complete these FH-specific fields even when the SG-FRS section is hidden. A positive additional risk factor is sufficient for the more intensive FH target; the less intensive target is only considered when age is ≤40 and all listed risk factors have been assessed and are absent. DM and CKD are taken from the condition flags above.</div>
+      <div class="field-note">Complete these FH-specific fields even when the SG-FRS section is hidden. A positive additional risk factor is sufficient for the more intensive FH target. The less intensive target is considered when age is ≤40 and no additional cardiovascular risk factors are identified. Assess smoking, hypertension, DM and CKD; count subclinical atherosclerosis if already identified, but routine imaging is not required. DM and CKD are taken from the condition flags above.</div>
       <div class="fh-grid">
         <div><label class="mini-lbl" for="fhRiskSmoking">Current smoking status</label><select id="fhRiskSmoking"><option value="">Not assessed</option><option value="yes">Current smoker</option><option value="no">Not currently smoking</option></select></div>
         <div><label class="mini-lbl" for="fhRiskHypertension">Hypertension</label><select id="fhRiskHypertension"><option value="">Not assessed</option><option value="yes">Diagnosed hypertension (treated or untreated)</option><option value="no">No known hypertension</option></select></div>
@@ -969,12 +963,13 @@ permalink: /preview/v1.9/index.html
       <div class="helper-note">An LDL-C &gt;4.9 mmol/L triggers this FH assessment. Exclude secondary causes and evaluate clinically; LDL-C alone does not diagnose FH. An LDL-C value &le;4.9 mmol/L does not exclude FH, especially in patients already on lipid-lowering therapy. Complete this screen before SG-FRS where possible; it supports clinical assessment and does not establish or exclude FH.</div>
       <div class="fh-panel">
         <strong style="font-size:0.84rem;">Dutch Lipid Clinic Network (DLCN) estimate</strong>
-        <div class="field-note">Use the highest applicable score within each clinical domain. Enter an untreated / pre-treatment LDL-C; do not use an on-treatment value for LDL scoring. Premature coronary disease: men &lt;55 years, women &lt;60 years. Premature cerebral / peripheral vascular disease: men &lt;55 years, women &lt;60 years.</div>
+        <div class="field-note">Use the highest applicable score within each clinical domain. Mark each domain as assessed only after reviewing it; leave it as “Not assessed” if information is unavailable. Enter an untreated / pre-treatment LDL-C; do not use an on-treatment value for LDL scoring. Premature coronary disease: men &lt;55 years, women &lt;60 years. Premature cerebral / peripheral vascular disease: men &lt;55 years, women &lt;60 years.</div>
         <div class="fh-grid">
           <div>
             <label class="mini-lbl" for="fhFamily">Family history (highest applicable)</label>
             <select id="fhFamily">
-              <option value="0">None / unknown (0)</option>
+              <option value="">Not assessed</option>
+              <option value="0">Assessed: no qualifying family history (0)</option>
               <option value="1">1st-degree relative premature ASCVD or LDL-C &gt;95th percentile (1)</option>
               <option value="2">1st-degree relative tendon xanthoma / corneal arcus, or child &lt;18 with LDL-C &gt;95th percentile (2)</option>
             </select>
@@ -982,7 +977,8 @@ permalink: /preview/v1.9/index.html
           <div>
             <label class="mini-lbl" for="fhClinical">Personal clinical history (highest)</label>
             <select id="fhClinical">
-              <option value="0">None (0)</option>
+              <option value="">Not assessed</option>
+              <option value="0">Assessed: no qualifying personal history (0)</option>
               <option value="1">Premature cerebral / peripheral vascular disease (1)</option>
               <option value="2">Premature coronary artery disease (2)</option>
             </select>
@@ -990,13 +986,15 @@ permalink: /preview/v1.9/index.html
           <div>
             <label class="mini-lbl" for="fhPhysical">Physical examination (highest)</label>
             <select id="fhPhysical">
-              <option value="0">None / not assessed (0)</option>
+              <option value="">Not assessed</option>
+              <option value="0">Examined: no qualifying physical signs (0)</option>
               <option value="4">Corneal arcus before age 45 (4)</option>
               <option value="6">Tendon xanthomata (6)</option>
             </select>
           </div>
         </div>
-        <label class="chk-item"><input type="checkbox" id="fhGenetic" /><span>Pathogenic variant in LDLR, APOB or PCSK9 (+8 DLCN points)</span></label>
+        <label class="chk-item"><input type="checkbox" id="fhGenetic" /><span>Pathogenic or likely pathogenic variant in LDLR, APOB or PCSK9 (+8 DLCN points)</span></label>
+        <div class="field-note">Select only when a clinical genetic report classifies the variant as pathogenic or likely pathogenic. Do not score a variant of uncertain significance (VUS), likely benign or benign variant.</div>
         <div class="fh-result" id="fhScoreResult" aria-live="polite">DLCN score: not assessed. Enter untreated LDL-C and clinical history where known.</div>
         <label class="chk-item" style="margin-top:10px;"><input type="checkbox" id="fhClinicalConfirmed" /><span><strong>Clinician-confirmed FH</strong> — activate the FH-specific target and management pathway</span></label>
       </div>
@@ -1012,7 +1010,7 @@ permalink: /preview/v1.9/index.html
         </div>
         <div class="field-note">Checklist only: checked items mean reviewed / considered, not that the cause is present or excluded. Investigate according to history and examination.</div>
       </div>
-      <div class="helper-note"><strong>Referral and genetic-testing pathway (Singapore):</strong><ul><li><strong>Clinical suspicion:</strong> LDL-C &gt;4.9 mmol/L after excluding secondary causes, or a DLCN score suggesting possible / probable / definite FH, warrants clinical FH assessment. Consider referral to a lipid specialist / relevant SOC for further evaluation.</li><li><strong>MOH National FH Genetic Testing Programme (GAC):</strong> Consider GAC referral only if the patient is a Singapore Citizen / PR and has a clearly documented LDL-C ≥5.5 mmol/L (including an objectively documented historical pre-treatment result). GAC referral and subsidy requirements are separate; use the current MOH referral pathway.</li><li><strong>Below GAC threshold:</strong> Do not refer to GAC solely for subsidised testing if LDL-C is &gt;4.9 but &lt;5.5 mmol/L. If clinical suspicion remains and genetic testing may change management, consider referral to an appropriate specialist outside the GAC for further evaluation / possible testing.</li><li><strong>After a pathogenic / likely pathogenic variant:</strong> discuss cascade testing of first-degree biological relatives through the appropriate pathway.</li></ul><strong>Important:</strong> A high on-treatment LDL-C triggers assessment but must not be entered as untreated LDL-C for DLCN scoring. Verify the actual documented LDL result and eligibility before referral.</div>
+      <div class="helper-note"><strong>Referral and genetic-testing pathway (Singapore):</strong><ul><li><strong>Clinical suspicion:</strong> LDL-C &gt;4.9 mmol/L after excluding secondary causes, or a DLCN score suggesting possible / probable / definite FH, warrants clinical FH assessment. Consider referral to a lipid specialist / relevant SOC for further evaluation.</li><li><strong>MOH National FH Genetic Testing Programme (GAC):</strong> Consider GAC referral only if the patient is a Singapore Citizen / PR and has a current or objectively documented historical LDL-C ≥5.5 mmol/L. A historical result remains relevant even if the current LDL-C is lower and regardless of the patient's current lipid-lowering treatment status. Verify the report and current programme eligibility before referral.</li><li><strong>Below GAC threshold:</strong> Do not refer to GAC solely for subsidised testing if LDL-C is &gt;4.9 but &lt;5.5 mmol/L. If clinical suspicion remains and genetic testing may change management, consider referral to an appropriate specialist outside the GAC for further evaluation / possible testing.</li><li><strong>After a pathogenic / likely pathogenic variant:</strong> discuss cascade testing of first-degree biological relatives through the appropriate pathway.</li></ul><strong>Important:</strong> A high on-treatment LDL-C triggers assessment but must not be entered as untreated LDL-C for DLCN scoring. Verify the actual documented LDL result and eligibility before referral.</div>
     </div>
   </section>
 
@@ -1139,7 +1137,7 @@ permalink: /preview/v1.9/index.html
 
 <section class="card clinical-workflow-panel" id="clinicalWorkflowPanel" hidden aria-label="Clinical recommendation and medication safety">
     <div class="workflow-panel-heading">Clinical recommendation &amp; treatment plan</div>
-    <p class="workflow-panel-intro">Your target, next step and relevant medication-safety checks are grouped here. Only sections relevant to this patient are shown.</p>
+    <p class="workflow-panel-intro">Review the target, treatment recommendation and medication safety checks below.</p>
     <section class="card rx-card" id="rxCard" hidden>
     <div class="field-header">
       <span class="field-title">LDL-C Target Recommendation</span>
@@ -1149,7 +1147,7 @@ permalink: /preview/v1.9/index.html
     <div class="rx-target" id="rxTarget">Ideal LDL-C Target: &lt; 3.4 mmol/L (&lt; 130 mg/dL)</div>
     <div class="field-note pathway-tag" id="rxPathwayLabel">ACE pathway: SG-FRS</div>
     <div class="clinical-recommendation-details" id="clinicalRecommendationTop" hidden></div>
-    <div class="rx-inline-disclaimer"><strong>Decision support only:</strong> Individualise treatment with clinical judgement and current Singapore MOH ACE Lipid Management guidance.</div>
+
   </section>
 
 <section class="card" id="currentTherapyCard" hidden>
@@ -1199,19 +1197,66 @@ permalink: /preview/v1.9/index.html
       <span class="field-title">Treatment Options</span>
       <span class="pt-pill" id="treatmentIntensityPill">Awaiting recommendation</span>
     </div>
-    <p class="field-note">Options appear when the measured LDL-C is above the recommended target and the current treatment status has been assessed. Select an agent to review dose options and relevant safety checks. The final prescribing decision remains with the clinician.</p>
+    <p class="field-note">Select a statin, review the dose options and check the safety panel.</p>
     <div class="medication-results" id="treatmentStrategyOutput" aria-live="polite">Complete the LDL-C and treatment-status assessment to generate next-step options.</div>
     <div id="treatmentMedicationWrap" hidden>
       <label class="mini-lbl" for="treatmentMedication">Recommended statin options</label>
       <select id="treatmentMedication"><option value="">Select statin…</option></select>
     </div>
     <div class="helper-note" id="treatmentChoiceNote" aria-live="polite">Complete the assessment to generate treatment options.</div>
-    <div class="rx-inline-disclaimer">Decision support only. Confirm the indication, patient factors, product information, contraindications and monitoring before prescribing. Do not enter patient names, identifiers or clinical notes.</div>
+
   </section>
 
-<section class="card crcl-card" id="crclCard" hidden>
+<section class="card medication-card" id="medicationSafetyCard" hidden>
     <div class="field-header">
-      <label class="field-title" for="crclInput">Creatinine clearance (CrCl, mL/min)</label>
+      <span class="field-title">Drug Interaction Check</span>
+      <span class="pt-pill">ACE selected interactions</span>
+    </div>
+    <p class="field-note"><strong>Additional safety prompt.</strong> The selected statin is linked automatically. Select relevant concomitant medicines to surface ACE-listed interactions; this focused ACE-table reference is not a comprehensive interaction checker and does not replace full medication reconciliation.</p>
+    <div class="med-check-grid">
+      <div>
+        <select id="interactionStatin" aria-hidden="true" tabindex="-1" style="display:none">
+          <option value="">Select statin…</option><option value="atorvastatin">Atorvastatin</option><option value="lovastatin">Lovastatin</option><option value="pitavastatin">Pitavastatin</option><option value="pravastatin">Pravastatin</option><option value="rosuvastatin">Rosuvastatin</option><option value="simvastatin">Simvastatin</option>
+        </select>
+      </div>
+      <div>
+        <label class="mini-lbl" for="interactionMedicines">Concomitant medicines (select all that apply)</label>
+        <div class="medication-options" id="interactionMedicines">
+          <label><input type="checkbox" value="colchicine" /> Colchicine</label>
+          <label><input type="checkbox" value="gemfibrozil" /> Gemfibrozil</label>
+          <label><input type="checkbox" value="fenofibrate" /> Fenofibrate</label>
+          <label><input type="checkbox" value="clarithromycin" /> Clarithromycin (oral)</label>
+          <label><input type="checkbox" value="erythromycin" /> Erythromycin (oral)</label>
+          <label><input type="checkbox" value="fluconazole" /> Fluconazole (oral)</label>
+          <label><input type="checkbox" value="itraconazole" /> Itraconazole</label>
+          <label><input type="checkbox" value="amlodipine" /> Amlodipine</label>
+          <label><input type="checkbox" value="amiodarone" /> Amiodarone</label>
+          <label><input type="checkbox" value="diltiazem" /> Diltiazem</label>
+          <label><input type="checkbox" value="verapamil" /> Verapamil</label>
+          <label><input type="checkbox" value="ticagrelor" /> Ticagrelor</label>
+          <label><input type="checkbox" value="clopidogrel" /> Clopidogrel</label>
+          <label><input type="checkbox" value="sacubitril-valsartan" /> Sacubitril / valsartan</label>
+          <label><input type="checkbox" value="nirmatrelvir-ritonavir" /> Nirmatrelvir / ritonavir (Paxlovid)</label>
+        </div>
+      </div>
+    </div>
+    
+    <div class="medication-results" id="interactionResults" role="status" aria-live="polite">Select a statin and any concomitant medicines to view the corresponding ACE interaction notes.</div>
+    
+  <div class="dose-inline" id="treatmentDoseCard" hidden>
+    <div class="field-header"><span class="field-title">Dose selection</span><span class="pt-pill" id="treatmentDosePill">Awaiting selection</span></div>
+    <label class="mini-lbl" for="treatmentDose">Dose / frequency</label>
+    <select id="treatmentDose"><option value="">Select dose…</option></select>
+    <div class="helper-note" id="treatmentDoseStatus" aria-live="polite">Select a statin to view dose options.</div>
+  </div>
+  <div class="renal-box pending" id="selectedTreatmentSummary" hidden aria-live="polite"><strong>Recommended treatment option:</strong> <span id="selectedTreatmentSummaryText"></span></div>
+  </section>
+  <div class="clinical-recommendation-details" id="clinicalRecommendationBottom" hidden></div>
+  </section>
+
+  <section class="card crcl-card" id="crclCard">
+    <div class="field-header">
+      <label class="field-title" for="crclInput">Cockcroft–Gault creatinine clearance</label>
       <span class="pt-pill" id="crclBandPill">Not Entered</span>
     </div>
     <input type="number" id="crclInput" min="1" max="250" step="any" placeholder="Enter verified CrCl manually if needed" />
@@ -1273,54 +1318,6 @@ permalink: /preview/v1.9/index.html
     </div>
   </section>
 
-
-
-  <section class="card medication-card" id="medicationSafetyCard" hidden>
-    <div class="field-header">
-      <span class="field-title">Drug Interaction Check</span>
-      <span class="pt-pill">ACE selected interactions</span>
-    </div>
-    <p class="field-note"><strong>Additional safety prompt.</strong> The selected statin is linked automatically. Select relevant concomitant medicines to surface ACE-listed interactions; this focused ACE-table reference is not a comprehensive interaction checker and does not replace full medication reconciliation.</p>
-    <div class="med-check-grid">
-      <div>
-        <select id="interactionStatin" aria-hidden="true" tabindex="-1" style="display:none">
-          <option value="">Select statin…</option><option value="atorvastatin">Atorvastatin</option><option value="lovastatin">Lovastatin</option><option value="pitavastatin">Pitavastatin</option><option value="pravastatin">Pravastatin</option><option value="rosuvastatin">Rosuvastatin</option><option value="simvastatin">Simvastatin</option>
-        </select>
-      </div>
-      <div>
-        <label class="mini-lbl" for="interactionMedicines">Concomitant medicines (select all that apply)</label>
-        <div class="medication-options" id="interactionMedicines">
-          <label><input type="checkbox" value="colchicine" /> Colchicine</label>
-          <label><input type="checkbox" value="gemfibrozil" /> Gemfibrozil</label>
-          <label><input type="checkbox" value="fenofibrate" /> Fenofibrate</label>
-          <label><input type="checkbox" value="clarithromycin" /> Clarithromycin (oral)</label>
-          <label><input type="checkbox" value="erythromycin" /> Erythromycin (oral)</label>
-          <label><input type="checkbox" value="fluconazole" /> Fluconazole (oral)</label>
-          <label><input type="checkbox" value="itraconazole" /> Itraconazole</label>
-          <label><input type="checkbox" value="amlodipine" /> Amlodipine</label>
-          <label><input type="checkbox" value="amiodarone" /> Amiodarone</label>
-          <label><input type="checkbox" value="diltiazem" /> Diltiazem</label>
-          <label><input type="checkbox" value="verapamil" /> Verapamil</label>
-          <label><input type="checkbox" value="ticagrelor" /> Ticagrelor</label>
-          <label><input type="checkbox" value="clopidogrel" /> Clopidogrel</label>
-          <label><input type="checkbox" value="sacubitril-valsartan" /> Sacubitril / valsartan</label>
-          <label><input type="checkbox" value="nirmatrelvir-ritonavir" /> Nirmatrelvir / ritonavir (Paxlovid)</label>
-        </div>
-      </div>
-    </div>
-    <div class="helper-note" style="margin-top:10px;"><strong>Clinical responsibility:</strong> Reconcile the complete medication list and check a comprehensive interaction resource. This focused ACE-table panel is an additional safety prompt, not a medication-reconciliation attestation or prescribing gate.</div>
-    <div class="medication-results" id="interactionResults" role="status" aria-live="polite">Select a statin and any concomitant medicines to view the corresponding ACE interaction notes.</div>
-    <div class="helper-note">A medicine not listed here may still interact. Check the complete current Singapore product information and a comprehensive interaction resource before prescribing. Consider renal/hepatic function, dose, duration, patient-specific risk and the full medication list. Do not use this panel as a substitute for pharmacist or specialist advice.</div>
-  <div class="dose-inline" id="treatmentDoseCard" hidden>
-    <div class="field-header"><span class="field-title">Dose selection</span><span class="pt-pill" id="treatmentDosePill">Awaiting selection</span></div>
-    <label class="mini-lbl" for="treatmentDose">Dose / frequency</label>
-    <select id="treatmentDose"><option value="">Select dose…</option></select>
-    <div class="helper-note" id="treatmentDoseStatus" aria-live="polite">Select a statin to view dose options.</div>
-  </div>
-  </section>
-  <div class="clinical-recommendation-details" id="clinicalRecommendationBottom" hidden></div>
-  </section>
-
   <section class="card" id="triglycerideCard">
     <div class="tg-section-heading">
       <div>
@@ -1337,9 +1334,9 @@ permalink: /preview/v1.9/index.html
         <input type="number" id="tgInput" min="0" max="100" step="any" placeholder="e.g. 5.2" />
       </div>
       <div>
-        <label class="mini-lbl" for="tgCrclInput">Cockcroft–Gault CrCl (mL/min)</label>
-        <input type="number" id="tgCrclInput" min="1" max="250" step="any" placeholder="Required before fenofibrate dosing" />
-        <button type="button" class="untreated-ldl-link" id="tgUseCrclBtn">Use CrCl entered in the statin safety section</button>
+        <label class="mini-lbl" for="tgCrclInput">CrCl for fenofibrate (mL/min)</label>
+        <input type="number" id="tgCrclInput" min="1" max="250" step="any" placeholder="Auto-filled from CrCl calculator; editable" />
+        <div class="helper-note">Automatically uses the CrCl calculated or entered above. You can edit this value if a separately verified result is required.</div>
       </div>
     </div>
     <div class="fh-grid" style="margin-top:8px;">
@@ -1389,7 +1386,8 @@ permalink: /preview/v1.9/index.html
       Install this app
     </button>
   </div>
-</main>
+<details class="card" id="clinicalGuidanceDetails" style="margin-top:12px;"><summary style="font-weight:750;cursor:pointer;">Clinical guidance, limitations &amp; safety notes</summary><div id="clinicalGuidanceContent" class="clinical-recommendation-details" style="padding-left:0;padding-right:0;"></div><p class="helper-note">Decision support only. Confirm the indication, patient factors, current Singapore product information, contraindications and monitoring before prescribing. Do not enter patient identifiers.</p><p class="helper-note">The interaction panel covers selected ACE-listed interactions only. Reconcile the full medication list and check a comprehensive interaction resource; medicines not listed may still interact. It is not a medication-reconciliation attestation or prescribing gate. Consider renal and hepatic function, dose, duration and patient-specific risk.</p></details>
+  </main>
 
 <div class="toast" id="toast">Copied</div>
 
@@ -1888,7 +1886,7 @@ permalink: /preview/v1.9/index.html
     const renalPending = (rosu || pitava) && !crclValid;
     const pitavaOutsideAceRange = pitava && crclValid && state.crcl < 15;
     const pitavaRenalDoseBand = pitava && crclValid && state.crcl >= 15 && state.crcl <= 60;
-    crclCard.hidden = !crclRelevant;
+    crclCard.hidden = false;
     doseCard.hidden = !drug || renalBlocked || renalPending || pitavaOutsideAceRange;
 
     let doses = drug ? (STATIN_DOSE_OPTIONS[currentStatinIntensity]?.[drug] || []) : [];
@@ -2040,6 +2038,7 @@ permalink: /preview/v1.9/index.html
     medCard.hidden = !interactionDrug;
     if (!drug) document.getElementById("interactionResults").textContent = "Select a statin to view interaction guidance.";
     renderStatinInteractionCheck();
+    updateSelectedTreatmentSummary();
   }
 
   function formatClinicalNumber(value) {
@@ -2050,6 +2049,9 @@ permalink: /preview/v1.9/index.html
   function updateLdlFhAlert(ldl) {
     const alertBox = document.getElementById("ldlFhAlert");
     const historicalRaw = document.getElementById("fhUntreatedLdl").value.trim();
+    const gacHistoricalRaw = document.getElementById("fhHistoricalGacLdl").value.trim();
+    const gacHistoricalValue = gacHistoricalRaw === "" ? null : Number(gacHistoricalRaw);
+    const gacHistoricalVerified = document.getElementById("fhHistoricalGacVerified").checked;
     const currentRaw = document.getElementById("ldlInput").value.trim();
     const currentValue = currentRaw === "" ? null : Number(currentRaw);
     const historicalValue = historicalRaw === "" ? null : Number(historicalRaw);
@@ -2062,13 +2064,14 @@ permalink: /preview/v1.9/index.html
     const currentSevere = currentValid && ldlTreatmentStatus === "untreated" && ldl > 4.9;
     const currentTreatedSevere = currentValid && ldlTreatmentStatus === "treated" && ldl > 4.9;
     const untreatedSevere = untreatedValid && untreated > 4.9;
-    const currentGac = currentValid && ldlTreatmentStatus === "untreated" && ldl >= 5.5;
-    const historicalGac = untreatedValid && untreated >= 5.5;
+    const currentGac = currentValid && ldl >= 5.5;
+    const historicalGacCandidate = gacHistoricalValue !== null && Number.isFinite(gacHistoricalValue) && gacHistoricalValue >= 5.5 && gacHistoricalValue <= 20;
+    const historicalGac = historicalGacCandidate && gacHistoricalVerified;
 
     alertBox.classList.remove("show");
     alertBox.innerHTML = "";
 
-    if (!currentSevere && !currentTreatedSevere && !untreatedSevere && !currentGac && !historicalGac) return;
+    if (!currentSevere && !currentTreatedSevere && !untreatedSevere && !currentGac && !historicalGacCandidate) return;
 
     const severeSources = [];
     if (currentSevere) severeSources.push(`current untreated LDL-C ${formatClinicalNumber(ldl)} mmol/L`);
@@ -2077,14 +2080,17 @@ permalink: /preview/v1.9/index.html
     let message = "";
     if (severeSources.length) {
       message = `<strong>FH / secondary-cause assessment indicated:</strong> ${severeSources.join(" and ")} exceed 4.9 mmol/L. Review secondary causes and assess for FH using DLCN or Simon Broome criteria. LDL-C alone does not establish an FH diagnosis.`;
-      if (currentTreatedSevere && !untreatedSevere) message += `<br><strong>Important:</strong> A treated LDL-C may be falsely low relative to the untreated baseline. It is a valid trigger for assessment, but do not enter it as untreated LDL-C or use it for DLCN LDL points / untreated-LDL referral thresholds. Seek a documented pre-treatment result where available; otherwise interpret the DLCN score as potentially underestimated.`;
+      if (currentTreatedSevere && !untreatedSevere) message += `<br><strong>Important:</strong> A treated LDL-C may be falsely low relative to the untreated baseline. It is a valid trigger for assessment, but do not enter it as untreated LDL-C or use it for DLCN LDL points. Seek a documented pre-treatment result where available; otherwise interpret the DLCN score as potentially underestimated.`;
     }
 
+    if (historicalGacCandidate && !gacHistoricalVerified) {
+      message += `${message ? "<br><br>" : ""}<strong>Historical GAC result needs verification:</strong> LDL-C ${formatClinicalNumber(gacHistoricalValue)} mmol/L reaches the numerical threshold, but confirm it against an objective medical / laboratory report before considering referral.`;
+    }
     if (currentGac || historicalGac) {
       const sources = [];
       if (currentGac) sources.push(`current measured LDL-C ${formatClinicalNumber(ldl)} mmol/L`);
-      if (historicalGac) sources.push(`documented historical untreated LDL-C ${formatClinicalNumber(untreated)} mmol/L`);
-      message += `${message ? "<br><br>" : ""}<strong>MOH Genomic Assessment Centre (GAC) LDL-C threshold reached:</strong> ${sources.join(" and ")} meet the ≥5.5 mmol/L threshold. A historical result must be supported by an objective laboratory report and be clearly documented as pre-treatment. Consider referral only if current Singapore Citizen / PR and programme eligibility criteria are met. This is a referral criterion, not an FH diagnosis.`;
+      if (historicalGac) sources.push(`verified historical LDL-C ${formatClinicalNumber(gacHistoricalValue)} mmol/L`);
+      message += `${message ? "<br><br>" : ""}<strong>MOH Genomic Assessment Centre (GAC) LDL-C threshold reached:</strong> ${sources.join(" and ")} meet the ≥5.5 mmol/L threshold. Historical results must be clearly documented on an objective medical / laboratory report; the patient's current treatment status does not invalidate an otherwise qualifying historical result. Consider referral only if Singapore Citizen / PR and current programme eligibility criteria are met. This is a referral criterion, not an FH diagnosis. The separate untreated LDL-C field is used for DLCN scoring only.`;
     }
 
     alertBox.innerHTML = message;
@@ -2194,11 +2200,9 @@ permalink: /preview/v1.9/index.html
     const valid = value !== null && Number.isFinite(value) && value >= 0.2 && value <= 20;
     const statusCard = document.getElementById("ldlTreatmentStatus");
     statusCard.hidden = !valid;
-    const previousLdlLink = document.getElementById("openUntreatedLdlBtn");
     const previousLdlPanel = document.getElementById("previousUntreatedLdlPanel");
     const previousLdlInput = document.getElementById("fhUntreatedLdl");
     const hasPreviousLdl = Boolean(previousLdlInput && previousLdlInput.value.trim() !== "");
-    if (previousLdlLink) previousLdlLink.hidden = true;
     if (previousLdlPanel) previousLdlPanel.hidden = !(valid && ldlTreatmentStatus === "treated");
     const buttons = document.querySelectorAll("#ldlTreatmentStatusGroup .seg-btn");
     buttons.forEach(button => {
@@ -2218,7 +2222,13 @@ permalink: /preview/v1.9/index.html
     output.classList?.remove("tg-high-risk");
     const raw = document.getElementById("tgInput").value.trim();
     const tg = raw === "" ? null : Number(raw);
-    const crclRaw = document.getElementById("tgCrclInput").value.trim();
+    const tgCrclInput = document.getElementById("tgCrclInput");
+    if (tgCrclInput && tgCrclInput.dataset && typeof state !== "undefined" && tgCrclInput.dataset.source !== "manual") {
+      const sharedCrclValid = Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
+      tgCrclInput.value = sharedCrclValid ? String(state.crcl) : "";
+      tgCrclInput.dataset.source = sharedCrclValid ? "auto" : "";
+    }
+    const crclRaw = tgCrclInput?.value?.trim() || "";
     const crcl = crclRaw === "" ? null : Number(crclRaw);
     const crclBand = crclRaw === "" ? null : crclBandFromDecimal(crclRaw);
     const secondaryReviewed = document.getElementById("tgSecondaryReviewed").checked;
@@ -2249,8 +2259,13 @@ permalink: /preview/v1.9/index.html
       return;
     }
     if (priorPancreatitis) result += "<br><br><strong>Previous pancreatitis:</strong> Higher recurrence concern; consider prompt specialist assessment and individualise the treatment threshold.";
+    if (crclRaw !== "" && Number.isFinite(crcl) && crcl >= 1 && crcl <= 250 && crclBand === "lt30") {
+      result += "<br><br><strong>Fenofibrate contraindicated: CrCl &lt;30 mL/min.</strong> Do not start fenofibrate. Seek specialist advice for severe hypertriglyceridaemia.";
+      output.innerHTML = result;
+      return;
+    }
     if (!secondaryReviewed) {
-      result += "<br><br><strong>Before considering a fibrate:</strong> Confirm that secondary causes and lifestyle factors have been assessed and addressed as appropriate. The dose suggestion is withheld until this is confirmed.";
+      result += "<br><br><strong>Next step:</strong> Assess and address secondary causes and lifestyle factors before considering a fibrate.";
       output.innerHTML = result;
       return;
     }
@@ -2263,9 +2278,7 @@ permalink: /preview/v1.9/index.html
       output.innerHTML = result + "<br><br><strong>Invalid CrCl:</strong> Enter a valid Cockcroft–Gault CrCl between 1 and 250 mL/min.";
       return;
     }
-    if (crclBand === "lt30") {
-      result += "<br><br><strong>Fenofibrate contraindicated:</strong> CrCl &lt;30 mL/min. Do not start fenofibrate; seek specialist advice for severe hypertriglyceridaemia.";
-    } else if (crclBand === "30to59") {
+    if (crclBand === "30to59") {
       result += "<br><br><strong>Renal impairment (CrCl 30–59 mL/min):</strong> ACE Supplement 1 advises starting with a 100 mg standard capsule if available. If a low-dose formulation is not available, fenofibrate is not recommended. Do not substitute a 145 mg nanoparticle tablet or 160 mg micronised formulation without checking its specific Singapore product information.";
     } else {
       result += "<br><br><strong>CrCl ≥60 mL/min:</strong> Use a formulation-specific standard dose according to the Singapore product information / institutional formulary (ACE lists, for example, 145 mg nanoparticle tablet once daily or micronised 160 mg once daily with food). These formulations are not dose-equivalent; verify the exact product.";
@@ -2423,9 +2436,18 @@ permalink: /preview/v1.9/index.html
       decisionOutput.innerHTML = "<strong>Current statin dose is missing.</strong> Select the current daily dose before the app suggests titration or add-on treatment.";
       return;
     }
-    if (currentDose > maxDose) {
+    const establishedSimvastatin80 = statin === "simvastatin" && currentDose === 80;
+    if (currentDose > maxDose && !establishedSimvastatin80) {
       decisionOutput.innerHTML = "<strong>Recorded dose exceeds the app's usual or renal dose ceiling.</strong> Do not use the automatic escalation suggestion. Verify the current Singapore product information, renal function, ethnicity-specific guidance and whether the dose is appropriate; consider an alternative statin or specialist / pharmacist review.";
       strategy.innerHTML = "<strong>Safety review required:</strong> The recorded dose is above the dose ceiling used by this decision aid. Resolve this discrepancy before adding or increasing medication.";
+      return;
+    }
+    if (establishedSimvastatin80) {
+      decisionOutput.innerHTML = "<strong>Existing simvastatin 80 mg regimen — restricted long-term-use exception.</strong> ACE does not recommend this dose for initiation; it should be retained only if the patient has taken it long-term without evidence of myopathy. Verify duration, myopathy history and interacting medicines. Do not initiate or titrate to 80 mg.";
+      strategy.innerHTML = ezetimibe
+        ? "<strong>Suggested next step:</strong> Do not increase simvastatin. If LDL-C remains above target, review adherence, interactions and tolerability, then consider specialist-guided additional LDL-lowering therapy."
+        : "<strong>Suggested next step:</strong> Do not increase simvastatin. If LDL-C remains above target and no contraindication exists, consider adding ezetimibe 10 mg once daily after reviewing adherence, interactions and tolerability.";
+      optionsCard.hidden = false;
       return;
     }
     const highIntensityRequiredByPathway = /maximally tolerated|high-intensity/i.test(treatmentPill || "");
@@ -2479,9 +2501,12 @@ permalink: /preview/v1.9/index.html
       ? historicalRaw
       : (typeof ldlTreatmentStatus !== "undefined" && ldlTreatmentStatus === "untreated" ? currentRaw : "");
     const untreated = untreatedRaw === "" ? null : Number(untreatedRaw);
-    const family = Number(document.getElementById("fhFamily").value);
-    const clinical = Number(document.getElementById("fhClinical").value);
-    const physical = Number(document.getElementById("fhPhysical").value);
+    const familyRaw = document.getElementById("fhFamily").value;
+    const clinicalRaw = document.getElementById("fhClinical").value;
+    const physicalRaw = document.getElementById("fhPhysical").value;
+    const family = familyRaw === "" ? 0 : Number(familyRaw);
+    const clinical = clinicalRaw === "" ? 0 : Number(clinicalRaw);
+    const physical = physicalRaw === "" ? 0 : Number(physicalRaw);
     const genetic = document.getElementById("fhGenetic").checked ? 8 : 0;
     let ldlPoints = 0;
     if (untreated !== null && Number.isFinite(untreated) && untreated >= 4.0) {
@@ -2496,9 +2521,10 @@ permalink: /preview/v1.9/index.html
     if (total > 8) category = "Definite";
     else if (total >= 6) category = "Probable";
     else if (total >= 3) category = "Possible";
-    const assessed = (untreatedRaw !== "" || family > 0 || clinical > 0 || physical > 0 || genetic > 0);
+    const assessed = (untreatedRaw !== "" || familyRaw !== "" || clinicalRaw !== "" || physicalRaw !== "" || genetic > 0);
+    const complete = untreatedRaw !== "" && familyRaw !== "" && clinicalRaw !== "" && physicalRaw !== "";
     const nonLdlPoints = family + clinical + physical + genetic;
-    return { total, category, ldlPoints, nonLdlPoints, assessed, validUntreated, untreated };
+    return { total, category, ldlPoints, nonLdlPoints, assessed, complete, validUntreated, untreated };
   }
 
   function updateDLCNDisplay() {
@@ -2511,11 +2537,16 @@ permalink: /preview/v1.9/index.html
       return d;
     }
     if (!d.assessed) {
-      result.textContent = "DLCN score: not assessed. Enter untreated LDL-C and clinical history where known.";
+      result.textContent = "DLCN assessment not started. Enter untreated LDL-C and assess each clinical domain where information is available.";
       pill.textContent = "DLCN not assessed";
       return d;
     }
-    const ldlOnlyMismatch = d.total >= 3 && d.nonLdlPoints === 0;
+    const ldlOnlyMismatch = d.complete && d.total >= 3 && d.nonLdlPoints === 0;
+    const incompleteNote = d.complete ? "" : "<br><strong>Assessment incomplete:</strong> This is the minimum known score; one or more DLCN domains or untreated LDL-C have not been assessed / documented. Do not interpret missing information as a negative finding.";
+    const categoryLabel = d.complete ? "DLCN score" : "Minimum known DLCN score";
+    const familyLabel = document.getElementById("fhFamily").value === "" ? "not assessed" : document.getElementById("fhFamily").value;
+    const clinicalLabel = document.getElementById("fhClinical").value === "" ? "not assessed" : document.getElementById("fhClinical").value;
+    const physicalLabel = document.getElementById("fhPhysical").value === "" ? "not assessed" : document.getElementById("fhPhysical").value;
     const treatedWithoutBaseline = ldlTreatmentStatus === "treated" && !document.getElementById("fhUntreatedLdl").value.trim();
     const mismatchNote = ldlOnlyMismatch
       ? `<br><strong>Clinical interpretation:</strong> The DLCN category is driven by untreated LDL-C alone. This supports FH assessment but does not establish the diagnosis. Review secondary causes and clinical/family features.`
@@ -2523,8 +2554,8 @@ permalink: /preview/v1.9/index.html
     const treatedNote = treatedWithoutBaseline
       ? `<br><strong>On-treatment LDL-C caveat:</strong> The current treated LDL-C is not scored as untreated LDL-C. Without a documented pre-treatment result, the DLCN score may underestimate the untreated phenotype and is incomplete. A very high treated LDL-C still triggers FH/secondary-cause assessment because the result may change clinical management.`
       : "";
-    result.innerHTML = `<strong>DLCN score: ${d.total} — ${d.category} FH.</strong><br>Family history ${document.getElementById("fhFamily").value} + personal history ${document.getElementById("fhClinical").value} + physical signs ${document.getElementById("fhPhysical").value} + untreated LDL-C ${d.ldlPoints} + genetic result ${document.getElementById("fhGenetic").checked ? 8 : 0} points.${mismatchNote}${treatedNote}`;
-    pill.textContent = `${d.total} points: ${d.category}`;
+    result.innerHTML = `<strong>${categoryLabel}: ${d.total} — ${d.category} FH.</strong><br>Family history ${familyLabel} + personal history ${clinicalLabel} + physical signs ${physicalLabel} + untreated LDL-C ${d.ldlPoints} + genetic result ${document.getElementById("fhGenetic").checked ? 8 : 0} points.${incompleteNote}${mismatchNote}${treatedNote}`;
+    pill.textContent = d.complete ? `${d.total} points: ${d.category}` : `Incomplete · minimum ${d.total} points`;
     return d;
   }
 
@@ -2810,7 +2841,7 @@ permalink: /preview/v1.9/index.html
       const hasAdditionalRisk = state.excl.dm || state.excl.ckd || fhSmoking === "yes" || fhHypertension === "yes" || fhSubclinicalAtherosclerosis === "yes";
       // FH-specific risk inputs remain available when SG-FRS Part A is hidden.
       // "Not assessed" must never be interpreted as absence.
-      const riskFactorAssessmentComplete = fhSmoking !== "" && fhHypertension !== "" && fhSubclinicalAtherosclerosis !== "" && (state.excl.dm || document.getElementById("fhRiskNoDm").checked) && (state.excl.ckd || document.getElementById("fhRiskNoCkd").checked);
+      const riskFactorAssessmentComplete = fhSmoking !== "" && fhHypertension !== "" && (state.excl.dm || document.getElementById("fhRiskNoDm").checked) && (state.excl.ckd || document.getElementById("fhRiskNoCkd").checked);
       const ageCriterionMet = ageYears !== null && Number.isFinite(ageYears) && ageYears > 40;
       const ageCriterionUncertain = ageYears === null || !exactAgeValid;
       const invalidExactAge = effectiveAgeRaw !== "" && !exactAgeValid;
@@ -2829,8 +2860,8 @@ permalink: /preview/v1.9/index.html
         bullets.push("<strong>Target caveat:</strong> Current age is not confirmed (or falls in the 40–44-year SG-FRS band without exact age). Enter current age to determine the ACE FH age criterion; do not assume a less intensive target until confirmed.");
       } else if (riskFactorStatusUnknown) {
         targetMmol = null;
-        targetLabel = "ACE FH target pending: assess smoking, hypertension and subclinical atherosclerosis";
-        bullets.push("<strong>Risk-factor confirmation needed:</strong> Age is ≤40, but one or more FH-specific risk factors are not assessed. Complete the FH risk assessment before considering <2.6 mmol/L.");
+        targetLabel = "ACE FH target pending: assess smoking, hypertension and confirm DM / CKD status";
+        bullets.push("<strong>Risk-factor confirmation needed:</strong> Age is ≤40 and no additional risk factor is currently identified, but smoking, hypertension or DM / CKD status remains unassessed. Subclinical atherosclerosis investigation is not required routinely; count it as an additional risk factor if already identified.");
       } else {
         targetMmol = 2.6;
         targetLabel = "ACE FH target to consider: < 2.6 mmol/L (< 100 mg/dL)";
@@ -2840,7 +2871,7 @@ permalink: /preview/v1.9/index.html
       headline = "FH: Intensive Lipid-Lowering Pathway";
       bullets.push("<strong>ACE Recommendation 4:</strong> Use high-intensity or maximally-tolerated statin; add ezetimibe 10 mg daily if needed.");
       bullets.push("<strong>Specialist evaluation:</strong> For suspected / undiagnosed FH (including a DLCN possible, probable or definite category), consider referral to a lipid specialist / relevant SOC for diagnostic review and treatment planning. If the patient is a Singapore Citizen / PR with a clearly documented LDL-C ≥5.5 mmol/L (including a documented historical pre-treatment result), consider referral to an MOH Genomic Assessment Centre under the National FH Genetic Testing Programme. If LDL-C is >4.9 but <5.5 mmol/L, do not refer to GAC solely for subsidised testing; consider specialist referral outside GAC if genetic testing may be beneficial. If a pathogenic / likely pathogenic variant is identified, discuss first-degree relative cascade testing. Consider PCSK9 monoclonal antibody or inclisiran if LDL-C remains ≥2.6 mmol/L despite maximally-tolerated statin plus ezetimibe.");
-      if (probableOrDefiniteFH && !state.excl.fh) bullets.push(`<strong>Automated flag:</strong> DLCN score ${dlcn.total} (${dlcn.category} FH) meets the probable/definite threshold; confirm clinical details before coding or referral.`);
+      if (probableOrDefiniteFH && !state.excl.fh) bullets.push(`<strong>Automated flag:</strong> Minimum known DLCN score ${dlcn.total} (${dlcn.category} FH) meets the possible-FH threshold (≥3). ${dlcn.complete ? "Review the clinical details before coding or referral." : "Assessment is incomplete; missing domains are not scored as negative. Complete the assessment and review the clinical details before coding or referral."}`);
     } else if (state.excl.dm) {
       pathway = "DM";
       const dmComplicated = document.getElementById("dmAdditionalRisk").checked || state.excl.ckd;
@@ -3009,14 +3040,19 @@ permalink: /preview/v1.9/index.html
     updateLdlTreatmentDecision(ldl, targetMmol, pathway, dialysisDependent, treatmentPill);
     updateTriglycerideDecision();
     bullets.push("<strong>Follow-up and safety:</strong> Reassess lipid profile, adherence, tolerability and modifiable risk factors. Check baseline liver transaminases, renal function, pregnancy / preconception and breastfeeding status where relevant, myopathy risks and drug interactions. Avoid statins during pregnancy, breastfeeding, and when planning to conceive; stop and seek clinician review if pregnancy is planned or occurs. Exceptional very-high-risk situations require specialist-led individualisation. Review the selected agent-specific renal and interaction checks shown in the prescribing section. Lifestyle intervention applies to all risk groups.");
-    const recommendationHtml = `<div class="clinical-recommendation-heading">Relevant clinical recommendations</div><ul>${bullets.map((b) => `<li>${b}</li>`).join("")}</ul>`;
-    const showTopRecommendations = Boolean(state.excl.dm && ldl === null);
+    const recommendationHtml = `<div class="clinical-recommendation-heading">Clinical guidance and safety notes</div><ul>${bullets.map((b) => `<li>${b}</li>`).join("")}</ul>`;
     const topRecommendations = document.getElementById("clinicalRecommendationTop");
     const bottomRecommendations = document.getElementById("clinicalRecommendationBottom");
-    topRecommendations.innerHTML = showTopRecommendations ? recommendationHtml : "";
-    topRecommendations.hidden = !showTopRecommendations;
-    bottomRecommendations.innerHTML = showTopRecommendations ? "" : recommendationHtml;
-    bottomRecommendations.hidden = showTopRecommendations || !recommendationReady;
+    topRecommendations.replaceChildren();
+    topRecommendations.hidden = true;
+    bottomRecommendations.replaceChildren();
+    bottomRecommendations.hidden = true;
+    const guidance = document.getElementById("clinicalGuidanceDetails");
+    const guidanceContent = document.getElementById("clinicalGuidanceContent");
+    if (guidance && guidanceContent) {
+      guidanceContent.innerHTML = recommendationReady ? recommendationHtml : "";
+      guidance.hidden = false;
+    }
 
     const selectedText = (id) => {
       const el = document.getElementById(id);
@@ -3049,7 +3085,8 @@ permalink: /preview/v1.9/index.html
       `High-intensity statin not tolerated / contraindicated: ${yesNo("currentHighIntensityNotTolerated")}`,
       `Adequate treatment trial confirmed: ${currentTherapyDuration || "Not selected"}`,
       `LDL-C response: ${htmlToPlainText(document.getElementById("ldlDecisionOutput").innerHTML) || "Not assessed"}`,
-      `Untreated / historical LDL-C: ${dlcn.validUntreated && dlcn.untreated !== null ? `${formatClinicalNumber(dlcn.untreated)} mmol/L` : (document.getElementById("fhUntreatedLdl").value.trim() ? "Invalid — correct input" : "Not entered")}`,
+      `Untreated LDL-C for DLCN: ${dlcn.validUntreated && dlcn.untreated !== null ? `${formatClinicalNumber(dlcn.untreated)} mmol/L` : (document.getElementById("fhUntreatedLdl").value.trim() ? "Invalid — correct input" : "Not entered")}`,
+      `Historical LDL-C for GAC: ${document.getElementById("fhHistoricalGacLdl").value.trim() || "Not entered"} mmol/L | Objective report verified: ${yesNo("fhHistoricalGacVerified")}`,
       `Current age for FH target: ${selectedText("sharedCurrentAge")}`,
       `FH family history domain: ${selectedText("fhFamily")}`,
       `FH clinical history domain: ${selectedText("fhClinical")}`,
@@ -3067,7 +3104,7 @@ permalink: /preview/v1.9/index.html
       `ACE pathway: ${pathway}`,
       `Guidance: ${headline} — ${targetLabel}`,
       `Clinician-entered FH flag: ${state.excl.fh ? "Yes" : "No"} | DLCN-derived FH flag: ${probableOrDefiniteFH ? `Yes (${dlcn.total}, ${dlcn.category})` : "No"}`,
-      `DLCN: ${dlcn.assessed && dlcn.validUntreated ? `${dlcn.total} (${dlcn.category})` : "Not assessed / invalid input"}`,
+      `DLCN: ${dlcn.assessed && dlcn.validUntreated ? `${dlcn.total} (${dlcn.category})${dlcn.complete ? "" : " — minimum known score; incomplete assessment"}` : "Not assessed / invalid input"}`,
       `Selected statin: ${document.getElementById("treatmentMedication").selectedOptions[0]?.textContent || "Not selected"}`,
       `Selected dose: ${document.getElementById("treatmentDose").selectedOptions[0]?.textContent || "Not selected"}`,
       `Renal safety: ${renal.shortNote}`,
@@ -3078,6 +3115,19 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       "--- Clinical pathway notes and safety warnings ---",
       bullets.map(htmlToPlainText).filter(Boolean).map((line) => `- ${line}`).join("\n") || "- None"
     ].join("\n");
+  }
+
+  function updateSelectedTreatmentSummary() {
+    const card = document.getElementById("selectedTreatmentSummary");
+    const text = document.getElementById("selectedTreatmentSummaryText");
+    if (!card || !text) return;
+    const medication = document.getElementById("treatmentMedication");
+    const dose = document.getElementById("treatmentDose");
+    const medicationName = medication?.selectedOptions?.[0]?.textContent?.trim() || "";
+    const doseName = dose?.selectedOptions?.[0]?.textContent?.trim() || "";
+    const selected = Boolean(medication?.value && dose?.value);
+    card.hidden = !selected;
+    text.textContent = selected ? `${medicationName} ${doseName}${/once daily|twice daily|at night/i.test(doseName) ? "" : " once daily"}` : "";
   }
 
   function updateClinicalWorkflowPanelVisibility() {
@@ -3200,18 +3250,14 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     
     updateTreatmentControls();
   });
-  document.getElementById("treatmentDose").addEventListener("change", () => updateTreatmentControls());
+  document.getElementById("treatmentDose").addEventListener("change", () => { updateTreatmentControls(); updateSelectedTreatmentSummary(); });
   document.querySelectorAll("#interactionMedicines input").forEach((input) => input.addEventListener("change", () => {
     
     document.getElementById("treatmentDose").value = "";
     updateTreatmentControls();
   }));
   bindSeg("sexGroup", "sex");
-  document.getElementById("sexGroup").addEventListener("click", () => {
-    syncCgDemographics();
-    invalidateAppliedCrclForCalculatorChange();
-  });
-  bindSeg("ethnicityGroup", "ethnicity");
+    bindSeg("ethnicityGroup", "ethnicity");
   bindSeg("smokeGroup", "smoker");
   bindSeg("bpTxGroup", "bpTx");
 
@@ -3228,7 +3274,6 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       if (id === "exclAscvd" && !e.target.checked) {
         // Clearing the parent ASCVD pathway also clears its ACS subtype.
         document.getElementById("ascvdAcs").checked = false;
-    document.getElementById("ascvdOther").checked = false;
         document.getElementById("ascvdOther").checked = false;
       }
       state.excl[map[id]] = e.target.checked;
@@ -3265,20 +3310,12 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     render();
   });
 
-  document.getElementById("openUntreatedLdlBtn").addEventListener("click", () => {
-    const panel = document.getElementById("previousUntreatedLdlPanel");
-    const input = document.getElementById("fhUntreatedLdl");
-    if (panel) panel.hidden = false;
-    if (input) {
-      input.focus();
-      input.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-  });
-
   document.getElementById("sharedCurrentAge").addEventListener("input", () => { syncCgDemographics(); invalidateAppliedCrclForCalculatorChange(); render(); });
   document.getElementById("sharedCurrentAge").addEventListener("change", () => { syncCgDemographics(); invalidateAppliedCrclForCalculatorChange(); render(); });
   ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"].forEach((id) => document.getElementById(id).addEventListener("change", render));
-  ["fhRiskNoDm", "fhRiskNoCkd"].forEach((id) => document.getElementById(id).addEventListener("change", render));
+  ["fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalGacVerified"].forEach((id) => document.getElementById(id).addEventListener("change", render));
+  document.getElementById("fhHistoricalGacLdl").addEventListener("input", render);
+  document.getElementById("fhHistoricalGacLdl").addEventListener("change", render);
 
   ["fhUntreatedLdl", "fhFamily", "fhClinical", "fhPhysical", "fhGenetic"].forEach((id) => {
     document.getElementById(id).addEventListener("input", () => {
@@ -3361,22 +3398,15 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     render();
   });
 
-  ["tgInput", "tgCrclInput"].forEach((id) => {
-    document.getElementById(id).addEventListener("input", render);
-    document.getElementById(id).addEventListener("change", render);
-  });
+  document.getElementById("tgInput").addEventListener("input", render);
+  document.getElementById("tgInput").addEventListener("change", render);
+  ["input", "change"].forEach(eventName => document.getElementById("tgCrclInput").addEventListener(eventName, () => {
+    document.getElementById("tgCrclInput").dataset.source = "manual";
+    render();
+  }));
   ["tgSecondaryReviewed", "tgPriorPancreatitis", "tgOnStatin"].forEach((id) => {
     document.getElementById(id).addEventListener("change", render);
   });
-  document.getElementById("tgUseCrclBtn").addEventListener("click", () => {
-    if (state.crcl === null || !Number.isFinite(state.crcl)) {
-      showToast("Enter or calculate CrCl in the statin safety section first");
-      return;
-    }
-    document.getElementById("tgCrclInput").value = String(state.crcl);
-    render();
-  });
-
   document.getElementById("toggleCrclCalcBtn").addEventListener("click", () => {
     document.getElementById("crclPanel").classList.toggle("open");
     calculateCockcroftGault();
@@ -3463,7 +3493,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     document.querySelectorAll(".enh-chk").forEach((c) => { c.checked = false; });
     ["ageSelect", "tcSelect", "hdlSelect", "sbpSelect"].forEach((id) => { document.getElementById(id).value = ""; });
     ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"].forEach((id) => { document.getElementById(id).value = ""; });
-    ["fhRiskNoDm", "fhRiskNoCkd"].forEach((id) => { document.getElementById(id).checked = false; });
+    ["fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalGacVerified"].forEach((id) => { document.getElementById(id).checked = false; });
     ["sexGroup", "ethnicityGroup", "smokeGroup", "bpTxGroup"].forEach((id) => document.querySelectorAll(`#${id} .seg-btn`).forEach((b) => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); }));
     document.getElementById("ldlInput").value = "";
     document.getElementById("tgInput").value = "";
@@ -3477,6 +3507,8 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     document.getElementById("crclInput").value = "";
     document.getElementById("sharedCurrentAge").value = "";
     document.getElementById("fhUntreatedLdl").value = "";
+    document.getElementById("fhHistoricalGacLdl").value = "";
+    ["fhFamily", "fhClinical", "fhPhysical"].forEach((id) => { document.getElementById(id).value = ""; });
     document.getElementById("cgAge").value = "";
     document.getElementById("cgSex").value = "";
     document.getElementById("cgHeight").value = "";
@@ -3490,9 +3522,6 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     document.getElementById("cgUnit").value = "umol";
     previousCgUnit = "umol";
     syncCgScrUnitAttributes();
-    document.getElementById("fhFamily").value = "0";
-    document.getElementById("fhClinical").value = "0";
-    document.getElementById("fhPhysical").value = "0";
     document.getElementById("fhGenetic").checked = false;
     document.getElementById("ascvdAcs").checked = false;
     document.getElementById("ascvdOther").checked = false;
