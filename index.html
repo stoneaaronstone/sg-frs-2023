@@ -1679,65 +1679,91 @@
   }
 
   function renderStatinInteractionCheck() {
-    const statin = document.getElementById("interactionStatin").value;
     const selected = Array.from(document.querySelectorAll("#interactionMedicines input:checked")).map((input) => input.value);
     const output = document.getElementById("interactionResults");
-    if (!statin) {
-      output.textContent = "Select a statin and any concomitant medicines to view the corresponding ACE interaction notes.";
+    const currentStatin = document.getElementById("currentStatin").value;
+    const currentDose = document.getElementById("currentStatinDose").value;
+    const proposedStatin = document.getElementById("treatmentMedication").value;
+    const proposedDose = document.getElementById("treatmentDose").value;
+    const candidates = [];
+    if (currentStatin && currentStatin !== "none") {
+      candidates.push({ statin: currentStatin, label: currentStatin === proposedStatin ? "Current and proposed regimen" : "Current regimen" });
+    }
+    if (proposedStatin && proposedStatin !== currentStatin) {
+      candidates.push({ statin: proposedStatin, label: "Proposed regimen" });
+    }
+    if (!candidates.length) {
+      const linkedStatin = document.getElementById("interactionStatin").value;
+      if (linkedStatin) candidates.push({ statin: linkedStatin, label: "Selected statin" });
+    }
+    if (!candidates.length) {
+      output.textContent = "Select a current or proposed statin and any concomitant medicines to view the corresponding ACE interaction notes.";
       return;
     }
-    if (!selected.length) {
-      output.textContent = "No concomitant medicines selected. This does not mean the regimen is interaction-free; review the complete medication list using a comprehensive interaction resource.";
-      return;
-    }
-    const matched = ACE_STATIN_INTERACTIONS.filter((item) =>
-      selected.includes(item.medicine) && (item.statins.includes("all") || item.statins.includes(statin))
-    );
-    const unmatched = selected.filter((medicine) =>
-      !ACE_STATIN_INTERACTIONS.some((item) => item.medicine === medicine && (item.statins.includes("all") || item.statins.includes(statin)))
-    );
     output.replaceChildren();
-    const list = document.createElement("ul");
-    matched.forEach((item) => {
-      const li = document.createElement("li");
-      const label = document.createElement("strong");
-      label.className = "med-alert";
-      label.textContent = item.medicine.replace(/-/g, " ") + ": ";
-      li.append(label, document.createTextNode(item.note));
-      list.append(li);
-    });
-    if (matched.length) output.append(list);
-    if (unmatched.length) {
-      const note = document.createElement("p");
-      note.textContent = "No specific entry for this statin–medicine pair in the selected ACE table: " + unmatched.map((value) => value.replace(/-/g, " ")).join(", ") + ". This is not confirmation that no interaction exists.";
-      output.append(note);
+    if (!selected.length) {
+      output.textContent = "No concomitant medicines selected. This does not mean the regimen is interaction-free; reconcile the complete medication list and use a comprehensive interaction resource.";
+      return;
     }
-    if (!matched.length && !unmatched.length) output.textContent = "No selected interaction entries found. This is not confirmation that the combination is safe.";
 
-    const doseRule = getStatinInteractionDoseRule(statin, selected);
-    if (doseRule.blocked) {
-      const alert = document.createElement("p");
-      alert.className = "med-alert-danger";
-      alert.textContent = "DO NOT PROCEED: this statin has an avoid / stop interaction with a selected concomitant medicine. Choose an alternative or resolve the interaction and verify current product information.";
-      output.append(alert);
-    } else if (doseRule.maxDoseMg !== null) {
-      const doseCandidates = [];
-      const currentStatin = document.getElementById("currentStatin").value;
-      const currentDose = document.getElementById("currentStatinDose").value;
-      const proposedStatin = document.getElementById("treatmentMedication").value;
-      const proposedDose = document.getElementById("treatmentDose").value;
-      if (currentStatin === statin && currentDose) doseCandidates.push(["Current regimen", currentDose]);
-      if (proposedStatin === statin && proposedDose) doseCandidates.push(["Proposed regimen", proposedDose]);
-      const excessive = doseCandidates.filter(([, dose]) => {
-        const match = dose.match(/^([0-9]+(?:\.[0-9]+)?)/);
-        return match && Number(match[1]) > doseRule.maxDoseMg;
-      });
-      if (excessive.length) {
+    for (const candidate of candidates) {
+      const statin = candidate.statin;
+      const section = document.createElement("div");
+      const heading = document.createElement("strong");
+      heading.textContent = candidate.label + ": " + (STATIN_LABELS[statin] || statin);
+      section.append(heading);
+
+      const matched = ACE_STATIN_INTERACTIONS.filter((item) =>
+        selected.includes(item.medicine) && (item.statins.includes("all") || item.statins.includes(statin))
+      );
+      const unmatched = selected.filter((medicine) =>
+        !ACE_STATIN_INTERACTIONS.some((item) => item.medicine === medicine && (item.statins.includes("all") || item.statins.includes(statin)))
+      );
+      if (matched.length) {
+        const list = document.createElement("ul");
+        matched.forEach((item) => {
+          const li = document.createElement("li");
+          const label = document.createElement("strong");
+          label.className = item.level === "avoid" ? "med-alert-danger" : "med-alert";
+          label.textContent = item.medicine.replace(/-/g, " ") + ": ";
+          li.append(label, document.createTextNode(item.note));
+          list.append(li);
+        });
+        section.append(list);
+      }
+      if (unmatched.length) {
+        const note = document.createElement("p");
+        note.textContent = "No specific entry for this statin–medicine pair in the selected ACE table: " + unmatched.map((value) => value.replace(/-/g, " ")).join(", ") + ". This is not confirmation that no interaction exists.";
+        section.append(note);
+      }
+
+      const doseRule = getStatinInteractionDoseRule(statin, selected);
+      if (doseRule.blocked) {
         const alert = document.createElement("p");
         alert.className = "med-alert-danger";
-        alert.textContent = "DOSE LIMIT EXCEEDED: " + excessive.map(([label, dose]) => label + " " + dose).join("; ") + " exceeds the interaction-related maximum of " + doseRule.maxDoseMg + " mg/day. Reduce the dose or select an alternative statin / interacting medicine.";
-        output.append(alert);
+        alert.textContent = "DO NOT PROCEED: this statin has an avoid / stop interaction with a selected concomitant medicine. Choose an alternative or resolve the interaction and verify current product information.";
+        section.append(alert);
+      } else if (doseRule.maxDoseMg !== null) {
+        const doseCandidates = [];
+        if (currentStatin === statin && currentDose) doseCandidates.push(["Current regimen", currentDose]);
+        if (proposedStatin === statin && proposedDose) doseCandidates.push(["Proposed regimen", proposedDose]);
+        const excessive = doseCandidates.filter(([, dose]) => {
+          const match = dose.match(/^([0-9]+(?:\\.[0-9]+)?)/);
+          return match && Number(match[1]) > doseRule.maxDoseMg;
+        });
+        if (excessive.length) {
+          const alert = document.createElement("p");
+          alert.className = "med-alert-danger";
+          alert.textContent = "DOSE LIMIT EXCEEDED: " + excessive.map(([label, dose]) => label + " " + dose).join("; ") + " exceeds the interaction-related maximum of " + doseRule.maxDoseMg + " mg/day. Reduce the dose or select an alternative statin / interacting medicine.";
+          section.append(alert);
+        } else {
+          const limit = document.createElement("p");
+          limit.className = "med-alert-danger";
+          limit.textContent = "Dose cap: do not exceed " + doseRule.maxDoseMg + " mg/day with the selected concomitant medicine(s).";
+          section.append(limit);
+        }
       }
+      output.append(section);
     }
   }
 
