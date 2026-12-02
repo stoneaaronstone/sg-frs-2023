@@ -754,6 +754,15 @@
       .ldl-entry-layout { grid-template-columns: minmax(190px, 1fr) minmax(0, 1.2fr); }
     }
 
+    .med-check-grid { display:grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap:12px; margin:10px 0; }
+    .medication-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px 12px; padding:10px; border:1px solid var(--border, #d7dee8); border-radius:10px; background:var(--surface, #fff); }
+    .medication-options label { display:flex; align-items:flex-start; gap:7px; font-size:0.82rem; line-height:1.35; }
+    .medication-options input { margin:2px 0 0; flex:0 0 auto; }
+    .medication-results { margin:10px 0; padding:12px; border:1px solid var(--border, #d7dee8); border-radius:10px; background:var(--surface, #fff); font-size:0.86rem; line-height:1.5; }
+    .medication-results ul { margin:6px 0 0; padding-left:20px; }
+    .medication-results li + li { margin-top:6px; }
+    .medication-results .med-alert { font-weight:700; }
+    @media (max-width:640px) { .med-check-grid { grid-template-columns:1fr; } .medication-options { grid-template-columns:1fr; } }
     @media print {
       .header-actions, .crcl-toggle-btn, .crcl-panel, .fh-toggle-btn, .untreated-ldl-link, #resetBtn, #copyBtn, #printBtn, .install-card, .install-footer-link, .toast { display: none !important; }
       header { position: static; display: block; box-shadow: none; break-inside: avoid; }
@@ -1116,6 +1125,50 @@
     <div class="rx-inline-disclaimer"><strong>Decision support only:</strong> Individualise treatment with clinical judgement, secondary-cause review, renal/hepatic/interaction checks, and Singapore MOH ACE Lipid Management guidance (v1.1).</div>
   </section>
 
+  <section class="card medication-card" id="medicationSafetyCard">
+    <div class="field-header">
+      <span class="field-title">12. Statin Medication Safety Quick-check</span>
+      <span class="pt-pill">ACE selected interactions</span>
+    </div>
+    <p class="field-note">Select the statin and relevant concomitant medicines to display selected interaction guidance from ACE Supplement 1, Table 3. This is a focused reference, not a comprehensive interaction checker.</p>
+    <div class="med-check-grid">
+      <div>
+        <label class="mini-lbl" for="interactionStatin">Statin being considered / prescribed</label>
+        <select id="interactionStatin">
+          <option value="">Select statin…</option>
+          <option value="atorvastatin">Atorvastatin</option>
+          <option value="lovastatin">Lovastatin</option>
+          <option value="pitavastatin">Pitavastatin</option>
+          <option value="pravastatin">Pravastatin</option>
+          <option value="rosuvastatin">Rosuvastatin</option>
+          <option value="simvastatin">Simvastatin</option>
+        </select>
+      </div>
+      <div>
+        <label class="mini-lbl" for="interactionMedicines">Concomitant medicines (select all that apply)</label>
+        <div class="medication-options" id="interactionMedicines">
+          <label><input type="checkbox" value="colchicine" /> Colchicine</label>
+          <label><input type="checkbox" value="gemfibrozil" /> Gemfibrozil</label>
+          <label><input type="checkbox" value="fenofibrate" /> Fenofibrate</label>
+          <label><input type="checkbox" value="clarithromycin" /> Clarithromycin (oral)</label>
+          <label><input type="checkbox" value="erythromycin" /> Erythromycin (oral)</label>
+          <label><input type="checkbox" value="fluconazole" /> Fluconazole (oral)</label>
+          <label><input type="checkbox" value="itraconazole" /> Itraconazole</label>
+          <label><input type="checkbox" value="amlodipine" /> Amlodipine</label>
+          <label><input type="checkbox" value="amiodarone" /> Amiodarone</label>
+          <label><input type="checkbox" value="diltiazem" /> Diltiazem</label>
+          <label><input type="checkbox" value="verapamil" /> Verapamil</label>
+          <label><input type="checkbox" value="ticagrelor" /> Ticagrelor</label>
+          <label><input type="checkbox" value="clopidogrel" /> Clopidogrel</label>
+          <label><input type="checkbox" value="sacubitril-valsartan" /> Sacubitril / valsartan</label>
+          <label><input type="checkbox" value="nirmatrelvir-ritonavir" /> Nirmatrelvir / ritonavir (Paxlovid)</label>
+        </div>
+      </div>
+    </div>
+    <div class="medication-results" id="interactionResults" role="status" aria-live="polite">Select a statin and any concomitant medicines to view the corresponding ACE interaction notes.</div>
+    <div class="helper-note">A medicine not listed here may still interact. Check the complete current Singapore product information and a comprehensive interaction resource before prescribing. Consider renal/hepatic function, dose, duration, patient-specific risk and the full medication list. Do not use this panel as a substitute for pharmacist or specialist advice.</div>
+  </section>
+
   <section class="install-card" id="installCard" aria-live="polite">
     <div class="install-copy">
       <strong>Install SG-FRS-2023 on your device</strong>
@@ -1388,6 +1441,75 @@
       shortNote: `Rosuvastatin CrCl ≥60 mL/min: Asian start 5 mg/day, maintenance up to 20 mg/day (caution >20 mg/day).`,
       html: `<strong>Rosuvastatin Renal &amp; Asian Dosing (CrCl ${formatCrclDisplay(crcl, renalBand)} &ge;60):</strong> Asian initial dose <strong>5 mg once daily</strong>; maintenance <strong>up to 20 mg once daily</strong>. Doses <strong>&gt;20 mg daily</strong> require caution (specialist supervision and renal monitoring if 40 mg is used).`
     };
+  }
+
+  const ACE_STATIN_INTERACTIONS = [
+    { medicine: "colchicine", statins: ["all"], note: "Monitor for muscle pain, tenderness or weakness; assess for myopathy if symptoms occur.", level: "monitor" },
+    { medicine: "gemfibrozil", statins: ["all"], note: "Avoid the combination where possible. If gemfibrozil is essential, ACE notes that rosuvastatin 10 mg daily may be considered; verify current product information and specialist advice.", level: "avoid" },
+    { medicine: "fenofibrate", statins: ["all"], note: "Monitor for symptoms of myopathy. If combined with rosuvastatin, ACE specifies a maximum rosuvastatin dose of 10 mg daily.", level: "monitor" },
+    { medicine: "clarithromycin", statins: ["atorvastatin"], note: "Limit atorvastatin to 20 mg daily while co-administered; review the need for temporary interruption or an alternative based on the full product information.", level: "dose" },
+    { medicine: "itraconazole", statins: ["atorvastatin"], note: "Limit atorvastatin to 20 mg daily; verify the current product information and consider an alternative statin.", level: "dose" },
+    { medicine: "sacubitril-valsartan", statins: ["atorvastatin"], note: "Consider a lower atorvastatin dose with monitoring for myopathy, or use another statin.", level: "monitor" },
+    { medicine: "verapamil", statins: ["atorvastatin"], note: "Consider a lower atorvastatin dose and monitor for myopathy.", level: "monitor" },
+    { medicine: "amlodipine", statins: ["lovastatin"], note: "Monitor for myopathy; consider limiting lovastatin to 20 mg daily.", level: "dose" },
+    { medicine: "amiodarone", statins: ["lovastatin"], note: "Limit lovastatin to 40 mg daily.", level: "dose" },
+    { medicine: "clarithromycin", statins: ["lovastatin"], note: "Avoid the combination. If clarithromycin is required, temporarily stop lovastatin for the treatment course and verify the product-specific washout advice.", level: "avoid" },
+    { medicine: "diltiazem", statins: ["lovastatin"], note: "Limit lovastatin to 20 mg daily.", level: "dose" },
+    { medicine: "erythromycin", statins: ["lovastatin"], note: "Avoid the combination.", level: "avoid" },
+    { medicine: "fluconazole", statins: ["lovastatin"], note: "Monitor for symptoms of myopathy.", level: "monitor" },
+    { medicine: "itraconazole", statins: ["lovastatin"], note: "Avoid the combination; lovastatin is contraindicated during itraconazole treatment and for 2 weeks after it ends.", level: "avoid" },
+    { medicine: "ticagrelor", statins: ["lovastatin"], note: "Limit lovastatin to 40 mg daily.", level: "dose" },
+    { medicine: "verapamil", statins: ["lovastatin"], note: "Limit lovastatin to 20 mg daily.", level: "dose" },
+    { medicine: "erythromycin", statins: ["pitavastatin"], note: "Limit pitavastatin to 1 mg daily.", level: "dose" },
+    { medicine: "clarithromycin", statins: ["pravastatin"], note: "Limit pravastatin to 40 mg daily.", level: "dose" },
+    { medicine: "clopidogrel", statins: ["rosuvastatin"], note: "Limit rosuvastatin to 20 mg daily.", level: "dose" },
+    { medicine: "amlodipine", statins: ["simvastatin"], note: "Limit simvastatin to 20 mg daily.", level: "dose" },
+    { medicine: "amiodarone", statins: ["simvastatin"], note: "Limit simvastatin to 20 mg daily.", level: "dose" },
+    { medicine: "clarithromycin", statins: ["simvastatin"], note: "Avoid the combination. If clarithromycin is required, temporarily stop simvastatin for the treatment course and verify product-specific washout advice.", level: "avoid" },
+    { medicine: "diltiazem", statins: ["simvastatin"], note: "Avoid simvastatin doses above 10 mg daily when diltiazem doses exceed 240 mg daily; check both doses and the current product information.", level: "dose" },
+    { medicine: "erythromycin", statins: ["simvastatin"], note: "Avoid the combination.", level: "avoid" },
+    { medicine: "fluconazole", statins: ["simvastatin"], note: "Monitor for symptoms of myopathy.", level: "monitor" },
+    { medicine: "itraconazole", statins: ["simvastatin"], note: "Avoid the combination; simvastatin is contraindicated during itraconazole treatment and for 2 weeks after it ends.", level: "avoid" },
+    { medicine: "nirmatrelvir-ritonavir", statins: ["simvastatin"], note: "Temporarily stop simvastatin for the nirmatrelvir / ritonavir treatment course; confirm the restart timing against current product information.", level: "avoid" },
+    { medicine: "ticagrelor", statins: ["simvastatin"], note: "Limit simvastatin to 40 mg daily.", level: "dose" },
+    { medicine: "verapamil", statins: ["simvastatin"], note: "Limit simvastatin to 10 mg daily.", level: "dose" }
+  ];
+
+  function renderStatinInteractionCheck() {
+    const statin = document.getElementById("interactionStatin").value;
+    const selected = Array.from(document.querySelectorAll("#interactionMedicines input:checked")).map((input) => input.value);
+    const output = document.getElementById("interactionResults");
+    if (!statin) {
+      output.textContent = "Select a statin and any concomitant medicines to view the corresponding ACE interaction notes.";
+      return;
+    }
+    if (!selected.length) {
+      output.textContent = "No concomitant medicines selected. This does not mean the regimen is interaction-free; review the complete medication list using a comprehensive interaction resource.";
+      return;
+    }
+    const matched = ACE_STATIN_INTERACTIONS.filter((item) =>
+      selected.includes(item.medicine) && (item.statins.includes("all") || item.statins.includes(statin))
+    );
+    const unmatched = selected.filter((medicine) =>
+      !ACE_STATIN_INTERACTIONS.some((item) => item.medicine === medicine && (item.statins.includes("all") || item.statins.includes(statin)))
+    );
+    output.replaceChildren();
+    const list = document.createElement("ul");
+    matched.forEach((item) => {
+      const li = document.createElement("li");
+      const label = document.createElement("strong");
+      label.className = "med-alert";
+      label.textContent = item.medicine.replace(/-/g, " ") + ": ";
+      li.append(label, document.createTextNode(item.note));
+      list.append(li);
+    });
+    if (matched.length) output.append(list);
+    if (unmatched.length) {
+      const note = document.createElement("p");
+      note.textContent = "No specific entry for this statin–medicine pair in the selected ACE table: " + unmatched.map((value) => value.replace(/-/g, " ")).join(", ") + ". This is not confirmation that no interaction exists.";
+      output.append(note);
+    }
+    if (!matched.length && !unmatched.length) output.textContent = "No selected interaction entries found. This is not confirmation that the combination is safe.";
   }
 
   function formatClinicalNumber(value) {
@@ -2103,6 +2225,9 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       render();
     });
   }
+
+  document.getElementById("interactionStatin").addEventListener("change", renderStatinInteractionCheck);
+  document.querySelectorAll("#interactionMedicines input").forEach((input) => input.addEventListener("change", renderStatinInteractionCheck));
 
   bindSeg("sexGroup", "sex");
   document.getElementById("sexGroup").addEventListener("click", () => {
