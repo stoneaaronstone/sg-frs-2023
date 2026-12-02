@@ -365,7 +365,8 @@ permalink: /preview/v1.9/index.html
     .rx-list { margin: 0; padding-left: 18px; font-size: 0.85rem; line-height: 1.5; color: #334155; }
     .rx-list li { margin-bottom: 6px; }
 
-    .rx-inline-disclaimer {
+    .dose-inline { margin-top: 12px; padding-top: 12px; border-top: 1px solid #e2e8f0; }
+  .rx-inline-disclaimer {
       margin-top: 12px;
       padding-top: 10px;
       border-top: 1px solid #e2e8f0;
@@ -1289,13 +1290,12 @@ permalink: /preview/v1.9/index.html
     <div class="helper-note" style="margin-top:10px;"><strong>Clinical responsibility:</strong> Reconcile the complete medication list and check a comprehensive interaction resource. This focused ACE-table panel is an additional safety prompt, not a medication-reconciliation attestation or prescribing gate.</div>
     <div class="medication-results" id="interactionResults" role="status" aria-live="polite">Select a statin and any concomitant medicines to view the corresponding ACE interaction notes.</div>
     <div class="helper-note">A medicine not listed here may still interact. Check the complete current Singapore product information and a comprehensive interaction resource before prescribing. Consider renal/hepatic function, dose, duration, patient-specific risk and the full medication list. Do not use this panel as a substitute for pharmacist or specialist advice.</div>
-  </section>
-
-  <section class="card" id="treatmentDoseCard" hidden>
-    <div class="field-header"><span class="field-title">Dose Safety Review</span><span class="pt-pill" id="treatmentDosePill">Awaiting selection</span></div>
+  <div class="dose-inline" id="treatmentDoseCard" hidden>
+    <div class="field-header"><span class="field-title">Dose selection</span><span class="pt-pill" id="treatmentDosePill">Awaiting selection</span></div>
     <label class="mini-lbl" for="treatmentDose">Dose / frequency</label>
     <select id="treatmentDose"><option value="">Select dose…</option></select>
     <div class="helper-note" id="treatmentDoseStatus" aria-live="polite">Select a statin to view dose options.</div>
+  </div>
   </section>
 
 
@@ -1808,7 +1808,6 @@ permalink: /preview/v1.9/index.html
     const crclCard = document.getElementById("crclCard");
     const doseCard = document.getElementById("treatmentDoseCard");
     const medCard = document.getElementById("medicationSafetyCard");
-    const interactionReviewConfirmed = null; // legacy attestation removed; advisory interactions do not gate prescribing.
     const selectedInteractionMedicines = Array.from(document.querySelectorAll("#interactionMedicines input:checked")).map((input) => input.value);
     const note = document.getElementById("treatmentChoiceNote");
     const intensityPill = document.getElementById("treatmentIntensityPill");
@@ -1852,7 +1851,6 @@ permalink: /preview/v1.9/index.html
     const interactionRule = getStatinInteractionDoseRule(drug, selectedInteractionMedicines);
     const currentRegimenStatin = document.getElementById("currentStatin").value;
     const interactionDrug = drug || (currentRegimenStatin && currentRegimenStatin !== "none" ? currentRegimenStatin : "");
-    const medicationReviewComplete = true; // no separate attestation gate.
     const rosu = drug === "rosuvastatin";
     const pitava = drug === "pitavastatin";
     const prava = drug === "pravastatin";
