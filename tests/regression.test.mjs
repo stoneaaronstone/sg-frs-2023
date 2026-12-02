@@ -418,7 +418,7 @@ test("v1.9 development preview is isolated from the released application", () =>
   assert.match(preview19Html, /<div class="subtitle">v1\.9-dev PREVIEW/);
   assert.match(preview19Html, /Independent, unofficial tool · App v1\.9-dev PREVIEW/);
   assert.match(preview19Html, /<meta name="robots" content="noindex, nofollow"/);
-  assert.match(preview19Sw, /const CACHE_NAME = "sg-frs-preview-v1\.9-8"/);
+  assert.match(preview19Sw, /const CACHE_NAME = "sg-frs-preview-v1\.9-9"/);
   assert.match(preview19Manifest.description, /Development preview only/);
   assert.match(preview19Manifest.scope, /^\.\//);
   assert.doesNotMatch(html, /v1\.9-dev PREVIEW/);
@@ -433,7 +433,7 @@ test("v1.9 preview uses treatment-aware LDL-first FH routing", () => {
   const currentTherapy = preview19Html.indexOf('id="currentTherapyCard"');
   assert.ok(conditions < ldl && ldl < fh && fh < sgfrs && sgfrs < recommendation && recommendation < currentTherapy);
   assert.match(preview19Html, /id="openUntreatedLdlBtn" hidden/);
-  assert.match(preview19Html, /previousLdlLink\.hidden = !\(valid && ldlTreatmentStatus === "treated"\)/);
+  assert.match(preview19Html, /previousLdlPanel\.hidden = !\(valid && ldlTreatmentStatus === "treated"\)/);
   assert.match(preview19Html, /const currentUntreatedSevere = ldlTreatmentStatus === "untreated"/);
   assert.match(preview19Html, /const untreated = historicalValue !== null/);
   assert.match(preview19Html, /therapyCard\.hidden = ldlTreatmentStatus !== "treated"/);
