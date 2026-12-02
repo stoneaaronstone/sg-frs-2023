@@ -375,7 +375,7 @@ test("reset clears FH risk-assessment controls and clinician confirmation", () =
     assert.ok(inlineScript.includes('"' + id + '"'), id + " should be included in reset logic");
   }
   assert.match(inlineScript, /\["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"\][\s\S]*?\["fhRiskNoDm", "fhRiskNoCkd"\]/);
-  assert.match(inlineScript, /"ckdDialysis", "fhClinicalConfirmed"\]\);/);
+  assert.match(inlineScript, /"ckdDialysis", "fhClinicalConfirmed"\]\.forEach/);
 });
 
 test("release versions, manifest assets and orientation are aligned", () => {
