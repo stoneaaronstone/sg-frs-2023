@@ -2071,12 +2071,13 @@
     const currentTreatedSevere = currentValid && ldlTreatmentStatus === "treated" && ldl > 4.9;
     const untreatedSevere = untreatedValid && untreated > 4.9;
     const currentGac = currentValid && ldl >= 5.5;
-    const historicalGac = gacHistoricalVerified && gacHistoricalValue !== null && Number.isFinite(gacHistoricalValue) && gacHistoricalValue >= 5.5 && gacHistoricalValue <= 20;
+    const historicalGacCandidate = gacHistoricalValue !== null && Number.isFinite(gacHistoricalValue) && gacHistoricalValue >= 5.5 && gacHistoricalValue <= 20;
+    const historicalGac = historicalGacCandidate && gacHistoricalVerified;
 
     alertBox.classList.remove("show");
     alertBox.innerHTML = "";
 
-    if (!currentSevere && !currentTreatedSevere && !untreatedSevere && !currentGac && !historicalGac) return;
+    if (!currentSevere && !currentTreatedSevere && !untreatedSevere && !currentGac && !historicalGacCandidate) return;
 
     const severeSources = [];
     if (currentSevere) severeSources.push(`current untreated LDL-C ${formatClinicalNumber(ldl)} mmol/L`);
@@ -2085,9 +2086,12 @@
     let message = "";
     if (severeSources.length) {
       message = `<strong>FH / secondary-cause assessment indicated:</strong> ${severeSources.join(" and ")} exceed 4.9 mmol/L. Review secondary causes and assess for FH using DLCN or Simon Broome criteria. LDL-C alone does not establish an FH diagnosis.`;
-      if (currentTreatedSevere && !untreatedSevere) message += `<br><strong>Important:</strong> A treated LDL-C may be falsely low relative to the untreated baseline. It is a valid trigger for assessment, but do not enter it as untreated LDL-C or use it for DLCN LDL points / untreated-LDL referral thresholds. Seek a documented pre-treatment result where available; otherwise interpret the DLCN score as potentially underestimated.`;
+      if (currentTreatedSevere && !untreatedSevere) message += `<br><strong>Important:</strong> A treated LDL-C may be falsely low relative to the untreated baseline. It is a valid trigger for assessment, but do not enter it as untreated LDL-C or use it for DLCN LDL points. Seek a documented pre-treatment result where available; otherwise interpret the DLCN score as potentially underestimated.`;
     }
 
+    if (historicalGacCandidate && !gacHistoricalVerified) {
+      message += `${message ? "<br><br>" : ""}<strong>Historical GAC result needs verification:</strong> LDL-C ${formatClinicalNumber(gacHistoricalValue)} mmol/L reaches the numerical threshold, but confirm it against an objective medical / laboratory report before considering referral.`;
+    }
     if (currentGac || historicalGac) {
       const sources = [];
       if (currentGac) sources.push(`current measured LDL-C ${formatClinicalNumber(ldl)} mmol/L`);
