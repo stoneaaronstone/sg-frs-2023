@@ -1247,9 +1247,9 @@
         </div>
       </div>
     </div>
-    <div class="helper-note" style="margin-top:10px;"><strong>Clinical responsibility:</strong> Reconcile the complete medication list and check a comprehensive interaction resource. This focused ACE-table panel is an additional safety prompt, not a medication-reconciliation attestation or prescribing gate.</div>
+    
     <div class="medication-results" id="interactionResults" role="status" aria-live="polite">Select a statin and any concomitant medicines to view the corresponding ACE interaction notes.</div>
-    <div class="helper-note">A medicine not listed here may still interact. Check the complete current Singapore product information and a comprehensive interaction resource before prescribing. Consider renal/hepatic function, dose, duration, patient-specific risk and the full medication list. Do not use this panel as a substitute for pharmacist or specialist advice.</div>
+    
   <div class="dose-inline" id="treatmentDoseCard" hidden>
     <div class="field-header"><span class="field-title">Dose selection</span><span class="pt-pill" id="treatmentDosePill">Awaiting selection</span></div>
     <label class="mini-lbl" for="treatmentDose">Dose / frequency</label>
@@ -1393,7 +1393,7 @@
       Install this app
     </button>
   </div>
-<details class="card" id="clinicalGuidanceDetails" hidden style="margin-top:12px;"><summary style="font-weight:750;cursor:pointer;">Clinical guidance, limitations &amp; safety notes</summary><div id="clinicalGuidanceContent" class="clinical-recommendation-details" style="padding-left:0;padding-right:0;"></div></details>
+<details class="card" id="clinicalGuidanceDetails" style="margin-top:12px;"><summary style="font-weight:750;cursor:pointer;">Clinical guidance, limitations &amp; safety notes</summary><div id="clinicalGuidanceContent" class="clinical-recommendation-details" style="padding-left:0;padding-right:0;"></div><p class="helper-note">Decision support only. Confirm the indication, patient factors, current Singapore product information, contraindications and monitoring before prescribing. Do not enter patient identifiers.</p><p class="helper-note">The interaction panel covers selected ACE-listed interactions only. Reconcile the full medication list and check a comprehensive interaction resource; medicines not listed may still interact. Consider renal and hepatic function, dose, duration and patient-specific risk.</p></details>
   </main>
 
 <div class="toast" id="toast">Copied</div>
@@ -3058,7 +3058,7 @@
     const guidanceContent = document.getElementById("clinicalGuidanceContent");
     if (guidance && guidanceContent) {
       guidanceContent.innerHTML = recommendationReady ? recommendationHtml : "";
-      guidance.hidden = !recommendationReady;
+      guidance.hidden = false;
     }
 
     const selectedText = (id) => {
