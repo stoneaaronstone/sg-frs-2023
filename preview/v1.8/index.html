@@ -1556,7 +1556,12 @@
     }
   };
   function updateTreatmentControls(treatmentPill, pathway) {
-    if (treatmentPill !== undefined) currentStatinIntensity = recommendedStatinIntensity(treatmentPill, pathway);
+    // Only a full calculator render may refresh the recommendation and rebuild
+    // the statin shortlist. User selection events update downstream controls
+    // only, so selecting a statin cannot hide/recreate its own dropdown.
+    const refreshRecommendation = treatmentPill !== undefined;
+    if (refreshRecommendation) currentStatinIntensity = recommendedStatinIntensity(treatmentPill, pathway);
+
     const medSelect = document.getElementById("treatmentMedication");
     const doseSelect = document.getElementById("treatmentDose");
     const medWrap = document.getElementById("treatmentMedicationWrap");
@@ -1569,32 +1574,38 @@
     const priorDose = doseSelect.value;
     const allowed = currentStatinIntensity === "high" ? ["atorvastatin","rosuvastatin"] :
       currentStatinIntensity === "moderate" ? ["atorvastatin","rosuvastatin","pitavastatin","pravastatin","simvastatin","lovastatin"] : [];
-    medWrap.hidden = allowed.length === 0;
-    intensityPill.textContent = currentStatinIntensity === "high" ? "High intensity" :
-      currentStatinIntensity === "moderate" ? "Moderate intensity" : "No automatic statin shortlist";
-    if (!allowed.length) {
-      note.textContent = pathway === "Incomplete"
-        ? "Complete the required risk assessment before treatment options can be displayed."
-        : /dialysis/i.test(treatmentPill || "")
-          ? "Dialysis-dependent pathway: lipid-lowering therapy requires individualised clinical review; no automatic statin shortlist is shown."
-          : "The current recommendation is lifestyle-first / no routine statin. Reassess if clinical circumstances or risk factors change.";
-    } else {
-      note.textContent = currentStatinIntensity === "high"
-        ? "The recommendation supports a high-intensity or maximally tolerated statin. Select an option below."
-        : /risk-benefit discussion/i.test(treatmentPill || "")
-          ? "The recommendation is to discuss the potential benefits and risks. Moderate-intensity options are shown to support that discussion, not as an automatic treatment instruction."
-          : "The recommendation supports at least moderate-intensity statin therapy. Select an appropriate option below.";
+
+    if (refreshRecommendation) {
+      medWrap.hidden = allowed.length === 0;
+      intensityPill.textContent = currentStatinIntensity === "high" ? "High intensity" :
+        currentStatinIntensity === "moderate" ? "Moderate intensity" : "No automatic statin shortlist";
+      if (!allowed.length) {
+        note.textContent = pathway === "Incomplete"
+          ? "Complete the required risk assessment before treatment options can be displayed."
+          : /dialysis/i.test(treatmentPill || "")
+            ? "Dialysis-dependent pathway: lipid-lowering therapy requires individualised clinical review; no automatic statin shortlist is shown."
+            : "The current recommendation is lifestyle-first / no routine statin. Reassess if clinical circumstances or risk factors change.";
+      } else {
+        note.textContent = currentStatinIntensity === "high"
+          ? "The recommendation supports a high-intensity or maximally tolerated statin. Select an option below."
+          : /risk-benefit discussion/i.test(treatmentPill || "")
+            ? "The recommendation is to discuss the potential benefits and risks. Moderate-intensity options are shown to support that discussion, not as an automatic treatment instruction."
+            : "The recommendation supports at least moderate-intensity statin therapy. Select an appropriate option below.";
+      }
+
+      const allowedMarkup = '<option value="">Select statin…</option>' + allowed.map(v=>'<option value="'+v+'">'+STATIN_LABELS[v]+'</option>').join("");
+      const existingValues = Array.from(medSelect.options).map(option => option.value);
+      if (existingValues.join("|") !== (["", ...allowed]).join("|")) {
+        medSelect.innerHTML = allowedMarkup;
+        if (allowed.includes(priorDrug)) medSelect.value = priorDrug;
+      }
+      if (!allowed.includes(priorDrug)) {
+        medSelect.value = "";
+        doseSelect.innerHTML = '<option value="">Select dose…</option>';
+        doseSelect.value = "";
+      }
     }
-    const allowedMarkup = '<option value="">Select statin…</option>' + allowed.map(v=>'<option value="'+v+'">'+STATIN_LABELS[v]+'</option>').join("");
-    if (medSelect.innerHTML !== allowedMarkup) {
-      medSelect.innerHTML = allowedMarkup;
-      if (allowed.includes(priorDrug)) medSelect.value = priorDrug;
-    }
-    if (!allowed.includes(priorDrug)) {
-      medSelect.value = "";
-      doseSelect.innerHTML = '<option value="">Select dose…</option>';
-      doseSelect.value = "";
-    }
+
     const drug = medSelect.value;
     const rosu = drug === "rosuvastatin";
     const crclValid = Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
@@ -1602,9 +1613,10 @@
     const renalPending = rosu && !crclValid;
     crclCard.hidden = !rosu;
     doseCard.hidden = !drug || renalBlocked || renalPending;
-    const doses = drug ? (STATIN_DOSE_OPTIONS[currentStatinIntensity][drug] || []) : [];
+    const doses = drug ? (STATIN_DOSE_OPTIONS[currentStatinIntensity]?.[drug] || []) : [];
     const doseMarkup = '<option value="">Select dose…</option>' + doses.map(v=>'<option value="'+v+'">'+v+'</option>').join("");
-    if (doseSelect.innerHTML !== doseMarkup) {
+    const existingDoseValues = Array.from(doseSelect.options).map(option => option.value);
+    if (existingDoseValues.join("|") !== (["", ...doses]).join("|")) {
       doseSelect.innerHTML = doseMarkup;
       if (doses.includes(priorDose)) doseSelect.value = priorDose;
     }
