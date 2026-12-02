@@ -504,10 +504,11 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
 
 test("pitavastatin dose options follow the ACE CrCl 15–60 mL/min band inclusively", () => {
   const { functions } = loadFunctions(["pitavastatinDoseOptionsForCrCl"]);
-  assert.deepEqual(functions.pitavastatinDoseOptionsForCrCl(null), []);
-  assert.deepEqual(functions.pitavastatinDoseOptionsForCrCl(14.999), []);
-  assert.deepEqual(functions.pitavastatinDoseOptionsForCrCl(15), ["1 mg once daily", "2 mg once daily"]);
-  assert.deepEqual(functions.pitavastatinDoseOptionsForCrCl(29.999), ["1 mg once daily", "2 mg once daily"]);
-  assert.deepEqual(functions.pitavastatinDoseOptionsForCrCl(60), ["1 mg once daily", "2 mg once daily"]);
-  assert.deepEqual(functions.pitavastatinDoseOptionsForCrCl(60.001), ["1 mg once daily", "2 mg once daily", "4 mg once daily"]);
+  const options = (value) => JSON.stringify(functions.pitavastatinDoseOptionsForCrCl(value));
+  assert.equal(options(null), "[]");
+  assert.equal(options(14.999), "[]");
+  assert.equal(options(15), JSON.stringify(["1 mg once daily", "2 mg once daily"]));
+  assert.equal(options(29.999), JSON.stringify(["1 mg once daily", "2 mg once daily"]));
+  assert.equal(options(60), JSON.stringify(["1 mg once daily", "2 mg once daily"]));
+  assert.equal(options(60.001), JSON.stringify(["1 mg once daily", "2 mg once daily", "4 mg once daily"]));
 });
