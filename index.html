@@ -2007,7 +2007,7 @@
     if (ldlTreatmentStatus === "untreated") {
       decisionOutput.innerHTML = "<strong>LDL-C is above the displayed target.</strong> Interpret this alongside the Step 1 pharmacotherapy recommendation; an LDL-C target is not, by itself, an automatic statin indication.";
       if (lifestyleLed) {
-        optionsCard.hidden = true;
+        optionsCard.hidden = false;
         strategy.innerHTML = pathway === "SG-FRS <5%" && ldl > 4.1
           ? "<strong>Lifestyle and review:</strong> ACE generally does not recommend statins at low 10-year risk. If LDL-C remains >4.1 mmol/L despite intensive lifestyle changes, consider an individualised risk-benefit discussion. The displayed <3.4 mmol/L value is an ideal level for shared decision-making, not an automatic drug-treatment threshold."
           : "<strong>Lifestyle and review:</strong> Pharmacotherapy is not routinely indicated solely because LDL-C is above the ideal reference level in this risk group. Optimise lifestyle and reassess; individualise if additional risk factors or persistent marked LDL-C elevation are present.";
@@ -2029,6 +2029,7 @@
     }
 
     if (lifestyleLed && !statinRecommended) {
+      optionsCard.hidden = false;
       decisionOutput.innerHTML = "<strong>LDL-C is above the ideal reference level, but the risk pathway does not automatically call for statin intensification.</strong> Review lifestyle, adherence and the patient's overall risk; consider a risk-benefit discussion if LDL-C remains persistently elevated or risk enhancers are present.";
       strategy.innerHTML = "<strong>Suggested next step:</strong> Do not automatically increase medication to reach an ideal LDL-C value. Individualise treatment according to the risk pathway and patient preference.";
       return;
@@ -2051,7 +2052,31 @@
     const maxima = { atorvastatin: 80, rosuvastatin: 20, simvastatin: 40, pravastatin: 80, pitavastatin: 4, lovastatin: 80 };
     const names = { atorvastatin: "atorvastatin", rosuvastatin: "rosuvastatin", simvastatin: "simvastatin", pravastatin: "pravastatin", pitavastatin: "pitavastatin", lovastatin: "lovastatin" };
     const currentDose = Number.parseInt(doseText, 10);
-    const maxDose = maxima[statin];
+    const renalBand = typeof state !== "undefined" ? state.crclBand : null;
+    let maxDose = maxima[statin];
+    if (statin === "rosuvastatin") {
+      if (renalBand === "lt30") {
+        decisionOutput.innerHTML = "<strong>Rosuvastatin is contraindicated at CrCl below 30 mL/min.</strong> Do not use the routine titration pathway; review the current regimen and select an appropriate alternative with clinical / pharmacy advice.";
+        return;
+      }
+      if (!renalBand) {
+        decisionOutput.innerHTML = "<strong>Renal assessment needed:</strong> Enter or calculate CrCl before assessing rosuvastatin dose optimisation.";
+        return;
+      }
+      if (renalBand === "30to59") maxDose = 20;
+    }
+    if (statin === "pitavastatin") {
+      if (!renalBand) {
+        decisionOutput.innerHTML = "<strong>Renal assessment needed:</strong> Enter or calculate CrCl before assessing pitavastatin dose optimisation.";
+        return;
+      }
+      if (renalBand === "lt30") {
+        decisionOutput.innerHTML = "<strong>Pitavastatin dose review required:</strong> CrCl below 30 mL/min is outside the ACE Supplement 1 dosing band (15–60 mL/min). No automatic titration is suggested.";
+        return;
+      }
+      if (renalBand === "30to59") maxDose = 2;
+    }
+    if (statin === "lovastatin" && renalBand === "lt30") maxDose = 20;
     if (statin === "none") {
       strategy.innerHTML = "<strong>Suggested next step:</strong> If there is no contraindication or prior intolerance, consider initiating an appropriate statin. If statin intolerance is established, review rechallenge / alternative statin strategies and non-statin options with specialist or pharmacy input.";
       optionsCard.hidden = false;
