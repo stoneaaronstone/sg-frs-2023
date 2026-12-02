@@ -486,7 +486,7 @@ test("clinical workflow jump navigation targets existing sections and hides inap
   assert.match(html, /<section class="card screening-card" id="screeningCard">/);
   assert.match(html, /<a href="#partAGrid" id="workflowRiskJump">/);
   assert.match(html, /<a href="#severeLdlCard" id="workflowFhJump" hidden>/);
-  assert.match(html, /<a href="#rxCard">/);
+  assert.match(html, /<a href="#clinicalWorkflowPanel">/);
   assert.match(inlineScript, /const riskJump = document\.getElementById\("workflowRiskJump"\);[\s\S]*?riskJump\.hidden = sgFrsNotApplicable/);
 });
 
@@ -778,7 +778,7 @@ test("statin interaction guidance is advisory and never gates dose selection", (
   assert.doesNotMatch(html, /id="interactionReviewConfirmed"/);
   assert.match(html, /not a medication-reconciliation attestation or prescribing gate/);
   assert.ok(html.indexOf('id="medicationSafetyCard"') < html.indexOf('id="treatmentDoseCard"'));
-  assert.match(inlineScript, /const interactionDrug = drug \|\| \(currentRegimenStatin[\s\S]*?medCard\.hidden = !interactionDrug/);
+  assert.match(inlineScript, /const interactionDrug = drug \|\| \(hasCurrentRegimenStatin[\s\S]*?medCard\.hidden = !interactionDrug/);
   assert.match(inlineScript, /doseSelect\.disabled = Boolean\(drug && \(interactionRule\.blocked \|\| doses\.length === 0\)\)/);
   assert.doesNotMatch(inlineScript, /interactionReviewConfirmed/);
   assert.match(inlineScript, /interactionStatin"\)\.value = interactionDrug/);
