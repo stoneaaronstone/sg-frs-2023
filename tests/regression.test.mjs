@@ -376,8 +376,8 @@ test("reset clears all five FH risk-assessment controls", () => {
 test("release versions, manifest assets and orientation are aligned", () => {
   assert.match(inlineScript, /const APP_VERSION = "v1\.7\.27"/);
   assert.match(sw, /Application version: v1.7.27/);
-  assert.match(sw, /Service worker version: v23/);
-  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v23"/);
+  assert.match(sw, /Service worker version: v24/);
+  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v24"/);
   assert.equal(manifest.orientation, "any");
   for (const icon of manifest.icons) {
     assert.ok(existsSync(path.join(root, icon.src.replace(/^\.\//, ""))), icon.src);
