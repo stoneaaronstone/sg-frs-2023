@@ -956,3 +956,52 @@ test("TG component is labelled as optional and separate from the LDL pathway", (
   assert.match(html, /Independent of the LDL-C assessment and treatment pathway/);
   assert.match(html, /\.tg-section-heading h2 \{[^}]*font-size: 1\.28rem/);
 });
+
+
+test("DLCN unassessed domains remain incomplete and are not silently scored as negative", () => {
+  const fields = {
+    fhUntreatedLdl: { value: "5.0" }, ldlInput: { value: "" },
+    fhFamily: { value: "" }, fhClinical: { value: "" }, fhPhysical: { value: "" }, fhGenetic: { checked: false }
+  };
+  const { functions } = loadFunctions(["calculateDLCN"], { document: { getElementById: id => fields[id] }, ldlTreatmentStatus: "untreated" });
+  const result = functions.calculateDLCN();
+  assert.equal(result.total, 3);
+  assert.equal(result.complete, false);
+  assert.equal(result.category, "Possible");
+  assert.equal(result.assessed, true);
+});
+
+test("DLCN known minimum score of 3 still activates possible-FH consideration", () => {
+  const fields = {
+    fhUntreatedLdl: { value: "5.0" }, ldlInput: { value: "" },
+    fhFamily: { value: "" }, fhClinical: { value: "" }, fhPhysical: { value: "" }, fhGenetic: { checked: false }
+  };
+  const { functions } = loadFunctions(["deriveDlcNTriggeredFH"], {
+    document: { getElementById: id => fields[id] }, ldlTreatmentStatus: "untreated",
+    calculateDLCN: () => ({ validUntreated: true, assessed: true, total: 3 })
+  });
+  assert.equal(functions.deriveDlcNTriggeredFH(), true);
+});
+
+test("DLCN inputs distinguish assessed zero from not assessed and exclude VUS", () => {
+  assert.match(html, /fhFamily[\s\S]*?Not assessed[\s\S]*?Assessed: no qualifying family history \(0\)/);
+  assert.match(html, /fhClinical[\s\S]*?Not assessed[\s\S]*?Assessed: no qualifying personal history \(0\)/);
+  assert.match(html, /fhPhysical[\s\S]*?Not assessed[\s\S]*?Examined: no qualifying physical signs \(0\)/);
+  assert.match(html, /Pathogenic or likely pathogenic variant/);
+  assert.match(html, /Do not score a variant of uncertain significance \(VUS\)/);
+});
+
+test("simvastatin 80 mg is a restricted established-regimen exception, not a routine escalation ceiling", () => {
+  assert.match(html, /80 mg \(long-term use only; not recommended for initiation\)/);
+  assert.match(inlineScript, /establishedSimvastatin80 = statin === "simvastatin" && currentDose === 80/);
+  assert.match(inlineScript, /restricted long-term-use exception/);
+  assert.match(inlineScript, /Do not initiate or titrate to 80 mg/);
+  assert.match(inlineScript, /if \(currentDose > maxDose && !establishedSimvastatin80\)/);
+});
+
+test("FH lower-intensity target does not require routine subclinical atherosclerosis imaging", () => {
+  assert.match(inlineScript, /riskFactorAssessmentComplete = fhSmoking !== "" && fhHypertension !== ""/);
+  assert.doesNotMatch(inlineScript, /riskFactorAssessmentComplete =[^;]*fhSubclinicalAtherosclerosis !== ""/);
+  assert.match(inlineScript, /Subclinical atherosclerosis investigation is not required routinely/);
+  assert.match(src, /minimum known DLCN score ≥3 activates FH consideration/);
+});
