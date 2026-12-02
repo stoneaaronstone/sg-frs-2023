@@ -436,6 +436,9 @@ test("v1.8 treatment options are generated directly from the recommendation with
   assert.match(inlineScript, /interactionStatin"\)\.value = drug/);
   assert.match(inlineScript, /const doseChosen = Boolean\(drug && doseSelect\.value && !renalBlocked && !renalPending\)/);
   assert.match(inlineScript, /if \(allowed\.includes\(priorDrug\)\) medSelect\.value = priorDrug/);
+  assert.match(inlineScript, /const refreshRecommendation = treatmentPill !== undefined/);
+  assert.match(inlineScript, /if \(refreshRecommendation\) \{[\s\S]*?medWrap\.hidden = allowed\.length === 0/);
+  assert.match(inlineScript, /if \(refreshRecommendation\) \{[\s\S]*?const allowedMarkup/);
 });
 
 test("treatment dropdown contains no patient free-text fields or clinician decision capture", () => {
