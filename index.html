@@ -1589,6 +1589,12 @@
       simvastatin:["20 mg once daily","40 mg once daily"], lovastatin:["40 mg once daily with evening meal","80 mg once daily with evening meal"]
     }
   };
+  function pitavastatinDoseOptionsForCrCl(crcl) {
+    if (!Number.isFinite(crcl) || crcl < 15) return [];
+    if (crcl <= 60) return ["1 mg once daily","2 mg once daily"];
+    return ["1 mg once daily","2 mg once daily","4 mg once daily"];
+  }
+
   function updateTreatmentControls(treatmentPill, pathway) {
     // Only a full calculator render may refresh the recommendation and rebuild
     // the statin shortlist. User selection events update downstream controls only.
@@ -1654,9 +1660,6 @@
     doseCard.hidden = !drug || renalBlocked || renalPending || pitavaOutsideAceRange;
 
     let doses = drug ? (STATIN_DOSE_OPTIONS[currentStatinIntensity]?.[drug] || []) : [];
-    if (pitavaRenalDoseBand) {
-      doses = ["1 mg once daily","2 mg once daily"];
-    }
     if (prava) {
       doses = ["10 mg once daily (renal-impairment starting dose)","40 mg once daily (moderate-intensity dose; not the renal starting dose)"];
     }
