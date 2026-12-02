@@ -494,6 +494,43 @@ test("v1.9 treatment workflow suggests statin optimisation and reserves PCSK9 re
   assert.match(elements.treatmentStrategyOutput.innerHTML, /PCSK9 monoclonal antibody or inclisiran/i);
 });
 
+test("v1.9 low-risk LDL above the ideal level does not automatically trigger statin initiation", () => {
+  const elements = {
+    ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    currentStatin: { value: "" }, currentStatinDose: { value: "" },
+    currentEzetimibe: { checked: false }, currentTherapyPrompt: { textContent: "" }
+  };
+  const globals = {
+    ldlTreatmentStatus: "untreated", currentTherapyDuration: null,
+    document: { getElementById: (id) => elements[id] }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
+  functions.updateLdlTreatmentDecision(3.8, 3.4, "SG-FRS <5%", false, "Lifestyle first");
+  assert.equal(elements.ldlDecisionCard.hidden, false);
+  assert.equal(elements.treatmentOptionsCard.hidden, false);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /not an automatic drug-treatment threshold/i);
+  assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /initiate an appropriate statin intensity/i);
+});
+
+test("v1.9 pitavastatin optimisation respects the ACE renal dose ceiling", () => {
+  const elements = {
+    ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    currentStatin: { value: "pitavastatin" }, currentStatinDose: { value: "2 mg" },
+    currentEzetimibe: { checked: false }, currentTherapyPrompt: { textContent: "" }
+  };
+  const globals = {
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
+    state: { crclBand: "30to59" },
+    document: { getElementById: (id) => elements[id] }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /add ezetimibe 10 mg once daily/i);
+  assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /increase pitavastatin/i);
+});
+
 test("treatment dropdown contains no patient free-text fields or clinician decision capture", () => {
   assert.doesNotMatch(html, /id="treatmentRationale"|id="treatmentMonitoring"|id="treatmentFrequency"|id="treatmentDecision"/);
   assert.match(html, /id="treatmentMedication"[^>]*>/);
