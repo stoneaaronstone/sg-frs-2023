@@ -434,30 +434,64 @@ test("statin interaction quick-check is explicitly limited to selected ACE Suppl
 });
 
 
-test("v1.8 treatment options are generated directly from the recommendation without a clinician decision gate", () => {
+test("v1.9 workflow places LDL-C and FH assessment after the initial target recommendation", () => {
   const recommendation = html.indexOf('<section class="card rx-card" id="rxCard">');
-  const options = html.indexOf('<section class="card treatment-options-card" id="treatmentOptionsCard">');
-  const crcl = html.indexOf('<section class="card crcl-card" id="crclCard" hidden>');
-  const dose = html.indexOf('<section class="card" id="treatmentDoseCard" hidden>');
-  const medication = html.indexOf('<section class="card medication-card" id="medicationSafetyCard" hidden>');
-  assert.ok(recommendation >= 0 && recommendation < options);
-  assert.ok(options < crcl && crcl < dose && dose < medication);
-  for (const id of ["treatmentOptionsCard", "treatmentMedication", "treatmentDose", "crclCard", "treatmentDoseCard", "medicationSafetyCard"]) {
+  const ldl = html.indexOf('<section class="card ldl-card">');
+  const fh = html.indexOf('<section class="card fh-assessment-card" id="severeLdlCard">');
+  const currentTherapy = html.indexOf('<section class="card" id="currentTherapyCard" hidden>');
+  const options = html.indexOf('<section class="card treatment-options-card" id="treatmentOptionsCard" hidden>');
+  assert.ok(recommendation >= 0 && recommendation < ldl && ldl < fh && fh < currentTherapy && currentTherapy < options);
+  for (const id of ["ldlTreatmentStatusGroup", "currentStatin", "currentStatinDose", "currentEzetimibe", "currentTherapyDurationGroup", "ldlDecisionCard", "treatmentStrategyOutput"]) {
     assert.match(html, new RegExp('id="' + id + '"'));
   }
-  assert.doesNotMatch(html, /treatmentDecision|clinicianDecisionCard|<textarea/);
-  assert.match(inlineScript, /function recommendedStatinIntensity/);
-  assert.match(inlineScript, /function updateTreatmentControls/);
-  assert.match(inlineScript, /at least moderate|risk-benefit discussion/i);
-  assert.match(inlineScript, /rosuvastatin selected: complete or enter CrCl first/i);
-  assert.match(inlineScript, /CrCl is below 30 mL\/min/i);
-  assert.match(inlineScript, /CrCl 30–59 mL\/min: do not exceed 20 mg\/day/i);
-  assert.match(inlineScript, /interactionStatin"\)\.value = drug/);
-  assert.match(inlineScript, /const doseChosen = Boolean\(drug && doseSelect\.value && !renalBlocked && !renalPending && !pitavaOutsideAceRange\)/);
-  assert.match(inlineScript, /if \(allowed\.includes\(priorDrug\)\) medSelect\.value = priorDrug/);
-  assert.match(inlineScript, /const refreshRecommendation = treatmentPill !== undefined/);
-  assert.match(inlineScript, /if \(refreshRecommendation\) \{[\s\S]*?medWrap\.hidden = allowed\.length === 0/);
-  assert.match(inlineScript, /if \(refreshRecommendation\) \{[\s\S]*?const allowedMarkup/);
+  assert.match(html, /Adequate trial is operationally defined as a stable regimen for at least 4 weeks/);
+  assert.match(html, /not a minimum interval mandated by ACE/i);
+  assert.match(inlineScript, /function updateLdlWorkflowDisclosure\(\)/);
+  assert.match(inlineScript, /function updateLdlTreatmentDecision\(ldl, targetMmol, pathway, dialysisDependent\)/);
+  assert.match(inlineScript, /Consider increasing " \+ names\[statin\]/);
+  assert.match(inlineScript, /const pcsk9Eligible = \(pathway === "ASCVD" && ldl >= 1\.8\) \|\| \(pathway === "FH" && ldl >= 2\.6\)/);
+  assert.match(inlineScript, /historicalUntreatedLdl !== null && historicalUntreatedLdl > 4\.9/);
+});
+
+test("v1.9 treatment workflow does not intensify an inadequate or uncertain trial", () => {
+  const elements = {
+    ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    currentStatin: { value: "atorvastatin" }, currentStatinDose: { value: "40 mg" },
+    currentEzetimibe: { checked: false }, currentTherapyPrompt: { textContent: "" }
+  };
+  const globals = {
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "inadequate",
+    document: { getElementById: (id) => elements[id] }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false);
+  assert.equal(elements.ldlDecisionCard.hidden, false);
+  assert.equal(elements.treatmentOptionsCard.hidden, true);
+  assert.match(elements.ldlDecisionOutput.innerHTML, /adequate treatment trial has not been confirmed/i);
+});
+
+test("v1.9 treatment workflow suggests statin optimisation and reserves PCSK9 review for ACE ASCVD/FH thresholds", () => {
+  const elements = {
+    ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    currentStatin: { value: "atorvastatin" }, currentStatinDose: { value: "40 mg" },
+    currentEzetimibe: { checked: false }, currentTherapyPrompt: { textContent: "" }
+  };
+  const globals = {
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
+    document: { getElementById: (id) => elements[id] }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false);
+  assert.equal(elements.treatmentOptionsCard.hidden, false);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /atorvastatin from 40 mg to 80 mg/i);
+
+  elements.currentStatinDose.value = "80 mg";
+  elements.currentEzetimibe.checked = true;
+  functions.updateLdlTreatmentDecision(1.9, 1.4, "ASCVD", false);
+  assert.equal(elements.treatmentOptionsCard.hidden, true);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /PCSK9 monoclonal antibody or inclisiran/i);
 });
 
 test("treatment dropdown contains no patient free-text fields or clinician decision capture", () => {
