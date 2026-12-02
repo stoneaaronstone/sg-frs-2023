@@ -7,9 +7,9 @@ All notable application changes are documented here. Dates use the release date 
 ### Clinical workflow (development branch only)
 - Reorder the workflow so established ASCVD and FH / severe untreated LDL-C screening appear before SG-FRS; confirmed FH bypasses SG-FRS. Keep the current LDL-C and treated / untreated selection after the target recommendation.
 - Add an explicit treated / untreated LDL-C status selection after entering the current LDL-C.
-- Move the DLCN/FH assessment below the target recommendation; automatically expand it when current or historical untreated LDL-C is >4.9 mmol/L, while retaining a collapsed manual assessment option.
+- Move the FH/DLCN screen to immediately after established high-risk condition screening and before SG-FRS. Keep current measured LDL-C and treated / untreated selection after the LDL-C target recommendation; use documented untreated LDL-C for DLCN scoring.
 - Require explicit clinician confirmation of FH before activating the FH-specific target pathway; a probable / definite DLCN score prompts clinical review but does not itself establish FH.
-- Prevent an on-treatment LDL-C result from being copied into the untreated DLCN LDL-C field.
+- Prevent an on-treatment LDL-C result from being copied into the untreated DLCN LDL-C field; when the user explicitly confirms an untreated result, scroll back to the pre-SG-FRS FH assessment.
 - For treated patients above target, collect current statin, dose, ezetimibe use and whether the current regimen has had an adequate trial. Reset the trial confirmation whenever the regimen changes.
 - Add stepwise suggestions for statin optimisation, ezetimibe add-on and specialist review for selected patients who remain above target despite maximally tolerated oral therapy.
 - Require high-intensity statin optimisation before PCSK9 / inclisiran consideration in pathways where high-intensity treatment is recommended, unless high-intensity statin intolerance / contraindication is documented; apply renal-dose and local app dose-ceiling checks before suggesting escalation.
