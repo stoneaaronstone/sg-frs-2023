@@ -404,13 +404,13 @@ test("reset clears v1.9 LDL treatment workflow selections", () => {
   assert.ok(inlineScript.includes('currentHighIntensityNotTolerated").checked = false;'));
   assert.ok(inlineScript.includes('currentEzetimibe").checked = false;'));
   assert.ok(inlineScript.includes('document.getElementById("tgInput").value = "";'));
-  assert.ok(inlineScript.includes('document.getElementById("tgCrclInput").value = "";'));
+  assert.ok(inlineScript.includes('document.getElementById("crclInput").value = "";'));
 });
 
 test("release versions, manifest assets and orientation are aligned", () => {
   assert.match(inlineScript, /const APP_VERSION = "v1\.9-dev PREVIEW"/);
   assert.match(html, /<div class="subtitle">v1\.9-dev PREVIEW/);
-  assert.match(html, /Independent, unofficial tool · App v1\.9-dev PREVIEW/);
+  assert.match(html, /App v1\.9-dev PREVIEW · Do not enter patient-identifiable information/);
   assert.match(previewHtml, /<div class="subtitle">v1\.8-dev PREVIEW/);
   assert.match(previewHtml, /Independent, unofficial tool · App v1\.8-dev PREVIEW/);
   assert.doesNotMatch(html, /v1\.7\.27/);
@@ -446,7 +446,7 @@ test("v1.9 places LDL-C before FH screening and SG-FRS, with treatment response 
 
 test("v1.9 TG module uses ACE thresholds and formulation-specific fenofibrate renal prompts", () => {
   const elements = {
-    tgInput: { value: "5.0" }, tgCrclInput: { value: "59" },
+    tgInput: { value: "5.0" }, crclInput: { value: "59" },
     tgSecondaryReviewed: { checked: true }, tgPriorPancreatitis: { checked: false },
     tgOnStatin: { checked: true }, tgDecisionOutput: { innerHTML: "", classList: { add(name) { this[name] = true; }, remove(name) { delete this[name]; } } }
   };
@@ -465,7 +465,7 @@ test("v1.9 TG module uses ACE thresholds and formulation-specific fenofibrate re
   assert.equal(Boolean(elements.tgDecisionOutput.classList["tg-high-risk"]), false);
 
   elements.tgInput.value = "5.1";
-  elements.tgCrclInput.value = "29.999";
+  elements.crclInput.value = "29.999";
   functions.updateTriglycerideDecision();
   assert.match(elements.tgDecisionOutput.innerHTML, /HIGH PRIORITY — PANCREATITIS RISK/i);
   assert.equal(elements.tgDecisionOutput.classList["tg-high-risk"], true);
@@ -948,8 +948,8 @@ test("LDL recommendations are moved below medication and dose options, with a di
   assert.ok(dose > top && bottom > dose && tg > bottom);
   assert.doesNotMatch(html, /id="rxBullets"/);
   assert.match(html, /OPTIONAL · SEPARATE COMPONENT[\s\S]*?<h2>Triglyceride assessment<\/h2>/);
-  assert.match(html, /6 · TG \(optional\)/);
-  assert.match(html, /id="clinicalGuidanceDetails"/);
+  assert.match(html, /5 · TG \(optional\)/);
+  assert.match(html, /id="referenceNotes"/);
   assert.match(inlineScript, /bottomRecommendations\.innerHTML = recommendationReady \? recommendationHtml : ""/);
   assert.match(inlineScript, /topRecommendations\.hidden = true/);
   assert.match(inlineScript, /bottomRecommendations\.hidden = !recommendationReady/);
@@ -1103,15 +1103,22 @@ test("existing simvastatin 80 mg follows the restricted long-term exception and 
 });
 
 
-test("Cockcroft-Gault calculator is contextually disclosed for renal-sensitive statins or high-TG fibrate assessment", () => {
-  assert.match(html, /id="crclCard" hidden/);
-  assert.match(inlineScript, /crclCard\.hidden = !crclRelevant/);
-  assert.match(inlineScript, /tgNeedsRenalAssessment = Number\.isFinite\(tgForCrcl\) && tgForCrcl > 4\.5 && tgForCrcl < 10/);
-  assert.match(inlineScript, /crclRelevant[\s\S]*?\|\| tgNeedsRenalAssessment/);
+test("CrCl calculator is embedded contextually in the statin or TG component, never shown as a standalone section", () => {
+  const tg = html.indexOf('id="triglycerideCard"');
+  const host = html.indexOf('id="crclHostTg"', tg);
+  const crcl = html.indexOf('id="crclCard"', host);
+  assert.ok(tg >= 0 && host > tg && crcl > host);
+  assert.match(html, /id="crclHostStatin"/);
+  assert.doesNotMatch(html, /<section class="card crcl-card"/);
+  assert.doesNotMatch(html, /href="#crclCard"/);
+  assert.match(inlineScript, /function updateCrclContext\(\)/);
+  assert.match(inlineScript, /tg > 4\.5 && tg < 10/);
+  assert.match(inlineScript, /card\.dataset\.context = context/);
+  assert.match(inlineScript, /classList\.toggle\("open", !valid\)/);
 });
 
-test("TG assessment automatically reuses the shared CrCl and flags fenofibrate contraindication below 30", () => {
-  assert.match(inlineScript, /tgCrclInput\.dataset\.source !== "manual"[\s\S]*?tgCrclInput\.value = sharedCrclValid \? String\(state\.crcl\) : ""/);
+test("TG assessment reads the same shared CrCl value and flags fenofibrate contraindication below 30", () => {
+  assert.match(inlineScript, /const sharedCrclInput = document\.getElementById\("crclInput"\)/);
   const tgStart = inlineScript.indexOf("function updateTriglycerideDecision()");
   const tgEnd = inlineScript.indexOf("\n  function ", tgStart + 10);
   const tgSource = inlineScript.slice(tgStart, tgEnd);
@@ -1130,8 +1137,8 @@ test("clinical recommendation and safety guidance remain visible below treatment
   assert.match(html, /id="clinicalRecommendationBottom"/);
   assert.match(inlineScript, /bottomRecommendations\.innerHTML = recommendationReady \? recommendationHtml : ""/);
   assert.match(inlineScript, /bottomRecommendations\.hidden = !recommendationReady/);
-  assert.match(html, /<details class="card" id="clinicalGuidanceDetails"/);
-  assert.match(html, /Clinical guidance, limitations &amp; safety notes/);
+  assert.match(html, /<details class="card" id="referenceNotes"/);
+  assert.match(html, /References, disclaimers &amp; limitations/);
   assert.doesNotMatch(html, /rx-inline-disclaimer/);
   assert.doesNotMatch(inlineScript, /guidanceContent\.innerHTML = recommendationReady/);
 });
