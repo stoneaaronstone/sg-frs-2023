@@ -769,7 +769,7 @@ test("v1.9 LDL-C is entered before FH assessment and SG-FRS, with one shared LDL
 });
 
 test("v1.9 shows FH assessment only for severe LDL-C when no condition-specific pathway already applies", () => {
-  assert.match(inlineScript, /const currentUntreatedSevere = ldlTreatmentStatus === "untreated"[\s\S]*?const historicalUntreatedSevere[\s\S]*?const fhScreenTriggered = Boolean\(!sgFrsNotApplicable && \(currentUntreatedSevere \|\| historicalUntreatedSevere\)\)/);
+  assert.match(inlineScript, /const currentUntreatedSevere = ldlTreatmentStatus === "untreated"[\s\S]*?const historicalUntreatedSevere[\s\S]*?\(!state\.excl\.ascvd && state\.excl\.fh\)[\s\S]*?currentUntreatedSevere \|\| historicalUntreatedSevere/);
   assert.match(inlineScript, /setSectionInteractiveHidden\(fhCard, !fhScreenTriggered\)/);
   assert.match(inlineScript, /if \(fhJump\) fhJump\.hidden = !fhScreenTriggered/);
 });
