@@ -1252,7 +1252,7 @@
       <span class="field-title">Drug Interaction Check</span>
       <span class="pt-pill">ACE selected interactions</span>
     </div>
-    <p class="field-note"><strong>Review this before choosing a dose.</strong> The selected statin is linked automatically. Select every relevant concomitant medicine; this focused ACE-table reference is not a comprehensive interaction checker.</p>
+    <p class="field-note"><strong>Additional safety prompt.</strong> The selected statin is linked automatically. Select relevant concomitant medicines to surface ACE-listed interactions; this does not replace full medication reconciliation or comprehensive interaction checking.</p>
     <div class="med-check-grid">
       <div>
         <select id="interactionStatin" aria-hidden="true" tabindex="-1" style="display:none">
@@ -2562,14 +2562,18 @@
       document.getElementById("cgCalcOutput").textContent = "Calculated CrCl: — (check inputs)";
       return null;
     }
-    state.crcl = crcl;
-    state.crclBand = lastCalculatedCrclBand;
-    state.crclSource = "calculator";
-    const crclInput = document.getElementById("crclInput");
-    if (crclInput) crclInput.value = String(crcl);
-    const crclError = document.getElementById("crclError");
-    if (crclError) crclError.classList.remove("show");
-    document.getElementById("cgCalcOutput").textContent = `Calculated CrCl: ${formatCrclDisplay(crcl, lastCalculatedCrclBand)} · automatically applied to renal-dose checks`;
+    if (state.crclSource !== "manual") {
+      state.crcl = crcl;
+      state.crclBand = lastCalculatedCrclBand;
+      state.crclSource = "calculator";
+      const crclInput = document.getElementById("crclInput");
+      if (crclInput) crclInput.value = String(crcl);
+      const crclError = document.getElementById("crclError");
+      if (crclError) crclError.classList.remove("show");
+      document.getElementById("cgCalcOutput").textContent = `Calculated CrCl: ${formatCrclDisplay(crcl, lastCalculatedCrclBand)} · automatically applied to renal-dose checks`;
+    } else {
+      document.getElementById("cgCalcOutput").textContent = `Calculated CrCl: ${formatCrclDisplay(crcl, lastCalculatedCrclBand)} · manual verified CrCl override remains active`;
+    }
     return crcl;
   }
 
@@ -3049,6 +3053,10 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       btn.classList.add("active");
       btn.setAttribute("aria-pressed", "true");
       state[key] = btn.dataset.val;
+      if (key === "sex") {
+        syncCgDemographics();
+        invalidateAppliedCrclForCalculatorChange();
+      }
       render();
     });
   }
@@ -3302,6 +3310,10 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     render();
   }
 
+  document.getElementById("sharedCurrentAge").addEventListener("input", () => {
+    syncCgDemographics();
+    invalidateAppliedCrclForCalculatorChange();
+  });
   document.getElementById("cgUnit").addEventListener("change", handleCgUnitChange);
   document.getElementById("cgHeight").addEventListener("input", updateCgBmiWarning);
   document.getElementById("cgWeight").addEventListener("input", updateCgBmiWarning);
