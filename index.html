@@ -1924,7 +1924,10 @@
     const untreatedLdl = untreatedLdlRaw === "" ? null : Number(untreatedLdlRaw);
     const currentUntreatedSevere = ldlTreatmentStatus === "untreated" && Number.isFinite(currentLdl) && currentLdl > 4.9;
     const historicalUntreatedSevere = Number.isFinite(untreatedLdl) && untreatedLdl > 4.9;
-    const fhScreenTriggered = Boolean(!sgFrsNotApplicable && (currentUntreatedSevere || historicalUntreatedSevere));
+    const fhScreenTriggered = Boolean(
+      (!state.excl.ascvd && state.excl.fh) ||
+      (!sgFrsNotApplicable && (currentUntreatedSevere || historicalUntreatedSevere))
+    );
     const fhCard = document.getElementById("severeLdlCard");
     const fhBanner = document.getElementById("fhScreenBanner");
     setSectionInteractiveHidden(fhCard, !fhScreenTriggered);
