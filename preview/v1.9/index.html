@@ -216,6 +216,14 @@ permalink: /preview/v1.9/index.html
       border: 1px solid #e2e8f0;
       min-width: 0;
     }
+    .clinical-workflow-panel { padding: 14px 16px; border-left: 4px solid var(--accent); }
+    .clinical-workflow-panel[hidden] { display: none !important; }
+    .workflow-panel-heading { font-size: 0.92rem; font-weight: 800; color: var(--primary); margin-bottom: 5px; }
+    .workflow-panel-intro { margin: 0 0 12px; font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
+    .clinical-workflow-panel > .card { border: 0 !important; box-shadow: none !important; background: transparent !important; border-radius: 0; padding: 0; }
+    .clinical-workflow-panel > .card:not([hidden]) ~ .card:not([hidden]) { border-top: 1px solid #e2e8f0 !important; padding-top: 14px; margin-top: 14px; }
+    .clinical-workflow-panel > .rx-card { border-left: 0; }
+    .clinical-workflow-panel .rx-inline-disclaimer { margin-top: 9px; }
     .field-header {
       display: flex;
       justify-content: space-between;
@@ -850,8 +858,7 @@ permalink: /preview/v1.9/index.html
     <a href="#ldlCard">2 · LDL-C</a>
     <a href="#severeLdlCard" id="workflowFhJump" hidden>3 · FH assessment</a>
     <a href="#partAGrid" id="workflowRiskJump">3 · SG-FRS</a>
-    <a href="#rxCard">4 · Recommendation</a>
-    <a href="#treatmentOptionsCard">5 · Treatment</a>
+    <a href="#clinicalWorkflowPanel">4 · Plan &amp; safety</a>
     <a href="#triglycerideCard">6 · TG</a>
   </nav>
   <div class="section-banner">Step 0: Existing high-risk conditions (ACE Fig. 1)</div>
@@ -1119,7 +1126,10 @@ permalink: /preview/v1.9/index.html
     </div>
   </section>
 
-<section class="card rx-card" id="rxCard" hidden>
+<section class="card clinical-workflow-panel" id="clinicalWorkflowPanel" hidden aria-label="Clinical recommendation and medication safety">
+    <div class="workflow-panel-heading">Clinical recommendation &amp; treatment plan</div>
+    <p class="workflow-panel-intro">Your target, next step and relevant medication-safety checks are grouped here. Only sections relevant to this patient are shown.</p>
+    <section class="card rx-card" id="rxCard" hidden>
     <div class="field-header">
       <span class="field-title">LDL-C Target Recommendation</span>
       <span class="pt-pill" id="rxIntensityPill">Lifestyle First</span>
@@ -1190,7 +1200,7 @@ permalink: /preview/v1.9/index.html
 
 <section class="card crcl-card" id="crclCard" hidden>
     <div class="field-header">
-      <label class="field-title" for="crclInput">13. Creatinine Clearance (CrCl, mL/min)</label>
+      <label class="field-title" for="crclInput">Creatinine clearance (CrCl, mL/min)</label>
       <span class="pt-pill" id="crclBandPill">Not Entered</span>
     </div>
     <input type="number" id="crclInput" min="1" max="250" step="any" placeholder="Enter verified CrCl manually if needed" />
@@ -1299,6 +1309,8 @@ permalink: /preview/v1.9/index.html
   </section>
 
 
+
+  </section>
 
   <section class="card" id="triglycerideCard">
     <div class="field-header">
@@ -1848,14 +1860,16 @@ permalink: /preview/v1.9/index.html
     }
 
     const drug = medSelect.value;
-    const interactionRule = getStatinInteractionDoseRule(drug, selectedInteractionMedicines);
     const currentRegimenStatin = document.getElementById("currentStatin").value;
-    const interactionDrug = drug || (currentRegimenStatin && currentRegimenStatin !== "none" ? currentRegimenStatin : "");
+    const hasCurrentRegimenStatin = Boolean(currentRegimenStatin && currentRegimenStatin !== "none");
+    const interactionRule = getStatinInteractionDoseRule(drug, selectedInteractionMedicines);
+    const interactionDrug = drug || (hasCurrentRegimenStatin ? currentRegimenStatin : "");
     const rosu = drug === "rosuvastatin";
     const pitava = drug === "pitavastatin";
     const prava = drug === "pravastatin";
     const lova = drug === "lovastatin";
-    const crclRelevant = rosu || pitava || prava || lova;
+    const crclRelevant = [drug, hasCurrentRegimenStatin ? currentRegimenStatin : ""]
+      .some(statin => ["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"].includes(statin));
     const crclValid = Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
     const renalBlocked = rosu && crclValid && state.crclBand === "lt30";
     const renalPending = (rosu || pitava) && !crclValid;
@@ -1929,9 +1943,53 @@ permalink: /preview/v1.9/index.html
       renalClass = "";
       renalHtml = "<strong>Simvastatin:</strong> ACE Supplement 1 states that renal dose adjustment is not required. In advanced CKD, apply clinical caution and review concomitant medicines.";
     }
+    if (hasCurrentRegimenStatin) {
+      const currentDoseText = document.getElementById("currentStatinDose").value;
+      const currentDoseMg = Number.parseFloat(currentDoseText);
+      let currentRegimenSafety = "";
+      if (currentRegimenStatin === "rosuvastatin") {
+        const doseLabel = currentDoseText || "dose not entered";
+        if (!crclValid) {
+          currentRegimenSafety = "<strong>Current rosuvastatin regimen (" + doseLabel + "):</strong> CrCl has not been verified. Complete Cockcroft–Gault or enter a verified CrCl before confirming renal safety. CrCl &lt;30 mL/min is contraindicated; CrCl 30–59 mL/min has a 20 mg/day maximum.";
+          renalClass = "pending";
+        } else if (state.crclBand === "lt30") {
+          currentRegimenSafety = "<strong>Current rosuvastatin regimen (" + doseLabel + "): CONTRAINDICATED.</strong> CrCl is &lt;30 mL/min. Do not continue the routine rosuvastatin regimen; urgently review with the prescriber and current product information.";
+          renalClass = "danger";
+        } else if (state.crclBand === "30to59") {
+          currentRegimenSafety = Number.isFinite(currentDoseMg) && currentDoseMg > 20
+            ? "<strong>Current rosuvastatin regimen (" + doseLabel + "): exceeds the renal dose cap.</strong> At CrCl 30–59 mL/min, do not exceed 20 mg/day. Review and adjust with clinical judgement."
+            : "<strong>Current rosuvastatin regimen (" + doseLabel + "): within the stated renal dose cap.</strong> At CrCl 30–59 mL/min, do not exceed 20 mg/day. For Asian patients, start at 5 mg/day and titrate cautiously.";
+          renalClass = Number.isFinite(currentDoseMg) && currentDoseMg > 20 ? "danger" : "warn";
+        } else {
+          const asianDoseWarning = ["Chinese", "Malay", "Indian"].includes(state.ethnicity) && Number.isFinite(currentDoseMg) && currentDoseMg > 20;
+          currentRegimenSafety = asianDoseWarning
+            ? "<strong>Current rosuvastatin regimen (" + doseLabel + "): review dose.</strong> CrCl is ≥60 mL/min, but ACE Asian-patient guidance recommends an initial 5 mg/day and maintenance up to 20 mg/day; doses above 20 mg/day require caution."
+            : "<strong>Current rosuvastatin regimen (" + doseLabel + "):</strong> CrCl is ≥60 mL/min. For Asian patients, ACE advises an initial 5 mg/day and maintenance up to 20 mg/day; higher doses require caution.";
+          if (asianDoseWarning) renalClass = "warn";
+        }
+      } else if (currentRegimenStatin === "pitavastatin" && crclValid) {
+        if (state.crcl < 15) {
+          currentRegimenSafety = "<strong>Current pitavastatin regimen:</strong> CrCl &lt;15 mL/min is outside the ACE Supplement 1 dosing band. Verify current product information and seek clinical/pharmacy advice.";
+          renalClass = "danger";
+        } else if (state.crcl <= 60 && Number.isFinite(currentDoseMg) && currentDoseMg > 2) {
+          currentRegimenSafety = "<strong>Current pitavastatin regimen (" + currentDoseText + "): exceeds the ACE renal dose maximum.</strong> At CrCl 15–60 mL/min, start 1 mg/day and do not exceed 2 mg/day.";
+          renalClass = "danger";
+        } else if (state.crcl <= 60) {
+          currentRegimenSafety = "<strong>Current pitavastatin regimen:</strong> At CrCl 15–60 mL/min, start 1 mg/day; maximum 2 mg/day.";
+          renalClass = "warn";
+        }
+      } else if (currentRegimenStatin === "lovastatin" && crclValid && state.crclBand === "lt30" && Number.isFinite(currentDoseMg) && currentDoseMg > 20) {
+        currentRegimenSafety = "<strong>Current lovastatin regimen (" + currentDoseText + "): caution.</strong> ACE advises caution with doses above 20 mg/day when CrCl is &lt;30 mL/min.";
+        renalClass = "warn";
+      } else if (currentRegimenStatin === "pravastatin") {
+        currentRegimenSafety = "<strong>Current pravastatin regimen:</strong> ACE advises an initial dose of 10 mg/day in moderate-to-severe renal impairment; it does not specify a numeric CrCl threshold. Assess renal impairment clinically.";
+      }
+      if (currentRegimenSafety) renalHtml += (renalHtml ? "<br><br>" : "") + currentRegimenSafety;
+    }
+
     renalBox.className = "renal-box " + renalClass;
     renalBox.innerHTML = renalHtml;
-    renalBox.hidden = !drug;
+    renalBox.hidden = !drug && !hasCurrentRegimenStatin;
 
     doseSelect.disabled = Boolean(drug && (interactionRule.blocked || doses.length === 0));
     const doseStatus = document.getElementById("treatmentDoseStatus");
@@ -2990,11 +3048,21 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     ].join("\n");
   }
 
+  function updateClinicalWorkflowPanelVisibility() {
+    const panel = document.getElementById("clinicalWorkflowPanel");
+    if (!panel) return;
+    const hasVisibleSection = Array.from(panel.children).some(child =>
+      child.classList?.contains("card") && !child.hidden
+    );
+    panel.hidden = !hasVisibleSection;
+  }
+
   function render() {
     try {
       syncSgFrsAgeBandFromCurrentAge();
       renderUnsafe();
       updateLdlWorkflowDisclosure();
+      updateClinicalWorkflowPanelVisibility();
       const existing = document.getElementById("calculationErrorBanner");
       if (existing) existing.remove();
     } catch (error) {
@@ -3009,7 +3077,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
         banner.textContent = "CALCULATION ERROR — DO NOT USE THE DISPLAYED CLINICAL OUTPUT. Correct the inputs or reload the app. Seek independent clinical verification.";
         document.body.prepend(banner);
       }
-      ["rxCard", "treatmentOptionsCard", "ldlDecisionCard", "treatmentDoseCard", "medicationSafetyCard"].forEach((id) => {
+      ["clinicalWorkflowPanel", "rxCard", "treatmentOptionsCard", "ldlDecisionCard", "treatmentDoseCard", "medicationSafetyCard"].forEach((id) => {
         const node = document.getElementById(id);
         if (node) node.hidden = true;
       });
