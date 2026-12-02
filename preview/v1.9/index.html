@@ -2622,7 +2622,6 @@ permalink: /preview/v1.9/index.html
     else if (scoreReady && numericRisk >= 10) { tierText = "Intermediate (10–20%)"; tierClass = "badge-intermediate"; }
     else if (scoreReady && numericRisk >= 5) { tierText = "Borderline (5–<10%)"; tierClass = "badge-borderline"; }
 
-    document.getElementById("tableRefPill").textContent = state.sex === "male" ? "Tables A1 & A2" : state.sex === "female" ? "Tables A3 & A4" : "Select sex";
     document.getElementById("agePtsPill").textContent = fmtPts(agePts);
     document.getElementById("tcPtsPill").textContent = fmtPts(tcPts);
     document.getElementById("hdlPtsPill").textContent = fmtPts(hdlPts);
