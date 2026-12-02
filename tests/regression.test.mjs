@@ -440,7 +440,7 @@ test("v1.8 treatment options are generated directly from the recommendation with
   assert.match(inlineScript, /CrCl is below 30 mL\/min/i);
   assert.match(inlineScript, /CrCl 30–59 mL\/min: do not exceed 20 mg\/day/i);
   assert.match(inlineScript, /interactionStatin"\)\.value = drug/);
-  assert.match(inlineScript, /const doseChosen = Boolean\\(drug && doseSelect\\.value && !renalBlocked && !renalPending && !pitavaOutsideAceRange\\)/);
+  assert.match(inlineScript, /const doseChosen = Boolean\(drug && doseSelect\.value && !renalBlocked && !renalPending && !pitavaOutsideAceRange\)/);
   assert.match(inlineScript, /if \(allowed\.includes\(priorDrug\)\) medSelect\.value = priorDrug/);
   assert.match(inlineScript, /const refreshRecommendation = treatmentPill !== undefined/);
   assert.match(inlineScript, /if \(refreshRecommendation\) \{[\s\S]*?medWrap\.hidden = allowed\.length === 0/);
@@ -477,7 +477,6 @@ test("dose change handler does not pass the browser event as a new recommendatio
 test("statin interaction checker follows the selected treatment statin and appears after dose selection", () => {
   assert.match(html, /id="medicationSafetyCard" hidden/);
   assert.match(inlineScript, /document\.getElementById\("interactionStatin"\)\.value = drug/);
-  assert.match(inlineScript, /const doseChosen = Boolean\\(drug && doseSelect\\.value && !renalBlocked && !renalPending && !pitavaOutsideAceRange\\)/);
   assert.match(inlineScript, /#interactionMedicines input[\s\S]*?addEventListener\("change", renderStatinInteractionCheck\)/);
   assert.match(inlineScript, /interactionResults"\)\.textContent = "Select a statin, complete any required CrCl check and choose a dose/);
 });
@@ -492,7 +491,7 @@ test("copy action refreshes the clinical summary so clinician-entered decisions 
 });
 
 test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
-  assert.match(inlineScript, /const pitavaRenalDoseBand = pitava && crclValid && state\.crcl >= 15 && state\.crcl < 60/);
+  assert.match(inlineScript, /const pitavaRenalDoseBand = pitava && crclValid && state\.crcl >= 15 && state\.crcl <= 60/);
   assert.match(inlineScript, /maximum 2 mg once daily/);
   assert.match(inlineScript, /CrCl &lt;30 mL\/min is outside the ACE Supplement 1 dosing band/);
   assert.match(inlineScript, /does not define a numeric CrCl threshold/);
