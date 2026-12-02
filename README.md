@@ -26,7 +26,7 @@ Depending on the current release, functionality includes:
 - Cockcroft–Gault CrCl prompts for rosuvastatin, pitavastatin, pravastatin and lovastatin, with selected ACE renal-dose cautions and restrictions.
 - A focused statin–medicine interaction reference covering selected entries from ACE Supplement 1 Table 3. It is not a comprehensive interaction checker and cannot establish that an unlisted combination is safe.
 
-The `v1.9-dev` branch is restructuring the clinical workflow to show the risk-based LDL-C target first, then current LDL-C and treatment status, conditional DLCN assessment, and treatment optimisation. This work-in-progress branch must not be used for clinical decisions until it has completed review and a formal release.
+The `v1.9-dev` branch screens established ASCVD and FH / severe untreated LDL-C before SG-FRS, then shows the risk-based LDL-C target, current LDL-C and treatment status, treatment optimisation, and a separate triglyceride / fenofibrate renal-safety pathway. It also introduces full-bleed SVG and maskable app icons. This work-in-progress branch must not be used for clinical decisions until it has completed review and a formal release.
 - Offline-capable application-shell caching through a versioned service worker (v1.8.0 / cache v25).
 
 Check the version displayed in the application and consult the [changelog](./CHANGELOG.md) for the functionality and changes in each release.
@@ -56,9 +56,11 @@ The SG-FRS-2023 estimates 10-year coronary heart disease risk; it does not estim
 
 ## Development workflow under v1.9-dev
 
-The proposed sequence is: initial risk and target recommendation → current LDL-C and treated/untreated status → DLCN review using pre-treatment LDL-C where available → target-attainment interpretation → treatment initiation or optimisation. Treated patients above target are asked to enter their current statin, dose and ezetimibe use. The app distinguishes an inadequate or uncertain trial from a stable regimen and prompts adherence, tolerability and administration review before routine escalation.
+The proposed sequence is: existing high-risk conditions (including ASCVD) → FH / severe untreated LDL-C and DLCN screening → SG-FRS only when no higher-risk condition applies → LDL-C target recommendation → current LDL-C and treated/untreated status → target-attainment interpretation → treatment initiation or optimisation → separate triglyceride / pancreatitis-risk assessment. Treated patients above target are asked to enter their current statin, dose and ezetimibe use. The app distinguishes an inadequate or uncertain trial from a stable regimen and prompts adherence, tolerability and administration review before routine escalation.
 
 The app uses an operational adequate-trial convention of at least 4 weeks on an unchanged regimen with reasonable adherence and an LDL-C measurement after the change. **ACE does not define a universal minimum treatment duration**; this convention is an app workflow rule, not a guideline requirement. The clinician must decide whether the interval and response assessment are appropriate for the individual patient.
+
+The triglyceride module follows the ACE ACG last updated 4 August 2026: address lifestyle and secondary causes for TG >1.7 mmol/L; consider fibrates when TG >4.5 mmol/L to reduce pancreatitis risk; and seek specialist assessment for TG ≥10 mmol/L. It does not recommend fibrates solely for cardiovascular risk reduction in statin-optimised patients. Fenofibrate renal prompts are formulation-specific: CrCl 30–59 mL/min, 100 mg standard capsule if available (otherwise not recommended); CrCl <30 mL/min, contraindicated. The module requires secondary-cause review and CrCl before displaying a dose prompt.
 
 ## Clinical sources and verification
 
