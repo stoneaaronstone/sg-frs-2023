@@ -10,21 +10,21 @@ permalink: /preview/v1.8/index.html
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <link rel="icon" href="./icon.svg" type="image/png" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SG-FRS 2023" />
   <title>SG-FRS-2023 Calculator | Singapore Cardiovascular Risk &amp; Lipid Management</title>
-  <meta name="description" content="Free independent SG-FRS-2023 cardiovascular risk calculator with ACE lipid management guidance, familial hypercholesterolaemia (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance and rosuvastatin renal dosing reference." />
+  <meta name="description" content="Free independent SG-FRS-2023 cardiovascular risk calculator with ACE lipid management guidance, familial hypercholesterolaemia (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance and statin-specific renal dosing guidance." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://stoneaaronstone.github.io/sg-frs-2023/" />
   <meta property="og:title" content="SG-FRS-2023 Calculator | Singapore Cardiovascular Risk &amp; Lipid Management" />
-  <meta property="og:description" content="Free independent SG-FRS-2023 cardiovascular risk calculator with ACE lipid management guidance, familial hypercholesterolaemia (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance and rosuvastatin renal dosing reference." />
+  <meta property="og:description" content="Free independent SG-FRS-2023 cardiovascular risk calculator with ACE lipid management guidance, familial hypercholesterolaemia (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance and statin-specific renal dosing guidance." />
   <meta property="og:url" content="https://stoneaaronstone.github.io/sg-frs-2023/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="SG-FRS-2023 Clinical Calculator" />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="SG-FRS-2023 Calculator | Singapore Cardiovascular Risk &amp; Lipid Management" />
-  <meta name="twitter:description" content="Free independent SG-FRS-2023 cardiovascular risk calculator with ACE lipid management guidance, familial hypercholesterolaemia (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance and rosuvastatin renal dosing reference." />
+  <meta name="twitter:description" content="Free independent SG-FRS-2023 cardiovascular risk calculator with ACE lipid management guidance, familial hypercholesterolaemia (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance and statin-specific renal dosing guidance." />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -34,7 +34,7 @@ permalink: /preview/v1.8/index.html
     "operatingSystem": "Web",
     "url": "https://stoneaaronstone.github.io/sg-frs-2023/",
     "isAccessibleForFree": true,
-    "description": "Free independent web-based clinical calculator and reference toolkit for Singapore Framingham Risk Score 2023 (SG-FRS-2023) 10-year cardiovascular risk estimation, ACE lipid management guidance, Dutch Lipid Clinic Network (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance calculation, and rosuvastatin renal dosing reference."
+    "description": "Free independent web-based clinical calculator and reference toolkit for Singapore Framingham Risk Score 2023 (SG-FRS-2023) 10-year cardiovascular risk estimation, ACE lipid management guidance, Dutch Lipid Clinic Network (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance calculation, and statin-specific renal dosing guidance."
   }
   </script>
   <link rel="manifest" href="manifest.json" />
@@ -839,7 +839,7 @@ permalink: /preview/v1.8/index.html
 </header>
 
 <main>
-  <p class="intro-note" style="margin:0;">Independent clinical calculator and reference toolkit supporting SG-FRS-2023 10-year cardiovascular risk estimation, ACE lipid management guidance, familial hypercholesterolaemia (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance calculation, and rosuvastatin renal dosing reference.</p>
+  <p class="intro-note" style="margin:0;">Independent clinical calculator and reference toolkit supporting SG-FRS-2023 10-year cardiovascular risk estimation, ACE lipid management guidance, familial hypercholesterolaemia (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance calculation, and statin-specific renal dosing guidance.</p>
   <nav class="workflow-nav" aria-label="Jump to clinical workflow section">
     <a href="#screeningCard">1 · Screen</a>
     <a href="#partAGrid" id="workflowRiskJump">2 · SG-FRS</a>
@@ -1135,7 +1135,7 @@ permalink: /preview/v1.8/index.html
       <label class="field-title" for="crclInput">13. Creatinine Clearance (CrCl, mL/min)</label>
       <span class="pt-pill" id="crclBandPill">Not Entered</span>
     </div>
-    <input type="number" id="crclInput" min="1" max="250" step="any" placeholder="Required for rosuvastatin renal check (blank = not entered)" />
+    <input type="number" id="crclInput" min="1" max="250" step="any" placeholder="Enter CrCl when relevant to the selected statin" />
     <div class="error-text" id="crclError">Enter a valid CrCl between 1 and 250 mL/min, or leave blank until calculated.</div>
 
     <button type="button" class="crcl-toggle-btn" id="toggleCrclCalcBtn">
@@ -1182,7 +1182,7 @@ permalink: /preview/v1.8/index.html
     </div>
 
     <div class="renal-box pending" id="rosuRenalBox">
-      <strong>Rosuvastatin Renal &amp; Asian Dosing:</strong> No CrCl entered yet. Enter a measured CrCl or calculate via Cockcroft–Gault before assessing renal dose limits (&lt;30 mL/min contraindicated; &lt;60 mL/min max 20 mg/day; Asian initial 5 mg/day, maintenance up to 20 mg/day, caution &gt;20 mg/day).
+      Select a statin to display its renal dosing considerations. The Cockcroft–Gault calculator can be used where relevant.
     </div>
   </section>
 
@@ -1512,6 +1512,8 @@ permalink: /preview/v1.8/index.html
     { medicine: "gemfibrozil", statins: ["all"], note: "Avoid the combination where possible. If gemfibrozil is essential, ACE notes that rosuvastatin 10 mg daily may be considered; verify current product information and specialist advice.", level: "avoid" },
     { medicine: "fenofibrate", statins: ["all"], note: "Monitor for symptoms of myopathy. If combined with rosuvastatin, ACE specifies a maximum rosuvastatin dose of 10 mg daily.", level: "monitor" },
     { medicine: "clarithromycin", statins: ["atorvastatin"], note: "Limit atorvastatin to 20 mg daily while co-administered; review the need for temporary interruption or an alternative based on the full product information.", level: "dose" },
+    { medicine: "erythromycin", statins: ["atorvastatin"], note: "Monitor for signs and symptoms of myopathy.", level: "monitor" },
+    { medicine: "fluconazole", statins: ["atorvastatin"], note: "Monitor for signs and symptoms of myopathy.", level: "monitor" },
     { medicine: "itraconazole", statins: ["atorvastatin"], note: "Limit atorvastatin to 20 mg daily; verify the current product information and consider an alternative statin.", level: "dose" },
     { medicine: "sacubitril-valsartan", statins: ["atorvastatin"], note: "Consider a lower atorvastatin dose with monitoring for myopathy, or use another statin.", level: "monitor" },
     { medicine: "verapamil", statins: ["atorvastatin"], note: "Consider a lower atorvastatin dose and monitor for myopathy.", level: "monitor" },
@@ -1591,10 +1593,15 @@ permalink: /preview/v1.8/index.html
       simvastatin:["20 mg once daily","40 mg once daily"], lovastatin:["40 mg once daily with evening meal","80 mg once daily with evening meal"]
     }
   };
+  function pitavastatinDoseOptionsForCrCl(crcl) {
+    if (!Number.isFinite(crcl) || crcl < 15) return [];
+    if (crcl <= 60) return ["1 mg once daily","2 mg once daily"];
+    return ["1 mg once daily","2 mg once daily","4 mg once daily"];
+  }
+
   function updateTreatmentControls(treatmentPill, pathway) {
     // Only a full calculator render may refresh the recommendation and rebuild
-    // the statin shortlist. User selection events update downstream controls
-    // only, so selecting a statin cannot hide/recreate its own dropdown.
+    // the statin shortlist. User selection events update downstream controls only.
     const refreshRecommendation = treatmentPill !== undefined;
     if (refreshRecommendation) currentStatinIntensity = recommendedStatinIntensity(treatmentPill, pathway);
 
@@ -1606,6 +1613,7 @@ permalink: /preview/v1.8/index.html
     const medCard = document.getElementById("medicationSafetyCard");
     const note = document.getElementById("treatmentChoiceNote");
     const intensityPill = document.getElementById("treatmentIntensityPill");
+    const renalBox = document.getElementById("rosuRenalBox");
     const priorDrug = medSelect.value;
     const priorDose = doseSelect.value;
     const allowed = currentStatinIntensity === "high" ? ["atorvastatin","rosuvastatin"] :
@@ -1628,7 +1636,6 @@ permalink: /preview/v1.8/index.html
             ? "The recommendation is to discuss the potential benefits and risks. Moderate-intensity options are shown to support that discussion, not as an automatic treatment instruction."
             : "The recommendation supports at least moderate-intensity statin therapy. Select an appropriate option below.";
       }
-
       const allowedMarkup = '<option value="">Select statin…</option>' + allowed.map(v=>'<option value="'+v+'">'+STATIN_LABELS[v]+'</option>').join("");
       const existingValues = Array.from(medSelect.options).map(option => option.value);
       if (existingValues.join("|") !== (["", ...allowed]).join("|")) {
@@ -1644,28 +1651,92 @@ permalink: /preview/v1.8/index.html
 
     const drug = medSelect.value;
     const rosu = drug === "rosuvastatin";
+    const pitava = drug === "pitavastatin";
+    const prava = drug === "pravastatin";
+    const lova = drug === "lovastatin";
+    const crclRelevant = rosu || pitava || prava || lova;
     const crclValid = Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
     const renalBlocked = rosu && crclValid && state.crclBand === "lt30";
-    const renalPending = rosu && !crclValid;
-    crclCard.hidden = !rosu;
-    doseCard.hidden = !drug || renalBlocked || renalPending;
-    const doses = drug ? (STATIN_DOSE_OPTIONS[currentStatinIntensity]?.[drug] || []) : [];
+    const renalPending = (rosu || pitava) && !crclValid;
+    const pitavaOutsideAceRange = pitava && crclValid && state.crcl < 15;
+    const pitavaRenalDoseBand = pitava && crclValid && state.crcl >= 15 && state.crcl <= 60;
+    crclCard.hidden = !crclRelevant;
+    doseCard.hidden = !drug || renalBlocked || renalPending || pitavaOutsideAceRange;
+
+    let doses = drug ? (STATIN_DOSE_OPTIONS[currentStatinIntensity]?.[drug] || []) : [];
+    if (pitava) doses = pitavastatinDoseOptionsForCrCl(crclValid ? state.crcl : null);
+    if (prava) {
+      doses = ["10 mg once daily (renal-impairment starting dose)","40 mg once daily (moderate-intensity dose; not the renal starting dose)"];
+    }
     const doseMarkup = '<option value="">Select dose…</option>' + doses.map(v=>'<option value="'+v+'">'+v+'</option>').join("");
     const existingDoseValues = Array.from(doseSelect.options).map(option => option.value);
     if (existingDoseValues.join("|") !== (["", ...doses]).join("|")) {
       doseSelect.innerHTML = doseMarkup;
       if (doses.includes(priorDose)) doseSelect.value = priorDose;
     }
+
+    let renalHtml = "";
+    let renalClass = "pending";
+    if (rosu) {
+      if (!crclValid) {
+        renalHtml = "<strong>Rosuvastatin renal / Asian dosing:</strong> CrCl is required before dose selection. CrCl &lt;30 mL/min is contraindicated; CrCl &lt;60 mL/min: do not use doses &gt;20 mg/day. Asian patients: initial 5 mg/day; maintenance up to 20 mg/day.";
+      } else if (state.crclBand === "lt30") {
+        renalClass = "danger";
+        renalHtml = "<strong>Rosuvastatin contraindicated:</strong> CrCl &lt;30 mL/min. Select another agent and verify its renal considerations.";
+      } else if (state.crclBand === "30to59") {
+        renalClass = "warn";
+        renalHtml = "<strong>Rosuvastatin renal cap:</strong> CrCl 30–59 mL/min — maximum 20 mg/day. For Asian patients, start at 5 mg/day and titrate cautiously.";
+      } else {
+        renalClass = "";
+        renalHtml = "<strong>Rosuvastatin:</strong> CrCl ≥60 mL/min. For Asian patients, start at 5 mg/day; maintenance up to 20 mg/day. Higher doses require caution and are not offered here.";
+      }
+    } else if (pitava) {
+      if (!crclValid) {
+        renalHtml = "<strong>Pitavastatin:</strong> Enter or calculate CrCl before selecting a dose. ACE Supplement 1: CrCl 15–60 mL/min — start 1 mg once daily; maximum 2 mg once daily.";
+      } else if (pitavaRenalDoseBand) {
+        renalClass = "warn";
+        renalHtml = "<strong>Pitavastatin renal dose applied:</strong> CrCl 30–59 mL/min — start 1 mg once daily; maximum 2 mg once daily. The 4 mg option is removed.";
+      } else if (state.crclBand === "lt30") {
+        renalClass = "danger";
+        renalHtml = "<strong>Pitavastatin:</strong> CrCl &lt;30 mL/min is outside the ACE Supplement 1 dosing band (15–60). No automatic dose options are shown; verify current Singapore product information and seek appropriate clinical/pharmacy advice.";
+      } else {
+        renalClass = "";
+        renalHtml = "<strong>Pitavastatin:</strong> CrCl ≥60 mL/min — ACE Supplement 1 does not specify a renal dose reduction. Standard dose range may be considered, subject to other patient factors.";
+      }
+    } else if (prava) {
+      renalClass = "warn";
+      renalHtml = "<strong>Pravastatin:</strong> ACE Supplement 1 advises an initial dose of 10 mg once daily in moderate-to-severe renal impairment, but does not define a numeric CrCl threshold. Use the calculated CrCl as clinical context; assess renal impairment clinically. The 10 mg option is shown as the renal starting dose, not a moderate-intensity dose.";
+    } else if (lova) {
+      renalClass = crclValid && state.crclBand === "lt30" ? "warn" : "pending";
+      renalHtml = crclValid && state.crclBand === "lt30"
+        ? "<strong>Lovastatin caution:</strong> CrCl &lt;30 mL/min — ACE Supplement 1 advises caution with doses &gt;20 mg/day. The moderate-intensity doses shown exceed 20 mg; consider an alternative or verify product information before proceeding."
+        : "<strong>Lovastatin:</strong> If CrCl is &lt;30 mL/min, ACE Supplement 1 advises caution with doses &gt;20 mg/day. Enter or calculate CrCl to check this precaution.";
+    } else if (drug === "atorvastatin") {
+      renalClass = "";
+      renalHtml = "<strong>Atorvastatin:</strong> ACE Supplement 1 states that renal dose adjustment is not required. In advanced CKD, titrate cautiously and monitor for adverse effects.";
+    } else if (drug === "simvastatin") {
+      renalClass = "";
+      renalHtml = "<strong>Simvastatin:</strong> ACE Supplement 1 states that renal dose adjustment is not required. In advanced CKD, apply clinical caution and review concomitant medicines.";
+    }
+    renalBox.className = "renal-box " + renalClass;
+    renalBox.innerHTML = renalHtml;
+    renalBox.hidden = !drug;
+
     const doseStatus = document.getElementById("treatmentDoseStatus");
     const dosePill = document.getElementById("treatmentDosePill");
     if (!drug) { doseStatus.textContent = "Select a statin to view dose options."; dosePill.textContent = "Awaiting selection"; }
-    else if (renalPending) { doseStatus.textContent = "Rosuvastatin selected: complete or enter CrCl first. Dose choices remain locked until renal safety is assessed."; dosePill.textContent = "CrCl required"; }
+    else if (renalPending) { doseStatus.textContent = drug === "rosuvastatin" ? "Rosuvastatin selected: complete or enter CrCl first. Dose choices remain locked until renal safety is assessed." : "Pitavastatin selected: complete or enter CrCl first. Dose choices remain locked until renal dosing is assessed."; dosePill.textContent = "CrCl required"; }
     else if (renalBlocked) { doseStatus.textContent = "Do not proceed: rosuvastatin is contraindicated when CrCl is below 30 mL/min. Reassess the agent with current product information and clinical advice."; dosePill.textContent = "Contraindicated"; }
-    else if (rosu && state.crclBand === "30to59") { doseStatus.textContent = "CrCl 30–59 mL/min: do not exceed 20 mg/day. For Asian patients, start conservatively at 5 mg/day and titrate cautiously; confirm the selected dose."; dosePill.textContent = "Renal cap applies"; }
-    else if (rosu) { doseStatus.textContent = "Renal check passed. Asian patients: initial 5 mg/day; maintenance up to 20 mg/day. Doses above 20 mg/day are not offered in this shortlist."; dosePill.textContent = "Renal check passed"; }
-    else { doseStatus.textContent = "Dose shortlist reflects the recommendation intensity. Check agent-specific renal/hepatic considerations and current Singapore product information."; dosePill.textContent = "Clinician review"; }
+    else if (pitavaOutsideAceRange) { doseStatus.textContent = "CrCl below 30 mL/min is outside the ACE pitavastatin dosing band. Verify current product information; no dose options are offered."; dosePill.textContent = "Review required"; }
+    else if (rosu && state.crclBand === "30to59") { doseStatus.textContent = "CrCl 30–59 mL/min: do not exceed 20 mg/day. For Asian patients, start conservatively at 5 mg/day and titrate cautiously."; dosePill.textContent = "Renal cap applies"; }
+    else if (pitavaRenalDoseBand) { doseStatus.textContent = "CrCl 30–59 mL/min: initial 1 mg daily; maximum 2 mg daily. The 4 mg dose is not offered."; dosePill.textContent = "Renal cap applies"; }
+    else if (prava) { doseStatus.textContent = "Renal impairment context entered. ACE recommends pravastatin 10 mg daily as the initial dose in moderate-to-severe renal impairment; numeric CrCl threshold is not specified. Confirm whether this applies clinically."; dosePill.textContent = "Starting dose review"; }
+    else if (lova && crclValid && state.crclBand === "lt30") { doseStatus.textContent = "Caution: ACE advises caution with lovastatin doses above 20 mg/day when CrCl is below 30 mL/min. This is a caution, not a stated contraindication."; dosePill.textContent = "Caution applies"; }
+    else if (rosu) { doseStatus.textContent = "Renal check passed. Asian patients: initial 5 mg/day; maintenance up to 20 mg/day."; dosePill.textContent = "Renal check passed"; }
+    else { doseStatus.textContent = "Dose shortlist reflects recommendation intensity. Review the agent-specific renal guidance above, product information and other patient factors."; dosePill.textContent = "Clinician review"; }
+
     document.getElementById("interactionStatin").value = drug || "";
-    const doseChosen = Boolean(drug && doseSelect.value && !renalBlocked && !renalPending);
+    const doseChosen = Boolean(drug && doseSelect.value && !renalBlocked && !renalPending && !pitavaOutsideAceRange);
     medCard.hidden = !doseChosen;
     if (!doseChosen) document.getElementById("interactionResults").textContent = "Select a statin, complete any required CrCl check and choose a dose to view interaction guidance.";
     renderStatinInteractionCheck();
