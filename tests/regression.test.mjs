@@ -402,9 +402,12 @@ test("release versions, manifest assets and orientation are aligned", () => {
   assert.match(sw, /self\.addEventListener\("fetch"/);
 });
 
-test("all literal getElementById references resolve to page elements or documented dynamic elements", () => {
-  const pageIds = new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]));
-  const referencedIds = new Set([...inlineScript.matchAll(/getElementById\(["']([^"']+)["']\)/g)].map(match => match[1]));
+test("v1.9 preview literal getElementById references resolve to preview DOM elements", () => {
+  const previewScript = [...preview19Html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    .find(match => match[2].includes("const SG_FRS_2023_DATA"))?.[2];
+  assert.ok(previewScript, "v1.9 preview application script must exist");
+  const pageIds = new Set([...preview19Html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]));
+  const referencedIds = new Set([...previewScript.matchAll(/getElementById\(["']([^"']+)["']\)/g)].map(match => match[1]));
   const dynamicIds = new Set(["calculationErrorBanner"]);
   const missing = [...referencedIds].filter(id => !pageIds.has(id) && !dynamicIds.has(id));
   assert.deepEqual(missing, []);
