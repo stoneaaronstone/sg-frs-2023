@@ -9,6 +9,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const html = readFileSync(path.join(root, "index.html"), "utf8");
 const sw = readFileSync(path.join(root, "sw.js"), "utf8");
 const manifest = JSON.parse(readFileSync(path.join(root, "manifest.json"), "utf8"));
+const readme = readFileSync(path.join(root, "README.md"), "utf8");
+const changelog = readFileSync(path.join(root, "CHANGELOG.md"), "utf8");
+const sources = readFileSync(path.join(root, "SOURCES.md"), "utf8");
 const inlineScript = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
   .find((match) => match[2].includes("const SG_FRS_2023_DATA"))?.[2];
 assert.ok(inlineScript, "main application script must exist");
@@ -375,6 +378,11 @@ test("reset clears all five FH risk-assessment controls", () => {
 
 test("release versions, manifest assets and orientation are aligned", () => {
   assert.match(inlineScript, /const APP_VERSION = "v1\.8\.0"/);
+  assert.match(html, /<div class="subtitle">v1\.8\.0/);
+  assert.match(html, /Independent, unofficial tool · App v1\.8\.0/);
+  assert.match(readme, /Current application version:\*\* v1\.8\.0/);
+  assert.match(changelog, /^## \[1\.8\.0\] - 2026-12-02/m);
+  assert.match(sources, /Application source reviewed:\*\* v1\.8\.0 release/);
   assert.match(sw, /Application version: v1.8.0/);
   assert.match(sw, /Service worker version: v25/);
   assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v25"/);
