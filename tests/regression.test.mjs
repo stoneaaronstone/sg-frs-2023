@@ -1022,3 +1022,28 @@ test("reset clears newly separated GAC history and DLCN domain values", () => {
   assert.match(inlineScript, /fhHistoricalGacLdl"\)\.value = ""/);
   assert.match(inlineScript, /\["fhFamily", "fhClinical", "fhPhysical"\][\s\S]*?value = ""/);
 });
+
+
+test("GAC referral threshold accepts current treated LDL-C and separately verified historical LDL-C", () => {
+  const fields = {
+    ldlFhAlert: { innerHTML: "", classList: { remove() {}, add() {} } },
+    fhUntreatedLdl: { value: "" }, fhHistoricalGacLdl: { value: "" },
+    fhHistoricalGacVerified: { checked: false }, ldlInput: { value: "5.6" }
+  };
+  const { functions } = loadFunctions(["updateLdlFhAlert"], {
+    document: { getElementById: id => fields[id] },
+    ldlTreatmentStatus: "treated", formatClinicalNumber: value => String(value)
+  });
+  functions.updateLdlFhAlert(5.6);
+  assert.match(fields.ldlFhAlert.innerHTML, /current measured LDL-C 5\.6/);
+  fields.ldlFhAlert.innerHTML = "";
+  fields.ldlInput.value = "3.0";
+  fields.fhHistoricalGacLdl.value = "5.7";
+  fields.fhHistoricalGacVerified.checked = false;
+  functions.updateLdlFhAlert(3.0);
+  assert.match(fields.ldlFhAlert.innerHTML, /needs verification/);
+  fields.ldlFhAlert.innerHTML = "";
+  fields.fhHistoricalGacVerified.checked = true;
+  functions.updateLdlFhAlert(3.0);
+  assert.match(fields.ldlFhAlert.innerHTML, /verified historical LDL-C 5\.7/);
+});
