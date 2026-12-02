@@ -919,7 +919,8 @@ test("severe untreated or on-treatment LDL-C automatically expands FH review; DL
 
 
 test("CrCl remains available for patients already taking rosuvastatin and checks the current dose", () => {
-  assert.match(inlineScript, /const crclRelevant = \[drug, hasCurrentRegimenStatin \? currentRegimenStatin : ""\]/);
+  assert.match(inlineScript, /const statinNeedsCrcl = \[drug, current\]\.some\(statin =>/);
+  assert.match(inlineScript, /\["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"\]/);
   assert.match(inlineScript, /renalBox\.hidden = !drug && !hasCurrentRegimenStatin/);
   assert.match(inlineScript, /Current rosuvastatin regimen/);
   assert.match(inlineScript, /Current pitavastatin regimen/);
