@@ -2647,7 +2647,8 @@ permalink: /preview/v1.9/index.html
     const severeUntreatedLdlPresent =
       (ldlTreatmentStatus === "untreated" && ldl !== null && Number.isFinite(ldl) && ldl > 4.9) ||
       (historicalUntreatedLdl !== null && historicalUntreatedLdl > 4.9);
-    if (severeUntreatedLdlPresent) {
+    const severeTreatedLdlReview = ldlTreatmentStatus === "treated" && ldl !== null && Number.isFinite(ldl) && ldl > 4.9;
+    if (severeUntreatedLdlPresent || severeTreatedLdlReview) {
       fhExpanded = true;
     } else if (!state.excl.fh) {
       // Auto-expanded screening must collapse again when its LDL trigger resolves.
