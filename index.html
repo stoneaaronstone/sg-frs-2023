@@ -858,6 +858,7 @@
 
 <main>
   <p class="intro-note" style="margin:0;">Independent clinical calculator and reference toolkit supporting SG-FRS-2023 10-year cardiovascular risk estimation, ACE lipid management guidance, familial hypercholesterolaemia (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance calculation, and statin-specific renal dosing guidance.</p>
+  <section class="card" aria-label="How to use this calculator"><div class="field-title">How to use</div><ol style="margin:7px 0 0;padding-left:20px;font-size:.82rem;line-height:1.5;color:#334155;"><li>Enter conditions and current LDL-C.</li><li>Complete the risk / FH assessment and review the LDL-C target.</li><li>For treated patients, enter the current regimen and select a treatment option and dose if indicated.</li><li>Use the separate CrCl calculator when renal dosing is relevant; TG assessment is optional.</li></ol></section>
   <nav class="workflow-nav" aria-label="Jump to clinical workflow section">
     <a href="#screeningCard">1 · Conditions</a>
     <a href="#ldlCard">2 · LDL-C</a>
@@ -1143,7 +1144,7 @@
 
 <section class="card clinical-workflow-panel" id="clinicalWorkflowPanel" hidden aria-label="Clinical recommendation and medication safety">
     <div class="workflow-panel-heading">Clinical recommendation &amp; treatment plan</div>
-    <p class="workflow-panel-intro">Your target, next step and relevant medication-safety checks are grouped here. Only sections relevant to this patient are shown.</p>
+    <p class="workflow-panel-intro">Review the target, treatment recommendation and medication safety checks below.</p>
     <section class="card rx-card" id="rxCard" hidden>
     <div class="field-header">
       <span class="field-title">LDL-C Target Recommendation</span>
@@ -1153,7 +1154,7 @@
     <div class="rx-target" id="rxTarget">Ideal LDL-C Target: &lt; 3.4 mmol/L (&lt; 130 mg/dL)</div>
     <div class="field-note pathway-tag" id="rxPathwayLabel">ACE pathway: SG-FRS</div>
     <div class="clinical-recommendation-details" id="clinicalRecommendationTop" hidden></div>
-    <div class="rx-inline-disclaimer"><strong>Decision support only:</strong> Individualise treatment with clinical judgement and current Singapore MOH ACE Lipid Management guidance.</div>
+
   </section>
 
 <section class="card" id="currentTherapyCard" hidden>
@@ -1203,19 +1204,66 @@
       <span class="field-title">Treatment Options</span>
       <span class="pt-pill" id="treatmentIntensityPill">Awaiting recommendation</span>
     </div>
-    <p class="field-note">Options appear when the measured LDL-C is above the recommended target and the current treatment status has been assessed. Select an agent to review dose options and relevant safety checks. The final prescribing decision remains with the clinician.</p>
+    <p class="field-note">Select a statin, review the dose options and check the safety panel.</p>
     <div class="medication-results" id="treatmentStrategyOutput" aria-live="polite">Complete the LDL-C and treatment-status assessment to generate next-step options.</div>
     <div id="treatmentMedicationWrap" hidden>
       <label class="mini-lbl" for="treatmentMedication">Recommended statin options</label>
       <select id="treatmentMedication"><option value="">Select statin…</option></select>
     </div>
     <div class="helper-note" id="treatmentChoiceNote" aria-live="polite">Complete the assessment to generate treatment options.</div>
-    <div class="rx-inline-disclaimer">Decision support only. Confirm the indication, patient factors, product information, contraindications and monitoring before prescribing. Do not enter patient names, identifiers or clinical notes.</div>
+
   </section>
 
-<section class="card crcl-card" id="crclCard" hidden>
+<section class="card medication-card" id="medicationSafetyCard" hidden>
     <div class="field-header">
-      <label class="field-title" for="crclInput">Creatinine clearance (CrCl, mL/min)</label>
+      <span class="field-title">Drug Interaction Check</span>
+      <span class="pt-pill">ACE selected interactions</span>
+    </div>
+    <p class="field-note"><strong>Additional safety prompt.</strong> The selected statin is linked automatically. Select relevant concomitant medicines to surface ACE-listed interactions; this focused ACE-table reference is not a comprehensive interaction checker and does not replace full medication reconciliation.</p>
+    <div class="med-check-grid">
+      <div>
+        <select id="interactionStatin" aria-hidden="true" tabindex="-1" style="display:none">
+          <option value="">Select statin…</option><option value="atorvastatin">Atorvastatin</option><option value="lovastatin">Lovastatin</option><option value="pitavastatin">Pitavastatin</option><option value="pravastatin">Pravastatin</option><option value="rosuvastatin">Rosuvastatin</option><option value="simvastatin">Simvastatin</option>
+        </select>
+      </div>
+      <div>
+        <label class="mini-lbl" for="interactionMedicines">Concomitant medicines (select all that apply)</label>
+        <div class="medication-options" id="interactionMedicines">
+          <label><input type="checkbox" value="colchicine" /> Colchicine</label>
+          <label><input type="checkbox" value="gemfibrozil" /> Gemfibrozil</label>
+          <label><input type="checkbox" value="fenofibrate" /> Fenofibrate</label>
+          <label><input type="checkbox" value="clarithromycin" /> Clarithromycin (oral)</label>
+          <label><input type="checkbox" value="erythromycin" /> Erythromycin (oral)</label>
+          <label><input type="checkbox" value="fluconazole" /> Fluconazole (oral)</label>
+          <label><input type="checkbox" value="itraconazole" /> Itraconazole</label>
+          <label><input type="checkbox" value="amlodipine" /> Amlodipine</label>
+          <label><input type="checkbox" value="amiodarone" /> Amiodarone</label>
+          <label><input type="checkbox" value="diltiazem" /> Diltiazem</label>
+          <label><input type="checkbox" value="verapamil" /> Verapamil</label>
+          <label><input type="checkbox" value="ticagrelor" /> Ticagrelor</label>
+          <label><input type="checkbox" value="clopidogrel" /> Clopidogrel</label>
+          <label><input type="checkbox" value="sacubitril-valsartan" /> Sacubitril / valsartan</label>
+          <label><input type="checkbox" value="nirmatrelvir-ritonavir" /> Nirmatrelvir / ritonavir (Paxlovid)</label>
+        </div>
+      </div>
+    </div>
+    <div class="helper-note" style="margin-top:10px;"><strong>Clinical responsibility:</strong> Reconcile the complete medication list and check a comprehensive interaction resource. This focused ACE-table panel is an additional safety prompt, not a medication-reconciliation attestation or prescribing gate.</div>
+    <div class="medication-results" id="interactionResults" role="status" aria-live="polite">Select a statin and any concomitant medicines to view the corresponding ACE interaction notes.</div>
+    <div class="helper-note">A medicine not listed here may still interact. Check the complete current Singapore product information and a comprehensive interaction resource before prescribing. Consider renal/hepatic function, dose, duration, patient-specific risk and the full medication list. Do not use this panel as a substitute for pharmacist or specialist advice.</div>
+  <div class="dose-inline" id="treatmentDoseCard" hidden>
+    <div class="field-header"><span class="field-title">Dose selection</span><span class="pt-pill" id="treatmentDosePill">Awaiting selection</span></div>
+    <label class="mini-lbl" for="treatmentDose">Dose / frequency</label>
+    <select id="treatmentDose"><option value="">Select dose…</option></select>
+    <div class="helper-note" id="treatmentDoseStatus" aria-live="polite">Select a statin to view dose options.</div>
+  </div>
+  <div class="renal-box pending" id="selectedTreatmentSummary" hidden aria-live="polite"><strong>Recommended treatment option:</strong> <span id="selectedTreatmentSummaryText"></span></div>
+  </section>
+  <div class="clinical-recommendation-details" id="clinicalRecommendationBottom" hidden></div>
+  </section>
+
+  <section class="card crcl-card" id="crclCard">
+    <div class="field-header">
+      <label class="field-title" for="crclInput">Cockcroft–Gault creatinine clearance</label>
       <span class="pt-pill" id="crclBandPill">Not Entered</span>
     </div>
     <input type="number" id="crclInput" min="1" max="250" step="any" placeholder="Enter verified CrCl manually if needed" />
@@ -1277,54 +1325,6 @@
     </div>
   </section>
 
-
-
-  <section class="card medication-card" id="medicationSafetyCard" hidden>
-    <div class="field-header">
-      <span class="field-title">Drug Interaction Check</span>
-      <span class="pt-pill">ACE selected interactions</span>
-    </div>
-    <p class="field-note"><strong>Additional safety prompt.</strong> The selected statin is linked automatically. Select relevant concomitant medicines to surface ACE-listed interactions; this focused ACE-table reference is not a comprehensive interaction checker and does not replace full medication reconciliation.</p>
-    <div class="med-check-grid">
-      <div>
-        <select id="interactionStatin" aria-hidden="true" tabindex="-1" style="display:none">
-          <option value="">Select statin…</option><option value="atorvastatin">Atorvastatin</option><option value="lovastatin">Lovastatin</option><option value="pitavastatin">Pitavastatin</option><option value="pravastatin">Pravastatin</option><option value="rosuvastatin">Rosuvastatin</option><option value="simvastatin">Simvastatin</option>
-        </select>
-      </div>
-      <div>
-        <label class="mini-lbl" for="interactionMedicines">Concomitant medicines (select all that apply)</label>
-        <div class="medication-options" id="interactionMedicines">
-          <label><input type="checkbox" value="colchicine" /> Colchicine</label>
-          <label><input type="checkbox" value="gemfibrozil" /> Gemfibrozil</label>
-          <label><input type="checkbox" value="fenofibrate" /> Fenofibrate</label>
-          <label><input type="checkbox" value="clarithromycin" /> Clarithromycin (oral)</label>
-          <label><input type="checkbox" value="erythromycin" /> Erythromycin (oral)</label>
-          <label><input type="checkbox" value="fluconazole" /> Fluconazole (oral)</label>
-          <label><input type="checkbox" value="itraconazole" /> Itraconazole</label>
-          <label><input type="checkbox" value="amlodipine" /> Amlodipine</label>
-          <label><input type="checkbox" value="amiodarone" /> Amiodarone</label>
-          <label><input type="checkbox" value="diltiazem" /> Diltiazem</label>
-          <label><input type="checkbox" value="verapamil" /> Verapamil</label>
-          <label><input type="checkbox" value="ticagrelor" /> Ticagrelor</label>
-          <label><input type="checkbox" value="clopidogrel" /> Clopidogrel</label>
-          <label><input type="checkbox" value="sacubitril-valsartan" /> Sacubitril / valsartan</label>
-          <label><input type="checkbox" value="nirmatrelvir-ritonavir" /> Nirmatrelvir / ritonavir (Paxlovid)</label>
-        </div>
-      </div>
-    </div>
-    <div class="helper-note" style="margin-top:10px;"><strong>Clinical responsibility:</strong> Reconcile the complete medication list and check a comprehensive interaction resource. This focused ACE-table panel is an additional safety prompt, not a medication-reconciliation attestation or prescribing gate.</div>
-    <div class="medication-results" id="interactionResults" role="status" aria-live="polite">Select a statin and any concomitant medicines to view the corresponding ACE interaction notes.</div>
-    <div class="helper-note">A medicine not listed here may still interact. Check the complete current Singapore product information and a comprehensive interaction resource before prescribing. Consider renal/hepatic function, dose, duration, patient-specific risk and the full medication list. Do not use this panel as a substitute for pharmacist or specialist advice.</div>
-  <div class="dose-inline" id="treatmentDoseCard" hidden>
-    <div class="field-header"><span class="field-title">Dose selection</span><span class="pt-pill" id="treatmentDosePill">Awaiting selection</span></div>
-    <label class="mini-lbl" for="treatmentDose">Dose / frequency</label>
-    <select id="treatmentDose"><option value="">Select dose…</option></select>
-    <div class="helper-note" id="treatmentDoseStatus" aria-live="polite">Select a statin to view dose options.</div>
-  </div>
-  </section>
-  <div class="clinical-recommendation-details" id="clinicalRecommendationBottom" hidden></div>
-  </section>
-
   <section class="card" id="triglycerideCard">
     <div class="tg-section-heading">
       <div>
@@ -1343,7 +1343,7 @@
       <div>
         <label class="mini-lbl" for="tgCrclInput">Cockcroft–Gault CrCl (mL/min)</label>
         <input type="number" id="tgCrclInput" min="1" max="250" step="any" placeholder="Required before fenofibrate dosing" />
-        <button type="button" class="untreated-ldl-link" id="tgUseCrclBtn">Use CrCl entered in the statin safety section</button>
+        <button type="button" class="untreated-ldl-link" id="tgUseCrclBtn">Copy calculated / entered CrCl</button>
       </div>
     </div>
     <div class="fh-grid" style="margin-top:8px;">
@@ -1393,7 +1393,8 @@
       Install this app
     </button>
   </div>
-</main>
+<details class="card" id="clinicalGuidanceDetails" hidden style="margin-top:12px;"><summary style="font-weight:750;cursor:pointer;">Clinical guidance, limitations &amp; safety notes</summary><div id="clinicalGuidanceContent" class="clinical-recommendation-details" style="padding-left:0;padding-right:0;"></div></details>
+  </main>
 
 <div class="toast" id="toast">Copied</div>
 
@@ -1892,7 +1893,7 @@
     const renalPending = (rosu || pitava) && !crclValid;
     const pitavaOutsideAceRange = pitava && crclValid && state.crcl < 15;
     const pitavaRenalDoseBand = pitava && crclValid && state.crcl >= 15 && state.crcl <= 60;
-    crclCard.hidden = !crclRelevant;
+    crclCard.hidden = false;
     doseCard.hidden = !drug || renalBlocked || renalPending || pitavaOutsideAceRange;
 
     let doses = drug ? (STATIN_DOSE_OPTIONS[currentStatinIntensity]?.[drug] || []) : [];
@@ -2044,6 +2045,7 @@
     medCard.hidden = !interactionDrug;
     if (!drug) document.getElementById("interactionResults").textContent = "Select a statin to view interaction guidance.";
     renderStatinInteractionCheck();
+    updateSelectedTreatmentSummary();
   }
 
   function formatClinicalNumber(value) {
@@ -2227,7 +2229,13 @@
     output.classList?.remove("tg-high-risk");
     const raw = document.getElementById("tgInput").value.trim();
     const tg = raw === "" ? null : Number(raw);
-    const crclRaw = document.getElementById("tgCrclInput").value.trim();
+    const tgCrclInput = document.getElementById("tgCrclInput");
+    if (tgCrclInput.dataset.source !== "manual") {
+      const sharedCrclValid = Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
+      tgCrclInput.value = sharedCrclValid ? String(state.crcl) : "";
+      tgCrclInput.dataset.source = sharedCrclValid ? "auto" : "";
+    }
+    const crclRaw = tgCrclInput.value.trim();
     const crcl = crclRaw === "" ? null : Number(crclRaw);
     const crclBand = crclRaw === "" ? null : crclBandFromDecimal(crclRaw);
     const secondaryReviewed = document.getElementById("tgSecondaryReviewed").checked;
@@ -2258,8 +2266,13 @@
       return;
     }
     if (priorPancreatitis) result += "<br><br><strong>Previous pancreatitis:</strong> Higher recurrence concern; consider prompt specialist assessment and individualise the treatment threshold.";
+    if (crclRaw !== "" && Number.isFinite(crcl) && crcl >= 1 && crcl <= 250 && crclBand === "lt30") {
+      result += "<br><br><strong>Fenofibrate is contraindicated at CrCl &lt;30 mL/min.</strong> Do not start fenofibrate. Seek specialist advice for severe hypertriglyceridaemia.";
+      output.innerHTML = result;
+      return;
+    }
     if (!secondaryReviewed) {
-      result += "<br><br><strong>Before considering a fibrate:</strong> Confirm that secondary causes and lifestyle factors have been assessed and addressed as appropriate. The dose suggestion is withheld until this is confirmed.";
+      result += "<br><br><strong>Next step:</strong> Assess and address secondary causes and lifestyle factors before considering a fibrate.";
       output.innerHTML = result;
       return;
     }
@@ -2272,9 +2285,7 @@
       output.innerHTML = result + "<br><br><strong>Invalid CrCl:</strong> Enter a valid Cockcroft–Gault CrCl between 1 and 250 mL/min.";
       return;
     }
-    if (crclBand === "lt30") {
-      result += "<br><br><strong>Fenofibrate contraindicated:</strong> CrCl &lt;30 mL/min. Do not start fenofibrate; seek specialist advice for severe hypertriglyceridaemia.";
-    } else if (crclBand === "30to59") {
+    if (crclBand === "30to59") {
       result += "<br><br><strong>Renal impairment (CrCl 30–59 mL/min):</strong> ACE Supplement 1 advises starting with a 100 mg standard capsule if available. If a low-dose formulation is not available, fenofibrate is not recommended. Do not substitute a 145 mg nanoparticle tablet or 160 mg micronised formulation without checking its specific Singapore product information.";
     } else {
       result += "<br><br><strong>CrCl ≥60 mL/min:</strong> Use a formulation-specific standard dose according to the Singapore product information / institutional formulary (ACE lists, for example, 145 mg nanoparticle tablet once daily or micronised 160 mg once daily with food). These formulations are not dose-equivalent; verify the exact product.";
@@ -3036,14 +3047,19 @@
     updateLdlTreatmentDecision(ldl, targetMmol, pathway, dialysisDependent, treatmentPill);
     updateTriglycerideDecision();
     bullets.push("<strong>Follow-up and safety:</strong> Reassess lipid profile, adherence, tolerability and modifiable risk factors. Check baseline liver transaminases, renal function, pregnancy / preconception and breastfeeding status where relevant, myopathy risks and drug interactions. Avoid statins during pregnancy, breastfeeding, and when planning to conceive; stop and seek clinician review if pregnancy is planned or occurs. Exceptional very-high-risk situations require specialist-led individualisation. Review the selected agent-specific renal and interaction checks shown in the prescribing section. Lifestyle intervention applies to all risk groups.");
-    const recommendationHtml = `<div class="clinical-recommendation-heading">Relevant clinical recommendations</div><ul>${bullets.map((b) => `<li>${b}</li>`).join("")}</ul>`;
-    const showTopRecommendations = Boolean(state.excl.dm && ldl === null);
+    const recommendationHtml = `<div class="clinical-recommendation-heading">Clinical guidance and safety notes</div><ul>${bullets.map((b) => `<li>${b}</li>`).join("")}</ul>`;
     const topRecommendations = document.getElementById("clinicalRecommendationTop");
     const bottomRecommendations = document.getElementById("clinicalRecommendationBottom");
-    topRecommendations.innerHTML = showTopRecommendations ? recommendationHtml : "";
-    topRecommendations.hidden = !showTopRecommendations;
-    bottomRecommendations.innerHTML = showTopRecommendations ? "" : recommendationHtml;
-    bottomRecommendations.hidden = showTopRecommendations || !recommendationReady;
+    topRecommendations.replaceChildren();
+    topRecommendations.hidden = true;
+    bottomRecommendations.replaceChildren();
+    bottomRecommendations.hidden = true;
+    const guidance = document.getElementById("clinicalGuidanceDetails");
+    const guidanceContent = document.getElementById("clinicalGuidanceContent");
+    if (guidance && guidanceContent) {
+      guidanceContent.innerHTML = recommendationReady ? recommendationHtml : "";
+      guidance.hidden = !recommendationReady;
+    }
 
     const selectedText = (id) => {
       const el = document.getElementById(id);
@@ -3106,6 +3122,19 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       "--- Clinical pathway notes and safety warnings ---",
       bullets.map(htmlToPlainText).filter(Boolean).map((line) => `- ${line}`).join("\n") || "- None"
     ].join("\n");
+  }
+
+  function updateSelectedTreatmentSummary() {
+    const card = document.getElementById("selectedTreatmentSummary");
+    const text = document.getElementById("selectedTreatmentSummaryText");
+    if (!card || !text) return;
+    const medication = document.getElementById("treatmentMedication");
+    const dose = document.getElementById("treatmentDose");
+    const medicationName = medication?.selectedOptions?.[0]?.textContent?.trim() || "";
+    const doseName = dose?.selectedOptions?.[0]?.textContent?.trim() || "";
+    const selected = Boolean(medication?.value && dose?.value);
+    card.hidden = !selected;
+    text.textContent = selected ? `${medicationName} ${doseName}${/once daily|twice daily|at night/i.test(doseName) ? "" : " once daily"}` : "";
   }
 
   function updateClinicalWorkflowPanelVisibility() {
@@ -3228,7 +3257,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     
     updateTreatmentControls();
   });
-  document.getElementById("treatmentDose").addEventListener("change", () => updateTreatmentControls());
+  document.getElementById("treatmentDose").addEventListener("change", () => { updateTreatmentControls(); updateSelectedTreatmentSummary(); });
   document.querySelectorAll("#interactionMedicines input").forEach((input) => input.addEventListener("change", () => {
     
     document.getElementById("treatmentDose").value = "";
@@ -3376,10 +3405,12 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     render();
   });
 
-  ["tgInput", "tgCrclInput"].forEach((id) => {
-    document.getElementById(id).addEventListener("input", render);
-    document.getElementById(id).addEventListener("change", render);
-  });
+  document.getElementById("tgInput").addEventListener("input", render);
+  document.getElementById("tgInput").addEventListener("change", render);
+  ["input", "change"].forEach(eventName => document.getElementById("tgCrclInput").addEventListener(eventName, () => {
+    document.getElementById("tgCrclInput").dataset.source = "manual";
+    render();
+  }));
   ["tgSecondaryReviewed", "tgPriorPancreatitis", "tgOnStatin"].forEach((id) => {
     document.getElementById(id).addEventListener("change", render);
   });
