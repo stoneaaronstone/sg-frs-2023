@@ -2087,6 +2087,11 @@
       decisionOutput.innerHTML = "<strong>Current statin dose is missing.</strong> Select the current daily dose before the app suggests titration or add-on treatment.";
       return;
     }
+    if (currentDose > maxDose) {
+      decisionOutput.innerHTML = "<strong>Recorded dose exceeds the app's usual or renal dose ceiling.</strong> Do not use the automatic escalation suggestion. Verify the current Singapore product information, renal function, ethnicity-specific guidance and whether the dose is appropriate; consider an alternative statin or specialist / pharmacist review.";
+      strategy.innerHTML = "<strong>Safety review required:</strong> The recorded dose is above the dose ceiling used by this decision aid. Resolve this discrepancy before adding or increasing medication.";
+      return;
+    }
     if (currentDose < maxDose) {
       const nextDose = Math.min(maxDose, currentDose * 2);
       strategy.innerHTML = ezetimibe
