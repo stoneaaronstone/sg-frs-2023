@@ -5,7 +5,7 @@ All notable application changes are documented here. Dates use the release date 
 ## [Unreleased] — v1.9 development
 
 ### Clinical workflow (development branch only)
-- Reorder the workflow so the risk-based LDL-C target recommendation appears before current LDL-C interpretation.
+- Reorder the workflow so established ASCVD and FH / severe untreated LDL-C screening appear before SG-FRS; confirmed FH bypasses SG-FRS. Keep the current LDL-C and treated / untreated selection after the target recommendation.
 - Add an explicit treated / untreated LDL-C status selection after entering the current LDL-C.
 - Move the DLCN/FH assessment below the target recommendation; automatically expand it when current or historical untreated LDL-C is >4.9 mmol/L, while retaining a collapsed manual assessment option.
 - Require explicit clinician confirmation of FH before activating the FH-specific target pathway; a probable / definite DLCN score prompts clinical review but does not itself establish FH.
@@ -14,12 +14,15 @@ All notable application changes are documented here. Dates use the release date 
 - Add stepwise suggestions for statin optimisation, ezetimibe add-on and specialist review for selected patients who remain above target despite maximally tolerated oral therapy.
 - Require high-intensity statin optimisation before PCSK9 / inclisiran consideration in pathways where high-intensity treatment is recommended, unless high-intensity statin intolerance / contraindication is documented; apply renal-dose and local app dose-ceiling checks before suggesting escalation.
 - Apply ACE-specific PCSK9 / inclisiran consideration thresholds only to ASCVD (LDL-C ≥1.8 mmol/L) and FH without ASCVD (LDL-C ≥2.6 mmol/L); do not extrapolate these thresholds to other risk groups.
+- Add a separate triglyceride module: lifestyle / secondary-cause review above 1.7 mmol/L, fibrate consideration above 4.5 mmol/L for pancreatitis-risk reduction, specialist assessment at ≥10 mmol/L, and formulation-specific fenofibrate renal prompts.
+- Add full-bleed SVG and maskable Material-inspired PWA icons, avoiding a white inset border on Android adaptive launchers.
 - Keep LDL-C target attainment distinct from pharmacotherapy indication. In low-risk patients, an LDL-C of 3.4–4.1 mmol/L is not an automatic statin indication; persistent LDL-C >4.1 mmol/L despite intensive lifestyle changes prompts a risk-benefit discussion.
 
 ### Clinical scope and limitations
 - The 4-week stable-regimen definition is an operational app convention only. ACE emphasises adherence, tolerability, medication administration and response assessment but does not specify a universal minimum duration.
 - A probable / definite DLCN score is a prompt for clinical confirmation, not an automatic FH diagnosis.
 - Treatment suggestions are decision-support prompts, not prescribing instructions. Consider patient preference, contraindications, intolerance, renal/hepatic function, interactions and local product information.
+- The updated ACE ACG webpage was last updated 4 August 2026. TG recommendations are based on its Recommendation 8; fenofibrate renal prompts use ACE Supplement 1 and require formulation-specific product information.
 - Automated tests are software verification only; browser-based clinical usability testing, independent clinical validation and clinician sign-off remain outstanding.
 - This development branch is not a released clinical build.
 
