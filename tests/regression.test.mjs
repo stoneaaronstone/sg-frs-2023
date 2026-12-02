@@ -370,11 +370,12 @@ test("FH and severe-LDL thresholds remain explicitly represented", () => {
   assert.match(inlineScript, /ageYears > 40/);
 });
 
-test("reset clears all five FH risk-assessment controls", () => {
+test("reset clears FH risk-assessment controls and clinician confirmation", () => {
   for (const id of ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis", "fhRiskNoDm", "fhRiskNoCkd"]) {
     assert.ok(inlineScript.includes('"' + id + '"'), id + " should be included in reset logic");
   }
   assert.match(inlineScript, /\["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"\][\s\S]*?\["fhRiskNoDm", "fhRiskNoCkd"\]/);
+  assert.match(inlineScript, /"ckdDialysis", "fhClinicalConfirmed"\]\);/);
 });
 
 test("release versions, manifest assets and orientation are aligned", () => {
@@ -385,9 +386,11 @@ test("release versions, manifest assets and orientation are aligned", () => {
   assert.match(previewHtml, /Independent, unofficial tool · App v1\.8-dev PREVIEW/);
   assert.doesNotMatch(html, /v1\.7\.27/);
   assert.doesNotMatch(previewHtml, /v1\.7\.27/);
-  assert.match(readme, /Current application version:\*\* v1\.8\.0/);
+  assert.match(readme, /Latest released version:\*\* v1\.8\.0/);
+  assert.match(readme, /Development branch:\*\* `v1\.9-dev`/);
+  assert.match(changelog, /^## \[Unreleased\] — v1\.9 development/m);
   assert.match(changelog, /^## \[1\.8\.0\] - 2026-12-02/m);
-  assert.match(sources, /Application source reviewed:\*\* v1\.8\.0 release/);
+  assert.match(sources, /Application source reviewed:\*\* v1\.9-dev development branch/);
   assert.match(sw, /Application version: v1.8.0/);
   assert.match(sw, /Service worker version: v25/);
   assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v25"/);
