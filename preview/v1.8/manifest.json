@@ -1,0 +1,19 @@
+{
+  "name": "SG-FRS-2023 Cardiovascular Risk Calculator — v1.8 Preview",
+  "short_name": "SG-FRS v1.8",
+  "description": "Development preview only. Not a validated clinical release.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
