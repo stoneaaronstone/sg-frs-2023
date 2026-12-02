@@ -1254,7 +1254,7 @@
   <div class="clinical-recommendation-details" id="clinicalRecommendationBottom" hidden></div>
   </section>
 
-  <section class="card crcl-card" id="crclCard">
+  <section class="card crcl-card" id="crclCard" hidden>
     <div class="field-header">
       <label class="field-title" for="crclInput">Cockcroft–Gault creatinine clearance</label>
       <span class="pt-pill" id="crclBandPill">Not Entered</span>
@@ -1879,14 +1879,17 @@
     const pitava = drug === "pitavastatin";
     const prava = drug === "pravastatin";
     const lova = drug === "lovastatin";
+    const tgForCrcl = Number(document.getElementById("tgInput")?.value);
+    const tgNeedsRenalAssessment = Number.isFinite(tgForCrcl) && tgForCrcl > 4.5 && tgForCrcl < 10;
     const crclRelevant = [drug, hasCurrentRegimenStatin ? currentRegimenStatin : ""]
-      .some(statin => ["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"].includes(statin));
+      .some(statin => ["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"].includes(statin)) || tgNeedsRenalAssessment;
     const crclValid = Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
     const renalBlocked = rosu && crclValid && state.crclBand === "lt30";
     const renalPending = (rosu || pitava) && !crclValid;
     const pitavaOutsideAceRange = pitava && crclValid && state.crcl < 15;
     const pitavaRenalDoseBand = pitava && crclValid && state.crcl >= 15 && state.crcl <= 60;
-    crclCard.hidden = false;
+    crclCard.hidden = !crclRelevant;
+    if (crclCard.hidden) document.getElementById("crclPanel").classList.remove("open");
     doseCard.hidden = !drug || renalBlocked || renalPending || pitavaOutsideAceRange;
 
     let doses = drug ? (STATIN_DOSE_OPTIONS[currentStatinIntensity]?.[drug] || []) : [];
@@ -3045,14 +3048,10 @@
     const bottomRecommendations = document.getElementById("clinicalRecommendationBottom");
     topRecommendations.replaceChildren();
     topRecommendations.hidden = true;
-    bottomRecommendations.replaceChildren();
-    bottomRecommendations.hidden = true;
+    bottomRecommendations.innerHTML = recommendationReady ? recommendationHtml : "";
+    bottomRecommendations.hidden = !recommendationReady;
     const guidance = document.getElementById("clinicalGuidanceDetails");
-    const guidanceContent = document.getElementById("clinicalGuidanceContent");
-    if (guidance && guidanceContent) {
-      guidanceContent.innerHTML = recommendationReady ? recommendationHtml : "";
-      guidance.hidden = false;
-    }
+    if (guidance) guidance.hidden = false;
 
     const selectedText = (id) => {
       const el = document.getElementById(id);
