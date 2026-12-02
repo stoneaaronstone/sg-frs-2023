@@ -1102,3 +1102,35 @@ test("existing simvastatin 80 mg follows the restricted long-term exception and 
   assert.match(elements.treatmentStrategyOutput.innerHTML, /ezetimibe 10 mg once daily/);
   assert.equal(elements.treatmentOptionsCard.hidden, false);
 });
+
+
+test("Cockcroft-Gault calculator is a standalone section and remains available without a statin selection", () => {
+  const crcl = html.indexOf('id="crclCard"');
+  const workflowEnd = html.indexOf('id="triglycerideCard"');
+  const workflow = html.indexOf('id="clinicalWorkflowPanel"');
+  assert.ok(crcl > workflow && crcl < workflowEnd);
+  assert.match(inlineScript, /crclCard\.hidden = false/);
+});
+
+test("TG assessment automatically reuses the shared CrCl and flags fenofibrate contraindication below 30", () => {
+  assert.match(inlineScript, /tgCrclInput\.dataset\.source !== "manual"[\s\S]*?tgCrclInput\.value = sharedCrclValid \? String\(state\.crcl\) : ""/);
+  const tgStart = inlineScript.indexOf("function updateTriglycerideDecision()");
+  const tgEnd = inlineScript.indexOf("\n  function ", tgStart + 10);
+  const tgSource = inlineScript.slice(tgStart, tgEnd);
+  assert.ok(tgSource.indexOf('crclBand === "lt30"') < tgSource.indexOf("if (!secondaryReviewed)"));
+  assert.match(tgSource, /Fenofibrate is contraindicated at CrCl &lt;30 mL\/min/);
+});
+
+test("selected medication and dose produce a concise treatment summary", () => {
+  assert.match(html, /id="selectedTreatmentSummary" hidden/);
+  assert.match(html, /Recommended treatment option:/);
+  assert.match(inlineScript, /function updateSelectedTreatmentSummary\(\)/);
+  assert.match(inlineScript, /Boolean\(medication\?\.value && dose\?\.value\)/);
+});
+
+test("general prescribing caveats are consolidated in a collapsed section at the end", () => {
+  assert.match(html, /<details class="card" id="clinicalGuidanceDetails"/);
+  assert.match(html, /Clinical guidance, limitations &amp; safety notes/);
+  assert.doesNotMatch(html, /rx-inline-disclaimer/);
+  assert.match(inlineScript, /guidanceContent\.innerHTML = recommendationReady \? recommendationHtml : ""/);
+});
