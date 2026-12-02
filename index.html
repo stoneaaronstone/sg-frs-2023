@@ -1917,9 +1917,9 @@
     const currentLdl = currentLdlRaw === "" ? null : Number(currentLdlRaw);
     const untreatedLdlRaw = document.getElementById("fhUntreatedLdl").value.trim();
     const untreatedLdl = untreatedLdlRaw === "" ? null : Number(untreatedLdlRaw);
-    const fhScreenTriggered = Boolean(state.excl.fh ||
-      (Number.isFinite(currentLdl) && currentLdl > 4.9) ||
-      (Number.isFinite(untreatedLdl) && untreatedLdl > 4.9));
+    const fhScreenTriggered = Boolean(!sgFrsNotApplicable &&
+      ((Number.isFinite(currentLdl) && currentLdl > 4.9) ||
+      (Number.isFinite(untreatedLdl) && untreatedLdl > 4.9)));
     const fhCard = document.getElementById("severeLdlCard");
     const fhBanner = document.getElementById("fhScreenBanner");
     setSectionInteractiveHidden(fhCard, !fhScreenTriggered);
