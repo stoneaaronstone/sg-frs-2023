@@ -452,7 +452,8 @@ test("treatment dropdown contains no patient free-text fields or clinician decis
 
 test("history of ACS automatically activates ASCVD and selects the lower LDL-C target", () => {
   assert.match(html, /id="ascvdSubtypePrompt" role="note" hidden/);
-  assert.match(html, /<div class="ascvd-option-group">[\s\S]*?id="exclAscvd"[\s\S]*?id="ascvdSubtypePrompt"/);\n  assert.match(html, /No history of ACS\?[\s\S]*?Leave the ACS box unchecked/);
+  assert.match(html, /<div class="ascvd-option-group">[\s\S]*?id="exclAscvd"[\s\S]*?id="ascvdSubtypePrompt"/);
+  assert.match(html, /No history of ACS\?[\s\S]*?Leave the ACS box unchecked/);
   assert.match(inlineScript, /ascvdSubtypePrompt\.hidden = !state\.excl\.ascvd/);
   assert.match(inlineScript, /ascvdOtherSubtypeNote\.hidden = document\.getElementById\("ascvdAcs"\)\.checked/);
   assert.match(html, /Yes — history of ACS/);
