@@ -702,6 +702,14 @@ test("treatment dropdown contains no patient free-text fields or clinician decis
   assert.doesNotMatch(inlineScript, /treatmentRationale|treatmentMonitoring|treatmentFrequency|treatmentDecision/);
 });
 
+test("all literal getElementById references resolve to page elements or documented dynamic elements", () => {
+  const pageIds = new Set([...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(match => match[1]));
+  const referencedIds = new Set([...inlineScript.matchAll(/getElementById\\(["']([^"']+)["']\\)/g)].map(match => match[1]));
+  const dynamicIds = new Set(["calculationErrorBanner"]);
+  const missing = [...referencedIds].filter(id => !pageIds.has(id) && !dynamicIds.has(id));
+  assert.deepEqual(missing, []);
+});
+
 test("ASCVD requires an explicit ACS versus other-ASCVD subtype before assigning a target", () => {
   assert.match(html, /id="ascvdSubtypePrompt" role="note" hidden/);
   assert.match(html, /type="radio" name="ascvdSubtype" id="ascvdAcs" value="acs"/);
