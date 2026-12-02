@@ -1908,8 +1908,6 @@
     const pitava = drug === "pitavastatin";
     const prava = drug === "pravastatin";
     const lova = drug === "lovastatin";
-    const crclRelevant = [drug, hasCurrentRegimenStatin ? currentRegimenStatin : ""]
-      .some(statin => ["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"].includes(statin));
     const crclValid = Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
     const renalBlocked = rosu && crclValid && state.crclBand === "lt30";
     const renalPending = (rosu || pitava) && !crclValid;
@@ -3073,9 +3071,6 @@
     topRecommendations.hidden = true;
     bottomRecommendations.innerHTML = recommendationReady ? recommendationHtml : "";
     bottomRecommendations.hidden = !recommendationReady;
-    const guidance = document.getElementById("clinicalGuidanceDetails");
-    if (guidance) guidance.hidden = false;
-
     const selectedText = (id) => {
       const el = document.getElementById(id);
       if (!el) return "Not available";
