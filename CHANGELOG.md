@@ -10,6 +10,13 @@ All notable application changes are documented here. Dates use the release date 
 - Preserve the existing clinical calculation and treatment logic; no clinical thresholds or recommendations changed.
 
 
+### Medication safety reference
+- Add a statin interaction quick-check based on selected interactions in ACE Supplement 1, Table 3.
+- Require explicit statin selection and allow multiple concomitant medicines to be checked.
+- Display only matching selected-table guidance and explicitly warn that unmatched pairs are not evidence of no interaction.
+- Keep the checker separate from treatment recommendations; it does not select a statin, calculate a dose, or replace a comprehensive interaction resource.
+- No clinical risk calculations, LDL-C targets or ACE treatment pathways changed.
+
 ## [1.7.27] - 2026-11-29
 
 ### Changed
