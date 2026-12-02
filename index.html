@@ -896,7 +896,7 @@
           <div class="helper-note">Use the highest documented untreated LDL-C, supported by a laboratory result where possible. This value is used for DLCN scoring; do not enter an on-treatment result here.</div>
         </div>
       </div>
-      <div class="helper-note">Enter the current measured LDL-C once. LDL-C &gt;4.9 mmol/L prompts FH / secondary-cause assessment; this value is also carried forward to the treatment recommendation.</div>
+      <div class="helper-note">Enter the current measured LDL-C and select whether it was measured on treatment. An untreated LDL-C &gt;4.9 mmol/L triggers FH / secondary-cause assessment. If treated, use the optional link for a documented pre-treatment LDL-C. The current LDL-C is carried forward to the recommendation.</div>
     </div>
     <div class="exclusion-alert" id="ldlFhAlert" aria-live="polite"></div>
     
@@ -1973,7 +1973,7 @@
     const previousLdlInput = document.getElementById("fhUntreatedLdl");
     const hasPreviousLdl = Boolean(previousLdlInput && previousLdlInput.value.trim() !== "");
     if (previousLdlLink) previousLdlLink.hidden = !(valid && ldlTreatmentStatus === "treated");
-    if (previousLdlPanel && ldlTreatmentStatus !== "treated" && !hasPreviousLdl) previousLdlPanel.hidden = true;
+    if (previousLdlPanel && ldlTreatmentStatus !== "treated") previousLdlPanel.hidden = true;
     const buttons = document.querySelectorAll("#ldlTreatmentStatusGroup .seg-btn");
     buttons.forEach(button => {
       const active = button.dataset.val === ldlTreatmentStatus;
