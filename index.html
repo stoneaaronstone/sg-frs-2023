@@ -2092,6 +2092,20 @@
       strategy.innerHTML = "<strong>Safety review required:</strong> The recorded dose is above the dose ceiling used by this decision aid. Resolve this discrepancy before adding or increasing medication.";
       return;
     }
+    const highIntensityRequired = /maximally tolerated|high-intensity/i.test(treatmentPill || "");
+    const currentHighIntensity = (statin === "atorvastatin" && currentDose >= 40) || (statin === "rosuvastatin" && currentDose >= 20);
+    if (highIntensityRequired && !currentHighIntensity) {
+      if (statin === "atorvastatin" && currentDose < 40) {
+        strategy.innerHTML = "<strong>Suggested next step:</strong> Consider increasing atorvastatin to 40 mg once daily to reach a high-intensity regimen, if tolerated and appropriate. Reassess LDL-C response before further escalation.";
+      } else if (statin === "rosuvastatin" && currentDose < 20) {
+        strategy.innerHTML = "<strong>Suggested next step:</strong> Consider titrating rosuvastatin to 20 mg once daily if renal function, ethnicity-specific guidance and tolerability permit. Reassess LDL-C response.";
+      } else {
+        strategy.innerHTML = "<strong>Suggested next step:</strong> The recorded statin is not a high-intensity option at this dose. If tolerated and clinically appropriate, consider switching to high-intensity atorvastatin 40–80 mg or rosuvastatin 20 mg (subject to renal and local product restrictions) before considering further escalation.";
+      }
+      optionsCard.hidden = false;
+      decisionOutput.innerHTML = "<strong>The current regimen may not yet meet the intensity recommended for this risk pathway.</strong> Optimise to a high-intensity or maximally tolerated statin, where appropriate, before treating the regimen as maximised.";
+      return;
+    }
     if (currentDose < maxDose) {
       const nextDose = Math.min(maxDose, currentDose * 2);
       strategy.innerHTML = ezetimibe
