@@ -601,3 +601,25 @@ test("v1.9 preview groups recommendations and medication safety in one progressi
   assert.match(previewScript, /function updateClinicalWorkflowPanelVisibility\(\)/);
   assert.match(previewScript, /panel\.hidden = !hasVisibleSection/);
 });
+
+
+test("v1.9 preview places detailed clinical recommendations after medication and dose options", () => {
+  const rx = preview19Html.indexOf('id="rxCard"');
+  const target = preview19Html.indexOf('id="rxTarget"', rx);
+  const top = preview19Html.indexOf('id="clinicalRecommendationTop"', rx);
+  const dose = preview19Html.indexOf('id="treatmentDoseCard"');
+  const bottom = preview19Html.indexOf('id="clinicalRecommendationBottom"');
+  const tg = preview19Html.indexOf('id="triglycerideCard"');
+  assert.ok(rx >= 0 && target > rx && top > target);
+  assert.ok(dose > top && bottom > dose && tg > bottom);
+  assert.doesNotMatch(preview19Html, /id="rxBullets"/);
+  assert.match(preview19Html, /OPTIONAL · SEPARATE COMPONENT[\s\S]*?<h2>Triglyceride assessment<\/h2>/);
+  assert.match(preview19Html, /6 · TG \(optional\)/);
+  const previewScript = [...preview19Html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    .find(match => match[2].includes("const SG_FRS_2023_DATA"))?.[2];
+  assert.match(previewScript, /state\.excl\.dm && ldl === null/);
+  assert.match(previewScript, /topRecommendations\.hidden = !showTopRecommendations/);
+  assert.match(previewScript, /bottomRecommendations\.hidden = showTopRecommendations \|\| !recommendationReady/);
+  assert.doesNotMatch(previewScript, /bullets\.push\(renal\.html\)/);
+  assert.doesNotMatch(previewScript, /rosuvastatin-specific limits are shown above/);
+});
