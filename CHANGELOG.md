@@ -5,11 +5,11 @@ All notable application changes are documented here. Dates use the release date 
 ## [Unreleased] — v1.8 development
 
 ### Clinical workflow
-- Replace free-text clinician rationale, monitoring and manual medication/dose entry with structured treatment-decision, statin and dose dropdowns.
-- Filter statin choices by the current ACE recommendation intensity; do not offer an automatic statin shortlist for incomplete or individualised dialysis pathways.
-- Show the CrCl calculator only when rosuvastatin is selected; require a valid CrCl before displaying dose options, block rosuvastatin when CrCl is <30 mL/min, and display the <60 mL/min dose ceiling and Asian starting-dose caution.
-- Reveal the existing interaction checker only after a statin and dose are selected, and link its statin automatically to the chosen medicine.
-- Remove patient free-text entry from the treatment-decision component; copied summaries contain structured choices only.
+- Replace the clinician treatment-decision form with a recommendation-driven treatment-options panel; clinicians are not asked to record a treat/defer decision.
+- Automatically show a high-intensity or moderate-intensity statin shortlist based on the generated ACE pathway recommendation; risk-benefit discussion pathways are explicitly labelled as discussion support, not an automatic treatment instruction.
+- Keep the statin selector, dose selector and interaction checker structured; no free-text clinical rationale, monitoring notes or patient identifiers are collected.
+- Show the CrCl calculator only when rosuvastatin is selected; require valid CrCl before displaying dose options, block rosuvastatin when CrCl is below 30 mL/min, and display the CrCl 30–59 dose ceiling and Asian starting-dose caution.
+- Reveal the existing interaction checker only after an agent and dose are selected, with its statin linked automatically to the treatment selection.
 - No SG-FRS score tables, risk thresholds, LDL-C targets or ACE treatment recommendations changed.
 
 ## [1.7.27] - 2026-11-29
