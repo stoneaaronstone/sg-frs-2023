@@ -447,7 +447,7 @@ test("v1.9 workflow places LDL-C and FH assessment after the initial target reco
   assert.match(html, /operationally defined as a stable regimen for at least 4 weeks/);
   assert.match(html, /not a minimum interval mandated by ACE/i);
   assert.match(inlineScript, /function updateLdlWorkflowDisclosure\(\)/);
-  assert.match(inlineScript, /function updateLdlTreatmentDecision\(ldl, targetMmol, pathway, dialysisDependent\)/);
+  assert.match(inlineScript, /function updateLdlTreatmentDecision\(ldl, targetMmol, pathway, dialysisDependent, treatmentPill\)/);
   assert.match(inlineScript, /Consider increasing " \+ names\[statin\]/);
   assert.match(inlineScript, /const pcsk9Eligible = \(pathway === "ASCVD" && ldl >= 1\.8\) \|\| \(pathway === "FH" && ldl >= 2\.6\)/);
   assert.match(inlineScript, /historicalUntreatedLdl !== null && historicalUntreatedLdl > 4\.9/);
