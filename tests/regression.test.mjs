@@ -515,6 +515,24 @@ test("v1.9 treatment workflow suggests statin optimisation and reserves PCSK9 re
   assert.match(elements.treatmentStrategyOutput.innerHTML, /PCSK9 monoclonal antibody or inclisiran/i);
 });
 
+test("v1.9 requires high-intensity statin optimisation before PCSK9 escalation in ASCVD", () => {
+  const elements = {
+    currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    currentStatin: { value: "simvastatin" }, currentStatinDose: { value: "40 mg" },
+    currentEzetimibe: { checked: true }, currentTherapyPrompt: { textContent: "" }
+  };
+  const globals = {
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate", state: { crclBand: "ge60" },
+    document: { getElementById: (id) => elements[id] }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
+  functions.updateLdlTreatmentDecision(2.0, 1.8, "ASCVD", false, "Maximally tolerated");
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /switching to high-intensity atorvastatin 40–80 mg/i);
+  assert.equal(elements.treatmentOptionsCard.hidden, false);
+  assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /PCSK9 monoclonal antibody or inclisiran/i);
+});
+
 test("v1.9 does not recommend escalation above the app's recorded statin dose ceiling", () => {
   const elements = {
     currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
