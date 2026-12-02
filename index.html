@@ -1919,8 +1919,6 @@
     const therapyCard = document.getElementById("currentTherapyCard");
     statusCard.hidden = !valid;
     therapyCard.hidden = !(valid && ldlTreatmentStatus === "treated");
-    const optionsCard = document.getElementById("treatmentOptionsCard");
-    optionsCard.hidden = !(valid && ldlTreatmentStatus);
     const buttons = document.querySelectorAll("#ldlTreatmentStatusGroup .seg-btn");
     buttons.forEach(button => {
       const active = button.dataset.val === ldlTreatmentStatus;
@@ -1951,6 +1949,105 @@
     dose.innerHTML = '<option value="">Select dose…</option>' + choices.map(value => '<option value="' + value + '">' + value + '</option>').join("");
     if (choices.includes(previous)) dose.value = previous;
     wrap.hidden = choices.length === 0;
+  }
+
+  function updateLdlTreatmentDecision(ldl, targetMmol, pathway, dialysisDependent) {
+    const decisionCard = document.getElementById("ldlDecisionCard");
+    const decisionOutput = document.getElementById("ldlDecisionOutput");
+    const decisionPill = document.getElementById("ldlDecisionPill");
+    const optionsCard = document.getElementById("treatmentOptionsCard");
+    const strategy = document.getElementById("treatmentStrategyOutput");
+    const validLdl = ldl !== null && Number.isFinite(ldl) && ldl >= 0.2 && ldl <= 20;
+    const targetValid = targetMmol !== null && Number.isFinite(targetMmol);
+    decisionCard.hidden = true;
+    optionsCard.hidden = true;
+    if (!validLdl || !ldlTreatmentStatus) return;
+
+    const aboveTarget = targetValid && ldl >= targetMmol;
+    if (dialysisDependent) {
+      decisionCard.hidden = false;
+      decisionPill.textContent = "Individualise";
+      decisionOutput.innerHTML = "<strong>Dialysis-dependent CKD:</strong> Do not use the usual LDL-C target as an automatic initiation or intensification trigger. Individualise continuation or initiation with renal / cardiovascular specialist input.";
+      return;
+    }
+    if (!targetValid) {
+      decisionCard.hidden = false;
+      decisionPill.textContent = "Target pending";
+      decisionOutput.innerHTML = "<strong>Target not yet assigned:</strong> Complete the risk assessment and any FH-specific target assessment before interpreting LDL-C or selecting treatment.";
+      return;
+    }
+    if (!aboveTarget) {
+      decisionCard.hidden = false;
+      decisionPill.textContent = "At / below target";
+      if (ldlTreatmentStatus === "treated") {
+        decisionOutput.innerHTML = "<strong>LDL-C is at or below the recommended target.</strong> Continue the current tolerated regimen and reinforce adherence and lifestyle measures. Reassess according to clinical context and after any treatment change.";
+      } else {
+        decisionOutput.innerHTML = "<strong>LDL-C is at or below the target.</strong> This result alone does not determine whether pharmacotherapy is indicated. Follow the Step 1 risk-based recommendation: initiate / offer treatment when the pathway recommends it, or use shared decision-making and lifestyle follow-up where treatment is discretionary.";
+      }
+      return;
+    }
+
+    decisionCard.hidden = false;
+    decisionPill.textContent = "Above target";
+    if (ldlTreatmentStatus === "untreated") {
+      decisionOutput.innerHTML = "<strong>LDL-C is above the recommended target.</strong> The patient is untreated. Review the risk-based indication, secondary causes, contraindications and preferences, then select an appropriate initial regimen below.";
+      optionsCard.hidden = false;
+      strategy.innerHTML = "<strong>Suggested next step:</strong> Initiate an appropriate statin intensity for the clinical pathway. For ASCVD or FH, use a high-intensity or maximally tolerated statin; for other pathways, follow the intensity in the recommendation above. Add ezetimibe when indicated and needed to achieve the agreed goal.";
+      return;
+    }
+
+    const duration = currentTherapyDuration;
+    const statin = document.getElementById("currentStatin").value;
+    const doseText = document.getElementById("currentStatinDose").value;
+    const ezetimibe = document.getElementById("currentEzetimibe").checked;
+    if (duration !== "adequate") {
+      decisionOutput.innerHTML = "<strong>LDL-C is above target, but an adequate treatment trial has not been confirmed.</strong> First verify the prescribed regimen, adherence, administration, tolerability and recent dose changes. Address barriers and repeat the lipid profile after a stable trial before routine escalation, unless the clinical situation warrants earlier specialist-led action.";
+      document.getElementById("currentTherapyPrompt").textContent = "Select “Yes — adequate trial” only if the regimen has been stable for at least 4 weeks, adherence is reasonable and the LDL-C measurement was taken after the change. This is an operational app definition, not a minimum interval mandated by ACE.";
+      return;
+    }
+    if (!statin) {
+      decisionOutput.innerHTML = "<strong>Current statin regimen not specified.</strong> Select the current statin and dose, or choose “No statin / unable to tolerate”, before the app can suggest an optimisation step.";
+      return;
+    }
+
+    const maxima = { atorvastatin: 80, rosuvastatin: 20, simvastatin: 40, pravastatin: 80, pitavastatin: 4, lovastatin: 80 };
+    const names = { atorvastatin: "atorvastatin", rosuvastatin: "rosuvastatin", simvastatin: "simvastatin", pravastatin: "pravastatin", pitavastatin: "pitavastatin", lovastatin: "lovastatin" };
+    const currentDose = Number.parseInt(doseText, 10);
+    const maxDose = maxima[statin];
+    if (statin === "none") {
+      strategy.innerHTML = "<strong>Suggested next step:</strong> If there is no contraindication or prior intolerance, consider initiating an appropriate statin. If statin intolerance is established, review rechallenge / alternative statin strategies and non-statin options with specialist or pharmacy input.";
+      optionsCard.hidden = false;
+      decisionOutput.innerHTML = "<strong>LDL-C remains above target on an adequate trial.</strong> Current therapy is recorded as no statin. Confirm whether this reflects intolerance, contraindication or a treatment decision before choosing the next step.";
+      return;
+    }
+    if (!Number.isFinite(currentDose)) {
+      decisionOutput.innerHTML = "<strong>Current statin dose is missing.</strong> Select the current daily dose before the app suggests titration or add-on treatment.";
+      return;
+    }
+    if (currentDose < maxDose) {
+      const nextDose = Math.min(maxDose, currentDose * 2);
+      strategy.innerHTML = ezetimibe
+        ? "<strong>Suggested next step:</strong> Ezetimibe is already in use. Consider optimising the current statin to the maximally tolerated / guideline-appropriate dose before considering further escalation."
+        : "<strong>Suggested next step:</strong> Consider increasing " + names[statin] + " from " + currentDose + " mg to " + nextDose + " mg daily, if tolerated and appropriate. Recheck LDL-C after the dose change; add ezetimibe if the target remains unmet.";
+      optionsCard.hidden = false;
+      decisionOutput.innerHTML = "<strong>LDL-C remains above target despite treatment.</strong> The recorded statin dose is below the app's usual dose ceiling. Check adherence, tolerability, renal / hepatic function and interactions before titration.";
+      return;
+    }
+    if (!ezetimibe) {
+      strategy.innerHTML = "<strong>Suggested next step:</strong> The recorded statin is already at the app's usual dose ceiling. Consider adding ezetimibe 10 mg once daily if appropriate, then reassess LDL-C response.";
+      optionsCard.hidden = false;
+      decisionOutput.innerHTML = "<strong>LDL-C remains above target on a high / maximum recorded statin dose.</strong> Check adherence and tolerability, then consider ezetimibe as the next oral step.";
+      return;
+    }
+
+    const pcsk9Eligible = (pathway === "ASCVD" && ldl >= 1.8) || (pathway === "FH" && ldl >= 2.6);
+    strategy.innerHTML = pcsk9Eligible
+      ? "<strong>Specialist escalation:</strong> LDL-C remains above the ACE consideration threshold despite the recorded statin plus ezetimibe. Consider shared-care / lipid specialist review for suitability of a PCSK9 monoclonal antibody or inclisiran, taking clinical need, adherence, tolerability, cost and patient preference into account."
+      : "<strong>Specialist review:</strong> LDL-C remains above target despite the recorded statin plus ezetimibe. Review adherence, secondary causes, statin tolerance and the accuracy of the recorded regimen. Consider specialist advice for further options; ACE's specific PCSK9 / inclisiran thresholds are defined for ASCVD and FH, not all risk groups.";
+    optionsCard.hidden = true;
+    decisionOutput.innerHTML = pcsk9Eligible
+      ? "<strong>LDL-C remains above target despite the recorded maximised oral regimen.</strong> The ACE guideline allows consideration of PCSK9 monoclonal antibody or inclisiran for selected ASCVD / FH patients at the relevant LDL-C threshold. This is a specialist suitability decision, not an automatic referral or prescription."
+      : "<strong>LDL-C remains above target despite the recorded maximised oral regimen.</strong> Seek individualised specialist advice where clinically appropriate. Do not extrapolate ASCVD / FH PCSK9 thresholds to other risk groups.";
   }
 
   function calculateDLCN() {
@@ -2184,6 +2281,8 @@
     const ldl = state.ldlMmol;
     updateLdlFhAlert(ldl);
     const dlcn = updateDLCNDisplay();
+    const historicalUntreatedLdl = dlcn.validUntreated ? dlcn.untreated : null;
+    if ((ldl !== null && Number.isFinite(ldl) && ldl > 4.9) || (historicalUntreatedLdl !== null && historicalUntreatedLdl > 4.9)) fhExpanded = true;
     const probableOrDefiniteFH = deriveProbableOrDefiniteFH();
     const isFH = state.excl.fh || probableOrDefiniteFH;
 
@@ -2422,6 +2521,7 @@
     }
     if (ldlNote) bullets.push(ldlNote);
     updateTreatmentControls(treatmentPill, pathway);
+    updateLdlTreatmentDecision(ldl, targetMmol, pathway, dialysisDependent);
     bullets.push(renal.html);
     bullets.push("<strong>Follow-up and safety:</strong> Reassess lipid profile, adherence, tolerability and modifiable risk factors. Check baseline liver transaminases, renal function, pregnancy / preconception and breastfeeding status where relevant, myopathy risks and drug interactions. Avoid statins during pregnancy, breastfeeding, and when planning to conceive; stop and seek clinician review if pregnancy is planned or occurs. Exceptional very-high-risk situations require specialist-led individualisation. Review renal dosing for the selected statin; rosuvastatin-specific limits are shown above. Lifestyle intervention applies to all risk groups.");
     document.getElementById("rxBullets").innerHTML = bullets.map((b) => `<li>${b}</li>`).join("");
