@@ -378,6 +378,13 @@ test("reset clears FH risk-assessment controls and clinician confirmation", () =
   assert.match(inlineScript, /"ckdDialysis", "fhClinicalConfirmed"\]\.forEach/);
 });
 
+test("reset clears v1.9 LDL treatment workflow selections", () => {
+  assert.match(inlineScript, /ldlTreatmentStatus = null;/);
+  assert.match(inlineScript, /currentTherapyDuration = null;/);
+  assert.match(inlineScript, /currentHighIntensityNotTolerated").checked = false;/);
+  assert.match(inlineScript, /currentEzetimibe").checked = false;/);
+});
+
 test("release versions, manifest assets and orientation are aligned", () => {
   assert.match(inlineScript, /const APP_VERSION = "v1\.8\.0"/);
   assert.match(html, /<div class="subtitle">v1\.8\.0/);
