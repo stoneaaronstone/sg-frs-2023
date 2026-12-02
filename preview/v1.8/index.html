@@ -1368,7 +1368,7 @@
     new ResizeObserver(syncStickyHeaderOffset).observe(stickyHeader);
   }
 
-  const APP_VERSION = "v1.8-dev PREVIEW";
+  const APP_VERSION = "v1.8-dev PREVIEW"
 
   const defaultState = {
     excl: { ascvd: false, fh: false, dm: false, ckd: false },
@@ -1590,7 +1590,10 @@
     const allowed = currentStatinIntensity === "high" ? ["atorvastatin","rosuvastatin"] :
       currentStatinIntensity === "moderate" ? ["atorvastatin","rosuvastatin","pitavastatin","pravastatin","simvastatin","lovastatin"] : [];
     const allowedMarkup = '<option value="">Select statin…</option>' + allowed.map(v=>'<option value="'+v+'">'+STATIN_LABELS[v]+'</option>').join("");
-    if (medSelect.innerHTML !== allowedMarkup) medSelect.innerHTML = allowedMarkup;
+    if (medSelect.innerHTML !== allowedMarkup) {
+      medSelect.innerHTML = allowedMarkup;
+      if (allowed.includes(priorDrug)) medSelect.value = priorDrug;
+    }
     if (!allowed.includes(priorDrug)) { medSelect.value=""; doseSelect.innerHTML='<option value="">Select dose…</option>'; doseSelect.value=""; }
     const drug = medSelect.value;
     const rosu = drug === "rosuvastatin";
