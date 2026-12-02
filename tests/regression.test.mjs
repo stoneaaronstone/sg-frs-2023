@@ -405,8 +405,8 @@ test("release versions, manifest assets and orientation are aligned", () => {
   assert.match(changelog, /^## \[1\.8\.0\] - 2026-12-02/m);
   assert.match(sources, /Application source reviewed:\*\* v1\.9-dev development branch/);
   assert.match(sw, /Application version: v1.9-dev PREVIEW/);
-  assert.match(sw, /Service worker version: v26/);
-  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v26"/);
+  assert.match(sw, /Service worker version: v27/);
+  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v27"/);
   assert.equal(manifest.orientation, "any");
   for (const icon of manifest.icons) {
     assert.ok(existsSync(path.join(root, icon.src.replace(/^\.\//, ""))), icon.src);
