@@ -3,7 +3,7 @@
 **Project:** SG-FRS-2023 Calculator & ACE Lipid Guide  
 **Repository:** https://github.com/stoneaaronstone/sg-frs-2023/  
 **Live application:** https://stoneaaronstone.github.io/sg-frs-2023/  
-**Register date:** 29 November 2026  
+**Register date:** 2 December 2026  
 **Public source links rechecked:** 29 November 2026  
 **Application source reviewed:** v1.8 development  
 **Verification scope:** Source-to-code review of SG-FRS-2023 tables, ACE lipid-management pathways, DLCN scoring, Cockcroft–Gault calculation and statin-specific renal dosing prompts.
