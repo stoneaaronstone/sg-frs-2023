@@ -440,3 +440,13 @@ test("statin interaction quick-check controls trigger updates and reset to the i
   assert.match(inlineScript, /#interactionMedicines input[\s\S]*?addEventListener\("change", renderStatinInteractionCheck\)/);
   assert.match(inlineScript, /interactionResults"\)\.textContent = "Select a statin/);
 });
+
+
+test("workflow navigation includes the clinician treatment-decision section", () => {
+  assert.match(html, /<a href="#clinicianDecisionCard">5 · Treatment<\/a>/);
+  assert.match(html, /id="clinicianDecisionCard"/);
+});
+
+test("copy action refreshes the clinical summary so clinician-entered decisions are current", () => {
+  assert.match(inlineScript, /copyBtn[\s\S]*?render\(\);\s*await navigator\.clipboard\.writeText\(latestSummary\)/);
+});
