@@ -4,7 +4,8 @@ An independent, Singapore-focused clinical calculation and reference tool for he
 
 - **Website:** https://stoneaaronstone.github.io/sg-frs-2023/
 - **Source repository:** https://github.com/stoneaaronstone/sg-frs-2023/
-- **Current application version:** v1.8.0
+- **Latest released version:** v1.8.0
+- **Development branch:** `v1.9-dev` (work in progress; not a released or clinically validated build)
 - **Release history:** [CHANGELOG.md](./CHANGELOG.md)
 - **Clinical source register:** [SOURCES.md](./SOURCES.md)
 - **Privacy policy:** https://stoneaaronstone.github.io/sg-frs-2023/privacy.html
@@ -24,6 +25,8 @@ Depending on the current release, functionality includes:
 - Statin treatment-options shortlist linked to the ACE pathway recommendation, followed by structured statin and dose selection.
 - Cockcroft–Gault CrCl prompts for rosuvastatin, pitavastatin, pravastatin and lovastatin, with selected ACE renal-dose cautions and restrictions.
 - A focused statin–medicine interaction reference covering selected entries from ACE Supplement 1 Table 3. It is not a comprehensive interaction checker and cannot establish that an unlisted combination is safe.
+
+The `v1.9-dev` branch is restructuring the clinical workflow to show the risk-based LDL-C target first, then current LDL-C and treatment status, conditional DLCN assessment, and treatment optimisation. This work-in-progress branch must not be used for clinical decisions until it has completed review and a formal release.
 - Offline-capable application-shell caching through a versioned service worker (v1.8.0 / cache v25).
 
 Check the version displayed in the application and consult the [changelog](./CHANGELOG.md) for the functionality and changes in each release.
@@ -50,6 +53,12 @@ Before applying an output in practice, the healthcare professional must:
 The SG-FRS-2023 estimates 10-year coronary heart disease risk; it does not estimate total ASCVD risk or predict ischaemic stroke. Cockcroft–Gault provides an estimated creatinine clearance, not an eGFR. The appropriate body-weight scalar for Cockcroft–Gault must be selected clinically; the calculator uses the weight entered and does not automatically adjust it.
 
 **No clinical decision should be made solely on the basis of this application.** The application is provided as an independent reference tool, without a guarantee that every output is complete, current or appropriate for every patient. Publication of the source code and automated regression tests does not constitute regulatory approval, certification, institutional endorsement or independent clinical validation.
+
+## Development workflow under v1.9-dev
+
+The proposed sequence is: initial risk and target recommendation → current LDL-C and treated/untreated status → DLCN review using pre-treatment LDL-C where available → target-attainment interpretation → treatment initiation or optimisation. Treated patients above target are asked to enter their current statin, dose and ezetimibe use. The app distinguishes an inadequate or uncertain trial from a stable regimen and prompts adherence, tolerability and administration review before routine escalation.
+
+The app uses an operational adequate-trial convention of at least 4 weeks on an unchanged regimen with reasonable adherence and an LDL-C measurement after the change. **ACE does not define a universal minimum treatment duration**; this convention is an app workflow rule, not a guideline requirement. The clinician must decide whether the interval and response assessment are appropriate for the individual patient.
 
 ## Clinical sources and verification
 
