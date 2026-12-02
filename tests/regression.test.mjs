@@ -779,3 +779,19 @@ test("v1.9 fully hides SG-FRS inputs and placeholder note when a condition-speci
   assert.match(inlineScript, /setSectionInteractiveHidden\(partAGrid, sgFrsNotApplicable\)/);
   assert.match(inlineScript, /ascvdPartANote\.hidden = true/);
 });
+
+
+test("treated LDL-C exposes an optional historical untreated LDL field, without blocking entry", () => {
+  assert.match(html, /id="openUntreatedLdlBtn" hidden/);
+  assert.match(html, /id="previousUntreatedLdlPanel" class="fh-panel" hidden/);
+  assert.match(inlineScript, /previousLdlLink\.hidden = !\(valid && ldlTreatmentStatus === "treated"\)/);
+  assert.match(inlineScript, /document\.getElementById\("fhUntreatedLdl"\)\.value/);
+  assert.match(inlineScript, /const untreated = historicalValue !== null[\s\S]*?ldlTreatmentStatus === "untreated" \? currentValue/);
+  assert.match(inlineScript, /const currentUntreatedSevere = ldlTreatmentStatus === "untreated"[\s\S]*?const historicalUntreatedSevere/);
+  assert.doesNotMatch(inlineScript, /copyLdlToUntreated/);
+});
+
+test("on-treatment current LDL-C is never used as untreated DLCN LDL-C", () => {
+  assert.match(inlineScript, /ldlTreatmentStatus === "untreated" && currentValue !== null \? currentValue : null/);
+  assert.match(inlineScript, /const currentSevere = currentValid && ldlTreatmentStatus === "untreated" && ldl > 4\.9/);
+});
