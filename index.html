@@ -1691,7 +1691,7 @@
         renalHtml = "<strong>Pitavastatin:</strong> Enter or calculate CrCl before selecting a dose. ACE Supplement 1: CrCl 15–60 mL/min — start 1 mg once daily; maximum 2 mg once daily.";
       } else if (pitavaRenalDoseBand) {
         renalClass = "warn";
-        renalHtml = "<strong>Pitavastatin renal dose applied:</strong> CrCl 30–59 mL/min — start 1 mg once daily; maximum 2 mg once daily. The 4 mg option is removed.";
+        renalHtml = "<strong>Pitavastatin renal dose applied:</strong> CrCl 15–60 mL/min — start 1 mg once daily; maximum 2 mg once daily. The 4 mg option is removed.";
       } else if (state.crclBand === "lt30") {
         renalClass = "danger";
         renalHtml = "<strong>Pitavastatin:</strong> CrCl &lt;30 mL/min is outside the ACE Supplement 1 dosing band (15–60). No automatic dose options are shown; verify current Singapore product information and seek appropriate clinical/pharmacy advice.";
@@ -1725,7 +1725,7 @@
     else if (renalBlocked) { doseStatus.textContent = "Do not proceed: rosuvastatin is contraindicated when CrCl is below 30 mL/min. Reassess the agent with current product information and clinical advice."; dosePill.textContent = "Contraindicated"; }
     else if (pitavaOutsideAceRange) { doseStatus.textContent = "CrCl below 30 mL/min is outside the ACE pitavastatin dosing band. Verify current product information; no dose options are offered."; dosePill.textContent = "Review required"; }
     else if (rosu && state.crclBand === "30to59") { doseStatus.textContent = "CrCl 30–59 mL/min: do not exceed 20 mg/day. For Asian patients, start conservatively at 5 mg/day and titrate cautiously."; dosePill.textContent = "Renal cap applies"; }
-    else if (pitavaRenalDoseBand) { doseStatus.textContent = "CrCl 30–59 mL/min: initial 1 mg daily; maximum 2 mg daily. The 4 mg dose is not offered."; dosePill.textContent = "Renal cap applies"; }
+    else if (pitavaRenalDoseBand) { doseStatus.textContent = "CrCl 15–60 mL/min: initial 1 mg daily; maximum 2 mg daily. The 4 mg dose is not offered."; dosePill.textContent = "Renal cap applies"; }
     else if (prava) { doseStatus.textContent = "Renal impairment context entered. ACE recommends pravastatin 10 mg daily as the initial dose in moderate-to-severe renal impairment; numeric CrCl threshold is not specified. Confirm whether this applies clinically."; dosePill.textContent = "Starting dose review"; }
     else if (lova && crclValid && state.crclBand === "lt30") { doseStatus.textContent = "Caution: ACE advises caution with lovastatin doses above 20 mg/day when CrCl is below 30 mL/min. This is a caution, not a stated contraindication."; dosePill.textContent = "Caution applies"; }
     else if (rosu) { doseStatus.textContent = "Renal check passed. Asian patients: initial 5 mg/day; maintenance up to 20 mg/day."; dosePill.textContent = "Renal check passed"; }
