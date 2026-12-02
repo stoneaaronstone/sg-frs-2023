@@ -4,7 +4,7 @@ An independent, Singapore-focused clinical calculation and reference tool for he
 
 - **Website:** https://stoneaaronstone.github.io/sg-frs-2023/
 - **Source repository:** https://github.com/stoneaaronstone/sg-frs-2023/
-- **Current application version:** v1.7.27
+- **Current application version:** v1.8.0
 - **Release history:** [CHANGELOG.md](./CHANGELOG.md)
 - **Clinical source register:** [SOURCES.md](./SOURCES.md)
 - **Privacy policy:** https://stoneaaronstone.github.io/sg-frs-2023/privacy.html
@@ -21,8 +21,10 @@ Depending on the current release, functionality includes:
 - Lipid-management reference pathways based on ACE's *Lipid management: focus on cardiovascular risk* Clinical Guideline.
 - Familial hypercholesterolaemia (FH) assessment and Dutch Lipid Clinic Network (DLCN) scoring.
 - Cockcroft–Gault creatinine clearance (CrCl) estimation.
-- Rosuvastatin renal-dose reference prompts based on Singapore-relevant ACE guidance and product information.
-- Offline-capable application-shell caching through a service worker.
+- Statin treatment-options shortlist linked to the ACE pathway recommendation, followed by structured statin and dose selection.
+- Cockcroft–Gault CrCl prompts for rosuvastatin, pitavastatin, pravastatin and lovastatin, with selected ACE renal-dose cautions and restrictions.
+- A focused statin–medicine interaction reference covering selected entries from ACE Supplement 1 Table 3. It is not a comprehensive interaction checker and cannot establish that an unlisted combination is safe.
+- Offline-capable application-shell caching through a versioned service worker (v1.8.0 / cache v25).
 
 Check the version displayed in the application and consult the [changelog](./CHANGELOG.md) for the functionality and changes in each release.
 
@@ -101,8 +103,8 @@ The repository includes dependency-free Node.js regression tests for:
 - SG-FRS-2023 point allocations and ethnicity-specific risk tables, compared with the published ACE score sheets.
 - Exact-age to SG-FRS age-band mapping.
 - DLCN scoring thresholds and diagnostic category boundaries.
-- Cockcroft–Gault renal-band classification and rosuvastatin renal guidance.
-- Clinical pathway precedence, FH progressive disclosure, reset controls and release metadata.
+- Cockcroft–Gault renal-band classification and statin-specific renal guidance, including pitavastatin, pravastatin, lovastatin and rosuvastatin.
+- Clinical pathway precedence, FH progressive disclosure, reset controls, v1.8.0 treatment workflow, selected interaction-reference boundaries and visible release metadata.
 
 Use Node.js 20 or later:
 
