@@ -7,7 +7,8 @@ All notable application changes are documented here. Dates use the release date 
 ### Clinical workflow
 - Move the Cockcroft–Gault CrCl calculator below the clinical recommendations and clinician treatment-decision component, immediately above the statin medication safety quick-check.
 - Add a clinician-entered treatment decision record for start, continue, modify, defer or no-treatment decisions, with medication, dose, instructions, rationale and monitoring fields.
-- Include the documented decision in the copied clinical summary; keep the decision entirely clinician-controlled and clear it on reset.
+- Include the documented decision in the copied clinical summary; refresh the summary at copy time, keep the decision entirely clinician-controlled and clear it on reset.
+- Add a direct Treatment jump link to the workflow navigation.
 - Wire the statin interaction quick-check controls to refresh results and reset selections with the form.
 - No clinical risk calculations, thresholds, targets or automated treatment recommendations changed.
 
