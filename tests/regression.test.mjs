@@ -409,8 +409,12 @@ test("statin interaction quick-check is explicitly limited to selected ACE Suppl
   assert.match(inlineScript, /const ACE_STATIN_INTERACTIONS = \[/);
   assert.match(inlineScript, /medicine: "gemfibrozil", statins: \["all"\]/);
   assert.match(inlineScript, /medicine: "nirmatrelvir-ritonavir", statins: \["simvastatin"\]/);
-  assert.match(inlineScript, /medicine: "erythromycin", statins: \\["atorvastatin"\\]/);
-  assert.match(inlineScript, /medicine: "fluconazole", statins: \\["atorvastatin"\\]/);
+  const interactionStart = inlineScript.indexOf("const ACE_STATIN_INTERACTIONS = [");
+  const interactionEnd = inlineScript.indexOf("\n  ];", interactionStart);
+  const interactionBlock = inlineScript.slice(interactionStart, interactionEnd);
+  assert.equal((interactionBlock.match(/\\{ medicine:/g) || []).length, 31, "all 31 ACE Supplement 1 Table 3 pairs are represented");
+  assert.ok(inlineScript.includes('medicine: "erythromycin", statins: ["atorvastatin"]'));
+  assert.ok(inlineScript.includes('medicine: "fluconazole", statins: ["atorvastatin"]'));
   assert.match(inlineScript, /function renderStatinInteractionCheck\(\)/);
   assert.match(inlineScript, /This is not confirmation that no interaction exists/);
   assert.match(html, /not a comprehensive interaction checker/i);
@@ -459,7 +463,7 @@ test("history of ACS automatically activates ASCVD and selects the lower LDL-C t
   assert.match(inlineScript, /ascvdSubtypePrompt\.hidden = !state\.excl\.ascvd/);
   assert.match(inlineScript, /ascvdOtherSubtypeNote\.hidden = document\.getElementById\("ascvdAcs"\)\.checked/);
   assert.match(html, /Yes — history of ACS/);
-  assert.match(html, /LDL-C target will be &lt;1\\.4 mmol\\/L/);
+  assert.ok(html.includes("The LDL-C target will be &lt;1.4 mmol/L"));
   assert.match(inlineScript, /document\.getElementById\("ascvdAcs"\)\.addEventListener\("change", \(e\) => \{[\s\S]*?document\.getElementById\("exclAscvd"\)\.checked = true;[\s\S]*?state\.excl\.ascvd = true;[\s\S]*?render\(\);/);
   assert.match(inlineScript, /const acs = document\.getElementById\("ascvdAcs"\)\.checked;\s*targetMmol = acs \? 1\.4 : 1\.8;/);
   assert.match(inlineScript, /if \(id === "exclAscvd" && !e\.target\.checked\)[\s\S]*?document\.getElementById\("ascvdAcs"\)\.checked = false;/);
