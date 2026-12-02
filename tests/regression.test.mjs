@@ -580,22 +580,22 @@ test("pitavastatin dose options follow the ACE CrCl 15–60 mL/min band inclusiv
 
 
 test("v1.9 preview keeps CrCl available for existing rosuvastatin and checks its current dose", () => {
-  const previewScript = [...preview19Html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
+  const previewScript = [...preview19Html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
     .find(match => match[2].includes("const SG_FRS_2023_DATA"))?.[2];
   assert.ok(previewScript, "v1.9 preview application script must exist");
-  assert.match(previewScript, /const crclRelevant = \\[drug, hasCurrentRegimenStatin \\? currentRegimenStatin : ""\\]/);
-  assert.match(previewScript, /renalBox\\.hidden = !drug && !hasCurrentRegimenStatin/);
+  assert.match(previewScript, /const crclRelevant = \[drug, hasCurrentRegimenStatin \? currentRegimenStatin : ""\]/);
+  assert.match(previewScript, /renalBox\.hidden = !drug && !hasCurrentRegimenStatin/);
   assert.match(previewScript, /Current rosuvastatin regimen/);
-  assert.match(previewScript, /CrCl is &lt;30 mL\\/min/);
-  assert.match(previewScript, /CrCl 30–59 mL\\/min, do not exceed 20 mg\\/day/);
+  assert.match(previewScript, /CrCl is &lt;30 mL\/min/);
+  assert.match(previewScript, /CrCl 30–59 mL\/min, do not exceed 20 mg\/day/);
 });
 
 test("v1.9 preview groups recommendations and medication safety in one progressive workflow panel", () => {
   assert.match(preview19Html, /id="clinicalWorkflowPanel" hidden aria-label="Clinical recommendation and medication safety"/);
   assert.match(preview19Html, /workflow-panel-heading">Clinical recommendation &amp; treatment plan/);
-  assert.match(preview19Html, /<a href="#clinicalWorkflowPanel">4 · Plan &amp; safety<\\/a>/);
-  const previewScript = [...preview19Html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
+  assert.match(preview19Html, /<a href="#clinicalWorkflowPanel">4 · Plan &amp; safety<\/a>/);
+  const previewScript = [...preview19Html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
     .find(match => match[2].includes("const SG_FRS_2023_DATA"))?.[2];
-  assert.match(previewScript, /function updateClinicalWorkflowPanelVisibility\\(\\)/);
-  assert.match(previewScript, /panel\\.hidden = !hasVisibleSection/);
+  assert.match(previewScript, /function updateClinicalWorkflowPanelVisibility\(\)/);
+  assert.match(previewScript, /panel\.hidden = !hasVisibleSection/);
 });
