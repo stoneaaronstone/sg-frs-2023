@@ -1011,7 +1011,7 @@ test("GAC historical LDL-C eligibility is separate from untreated DLCN scoring",
   assert.match(html, /id="fhHistoricalGacLdl"/);
   assert.match(html, /id="fhHistoricalGacVerified"/);
   assert.match(inlineScript, /currentGac = currentValid && ldl >= 5\.5/);
-  assert.match(inlineScript, /historicalGac = gacHistoricalVerified && gacHistoricalValue !== null[\s\S]*?gacHistoricalValue >= 5\.5/);
+  assert.match(inlineScript, /historicalGac = historicalGacCandidate && gacHistoricalVerified/);
   assert.match(inlineScript, /const untreatedRaw = historicalRaw !== ""[\s\S]*?never score an on-treatment value/);
   assert.match(html, /historical result remains relevant[\s\S]*?regardless of the patient's current lipid-lowering treatment status/);
   assert.match(inlineScript, /fhHistoricalGacVerified/);
