@@ -2354,7 +2354,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     document.getElementById("treatmentDose").value = "";
     updateTreatmentControls();
   });
-  document.getElementById("treatmentDose").addEventListener("change", updateTreatmentControls);
+  document.getElementById("treatmentDose").addEventListener("change", () => updateTreatmentControls());
   document.querySelectorAll("#interactionMedicines input").forEach((input) => input.addEventListener("change", renderStatinInteractionCheck));
 
   bindSeg("sexGroup", "sex");
