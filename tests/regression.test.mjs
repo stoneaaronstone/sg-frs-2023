@@ -365,7 +365,7 @@ test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () =
 
 test("FH and severe-LDL thresholds remain explicitly represented", () => {
   assert.match(inlineScript, /untreatedLdlForRouting > 4\.9/);
-  assert.match(inlineScript, /currentGac = currentValid && ldl >= 5\.5/);
+  assert.match(inlineScript, /currentGac = currentValid && ldlTreatmentStatus === "untreated" && ldl >= 5\.5/);
   assert.match(inlineScript, /historicalGac = untreatedValid && untreated >= 5\.5/);
   assert.match(inlineScript, /ageYears > 40/);
 });
