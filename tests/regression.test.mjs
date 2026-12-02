@@ -769,7 +769,7 @@ test("v1.9 LDL-C is entered before FH assessment and SG-FRS, with one shared LDL
 });
 
 test("v1.9 shows FH assessment only for severe LDL-C when no condition-specific pathway already applies", () => {
-  assert.match(inlineScript, /const fhScreenTriggered = Boolean\(!sgFrsNotApplicable &&[\s\S]*?currentLdl > 4\.9[\s\S]*?untreatedLdl > 4\.9/);
+  assert.match(inlineScript, /const currentUntreatedSevere = ldlTreatmentStatus === "untreated"[\s\S]*?const historicalUntreatedSevere[\s\S]*?const fhScreenTriggered = Boolean\(!sgFrsNotApplicable && \(currentUntreatedSevere \|\| historicalUntreatedSevere\)\)/);
   assert.match(inlineScript, /setSectionInteractiveHidden\(fhCard, !fhScreenTriggered\)/);
   assert.match(inlineScript, /if \(fhJump\) fhJump\.hidden = !fhScreenTriggered/);
 });
@@ -786,7 +786,7 @@ test("treated LDL-C exposes an optional historical untreated LDL field, without 
   assert.match(html, /id="previousUntreatedLdlPanel" class="fh-panel" hidden/);
   assert.match(inlineScript, /previousLdlLink\.hidden = !\(valid && ldlTreatmentStatus === "treated"\)/);
   assert.match(inlineScript, /document\.getElementById\("fhUntreatedLdl"\)\.value/);
-  assert.match(inlineScript, /const untreated = historicalValue !== null[\s\S]*?ldlTreatmentStatus === "untreated" \? currentValue/);
+  assert.match(inlineScript, /const untreated = historicalValue !== null[\s\S]*?ldlTreatmentStatus === "untreated" && currentValue !== null \? currentValue : null/);
   assert.match(inlineScript, /const currentUntreatedSevere = ldlTreatmentStatus === "untreated"[\s\S]*?const historicalUntreatedSevere/);
   assert.doesNotMatch(inlineScript, /copyLdlToUntreated/);
 });
@@ -794,4 +794,10 @@ test("treated LDL-C exposes an optional historical untreated LDL field, without 
 test("on-treatment current LDL-C is never used as untreated DLCN LDL-C", () => {
   assert.match(inlineScript, /ldlTreatmentStatus === "untreated" && currentValue !== null \? currentValue : null/);
   assert.match(inlineScript, /const currentSevere = currentValid && ldlTreatmentStatus === "untreated" && ldl > 4\.9/);
+});
+
+
+test("treated patients can enter their current regimen after the recommendation even when LDL-C is at target", () => {
+  assert.match(inlineScript, /therapyCard\.hidden = ldlTreatmentStatus !== "treated"/);
+  assert.ok(html.indexOf('id="rxCard"') < html.indexOf('id="currentTherapyCard"'));
 });
