@@ -20,11 +20,12 @@ Depending on the current release, functionality includes:
 
 - 10-year coronary heart disease risk estimation using the 2023 Singapore-modified Framingham Risk Score (SG-FRS-2023).
 - Lipid-management reference pathways based on ACE's *Lipid management: focus on cardiovascular risk* Clinical Guideline.
-- Familial hypercholesterolaemia (FH) assessment and Dutch Lipid Clinic Network (DLCN) scoring.
+- Pre-SG-FRS familial hypercholesterolaemia (FH) screening and Dutch Lipid Clinic Network (DLCN) scoring using untreated LDL-C where available.
 - Cockcroft–Gault creatinine clearance (CrCl) estimation.
 - Statin treatment-options shortlist linked to the ACE pathway recommendation, followed by structured statin and dose selection.
 - Cockcroft–Gault CrCl prompts for rosuvastatin, pitavastatin, pravastatin and lovastatin, with selected ACE renal-dose cautions and restrictions.
 - A focused statin–medicine interaction reference covering selected entries from ACE Supplement 1 Table 3. It is not a comprehensive interaction checker and cannot establish that an unlisted combination is safe.
+- A separate ACE triglyceride / pancreatitis-risk pathway with fenofibrate formulation-specific renal prompts.
 
 The `v1.9-dev` branch screens established ASCVD and FH / severe untreated LDL-C before SG-FRS, then shows the risk-based LDL-C target, current LDL-C and treatment status, treatment optimisation, and a separate triglyceride / fenofibrate renal-safety pathway. It also introduces full-bleed SVG and maskable app icons. This work-in-progress branch must not be used for clinical decisions until it has completed review and a formal release.
 - Offline-capable application-shell caching through a versioned service worker (v1.8.0 / cache v25).
