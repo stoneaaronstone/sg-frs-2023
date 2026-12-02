@@ -2076,7 +2076,7 @@
     const validLdl = ldl !== null && Number.isFinite(ldl) && ldl >= 0.2 && ldl <= 20;
     const targetValid = targetMmol !== null && Number.isFinite(targetMmol);
     decisionCard.hidden = true;
-    therapyCard.hidden = true;
+    therapyCard.hidden = ldlTreatmentStatus !== "treated";
     optionsCard.hidden = true;
     if (!validLdl || !ldlTreatmentStatus) return;
 
