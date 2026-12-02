@@ -757,7 +757,7 @@ test("statin interaction review appears before dose selection and must be reconf
   assert.match(html, /id="interactionReviewConfirmed"/);
   assert.ok(html.indexOf('id="medicationSafetyCard"') < html.indexOf('id="treatmentDoseCard"'));
   assert.match(inlineScript, /const interactionDrug = drug \|\| \(currentRegimenStatin[\s\S]*?medCard\.hidden = !interactionDrug/);
-  assert.match(inlineScript, /doseSelect\.disabled = Boolean\(drug && !medicationReviewComplete\)/);
+  assert.match(inlineScript, /doseSelect\.disabled = Boolean\(drug && \(!medicationReviewComplete \|\| interactionRule\.blocked \|\| doses\.length === 0\)\)/);
   assert.match(inlineScript, /interactionReviewConfirmed"\)\.checked = false/);
   assert.match(inlineScript, /interactionStatin"\)\.value = interactionDrug/);
   assert.match(inlineScript, /#interactionMedicines input[\s\S]*?interactionReviewConfirmed[\s\S]*?updateTreatmentControls\(\)/);
