@@ -3054,25 +3054,25 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   }));
   document.getElementById("currentStatin").addEventListener("change", () => {
     currentTherapyDuration = null;
-    document.getElementById("interactionReviewConfirmed").checked = false;
+    
     updateCurrentStatinDoseOptions();
     render();
   });
   document.getElementById("currentStatinDose").addEventListener("change", () => {
     currentTherapyDuration = null;
-    document.getElementById("interactionReviewConfirmed").checked = false;
+    
     render();
   });
   document.getElementById("currentEzetimibe").addEventListener("change", () => { currentTherapyDuration = null; render(); });
   document.getElementById("currentHighIntensityNotTolerated").addEventListener("change", () => { currentTherapyDuration = null; render(); });
   document.getElementById("treatmentMedication").addEventListener("change", () => {
     document.getElementById("treatmentDose").value = "";
-    document.getElementById("interactionReviewConfirmed").checked = false;
+    
     updateTreatmentControls();
   });
   document.getElementById("treatmentDose").addEventListener("change", () => updateTreatmentControls());
   document.querySelectorAll("#interactionMedicines input").forEach((input) => input.addEventListener("change", () => {
-    document.getElementById("interactionReviewConfirmed").checked = false;
+    
     document.getElementById("treatmentDose").value = "";
     updateTreatmentControls();
   }));
@@ -3340,7 +3340,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     ["tgSecondaryReviewed", "tgPriorPancreatitis", "tgOnStatin"].forEach((id) => { document.getElementById(id).checked = false; });
     document.getElementById("currentStatin").value = "";
     document.getElementById("currentStatinDose").value = "";
-    document.getElementById("interactionReviewConfirmed").checked = false;
+    
     document.getElementById("currentEzetimibe").checked = false;
     document.getElementById("currentHighIntensityNotTolerated").checked = false;
     document.getElementById("crclInput").value = "";
