@@ -1386,7 +1386,7 @@
       Install this app
     </button>
   </div>
-<details class="card" id="clinicalGuidanceDetails" style="margin-top:12px;"><summary style="font-weight:750;cursor:pointer;">Clinical guidance, limitations &amp; safety notes</summary><div id="clinicalGuidanceContent" class="clinical-recommendation-details" style="padding-left:0;padding-right:0;"></div><p class="helper-note">Decision support only. Confirm the indication, patient factors, current Singapore product information, contraindications and monitoring before prescribing. Do not enter patient identifiers.</p><p class="helper-note">The interaction panel covers selected ACE-listed interactions only. Reconcile the full medication list and check a comprehensive interaction resource; medicines not listed may still interact. Consider renal and hepatic function, dose, duration and patient-specific risk.</p></details>
+<details class="card" id="clinicalGuidanceDetails" style="margin-top:12px;"><summary style="font-weight:750;cursor:pointer;">Clinical guidance, limitations &amp; safety notes</summary><div id="clinicalGuidanceContent" class="clinical-recommendation-details" style="padding-left:0;padding-right:0;"></div><p class="helper-note">Decision support only. Confirm the indication, patient factors, current Singapore product information, contraindications and monitoring before prescribing. Do not enter patient identifiers.</p><p class="helper-note">The interaction panel covers selected ACE-listed interactions only. Reconcile the full medication list and check a comprehensive interaction resource; medicines not listed may still interact. It is not a medication-reconciliation attestation or prescribing gate. Consider renal and hepatic function, dose, duration and patient-specific risk.</p></details>
   </main>
 
 <div class="toast" id="toast">Copied</div>
@@ -2223,12 +2223,12 @@
     const raw = document.getElementById("tgInput").value.trim();
     const tg = raw === "" ? null : Number(raw);
     const tgCrclInput = document.getElementById("tgCrclInput");
-    if (tgCrclInput.dataset.source !== "manual") {
+    if (tgCrclInput && tgCrclInput.dataset && typeof state !== "undefined" && tgCrclInput.dataset.source !== "manual") {
       const sharedCrclValid = Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
       tgCrclInput.value = sharedCrclValid ? String(state.crcl) : "";
       tgCrclInput.dataset.source = sharedCrclValid ? "auto" : "";
     }
-    const crclRaw = tgCrclInput.value.trim();
+    const crclRaw = tgCrclInput?.value?.trim() || "";
     const crcl = crclRaw === "" ? null : Number(crclRaw);
     const crclBand = crclRaw === "" ? null : crclBandFromDecimal(crclRaw);
     const secondaryReviewed = document.getElementById("tgSecondaryReviewed").checked;
@@ -2260,7 +2260,7 @@
     }
     if (priorPancreatitis) result += "<br><br><strong>Previous pancreatitis:</strong> Higher recurrence concern; consider prompt specialist assessment and individualise the treatment threshold.";
     if (crclRaw !== "" && Number.isFinite(crcl) && crcl >= 1 && crcl <= 250 && crclBand === "lt30") {
-      result += "<br><br><strong>Fenofibrate is contraindicated at CrCl &lt;30 mL/min.</strong> Do not start fenofibrate. Seek specialist advice for severe hypertriglyceridaemia.";
+      result += "<br><br><strong>Fenofibrate contraindicated: CrCl &lt;30 mL/min.</strong> Do not start fenofibrate. Seek specialist advice for severe hypertriglyceridaemia.";
       output.innerHTML = result;
       return;
     }
