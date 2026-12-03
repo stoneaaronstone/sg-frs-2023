@@ -12,6 +12,7 @@ const preview19Html = readFileSync(path.join(root, "preview/v1.9/index.html"), "
 const preview19Sw = readFileSync(path.join(root, "preview/v1.9/sw.js"), "utf8");
 const preview19Manifest = JSON.parse(readFileSync(path.join(root, "preview/v1.9/manifest.json"), "utf8"));
 const sw = readFileSync(path.join(root, "sw.js"), "utf8");
+const deployWorkflow = readFileSync(path.join(root, ".github/workflows/deploy.yml"), "utf8");
 const manifest = JSON.parse(readFileSync(path.join(root, "manifest.json"), "utf8"));
 const readme = readFileSync(path.join(root, "README.md"), "utf8");
 const changelog = readFileSync(path.join(root, "CHANGELOG.md"), "utf8");
@@ -623,14 +624,15 @@ test("v1.9.2 release versions, manifest assets and orientation are aligned", () 
   assert.ok(changelog.includes('## [1.8.0] - 2026-12-02'));
   assert.match(sources, /Application source reviewed:\*\* `?v1\.9-dev`?(?: development branch| commit )/);
   assert.ok(sw.includes('Application version: v1.9.3'));
-  assert.ok(sw.includes('Service worker version: v37'));
+  assert.ok(sw.includes('Service worker version: v38'));
   assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v38"'));
   assert.equal(manifest.orientation, "any");
-  assert.ok(manifest.icons.some(icon => icon.src === "./icon.svg?v=1.9.9" && icon.type === "image/svg+xml" && icon.purpose === "any"));
-  assert.ok(manifest.icons.some(icon => icon.src === "./icon-maskable.svg?v=1.9.9" && icon.type === "image/svg+xml" && icon.purpose === "maskable"));
-  for (const icon of manifest.icons) {
-    assert.ok(existsSync(path.join(root, icon.src.replace(/^\.\//, "").split("?")[0])), icon.src);
-  }
+  assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.10" && icon.type === "image/png" && icon.purpose === "any"));
+  assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.10" && icon.type === "image/png" && icon.purpose === "any"));
+  assert.ok(manifest.icons.some(icon => icon.src === "./icon-maskable-512.png?v=1.9.10" && icon.type === "image/png" && icon.purpose === "maskable"));
+  assert.match(deployWorkflow, /rsvg-convert -w 192 -h 192 icon\.svg/);
+  assert.match(deployWorkflow, /rsvg-convert -w 1200 -h 630 social-preview\.svg/);
+  assert.match(deployWorkflow, /convert _site\/favicon-48\.png _site\/favicon\.ico/);
   assert.match(sw, /self\.addEventListener\("activate"/);
   assert.match(sw, /self\.addEventListener\("fetch"/);
 });
@@ -699,11 +701,11 @@ test("v1.9 TG module requires an explicit fibrate decision and applies formulati
   assert.doesNotMatch(elements.tgDecisionOutput.innerHTML, /100 mg standard capsule/i);
 });
 
-test("PWA manifest uses the restored current SVG app icons", () => {
-  assert.equal(manifest.icons.length, 2);
-  assert.deepEqual(manifest.icons.map(icon => icon.src), ["./icon.svg?v=1.9.9", "./icon-maskable.svg?v=1.9.9"]);
-  assert.ok(sw.includes("icon.svg?v=1.9.9") && sw.includes("icon-maskable.svg?v=1.9.9"));
-  for (const asset of ["icon.svg", "icon-maskable.svg", "favicon.svg"]) assert.equal(existsSync(path.join(root, asset)), true);
+test("PWA manifest uses raster app icons generated from the canonical SVG artwork", () => {
+  assert.equal(manifest.icons.length, 3);
+  assert.deepEqual(manifest.icons.map(icon => icon.src), ["./icon-192.png?v=1.9.10", "./icon-512.png?v=1.9.10", "./icon-maskable-512.png?v=1.9.10"]);
+  assert.ok(sw.includes("icon-192.png?v=1.9.10") && sw.includes("icon-maskable-512.png?v=1.9.10"));
+  for (const asset of ["icon.svg", "icon-maskable.svg", "favicon.svg", "social-preview.svg"]) assert.equal(existsSync(path.join(root, asset)), true);
 });
 
 test("clinical workflow jump navigation targets existing sections and hides inapplicable SG-FRS link", () => {
