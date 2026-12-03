@@ -2,6 +2,18 @@
 
 All notable application changes are documented here. Dates use Singapore time. The latest published release is **v1.9.3**. The `Unreleased` section records changes deployed from `main` after that tag; it is not a formal release. Historical development entries are retained below their original version headings.
 
+## [Unreleased] — FH history and age-band synchronisation
+
+### Clinical input consistency
+- Recalculate the DLCN assessment and dependent clinical outputs immediately when the historical LDL-C is marked as untreated.
+- Synchronise the SG-FRS age band from exact age during age entry; retain CrCl invalidation on committed age changes and re-synchronise the age band when an FH-pending assessment is resolved as not diagnosed.
+- Distinguish a pending FH clinical assessment from confirmed condition-specific SG-FRS exclusions in the risk summary.
+- Include the ASCVD subtype and FH clinical assessment outcome in the copied clinical summary.
+
+### Workflow and interface consistency
+- Return the shared CrCl card to its default triglyceride host when no contextual CrCl prompt is required.
+- Use consistent initial labels for network and cache status chips to prevent first-render text jumps.
+
 ## [Unreleased] — engineering hardening after FH workflow deployment
 
 ### Input validation and interaction safety
