@@ -2,7 +2,7 @@
 
 All notable application changes are documented here. Dates use the release date in Singapore time.
 
-## [Unreleased] — v1.9 development
+## [1.9.0] — 3 December 2026
 
 ### Interface and release preparation
 - Add a system-aware appearance setting: System is the default, with manual Light and Dark overrides; manual choice is stored locally and System follows live device appearance changes.
