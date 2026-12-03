@@ -602,7 +602,7 @@ test("release versions, manifest assets and orientation are aligned", () => {
   assert.match(readme, /Development branch:\*\* `v1\.9-dev`/);
   assert.match(changelog, /^## \[Unreleased\] — v1\.9 development/m);
   assert.match(changelog, /^## \[1\.8\.0\] - 2026-12-02/m);
-  assert.match(sources, /Application source reviewed:\*\* v1\.9-dev development branch/);
+  assert.match(sources, /Application source reviewed:\*\* `?v1\.9-dev`?(?: development branch| commit )/);
   assert.match(sw, /Application version: v1.9-dev PREVIEW/);
   assert.match(sw, /Service worker version: v28/);
   assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v28"/);
