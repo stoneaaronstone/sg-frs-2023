@@ -602,9 +602,7 @@ test("v1.9.0 release versions, manifest assets and orientation are aligned", () 
   assert.ok(readme.includes('Latest released version:** v1.9.0'));
   assert.ok(!readme.includes('Development branch:** `v1.9-dev`'));
   assert.ok(changelog.includes('## [1.9.0] — 3 December 2026'));
-  assert.doesNotMatch(readme, /Development branch:\*\* `v1\.9-dev`/);
-  assert.match(changelog, /^## \[1\.9\.0\] — 3 December 2026/m);
-  assert.match(changelog, /^## \[1\.8\.0\] - 2026-12-02/m);
+  assert.ok(changelog.includes('## [1.8.0] - 2026-12-02'));
   assert.match(sources, /Application source reviewed:\*\* `?v1\.9-dev`?(?: development branch| commit )/);
   assert.ok(sw.includes('Application version: v1.9.0'));
   assert.ok(sw.includes('Service worker version: v29'));
