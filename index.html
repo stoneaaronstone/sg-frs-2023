@@ -2190,10 +2190,6 @@
 
   function deriveDlcNTriggeredFH() {
     const d = calculateDLCN();
-    const nonLdlPts = Number(document.getElementById("fhFamily").value) +
-      Number(document.getElementById("fhClinical").value) +
-      Number(document.getElementById("fhPhysical").value) +
-      (document.getElementById("fhGenetic").checked ? 8 : 0);
     // Singapore primary-care guidance offers treatment for possible, probable and definite FH.
     // DLCN ≥3 routes to FH consideration; clinical assessment remains essential.
     return Boolean(d.validUntreated && d.assessed && d.total >= 3);
@@ -2265,7 +2261,6 @@
     statusCard.hidden = !valid;
     const previousLdlPanel = document.getElementById("previousUntreatedLdlPanel");
     const previousLdlInput = document.getElementById("fhUntreatedLdl");
-    const hasPreviousLdl = Boolean(previousLdlInput && previousLdlInput.value.trim() !== "");
     const showHistoricalButton = valid && ldlTreatmentStatus === "untreated" && value < 5.5;
     const historicalButton = document.getElementById("showHistoricalLdlBtn");
     if (historicalButton) historicalButton.hidden = !showHistoricalButton || historicalLdlExpanded;
@@ -2411,23 +2406,25 @@
     }
     if (!aboveTarget) {
       decisionCard.hidden = false;
-      decisionPill.textContent = "At / below target";
+      decisionPill.textContent = "Below target";
       if (ldlTreatmentStatus === "treated") {
-        decisionOutput.innerHTML = "<strong>LDL-C is at or below the recommended target.</strong> Continue the current tolerated regimen and reinforce adherence and lifestyle measures. Reassess according to clinical context and after any treatment change.";
+        decisionOutput.innerHTML = "<strong>LDL-C is below the recommended target.</strong> Continue the current tolerated regimen and reinforce adherence and lifestyle measures. Reassess according to clinical context and after any treatment change.";
       } else {
-        decisionOutput.innerHTML = "<strong>LDL-C is at or below the target.</strong> This result alone does not determine whether pharmacotherapy is indicated. Follow the Step 2 risk-based recommendation: initiate / offer treatment when the pathway recommends it, or use shared decision-making and lifestyle follow-up where treatment is discretionary.";
+        decisionOutput.innerHTML = "<strong>LDL-C is below the target.</strong> This result alone does not determine whether pharmacotherapy is indicated. Follow the Step 2 risk-based recommendation: initiate / offer treatment when the pathway recommends it, or use shared decision-making and lifestyle follow-up where treatment is discretionary.";
       }
       return;
     }
 
     decisionCard.hidden = false;
-    decisionPill.textContent = "Above target";
+    decisionPill.textContent = ldl === targetMmol ? "At target threshold" : "Above target";
     const statinRecommended = ["ASCVD", "FH", "DM", "CKD", "SG-FRS >20%", "SG-FRS 10–20%", "LDL-C >4.9"].includes(pathway);
     const statinDiscussion = pathway === "SG-FRS 5–<10%" && treatmentPill === "Risk-benefit discussion";
     const lifestyleLed = pathway === "SG-FRS <5%" || (pathway === "SG-FRS 5–<10%" && !statinDiscussion);
 
     if (ldlTreatmentStatus === "untreated") {
-      decisionOutput.innerHTML = "<strong>LDL-C is above the displayed target.</strong> Interpret this alongside the Step 2 pharmacotherapy recommendation; an LDL-C target is not, by itself, an automatic statin indication.";
+      decisionOutput.innerHTML = ldl === targetMmol
+        ? "<strong>LDL-C is exactly at the target threshold; the goal is below this value.</strong> Interpret this alongside the Step 2 pharmacotherapy recommendation; an LDL-C target is not, by itself, an automatic statin indication."
+        : "<strong>LDL-C is above the displayed target.</strong> Interpret this alongside the Step 2 pharmacotherapy recommendation; an LDL-C target is not, by itself, an automatic statin indication.";
       if (lifestyleLed) {
         optionsCard.hidden = false;
         strategy.innerHTML = pathway === "SG-FRS <5%" && ldl > 4.1
@@ -2452,7 +2449,9 @@
 
     if (lifestyleLed && !statinRecommended) {
       optionsCard.hidden = false;
-      decisionOutput.innerHTML = "<strong>LDL-C is above the ideal reference level, but the risk pathway does not automatically call for statin intensification.</strong> Review lifestyle, adherence and the patient's overall risk; consider a risk-benefit discussion if LDL-C remains persistently elevated or risk enhancers are present.";
+      decisionOutput.innerHTML = ldl === targetMmol
+        ? "<strong>LDL-C is exactly at the ideal reference threshold (the displayed goal is below this value), but the risk pathway does not automatically call for statin intensification.</strong> Review lifestyle, adherence and the patient's overall risk; consider a risk-benefit discussion if LDL-C remains persistently elevated or risk enhancers are present."
+        : "<strong>LDL-C is above the ideal reference level, but the risk pathway does not automatically call for statin intensification.</strong> Review lifestyle, adherence and the patient's overall risk; consider a risk-benefit discussion if LDL-C remains persistently elevated or risk enhancers are present.";
       strategy.innerHTML = "<strong>Suggested next step:</strong> Do not automatically increase medication to reach an ideal LDL-C value. Individualise treatment according to the risk pathway and patient preference.";
       return;
     }
@@ -3638,8 +3637,6 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     previousCgUnit = "umol";
     syncCgScrUnitAttributes();
     document.getElementById("fhGenetic").checked = false;
-    document.getElementById("dmAdditionalRisk").checked = false;
-    document.getElementById("ckdDialysis").checked = false;
     document.querySelectorAll(".secondary-cause").forEach((c) => { c.checked = false; });
     document.getElementById("ldlError").classList.remove("show");
     document.getElementById("crclError").classList.remove("show");
