@@ -913,7 +913,7 @@ test("rosuvastatin 40 mg is ACE-listed; renal cautions do not hide dose options"
   assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /increase rosuvastatin to 40 mg/i);
   assert.ok(inlineScript.includes('rosuvastatin:["20 mg once daily","40 mg once daily (ACE high-intensity;'));
   assert.ok(inlineScript.includes('CrCl 30–59 mL/min — ACE Supplement 1 advises not to use doses above 20 mg/day'));
-  assert.ok(inlineScript.includes('dose choices remain visible for clinician review'));
+  assert.ok(inlineScript.includes('no rosuvastatin dose options are offered'));
   assert.ok(inlineScript.includes('safetyCeiling = 40'));
   assert.ok(inlineScript.includes('safetyCeiling = 20'));
 
@@ -1719,7 +1719,7 @@ test("rosuvastatin intensity options remain available without CrCl and renal gui
   assert.match(inlineScript, /doseCard\.hidden = !drug \|\| renalPending \|\| pitavaOutsideAceRange/);
   assert.doesNotMatch(inlineScript, /rosu && crclValid && state\.crclBand === "lt30"[^;]*doseCard\.hidden/);
   assert.match(inlineScript, /CrCl assessment is optional in this tool and is not assumed to be normal/);
-  assert.match(inlineScript, /dose choices remain visible for clinician review/);
+  assert.match(inlineScript, /no rosuvastatin dose options are offered/);
   assert.match(inlineScript, /No CrCl entered: do not force renal testing or block the intensity pathway/);
   assert.match(inlineScript, /maxima = \{[^}]*rosuvastatin: 20/);
 });
@@ -1741,7 +1741,7 @@ test("hidden interaction select does not reserve an empty desktop grid column; r
 });
 
 
-test("rosuvastatin is not hidden or blocked when CrCl is blank or a renal band is recorded", () => {
+test("rosuvastatin remains available without CrCl but enforces known renal contraindication and dose cap", () => {
   assert.match(inlineScript, /const renalPending = pitava && !crclValid/);
   assert.doesNotMatch(inlineScript, /renalBlocked/);
   assert.match(inlineScript, /if \(rosu\) \{\s*if \(!crclValid\)[\s\S]*?CrCl assessment is optional/);
