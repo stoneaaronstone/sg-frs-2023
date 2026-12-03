@@ -2,6 +2,12 @@
 
 All notable application changes are documented here. Dates use Singapore time. The latest published release is **v1.9.3**. The `Unreleased` section records changes deployed from `main` after that tag; it is not a formal release. Historical development entries are retained below their original version headings.
 
+## [Unreleased] — FH disclosure and serum-creatinine conversion precision
+
+### Clinical input consistency
+- Re-evaluate automatic FH disclosure when a new qualifying LDL-C input is entered, so a previous manual collapse does not suppress a newly triggered FH assessment.
+- Preserve full numeric precision when converting serum creatinine between µmol/L and mg/dL; avoid rounding the stored input before Cockcroft–Gault recalculation.
+
 ## [Unreleased] — shared CrCl state and copy-time consistency
 
 ### Clinical input consistency

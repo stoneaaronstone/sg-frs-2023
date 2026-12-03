@@ -2682,3 +2682,19 @@ test("unused severe-LDL locals are absent from renderUnsafe", () => {
   const source = inlineScript.slice(start, end);
   assert.doesNotMatch(source, /severeUntreatedLdlPresent|severeTreatedLdlReview/);
 });
+
+
+test("new FH clinical triggers override an earlier manual collapse", () => {
+  assert.match(inlineScript, /function refreshFhDisclosureForClinicalInput\(\) \{\s*fhManualOverride = null;\s*syncFhExpandedState\(\);\s*\}/);
+  assert.equal((inlineScript.match(/refreshFhDisclosureForClinicalInput\(\);/g) || []).length, 4);
+  assert.doesNotMatch(inlineScript, /fhExpanded = true;/);
+});
+
+test("serum-creatinine unit conversion retains full numeric precision", () => {
+  const start = inlineScript.indexOf("function handleCgUnitChange()");
+  const end = inlineScript.indexOf("function invalidateAppliedCrclForCalculatorChange()", start);
+  const source = inlineScript.slice(start, end);
+  assert.match(source, /scrInput\.value = String\(numeric \/ 88\.4\)/);
+  assert.match(source, /scrInput\.value = String\(numeric \* 88\.4\)/);
+  assert.doesNotMatch(source, /toFixed\(/);
+});

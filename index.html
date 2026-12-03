@@ -1788,6 +1788,14 @@
     return fhExpanded;
   }
 
+  // A newly entered clinical trigger should supersede a previous manual collapse.
+  // Re-evaluate automatic disclosure instead of assigning fhExpanded directly,
+  // because syncFhExpandedState() is authoritative during the subsequent render.
+  function refreshFhDisclosureForClinicalInput() {
+    fhManualOverride = null;
+    syncFhExpandedState();
+  }
+
   const DEFAULT_INTERACTION_GUIDANCE = "Select a current or proposed statin and any concomitant medicines to view the corresponding ACE interaction notes.";
 
   function decimalToFraction(raw) {
@@ -3763,7 +3771,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     if (ldlTreatmentStatus !== "untreated") historicalLdlExpanded = false;
     currentTherapyDuration = null;
     const currentLdlValue = Number(document.getElementById("ldlInput").value);
-    if (ldlTreatmentStatus === "treated" && Number.isFinite(currentLdlValue) && currentLdlValue > 4.9) fhExpanded = true;
+    if (ldlTreatmentStatus === "treated" && Number.isFinite(currentLdlValue) && currentLdlValue > 4.9) refreshFhDisclosureForClinicalInput();
     render();
     updateLdlWorkflowDisclosure();
   }));
@@ -3879,13 +3887,13 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     document.getElementById(id).addEventListener("input", () => {
       if (document.getElementById("fhAssessmentStatus")?.value === "not-diagnosed") document.getElementById("fhAssessmentStatus").value = "pending";
       updateDLCNDisplay();
-      if (id === "fhUntreatedLdl" && Number(document.getElementById(id).value) > 4.9) fhExpanded = true;
+      if (id === "fhUntreatedLdl" && Number(document.getElementById(id).value) > 4.9) refreshFhDisclosureForClinicalInput();
       render();
     });
     document.getElementById(id).addEventListener("change", () => {
       if (document.getElementById("fhAssessmentStatus")?.value === "not-diagnosed") document.getElementById("fhAssessmentStatus").value = "pending";
       updateDLCNDisplay();
-      if (id === "fhUntreatedLdl" && Number(document.getElementById(id).value) > 4.9) fhExpanded = true;
+      if (id === "fhUntreatedLdl" && Number(document.getElementById(id).value) > 4.9) refreshFhDisclosureForClinicalInput();
       render();
     });
   });
@@ -3935,7 +3943,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       state.ldlMmol = v;
       err.classList.remove("show");
       if (v > 4.9 && (ldlTreatmentStatus === "untreated" || ldlTreatmentStatus === "treated")) {
-        fhExpanded = true;
+        refreshFhDisclosureForClinicalInput();
       }
     }
     render();
@@ -3992,9 +4000,9 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       const numeric = Number(raw);
       if (Number.isFinite(numeric) && numeric > 0) {
         if (previousCgUnit === "umol" && newUnit === "mgdl") {
-          scrInput.value = String(Number((numeric / 88.4).toFixed(4)));
+          scrInput.value = String(numeric / 88.4);
         } else if (previousCgUnit === "mgdl" && newUnit === "umol") {
-          scrInput.value = String(Number((numeric * 88.4).toFixed(2)));
+          scrInput.value = String(numeric * 88.4);
         }
       } else {
         scrInput.value = "";
