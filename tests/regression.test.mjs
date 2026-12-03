@@ -2384,3 +2384,18 @@ test("current-regimen optimiser respects ACE interaction caps, avoid advice and 
   );
   assert.match(interactionChangeHandler, /renderUnsafe\(\)/);
 });
+
+
+test("pravastatin 80 mg is recordable only with an explicit out-of-range warning", () => {
+  const elements = {
+    currentStatin: { value: "pravastatin" },
+    currentStatinDoseWrap: { hidden: true },
+    currentStatinDose: { innerHTML: "", value: "" }
+  };
+  const { functions } = loadFunctions(["updateCurrentStatinDoseOptions"], {
+    document: { getElementById: (id) => elements[id] }
+  });
+  functions.updateCurrentStatinDoseOptions();
+  assert.match(elements.currentStatinDose.innerHTML, /80 mg \(outside ACE Supplement 1 Singapore dose range; verify\)/);
+  assert.match(inlineScript, /pravastatin: 40/);
+});
