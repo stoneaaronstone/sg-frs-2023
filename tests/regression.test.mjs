@@ -1526,12 +1526,12 @@ test("Reset clears dynamically populated current statin dose options and hides t
   const resetStart = inlineScript.indexOf('document.getElementById("resetBtn").addEventListener("click"');
   const resetEnd = inlineScript.indexOf('document.getElementById("copyBtn").addEventListener("click"', resetStart);
   const resetSource = inlineScript.slice(resetStart, resetEnd);
-  assert.match(resetSource, /currentStatinDose"\)\.innerHTML = '<option value="">Select dose…<\\/option>'/);
+  assert.ok(resetSource.includes('document.getElementById("currentStatinDose").innerHTML = \'<option value="">Select dose…</option>\';'));
   assert.match(resetSource, /currentStatinDoseWrap"\)\.hidden = true/);
 });
 
 test("concomitant medicine checkbox group uses fieldset and legend semantics", () => {
   assert.match(html, /<fieldset class="medication-options" id="interactionMedicines">/);
-  assert.match(html, /<legend class="mini-lbl">Concomitant medicines \(select all that apply\)<\\/legend>/);
+  assert.ok(html.includes('<legend class="mini-lbl">Concomitant medicines (select all that apply)</legend>'));
   assert.doesNotMatch(html, /<label class="mini-lbl" for="interactionMedicines">/);
 });
