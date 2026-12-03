@@ -125,3 +125,36 @@ The candidate has undergone extensive documented clinical-source analysis, calcu
 The evidence does **not** justify claims of exhaustive testing of every possible patient combination, independent clinical sign-off, or a guarantee that the application is bug-free. The absence of independent clinician sign-off must be disclosed plainly.
 
 The latest published stable release is **v1.9.3**. The tag points to `366af659951cccec2370cf2ebb21f08adb92686a`; both regression and Pages deployment workflows passed on that exact commit. Independent clinician sign-off, regulatory determination, formal penetration testing and accessibility conformance review are not claimed. The candidate must not be described as bug-free or independently clinically validated.
+
+---
+
+## Post-release engineering addendum — 3 December 2026
+
+**Scope:** FH assessment workflow and documentation synchronisation on deployed `main`; this addendum does not revise the historical v1.9.3 release evidence above.
+
+### Implemented workflow controls
+
+- The FH assessment UI now records an explicit clinical outcome: pending, FH diagnosed clinically, or FH not diagnosed after clinical assessment.
+- A minimum known DLCN score ≥3 triggers an FH assessment prompt and pauses general-population SG-FRS while the clinician outcome remains pending.
+- A clinician-recorded FH diagnosis activates the FH pathway without requiring genetic confirmation.
+- A clinician-recorded negative assessment permits SG-FRS to resume only when no other exclusion applies.
+- A change to relevant DLCN inputs invalidates a previous negative assessment and requires reassessment.
+- Treatment refusal or deferral is not treated as evidence that FH is absent.
+- Specialist input is framed as a clinical consideration where necessary; no mandatory SOC referral threshold is inferred from DLCN alone.
+
+### Governing current primary-care protocol
+
+The [Healthier SG Lipid Disorders care protocol](https://www.primarycarepages.sg/healthier-sg/care-protocols/chronic/lipid-disorders) states that patients with possible, probable or definite FH should be offered treatment in accordance with the 2023 ACE Lipids Clinical Guidelines and that general-population CAD risk-estimation tools should not be used in FH. It advises considering specialist input/referral where necessary, including complex FH. The application workflow is designed to preserve the distinction between a score-based suspicion prompt and a clinician's diagnosis.
+
+### Current automated evidence
+
+- Main commit: `ce28b97b6145446a3a9e47281a2e867b2cbe0329`.
+- Regression workflow [47127966044](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47127966044): **144/144 passed**.
+- Pages deployment workflow [47127966368](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47127966368): **succeeded** on the same commit.
+
+These results confirm the automated regression suite and GitHub Pages deployment for this SHA. They do not establish independent clinical validation, external security review, regulatory approval or fresh device-by-device acceptance. No independent clinician sign-off is recorded.
+
+### Release and configuration status
+
+The latest published GitHub Release remains **v1.9.3**, tag target `366af659951cccec2370cf2ebb21f08adb92686a`. The post-release FH changes are deployed from `main` and have not been assigned a new release tag. The displayed app version remains v1.9.3 and therefore does not uniquely identify this post-release commit; use the commit SHA and workflow links when recording technical feedback.
+
