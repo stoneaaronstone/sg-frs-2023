@@ -1023,9 +1023,13 @@
       </div>
       <div class="helper-note">Choose treated if the current LDL-C was measured while taking lipid-lowering medication. Use a documented untreated baseline for DLCN scoring whenever available.</div>
       <div id="previousUntreatedLdlPanel" class="fh-panel" hidden style="margin-top:10px;">
-                <label class="mini-lbl" for="fhUntreatedLdl">Previous / historical LDL-C (mmol/L)</label>
-                <input type="number" id="fhUntreatedLdl" min="0" max="20" step="0.1" placeholder="Enter previous documented result" />
-                <div class="error-text" id="fhUntreatedLdlError">Enter a valid historical LDL-C between 0 and 20 mmol/L, or leave blank.</div>
+        <label class="mini-lbl" for="fhUntreatedLdl">Previous / historical LDL-C (mmol/L)</label>
+        <input type="number" id="fhUntreatedLdl" min="0" max="20" step="0.1" placeholder="Enter previous documented result" />
+        <div class="error-text" id="fhUntreatedLdlError">Enter a valid historical LDL-C between 0 and 20 mmol/L, or leave blank.</div>
+        <label class="chk-item" style="margin-top:8px;"><input type="checkbox" id="fhHistoricalUntreated" /><span>This previous result was measured before lipid-lowering treatment (use for DLCN scoring)</span></label>
+        <label class="chk-item" style="margin-top:8px;"><input type="checkbox" id="fhHistoricalGacVerified" /><span>Historical result verified on an objective medical / laboratory report (MOH GAC)</span></label>
+        <div class="helper-note">Enter a previous LDL-C result once. If ≥5.5 mmol/L and objectively documented, it may meet the MOH GAC threshold regardless of whether the patient was on treatment at the time. DLCN LDL points use this result only if you confirm it was untreated. Never substitute an on-treatment result for untreated LDL-C in DLCN.</div>
+      </div>
       <button type="button" id="showHistoricalLdlBtn" class="text-link" hidden style="margin-top:8px;">Check a previous LDL-C for MOH GAC eligibility</button>
     </div>
   </section>
