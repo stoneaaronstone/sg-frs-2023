@@ -4,6 +4,11 @@ All notable application changes are documented here. Dates use the release date 
 
 ## [Unreleased] — v1.9 development
 
+### Interface and release preparation
+- Add a system-aware appearance setting: System is the default, with manual Light and Dark overrides; manual choice is stored locally and System follows live device appearance changes.
+- Add a compact icon-only theme control on narrow mobile screens and update the browser theme colour with the selected appearance.
+- Reconcile the README, source register, privacy notice and pre-release audit with the current v1.9-dev implementation and verification status.
+
 ### Clinical workflow (development branch only)
 - Reorder the workflow so established ASCVD and FH / severe untreated LDL-C screening appear before SG-FRS; confirmed FH bypasses SG-FRS. Keep the current LDL-C and treated / untreated selection after the target recommendation.
 - Add an explicit treated / untreated LDL-C status selection after entering the current LDL-C.
