@@ -536,7 +536,8 @@ test("FH-specific cardiovascular risk assessment is disclosed only for the FH pa
     fhManualOverride: null,
     ldlTreatmentStatus: null,
     document: { getElementById: (id) => elements[id] },
-    deriveProbableOrDefiniteFH: () => false
+    deriveProbableOrDefiniteFH: () => false,
+    deriveDlcNTriggeredFH: () => false
   };
   const { functions } = loadFunctions([
     "resolveFhExpanded", "syncFhExpandedState", "setSectionInteractiveHidden", "isFhAssessmentPending", "isSgFrsNotApplicable", "updateProgressiveDisclosure"
@@ -1506,7 +1507,7 @@ test("confirmed FH bypasses diagnostic screening while severe untreated, treated
   assert.ok(inlineScript.includes("function renderUnsafe()"));
   assert.ok(inlineScript.includes("syncFhExpandedState();"));
   assert.ok(inlineScript.includes("fhManualOverride = !fhExpanded"));
-  assert.ok(inlineScript.includes("fhScreenTriggered = Boolean(!state.excl.fh && (currentUntreatedSevere || currentTreatedSevere || historicalUntreatedSevere || fhManualOverride === true))"));
+  assert.ok(inlineScript.includes("fhScreenTriggered = Boolean(!state.excl.fh && (currentUntreatedSevere || currentTreatedSevere || historicalUntreatedSevere || probableOrDefiniteFH || fhManualOverride === true))"));
   assert.ok(inlineScript.includes("setSectionInteractiveHidden(fhCard, !fhScreenTriggered)"));
   assert.match(inlineScript, /if \(severeSources\.length && document\.getElementById\("exclFh"\)\?\.checked !== true\)/);
 });
