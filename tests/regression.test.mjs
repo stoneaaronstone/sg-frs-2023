@@ -186,6 +186,24 @@ test("unused FH/workflow locals and duplicate reset assignments are absent", () 
   assert.equal((reset.match(/document\.getElementById\("ckdDialysis"\)\.checked = false/g) || []).length, 0);
 });
 
+
+test("v1.9.1 polish prevents premature LDL targets and keeps the shared CrCl tool in the statin safety step", () => {
+  assert.match(html, /id="rxIntensityPill">Incomplete<\/span>/);
+  assert.match(html, /id="rxHeadline">Complete Required Risk Inputs<\/div>/);
+  assert.match(html, /id="rxTarget">No LDL-C target displayed until the required assessment is complete\.<\/div>/);
+  assert.match(html, /id="rxPathwayLabel">ACE pathway: pending assessment<\/div>/);
+  assert.doesNotMatch(html, /Ideal LDL-C Target: &lt; 3\.4 mmol\/L/);
+  assert.doesNotMatch(html, /auto-synced from Step 0|Complete Step 0 age|Select in Step 0/);
+  assert.match(html, /Age \(auto-synced from Step 1\)/);
+  assert.match(html, /Sex \(auto-synced from Step 1\)/);
+  const crclContext = extractFunction("updateCrclContext");
+  assert.match(crclContext, /const context = statinNeedsCrcl \? "statin" : tgNeedsCrcl \? "tg" : ""/);
+  assert.match(crclContext, /context === "statin" \? document\.getElementById\("crclHostStatin"\)/);
+  assert.match(crclContext, /if \(card\.parentElement !== host\) host\.appendChild\(card\)/);
+  assert.equal((html.match(/id="crclCard"/g) || []).length, 1, "only one shared CrCl calculator may exist");
+  assert.match(html, /id="crclHostStatin"/);
+});
+
 test("application and service-worker JavaScript parse", () => {
   assert.doesNotThrow(() => new vm.Script(inlineScript));
   assert.doesNotThrow(() => new vm.Script(sw));
