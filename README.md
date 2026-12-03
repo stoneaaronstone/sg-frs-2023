@@ -8,6 +8,7 @@ An independent, Singapore-focused clinical calculation and reference tool for he
 - **Development branch:** `v1.9-dev` (work in progress; not a released or clinically validated build)
 - **Release history:** [CHANGELOG.md](./CHANGELOG.md)
 - **Clinical source register:** [SOURCES.md](./SOURCES.md)
+- **Latest pre-release audit:** [PRE_RELEASE_AUDIT.md](./PRE_RELEASE_AUDIT.md)
 - **Privacy policy:** https://stoneaaronstone.github.io/sg-frs-2023/privacy.html
 
 > **Independence and endorsement:** This is an independently developed project. It is not an official product of, affiliated with, or endorsed by Singapore's Ministry of Health (MOH), Agency for Care Effectiveness (ACE), National University of Singapore (NUS), National University Health System (NUHS), or any other source organisation.
