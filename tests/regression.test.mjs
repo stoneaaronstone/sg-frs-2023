@@ -2011,6 +2011,6 @@ test("browser favicon and installed-app icons use restored Material-style SVG ar
   assert.ok(html.includes('href="icon.svg?v=1.9.8"'));
   assert.deepEqual(manifest.icons.map(icon => icon.src), ["./icon.svg?v=1.9.8", "./icon-maskable.svg?v=1.9.8"]);
   assert.match(sw, /sg-frs-2023-v36/);
-  assert.match(sw, /favicon\.svg\\?v=1\.9\.8/);
-  assert.match(sw, /icon-maskable\.svg\\?v=1\.9\.8/);
+  assert.match(sw, /favicon\.svg\?v=1\.9\.8/);
+  assert.match(sw, /icon-maskable\.svg\?v=1\.9\.8/);
 });
