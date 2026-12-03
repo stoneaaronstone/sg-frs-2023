@@ -1258,3 +1258,111 @@ test("invalid LDL is normalized to null before clinical pathway calculations", (
 test("ASCVD subtype prompt styling is defined once", () => {
   assert.equal((html.match(/\.ascvd-subtype-prompt \{/g) || []).length, 1);
 });
+
+
+test("SG-FRS scoring is a pure helper that uses only its supplied state and score data", () => {
+  const { functions } = loadFunctions(["calculateSgFrsAssessment"]);
+  const data = loadScoreData();
+  const inputState = {
+    sex: "male", ethnicity: "Chinese", ageIdx: 0, tcIdx: 4, hdlIdx: 0,
+    smoker: "non-smoker", bpTx: "untreated", sbpIdx: 0
+  };
+  const result = functions.calculateSgFrsAssessment(inputState, data);
+  assert.equal(result.scoreReady, true);
+  assert.equal(result.agePts, data.male.agePoints[0]);
+  assert.equal(result.tcPts, data.male.tcPoints[4][data.ageStratumMap[0]]);
+  assert.equal(result.totalPts, result.agePts + result.tcPts + result.hdlPts + result.smokePts + result.sbpPts);
+  assert.equal(result.riskStr, data.male.riskTable[String(Math.max(data.male.minPoints, Math.min(data.male.maxPoints, result.totalPts)))].Chinese);
+  assert.doesNotMatch(extractFunction("calculateSgFrsAssessment"), /\bstate\.|SG_FRS_2023_DATA/);
+});
+
+test("manual and calculator CrCl are invalidated when patient demographics or renal inputs change", () => {
+  for (const source of ["manual", "calculator"]) {
+    const elements = {
+      crclInput: { value: "48" },
+      crclError: { classList: { remove() {} } },
+      crclStaleNotice: { hidden: true }
+    };
+    const state = { crcl: 48, crclBand: "30to59", crclSource: source };
+    let calculations = 0, renders = 0;
+    const { functions } = loadFunctions(["invalidateAppliedCrclForCalculatorChange"], {
+      state,
+      document: { getElementById: (id) => elements[id] },
+      calculateCockcroftGault: () => { calculations += 1; },
+      render: () => { renders += 1; }
+    });
+    functions.invalidateAppliedCrclForCalculatorChange();
+    assert.equal(state.crcl, null);
+    assert.equal(state.crclBand, null);
+    assert.equal(state.crclSource, null);
+    assert.equal(elements.crclInput.value, "");
+    assert.equal(elements.crclStaleNotice.hidden, false);
+    assert.equal(calculations, 1);
+    assert.equal(renders, 1);
+  }
+  assert.match(inlineScript, /sharedCurrentAge.*invalidateAppliedCrclForCalculatorChange/);
+  assert.match(inlineScript, /\["cgWeight", "cgScr"\]\.forEach/);
+  assert.match(inlineScript, /if \(key === "sex"\)[\s\S]*?invalidateAppliedCrclForCalculatorChange\(\)/);
+});
+
+test("FH expanded state is resolved by one shared helper for rendering and progressive disclosure", () => {
+  const elements = {
+    ldlInput: { value: "6.2" },
+    fhUntreatedLdl: { value: "" },
+    fhHistoricalUntreated: { checked: false }
+  };
+  const globals = {
+    state: { excl: { fh: false } },
+    ldlTreatmentStatus: "treated",
+    fhManualOverride: null,
+    fhExpanded: false,
+    document: { getElementById: (id) => elements[id] }
+  };
+  const { functions, context } = loadFunctions(["resolveFhExpanded", "syncFhExpandedState"], globals);
+  assert.equal(functions.syncFhExpandedState(), true);
+  context.fhManualOverride = false;
+  assert.equal(functions.syncFhExpandedState(), false);
+  context.fhManualOverride = null;
+  elements.ldlInput.value = "2.0";
+  elements.fhUntreatedLdl.value = "5.8";
+  elements.fhHistoricalUntreated.checked = true;
+  assert.equal(functions.syncFhExpandedState(), true);
+  assert.match(inlineScript, /function updateProgressiveDisclosure[\s\S]*?syncFhExpandedState\(\)/);
+  assert.match(inlineScript, /function renderUnsafe[\s\S]*?syncFhExpandedState\(\)/);
+});
+
+test("ezetimibe monotherapy is distinct from no lipid-lowering therapy and follows ACE intolerance safeguards", () => {
+  const start = inlineScript.indexOf('if (statin === "none")');
+  const end = inlineScript.indexOf('\n    if (!Number.isFinite(currentDose))', start);
+  const branch = inlineScript.slice(start, end);
+  assert.match(branch, /if \(ezetimibe\)/);
+  assert.match(branch, /Ezetimibe monotherapy is recorded/);
+  assert.match(branch, /at least two different statins/);
+  assert.match(branch, /non-daily atorvastatin \/ rosuvastatin/);
+  assert.match(branch, /ACE-supported alternative/);
+  assert.match(branch, /Current therapy is recorded as no lipid-lowering medication/);
+});
+
+test("rosuvastatin high-intensity range is reconciled with ACE Table 1 and Singapore Asian dose safeguards", () => {
+  assert.match(inlineScript, /ACE Table 1 lists rosuvastatin 20–40 mg daily as high-intensity/);
+  assert.match(inlineScript, /routine maintenance up to 20 mg/);
+  assert.match(inlineScript, /doses &gt;20 mg require caution and specialist-led individualisation/);
+  assert.match(inlineScript, /rosuvastatin:\["20 mg once daily"\]/);
+  assert.match(inlineScript, /maxima = \{[^}]*rosuvastatin: 20/);
+});
+
+test("workflow navigation and body banners use one linear numbering sequence", () => {
+  const nav = html.slice(html.indexOf('<nav class="workflow-nav"'), html.indexOf("</nav>"));
+  const navSteps = [...nav.matchAll(/>([1-7]) ·/g)].map((match) => Number(match[1]));
+  assert.deepEqual(navSteps, [1, 2, 3, 4, 5, 6, 7]);
+  const bannerSteps = [...html.matchAll(/class="section-banner"[^>]*>Step ([1-7]):/g)].map((match) => Number(match[1]));
+  assert.deepEqual(bannerSteps, [1, 2, 3, 4, 5, 6, 7]);
+  assert.doesNotMatch(html, /Step 0A:|Step 0:|Step 1: SG-FRS/);
+});
+
+test("hidden interaction select does not reserve an empty desktop grid column; redundant ASCVD note removed", () => {
+  assert.match(html, /\.med-check-grid \{ display:grid; grid-template-columns: minmax\(0, 1fr\)/);
+  assert.match(html, /<div hidden>\s*<select id="interactionStatin"/);
+  assert.doesNotMatch(html, /id="ascvdPartANote"/);
+  assert.doesNotMatch(inlineScript, /ascvdPartANote/);
+});
