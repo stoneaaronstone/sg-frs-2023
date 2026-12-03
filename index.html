@@ -1950,7 +1950,15 @@
     const existingDoseValues = Array.from(doseSelect.options).map(option => option.value);
     if (existingDoseValues.join("|") !== (["", ...doses]).join("|")) {
       doseSelect.innerHTML = doseMarkup;
-      if (doses.includes(priorDose)) doseSelect.value = priorDose;
+      if (doses.includes(priorDose)) {
+        doseSelect.value = priorDose;
+      } else {
+        doseSelect.value = "";
+      }
+    } else if (!doses.includes(priorDose)) {
+      // Never retain a dose that is no longer valid for the selected drug,
+      // intensity, renal band, or interaction context.
+      doseSelect.value = "";
     }
 
     let renalHtml = "";
