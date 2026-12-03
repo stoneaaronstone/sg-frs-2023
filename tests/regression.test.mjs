@@ -613,16 +613,16 @@ test("reset clears v1.9 LDL treatment workflow selections", () => {
 
 test("v1.9.2 release versions, manifest assets and orientation are aligned", () => {
   assert.ok(html.includes('const APP_VERSION = "v1.9.3"'));
-  assert.ok(html.includes('<div class="subtitle">v1.9.2'));
+  assert.ok(html.includes('<div class="subtitle">v1.9.3'));
   assert.ok(html.includes('App v1.9.3 · Do not enter patient-identifiable information'));
   assert.match(previewHtml, /<div class="subtitle">v1\.8-dev PREVIEW/);
   assert.match(previewHtml, /Independent, unofficial tool · App v1\.8-dev PREVIEW/);
-  assert.ok(readme.includes('Latest released version:** v1.9.2'));
+  assert.ok(readme.includes('Latest released version:** v1.9.3'));
   assert.ok(!readme.includes('Development branch:** `v1.9-dev`'));
   assert.ok(changelog.includes('## [1.9.0] — 3 December 2026'));
   assert.ok(changelog.includes('## [1.8.0] - 2026-12-02'));
   assert.match(sources, /Application source reviewed:\*\* `?v1\.9-dev`?(?: development branch| commit )/);
-  assert.ok(sw.includes('Application version: v1.9.2'));
+  assert.ok(sw.includes('Application version: v1.9.3'));
   assert.ok(sw.includes('Service worker version: v33'));
   assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v33"'));
   assert.equal(manifest.orientation, "any");
@@ -630,7 +630,7 @@ test("v1.9.2 release versions, manifest assets and orientation are aligned", () 
   assert.ok(pngIcons.some(icon => icon.sizes === "192x192" && icon.src === "./icon-192.png?v=1.9.3"));
   assert.ok(pngIcons.some(icon => icon.sizes === "512x512" && icon.src === "./icon-512.png?v=1.9.3"));
   for (const icon of pngIcons) {
-    const png = readFileSync(path.join(root, icon.src.replace(/^\.\//, "").split("?")[0]));
+    const png = readFileSync(path.join(root, icon.src.replace(/^\.\//, "").split("?")[0].split("?")[0]));
     assert.equal(png.toString("hex", 0, 8), "89504e470d0a1a0a", icon.src + " must be a PNG");
     assert.equal(png.readUInt32BE(16), Number(icon.sizes.split("x")[0]), icon.src + " width");
     assert.equal(png.readUInt32BE(20), Number(icon.sizes.split("x")[1]), icon.src + " height");
@@ -2019,7 +2019,7 @@ test("v1.9.3 versions every PWA icon URL to trigger icon metadata refresh", () =
   assert.ok(html.includes('href="./icon.svg?v=1.9.3"'));
   assert.ok(html.includes('href="icon-192.png?v=1.9.3"'));
   assert.equal(manifest.icons.length, 4);
-  for (const icon of manifest.icons) assert.match(icon.src, /\\?v=1\\.9\\.3$/);
+  for (const icon of manifest.icons) assert.match(icon.src, /\?v=1\.9\.3$/);
   assert.match(sw, /sg-frs-2023-v33/);
   assert.match(sw, /icon-192\\.png\\?v=1\\.9\\.3/);
   assert.match(sw, /icon-maskable\\.svg\\?v=1\\.9\\.3/);
