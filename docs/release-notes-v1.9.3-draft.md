@@ -15,6 +15,13 @@
 - Improves the distinction between confirmed FH, suspected FH and incomplete DLCN assessment.
 - Adds stepwise treatment optimisation prompts while preserving clinician decision-making.
 
+### Renal-dose and pathway safety refinements
+
+- Keep CrCl optional and distinguish unassessed renal status from normal renal function.
+- Apply the ACE rosuvastatin and pitavastatin CrCl rules, preserve the lovastatin caution-versus-cap distinction, and display the conditional simvastatin–ezetimibe eGFR caution without deriving eGFR from CrCl.
+- Route dialysis-dependent patients consistently through CKD-related pathway logic.
+- State the SG-FRS endpoint limitation: myocardial infarction and coronary death are estimated; ischaemic stroke is not included.
+
 ### Additional clinical reference support
 
 - Adds selected statin interaction prompts based on ACE Supplement 1; this remains a focused reference, not a comprehensive interaction checker.
