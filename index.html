@@ -2164,7 +2164,7 @@
       }
     } else if (prava) {
       renalClass = "pending";
-      renalHtml = "<strong>Pravastatin:</strong> ACE Supplement 1 advises an initial dose of 10 mg once daily in moderate-to-severe renal impairment, but does not define a numeric CrCl threshold. Use CrCl as clinical context and assess renal impairment clinically. The 10 mg option is shown as the renal starting dose, not a moderate-intensity dose.";
+      renalHtml = "<strong>Pravastatin:</strong> ACE Supplement 1 Table 2 lists 10–40 mg once daily. In moderate-to-severe renal impairment, the initial dose is 10 mg once daily; no numeric CrCl threshold is specified. Assess renal impairment clinically. The 10 mg option is the renal starting dose, not a moderate-intensity dose.";
     } else if (lova) {
       renalClass = crclValid && state.crclBand === "lt30" ? "warn" : "pending";
       renalHtml = crclValid && state.crclBand === "lt30"
@@ -2239,7 +2239,10 @@
           renalClass = "";
         }
       } else if (currentRegimenStatin === "pravastatin") {
-        currentRegimenSafety = "<strong>Current pravastatin regimen:</strong> ACE advises an initial dose of 10 mg/day in moderate-to-severe renal impairment; it does not specify a numeric CrCl threshold. Assess renal impairment clinically.";
+        currentRegimenSafety = Number.isFinite(currentDoseMg) && currentDoseMg > 40
+          ? "<strong>Current pravastatin regimen (" + currentDoseText + "): above the ACE Supplement 1 Singapore dose range.</strong> Table 2 lists 10–40 mg/day, although Table 1 lists 40–80 mg as moderate-intensity. Do not use this aid to escalate above 40 mg/day; verify current Singapore product information and the clinical rationale."
+          : "<strong>Current pravastatin regimen:</strong> ACE Supplement 1 Table 2 lists 10–40 mg/day. In moderate-to-severe renal impairment, the initial dose is 10 mg/day; no numeric CrCl threshold is specified. Assess renal impairment clinically.";
+        if (Number.isFinite(currentDoseMg) && currentDoseMg > 40) renalClass = "warn";
       }
       if (currentRegimenSafety) renalHtml += (renalHtml ? "<br><br>" : "") + currentRegimenSafety;
     }
@@ -2262,7 +2265,7 @@
     else if (rosu && state.crclBand === "30to59") { doseStatus.textContent = "CrCl 30–59 mL/min: doses above 20 mg/day are removed. For Asian patients, start conservatively at 5 mg/day and titrate cautiously."; dosePill.textContent = "Renal cap applied"; }
     else if (lova && crclValid && state.crclBand === "lt30") { doseStatus.textContent = "Caution: ACE advises caution with lovastatin doses above 20 mg/day when CrCl is below 30 mL/min. This is a caution, not a stated contraindication."; dosePill.textContent = "Caution applies"; }
     else if (pitavaRenalDoseBand) { doseStatus.textContent = "CrCl 15–60 mL/min: initial 1 mg daily; maximum 2 mg daily. The 4 mg dose is not offered."; dosePill.textContent = "Renal cap applies"; }
-    else if (prava) { doseStatus.textContent = "ACE recommends pravastatin 10 mg daily as the initial dose in moderate-to-severe renal impairment; no numeric CrCl threshold is specified. Assess renal impairment clinically and select the 10 mg starting dose if applicable."; dosePill.textContent = "Starting dose review"; }
+    else if (prava) { doseStatus.textContent = "ACE Supplement 1 Table 2 lists pravastatin 10–40 mg once daily. In moderate-to-severe renal impairment, use 10 mg once daily initially; no numeric CrCl threshold is specified. Assess renal impairment clinically."; dosePill.textContent = "Starting dose review"; }
     else if (rosu) { doseStatus.textContent = "Renal check passed. Asian patients: initial 5 mg/day; routine maintenance up to 20 mg/day. The 40 mg ACE high-intensity option is shown for CrCl ≥60 mL/min only and requires caution / specialist review in Asian patients."; dosePill.textContent = "Renal check passed"; }
     else { doseStatus.textContent = "Dose shortlist reflects recommendation intensity. Review the agent-specific renal guidance above, product information and other patient factors."; dosePill.textContent = "Clinician review"; }
 
@@ -2588,7 +2591,7 @@
       atorvastatin: ["10 mg", "20 mg", "40 mg", "80 mg"],
       rosuvastatin: ["5 mg", "10 mg", "20 mg", "40 mg"],
       simvastatin: ["10 mg", "20 mg", "40 mg", "80 mg (long-term use only; not recommended for initiation)"],
-      pravastatin: ["10 mg", "20 mg", "40 mg", "80 mg"],
+      pravastatin: ["10 mg", "20 mg", "40 mg", "80 mg (outside ACE Supplement 1 Singapore dose range; verify)"],
       pitavastatin: ["1 mg", "2 mg", "4 mg"],
       lovastatin: ["20 mg", "40 mg", "80 mg"]
     };
@@ -2692,7 +2695,7 @@
       return;
     }
 
-    const maxima = { atorvastatin: 80, rosuvastatin: 20, simvastatin: 40, pravastatin: 80, pitavastatin: 4, lovastatin: 80 };
+    const maxima = { atorvastatin: 80, rosuvastatin: 20, simvastatin: 40, pravastatin: 40, pitavastatin: 4, lovastatin: 80 };
     const names = { atorvastatin: "atorvastatin", rosuvastatin: "rosuvastatin", simvastatin: "simvastatin", pravastatin: "pravastatin", pitavastatin: "pitavastatin", lovastatin: "lovastatin" };
     const currentDose = Number.parseFloat(doseText);
     const selectedInteractionMedicines = typeof document.querySelectorAll === "function"
@@ -2831,7 +2834,7 @@
       // moderate-intensity doses when ACE recommends at least / moderate intensity.
       const moderateIntensityCeilings = {
         atorvastatin: 20, rosuvastatin: 10, simvastatin: 40,
-        pravastatin: 80, pitavastatin: 4, lovastatin: 80
+        pravastatin: 40, pitavastatin: 4, lovastatin: 80
       };
       maxDose = Math.min(maxDose, moderateIntensityCeilings[statin] ?? maxDose);
     }
@@ -2855,7 +2858,9 @@
       return;
     }
     if (currentDose < maxDose) {
-      const nextDose = Math.min(maxDose, currentDose * 2);
+      const nextDose = statin === "pravastatin" && currentDose < 40
+        ? Math.min(maxDose, 40)
+        : Math.min(maxDose, currentDose * 2);
       strategy.innerHTML = ezetimibe
         ? "<strong>Suggested next step:</strong> Ezetimibe is already in use. Consider optimising the current statin to the maximally tolerated / guideline-appropriate dose before considering further escalation."
         : "<strong>Suggested next step:</strong> Consider increasing " + names[statin] + " from " + currentDose + " mg to " + nextDose + " mg daily, if tolerated and appropriate. Recheck LDL-C after the dose change; add ezetimibe if the target remains unmet.";
