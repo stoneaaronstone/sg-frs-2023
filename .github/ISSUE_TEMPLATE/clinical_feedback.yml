@@ -14,8 +14,9 @@ body:
     id: app-version
     attributes:
       label: Application version
-      description: Copy the exact version displayed in the application.
-      placeholder: "Enter the version shown in the app"
+      description: "Latest official release: v1.9.3. If your app displays a different version, enter that exact version instead."
+      value: "v1.9.3"
+      placeholder: "v1.9.3"
     validations:
       required: true
   - type: dropdown
