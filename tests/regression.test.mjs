@@ -715,7 +715,9 @@ test("v1.9 places LDL-C before FH screening and SG-FRS, with treatment response 
   assert.ok(screening < ldl && ldl < fh && fh < sgFrs && sgFrs < target && target < currentTherapy);
   assert.match(html, /id="fhUntreatedLdl"/);
   assert.match(html, /id="ldlTreatmentStatus"/);
-  assert.match(inlineScript, /const fhPathwayActive = Boolean\(!state\.excl\.ascvd && \(state\.excl\.fh \|\| dlcnSuggestsFH\)\)/);
+  assert.match(inlineScript, /const fhPathwayActive = Boolean\(!state\.excl\.ascvd && state\.excl\.fh\)/);
+  assert.match(inlineScript, /const isFH = Boolean\(state\.excl\.fh\)/);
+  assert.match(inlineScript, /SG-FRS and Box A remain available while FH is unconfirmed/);
 });
 
 test("v1.9 TG module requires an explicit fibrate decision and applies formulation-specific renal prompts", () => {
