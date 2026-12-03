@@ -17,3 +17,5 @@ Maintained technical, clinical-workflow, privacy, validation and release documen
 
 ## Historical working material
 - [Pre-publication v1.9.3 draft notes](./release-notes-v1.9.3-draft.md) are retained for traceability only. They are superseded by the published release notes and are not the current release-status record.
+- [Unreleased main-branch changes](../CHANGELOG.md#unreleased-deployed-to-main-3-december-2026) document the post-release FH workflow and analytics disclosure updates deployed on 3 December 2026.
+- [Current verification record](./validation.md) records the latest tested commit and CI evidence. The current main build is not a separately tagged release.
