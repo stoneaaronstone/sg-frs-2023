@@ -11,6 +11,14 @@
 
 **Release disposition: v1.9.0 merged to `main` and deployed through GitHub Pages.** No unresolved critical/high-severity defect was identified within the tested code paths after the fixes below. This project does not make independent clinician sign-off or an HSA determination a software-release gate. The exact merged commit passed post-merge regression CI. The existing source register and attribution remain part of the release documentation. Maintainer-reported Android/iOS acceptance is recorded below. This audit does not make a legal or regulatory classification claim.
 
+## v1.9.1 post-release polish audit
+
+**Changes:** The initial LDL-C recommendation markup now starts in an explicit incomplete state rather than displaying a lifestyle-first <3.4 mmol/L target before assessment. Cockcroft–Gault helper labels now refer to Step 1. The single shared CrCl calculator is prioritised in the Step 6 plan/safety host when a selected or current statin has renal-dose considerations; it remains available in Step 7 for fibrate initiation when no statin CrCl context takes priority.
+
+**Safety / scope:** This is presentation and workflow prioritisation only. It does not change target calculation, medication selection, renal thresholds or the optional/non-blocking status of CrCl. There remains exactly one CrCl calculator and one shared input/state set.
+
+**Regression coverage added:** Initial pending recommendation state, corrected step references, shared calculator uniqueness, and Step 6 statin-context priority. The updated test suite and production deployment must pass before this patch is considered complete.
+
 ## Authoritative references checked
 
 1. **ACE Clinical Guideline:** [Lipid management: focus on cardiovascular risk ACG](https://www.ace-hta.gov.sg/healthcare-professionals/acg/lipids-title-test/) — current webpage last updated 4 August 2026; risk stratification, LDL-C targets, statin intensity, ASCVD/FH, DM/CKD, primary prevention and TG guidance.
