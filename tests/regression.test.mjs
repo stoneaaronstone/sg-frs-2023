@@ -1721,6 +1721,8 @@ test("existing simvastatin 80 mg follows the restricted long-term exception and 
   assert.match(elements.ldlDecisionOutput.innerHTML, /restricted long-term-use exception/);
   assert.match(elements.treatmentStrategyOutput.innerHTML, /Do not increase simvastatin/);
   assert.match(elements.treatmentStrategyOutput.innerHTML, /ezetimibe 10 mg once daily/);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /If eGFR &lt;60.*ezetimibe.*caution with doses &gt;20 mg\/day/);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /do not infer it from Cockcroft–Gault CrCl/);
   assert.equal(elements.treatmentOptionsCard.hidden, false);
 });
 
