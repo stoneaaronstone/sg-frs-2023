@@ -576,6 +576,41 @@ test("FH-specific cardiovascular risk assessment is disclosed only for the FH pa
   assert.equal(functions.isSgFrsNotApplicable(true), true, "ASCVD remains an SG-FRS exclusion");
 });
 
+test("LDL input uses strict numeric parsing and rejects trailing non-numeric characters", () => {
+  const start = inlineScript.indexOf('document.getElementById("ldlInput").addEventListener("input"');
+  const end = inlineScript.indexOf('document.getElementById("crclInput").addEventListener("input"', start);
+  const handler = inlineScript.slice(start, end);
+  assert.match(handler, /const v = Number\(raw\)/);
+  assert.doesNotMatch(handler, /parseFloat\(raw\)/);
+  assert.equal(Number("3.6abc"), NaN);
+  assert.equal(Number("3.6"), 3.6);
+});
+
+test("shared age edits defer CrCl invalidation until change is committed", () => {
+  assert.match(inlineScript, /sharedCurrentAge"\)\.addEventListener\("input", syncCgDemographics\)/);
+  assert.match(inlineScript, /sharedCurrentAge"\)\.addEventListener\("change", \(\) => \{ syncCgDemographics\(\); invalidateAppliedCrclForCalculatorChange\(\); \}\)/);
+});
+
+test("CrCl summary uses the same formatted value as the main CrCl record", () => {
+  assert.match(inlineScript, /\| CrCl: \$\{state\.crcl !== null && Number\.isFinite\(state\.crcl\) \? formatCrclDisplay\(state\.crcl, state\.crclBand\) : "Not entered"\}/);
+});
+
+test("shared CrCl card preserves focus during host relocation and has no dead apply control", () => {
+  assert.match(inlineScript, /card\.contains\(document\.activeElement\)/);
+  assert.match(inlineScript, /restored\?\.focus\(\{ preventScroll: true \}\)/);
+  assert.doesNotMatch(html, /id="applyCrclBtn"/);
+  assert.doesNotMatch(inlineScript, /applyCrclButton/);
+});
+
+test("DLCN zero-point assessment is labelled as started rather than incomplete", () => {
+  assert.match(inlineScript, /d\.assessed && d\.total === 0 \? "Assessment started · 0 points"/);
+});
+
+test("FH trigger variable explicitly includes possible FH", () => {
+  assert.match(inlineScript, /function isFhAssessmentPending\(possibleOrHigherFH = deriveDlcNTriggeredFH\(\)\)/);
+  assert.doesNotMatch(inlineScript, /probableOrDefiniteFH/);
+});
+
 test("SG-FRS endpoint limitation is explicit: myocardial infarction and coronary death, not ischaemic stroke", () => {
   assert.match(html, /SG-FRS estimates 10-year myocardial infarction and coronary death risk/);
   assert.match(html, /does not include ischaemic stroke/);
@@ -1507,7 +1542,7 @@ test("confirmed FH bypasses diagnostic screening while severe untreated, treated
   assert.ok(inlineScript.includes("function renderUnsafe()"));
   assert.ok(inlineScript.includes("syncFhExpandedState();"));
   assert.ok(inlineScript.includes("fhManualOverride = !fhExpanded"));
-  assert.ok(inlineScript.includes("fhScreenTriggered = Boolean(!state.excl.fh && (currentUntreatedSevere || currentTreatedSevere || historicalUntreatedSevere || probableOrDefiniteFH || fhManualOverride === true))"));
+  assert.ok(inlineScript.includes("fhScreenTriggered = Boolean(!state.excl.fh && (currentUntreatedSevere || currentTreatedSevere || historicalUntreatedSevere || possibleOrHigherFH || fhManualOverride === true))"));
   assert.ok(inlineScript.includes("setSectionInteractiveHidden(fhCard, !fhScreenTriggered)"));
   assert.match(inlineScript, /if \(severeSources\.length && document\.getElementById\("exclFh"\)\?\.checked !== true\)/);
 });
