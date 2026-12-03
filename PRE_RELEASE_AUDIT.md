@@ -4,7 +4,7 @@
 **Candidate:** v1.9.3  
 **Assessment date:** 3 December 2026 (Singapore time)  
 **Latest published release:** v1.8.0  
-**Candidate commit:** `fd5dd65ba573d0bfd8f7579e7b86ffab29016753` on `main`; Pages deployment run `47095949340` succeeded  
+**Candidate commit:** `f7620d0d7cc4e9e0ffed30e7275ae4fe48e69d3b` on `main`; regression run `47099282733` passed (141/141) and Pages deployment run `47099282753` succeeded  
 **Purpose:** provide a traceable engineering and clinical-source verification record. This is not an independent clinical endorsement, regulatory determination or guarantee of defect-free software.
 
 ## 1. Executive disposition
@@ -17,7 +17,7 @@ The application has also been tested on Android and iOS devices. No blocking iss
 
 No independent clinician sign-off is recorded. This limitation is explicit and does not erase the substantial engineering and source-comparison work already performed. It means the project must not describe the candidate as independently clinically validated.
 
-The latest published GitHub Release/tag remains **v1.8.0**. The application source on `main` identifies itself as **v1.9.3** and has been deployed through GitHub Pages from commit `fd5dd65`. It remains an unreleased candidate until the v1.9.3 tag and GitHub Release are created. Live deployment and formal release status are distinct.
+The latest published GitHub Release/tag remains **v1.8.0**. The application source on `main` identifies itself as **v1.9.3**. The code candidate at `f7620d0` passed regression and Pages deployment; later documentation-only commits are being reconciled separately. It remains an unreleased candidate until the v1.9.3 tag and GitHub Release are created. Live deployment and formal release status are distinct.
 
 ## 2. Evidence-backed verification summary
 
@@ -26,13 +26,13 @@ The latest published GitHub Release/tag remains **v1.8.0**. The application sour
 | Singapore clinical-source analysis | Dated source-to-code verification log in [SOURCES.md](./SOURCES.md), including ACE ACG v1.1, ACE Supplement 1, SG-FRS-2023 score sheets, MOH FH programme materials, DLCN criteria, Singapore product information and Cockcroft–Gault references | Substantial rule-level comparison is documented; recheck source currency at the final release SHA |
 | Calculation and rule implementation | Source register identifies SG-FRS point tables, ethnicity/sex mappings, DLCN group scoring, LDL-C thresholds/targets, CrCl calculation and medicine-specific prompts | Reviewed rules are documented; this does not establish correctness for every conceivable input or clinical context |
 | Synthetic-case and regression testing | Project-authored tests cover enumerated SG-FRS tables, all 24,000 encoded patient-input combinations, pathways, boundary values, incomplete states and state transitions; latest merged-main baseline is 141 passed, 0 failed | Strong automated evidence for the encoded/tested domain; not exhaustive testing of every conceivable clinical context or unrepresented input |
-| CI | [Candidate PR run 47095132761](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47095132761); [merged-main regression run 47095949361](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47095949361) | 141 tests passed, 0 failed on the PR candidate and again on merged `main` commit `fd5dd65`. |
-| Pages deployment and artifact | [Merged-main deployment run 47095949340](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47095949340); artifact SHA-256 `8878b2fb5aec0ff600e250df8c225d015d08bbd35a44b409b2deec806ee2e702` | Build and deployment succeeded. The downloaded artifact was inspected: expected favicon/Apple/PWA/maskable/social PNGs were present at 48, 180, 192, 512, 512 and 1200×630 sizes; manifest points to revision `1.9.11`; service-worker cache is `v39`. This verifies the build artifact, not every browser/launcher cache. |
+| CI | [Latest merged-main regression run 47099282733](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47099282733) | 141 tests passed, 0 failed on merged `main` commit `f7620d0`. |
+| Pages deployment and artifact | [Merged-main deployment run 47099282753](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47099282753); artifact SHA-256 `8878b2fb5aec0ff600e250df8c225d015d08bbd35a44b409b2deec806ee2e702` | Build and deployment succeeded. The downloaded artifact was inspected: expected favicon/Apple/PWA/maskable/social PNGs were present at 48, 180, 192, 512, 512 and 1200×630 sizes; manifest points to revision `1.9.11`; service-worker cache is `v39`. This verifies the build artifact, not every browser/launcher cache. |
 | Android and iOS | Application tested on Android and iOS devices | No blocking issues identified during the reported testing; testing does not exclude undiscovered or device-specific defects |
 | Independent clinical review | No signed independent review record supplied | Not completed / not claimed |
 | Formal release | No v1.9.3 tag or GitHub Release | Not released |
 
-The 141-test result is tied to the exact candidate and merged-main commits cited above. The merged-main Pages workflow verifies the build/deployment path, and the generated artifact was inspected; it does not prove every device, browser cache or social-preview crawler will refresh identically.
+The 141-test result and successful Pages deployment are tied to code candidate commit `f7620d0d7cc4e9e0ffed30e7275ae4fe48e69d3b`. Subsequent documentation-only reconciliation commits do not change application code; their own CI and Pages workflows must pass before the formal release is tagged. The generated artifact inspection recorded above applies to the earlier inspected artifact; the latest deployment confirms the build/deployment path, but does not by itself repeat the artifact-level inspection or prove every device, browser cache or social-preview crawler will refresh identically.
 
 ## 3. Clinical-source verification basis
 
