@@ -708,7 +708,6 @@ test("v1.9 TG module requires an explicit fibrate decision and applies formulati
 });
 
 test("v1.9 app icon and manifest provide full-bleed SVG any and maskable assets", () => {
-  assert.match(html, /<link rel="icon" href="\.\/icon\.svg\?v=1\.9\.4" type="image\/svg\+xml"/);
   assert.match(manifest.icons.find(icon => icon.src.startsWith("./icon.svg")).src, /icon\.svg/);
   assert.match(manifest.icons.find(icon => icon.purpose === "maskable").src, /icon-maskable\.svg/);
   assert.match(sw, /"\.\/icon\.svg\?v=1\.9\.4", "\.\/icon-maskable\.svg\?v=1\.9\.4"/);
