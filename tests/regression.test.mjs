@@ -1241,7 +1241,8 @@ test("TG assessment reads the same shared CrCl value and flags fenofibrate contr
   const tgStart = inlineScript.indexOf("function updateTriglycerideDecision()");
   const tgEnd = inlineScript.indexOf("\n  function ", tgStart + 10);
   const tgSource = inlineScript.slice(tgStart, tgEnd);
-  assert.ok(tgSource.indexOf('crclBand === "lt30"') < tgSource.indexOf("if (!secondaryReviewed)"));
+  assert.ok(tgSource.indexOf("if (!secondaryReviewed)") < tgSource.indexOf("if (!startFibrate?.checked)"));
+  assert.ok(tgSource.indexOf("if (!startFibrate?.checked)") < tgSource.indexOf('crclBand === "lt30"'));
   assert.match(tgSource, /Fenofibrate contraindicated: CrCl &lt;30 mL\/min/);
 });
 
