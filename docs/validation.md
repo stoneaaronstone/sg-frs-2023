@@ -34,7 +34,9 @@ The latest applicable ACE/MOH guideline materials were reviewed and re-verified 
 ## 3. Automated evidence
 
 Recorded baseline:
-- **141 regression tests passed; 0 failed** on the final release commit `366af659951cccec2370cf2ebb21f08adb92686a`.
+- **Published release baseline:** 141 regression tests passed; 0 failed on release commit `366af659951cccec2370cf2ebb21f08adb92686a`.
+- **Post-release `main` verification:** 142 regression tests passed; 0 failed on commit `72a3fff38a458eb0ccd6b8aa023ebd3a5dcfbc49` ([workflow 47106267700](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47106267700)).
+- **Post-release Pages deployment:** succeeded for the same `main` commit ([workflow 47106267660](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47106267660)). The dialysis-pathway correction is deployed from `main`; it has not been assigned a new release tag.
 - Final-main regression workflow: [47100988669](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47100988669), commit `366af659951cccec2370cf2ebb21f08adb92686a`.
 - Final-main Pages deployment: [47100988583](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47100988583), same commit.
 - The earlier generated artifact inspection recorded in [PRE_RELEASE_AUDIT.md](../PRE_RELEASE_AUDIT.md) is tied to its separately identified artifact run; it is not represented as a fresh independent inspection of every browser cache.
@@ -115,6 +117,6 @@ For a more reproducible record, retain device model, OS version, browser version
 
 ## 8. Acceptance status
 
-**v1.9.3 is published. Engineering verification and release workflows passed on the tagged commit; the limitations below remain.**
+**v1.9.3 is the latest published release.** Post-release dialysis-pathway changes are on `main` and deployed to GitHub Pages, with 142/142 regression tests passing on the current main commit; those changes are not yet represented by a new release tag. The limitations below remain.
 
 The project has performed extensive source analysis, rule mapping, calculation checks, synthetic patient-scenario testing and automated regression coverage. Results from the scenarios exercised were consistent with expected results derived from the reviewed official guidance. The latest applicable ACE/MOH guideline materials were reviewed and re-verified during this review cycle. The application was tested on Android and iOS devices, with no blocking issues identified during that testing. Independent clinician sign-off is not recorded. Testing cannot exclude undiscovered defects or guarantee correct behaviour in every possible clinical scenario. The stable v1.9.3 GitHub Release is published at [the official release page](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.3). Post-release smoke testing should be recorded separately. Publication does not close the outstanding independent-review, regulatory, security, accessibility or licensing assurance items.

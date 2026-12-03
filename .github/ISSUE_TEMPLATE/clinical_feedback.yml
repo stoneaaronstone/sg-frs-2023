@@ -15,7 +15,7 @@ body:
     attributes:
       label: Application version
       description: Copy the version displayed in the application.
-      placeholder: "v1.9 PREVIEW (or version shown in app)"
+      placeholder: "e.g. v1.9.3 — copy the exact version displayed in the app"
     validations:
       required: true
   - type: dropdown

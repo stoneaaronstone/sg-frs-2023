@@ -10,7 +10,7 @@
 | Live application | https://stoneaaronstone.github.io/sg-frs-2023/ |
 | Source repository | https://github.com/stoneaaronstone/sg-frs-2023 |
 | Latest published release | **[v1.9.3](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.3)** |
-| Main-branch application version | **v1.9.3 — released** |
+| Main-branch application version | **v1.9.3 code line; latest post-release fixes are deployed from `main`** |
 | Development preview snapshot | https://stoneaaronstone.github.io/sg-frs-2023/preview/v1.9/index.html |
 | Changelog | [CHANGELOG.md](./CHANGELOG.md) |
 | Clinical source register | [SOURCES.md](./SOURCES.md) |
@@ -73,7 +73,7 @@ The Pages workflow derives PNG/ICO assets from the canonical SVG artwork for bro
 
 ## 5. Verification status
 
-The application has undergone extensive source-to-implementation analysis, calculation checks, synthetic patient-scenario testing and boundary testing. Expected results for the scenarios exercised were consistent with the reference results derived from the reviewed official guidance. The latest applicable ACE/MOH guideline materials were reviewed and re-verified during this review cycle. The app was tested on Android and iOS devices, with no blocking issues identified during that testing. The recorded automated baseline is **141 regression tests passed, 0 failed**, with a successful Pages deployment for the recent icon-compatibility change. Testing cannot exclude undiscovered defects, device-specific issues or incorrect behaviour outside the scenarios exercised; independent clinician sign-off has not been obtained.
+The application has undergone extensive source-to-implementation analysis, calculation checks, synthetic patient-scenario testing and boundary testing. Expected results for the scenarios exercised were consistent with the reference results derived from the reviewed official guidance. The latest applicable ACE/MOH guideline materials were reviewed and re-verified during this review cycle. The app was tested on Android and iOS devices, with no blocking issues identified during that testing. The published v1.9.3 release commit passed **141/141 regression tests**. After publication, the dialysis-pathway correction was committed to `main`; its latest regression workflow passed **142/142 tests** ([workflow](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47106267700)) and the corresponding GitHub Pages deployment succeeded ([workflow](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47106267660)). These post-release fixes are deployed from `main` but are not a separately tagged release. Testing cannot exclude undiscovered defects, device-specific issues or incorrect behaviour outside the scenarios exercised; independent clinician sign-off has not been obtained.
 
 The [release-readiness assessment](./PRE_RELEASE_AUDIT.md) identifies completed evidence, limitations and outstanding release gates. A green CI result is necessary but not sufficient for release.
 
@@ -117,7 +117,7 @@ See [Release management](./docs/release-process.md).
 
 ## 9. Feedback, vulnerabilities and intellectual property
 
-- Clinical/functional feedback: [GitHub Issues](https://github.com/stoneaaronstone/sg-frs-2023/issues).
+- Clinical/functional feedback: [Open a clinical feedback or bug-report issue](https://github.com/stoneaaronstone/sg-frs-2023/issues/new?template=clinical_feedback.yml). The form asks for the exact application version shown in the app; use synthetic, non-identifiable examples only. [Browse existing issues](https://github.com/stoneaaronstone/sg-frs-2023/issues).
 - Security reports: follow [SECURITY.md](./SECURITY.md) and use private vulnerability reporting where enabled.
 
 Never submit patient-identifiable data or confidential information. Issues are public by default.
