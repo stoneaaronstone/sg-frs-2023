@@ -1,3 +1,10 @@
+## [1.9.3] — 3 December 2026
+
+### PWA icon refresh
+- Version all manifest icon URLs, the browser favicon and the Apple touch icon with ?v=1.9.3 so browsers and installed-app managers can detect updated icon resources rather than relying on stale same-URL metadata.
+- Update the service-worker precache and cache key to v33; no clinical logic, calculation, threshold or recommendation changed.
+- Existing Android installations may refresh after the browser processes the updated manifest; some launchers require user confirmation. Existing iOS Home Screen icons may require removing and re-adding the web app to refresh. Reinstall only after considering any locally stored app preferences.
+
 ## Repository maintenance — 3 December 2026
 
 ### GitHub Actions / Pages
