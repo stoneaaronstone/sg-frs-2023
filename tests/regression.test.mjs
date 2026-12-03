@@ -983,7 +983,7 @@ test("DLCN unassessed domains remain incomplete and are not silently scored as n
 
 test("DLCN known minimum score of 3 still activates possible-FH consideration", () => {
   const fields = {
-    fhUntreatedLdl: { value: "5.0" }, ldlInput: { value: "" },
+    fhUntreatedLdl: { value: "5.0" }, fhHistoricalUntreated: { checked: true }, ldlInput: { value: "" },
     fhFamily: { value: "" }, fhClinical: { value: "" }, fhPhysical: { value: "" }, fhGenetic: { checked: false }
   };
   const { functions } = loadFunctions(["deriveDlcNTriggeredFH"], {
@@ -1017,7 +1017,7 @@ test("FH lower-intensity target does not require routine subclinical atheroscler
 });
 
 
-test("one documented pre-treatment LDL-C input feeds DLCN scoring and the treated-patient GAC threshold", () => {
+test("one historical LDL-C input feeds GAC eligibility and DLCN only when confirmed untreated", () => {
   assert.match(html, /id="previousUntreatedLdlPanel" class="fh-panel" hidden/);
   assert.match(html, /id="fhUntreatedLdl"/);
   assert.match(html, /id="fhHistoricalGacVerified"/);
