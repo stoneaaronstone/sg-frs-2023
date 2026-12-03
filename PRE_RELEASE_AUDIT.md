@@ -1,3 +1,11 @@
+## v1.9.2 patch audit — 3 December 2026
+
+- Moved the historical LDL-C panel into the treatment-status panel, directly after the treated / untreated selector. Existing input IDs, values, untreated confirmation and MOH GAC verification logic are retained.
+- The renal guidance box now renders only when it contains actual renal guidance. Current-regimen interaction warnings remain in the interaction panel and are not suppressed.
+- The simvastatin–amlodipine 20 mg/day ceiling and 40 mg dose-exceeded warning are unchanged. No medication safety override, SG-FRS calculation, target, DLCN rule or ACE treatment threshold was changed.
+- Regression coverage added for DOM ordering and empty renal guidance suppression. Service-worker cache bumped to v31.
+- Release status: source and regression CI must pass; live Pages deployment must be independently confirmed before describing v1.9.2 as live.
+
 # Release audit report — v1.9.0
 
 **Audit date:** 3 December 2026 (Singapore time)  
