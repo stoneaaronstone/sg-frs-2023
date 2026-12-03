@@ -1179,7 +1179,7 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
   assert.match(inlineScript, /eGFR is &lt;60 mL\/min\/1\.73 m²/);
   assert.match(inlineScript, /Cockcroft–Gault CrCl is not interchangeable with eGFR/);
   assert.match(inlineScript, /if \(rosu && crclValid && state\.crclBand === "lt30"\) \{\s*doses = \[\];/);
-  assert.match(inlineScript, /state\.crclBand === "30to59"[\s\S]*?Number\(match\[1\]\) <= 20/);
+  assert.match(inlineScript, /state\.crclBand === "30to59"[\s\S]*?Number\.parseFloat\(dose\) <= 20/);
   assert.match(inlineScript, /if \(lova\) doses = doses\.filter\(\(dose\) => Number\.parseFloat\(dose\) < 80\)/);
   assert.match(inlineScript, /Lovastatin 80 mg\/day is not offered for initiation or titration/);
   assert.match(inlineScript, /ACE restricts 80 mg\/day to patients already taking it long-term without evidence of myopathy/);
@@ -1754,7 +1754,7 @@ test("rosuvastatin remains available without CrCl but enforces known renal contr
   assert.match(inlineScript, /if \(rosu\) \{\s*if \(!crclValid\)[\s\S]*?CrCl assessment is optional/);
   assert.match(inlineScript, /CrCl &lt;30 mL\/min — ACE Supplement 1 lists rosuvastatin as contraindicated[\s\S]*?No rosuvastatin dose options are offered/);
   assert.match(inlineScript, /CrCl 30–59 mL\/min — ACE Supplement 1 advises not to use rosuvastatin doses above 20 mg\/day/);
-  assert.match(inlineScript, /state\.crclBand === "30to59"[\s\S]*?Number\(match\[1\]\) <= 20/);
+  assert.match(inlineScript, /state\.crclBand === "30to59"[\s\S]*?Number\.parseFloat\(dose\) <= 20/);
   assert.doesNotMatch(inlineScript, /Renal assessment needed:<\/strong> Enter or calculate CrCl before assessing rosuvastatin dose optimisation/);
 });
 
