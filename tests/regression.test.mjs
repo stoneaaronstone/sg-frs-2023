@@ -2256,3 +2256,96 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
   assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
 });
+
+
+test("current-regimen optimiser respects ACE interaction caps, avoid advice and non-cap cautions", () => {
+  function runCase({ statin, dose, medicines = [], maxDoseMg = null, blocked = false, notes = [], ezetimibe = false, treatmentPill = "Moderate intensity" }) {
+    const elements = {
+      ldlDecisionCard: { hidden: true },
+      ldlDecisionOutput: { innerHTML: "" },
+      ldlDecisionPill: { textContent: "" },
+      currentTherapyCard: { hidden: true },
+      currentStatin: { value: statin },
+      currentStatinDose: { value: dose + " mg" },
+      currentEzetimibe: { checked: ezetimibe },
+      currentHighIntensityNotTolerated: { checked: false },
+      currentTherapyPrompt: { textContent: "" },
+      treatmentOptionsCard: { hidden: true },
+      treatmentStrategyOutput: { innerHTML: "" }
+    };
+    const { updateLdlTreatmentDecision } = loadFunctions(["updateLdlTreatmentDecision"], {
+      document: {
+        getElementById: (id) => elements[id] || { value: "", checked: false, hidden: false, innerHTML: "", textContent: "" },
+        querySelectorAll: (selector) => selector === "#interactionMedicines input:checked" ? medicines.map((value) => ({ value })) : []
+      },
+      state: { crclBand: "ge60", crcl: 90 },
+      ldlTreatmentStatus: "treated",
+      currentTherapyDuration: "adequate",
+      getStatinInteractionDoseRule: () => ({ blocked, maxDoseMg, notes })
+    });
+    updateLdlTreatmentDecision(4.2, 2.6, "SG-FRS 10–20%", false, treatmentPill);
+    return elements;
+  }
+
+  const lovastatinAt20 = runCase({
+    statin: "lovastatin",
+    dose: 20,
+    medicines: ["amlodipine"],
+    notes: ["Monitor signs and symptoms of myopathy; consider limiting lovastatin to 20 mg daily."]
+  });
+  assert.match(lovastatinAt20.ldlDecisionOutput.innerHTML, /consider limiting lovastatin to 20 mg daily/i);
+  assert.match(lovastatinAt20.ldlDecisionOutput.innerHTML, /not a formal dose cap/i);
+  assert.match(lovastatinAt20.treatmentStrategyOutput.innerHTML, /alternative statin or add-on therapy/i);
+
+  const lovastatinAt10 = runCase({
+    statin: "lovastatin",
+    dose: 10,
+    medicines: ["amlodipine"],
+    notes: ["Monitor signs and symptoms of myopathy; consider limiting lovastatin to 20 mg daily."]
+  });
+  assert.match(lovastatinAt10.treatmentStrategyOutput.innerHTML, /increase lovastatin to 20 mg/i);
+
+  const simvastatinAt20 = runCase({
+    statin: "simvastatin",
+    dose: 20,
+    medicines: ["amlodipine"],
+    maxDoseMg: 20,
+    notes: ["Do not exceed simvastatin 20 mg daily with amlodipine."]
+  });
+  assert.match(simvastatinAt20.treatmentStrategyOutput.innerHTML, /ezetimibe/i);
+  assert.doesNotMatch(simvastatinAt20.treatmentStrategyOutput.innerHTML, /increase simvastatin/i);
+
+  const simvastatinAt40 = runCase({
+    statin: "simvastatin",
+    dose: 40,
+    medicines: ["amlodipine"],
+    maxDoseMg: 20,
+    notes: ["Do not exceed simvastatin 20 mg daily with amlodipine."]
+  });
+  assert.match(simvastatinAt40.ldlDecisionOutput.innerHTML, /exceeds an ACE interaction-specific maximum of 20 mg\/day/i);
+
+  const blockedCombination = runCase({
+    statin: "simvastatin",
+    dose: 20,
+    medicines: ["clarithromycin"],
+    blocked: true,
+    notes: ["Avoid concomitant use; temporarily withhold simvastatin while clarithromycin is used."]
+  });
+  assert.match(blockedCombination.ldlDecisionOutput.innerHTML, /ACE interaction review required/i);
+
+  const highIntensityRosuvastatinCapped = runCase({
+    statin: "rosuvastatin",
+    dose: 5,
+    medicines: ["gemfibrozil"],
+    maxDoseMg: 10,
+    notes: ["Avoid the combination where possible; if gemfibrozil is essential, rosuvastatin 10 mg daily may be considered."],
+    treatmentPill: "High-intensity statin"
+  });
+  assert.match(highIntensityRosuvastatinCapped.treatmentStrategyOutput.innerHTML, /alternative high-intensity statin/i);
+  assert.doesNotMatch(highIntensityRosuvastatinCapped.treatmentStrategyOutput.innerHTML, /rosuvastatin to 20 mg/i);
+
+  const interactionChangeHandler = inlineScript.slice(
+    inlineScript.indexOf('document.querySelectorAll("#interactionMedicines input")')
+  );
+  assert.match(interactionChangeHandler, /renderUnsafe\(\)/);
+});
