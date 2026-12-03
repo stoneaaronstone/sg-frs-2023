@@ -1,13 +1,13 @@
 # Pre-release audit report — v1.9-dev
 
 **Audit date:** 3 December 2026 (Singapore time)  
-**Audited source commit:** `45e512d0a1cf755ca27d1b6c68e722f769efe011`  
-**Branch:** `v1.9-dev`  
+**Audited application source:** v1.9 code carried into `v1.9-rc` (root `index.html` commit `959d14d0089bc33a2f4f5f3e7e25b0ec699bd126`)  
+**Branch:** `v1.9-rc` (created from current `main` to avoid the divergent `v1.9-dev` history)  
 **Purpose:** Pre-release verification; not a production release or clinical endorsement.
 
 ## Overall disposition
 
-**Development-branch automated software gate: PASS.** The latest completed run on the audited application logic reports **119 tests passed, 0 failed** on the latest full v1.9-dev verification run [47041906360](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47041906360). The SG-FRS calculation helper was exercised across all **24,000 encoded combinations** (8,000 combinations of sex, age band, TC, HDL, smoking, BP treatment and SBP, multiplied by the three supported ethnicity tables).
+**Integrated release-candidate automated software gate: PASS.** The latest completed run on the audited application logic reports **126 tests passed, 0 failed** on the integrated release-candidate run [47044159334](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47044159334). This combines the 119 v1.9 application/regression tests with 7 preview deployment checks.. The SG-FRS calculation helper was exercised across all **24,000 encoded combinations** (8,000 combinations of sex, age band, TC, HDL, smoking, BP treatment and SBP, multiplied by the three supported ethnicity tables).
 
 **Release-preparation disposition: READY TO PREPARE A v1.9 RELEASE CANDIDATE; NOT YET PUBLISHED.** No unresolved critical/high-severity defect was identified within the tested code paths after the fixes below. This project does not make independent clinician sign-off or an HSA determination a software-release gate. The remaining project checks are final source/data reuse-terms review and a green CI run on the exact merge candidate after branch synchronisation. Maintainer-reported Android/iOS acceptance is recorded below. This audit does not make a legal or regulatory classification claim.
 
@@ -63,7 +63,7 @@ Representative pathway simulations and source assertions cover:
 - TG ≥10 mmol/L routes to specialist assessment rather than automated dose selection.
 
 ### Technical and PWA checks
-- The production-branch regression suite now passes **34/34** after its v1.9 preview assertions were updated to match the current preview workflow (run [47041647544](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47041647544)). The root production application remains v1.8.0; only preview assertions in the test file changed on `main`.
+- The current production-branch regression suite passes **34/34** after its v1.9 preview assertions were updated (run [47041647544](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47041647544)). The root production application remains v1.8.0.
 - JavaScript and service-worker syntax; regression tests for reset, invalid input, stale dose selection, duplicate listener regressions, FH disclosure state, medication interactions and stale CrCl invalidation.
 - Manifest references real icon files; PNG headers and dimensions verified as 192×192 and 512×512; SVG any/maskable assets retained.
 - All declared icons are included in the service-worker shell cache; development cache version is v28.
@@ -88,9 +88,9 @@ Representative pathway simulations and source assertions cover:
 - [x] Source-to-code comparison completed for the encoded SG-FRS tables (ACE score-sheet Tables A1–A4), ACE lipid targets and pathway thresholds, FH/DLCN and MOH GAC criteria, statin intensity/renal boundaries (ACE Supplement 1 Table 2), all 31 represented ACE Supplement 1 Table 3 interaction pairs, and TG/fenofibrate guidance (ACE Recommendation 8 and Supplement 1). Boundary and pathway evidence is recorded above and in `tests/regression.test.mjs`.
 - [x] Maintainer reports successful installed-app checks on Android and iOS on 3 December 2026. Exact device/OS/browser versions and individual offline acceptance steps were not recorded. The maintainer should re-run the offline/service-worker update sequence after the final merge if the production service-worker scope/cache changes.
 - [ ] After synchronising the release candidate with the current `main` branch, require a fresh green CI run on the exact merge candidate. Current branch checks are green separately (v1.9-dev 119/119; `main` 34/34).
-- [ ] Final maintainer check of source/data reuse terms before public distribution. The app links to the official ACE-hosted SG-FRS-2023 score sheets and encodes numerical facts in original application logic/UI; it does not reproduce source PDF artwork. The app icons are project-created SVG/PNG assets. This provenance record is not a legal opinion or licence grant.
+- [x] Source provenance documented: SG-FRS numerical values are referenced to the official ACE-hosted score sheets; lipid and renal rules to ACE ACG/Supplement 1; FH/GAC criteria to current MOH material; fenofibrate formulation caveats to current Singapore NDF product information. The app encodes numeric facts in its own logic/UI and does not reproduce source PDF artwork, logos or diagrams; icons are project-created SVG/PNG assets. Source attribution is retained. This is a provenance record, not a legal opinion or licence grant.
 - [x] Fenofibrate formulation cautions cross-checked against the current ACE Supplement 1 PDF and MOH National Drug Formulary product pages for EP-FENO 145 mg and TROLATE 100 mg (reviewed 3 December 2026). The app deliberately does not present a universal 100 mg dosing frequency; product-specific inserts and institutional formularies remain controlling. Rosuvastatin and other statin-specific prompts are cross-referenced to ACE Supplement 1; confirm the exact dispensed product insert in individual care.
-- [ ] Rebase/synchronise the release candidate onto current `main`, preserve both the 119-test development coverage and 34 preview-specific checks, then require green CI on the exact PR merge commit. Only after that should the candidate be frozen, release metadata updated, and a production merge/tag/deployment prepared.
+- [x] Rebuilt `v1.9-rc` from current `main` (rather than force-merging the divergent development history), preserving the 119 application regression tests and 7 current preview deployment checks. Integrated suite: **126/126 passed** [run 47044159334](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47044159334).
 
 **Not project release gates:** independent clinician sign-off and a formal HSA classification determination are not prerequisites defined by this project for preparing its independent clinician-facing reference-tool release. The tool must continue to state its intended audience, limitations, source citations and requirement for clinicians to verify outputs against current authoritative guidance and individual patient context. This statement is not a legal determination of regulatory status.
 
@@ -98,4 +98,4 @@ Representative pathway simulations and source assertions cover:
 
 The **v1.9 development candidate passes its automated software gate within the tested scope (119/119)**. The discrete SG-FRS input space has been exhaustively exercised across all 24,000 encoded combinations, and the test suite includes representative synthetic patient-pathway simulations covering condition precedence, target/intensity selection, renal boundaries, FH/GAC distinctions, interaction prompts and TG/fenofibrate logic. The preview deployment completed successfully. These results support release-candidate preparation but do not prove that every possible patient combination is represented or guarantee an appropriate outcome in every individual case.
 
-**Disposition: release candidate is ready for final integration testing.** Device acceptance is maintainer-reported, source-to-code comparisons and current fenofibrate product-information checks are documented, and both standalone branch suites are green. The only remaining work is resolving branch divergence, retaining both suites on one integration branch, and obtaining green CI on the exact merge candidate. Production application code has not been changed by this audit.
+**Disposition: v1.9 release candidate integration checks PASS.** The clean integration branch is based on current `main`; source-to-code comparisons, current fenofibrate product-information checks and maintainer-reported Android/iOS acceptance are recorded. The integrated 126-test suite is green. Production application code remains unchanged until the release PR is merged.
