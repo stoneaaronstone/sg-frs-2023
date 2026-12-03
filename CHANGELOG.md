@@ -27,6 +27,7 @@ All notable application changes are documented here. Dates use the release date 
 - Add full-bleed SVG and maskable PWA icons plus standard 192×192 and 512×512 PNG manifest icons; precache all declared icons for offline use.
 - Keep LDL-C target attainment distinct from pharmacotherapy indication. In low-risk patients, an LDL-C of 3.4–4.1 mmol/L is not an automatic statin indication; persistent LDL-C >4.1 mmol/L despite intensive lifestyle changes prompts a risk-benefit discussion.
 - Prevent moderate-intensity ACE pathways (e.g. non-dialysis CKD, uncomplicated DM and intermediate risk) from automatically escalating atorvastatin or rosuvastatin into high-intensity doses; retain high-intensity optimisation for pathways that call for it.
+- Apply the pitavastatin renal dose band at the exact ACE CrCl range of 15–60 mL/min (including 15–29); only CrCl <15 mL/min is outside that dose band.
 - Keep fenofibrate CrCl assessment optional and non-blocking in the tool, while explicitly warning that renal function remains unassessed when blank and applying formulation-specific ACE guidance when supplied.
 - Validate current and historical LDL-C against the accepted input range before evaluating the >4.9 mmol/L FH-assessment trigger or ≥5.5 mmol/L MOH GAC threshold.
 
