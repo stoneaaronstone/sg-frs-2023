@@ -986,6 +986,78 @@ test("rosuvastatin dose selector removes doses above 20 and all options at contr
   assert.match(capped.elements.treatmentDoseStatus.textContent, /doses above 20 mg\/day are removed/);
 });
 
+test("pitavastatin dose options remain available without CrCl and apply the ACE renal band when known", () => {
+  function run(crcl, band) {
+    let doseValue = "4 mg once daily";
+    let doseOptions = ["", "1 mg once daily", "2 mg once daily", "4 mg once daily"].map(value => ({ value }));
+    const doseSelect = {
+      get value() { return doseValue; },
+      set value(value) { doseValue = value; },
+      get options() { return doseOptions; },
+      set innerHTML(markup) {
+        doseOptions = [...markup.matchAll(/<option value="([^"]*)"/g)].map(match => ({ value: match[1] }));
+      }
+    };
+    const medSelect = { value: "pitavastatin", options: [{ value: "" }, { value: "pitavastatin" }] };
+    const elements = {
+      treatmentMedication: medSelect, treatmentDose: doseSelect,
+      treatmentMedicationWrap: { hidden: false }, crclCard: { hidden: false },
+      treatmentDoseCard: { hidden: false }, medicationSafetyCard: { hidden: false },
+      treatmentChoiceNote: { textContent: "" }, treatmentIntensityPill: { textContent: "" },
+      rosuRenalBox: { className: "", innerHTML: "", hidden: false },
+      currentStatin: { value: "none" }, currentStatinDose: { value: "" },
+      currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+      treatmentDoseStatus: { textContent: "" }, treatmentDosePill: { textContent: "" },
+      interactionStatin: { value: "" }, interactionResults: { textContent: "" }
+    };
+    const helpers = loadFunctions(["pitavastatinDoseOptionsForCrCl"]).functions;
+    const globals = {
+      state: { crcl, crclBand: band, ethnicity: "Chinese" },
+      currentStatinIntensity: "moderate",
+      STATIN_DOSE_OPTIONS: { moderate: { pitavastatin: ["1 mg once daily", "2 mg once daily", "4 mg once daily"] } },
+      STATIN_LABELS: { pitavastatin: "Pitavastatin" },
+      document: { getElementById: id => elements[id], querySelectorAll: () => [] },
+      getStatinInteractionDoseRule: () => ({ blocked: false, maxDoseMg: null, notes: [] }),
+      renderStatinInteractionCheck: () => {},
+      updateSelectedTreatmentSummary: () => {},
+      updateCrclContext: () => {},
+      pitavastatinDoseOptionsForCrCl: helpers.pitavastatinDoseOptionsForCrCl
+    };
+    const { functions } = loadFunctions(["updateTreatmentControls"], globals);
+    functions.updateTreatmentControls();
+    return { elements, doseOptions: doseOptions.map(option => option.value), doseValue };
+  }
+  const unassessed = run(null, null);
+  assert.equal(unassessed.elements.treatmentDoseCard.hidden, false);
+  assert.deepEqual(unassessed.doseOptions, ["", "1 mg once daily", "2 mg once daily", "4 mg once daily"]);
+  assert.match(unassessed.elements.rosuRenalBox.innerHTML, /renal safety has not been assessed/i);
+  assert.match(unassessed.elements.treatmentDoseStatus.textContent, /renal review optional/i);
+  const renalBand = run(59.9, "30to59");
+  assert.deepEqual(renalBand.doseOptions, ["", "1 mg once daily", "2 mg once daily"]);
+  const belowBand = run(14.9, "lt30");
+  assert.equal(belowBand.elements.treatmentDoseCard.hidden, true);
+  assert.match(belowBand.elements.treatmentDoseStatus.textContent, /outside the ACE pitavastatin dosing band/i);
+});
+
+test("pitavastatin optimisation continues without CrCl while stating that renal adjustment is unassessed", () => {
+  const elements = {
+    currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true },
+    ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    currentStatin: { value: "pitavastatin" }, currentStatinDose: { value: "1 mg" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+    currentTherapyPrompt: { textContent: "" }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
+    state: { crcl: null, crclBand: null },
+    document: { getElementById: id => elements[id] }
+  });
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "CKD", false, "Moderate intensity");
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /increase pitavastatin from 1 mg to 2 mg/i);
+  assert.match(elements.ldlDecisionOutput.innerHTML, /CrCl has not been entered, so renal-dose adjustment has not been assessed/i);
+});
+
 test("high-intensity intolerance does not block moderate-intensity optimisation in intermediate risk", () => {
   const elements = {
     currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
@@ -1239,13 +1311,13 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
   assert.match(inlineScript, /lovastatin: 80/);
   assert.match(inlineScript, /const statinNeedsCrcl = \[drug, current\]\.some\(statin =>/);
   assert.match(inlineScript, /\["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"\]/);
-  assert.match(inlineScript, /const renalPending = pitava && !crclValid/);
+  assert.match(inlineScript, /const pitavaOutsideAceRange = pitava && crclValid && state\\.crcl < 15/);
 });
 
 test("pitavastatin dose options follow the ACE CrCl 15–60 mL/min band inclusively", () => {
   const { functions } = loadFunctions(["pitavastatinDoseOptionsForCrCl"]);
   const options = (value) => JSON.stringify(functions.pitavastatinDoseOptionsForCrCl(value));
-  assert.equal(options(null), "[]");
+  assert.equal(options(null), JSON.stringify(["1 mg once daily", "2 mg once daily", "4 mg once daily"]));
   assert.equal(options(14.999), "[]");
   assert.equal(options(15), JSON.stringify(["1 mg once daily", "2 mg once daily"]));
   assert.equal(options(29.999), JSON.stringify(["1 mg once daily", "2 mg once daily"]));
@@ -1780,7 +1852,7 @@ test("rosuvastatin intensity options remain available without CrCl and renal gui
   assert.match(inlineScript, /routine maintenance is up to 20 mg/);
   assert.match(inlineScript, /doses above 20 mg require caution and specialist-led individualisation/);
   assert.ok(inlineScript.includes('rosuvastatin:["20 mg once daily","40 mg once daily (ACE high-intensity;'));
-  assert.match(inlineScript, /const renalPending = pitava && !crclValid/);
+  assert.match(inlineScript, /const pitavaOutsideAceRange = pitava && crclValid && state\\.crcl < 15/);
   assert.match(inlineScript, /doseCard\.hidden = !drug \|\| renalPending \|\| pitavaOutsideAceRange/);
   assert.doesNotMatch(inlineScript, /rosu && crclValid && state\.crclBand === "lt30"[^;]*doseCard\.hidden/);
   assert.match(inlineScript, /CrCl assessment is optional in this tool and is not assumed to be normal/);
@@ -1807,7 +1879,7 @@ test("hidden interaction select does not reserve an empty desktop grid column; r
 
 
 test("rosuvastatin remains available without CrCl but enforces known renal contraindication and dose cap", () => {
-  assert.match(inlineScript, /const renalPending = pitava && !crclValid/);
+  assert.match(inlineScript, /const pitavaOutsideAceRange = pitava && crclValid && state\\.crcl < 15/);
   assert.doesNotMatch(inlineScript, /renalBlocked/);
   assert.match(inlineScript, /if \(rosu\) \{\s*if \(!crclValid\)[\s\S]*?CrCl assessment is optional/);
   assert.match(inlineScript, /CrCl &lt;30 mL\/min — ACE Supplement 1 lists rosuvastatin as contraindicated[\s\S]*?No rosuvastatin dose options are offered/);
