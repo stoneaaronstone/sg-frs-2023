@@ -861,6 +861,7 @@
     </div>
     <div class="helper-note">Enter CKD when renal abnormality (eGFR &lt;60 mL/min/1.73m&sup2; and/or ACR &ge;3 mg/mmol) is sustained for &ge;3 months rather than a single isolated reading.</div>
     <div class="exclusion-alert" id="exclusionAlert"></div>
+    <div class="exclusion-alert" id="fhReviewAlert" role="status"></div>
     <div class="fh-grid" style="margin-top:10px;">
       <label class="chk-item"><input type="checkbox" id="dmAdditionalRisk" /><span>DM-specific risk factors present (CKD, multiple microvascular complications, duration &ge;10 years, or persistently above-target glycaemia)</span></label>
       <label class="chk-item"><input type="checkbox" id="ckdDialysis" /><span>CKD: dialysis-dependent</span></label>
@@ -2878,7 +2879,7 @@
 
     updateProgressiveDisclosure(probableOrDefiniteFH);
 
-    const fhReviewAlert = document.getElementById("exclusionAlert");
+    const fhReviewAlert = document.getElementById("fhReviewAlert");
     if (probableOrDefiniteFH && !state.excl.fh) {
       fhReviewAlert.classList.add("show");
       fhReviewAlert.innerHTML = `<strong>DLCN suggests ${dlcn.category.toLowerCase()} FH:</strong> Score ${dlcn.total}. This is a clinical assessment prompt, not a confirmed diagnosis. Review secondary causes, family history and clinical criteria. The app applies the FH management pathway for possible/probable/definite scores; clinician judgement may revise the classification.`;
@@ -3157,7 +3158,7 @@
       `Smoking status: ${state.smoker || "Not selected"}`,
       `BP treatment: ${state.bpTx || "Not selected"}`,
       `Systolic BP band: ${selectedText("sbpSelect")}`,
-      `Measured LDL-C: ${ldl !== null && Number.isFinite(ldl) ? `${formatClinicalNumber(ldl)} mmol/L` : (ldl !== null && !Number.isFinite(ldl) ? "Invalid — correct input" : "Not entered")}`,
+      `Measured LDL-C: ${rawLdl !== null && !Number.isFinite(rawLdl) ? "Invalid — correct input" : (ldl !== null ? `${formatClinicalNumber(ldl)} mmol/L` : "Not entered")}`,
       `Current lipid-lowering status: ${ldlTreatmentStatus || "Not selected"}`,
       `Current statin: ${selectedText("currentStatin")}; dose: ${selectedText("currentStatinDose")}`,
       `Current ezetimibe: ${yesNo("currentEzetimibe")}`,
@@ -3268,7 +3269,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
         const node = document.getElementById(id);
         if (node) node.textContent = "Unavailable";
       });
-      ["exclusionAlert", "ldlFhAlert", "ldlError", "crclError", "cgValidationMsg"].forEach((id) => {
+      ["exclusionAlert", "fhReviewAlert", "ldlFhAlert", "ldlError", "crclError", "cgValidationMsg"].forEach((id) => {
         const node = document.getElementById(id);
         if (node) { node.classList.remove("show"); node.textContent = ""; }
       });
