@@ -626,7 +626,7 @@ test("v1.9 requires high-intensity statin optimisation before PCSK9 escalation i
   assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /PCSK9 monoclonal antibody or inclisiran/i);
 });
 
-test("v1.9 does not recommend escalation above the app's recorded statin dose ceiling", () => {
+test("rosuvastatin 40 mg is ACE-listed but not auto-titrated and is gated by renal function", () => {
   const elements = {
     currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
     treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
@@ -639,10 +639,12 @@ test("v1.9 does not recommend escalation above the app's recorded statin dose ce
   };
   const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
   functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
-  assert.match(elements.ldlDecisionOutput.innerHTML, /above this tool's routine dose ceiling/i);
-  assert.match(elements.ldlDecisionOutput.innerHTML, /not an assertion that 40 mg is categorically contraindicated/i);
-  assert.match(elements.treatmentStrategyOutput.innerHTML, /Safety review required/i);
-  assert.equal(elements.treatmentOptionsCard.hidden, true);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /adding ezetimibe 10 mg once daily/i);
+  assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /increase rosuvastatin to 40 mg/i);
+  assert.ok(inlineScript.includes('rosuvastatin:["20 mg once daily","40 mg once daily (ACE high-intensity;'));
+  assert.ok(inlineScript.includes('if (rosu && crclValid && state.crclBand === "30to59")'));
+  assert.ok(inlineScript.includes('safetyCeiling = 40'));
+  assert.ok(inlineScript.includes('safetyCeiling = 20'));
 });
 
 test("high-intensity intolerance does not block moderate-intensity optimisation in intermediate risk", () => {
@@ -1354,7 +1356,7 @@ test("rosuvastatin high-intensity range is reconciled with ACE Table 1 and Singa
   assert.match(inlineScript, /ACE Table 1 lists rosuvastatin 20–40 mg daily as high-intensity/);
   assert.match(inlineScript, /routine maintenance up to 20 mg/);
   assert.match(inlineScript, /doses &gt;20 mg require caution and specialist-led individualisation/);
-  assert.match(inlineScript, /rosuvastatin:\["20 mg once daily"\]/);
+  assert.ok(inlineScript.includes('rosuvastatin:["20 mg once daily","40 mg once daily (ACE high-intensity;'));
   assert.match(inlineScript, /maxima = \{[^}]*rosuvastatin: 20/);
 });
 
