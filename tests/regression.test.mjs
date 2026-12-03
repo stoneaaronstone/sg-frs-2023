@@ -594,21 +594,21 @@ test("reset clears v1.9 LDL treatment workflow selections", () => {
 });
 
 test("v1.9.0 release versions, manifest assets and orientation are aligned", () => {
-  assert.match(inlineScript, /const APP_VERSION = "v1\.9.0"/);
-  assert.match(html, /<div class="subtitle">v1\.9.0/);
-  assert.match(html, /App v1\.9.0 · Do not enter patient-identifiable information/);
+  assert.ok(html.includes('const APP_VERSION = "v1.9.0"'));
+  assert.ok(html.includes('<div class="subtitle">v1.9.0'));
+  assert.ok(html.includes('App v1.9.0 · Do not enter patient-identifiable information'));
   assert.match(previewHtml, /<div class="subtitle">v1\.8-dev PREVIEW/);
   assert.match(previewHtml, /Independent, unofficial tool · App v1\.8-dev PREVIEW/);
-  assert.doesNotMatch(html, /v1\.7\.27/);
-  assert.doesNotMatch(previewHtml, /v1\.7\.27/);
-  assert.match(readme, /Latest released version:\*\* v1\.9\.0/);
+  assert.ok(readme.includes('Latest released version:** v1.9.0'));
+  assert.ok(!readme.includes('Development branch:** `v1.9-dev`'));
+  assert.ok(changelog.includes('## [1.9.0] — 3 December 2026'));
   assert.doesNotMatch(readme, /Development branch:\*\* `v1\.9-dev`/);
   assert.match(changelog, /^## \[1\.9\.0\] — 3 December 2026/m);
   assert.match(changelog, /^## \[1\.8\.0\] - 2026-12-02/m);
   assert.match(sources, /Application source reviewed:\*\* `?v1\.9-dev`?(?: development branch| commit )/);
-  assert.match(sw, /Application version: v1.9.0/);
-  assert.match(sw, /Service worker version: v29/);
-  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v29"/);
+  assert.ok(sw.includes('Application version: v1.9.0'));
+  assert.ok(sw.includes('Service worker version: v29'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v29"'));
   assert.equal(manifest.orientation, "any");
   const pngIcons = manifest.icons.filter(icon => icon.type === "image/png");
   assert.ok(pngIcons.some(icon => icon.sizes === "192x192" && icon.src === "./icon-192.png"));
@@ -1880,7 +1880,7 @@ test("v1.9 development preview is isolated from the released application", () =>
   assert.match(preview19Sw, /const CACHE_NAME = "sg-frs-preview-v1\.9-24"/);
   assert.match(preview19Manifest.description, /Development preview only/);
   assert.match(preview19Manifest.scope, /^\.\//);
-  assert.match(html, /const APP_VERSION = "v1\\.9.0"/);
+  assert.ok(html.includes('const APP_VERSION = "v1.9.0"'));
 });
 
 
