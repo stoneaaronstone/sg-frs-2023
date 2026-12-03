@@ -80,8 +80,8 @@ test("application and service-worker JavaScript parse", () => {
 test("ACE primary-prevention LDL-C targets follow SG-FRS risk bands at exact boundaries", () => {
   const { functions } = loadFunctions(["getAcePrimaryPreventionTarget"]);
   const cases = [
-    [0, 3.4], [4.99, 3.4], [5, 2.6], [9.99, 2.6],
-    [10, 1.8], [20, 1.8], [20.01, 1.8], [null, null], [-1, null]
+    [0, 3.4], [4.99, 3.4], [5, 3.4], [9.99, 3.4],
+    [10, 2.6], [20, 2.6], [20.01, 1.8], [null, null], [-1, null]
   ];
   for (const [risk, target] of cases) {
     assert.equal(functions.getAcePrimaryPreventionTarget(risk), target, "10-year SG-FRS risk " + risk);
