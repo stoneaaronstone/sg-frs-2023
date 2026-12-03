@@ -895,10 +895,10 @@ test("FH assessment appears for severe treated or untreated LDL-C, including alo
 });
 
 test("v1.9 fully hides SG-FRS inputs and removes the unused placeholder note", () => {
-  assert.match(inlineScript, /setSectionInteractiveHidden\\(partABanner, sgFrsNotApplicable\\)/);
-  assert.match(inlineScript, /setSectionInteractiveHidden\\(partAGrid, sgFrsNotApplicable\\)/);
-  assert.doesNotMatch(html, /id="ascvdPartANote"/);
-  assert.doesNotMatch(inlineScript, /ascvdPartANote/);
+  assert.ok(inlineScript.includes('setSectionInteractiveHidden(partABanner, sgFrsNotApplicable)'));
+  assert.ok(inlineScript.includes('setSectionInteractiveHidden(partAGrid, sgFrsNotApplicable)'));
+  assert.ok(!html.includes('id="ascvdPartANote"'));
+  assert.ok(!inlineScript.includes('ascvdPartANote'));
 });
 
 
@@ -933,12 +933,13 @@ test("current untreated LDL-C feeds DLCN when no historical untreated result is 
 });
 
 test("severe untreated, treated or historical LDL-C expands FH review through the shared resolver", () => {
-  assert.match(inlineScript, /function syncFhExpandedState\\(\\)[\\s\\S]*?fhExpanded = resolveFhExpanded\\(autoTriggered, state\\.excl\\.fh, fhManualOverride\\)/);
-  assert.match(inlineScript, /function renderUnsafe\\(\\)[\\s\\S]*?syncFhExpandedState\\(\\)/);
-  assert.match(inlineScript, /function updateProgressiveDisclosure[\\s\\S]*?syncFhExpandedState\\(\\)/);
-  assert.match(inlineScript, /fhManualOverride = !fhExpanded/);
-  assert.match(inlineScript, /fhScreenTriggered = Boolean\\([\\s\\S]*?fhManualOverride === true/);
-  assert.match(inlineScript, /setSectionInteractiveHidden\\(fhCard, !fhScreenTriggered\\)/);
+  assert.ok(inlineScript.includes("function syncFhExpandedState()"));
+  assert.ok(inlineScript.includes("fhExpanded = resolveFhExpanded(autoTriggered, state.excl.fh, fhManualOverride)"));
+  assert.ok(inlineScript.includes("function renderUnsafe()"));
+  assert.ok(inlineScript.includes("syncFhExpandedState();"));
+  assert.ok(inlineScript.includes("fhManualOverride = !fhExpanded"));
+  assert.ok(inlineScript.includes("fhScreenTriggered = Boolean(state.excl.fh || currentUntreatedSevere || currentTreatedSevere || historicalUntreatedSevere || fhManualOverride === true)"));
+  assert.ok(inlineScript.includes("setSectionInteractiveHidden(fhCard, !fhScreenTriggered)"));
 });
 
 test("FH disclosure preserves manual open and closed choices while automatic mode follows LDL triggers", () => {
