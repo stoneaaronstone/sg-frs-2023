@@ -2405,7 +2405,7 @@ test("current-regimen optimiser respects ACE interaction caps, avoid advice and 
     crcl: 60,
     crclBand: "ge60"
   });
-  assert.match(pitavastatinAt1Crcl60.treatmentStrategyOutput.innerHTML, /increase pitavastatin from 1 mg to 2 mg/i);
+  assert.match(pitavastatinAt1Crcl60.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 1 mg to 2 mg/i);
 
   const pravastatinAt80 = runCase({ statin: "pravastatin", dose: 80 });
   assert.match(pravastatinAt80.ldlDecisionOutput.innerHTML, /above this tool's routine dose ceiling/i);
