@@ -1223,3 +1223,23 @@ test("clinical recommendation and safety guidance remain visible below treatment
   assert.doesNotMatch(html, /rx-inline-disclaimer/);
   assert.doesNotMatch(inlineScript, /guidanceContent\.innerHTML = recommendationReady/);
 });
+
+test("shared current age has one input handler and one change handler", () => {
+  assert.equal((inlineScript.match(/getElementById\("sharedCurrentAge"\)\.addEventListener\("input"/g) || []).length, 1);
+  assert.equal((inlineScript.match(/getElementById\("sharedCurrentAge"\)\.addEventListener\("change"/g) || []).length, 1);
+});
+
+test("ACS subtype has one change handler while DM and dialysis retain their own handlers", () => {
+  assert.equal((inlineScript.match(/getElementById\("ascvdAcs"\)\.addEventListener\("change"/g) || []).length, 0);
+  assert.match(inlineScript, /\["ascvdAcs", "ascvdOther"\]\.forEach/);
+  assert.match(inlineScript, /\["dmAdditionalRisk", "ckdDialysis"\]\.forEach/);
+});
+
+test("ASCVD subtype reset is performed only by the shared reset list", () => {
+  const resetStart = inlineScript.indexOf('document.getElementById("resetBtn").addEventListener("click"');
+  const resetEnd = inlineScript.indexOf('document.getElementById("copyBtn").addEventListener("click"', resetStart);
+  const resetSource = inlineScript.slice(resetStart, resetEnd);
+  assert.equal((resetSource.match(/"ascvdAcs"/g) || []).length, 1);
+  assert.equal((resetSource.match(/"ascvdOther"/g) || []).length, 1);
+  assert.doesNotMatch(resetSource, /getElementById\("ascvdAcs"\)\.checked = false|getElementById\("ascvdOther"\)\.checked = false/);
+});
