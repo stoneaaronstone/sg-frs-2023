@@ -18,9 +18,9 @@ const CACHE_NAME = "sg-frs-2023-v1.8-preview-13";
 const APP_ROOT = new URL("./", self.registration.scope).toString();
 const APP_INDEX = new URL("./index.html", self.registration.scope).toString();
 const APP_META = new URL("./.app-shell-meta", self.registration.scope).toString();
-const APP_SHELL = ["./index.html", "./manifest.json", "./icon.svg"];
+const APP_SHELL = ["./index.html", "./manifest.json"];
 const STATIC_ASSET_URLS = new Set(
-  ["./manifest.json", "./icon.svg"].map(path => new URL(path, self.registration.scope).toString())
+  ["./manifest.json"].map(path => new URL(path, self.registration.scope).toString())
 );
 const NETWORK_TIMEOUT_MS = 4000;
 
