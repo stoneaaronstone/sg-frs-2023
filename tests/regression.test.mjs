@@ -1169,7 +1169,14 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
   assert.match(inlineScript, /CrCl is not below 30 mL\/min/);
   assert.match(inlineScript, /caution with doses &gt;20 mg\/day/);
   assert.match(inlineScript, /Atorvastatin:<\/strong> ACE Supplement 1 states that renal dose adjustment is not required/);
-  assert.match(inlineScript, /Simvastatin:<\/strong> ACE Supplement 1 states that renal dose adjustment is not required/);
+  assert.match(inlineScript, /Simvastatin:<\/strong> Routine renal dose adjustment is not required/);
+  assert.match(inlineScript, /eGFR is &lt;60 mL\/min\/1\.73 m²/);
+  assert.match(inlineScript, /Cockcroft–Gault CrCl is not interchangeable with eGFR/);
+  assert.match(inlineScript, /if \(rosu && crclValid && state\.crclBand === "lt30"\) \{\s*doses = \[\];/);
+  assert.match(inlineScript, /state\.crclBand === "30to59"[\s\S]*?Number\(match\[1\]\) <= 20/);
+  assert.match(inlineScript, /if \(lova\) doses = doses\.filter\(\(dose\) => Number\.parseFloat\(dose\) < 80\)/);
+  assert.match(inlineScript, /Lovastatin 80 mg\/day is not offered for initiation or titration/);
+  assert.match(inlineScript, /ACE restricts 80 mg\/day to patients already taking it long-term without evidence of myopathy/);
   assert.match(inlineScript, /const statinNeedsCrcl = \[drug, current\]\.some\(statin =>/);
   assert.match(inlineScript, /\["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"\]/);
   assert.match(inlineScript, /const renalPending = pitava && !crclValid/);
@@ -1352,7 +1359,9 @@ test("simvastatin 80 mg is a restricted established-regimen exception, not a rou
   assert.match(inlineScript, /establishedSimvastatin80 = statin === "simvastatin" && currentDose === 80/);
   assert.match(inlineScript, /restricted long-term-use exception/);
   assert.match(inlineScript, /Do not initiate or titrate to 80 mg/);
-  assert.match(inlineScript, /if \(currentDose > safetyCeiling && !establishedSimvastatin80\)/);
+  assert.match(inlineScript, /establishedLovastatin80 = statin === "lovastatin" && currentDose === 80/);
+  assert.match(inlineScript, /if \(currentDose > safetyCeiling && !establishedSimvastatin80 && !establishedLovastatin80\)/);
+  assert.match(inlineScript, /Do not initiate or titrate to 80 mg/);
 });
 
 test("FH lower-intensity target does not require routine subclinical atherosclerosis imaging", () => {
