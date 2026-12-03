@@ -9,7 +9,7 @@
 
 **Development-branch automated software gate: PASS.** The latest completed run on the audited application logic reports **119 tests passed, 0 failed** on the latest full v1.9-dev verification run [47041377278](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47041377278). The SG-FRS calculation helper was exercised across all **24,000 encoded combinations** (8,000 combinations of sex, age band, TC, HDL, smoking, BP treatment and SBP, multiplied by the three supported ethnicity tables).
 
-**Release-preparation disposition: READY TO PREPARE A v1.9 RELEASE CANDIDATE; NOT YET PUBLISHED.** No unresolved critical/high-severity defect was identified within the tested code paths after the fixes below. This project does not make independent clinician sign-off or an HSA determination a software-release gate. The remaining project checks are technical acceptance (especially real-device PWA/offline behaviour), final source/data provenance review, and a green merge-candidate CI run. This audit does not make a legal or regulatory classification claim.
+**Release-preparation disposition: READY TO PREPARE A v1.9 RELEASE CANDIDATE; NOT YET PUBLISHED.** No unresolved critical/high-severity defect was identified within the tested code paths after the fixes below. This project does not make independent clinician sign-off or an HSA determination a software-release gate. The remaining project checks are technical acceptance (especially real-device PWA/offline behaviour), final source/data provenance review, and a green CI run on the exact merge candidate after branch synchronisation. This audit does not make a legal or regulatory classification claim.
 
 ## Authoritative references checked
 
@@ -63,6 +63,7 @@ Representative pathway simulations and source assertions cover:
 - TG ≥10 mmol/L routes to specialist assessment rather than automated dose selection.
 
 ### Technical and PWA checks
+- The production-branch regression suite now passes **34/34** after its v1.9 preview assertions were updated to match the current preview workflow (run [47041647544](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47041647544)). The root production application remains v1.8.0; only preview assertions in the test file changed on `main`.
 - JavaScript and service-worker syntax; regression tests for reset, invalid input, stale dose selection, duplicate listener regressions, FH disclosure state, medication interactions and stale CrCl invalidation.
 - Manifest references real icon files; PNG headers and dimensions verified as 192×192 and 512×512; SVG any/maskable assets retained.
 - All declared icons are included in the service-worker shell cache; development cache version is v28.
@@ -85,7 +86,7 @@ Representative pathway simulations and source assertions cover:
 
 - [ ] Run and review the final source-to-code comparison for every encoded SG-FRS table, LDL-C threshold/target, FH/DLCN rule, statin intensity/renal limit, represented interaction and TG/fenofibrate recommendation against the linked ACE/MOH source version. Preserve source/page/table references and test evidence in this report.
 - [ ] Complete real-device PWA acceptance on iOS Safari and Android Chrome: first install, icon rendering, system/manual theme switching, online/offline transition, offline launch after successful precache, service-worker update from the previous cache and recovery after reconnecting. Record what was actually tested; do not infer device acceptance from CI.
-- [ ] Resolve the separate `main`-branch regression failure before merge: the 3 December preview-sync run (47039908807) failed 5 of 34 checks because main-branch preview assertions expect stale preview metadata/navigation text. Update the tests/fixture without changing the production v1.8.0 app, then require green main and dev CI.
+- [ ] After synchronising the release candidate with the current `main` branch, require a fresh green CI run on the exact merge candidate. Current branch checks are green separately (v1.9-dev 119/119; `main` 34/34).
 - [ ] Confirm the provenance and permitted use of SG-FRS numerical data and all third-party assets/materials before distribution; public citation is not a licence.
 - [ ] Recheck current Singapore product information/availability for fenofibrate formulations and statin products represented; keep formulation and product-specific caveats explicit.
 - [ ] After the above, freeze the release-candidate commit, update release metadata and release notes, merge to production, create the version tag, and verify the production Pages deployment.
