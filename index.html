@@ -836,7 +836,7 @@
     <a href="#severeLdlCard" id="workflowFhJump" hidden>3 · FH assessment</a>
     <a href="#partAGrid" id="workflowRiskJump">4 · SG-FRS</a>
     <a href="#enhancersCard" id="workflowEnhancersJump">5 · Risk enhancers</a>
-    <a href="#clinicalWorkflowPanel">6 · Plan &amp; safety</a>
+    <a href="#clinicalWorkflowPanel" id="workflowPlanJump">6 · Plan &amp; safety</a>
     <a href="#triglycerideCard">7 · TG (optional)</a>
   </nav>
   <div class="section-banner">Step 1: Existing high-risk conditions (ACE Fig. 1)</div>
@@ -1089,7 +1089,7 @@
   </section>
   </div>
 
-  <div class="section-banner">Step 5: Risk enhancers and LDL-C target recommendation</div>
+  <div class="section-banner" id="enhancersBanner">Step 5: Risk enhancers and LDL-C target recommendation</div>
 
   <section class="card enhancers-card" id="enhancersCard">
     <div class="field-header">
@@ -1108,7 +1108,7 @@
     </div>
   </section>
 
-<div class="section-banner">Step 6: Clinical recommendation and treatment plan</div>
+<div class="section-banner" id="clinicalWorkflowBanner">Step 6: Clinical recommendation and treatment plan</div>
 <section class="card clinical-workflow-panel" id="clinicalWorkflowPanel" hidden aria-label="Clinical recommendation and medication safety">
     <div class="workflow-panel-heading">Clinical recommendation &amp; treatment plan</div>
     <p class="workflow-panel-intro">Review the target, treatment recommendation and medication safety checks below.</p>
@@ -2218,7 +2218,9 @@
     setSectionInteractiveHidden(partAGrid, sgFrsNotApplicable);
 
     const enhancersCard = document.getElementById("enhancersCard");
+    const enhancersBanner = document.getElementById("enhancersBanner");
     setSectionInteractiveHidden(enhancersCard, sgFrsNotApplicable);
+    setSectionInteractiveHidden(enhancersBanner, sgFrsNotApplicable);
 
     const fhConfirmedControl = document.getElementById("fhClinicalConfirmed");
     if (fhConfirmedControl) fhConfirmedControl.checked = Boolean(state.excl.fh);
@@ -3195,6 +3197,10 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       child.classList?.contains("card") && !child.hidden
     );
     panel.hidden = !hasVisibleSection;
+    const banner = document.getElementById("clinicalWorkflowBanner");
+    const planJump = document.getElementById("workflowPlanJump");
+    if (banner) banner.hidden = panel.hidden;
+    if (planJump) planJump.hidden = panel.hidden;
   }
 
   function render() {
