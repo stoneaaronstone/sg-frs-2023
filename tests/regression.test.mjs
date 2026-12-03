@@ -975,17 +975,13 @@ test("rosuvastatin dose selector removes doses above 20 and all options at contr
     return { elements, doseOptions: doseOptions.map(option => option.value), doseValue };
   }
   const contraindicated = run(29.9, "lt30");
-  assert.deepEqual(contradicatedValues(contraindicated), [""]);
+  assert.deepEqual(contraindicated.doseOptions, [""]);
   assert.match(contraindicated.elements.rosuRenalBox.innerHTML, /contraindicated/i);
   const capped = run(30, "30to59");
   assert.deepEqual(capped.doseOptions, ["", "20 mg once daily"]);
   assert.equal(capped.doseValue, "");
   assert.match(capped.elements.treatmentDoseStatus.textContent, /doses above 20 mg\/day are removed/);
 });
-
-function contradictedValues(result) {
-  return result.doseOptions;
-}
 
 test("high-intensity intolerance does not block moderate-intensity optimisation in intermediate risk", () => {
   const elements = {
