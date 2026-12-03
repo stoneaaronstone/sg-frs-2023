@@ -2403,7 +2403,7 @@
     if (untreatedSevere) severeSources.push(`documented untreated LDL-C ${formatClinicalNumber(untreated)} mmol/L`);
     let message = "";
     // A clinician-confirmed FH diagnosis bypasses diagnostic FH screening / DLCN prompts.
-    if (severeSources.length && state.excl.fh !== true) {
+    if (severeSources.length && document.getElementById("exclFh")?.checked !== true) {
       message = `<strong>FH / secondary-cause assessment indicated:</strong> ${severeSources.join(" and ")} exceed 4.9 mmol/L. Review secondary causes and assess for FH using DLCN or Simon Broome criteria. LDL-C alone does not establish an FH diagnosis.`;
       if (currentTreatedSevere && !untreatedSevere) message += `<br><strong>Important:</strong> A treated LDL-C may be falsely low relative to the untreated baseline. It is a valid trigger for assessment, but do not enter it as untreated LDL-C or use it for DLCN LDL points. Seek a documented pre-treatment result where available; otherwise interpret the DLCN score as potentially underestimated.`;
     }
@@ -3600,7 +3600,7 @@
       `FH clinical history domain: ${selectedText("fhClinical")}`,
       `FH physical examination domain: ${selectedText("fhPhysical")}`,
       `Pathogenic / likely pathogenic FH variant marked: ${yesNo("fhGenetic")}`,
-      `ASCVD: ${yesNo("exclAscvd")} | ACS: ${yesNo("ascvdAcs")} | FH: ${state.excl.fh ? "Yes" : "No"} | DM: ${yesNo("exclDm")} | CKD: ${yesNo("exclCkd")} | Dialysis: ${yesNo("ckdDialysis")}`,
+      `ASCVD: ${yesNo("exclAscvd")} | ACS: ${yesNo("ascvdAcs")} | FH: ${yesNo("exclFh")} | DM: ${yesNo("exclDm")} | CKD: ${yesNo("exclCkd")} | Dialysis: ${yesNo("ckdDialysis")}`,
       `DM-specific additional risk: ${yesNo("dmAdditionalRisk")}`,
       `Box A risk enhancers: ${state.enhancers.length ? state.enhancers.join("; ") : "None selected"}`,
       `Secondary causes reviewed: ${Array.from(document.querySelectorAll(".secondary-cause:checked")).map(x => x.value).join("; ") || "None marked"}`,
@@ -3842,11 +3842,13 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
 
   ["fhUntreatedLdl", "fhFamily", "fhClinical", "fhPhysical", "fhGenetic"].forEach((id) => {
     document.getElementById(id).addEventListener("input", () => {
+      if (document.getElementById("fhAssessmentStatus")?.value === "not-diagnosed") document.getElementById("fhAssessmentStatus").value = "pending";
       updateDLCNDisplay();
       if (id === "fhUntreatedLdl" && Number(document.getElementById(id).value) > 4.9) fhExpanded = true;
       render();
     });
     document.getElementById(id).addEventListener("change", () => {
+      if (document.getElementById("fhAssessmentStatus")?.value === "not-diagnosed") document.getElementById("fhAssessmentStatus").value = "pending";
       updateDLCNDisplay();
       if (id === "fhUntreatedLdl" && Number(document.getElementById(id).value) > 4.9) fhExpanded = true;
       render();
