@@ -506,7 +506,9 @@ test("clinical workflow jump navigation targets existing sections and hides inap
   assert.match(html, /<section class="card screening-card" id="screeningCard">/);
   assert.match(html, /<a href="#partAGrid" id="workflowRiskJump">/);
   assert.match(html, /<a href="#severeLdlCard" id="workflowFhJump" hidden>/);
-  assert.match(html, /<a href="#clinicalWorkflowPanel">/);
+  assert.match(html, /<a href="#clinicalWorkflowPanel" id="workflowPlanJump">/);
+  assert.match(inlineScript, /workflowEnhancersJump[\s\S]*?hidden = sgFrsNotApplicable/);
+  assert.match(inlineScript, /if \(planJump\) planJump\.hidden = panel\.hidden/);
   assert.match(inlineScript, /const riskJump = document\.getElementById\("workflowRiskJump"\);[\s\S]*?riskJump\.hidden = sgFrsNotApplicable/);
 });
 
