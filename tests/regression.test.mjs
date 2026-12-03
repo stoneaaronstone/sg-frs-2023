@@ -1256,5 +1256,5 @@ test("invalid LDL is normalized to null before clinical pathway calculations", (
 });
 
 test("ASCVD subtype prompt styling is defined once", () => {
-  assert.equal((inlineScript.match(/\.ascvd-subtype-prompt \{/g) || []).length, 1);
+  assert.equal((html.match(/\.ascvd-subtype-prompt \{/g) || []).length, 1);
 });
