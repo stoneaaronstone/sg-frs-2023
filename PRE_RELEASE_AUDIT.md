@@ -1,3 +1,11 @@
+## 3 December 2026 — v1.9.3 PWA icon refresh
+
+- Versioned all manifest icon URLs (icon-192.png, icon-512.png, icon.svg, icon-maskable.svg) and the favicon / Apple touch icon URLs with ?v=1.9.3 to invalidate stale icon metadata and browser caches.
+- Updated service-worker precache URLs and bumped cache from v32 to v33. App version is v1.9.3.
+- No clinical calculation, pathway, threshold, treatment recommendation or patient-data handling changed.
+- Existing Android PWA icon refresh is browser / launcher dependent and may require confirmation. Existing iOS Home Screen icons may require removal and re-addition; users should be warned that reinstalling can reset locally stored preferences.
+- This maintenance patch is not a substitute for testing fresh and existing installations on physical Android and iOS devices.
+
 ## 3 December 2026 — CI / Pages deployment maintenance
 
 - Replaced the legacy Pages build/deployment pipeline with `.github/workflows/deploy.yml`, a static-site deployment triggered by pushes to `main` (plus manual dispatch).
