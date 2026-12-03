@@ -1820,3 +1820,23 @@ test("treatment dose selection is cleared when a rebuilt option list no longer c
   assert.match(doseRebuild, /if \(doses\.includes\(priorDose\)\)\s*\{\s*doseSelect\.value = priorDose;\s*\}\s*else\s*\{\s*doseSelect\.value = "";\s*\}/);
   assert.match(doseRebuild, /else if \(!doses\.includes\(priorDose\)\)\s*\{[\s\S]*?doseSelect\.value = "";\s*\}/);
 });
+
+
+test("confirmed FH with current LDL-C 5.0 mmol/L does not show an empty FH alert", () => {
+  const classes = new Set();
+  const fields = {
+    ldlFhAlert: { innerHTML: "", classList: { remove: name => classes.delete(name), add: name => classes.add(name) } },
+    fhUntreatedLdl: { value: "" },
+    fhHistoricalGacVerified: { checked: false },
+    ldlInput: { value: "5.0" },
+    fhHistoricalUntreated: { checked: false },
+    exclFh: { checked: true }
+  };
+  const { functions } = loadFunctions(["formatClinicalNumber", "updateLdlFhAlert"], {
+    document: { getElementById: id => fields[id] },
+    ldlTreatmentStatus: "untreated"
+  });
+  functions.updateLdlFhAlert(5.0);
+  assert.equal(fields.ldlFhAlert.innerHTML, "");
+  assert.equal(classes.has("show"), false);
+});
