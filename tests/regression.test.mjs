@@ -459,10 +459,11 @@ test("v1.9 places LDL-C before FH screening and SG-FRS, with treatment response 
   assert.match(inlineScript, /const fhPathwayActive = Boolean\(!state\.excl\.ascvd && \(state\.excl\.fh \|\| dlcnSuggestsFH\)\)/);
 });
 
-test("v1.9 TG module uses ACE thresholds and formulation-specific fenofibrate renal prompts", () => {
+test("v1.9 TG module requires an explicit fibrate decision and applies formulation-specific renal prompts", () => {
   const elements = {
     tgInput: { value: "5.0" }, crclInput: { value: "59" },
-    tgSecondaryReviewed: { checked: true }, tgPriorPancreatitis: { checked: false },
+    tgSecondaryReviewed: { checked: true }, tgStartFibrate: { checked: false },
+    tgFibrateChoice: { hidden: true }, tgPriorPancreatitis: { checked: false },
     tgOnStatin: { checked: true }, tgDecisionOutput: { innerHTML: "", classList: { add(name) { this[name] = true; }, remove(name) { delete this[name]; } } }
   };
   const globals = {
@@ -471,15 +472,29 @@ test("v1.9 TG module uses ACE thresholds and formulation-specific fenofibrate re
   };
   const { functions } = loadFunctions(["updateTriglycerideDecision"], globals);
   functions.updateTriglycerideDecision();
+  assert.equal(elements.tgFibrateChoice.hidden, false);
+  assert.match(elements.tgDecisionOutput.innerHTML, /Clinical decision/i);
+  assert.doesNotMatch(elements.tgDecisionOutput.innerHTML, /100 mg standard capsule/i);
+
+  elements.tgStartFibrate.checked = true;
+  elements.crclInput.value = "";
+  functions.updateTriglycerideDecision();
+  assert.match(elements.tgDecisionOutput.innerHTML, /CrCl.*before selecting a fenofibrate formulation/i);
+
+  elements.crclInput.value = "59";
+  functions.updateTriglycerideDecision();
   assert.match(elements.tgDecisionOutput.innerHTML, /100 mg standard capsule/i);
   assert.match(elements.tgDecisionOutput.innerHTML, /fenofibrate is preferred over gemfibrozil/i);
 
   elements.tgInput.value = "4.5";
   functions.updateTriglycerideDecision();
+  assert.equal(elements.tgStartFibrate.checked, false);
+  assert.equal(elements.tgFibrateChoice.hidden, true);
   assert.match(elements.tgDecisionOutput.innerHTML, /Do not add a fibrate solely for cardiovascular risk reduction/i);
   assert.equal(Boolean(elements.tgDecisionOutput.classList["tg-high-risk"]), false);
 
   elements.tgInput.value = "5.1";
+  elements.tgStartFibrate.checked = true;
   elements.crclInput.value = "29.999";
   functions.updateTriglycerideDecision();
   assert.match(elements.tgDecisionOutput.innerHTML, /HIGH PRIORITY — PANCREATITIS RISK/i);
@@ -488,6 +503,7 @@ test("v1.9 TG module uses ACE thresholds and formulation-specific fenofibrate re
 
   elements.tgInput.value = "10";
   functions.updateTriglycerideDecision();
+  assert.equal(elements.tgFibrateChoice.hidden, true);
   assert.match(elements.tgDecisionOutput.innerHTML, /Specialist assessment is generally warranted/i);
   assert.doesNotMatch(elements.tgDecisionOutput.innerHTML, /100 mg standard capsule/i);
 });
@@ -1214,7 +1230,7 @@ test("CrCl calculator is embedded contextually in the statin or TG component, ne
   assert.doesNotMatch(html, /<section class="card crcl-card"/);
   assert.doesNotMatch(html, /href="#crclCard"/);
   assert.match(inlineScript, /function updateCrclContext\(\)/);
-  assert.match(inlineScript, /tg > 4\.5 && tg < 10/);
+  assert.match(inlineScript, /tg > 4\\.5 && tg < 10 && tgStartFibrate && tgSecondaryReviewed/);
   assert.match(inlineScript, /const context = statinNeedsCrcl \? "statin" : tgNeedsCrcl \? "tg" : ""/);
   assert.match(inlineScript, /card\.dataset\.context = context/);
   assert.match(inlineScript, /classList\.toggle\("open", !valid\)/);
@@ -1419,10 +1435,12 @@ test("current rosuvastatin regimen exposes the shared optional CrCl input outsid
   assert.doesNotMatch(inlineScript, /Current rosuvastatin regimen[\s\S]{0,500}CrCl has not been entered[\s\S]{0,200}renalClass = "pending"/);
 });
 
-test("current rosuvastatin keeps the shared CrCl card in the statin section when TG also needs CrCl", () => {
-  assert.match(inlineScript, /const context = statinNeedsCrcl \? "statin" : tgNeedsCrcl \? "tg" : ""/);
+test("TG fenofibrate initiation takes priority for the shared CrCl card; otherwise statin context remains available", () => {
+  assert.match(inlineScript, /const context = tgNeedsCrcl \? "tg" : statinNeedsCrcl \? "statin" : ""/);
+  assert.match(inlineScript, /tg > 4\.5 && tg < 10 && tgStartFibrate && tgSecondaryReviewed/);
   assert.ok(html.indexOf('id="crclHostStatin"') < html.indexOf('id="crclHostTg"'));
   assert.match(inlineScript, /const host = context === "statin" \? document\.getElementById\("crclHostStatin"\)/);
+  assert.match(html, /id="tgStartFibrate"/);
 });
 
 test("current rosuvastatin 5 mg can be assessed without CrCl", () => {
