@@ -2507,16 +2507,16 @@
     return Boolean(d.validUntreated && d.assessed && d.total >= 3);
   }
 
-  function isFhAssessmentPending() {
+  function isFhAssessmentPending(probableOrDefiniteFH = deriveDlcNTriggeredFH()) {
     const status = document.getElementById("fhAssessmentStatus")?.value || "pending";
-    return Boolean(!state.excl.fh && status === "pending" && deriveDlcNTriggeredFH());
+    return Boolean(!state.excl.fh && status === "pending" && probableOrDefiniteFH);
   }
 
-  function isSgFrsNotApplicable() {
+  function isSgFrsNotApplicable(probableOrDefiniteFH = deriveDlcNTriggeredFH()) {
     // General-population CAD risk scores are not used in clinically diagnosed FH.
     // A possible/probable/definite DLCN result also pauses SG-FRS until the clinician records the assessment outcome.
     const confirmedFH = Boolean(state.excl.fh);
-    const fhAssessmentPending = isFhAssessmentPending();
+    const fhAssessmentPending = !confirmedFH && isFhAssessmentPending(probableOrDefiniteFH);
     const dialysisDependent = Boolean(document.getElementById("ckdDialysis")?.checked);
     return Boolean(state.excl.ascvd || confirmedFH || fhAssessmentPending || state.excl.dm || state.excl.ckd || dialysisDependent);
   }
@@ -3357,13 +3357,6 @@
         bullets.push("<strong>ACE Recommendation 4:</strong> Use a high-intensity or maximally-tolerated statin; add ezetimibe 10 mg daily if needed to reach target.");
         bullets.push("<strong>Further escalation:</strong> If LDL-C remains ≥1.8 mmol/L despite maximally-tolerated statin plus ezetimibe, consider PCSK9 monoclonal antibody or inclisiran based on clinical need (especially post-ACS, recurrent or polyvascular ASCVD, or FH).");
       }
-    } else if (isFhAssessmentPending()) {
-      pathway = "FH assessment pending";
-      targetMmol = null;
-      targetLabel = "No LDL-C target assigned until the FH assessment outcome is recorded";
-      treatmentPill = "Assessment required";
-      headline = "Complete Clinical FH Assessment";
-      bullets.push("<strong>SG-FRS paused:</strong> DLCN suggests possible, probable or definite FH. Review the clinical history, examination and secondary causes, then record whether FH is clinically diagnosed. Do not use a general-population CAD risk score while FH remains unresolved. Consider specialist input where necessary; the current Healthier SG protocol does not set a mandatory DLCN score threshold for referral.");
     } else if (isFH) {
       pathway = "FH";
       const effectiveAgeRaw = (document.getElementById("sharedCurrentAge")?.value || "").trim();
@@ -3407,6 +3400,13 @@
       } else {
         bullets.push("<strong>ACE Recommendation 5:</strong> For non-dialysis-dependent CKD, use moderate-intensity statin ± ezetimibe; titrate cautiously, especially if eGFR <30 mL/min/1.73m².");
       }
+    } else if (isFhAssessmentPending()) {
+      pathway = "FH assessment pending";
+      targetMmol = null;
+      targetLabel = "No LDL-C target assigned until the FH assessment outcome is recorded";
+      treatmentPill = "Assessment required";
+      headline = "Complete Clinical FH Assessment";
+      bullets.push("<strong>SG-FRS paused:</strong> DLCN suggests possible, probable or definite FH. Review the clinical history, examination and secondary causes, then record whether FH is clinically diagnosed. Do not use a general-population CAD risk score while FH remains unresolved. Consider specialist input where necessary; the current Healthier SG protocol does not set a mandatory DLCN score threshold for referral.");
     } else if (isSevereLdl) {
       pathway = "LDL-C >4.9";
       const highRiskScore = scoreReady && numericRisk > 20;
