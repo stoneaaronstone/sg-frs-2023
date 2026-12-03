@@ -1042,7 +1042,7 @@ test("simvastatin 80 mg is a restricted established-regimen exception, not a rou
   assert.match(inlineScript, /establishedSimvastatin80 = statin === "simvastatin" && currentDose === 80/);
   assert.match(inlineScript, /restricted long-term-use exception/);
   assert.match(inlineScript, /Do not initiate or titrate to 80 mg/);
-  assert.match(inlineScript, /if \(currentDose > maxDose && !establishedSimvastatin80\)/);
+  assert.match(inlineScript, /if \(currentDose > safetyCeiling && !establishedSimvastatin80\)/);
 });
 
 test("FH lower-intensity target does not require routine subclinical atherosclerosis imaging", () => {
