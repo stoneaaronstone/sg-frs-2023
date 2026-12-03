@@ -81,6 +81,8 @@ The project includes dependency-free Node.js regression tests for core software 
 - Independent clinical review and sign-off.
 - Browser, mobile-device and installed-PWA acceptance testing.
 - Testing of service-worker updates and offline behaviour on target devices.
+- Documented HSA GL-07 R2 qualification / regulatory review for the exact intended use; do not assume non-medical-device status without an appropriate determination.
+- Confirmation of the provenance and permitted use of SG-FRS numerical data and third-party materials before distribution.
 
 If you identify a suspected calculation error, incorrect recommendation, missing warning or technical issue, please use the repository's [GitHub Issues page](https://github.com/stoneaaronstone/sg-frs-2023/issues) and select the clinical feedback/report template.
 
