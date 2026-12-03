@@ -1,7 +1,7 @@
 # Clinical workflow and decision logic
 
 **Document:** Clinical product specification  
-**Applies to:** v1.9.3 main-branch candidate (unreleased)  
+**Applies to:** published application v1.9.3 (3 December 2026)  
 **Clinical source register:** [SOURCES.md](../SOURCES.md)  
 **Reviewed:** 3 December 2026
 

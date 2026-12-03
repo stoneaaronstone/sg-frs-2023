@@ -1,7 +1,7 @@
 # System architecture
 
 **Document:** Software architecture overview  
-**Applies to:** v1.9.3 main-branch candidate (unreleased)  
+**Applies to:** published application v1.9.3 (3 December 2026)  
 **Reviewed:** 3 December 2026
 
 ## 1. System context

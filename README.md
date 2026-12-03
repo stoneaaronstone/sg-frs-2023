@@ -17,7 +17,7 @@
 | Release-readiness assessment | [PRE_RELEASE_AUDIT.md](./PRE_RELEASE_AUDIT.md) |
 | Documentation index | [docs/README.md](./docs/README.md) |
 
-> **Release status (3 December 2026):** v1.9.3 is the latest published stable GitHub Release and tag. The `v1.9.3` tag points to `main` commit `366af659951cccec2370cf2ebb21f08adb92686a`. GitHub Pages deploys from `main`; deployment and formal release are separate events, and both have completed for this version. [View the published release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.3).
+> **Release status (3 December 2026):** v1.9.3 is the latest published stable GitHub Release and tag. The `v1.9.3` tag points to release commit `366af659951cccec2370cf2ebb21f08adb92686a` (the `main` head when the release was published). GitHub Pages deploys from `main`; deployment and formal release are separate events, and both have completed for this version. [View the published release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.3).
 
 ## 1. Product purpose and intended users
 

@@ -5,7 +5,7 @@
 **Live application:** https://stoneaaronstone.github.io/sg-frs-2023/  
 **Register date:** 3 December 2026  
 **Public source links rechecked:** 3 December 2026  
-**Current published release:** `v1.9.3`; tag `v1.9.3` points to `main` commit `366af659951cccec2370cf2ebb21f08adb92686a` (3 December 2026). GitHub Actions regression and Pages deployment workflows passed on this exact commit.  
+**Current published release:** `v1.9.3`; tag `v1.9.3` points to release commit `366af659951cccec2370cf2ebb21f08adb92686a` (the `main` head at publication) (3 December 2026). GitHub Actions regression and Pages deployment workflows passed on this exact commit.  
 **Evidence boundary:** historical source-to-code entries below identify the specific commits and versions actually reviewed; they must not be read as a full independent re-audit of every current main-branch line.  
 **Verification scope:** Source-to-code review of SG-FRS-2023 tables, ACE lipid-management pathways, confirmed and suspected FH routing/DLCN scoring, LDL-C target attainment and treatment-status workflow, statin optimisation and interaction prompts, Cockcroft–Gault calculation, statin-specific renal dosing, triglyceride / fenofibrate guidance, theme preference behaviour, and PWA shell assets.
 
