@@ -103,7 +103,7 @@ The current audit does not independently observe the devices or contain those de
 - [x] Maintainer has explicitly authorised proceeding to publication once the stated verification criteria pass.
 - [ ] Independent clinician sign-off remains unavailable; do not claim it. It is not represented as completed or substituted by software tests.
 - [ ] No formal HSA classification determination, legal opinion, penetration test, accessibility conformance audit or third-party licensing opinion is claimed. Obtain qualified review if required by the intended commercial/distribution model.
-- [ ] Create the annotated v1.9.3 tag and GitHub Release after this documentation PR is merged and final metadata checks pass.
+- [ ] Create the annotated v1.9.3 tag and GitHub Release after the final main-branch documentation commit has passed regression and Pages deployment workflows.
 - [ ] Perform and record a post-release smoke test; retain rollback instructions.
 
 ## 7. Risk and limitation register
