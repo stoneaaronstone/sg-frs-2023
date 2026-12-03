@@ -1311,7 +1311,7 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
   assert.match(inlineScript, /lovastatin: 80/);
   assert.match(inlineScript, /const statinNeedsCrcl = \[drug, current\]\.some\(statin =>/);
   assert.match(inlineScript, /\["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"\]/);
-  assert.match(inlineScript, /const pitavaOutsideAceRange = pitava && crclValid && state\\.crcl < 15/);
+  assert.match(inlineScript, /const pitavaOutsideAceRange = pitava && crclValid && state\.crcl < 15/);
 });
 
 test("pitavastatin dose options follow the ACE CrCl 15–60 mL/min band inclusively", () => {
@@ -1852,8 +1852,8 @@ test("rosuvastatin intensity options remain available without CrCl and renal gui
   assert.match(inlineScript, /routine maintenance is up to 20 mg/);
   assert.match(inlineScript, /doses above 20 mg require caution and specialist-led individualisation/);
   assert.ok(inlineScript.includes('rosuvastatin:["20 mg once daily","40 mg once daily (ACE high-intensity;'));
-  assert.match(inlineScript, /const pitavaOutsideAceRange = pitava && crclValid && state\\.crcl < 15/);
-  assert.match(inlineScript, /doseCard\.hidden = !drug \|\| renalPending \|\| pitavaOutsideAceRange/);
+  assert.match(inlineScript, /const pitavaOutsideAceRange = pitava && crclValid && state\.crcl < 15/);
+  assert.match(inlineScript, /doseCard\.hidden = !drug \|\| pitavaOutsideAceRange/);
   assert.doesNotMatch(inlineScript, /rosu && crclValid && state\.crclBand === "lt30"[^;]*doseCard\.hidden/);
   assert.match(inlineScript, /CrCl assessment is optional in this tool and is not assumed to be normal/);
   assert.match(inlineScript, /No rosuvastatin dose options are offered/);
@@ -1879,7 +1879,7 @@ test("hidden interaction select does not reserve an empty desktop grid column; r
 
 
 test("rosuvastatin remains available without CrCl but enforces known renal contraindication and dose cap", () => {
-  assert.match(inlineScript, /const pitavaOutsideAceRange = pitava && crclValid && state\\.crcl < 15/);
+  assert.match(inlineScript, /const pitavaOutsideAceRange = pitava && crclValid && state\.crcl < 15/);
   assert.doesNotMatch(inlineScript, /renalBlocked/);
   assert.match(inlineScript, /if \(rosu\) \{\s*if \(!crclValid\)[\s\S]*?CrCl assessment is optional/);
   assert.match(inlineScript, /CrCl &lt;30 mL\/min — ACE Supplement 1 lists rosuvastatin as contraindicated[\s\S]*?No rosuvastatin dose options are offered/);
