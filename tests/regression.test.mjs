@@ -1306,6 +1306,37 @@ test("copy action refreshes the clinical summary so clinician-entered decisions 
   assert.match(inlineScript, /copyBtn[\s\S]*?render\(\);\s*await navigator\.clipboard\.writeText\(latestSummary\)/);
 });
 
+test("simvastatin with ezetimibe displays the ACE eGFR conditional caution without inferring eGFR from CrCl", () => {
+  const elements = {
+    treatmentMedication: { value: "simvastatin", options: [{ value: "" }, { value: "simvastatin" }] },
+    treatmentDose: { value: "40 mg once daily", options: [{ value: "" }, { value: "20 mg once daily" }, { value: "40 mg once daily" }], innerHTML: "" },
+    treatmentMedicationWrap: { hidden: false }, crclCard: { hidden: false },
+    treatmentDoseCard: { hidden: false }, medicationSafetyCard: { hidden: false },
+    treatmentChoiceNote: { textContent: "" }, treatmentIntensityPill: { textContent: "" },
+    rosuRenalBox: { className: "", innerHTML: "", hidden: false },
+    currentStatin: { value: "simvastatin" }, currentStatinDose: { value: "40 mg" },
+    currentEzetimibe: { checked: true }, currentHighIntensityNotTolerated: { checked: false },
+    treatmentDoseStatus: { textContent: "" }, treatmentDosePill: { textContent: "" },
+    interactionStatin: { value: "" }, interactionResults: { textContent: "" }
+  };
+  const { functions } = loadFunctions(["updateTreatmentControls"], {
+    state: { crcl: 75, crclBand: "ge60", crclSource: "manual", ethnicity: "Chinese" },
+    currentStatinIntensity: "moderate",
+    STATIN_DOSE_OPTIONS: { moderate: { simvastatin: ["20 mg once daily", "40 mg once daily"] } },
+    STATIN_LABELS: { simvastatin: "Simvastatin" },
+    document: { getElementById: id => elements[id], querySelectorAll: () => [] },
+    getStatinInteractionDoseRule: () => ({ blocked: false, maxDoseMg: null, notes: [] }),
+    renderStatinInteractionCheck: () => {},
+    updateSelectedTreatmentSummary: () => {},
+    updateCrclContext: () => {}
+  });
+  functions.updateTreatmentControls();
+  assert.match(elements.rosuRenalBox.innerHTML, /eGFR &lt;60.*ezetimibe.*&gt;20 mg\/day/i);
+  assert.match(elements.rosuRenalBox.innerHTML, /do not infer it from Cockcroft–Gault CrCl/i);
+  assert.equal(elements.treatmentDose.disabled, false);
+  assert.deepEqual(elements.treatmentDose.options.map(option => option.value), ["", "20 mg once daily", "40 mg once daily"]);
+});
+
 test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
   assert.match(inlineScript, /const pitavaRenalDoseBand = pitava && crclValid && state\.crcl >= 15 && state\.crcl <= 60/);
   assert.match(inlineScript, /maximum 2 mg once daily/);
@@ -1318,7 +1349,10 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
   assert.match(inlineScript, /Atorvastatin:<\/strong> ACE Supplement 1 states that renal dose adjustment is not required/);
   assert.match(inlineScript, /Simvastatin:<\/strong> ACE Supplement 1 states that routine renal dose adjustment is not required/);
   assert.match(inlineScript, /currentRegimenStatin === "simvastatin"/);
-  assert.doesNotMatch(inlineScript, /ACE advises caution with simvastatin doses above 20 mg\/day/);
+  assert.match(inlineScript, /if eGFR &lt;60 mL\/min\/1\.73m² and simvastatin is used with ezetimibe, use caution with simvastatin doses &gt;20 mg\/day/);
+  assert.match(inlineScript, /eGFR is not captured here; do not infer it from Cockcroft–Gault CrCl/);
+  assert.match(inlineScript, /currentEzetimibe/);
+  assert.doesNotMatch(inlineScript, /state\.crcl[^\n]*eGFR/);
   assert.match(inlineScript, /if \(rosu && crclValid && state\.crclBand === "lt30"\) \{\s*doses = \[\];/);
   assert.match(inlineScript, /state\.crclBand === "30to59"[\s\S]*?Number\.parseFloat\(dose\) <= 20/);
   assert.doesNotMatch(inlineScript, /if \(lova\) doses = doses\.filter/);

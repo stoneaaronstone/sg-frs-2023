@@ -2177,7 +2177,7 @@
       renalHtml = "<strong>Atorvastatin:</strong> ACE Supplement 1 states that renal dose adjustment is not required. In advanced CKD, titrate cautiously and monitor for adverse effects.";
     } else if (drug === "simvastatin") {
       renalClass = "";
-      renalHtml = "<strong>Simvastatin:</strong> ACE Supplement 1 states that routine renal dose adjustment is not required. Review the separate 80 mg long-term-use restriction and relevant drug interactions.";
+      renalHtml = "<strong>Simvastatin:</strong> ACE Supplement 1 states that routine renal dose adjustment is not required. Conditional ezetimibe caution: if eGFR &lt;60 mL/min/1.73m² and simvastatin is used with ezetimibe, use caution with simvastatin doses &gt;20 mg/day. eGFR is not captured here; do not infer it from Cockcroft–Gault CrCl. Review the separate 80 mg long-term-use restriction and relevant drug interactions.";
     }
     if (hasCurrentRegimenStatin) {
       const currentDoseText = document.getElementById("currentStatinDose").value;
@@ -2206,6 +2206,10 @@
         }
       } else if (currentRegimenStatin === "simvastatin") {
         currentRegimenSafety = "<strong>Current simvastatin regimen:</strong> ACE Supplement 1 states that routine renal dose adjustment is not required. Review the separate 80 mg long-term-use restriction and relevant drug interactions.";
+        if (document.getElementById("currentEzetimibe").checked && Number.isFinite(currentDoseMg) && currentDoseMg > 20) {
+          currentRegimenSafety += " <strong>ACE conditional caution:</strong> If eGFR &lt;60 mL/min/1.73m² while using ezetimibe, use caution with simvastatin doses &gt;20 mg/day. eGFR is not captured here; do not infer it from Cockcroft–Gault CrCl.";
+          renalClass = "warn";
+        }
       } else if (currentRegimenStatin === "pitavastatin") {
         if (!crclValid) {
           currentRegimenSafety = "<strong>Current pitavastatin regimen:</strong> CrCl has not been entered (optional), so renal-dose adjustment has not been assessed. ACE Supplement 1 specifies 1 mg/day initially and a 2 mg/day maximum at CrCl 15–60 mL/min; verify renal function if known or clinically indicated.";
