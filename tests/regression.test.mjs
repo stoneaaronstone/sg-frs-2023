@@ -2468,3 +2468,14 @@ test("pravastatin 80 mg is recordable only with an explicit out-of-range warning
   assert.match(elements.currentStatinDose.innerHTML, /80 mg \(outside ACE Supplement 1 listed dose range; verify\)/);
   assert.match(inlineScript, /pravastatin: 40/);
 });
+
+
+test("share modal exposes a public-app QR code and native/copy sharing without patient data", () => {
+  assert.match(html, /id="shareAppBtn"/);
+  assert.match(html, /<dialog class="share-modal" id="shareModal"/);
+  assert.match(html, /id="shareQrImage" alt="QR code linking to the SG-FRS-2023 clinical calculator"/);
+  assert.match(html, /api\.qrserver\.com\/v1\/create-qr-code/);
+  assert.match(html, /navigator\.share\(\{ title: "SG-FRS-2023 Clinical Calculator"/);
+  assert.match(html, /navigator\.clipboard\.writeText\(appUrl\)/);
+  assert.match(html, /contains only this public app URL/);
+});

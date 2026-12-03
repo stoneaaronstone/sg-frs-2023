@@ -45,6 +45,10 @@ A static client-side architecture reduces some backend risks but does not make t
 
 ## 5. Third-party services
 
+The Share App dialog can request a QR image from the external QR Server service. The request contains only the public application URL; the provider may receive standard connection metadata such as the visitor's IP address. The QR image is loaded only when the user opens the dialog. Native sharing and copy-link actions share only the public app URL.
+
+Cloudflare Web Analytics is planned but is not active in the current build. No analytics beacon is loaded until a site-specific token is configured and this privacy notice is updated to describe the final configuration.
+
 GitHub Pages hosts the static website. GitHub Issues may be used for voluntary feedback. These services may process technical and account information under their own policies. The project currently does not include an analytics or advertising SDK; any future third-party integration requires privacy/security review and updated disclosure before use.
 
 ## 6. Vulnerability reporting
