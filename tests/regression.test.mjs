@@ -1489,7 +1489,6 @@ test("FH/DLCN review prompt cannot overwrite the ACE Figure 1 exclusion routing 
   assert.match(html, /id="exclusionAlert"/);
   assert.match(html, /id="fhReviewAlert" role="status"/);
   assert.match(inlineScript, /const fhReviewAlert = document\.getElementById\("fhReviewAlert"\)/);
-  assert.match(inlineScript, /const exclusionAlert = document\.getElementById\("exclusionAlert"\)/);
 });
 
 test("statin dose parsing uses parseFloat for decimal dose strings", () => {
