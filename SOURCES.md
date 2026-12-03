@@ -6,7 +6,7 @@
 **Register date:** 3 December 2026  
 **Public source links rechecked:** 3 December 2026  
 **Application source reviewed:** v1.9-dev development branch (not released; implementation and verification in progress)  
-**Verification scope:** Source-to-code review of SG-FRS-2023 tables, ACE lipid-management pathways, DLCN scoring, LDL-C target attainment and treatment-status workflow, statin optimisation prompts, Cockcroft–Gault calculation and statin-specific renal dosing prompts.
+**Verification scope:** Source-to-code review of SG-FRS-2023 tables, ACE lipid-management pathways, DLCN scoring, LDL-C target attainment and treatment-status workflow, statin optimisation and interaction prompts, Cockcroft–Gault calculation, statin-specific renal dosing, triglyceride / fenofibrate guidance, and PWA shell assets.
 
 This register identifies the principal public references relevant to the calculator. It is a source map and verification record, not a claim of endorsement, certification, regulatory approval, independent clinician sign-off or permission to reproduce protected material. The application maintainer should keep a version-specific record of which tables, thresholds, equations and product-information statements are implemented.
 
@@ -174,6 +174,12 @@ A link to a public source is a citation, not a licence. Keep a separate record o
 - **ACE Clinical Guideline webpage:** [Lipid management: focus on cardiovascular risk ACG](https://www.ace-hta.gov.sg/healthcare-professionals/acg/lipids-title-test/) (last updated 4 August 2026). Recommendation 8: assess and manage lifestyle-related and secondary causes; at TG >4.5 mmol/L, consider fibrates to lower pancreatitis risk. TG >1.7 mmol/L contributes to cardiovascular risk. The updated guidance notes that fibrates have not shown significant additional CV risk reduction in patients already optimised on statins. TG ≥10 mmol/L generally warrants specialist assessment.
 - **ACE Supplement 1:** [Supplement 1. Lipid-lowering medications in Singapore](https://www.ams.edu.sg/view-pdf.aspx?file=media%5C7526_fi_25.pdf&ofile=ACG+Lipids_25+March.pdf#page=15). Fenofibrate: CrCl 30–59 mL/min, if available, start with 100 mg standard capsule; CrCl <30 mL/min, contraindicated. Multiple formulations exist and their dosing is product-specific. Monitor transaminases and renal function; monitor for myopathy with statin co-administration.
 - **Decision-support implementation:** The app does not recommend fibrates solely for CV risk reduction in statin-optimised patients. For TG >4.5 mmol/L and <10 mmol/L, it requires confirmation that secondary causes / lifestyle have been assessed and an explicit clinician decision to proceed. CrCl is optional and does not block the pathway: if absent, formulation examples remain visible with an explicit warning that renal function has not been assessed and must be checked before prescribing; if supplied, the app shows the ACE formulation-specific renal guidance (CrCl 30–59 mL/min: 100 mg standard capsule if available; CrCl <30 mL/min: contraindicated; higher CrCl: exact formulation-specific local product information). TG ≥10 mmol/L routes to specialist assessment rather than automated dose selection.
+
+
+## 11. Singapore regulatory context for clinical decision-support software
+
+- **HSA GL-07 Revision 2 (July 2025):** [Guidelines on Risk Classification of Software as a Medical Device (SaMD) and Qualification of Clinical Decision Support Software (CDSS)](https://www.hsa.gov.sg/docs/default-source/hprg-mdb/guidance-documents-for-medical-devices/gl-07-r2-guidelines-risk-classification-samd-cdss-%282025-jul%29-pub.pdf?sfvrsn=8c274e85_1). The revised qualification framework states that CDSS output / recommendations solely based on established clinical guidelines may qualify as non-medical-device CDSS. Qualification depends on the exact intended use, presentation and whether the software generates recommendations beyond those established guidelines.
+- **Project status:** No formal HSA classification determination has been obtained for this application. This source reference is not a legal or regulatory conclusion. The maintainer should document the intended use and obtain appropriate regulatory advice / determination before public clinical deployment.
 
 ## 10. Source-to-code verification log
 
