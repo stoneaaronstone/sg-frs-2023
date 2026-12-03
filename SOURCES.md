@@ -176,12 +176,12 @@ A link to a public source is a citation, not a licence. Keep a separate record o
 - **Decision-support implementation:** The app does not recommend fibrates solely for CV risk reduction in statin-optimised patients. For TG >4.5 mmol/L and <10 mmol/L, it requires confirmation that secondary causes / lifestyle have been assessed and an explicit clinician decision to proceed. CrCl is optional and does not block the pathway: if absent, formulation examples remain visible with an explicit warning that renal function has not been assessed and must be checked before prescribing; if supplied, the app shows the ACE formulation-specific renal guidance (CrCl 30–59 mL/min: 100 mg standard capsule if available; CrCl <30 mL/min: contraindicated; higher CrCl: exact formulation-specific local product information). TG ≥10 mmol/L routes to specialist assessment rather than automated dose selection.
 
 
-## 11. Singapore regulatory context for clinical decision-support software
+## 10. Singapore regulatory context for clinical decision-support software
 
 - **HSA GL-07 Revision 2 (July 2025):** [Guidelines on Risk Classification of Software as a Medical Device (SaMD) and Qualification of Clinical Decision Support Software (CDSS)](https://www.hsa.gov.sg/docs/default-source/hprg-mdb/guidance-documents-for-medical-devices/gl-07-r2-guidelines-risk-classification-samd-cdss-%282025-jul%29-pub.pdf?sfvrsn=8c274e85_1). The revised qualification framework states that CDSS output / recommendations solely based on established clinical guidelines may qualify as non-medical-device CDSS. Qualification depends on the exact intended use, presentation and whether the software generates recommendations beyond those established guidelines.
 - **Project status:** No formal HSA classification determination has been obtained for this application. This source reference is not a legal or regulatory conclusion. The maintainer should document the intended use and obtain appropriate regulatory advice / determination before public clinical deployment.
 
-## 10. Source-to-code verification log
+## 11. Source-to-code verification log
 
 | Date | App version | Sources checked | Code areas / rules | Verification evidence and status |
 |---|---|---|---|---|
@@ -195,7 +195,7 @@ A link to a public source is a citation, not a licence. Keep a separate record o
 **Important:** This register describes the v1.8.0 source-to-code review scope plus the v1.9-dev triglyceride and workflow changes. It is not independent clinical validation or clinician sign-off. Recheck the official sources whenever a clinical source, product insert or encoded rule changes.
 
 
-## 7. Application interface and local appearance preference
+## 12. Application interface and local appearance preference
 
 The v1.9-dev interface supports System (default), Light and Dark appearance. System follows the browser/device `prefers-color-scheme` setting; an explicit Light or Dark choice is stored in browser `localStorage` under `sgfrs_theme_preference`. Selecting System clears that override. This is a local presentation preference only and is not a clinical input or patient record. The application-shell service worker currently uses cache `sg-frs-2023-v28`; cache identifiers are implementation details and should be updated when the app shell changes.
 
