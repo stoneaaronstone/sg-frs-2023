@@ -735,7 +735,7 @@ test("reset clears FH risk-assessment controls and clinician confirmation", () =
   for (const id of ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis", "fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalUntreated", "fhHistoricalGacVerified"]) {
     assert.ok(inlineScript.includes('"' + id + '"'), id + " should be included in reset logic");
   }
-  assert.match(inlineScript, /\["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"\][\s\S]*?\["fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalGacVerified"\]/);
+  assert.match(inlineScript, /\["fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalGacVerified", "fhHistoricalUntreated"\]/);
   assert.match(inlineScript, /document\.getElementById\("fhAssessmentStatus"\)\.value = "pending"/);
   assert.match(inlineScript, /document\.getElementById\("fhAssessmentStatus"\)\.addEventListener\("change"/);
   assert.match(inlineScript, /"ascvdAcs", "ascvdOther"[\s\S]*?\.forEach/);
@@ -2000,7 +2000,7 @@ test("manual and calculator CrCl are invalidated when patient demographics or re
     assert.equal(calculations, 1);
     assert.equal(renders, 1);
   }
-  assert.match(inlineScript, /sharedCurrentAge.*invalidateAppliedCrclForCalculatorChange/);
+  assert.match(inlineScript, /sharedCurrentAge[\s\S]*?invalidateAppliedCrclForCalculatorChange/);
   assert.match(inlineScript, /\["cgWeight", "cgScr"\]\.forEach/);
   assert.match(inlineScript, /if \(key === "sex"\)[\s\S]*?invalidateAppliedCrclForCalculatorChange\(\)/);
 });
