@@ -2,7 +2,9 @@
 
 **Document:** Controlled release procedure  
 **Latest published tag:** v1.9.3  
-**Current application version:** v1.9.3 (stable; published 3 December 2026)  
+**Displayed application version:** v1.9.3  
+**Latest published release:** v1.9.3 (3 December 2026)  
+**Latest deployed main commit:** `ce28b97b6145446a3a9e47281a2e867b2cbe0329`  
 **Release commit:** `366af659951cccec2370cf2ebb21f08adb92686a`  
 **Reviewed:** 3 December 2026
 
@@ -20,11 +22,13 @@
 |---|---|
 | Latest published GitHub Release | [v1.9.3](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.3) |
 | Latest production release tag | `v1.9.3` |
-| Main-branch application version | `v1.9.3` |
-| Release status | Published stable release |
-| Tag target | `366af659951cccec2370cf2ebb21f08adb92686a` (same as `main` at publication) |
-| Regression workflow | [47100988669 — passed](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47100988669) |
-| Pages deployment | [47100988583 — succeeded](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47100988583) |
+| Displayed application version | `v1.9.3` (version string retained; does not uniquely identify the deployed commit) |
+| Latest published release | [v1.9.3](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.3) |
+| Release tag target | `366af659951cccec2370cf2ebb21f08adb92686a` |
+| Latest deployed `main` | `ce28b97b6145446a3a9e47281a2e867b2cbe0329` (post-release FH workflow changes) |
+| Regression workflow | [47127966044 — 144/144 passed](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47127966044) |
+| Pages deployment | [47127966368 — succeeded](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47127966368) |
+| Formal release status | Post-release `main` changes deployed; no new release tag created |
 
 Keep the application version, changelog, documentation and eventual tag consistent. Do not increment or retag casually after final verification.
 
