@@ -2005,12 +2005,15 @@ test("v1.9.2 does not display default SG-FRS component points before the full sc
 });
 
 
-test("browser favicon and installed-app icons use restored Material-style SVG artwork", () => {
-  assert.ok(html.includes('rel="icon" href="./favicon.svg?v=1.9.9" type="image/svg+xml"'));
-  assert.ok(html.includes('rel="shortcut icon" href="./favicon.svg?v=1.9.9"'));
-  assert.ok(html.includes('rel="apple-touch-icon" href="./icon.svg?v=1.9.9"'));
-  assert.deepEqual(manifest.icons.map(icon => icon.src), ["./icon.svg?v=1.9.9", "./icon-maskable.svg?v=1.9.9"]);
-  assert.match(sw, /sg-frs-2023-v37/);
-  assert.match(sw, /favicon\.svg\?v=1\.9\.9/);
-  assert.match(sw, /icon-maskable\.svg\?v=1\.9\.9/);
+test("browser and installed-app icons use raster assets generated from the canonical SVG artwork", () => {
+  assert.ok(html.includes('rel="icon" href="./favicon.ico?v=1.9.10"'));
+  assert.ok(html.includes('href="./favicon-48.png?v=1.9.10"'));
+  assert.ok(html.includes('rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1.9.10"'));
+  assert.ok(html.includes("social-preview.png?v=1.9.10"));
+  assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.10");
+  assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.10");
+  assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.10");
+  assert.match(sw, /sg-frs-2023-v38/);
+  assert.match(sw, /favicon\\.ico\\?v=1\\.9\\.10/);
+  assert.match(sw, /icon-maskable-512\\.png\\?v=1\\.9\\.10/);
 });
