@@ -624,7 +624,7 @@ test("FH trigger variable explicitly includes possible FH", () => {
 });
 
 test("historical untreated checkbox immediately refreshes DLCN and clinical outputs", () => {
-  assert.match(inlineScript, /fhHistoricalUntreated.*addEventListener\("change", render\)/);
+  assert.match(inlineScript, /fhHistoricalUntreated[\s\S]{0,180}invalidateNegativeFhAssessment\(\)[\s\S]{0,100}render\(\)/);
   assert.match(inlineScript, /function renderUnsafe\(\)[\s\S]*?const dlcn = updateDLCNDisplay\(\)/);
   assert.match(inlineScript, /function deriveDlcNTriggeredFH\(\)[\s\S]*?updateDLCNDisplay|function deriveDlcNTriggeredFH/);
 });
@@ -744,7 +744,7 @@ test("reset clears FH risk-assessment controls and clinician confirmation", () =
   for (const id of ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis", "fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalUntreated", "fhHistoricalGacVerified"]) {
     assert.ok(inlineScript.includes('"' + id + '"'), id + " should be included in reset logic");
   }
-  assert.match(inlineScript, /\["fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalGacVerified", "fhHistoricalUntreated"\]/);
+  assert.match(inlineScript, /\["fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalGacVerified"\]/);
   assert.match(inlineScript, /document\.getElementById\("fhAssessmentStatus"\)\.value = "pending"/);
   assert.match(inlineScript, /document\.getElementById\("fhAssessmentStatus"\)\.addEventListener\("change"/);
   assert.match(inlineScript, /"ascvdAcs", "ascvdOther"[\s\S]*?\.forEach/);
@@ -1142,7 +1142,7 @@ test("rosuvastatin dose selector removes doses above 20 and all options at contr
       updateCrclContext: () => {},
       pitavastatinDoseOptionsForCrCl: () => []
     };
-    const { functions } = loadFunctions(["updateTreatmentControls"], globals);
+    const { functions } = loadFunctions(["decimalToFraction", "compareFractionToInteger", "updateTreatmentControls"], globals);
     functions.updateTreatmentControls();
     return { elements, doseOptions: doseOptions.map(option => option.value), doseValue };
   }
@@ -1182,7 +1182,7 @@ test("pitavastatin dose options remain available without CrCl and apply the ACE 
       treatmentDoseStatus: { textContent: "" }, treatmentDosePill: { textContent: "" },
       interactionStatin: { value: "" }, interactionResults: { textContent: "" }
     };
-    const helpers = loadFunctions(["pitavastatinDoseOptionsForCrCl"]).functions;
+    const helpers = loadFunctions(["decimalToFraction", "compareFractionToInteger", "pitavastatinDoseOptionsForCrCl"]).functions;
     const globals = {
       state: { crcl, crclBand: band, ethnicity: "Chinese" },
       currentStatinIntensity: "moderate",
@@ -1193,7 +1193,9 @@ test("pitavastatin dose options remain available without CrCl and apply the ACE 
       renderStatinInteractionCheck: () => {},
       updateSelectedTreatmentSummary: () => {},
       updateCrclContext: () => {},
-      pitavastatinDoseOptionsForCrCl: helpers.pitavastatinDoseOptionsForCrCl
+      pitavastatinDoseOptionsForCrCl: helpers.pitavastatinDoseOptionsForCrCl,
+      decimalToFraction: helpers.decimalToFraction,
+      compareFractionToInteger: helpers.compareFractionToInteger
     };
     const { functions } = loadFunctions(["updateTreatmentControls"], globals);
     functions.updateTreatmentControls();
@@ -1481,7 +1483,7 @@ test("simvastatin with ezetimibe displays the ACE eGFR conditional caution witho
     treatmentDoseStatus: { textContent: "" }, treatmentDosePill: { textContent: "" },
     interactionStatin: { value: "" }, interactionResults: { textContent: "" }
   };
-  const { functions } = loadFunctions(["updateTreatmentControls"], {
+  const { functions } = loadFunctions(["decimalToFraction", "compareFractionToInteger", "updateTreatmentControls"], {
     state: { crcl: 75, crclBand: "ge60", crclSource: "manual", ethnicity: "Chinese" },
     currentStatinIntensity: "moderate",
     STATIN_DOSE_OPTIONS: { moderate: { simvastatin: ["20 mg once daily", "40 mg once daily"] } },
