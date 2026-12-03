@@ -1802,7 +1802,7 @@
   }
   const STATIN_LABELS = { atorvastatin:"Atorvastatin", rosuvastatin:"Rosuvastatin", pitavastatin:"Pitavastatin", pravastatin:"Pravastatin", simvastatin:"Simvastatin", lovastatin:"Lovastatin" };
   const STATIN_DOSE_OPTIONS = {
-    high: { atorvastatin:["40 mg once daily","80 mg once daily"], rosuvastatin:["20 mg once daily"] },
+    high: { atorvastatin:["40 mg once daily","80 mg once daily"], rosuvastatin:["20 mg once daily","40 mg once daily (ACE high-intensity; >20 mg requires caution / specialist review in Asian patients)"] },
     moderate: {
       atorvastatin:["10 mg once daily","20 mg once daily"], rosuvastatin:["5 mg once daily","10 mg once daily"],
       pitavastatin:["1 mg once daily","2 mg once daily","4 mg once daily"], pravastatin:["40 mg once daily"],
@@ -1918,6 +1918,9 @@
 
     let doses = drug ? (STATIN_DOSE_OPTIONS[currentStatinIntensity]?.[drug] || []) : [];
     if (pitava) doses = pitavastatinDoseOptionsForCrCl(crclValid ? state.crcl : null);
+    if (rosu && crclValid && state.crclBand === "30to59") {
+      doses = doses.filter((dose) => Number.parseFloat(dose) <= 20);
+    }
     if (prava) {
       doses = ["10 mg once daily (renal-impairment starting dose)","40 mg once daily (moderate-intensity dose; not the renal starting dose)"];
     }
@@ -2058,7 +2061,7 @@
     else if (pitavaRenalDoseBand) { doseStatus.textContent = "CrCl 15–60 mL/min: initial 1 mg daily; maximum 2 mg daily. The 4 mg dose is not offered."; dosePill.textContent = "Renal cap applies"; }
     else if (prava) { doseStatus.textContent = "ACE recommends pravastatin 10 mg daily as the initial dose in moderate-to-severe renal impairment; no numeric CrCl threshold is specified. Assess renal impairment clinically and select the 10 mg starting dose if applicable."; dosePill.textContent = "Starting dose review"; }
     else if (lova && crclValid && state.crclBand === "lt30") { doseStatus.textContent = "Caution: ACE advises caution with lovastatin doses above 20 mg/day when CrCl is below 30 mL/min. This is a caution, not a stated contraindication."; dosePill.textContent = "Caution applies"; }
-    else if (rosu) { doseStatus.textContent = "Renal check passed. Asian patients: initial 5 mg/day; maintenance up to 20 mg/day."; dosePill.textContent = "Renal check passed"; }
+    else if (rosu) { doseStatus.textContent = "Renal check passed. Asian patients: initial 5 mg/day; routine maintenance up to 20 mg/day. The 40 mg ACE high-intensity option is shown for CrCl ≥60 mL/min only and requires caution / specialist review in Asian patients."; dosePill.textContent = "Renal check passed"; }
     else { doseStatus.textContent = "Dose shortlist reflects recommendation intensity. Review the agent-specific renal guidance above, product information and other patient factors."; dosePill.textContent = "Clinician review"; }
 
     document.getElementById("interactionStatin").value = interactionDrug;
@@ -2436,6 +2439,7 @@
     const highIntensityNotTolerated = document.getElementById("currentHighIntensityNotTolerated").checked;
     const renalBand = typeof state !== "undefined" ? state.crclBand : null;
     let maxDose = maxima[statin];
+    let safetyCeiling = maxDose;
     if (statin === "rosuvastatin") {
       if (renalBand === "lt30") {
         decisionOutput.innerHTML = "<strong>Rosuvastatin is contraindicated at CrCl below 30 mL/min.</strong> Do not use the routine titration pathway; review the current regimen and select an appropriate alternative with clinical / pharmacy advice.";
@@ -2445,7 +2449,15 @@
         decisionOutput.innerHTML = "<strong>Renal assessment needed:</strong> Enter or calculate CrCl before assessing rosuvastatin dose optimisation.";
         return;
       }
-      if (renalBand === "30to59") maxDose = 20;
+      if (renalBand === "30to59") {
+        maxDose = 20;
+        safetyCeiling = 20;
+      } else {
+        // Keep routine titration capped at 20 mg in Asian patients, while allowing
+        // a documented 40 mg ACE high-intensity regimen to be reviewed at CrCl ≥60.
+        maxDose = 20;
+        safetyCeiling = 40;
+      }
     }
     if (statin === "pitavastatin") {
       if (!renalBand) {
@@ -2475,7 +2487,7 @@
       return;
     }
     const establishedSimvastatin80 = statin === "simvastatin" && currentDose === 80;
-    if (currentDose > maxDose && !establishedSimvastatin80) {
+    if (currentDose > safetyCeiling && !establishedSimvastatin80) {
       decisionOutput.innerHTML = "<strong>Recorded dose is above this tool's routine dose ceiling.</strong> Do not use the automatic escalation suggestion. ACE Table 1 lists rosuvastatin 20–40 mg as high-intensity, but Asian-patient maintenance is generally up to 20 mg and doses above 20 mg require caution. Verify renal function, interactions, current Singapore product information and specialist oversight; this is a review prompt, not an assertion that 40 mg is categorically contraindicated.";
       strategy.innerHTML = "<strong>Safety review required:</strong> The recorded dose is above the dose ceiling used by this decision aid. Resolve this discrepancy before adding or increasing medication.";
       return;
