@@ -1,15 +1,15 @@
-# Pre-release audit report — v1.9-dev
+# Release audit report — v1.9.0
 
 **Audit date:** 3 December 2026 (Singapore time)  
 **Audited application source:** v1.9 code carried into `v1.9-rc` (root `index.html` commit `959d14d0089bc33a2f4f5f3e7e25b0ec699bd126`)  
 **Branch:** `v1.9-rc` (created from current `main` to avoid the divergent `v1.9-dev` history)  
-**Purpose:** Pre-release verification; not a production release or clinical endorsement.
+**Purpose:** Final release verification record; not a clinical endorsement.
 
 ## Overall disposition
 
-**Integrated release-candidate automated software gate: PASS.** The latest completed run on the audited application logic reports **126 tests passed, 0 failed** on the integrated release-candidate run [47044255382](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47044255382). This combines the 119 v1.9 application/regression tests with 7 preview deployment checks. The SG-FRS calculation helper was exercised across all **24,000 encoded combinations** (8,000 combinations of sex, age band, TC, HDL, smoking, BP treatment and SBP, multiplied by the three supported ethnicity tables).
+**Integrated release automated software gate: PASS.** The exact merged `main` commit reports **126 tests passed, 0 failed** on post-merge run [47046066377](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47046066377). This combines the 119 v1.9 application/regression tests with 7 preview deployment checks. The SG-FRS calculation helper was exercised across all **24,000 encoded combinations** (8,000 combinations of sex, age band, TC, HDL, smoking, BP treatment and SBP, multiplied by the three supported ethnicity tables).
 
-**Release-preparation disposition: READY TO PREPARE A v1.9 RELEASE CANDIDATE; NOT YET PUBLISHED.** No unresolved critical/high-severity defect was identified within the tested code paths after the fixes below. This project does not make independent clinician sign-off or an HSA determination a software-release gate. The remaining project checks are final source/data reuse-terms review and a green CI run on the exact merge candidate after branch synchronisation. Maintainer-reported Android/iOS acceptance is recorded below. This audit does not make a legal or regulatory classification claim.
+**Release disposition: v1.9.0 merged to `main` and deployed through GitHub Pages.** No unresolved critical/high-severity defect was identified within the tested code paths after the fixes below. This project does not make independent clinician sign-off or an HSA determination a software-release gate. The exact merged commit passed post-merge regression CI. The existing source register and attribution remain part of the release documentation. Maintainer-reported Android/iOS acceptance is recorded below. This audit does not make a legal or regulatory classification claim.
 
 ## Authoritative references checked
 
@@ -63,10 +63,10 @@ Representative pathway simulations and source assertions cover:
 - TG ≥10 mmol/L routes to specialist assessment rather than automated dose selection.
 
 ### Technical and PWA checks
-- The current production-branch regression suite passes **34/34** after its v1.9 preview assertions were updated (run [47041647544](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47041647544)). The root production application remains v1.8.0.
+- The pre-merge production-branch regression suite passed **34/34** (run [47041647544](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47041647544)).
 - JavaScript and service-worker syntax; regression tests for reset, invalid input, stale dose selection, duplicate listener regressions, FH disclosure state, medication interactions and stale CrCl invalidation.
 - Manifest references real icon files; PNG headers and dimensions verified as 192×192 and 512×512; SVG any/maskable assets retained.
-- All declared icons are included in the service-worker shell cache; development cache version is v28.
+- All declared icons are included in the service-worker shell cache; release cache version is v29.
 - Service-worker code was statically reviewed for install precache, activation cleanup, network-first app-shell refresh and cached offline fallback.
 - Theme regression coverage verifies System as the default, explicit Light/Dark overrides, local preference persistence and system appearance changes; mobile theme control is compact at narrow viewport widths.
 - Preview deployment completed successfully (Pages run [47041645604](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47041645604)).
