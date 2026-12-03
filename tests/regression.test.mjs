@@ -2304,6 +2304,24 @@ test("current-regimen optimiser respects ACE interaction caps, avoid advice and 
     notes: ["Monitor signs and symptoms of myopathy; consider limiting lovastatin to 20 mg daily."]
   });
   assert.match(lovastatinAt10.treatmentStrategyOutput.innerHTML, /increase lovastatin from 10 mg to 20 mg/i);
+  const atorvastatinWithVerapamil = runCase({
+    statin: "atorvastatin",
+    dose: 20,
+    medicines: ["verapamil"],
+    notes: ["Consider lower doses of atorvastatin and monitor for myopathy."]
+  });
+  assert.match(atorvastatinWithVerapamil.ldlDecisionOutput.innerHTML, /ACE interaction caution/i);
+  assert.match(atorvastatinWithVerapamil.treatmentStrategyOutput.innerHTML, /Review the selected interaction/i);
+
+  const atorvastatinWithGemfibrozil = runCase({
+    statin: "atorvastatin",
+    dose: 20,
+    medicines: ["gemfibrozil"],
+    notes: ["Avoid the combination where possible; if gemfibrozil is essential, rosuvastatin 10 mg daily may be considered."]
+  });
+  assert.match(atorvastatinWithGemfibrozil.ldlDecisionOutput.innerHTML, /advises avoiding this combination where possible/i);
+  assert.match(atorvastatinWithGemfibrozil.treatmentStrategyOutput.innerHTML, /alternative statin or add-on therapy/i);
+
 
   const simvastatinAt20 = runCase({
     statin: "simvastatin",
