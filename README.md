@@ -4,7 +4,7 @@ An independent, Singapore-focused clinical calculation and reference tool for he
 
 - **Website:** https://stoneaaronstone.github.io/sg-frs-2023/
 - **Source repository:** https://github.com/stoneaaronstone/sg-frs-2023/
-- **Latest released version:** v1.9.0
+- **Latest released version:** v1.9.1
 - **Preview:** https://stoneaaronstone.github.io/sg-frs-2023/preview/v1.9/index.html
 - **Release history:** [CHANGELOG.md](./CHANGELOG.md)
 - **Clinical source register:** [SOURCES.md](./SOURCES.md)
@@ -28,7 +28,7 @@ Depending on the current release, functionality includes:
 - A focused statin–medicine interaction reference covering selected entries from ACE Supplement 1 Table 3. It is not a comprehensive interaction checker and cannot establish that an unlisted combination is safe.
 - A separate ACE triglyceride / pancreatitis-risk pathway with fenofibrate formulation-specific renal prompts.
 
-The v1.9.0 release screens established ASCVD and FH / severe untreated LDL-C before SG-FRS, then shows the risk-based LDL-C target, current LDL-C and treatment status, treatment optimisation, and a separate triglyceride / fenofibrate renal-safety pathway. Clinician-confirmed FH bypasses diagnostic FH/DLCN screening and proceeds to FH management. CrCl remains optional/non-blocking for rosuvastatin and fenofibrate; when supplied, relevant renal cautions are displayed. The branch also adds a system-aware Light/Dark theme with a persistent manual override.
+The v1.9.1 release screens established ASCVD and FH / severe untreated LDL-C before SG-FRS, then shows the risk-based LDL-C target, current LDL-C and treatment status, treatment optimisation, and a separate triglyceride / fenofibrate renal-safety pathway. Clinician-confirmed FH bypasses diagnostic FH/DLCN screening and proceeds to FH management. CrCl remains optional/non-blocking for rosuvastatin and fenofibrate; when supplied, relevant renal cautions are displayed. The branch also adds a system-aware Light/Dark theme with a persistent manual override.
 - Offline-capable application-shell caching through a versioned service worker (release cache v29).
 
 Check the version displayed in the application and consult the [changelog](./CHANGELOG.md) for the functionality and changes in each release.
@@ -112,7 +112,7 @@ The repository includes dependency-free Node.js regression tests for:
 - Exact-age to SG-FRS age-band mapping.
 - DLCN scoring thresholds and diagnostic category boundaries.
 - Cockcroft–Gault renal-band classification and statin-specific renal guidance, including pitavastatin, pravastatin, lovastatin and rosuvastatin.
-- Clinical pathway precedence, FH progressive disclosure, reset controls, v1.9.0 treatment workflow, selected interaction-reference boundaries and visible release metadata.
+- Clinical pathway precedence, FH progressive disclosure, reset controls, v1.9.1 treatment workflow, selected interaction-reference boundaries and visible release metadata.
 
 Use Node.js 20 or later:
 
