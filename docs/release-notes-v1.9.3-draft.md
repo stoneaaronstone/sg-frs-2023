@@ -38,7 +38,7 @@
 
 ## Verification summary
 
-The application underwent extensive source-to-implementation analysis, calculation checks, synthetic patient-scenario testing and boundary testing. Results for the scenarios exercised were consistent with expected results derived from the applicable official guidance. The latest applicable ACE/MOH guideline materials were reviewed and re-verified during this review cycle. The application was tested on Android and iOS devices, with no blocking issues identified during that testing. These activities reduce risk but do not guarantee the absence of undiscovered defects or device-specific issues. Independent clinician sign-off has not been obtained.
+The application underwent extensive source-to-implementation analysis, calculation checks, synthetic patient-scenario testing and boundary testing. Results for the scenarios exercised were consistent with expected results derived from the applicable official guidance. The latest applicable ACE/MOH guideline materials were reviewed and re-verified during this review cycle. The application was tested on Android and iOS devices, with no blocking issues identified during that testing. The code candidate commit `f7620d0d7cc4e9e0ffed30e7275ae4fe48e69d3b` passed the regression workflow with 141 tests passed and 0 failed ([workflow run](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47099282733)); its GitHub Pages deployment also succeeded ([deployment run](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47099282753)). These activities reduce risk but do not guarantee the absence of undiscovered defects or device-specific issues. Independent clinician sign-off has not been obtained.
 
 ## Clinical impact statement
 
