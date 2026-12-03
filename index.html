@@ -3109,9 +3109,12 @@
         ldlNote = document.getElementById("ckdDialysis").checked
           ? `<strong>Severe Hypercholesterolaemia (LDL-C ${formatClinicalNumber(ldl)} mmol/L &gt; 4.9 mmol/L / &gt;190 mg/dL):</strong> Exclude secondary causes and evaluate for FH. Because the patient is dialysis-dependent, do not treat the usual severe-LDL statin suggestion as an automatic initiation instruction; individualise initiation versus continuation with renal / cardiovascular specialist input.`
           : `<strong>Severe Hypercholesterolaemia (LDL-C ${formatClinicalNumber(ldl)} mmol/L &gt; 4.9 mmol/L / &gt;190 mg/dL):</strong> Exclude secondary causes and evaluate for FH; consider at least moderate-intensity statin.`;
-      } else if (targetMmol !== null && ldl >= targetMmol) {
+      } else if (targetMmol !== null && ldl > targetMmol) {
         ldlPill.textContent = `${formatClinicalNumber(ldl)} (Above ${targetMmol})`;
         ldlNote = `<strong>LDL-C vs Target:</strong> Measured LDL-C ${formatClinicalNumber(ldl)} mmol/L is above the tier reference threshold (&lt;${targetMmol} mmol/L).`;
+      } else if (targetMmol !== null && ldl === targetMmol) {
+        ldlPill.textContent = `${formatClinicalNumber(ldl)} (At threshold ${targetMmol})`;
+        ldlNote = `<strong>LDL-C vs Target:</strong> Measured LDL-C ${formatClinicalNumber(ldl)} mmol/L equals the threshold; the goal is strictly below ${targetMmol} mmol/L.`;
       } else if (targetMmol === null) {
         ldlPill.textContent = `${formatClinicalNumber(ldl)} (target pending)`;
         ldlNote = "<strong>LDL-C:</strong> A treatment target is pending completion of the risk assessment or confirmation of a condition-specific pathway.";
