@@ -2695,6 +2695,10 @@
     const maxima = { atorvastatin: 80, rosuvastatin: 20, simvastatin: 40, pravastatin: 80, pitavastatin: 4, lovastatin: 80 };
     const names = { atorvastatin: "atorvastatin", rosuvastatin: "rosuvastatin", simvastatin: "simvastatin", pravastatin: "pravastatin", pitavastatin: "pitavastatin", lovastatin: "lovastatin" };
     const currentDose = Number.parseFloat(doseText);
+    const selectedInteractionMedicines = typeof document.querySelectorAll === "function"
+      ? Array.from(document.querySelectorAll("#interactionMedicines input:checked")).map((input) => input.value)
+      : [];
+    const interactionRule = getStatinInteractionDoseRule(statin, selectedInteractionMedicines);
     const highIntensityNotTolerated = document.getElementById("currentHighIntensityNotTolerated").checked;
     const renalBand = typeof state !== "undefined" ? state.crclBand : null;
     const renalCrcl = typeof state !== "undefined" ? state.crcl : null;
@@ -2748,6 +2752,13 @@
       optionsCard.hidden = false;
       return;
     }
+    if (interactionRule.blocked) {
+      const interactionDetails = interactionRule.notes.join(" ");
+      decisionOutput.innerHTML = "<strong>ACE interaction review required:</strong> " + (interactionDetails || "The selected statin–medicine combination is listed as avoid / contraindicated in ACE Supplement 1.") + " Do not follow the routine titration pathway while this combination is selected; review an alternative statin or temporary interruption as appropriate.";
+      strategy.innerHTML = "<strong>Safety review required:</strong> Resolve the selected statin–medicine interaction before continuing the optimisation pathway. The treatment selector remains available for review of alternatives.";
+      optionsCard.hidden = false;
+      return;
+    }
     if (statin === "lovastatin" && renalBand === "lt30" && (currentDose > 20 || currentDose * 2 > 20)) {
       decisionOutput.innerHTML = currentDose > 20
         ? "<strong>Lovastatin renal caution:</strong> The current dose is above 20 mg/day and ACE advises caution at CrCl &lt;30 mL/min. This is not an absolute contraindication; review myopathy risk, interacting medicines and the individual benefit-risk before continuing or changing the dose."
@@ -2757,6 +2768,33 @@
         : "<strong>Suggested next step:</strong> Do not automatically increase lovastatin above 20 mg/day in this renal setting. Review myopathy risk and interactions; consider ezetimibe or specialist / pharmacy input as clinically appropriate.";
       optionsCard.hidden = false;
       return;
+    }
+    if (interactionRule.maxDoseMg !== null) {
+      maxDose = Math.min(maxDose, interactionRule.maxDoseMg);
+      safetyCeiling = Math.min(safetyCeiling, interactionRule.maxDoseMg);
+      if (currentDose > interactionRule.maxDoseMg) {
+        decisionOutput.innerHTML = "<strong>Current dose exceeds an ACE interaction-specific maximum of " + interactionRule.maxDoseMg + " mg/day.</strong> " + interactionRule.notes.join(" ") + " Review and correct the recorded regimen before further titration.";
+        strategy.innerHTML = "<strong>Safety review required:</strong> Do not automatically continue or increase a dose above the interaction-specific maximum. Review an alternative statin or dose with the prescriber / pharmacist.";
+        optionsCard.hidden = false;
+        return;
+      }
+    }
+    const interactionCautionNote = interactionRule.maxDoseMg === null
+      ? interactionRule.notes.find((note) => /avoid|consider lower doses|consider limiting/i.test(note))
+      : null;
+    if (interactionCautionNote) {
+      const limitMatch = interactionCautionNote.match(/consider limiting .*? to (\d+(?:\.\d+)?) mg/i);
+      const considerationCeiling = limitMatch ? Number(limitMatch[1]) : null;
+      const proposedDose = currentDose * 2;
+      const wouldExceedConsideration = considerationCeiling === null || currentDose > considerationCeiling || proposedDose > considerationCeiling;
+      if (wouldExceedConsideration) {
+        decisionOutput.innerHTML = "<strong>ACE interaction caution:</strong> " + interactionCautionNote + (considerationCeiling !== null
+          ? " Automatic escalation above " + considerationCeiling + " mg/day is withheld. This is a consideration, not a formal dose cap or contraindication."
+          : " Automatic escalation is paused pending clinician review. This is not a hard dose cap or software contraindication.");
+        strategy.innerHTML = "<strong>Suggested next step:</strong> Review the selected interaction, myopathy risk and patient-specific benefit–risk before increasing this statin. Consider an alternative statin or add-on therapy as appropriate; dose options remain available for clinician review.";
+        optionsCard.hidden = false;
+        return;
+      }
     }
     const establishedSimvastatin80 = statin === "simvastatin" && currentDose === 80;
     const simvastatinEzetimibeCaution = statin === "simvastatin" && currentDose > 20
@@ -2796,9 +2834,9 @@
     const highIntensityRequired = highIntensityRequiredByPathway && !highIntensityNotTolerated;
     const currentHighIntensity = (statin === "atorvastatin" && currentDose >= 40) || (statin === "rosuvastatin" && currentDose >= 20);
     if (highIntensityRequired && !currentHighIntensity) {
-      if (statin === "atorvastatin" && currentDose < 40) {
+      if (statin === "atorvastatin" && currentDose < 40 && maxDose >= 40) {
         strategy.innerHTML = "<strong>Suggested next step:</strong> Consider increasing atorvastatin to 40 mg once daily to reach a high-intensity regimen, if tolerated and appropriate. Reassess LDL-C response before further escalation.";
-      } else if (statin === "rosuvastatin" && currentDose < 20) {
+      } else if (statin === "rosuvastatin" && currentDose < 20 && maxDose >= 20) {
         strategy.innerHTML = "<strong>Suggested next step:</strong> Consider titrating rosuvastatin to 20 mg once daily if renal function, ethnicity-specific guidance and tolerability permit. Reassess LDL-C response.";
       } else {
         strategy.innerHTML = "<strong>Suggested next step:</strong> The recorded statin is not a high-intensity option at this dose. If tolerated and clinically appropriate, consider switching to high-intensity atorvastatin 40–80 mg or rosuvastatin 20 mg (subject to renal and local product restrictions) before considering further escalation.";
@@ -3592,9 +3630,8 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   });
   document.getElementById("treatmentDose").addEventListener("change", () => { updateTreatmentControls(); updateSelectedTreatmentSummary(); });
   document.querySelectorAll("#interactionMedicines input").forEach((input) => input.addEventListener("change", () => {
-    
     document.getElementById("treatmentDose").value = "";
-    updateTreatmentControls();
+    renderUnsafe();
   }));
   bindSeg("sexGroup", "sex");
     bindSeg("ethnicityGroup", "ethnicity");
