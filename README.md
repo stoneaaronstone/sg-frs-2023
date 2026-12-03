@@ -5,7 +5,8 @@ An independent, Singapore-focused clinical calculation and reference tool for he
 - **Website:** https://stoneaaronstone.github.io/sg-frs-2023/
 - **Source repository:** https://github.com/stoneaaronstone/sg-frs-2023/
 - **Latest released version:** v1.8.0
-- **Development branch:** `v1.9-dev` (release candidate; production remains on v1.8.0 until the release is published)
+- **Release-candidate branch:** `v1.9-rc` (integrated from current `main`; production remains on v1.8.0 until the release is published)
+- **Development branch:** `v1.9-dev` (ongoing development history; not the merge target)
 - **Preview:** https://stoneaaronstone.github.io/sg-frs-2023/preview/v1.9/index.html
 - **Release history:** [CHANGELOG.md](./CHANGELOG.md)
 - **Clinical source register:** [SOURCES.md](./SOURCES.md)
