@@ -5,7 +5,7 @@ An independent, Singapore-focused clinical calculation and reference tool for he
 - **Website:** https://stoneaaronstone.github.io/sg-frs-2023/
 - **Source repository:** https://github.com/stoneaaronstone/sg-frs-2023/
 - **Latest released version:** v1.8.0
-- **Development branch:** `v1.9-dev` (pre-release candidate; not yet approved for clinical use)
+- **Development branch:** `v1.9-dev` (release candidate; production remains on v1.8.0 until the release is published)
 - **Preview:** https://stoneaaronstone.github.io/sg-frs-2023/preview/v1.9/index.html
 - **Release history:** [CHANGELOG.md](./CHANGELOG.md)
 - **Clinical source register:** [SOURCES.md](./SOURCES.md)
@@ -77,14 +77,7 @@ The source register is a source map and verification record, not a claim of endo
 
 ## Accuracy, validation and reporting issues
 
-The project includes dependency-free Node.js regression tests for core software behaviour and reference-table invariants. These tests help detect unintended changes; they do **not** replace:
-
-- Comparison with the current authoritative source documents.
-- Independent clinical review and sign-off.
-- Browser, mobile-device and installed-PWA acceptance testing (not yet completed for this candidate).
-- Testing of service-worker updates and offline behaviour on target devices.
-- Documented HSA GL-07 R2 qualification / regulatory review for the exact intended use; do not assume non-medical-device status without an appropriate determination.
-- Confirmation of the provenance and permitted use of SG-FRS numerical data and third-party materials before distribution.
+The project includes dependency-free Node.js regression tests for core software behaviour, reference-table invariants and representative synthetic patient scenarios. The release audit compares encoded values and displayed pathway logic with the cited ACE/MOH source documents. These checks are intended to make the tool independently auditable by clinicians; they do not guarantee correctness for every patient or replace clinician interpretation. Remaining technical checks include browser, mobile-device and installed-PWA acceptance, service-worker update/offline behaviour, and confirmation of the provenance and permitted use of SG-FRS numerical data and third-party materials before distribution.
 
 If you identify a suspected calculation error, incorrect recommendation, missing warning or technical issue, please use the repository's [GitHub Issues page](https://github.com/stoneaaronstone/sg-frs-2023/issues) and select the clinical feedback/report template.
 
@@ -128,7 +121,7 @@ Use Node.js 20 or later:
 node --test tests/*.test.mjs
 ```
 
-GitHub Actions runs the regression suite on pushes, pull requests and manual workflow dispatch. A passing test suite is evidence of software regression checks only; it does not establish clinical validity.
+GitHub Actions runs the regression suite on pushes, pull requests and manual workflow dispatch. A passing test suite is evidence that the tested software behaviours and encoded reference values match the test expectations. It does not prove that every clinical scenario is represented or remove the need for clinicians to compare outputs with current source guidance.
 
 ### Local testing
 
