@@ -1278,7 +1278,7 @@ test("FH disclosure preserves manual open and closed choices while automatic mod
 test("CrCl remains available for patients already taking rosuvastatin and checks the current dose", () => {
   assert.match(inlineScript, /const statinNeedsCrcl = \[drug, current\]\.some\(statin =>/);
   assert.match(inlineScript, /\["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"\]/);
-  assert.match(inlineScript, /renalBox\\.hidden = !renalHtml\\.trim\\(\\)/);
+  assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(inlineScript, /Current rosuvastatin regimen/);
   assert.match(inlineScript, /Current pitavastatin regimen/);
   assert.match(inlineScript, /Current lovastatin regimen/);
@@ -1979,8 +1979,8 @@ test("v1.9.2 places historical LDL immediately after treatment status and suppre
   const historical = html.indexOf('id="previousUntreatedLdlPanel"');
   const fhBanner = html.indexOf('id="fhScreenBanner"', status);
   assert.ok(status >= 0 && statusGroup > status && historical > statusGroup && historical < fhBanner);
-  assert.match(inlineScript, /previousLdlPanel\\.hidden = !\\(valid && \\(ldlTreatmentStatus === "treated" \\|\\| historicalLdlExpanded\\)\\)/);
-  assert.match(inlineScript, /renalBox\\.hidden = !renalHtml\\.trim\\(\\)/);
-  assert.match(html, /const APP_VERSION = "v1\\.9\\.2"/);
+  assert.match(inlineScript, /previousLdlPanel\.hidden = !\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\)/);
+  assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
+  assert.match(html, /const APP_VERSION = "v1\.9\.2"/);
   assert.match(sw, /sg-frs-2023-v31/);
 });
