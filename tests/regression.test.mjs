@@ -912,7 +912,7 @@ test("rosuvastatin 40 mg is ACE-listed; renal cautions do not hide dose options"
   assert.match(elements.treatmentStrategyOutput.innerHTML, /adding ezetimibe 10 mg once daily/i);
   assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /increase rosuvastatin to 40 mg/i);
   assert.ok(inlineScript.includes('rosuvastatin:["20 mg once daily","40 mg once daily (ACE high-intensity;'));
-  assert.ok(inlineScript.includes('CrCl 30–59 mL/min — ACE Supplement 1 advises not to use doses above 20 mg/day'));
+  assert.ok(inlineScript.includes('CrCl 30–59 mL/min — ACE Supplement 1 advises not to use rosuvastatin doses above 20 mg/day'));
   assert.ok(inlineScript.includes('No rosuvastatin dose options are offered'));
   assert.ok(inlineScript.includes('safetyCeiling = 40'));
   assert.ok(inlineScript.includes('safetyCeiling = 20'));
