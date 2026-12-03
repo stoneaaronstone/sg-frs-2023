@@ -2,7 +2,7 @@
 /*
  * SG-FRS-2023 PWA
  * Application version: v1.9.3
- * Service worker version: v34
+ * Service worker version: v35
  *
  * - Requires the core index.html app shell to precache successfully.
  * - Network-first for app-shell navigation and index.html only.
@@ -14,13 +14,13 @@
  * - Other navigations and non-allowlisted GET requests remain network-only.
  */
 
-const CACHE_NAME = "sg-frs-2023-v34";
+const CACHE_NAME = "sg-frs-2023-v35";
 const APP_ROOT = new URL("./", self.registration.scope).toString();
 const APP_INDEX = new URL("./index.html", self.registration.scope).toString();
 const APP_META = new URL("./.app-shell-meta", self.registration.scope).toString();
-const APP_SHELL = ["./index.html", "./manifest.json", "./icon.svg?v=1.9.4", "./icon-maskable.svg?v=1.9.4", "./icon-192.png?v=1.9.4", "./icon-512.png?v=1.9.4"];
+const APP_SHELL = ["./index.html", "./manifest.json", "./icon-192.png?v=1.9.7", "./icon-512.png?v=1.9.7"];
 const STATIC_ASSET_URLS = new Set(
-  ["./manifest.json", "./icon.svg?v=1.9.4", "./icon-maskable.svg?v=1.9.4", "./icon-192.png?v=1.9.4", "./icon-512.png?v=1.9.4"].map(path => new URL(path, self.registration.scope).toString())
+  ["./manifest.json", "./icon-192.png?v=1.9.7", "./icon-512.png?v=1.9.7"].map(path => new URL(path, self.registration.scope).toString())
 );
 const NETWORK_TIMEOUT_MS = 4000;
 
