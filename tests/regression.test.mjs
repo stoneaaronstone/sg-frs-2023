@@ -623,8 +623,8 @@ test("v1.9.2 release versions, manifest assets and orientation are aligned", () 
   assert.ok(changelog.includes('## [1.8.0] - 2026-12-02'));
   assert.match(sources, /Application source reviewed:\*\* `?v1\.9-dev`?(?: development branch| commit )/);
   assert.ok(sw.includes('Application version: v1.9.3'));
-  assert.ok(sw.includes('Service worker version: v33'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v33"'));
+  assert.ok(sw.includes('Service worker version: v34'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v34"'));
   assert.equal(manifest.orientation, "any");
   const pngIcons = manifest.icons.filter(icon => icon.type === "image/png");
   assert.ok(pngIcons.some(icon => icon.sizes === "192x192" && icon.src === "./icon-192.png?v=1.9.3"));
@@ -635,7 +635,7 @@ test("v1.9.2 release versions, manifest assets and orientation are aligned", () 
     assert.equal(png.readUInt32BE(16), Number(icon.sizes.split("x")[0]), icon.src + " width");
     assert.equal(png.readUInt32BE(20), Number(icon.sizes.split("x")[1]), icon.src + " height");
   }
-  assert.match(sw, /"\.\/icon-192\.png\?v=1\.9\.3", "\.\/icon-512\.png\?v=1\.9\.3"/);
+  assert.match(sw, /"\.\/icon-192\.png\?v=1\.9\.4", "\.\/icon-512\.png\?v=1\.9\.4"/);
   for (const icon of manifest.icons) {
     assert.ok(existsSync(path.join(root, icon.src.replace(/^\.\//, "").split("?")[0])), icon.src);
   }
@@ -708,10 +708,10 @@ test("v1.9 TG module requires an explicit fibrate decision and applies formulati
 });
 
 test("v1.9 app icon and manifest provide full-bleed SVG any and maskable assets", () => {
-  assert.match(html, /<link rel="icon" href="\.\/icon\.svg\?v=1\.9\.3" type="image\/svg\+xml"/);
+  assert.match(html, /<link rel="icon" href="\.\/icon\.svg\?v=1\.9\.4" type="image\/svg\+xml"/);
   assert.match(manifest.icons.find(icon => icon.src.startsWith("./icon.svg")).src, /icon\.svg/);
   assert.match(manifest.icons.find(icon => icon.purpose === "maskable").src, /icon-maskable\.svg/);
-  assert.match(sw, /"\.\/icon\.svg\?v=1\.9\.3", "\.\/icon-maskable\.svg\?v=1\.9\.3"/);
+  assert.match(sw, /"\.\/icon\.svg\?v=1\.9\.4", "\.\/icon-maskable\.svg\?v=1\.9\.4"/);
   assert.match(readFileSync(path.join(root, "icon.svg"), "utf8"), /<rect width="512" height="512" fill="url\(#bg\)"/);
   assert.match(readFileSync(path.join(root, "icon-maskable.svg"), "utf8"), /<rect width="512" height="512" fill="url\(#bg\)"/);
 });
@@ -2022,7 +2022,7 @@ test("v1.9.4 provides a versioned PNG browser-tab favicon with SVG fallback", ()
   assert.ok(html.includes('type="image/svg+xml"'));
   assert.ok(html.includes('href="icon-192.png?v=1.9.3"'));
   assert.equal(manifest.icons.length, 4);
-  for (const icon of manifest.icons) assert.match(icon.src, /\\?v=1\\.9\\.3$/);
+  for (const icon of manifest.icons) assert.match(icon.src, /\?v=1\.9\.3$/);
   assert.match(sw, /sg-frs-2023-v34/);
   assert.match(sw, /icon-192\\.png\\?v=1\\.9\\.4/);
   assert.match(sw, /icon-maskable\\.svg\\?v=1\\.9\\.4/);
