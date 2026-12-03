@@ -1015,13 +1015,15 @@ test("FH lower-intensity target does not require routine subclinical atheroscler
 });
 
 
-test("GAC historical LDL-C eligibility is separate from untreated DLCN scoring", () => {
+test("historical GAC LDL-C is disclosed only for treated patients and remains separate from DLCN scoring", () => {
+  assert.match(html, /id="fhHistoricalGacPanel" hidden/);
   assert.match(html, /id="fhHistoricalGacLdl"/);
   assert.match(html, /id="fhHistoricalGacVerified"/);
+  assert.match(inlineScript, /historicalGacPanel\.hidden = !\(valid && ldlTreatmentStatus === "treated"\)/);
   assert.match(inlineScript, /currentGac = currentValid && ldl >= 5\.5/);
+  assert.match(inlineScript, /historicalGacCandidate = ldlTreatmentStatus === "treated" &&/);
   assert.match(inlineScript, /historicalGac = historicalGacCandidate && gacHistoricalVerified/);
   assert.match(inlineScript, /const untreatedRaw = historicalRaw !== ""[\s\S]*?never score an on-treatment value/);
-  assert.match(html, /historical result remains relevant[\s\S]*?regardless of the patient's current lipid-lowering treatment status/);
   assert.match(inlineScript, /fhHistoricalGacVerified/);
 });
 
