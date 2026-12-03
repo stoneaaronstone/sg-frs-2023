@@ -2698,3 +2698,55 @@ test("serum-creatinine unit conversion retains full numeric precision", () => {
   assert.match(source, /scrInput\.value = String\(numeric \* 88\.4\)/);
   assert.doesNotMatch(source, /toFixed\(/);
 });
+
+test("pitavastatin renal dose selection compares exact CrCl decimals at 15 and 60 mL/min", () => {
+  const { functions } = loadFunctions([
+    "decimalToFraction",
+    "compareFractionToInteger",
+    "pitavastatinDoseOptionsForCrCl"
+  ]);
+  const doses = functions.pitavastatinDoseOptionsForCrCl;
+  assert.deepEqual(Array.from(doses(null)), [
+    "1 mg once daily", "2 mg once daily", "4 mg once daily"
+  ]);
+  assert.deepEqual(Array.from(doses(15, functions.decimalToFraction("14.999999999999999"))), []);
+  assert.deepEqual(Array.from(doses(15, functions.decimalToFraction("15"))), [
+    "1 mg once daily", "2 mg once daily"
+  ]);
+  assert.deepEqual(Array.from(doses(60, functions.decimalToFraction("60"))), [
+    "1 mg once daily", "2 mg once daily"
+  ]);
+  assert.deepEqual(Array.from(doses(60, functions.decimalToFraction("60.0000000001"))), [
+    "1 mg once daily", "2 mg once daily", "4 mg once daily"
+  ]);
+});
+
+test("negative FH assessment is invalidated when the assessment data changes", () => {
+  const status = { value: "not-diagnosed" };
+  const { functions } = loadFunctions(["invalidateNegativeFhAssessment"], {
+    document: { getElementById: (id) => id === "fhAssessmentStatus" ? status : null }
+  });
+  functions.invalidateNegativeFhAssessment();
+  assert.equal(status.value, "pending");
+
+  status.value = "diagnosed";
+  functions.invalidateNegativeFhAssessment();
+  assert.equal(status.value, "diagnosed");
+
+  status.value = "pending";
+  functions.invalidateNegativeFhAssessment();
+  assert.equal(status.value, "pending");
+});
+
+test("FH assessment invalidation is wired to all DLCN source inputs", () => {
+  assert.match(html, /#ldlTreatmentStatusGroup[\s\S]{0,180}invalidateNegativeFhAssessment\(\)/);
+  assert.match(html, /fhHistoricalUntreated[\s\S]{0,180}invalidateNegativeFhAssessment\(\)/);
+  assert.match(html, /fhUntreatedLdl[\s\S]{0,600}invalidateNegativeFhAssessment\(\)/);
+  assert.match(html, /getElementById\("ldlInput"\)\.addEventListener\("input", \(e\) => \{\s*invalidateNegativeFhAssessment\(\)/);
+});
+
+test("treated current LDL-C above 4.9 enters severe LDL routing without changing untreated-only DLCN scoring", () => {
+  assert.match(html, /const currentSevereLdl = ldl !== null && Number\.isFinite\(ldl\) && ldl > 4\.9/);
+  assert.match(html, /const isSevereLdl = currentSevereLdl \|\| \(untreatedLdlForRouting !== null && untreatedLdlForRouting > 4\.9\)/);
+  assert.match(html, /ldlTreatmentStatus === "untreated" \? currentRaw : ""/);
+});
