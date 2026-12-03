@@ -25,21 +25,6 @@ All notable application changes are documented here. Dates use Singapore time. T
 - The latest published release remains v1.8.0.
 - Documentation and release-readiness work is being prepared on a separate branch. A merge to `main` will deploy the candidate through GitHub Pages; publishing a GitHub Release remains a separate, explicit action.
 
-## [1.9.3] — unreleased candidate (3 December 2026)
-
-### PWA icon refresh
-- Version all manifest icon URLs, the browser favicon and the Apple touch icon with ?v=1.9.3 so browsers and installed-app managers can detect updated icon resources rather than relying on stale same-URL metadata.
-- Update the service-worker precache and cache key to v33; no clinical logic, calculation, threshold or recommendation changed.
-- Existing Android installations may refresh after the browser processes the updated manifest; some launchers require user confirmation. Existing iOS Home Screen icons may require removing and re-adding the web app to refresh. Reinstall only after considering any locally stored app preferences.
-
-## Repository maintenance — 3 December 2026
-
-### GitHub Actions / Pages
-- Replace the legacy Pages/Jekyll deployment path with a dedicated static-site workflow triggered by pushes to `main` and manual dispatch.
-- Use `actions/checkout@v5`, `actions/upload-pages-artifact@v5` and `actions/deploy-pages@v5`; regression tests run on Node.js 24.
-- Suppress only Node.js warning code `DEP0040` within the deploy action to avoid the upstream bundled-dependency `punycode` deprecation message. This does not update the upstream dependency; other warnings remain visible.
-- Confirmed deployment and regression workflows passed on commit `64d67cf0bc8b38a399ee994a2c4cd49b2421bcec`. No application code, clinical calculation, threshold or recommendation changed in this infrastructure-only maintenance update.
-
 ## [1.9.2] — development history (3 December 2026)
 
 ### Clinical workflow polish
