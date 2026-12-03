@@ -356,7 +356,7 @@ test("FH-specific cardiovascular risk assessment is disclosed only for the FH pa
     deriveProbableOrDefiniteFH: () => false
   };
   const { functions } = loadFunctions([
-    "setSectionInteractiveHidden", "isSgFrsNotApplicable", "updateProgressiveDisclosure"
+    "resolveFhExpanded", "syncFhExpandedState", "setSectionInteractiveHidden", "isSgFrsNotApplicable", "updateProgressiveDisclosure"
   ], globals);
 
   functions.updateProgressiveDisclosure(false);
@@ -834,7 +834,9 @@ test("non-Chinese/Malay/Indian ethnicity is not silently mapped to a proxy SG-FR
 });
 
 test("workflow navigation groups recommendation and medication safety into one destination", () => {
-  assert.match(html, /<a href="#clinicalWorkflowPanel">4 · Plan &amp; safety<\/a>/);
+  assert.match(html, /<a href="#enhancersCard">5 · Risk enhancers<\/a>/);
+  assert.match(html, /<a href="#clinicalWorkflowPanel">6 · Plan &amp; safety<\/a>/);
+  assert.match(html, /<a href="#triglycerideCard">7 · TG \(optional\)<\/a>/);
   assert.match(html, /id="clinicalWorkflowPanel"/);
   assert.match(html, /id="treatmentOptionsCard"/);
   assert.match(html, /id="triglycerideCard"/);
@@ -892,10 +894,11 @@ test("FH assessment appears for severe treated or untreated LDL-C, including alo
   assert.match(inlineScript, /if \(fhJump\) fhJump\.hidden = !fhScreenTriggered/);
 });
 
-test("v1.9 fully hides SG-FRS inputs and placeholder note when a condition-specific pathway applies", () => {
-  assert.match(inlineScript, /setSectionInteractiveHidden\(partABanner, sgFrsNotApplicable\)/);
-  assert.match(inlineScript, /setSectionInteractiveHidden\(partAGrid, sgFrsNotApplicable\)/);
-  assert.match(inlineScript, /ascvdPartANote\.hidden = true/);
+test("v1.9 fully hides SG-FRS inputs and removes the unused placeholder note", () => {
+  assert.match(inlineScript, /setSectionInteractiveHidden\\(partABanner, sgFrsNotApplicable\\)/);
+  assert.match(inlineScript, /setSectionInteractiveHidden\\(partAGrid, sgFrsNotApplicable\\)/);
+  assert.doesNotMatch(html, /id="ascvdPartANote"/);
+  assert.doesNotMatch(inlineScript, /ascvdPartANote/);
 });
 
 
@@ -929,12 +932,13 @@ test("current untreated LDL-C feeds DLCN when no historical untreated result is 
   assert.match(inlineScript, /never score an on-treatment value/);
 });
 
-test("severe untreated or on-treatment LDL-C automatically expands FH review without overriding clinician choice", () => {
-  assert.match(inlineScript, /fhExpanded = resolveFhExpanded\([\s\S]*?severeUntreatedLdlPresent \|\| severeTreatedLdlReview[\s\S]*?state\.excl\.fh[\s\S]*?fhManualOverride/);
+test("severe untreated, treated or historical LDL-C expands FH review through the shared resolver", () => {
+  assert.match(inlineScript, /function syncFhExpandedState\\(\\)[\\s\\S]*?fhExpanded = resolveFhExpanded\\(autoTriggered, state\\.excl\\.fh, fhManualOverride\\)/);
+  assert.match(inlineScript, /function renderUnsafe\\(\\)[\\s\\S]*?syncFhExpandedState\\(\\)/);
+  assert.match(inlineScript, /function updateProgressiveDisclosure[\\s\\S]*?syncFhExpandedState\\(\\)/);
   assert.match(inlineScript, /fhManualOverride = !fhExpanded/);
-  assert.match(inlineScript, /fhManualOverride = null/);
-  assert.match(inlineScript, /fhScreenTriggered = Boolean\([\s\S]*?fhManualOverride === true\)/);
-  assert.match(inlineScript, /setSectionInteractiveHidden\(fhCard, !fhScreenTriggered\)/);
+  assert.match(inlineScript, /fhScreenTriggered = Boolean\\([\\s\\S]*?fhManualOverride === true/);
+  assert.match(inlineScript, /setSectionInteractiveHidden\\(fhCard, !fhScreenTriggered\\)/);
 });
 
 test("FH disclosure preserves manual open and closed choices while automatic mode follows LDL triggers", () => {
@@ -979,7 +983,7 @@ test("LDL recommendations are moved below medication and dose options, with a di
   assert.ok(dose > top && bottom > dose && tg > bottom);
   assert.doesNotMatch(html, /id="rxBullets"/);
   assert.match(html, /OPTIONAL · SEPARATE COMPONENT[\s\S]*?<h2>Triglyceride assessment<\/h2>/);
-  assert.match(html, /5 · TG \(optional\)/);
+  assert.match(html, /7 · TG \(optional\)/);
   assert.match(html, /id="referenceNotes"/);
   assert.match(inlineScript, /bottomRecommendations\.innerHTML = recommendationReady \? recommendationHtml : ""/);
   assert.match(inlineScript, /topRecommendations\.hidden = true/);
