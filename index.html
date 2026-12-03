@@ -3414,7 +3414,6 @@
     document.getElementById("enhancerCountPill").textContent = `${state.enhancers.length} Selected`;
 
     const renal = evaluateRosuvastatinRenal(state.crcl, state.crclBand);
-    const dialysisDependent = Boolean(document.getElementById("ckdDialysis")?.checked);
     const crclBelow30 = !dialysisDependent && state.crclBand === "lt30";
     const crclBelow60 = !dialysisDependent && (crclBelow30 || state.crclBand === "30to59");
     if (!dialysisDependent && Number.isFinite(state.crcl) && crclBelow60) bullets.push("<strong>Renal impairment prompt:</strong> CrCl <60 mL/min warrants review for CKD and confirmation using eGFR / urine ACR and chronicity. Cockcroft–Gault CrCl alone does not establish CKD or replace eGFR/ACR criteria.");
