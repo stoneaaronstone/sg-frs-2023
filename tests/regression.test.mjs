@@ -1231,7 +1231,7 @@ test("CrCl calculator is embedded contextually in the statin or TG component, ne
   assert.doesNotMatch(html, /href="#crclCard"/);
   assert.match(inlineScript, /function updateCrclContext\(\)/);
   assert.match(inlineScript, /tg > 4\.5 && tg < 10 && tgStartFibrate && tgSecondaryReviewed/);
-  assert.match(inlineScript, /const context = statinNeedsCrcl \? "statin" : tgNeedsCrcl \? "tg" : ""/);
+  assert.match(inlineScript, /const context = tgNeedsCrcl \\? "tg" : statinNeedsCrcl \\? "statin" : ""/);
   assert.match(inlineScript, /card\.dataset\.context = context/);
   assert.match(inlineScript, /classList\.toggle\("open", !valid\)/);
 });
@@ -1430,7 +1430,7 @@ test("current rosuvastatin regimen exposes the shared optional CrCl input outsid
   assert.ok(currentCard < crclHost && crclHost < decisionCard, "CrCl host must be available beside the current regimen, not nested in a conditionally hidden card");
   assert.ok(optionsCard < safetyCard && !html.slice(optionsCard, safetyCard).includes('id="crclHostStatin"'));
   assert.match(inlineScript, /const current = document\.getElementById\("currentStatin"\)\?\.value \|\| ""/);
-  assert.match(inlineScript, /const context = statinNeedsCrcl \? "statin" : tgNeedsCrcl \? "tg" : ""/);
+  assert.match(inlineScript, /const context = tgNeedsCrcl \\? "tg" : statinNeedsCrcl \\? "statin" : ""/);
   assert.match(inlineScript, /CrCl has not been entered \(optional\)\. This tool does not require CrCl to review the current regimen/);
   assert.doesNotMatch(inlineScript, /Current rosuvastatin regimen[\s\S]{0,500}CrCl has not been entered[\s\S]{0,200}renalClass = "pending"/);
 });
