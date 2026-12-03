@@ -7,6 +7,7 @@ import vm from "node:vm";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const html = readFileSync(path.join(root, "index.html"), "utf8");
+const privacyHtml = readFileSync(path.join(root, "privacy.html"), "utf8");
 const previewHtml = readFileSync(path.join(root, "preview/v1.8/index.html"), "utf8");
 const preview19Html = readFileSync(path.join(root, "preview/v1.9/index.html"), "utf8");
 const preview19Sw = readFileSync(path.join(root, "preview/v1.9/sw.js"), "utf8");
@@ -2478,4 +2479,13 @@ test("share modal exposes a public-app QR code and native/copy sharing without p
   assert.match(html, /navigator\.share\(\{ title: "SG-FRS-2023 Clinical Calculator"/);
   assert.match(html, /navigator\.clipboard\.writeText\(appUrl\)/);
   assert.match(html, /contains only this public app URL/);
+});
+
+
+test("Cloudflare Web Analytics beacon is configured and disclosed without clinical telemetry", () => {
+  assert.match(html, /<script type='module' src='https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js' data-cf-beacon='\{"token": "f7db4d73c73c4662971c71f769b861ef"\}'><\/script>/);
+  assert.match(privacyHtml, /Cloudflare Web Analytics/);
+  assert.match(privacyHtml, /does not use cookies or local storage for analytics/i);
+  assert.match(privacyHtml, /does not transmit.*clinical values|not configured to transmit calculator inputs/i);
+  assert.match(privacyHtml, /cloudflareinsights\.com/);
 });
