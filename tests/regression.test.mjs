@@ -1369,7 +1369,7 @@ test("simvastatin 80 mg is a restricted established-regimen exception, not a rou
 });
 
 test("lovastatin 80 mg remains an ACE-listed dose; CrCl below 30 surfaces caution above 20 mg", () => {
-  assert.match(inlineScript, /lovastatin: \[.*80 mg once daily/);
+  assert.match(inlineScript, /lovastatin:\[.*80 mg once daily/);
   assert.doesNotMatch(inlineScript, /establishedLovastatin80/);
   const renalCaution = inlineScript.indexOf('else if (lova && crclValid && state.crclBand === "lt30") { doseStatus.textContent = "Caution: ACE advises caution with lovastatin doses above 20 mg/day');
   assert.ok(renalCaution >= 0);
