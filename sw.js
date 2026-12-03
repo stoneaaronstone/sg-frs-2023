@@ -18,9 +18,9 @@ const CACHE_NAME = "sg-frs-2023-v39";
 const APP_ROOT = new URL("./", self.registration.scope).toString();
 const APP_INDEX = new URL("./index.html", self.registration.scope).toString();
 const APP_META = new URL("./.app-shell-meta", self.registration.scope).toString();
-const APP_SHELL = ["./index.html", "./manifest.json", "./favicon.ico?v=1.9.11", "./favicon-48.png?v=1.9.11", "./apple-touch-icon.png?v=1.9.11", "./icon-192.png?v=1.9.11", "./icon-512.png?v=1.9.11", "./icon-maskable-512.png?v=1.9.11", "./social-preview.png?v=1.9.11", "./favicon.svg?v=1.9.11", "./icon.svg?v=1.9.11", "./icon-maskable.svg?v=1.9.11"];
+const APP_SHELL = ["./index.html", "./manifest.json?v=1.9.11", "./favicon.ico?v=1.9.11", "./favicon-48.png?v=1.9.11", "./apple-touch-icon.png?v=1.9.11", "./icon-192.png?v=1.9.11", "./icon-512.png?v=1.9.11", "./icon-maskable-512.png?v=1.9.11", "./social-preview.png?v=1.9.11", "./favicon.svg?v=1.9.11", "./icon.svg?v=1.9.11", "./icon-maskable.svg?v=1.9.11"];
 const STATIC_ASSET_URLS = new Set(
-  ["./manifest.json", "./favicon.ico?v=1.9.11", "./favicon-48.png?v=1.9.11", "./apple-touch-icon.png?v=1.9.11", "./icon-192.png?v=1.9.11", "./icon-512.png?v=1.9.11", "./icon-maskable-512.png?v=1.9.11", "./social-preview.png?v=1.9.11", "./favicon.svg?v=1.9.11", "./icon.svg?v=1.9.11", "./icon-maskable.svg?v=1.9.11"].map(path => new URL(path, self.registration.scope).toString())
+  ["./manifest.json?v=1.9.11", "./favicon.ico?v=1.9.11", "./favicon-48.png?v=1.9.11", "./apple-touch-icon.png?v=1.9.11", "./icon-192.png?v=1.9.11", "./icon-512.png?v=1.9.11", "./icon-maskable-512.png?v=1.9.11", "./social-preview.png?v=1.9.11", "./favicon.svg?v=1.9.11", "./icon.svg?v=1.9.11", "./icon-maskable.svg?v=1.9.11"].map(path => new URL(path, self.registration.scope).toString())
 );
 const NETWORK_TIMEOUT_MS = 4000;
 
