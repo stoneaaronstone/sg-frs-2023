@@ -201,7 +201,9 @@ test("v1.9.1 polish prevents premature LDL targets and keeps the shared CrCl too
   const crclContext = extractFunction("updateCrclContext");
   assert.match(crclContext, /const context = dialysisDependent \? "" : statinNeedsCrcl \? "statin" : tgNeedsCrcl \? "tg" : ""/);
   assert.match(crclContext, /context === "statin" \? document\.getElementById\("crclHostStatin"\)/);
-  assert.match(crclContext, /if \(card\.parentElement !== host\) host\.appendChild\(card\)/);
+  assert.match(crclContext, /card\\.contains\\(document\\.activeElement\\)/);
+  assert.match(crclContext, /host\\.appendChild\\(card\\)/);
+  assert.match(crclContext, /restored\\?\\.focus\\(\\{ preventScroll: true \\}\\)/);
   assert.equal((html.match(/id="crclCard"/g) || []).length, 1, "only one shared CrCl calculator may exist");
   assert.match(html, /id="crclHostStatin"/);
 });
@@ -256,7 +258,8 @@ test("exact-age changes sync SG-FRS band, but unrelated renders preserve manual 
   functions.syncSgFrsAgeBandFromCurrentAge();
   assert.equal(context.state.ageIdx, 2);
   assert.equal(elements.ageSelect.value, "2");
-  assert.match(inlineScript, /sharedCurrentAge[\s\S]*?syncCgDemographics\(\);\s*invalidateAppliedCrclForCalculatorChange\(\);\s*render\(\);/);
+  assert.match(inlineScript, /sharedCurrentAge"\\)\\.addEventListener\\("input", syncCgDemographics\\)/);
+  assert.match(inlineScript, /sharedCurrentAge"\\)\\.addEventListener\\("change", \\(\\) => \\{ syncCgDemographics\\(\\); invalidateAppliedCrclForCalculatorChange\\(\\); \\}\\)/);
   assert.doesNotMatch(inlineScript, /function render\(\) \{\s*try \{\s*syncSgFrsAgeBandFromCurrentAge\(\);/);
 
   // A clinician can deliberately select a different validated age band.
