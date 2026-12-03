@@ -728,7 +728,7 @@ test("v1.9 treatment workflow does not intensify an inadequate or uncertain tria
     document: { getElementById: (id) => elements[id] }
   };
   const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
-  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false);
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
   assert.equal(elements.ldlDecisionCard.hidden, false);
   assert.equal(elements.treatmentOptionsCard.hidden, true);
   assert.match(elements.ldlDecisionOutput.innerHTML, /adequate treatment trial has not been confirmed/i);
