@@ -2513,6 +2513,7 @@
     const currentDose = Number.parseFloat(doseText);
     const highIntensityNotTolerated = document.getElementById("currentHighIntensityNotTolerated").checked;
     const renalBand = typeof state !== "undefined" ? state.crclBand : null;
+    const renalCrcl = typeof state !== "undefined" ? state.crcl : null;
     let maxDose = maxima[statin];
     let safetyCeiling = maxDose;
     if (statin === "rosuvastatin") {
@@ -2535,15 +2536,15 @@
       }
     }
     if (statin === "pitavastatin") {
-      if (!renalBand) {
+      if (!Number.isFinite(renalCrcl) || renalCrcl <= 0) {
         decisionOutput.innerHTML = "<strong>Renal assessment needed:</strong> Enter or calculate CrCl before assessing pitavastatin dose optimisation.";
         return;
       }
-      if (renalBand === "lt30") {
-        decisionOutput.innerHTML = "<strong>Pitavastatin dose review required:</strong> CrCl below 30 mL/min is outside the ACE Supplement 1 dosing band (15–60 mL/min). No automatic titration is suggested.";
+      if (renalCrcl < 15) {
+        decisionOutput.innerHTML = "<strong>Pitavastatin dose review required:</strong> CrCl below 15 mL/min is outside the ACE Supplement 1 dosing band (15–60 mL/min). No automatic titration is suggested.";
         return;
       }
-      if (renalBand === "30to59") maxDose = 2;
+      if (renalCrcl <= 60) maxDose = 2;
     }
     if (statin === "lovastatin" && renalBand === "lt30") maxDose = 20;
     if (statin === "none") {
