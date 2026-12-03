@@ -923,6 +923,12 @@ test("rosuvastatin 40 mg is ACE-listed; renal cautions do not hide dose options"
   functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
   assert.match(elements.ldlDecisionOutput.innerHTML, /Rosuvastatin dose exceeds the ACE renal cap/);
   assert.match(elements.ldlDecisionOutput.innerHTML, /CrCl 30–59 mL\/min, do not use doses above 20 mg\/day/);
+  globals.state.crclBand = "lt30";
+  elements.ldlDecisionOutput.innerHTML = "";
+  elements.treatmentStrategyOutput.innerHTML = "";
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
+  assert.match(elements.ldlDecisionOutput.innerHTML, /Rosuvastatin is contraindicated at CrCl &lt;30 mL\/min/);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /Do not increase rosuvastatin/);
 });
 
 test("high-intensity intolerance does not block moderate-intensity optimisation in intermediate risk", () => {
