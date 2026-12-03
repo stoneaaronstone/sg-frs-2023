@@ -1003,7 +1003,7 @@ test("v1.9 pitavastatin optimisation respects the ACE renal dose ceiling", () =>
   };
   const globals = {
     ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
-    state: { crclBand: "30to59" },
+    state: { crcl: 59, crclBand: "30to59" },
     document: { getElementById: (id) => elements[id] }
   };
   const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
