@@ -1982,7 +1982,7 @@ test("v1.9.2 places historical LDL immediately after treatment status and suppre
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\)/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.3"/);
-  assert.match(sw, /sg-frs-2023-v33/);
+  assert.match(sw, /sg-frs-2023-v34/);
 });
 
 
@@ -2011,16 +2011,19 @@ test("v1.9.2 does not display default SG-FRS component points before the full sc
   assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
   assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
   assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
-  assert.match(sw, /sg-frs-2023-v33/);
+  assert.match(sw, /sg-frs-2023-v34/);
 });
 
 
-test("v1.9.3 versions every PWA icon URL to trigger icon metadata refresh", () => {
-  assert.ok(html.includes('href="./icon.svg?v=1.9.3"'));
+test("v1.9.4 provides a versioned PNG browser-tab favicon with SVG fallback", () => {
+  assert.ok(html.includes('href="./icon-192.png?v=1.9.4"'));
+  assert.ok(html.includes('href="./icon.svg?v=1.9.4"'));
+  assert.ok(html.includes('type="image/png" sizes="192x192"'));
+  assert.ok(html.includes('type="image/svg+xml"'));
   assert.ok(html.includes('href="icon-192.png?v=1.9.3"'));
   assert.equal(manifest.icons.length, 4);
-  for (const icon of manifest.icons) assert.match(icon.src, /\?v=1\.9\.3$/);
-  assert.match(sw, /sg-frs-2023-v33/);
-  assert.match(sw, /icon-192\.png\?v=1\.9\.3/);
-  assert.match(sw, /icon-maskable\.svg\?v=1\.9\.3/);
+  for (const icon of manifest.icons) assert.match(icon.src, /\\?v=1\\.9\\.3$/);
+  assert.match(sw, /sg-frs-2023-v34/);
+  assert.match(sw, /icon-192\\.png\\?v=1\\.9\\.4/);
+  assert.match(sw, /icon-maskable\\.svg\\?v=1\\.9\\.4/);
 });
