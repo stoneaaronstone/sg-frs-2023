@@ -23,7 +23,7 @@ All notable application changes are documented here. Dates use Singapore time. T
 ### Release status
 - This candidate is not tagged or published as a GitHub Release.
 - The latest published release remains v1.8.0.
-- The candidate and release-readiness documentation are on `main`. The latest main commit `8afb6b84dd5532dadfa585db8affee71f458099e` passed the 141-test regression workflow and Pages deployment workflow. The candidate is deployed through GitHub Pages but remains formally unreleased until a `v1.9.3` tag and GitHub Release are created.
+- The candidate and release-readiness documentation are on `main`. The latest main commit `8afb6b84dd5532dadfa585db8affee71f458099e` passed the 141-test regression workflow and Pages deployment workflow. The candidate is deployed through GitHub Pages but remains formally unreleased until a `v1.9.3` tag and GitHub Release are created. Public-facing draft notes: [v1.9.3 release notes](./docs/release-notes-v1.9.3.md).
 
 ## [1.9.2] — development history (3 December 2026)
 
