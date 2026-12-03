@@ -9,13 +9,13 @@
   "orientation": "any",
   "icons": [
     {
-      "src": "./icon.svg?v=1.9.8",
+      "src": "./icon.svg?v=1.9.9",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "./icon-maskable.svg?v=1.9.8",
+      "src": "./icon-maskable.svg?v=1.9.9",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "maskable"
