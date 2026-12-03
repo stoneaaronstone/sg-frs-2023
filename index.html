@@ -2747,7 +2747,7 @@
     if (errEl) { errEl.textContent = ""; errEl.classList.remove("show"); }
     const weightFraction = decimalToFraction(weightRaw);
     const scrFraction = decimalToFraction(scrText);
-    if (!weightFraction || !scrFraction || age >= 140) {
+    if (!weightFraction || !scrFraction) {
       lastCalculatedCrclBand = null;
       document.getElementById("cgCalcOutput").textContent = "Calculated CrCl: — (check inputs)";
       return null;
@@ -2763,7 +2763,7 @@
     };
     const crcl = fractionToNumber(exactCrcl);
     lastCalculatedCrclBand = crclBandFromFraction(exactCrcl);
-    if (!Number.isFinite(crcl) || crcl <= 0 || age >= 140 || !lastCalculatedCrclBand) {
+    if (!Number.isFinite(crcl) || crcl <= 0 || !lastCalculatedCrclBand) {
       lastCalculatedCrclBand = null;
       document.getElementById("cgCalcOutput").textContent = "Calculated CrCl: — (check inputs)";
       return null;
@@ -3224,7 +3224,9 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
 
   function render() {
     try {
-      syncSgFrsAgeBandFromCurrentAge();
+      // Exact age changes synchronise the SG-FRS band in the shared-age input
+      // handler. Do not repeat that sync here: it would overwrite a clinician's
+      // deliberate manual age-band selection on every unrelated render.
       renderUnsafe();
       updateLdlWorkflowDisclosure();
       updateClinicalWorkflowPanelVisibility();
