@@ -239,7 +239,7 @@ test("SG-FRS risk values do not decrease as score points increase", () => {
 
 test("DLCN LDL-C point thresholds and category boundaries are correct", () => {
   const fields = {
-    fhUntreatedLdl: { value: "" }, fhFamily: { value: "0" },
+    fhUntreatedLdl: { value: "" }, fhHistoricalUntreated: { checked: true }, fhFamily: { value: "0" },
     fhClinical: { value: "0" }, fhPhysical: { value: "0" }, fhGenetic: { checked: false }
   };
   const document = { getElementById: (id) => fields[id] };
@@ -870,7 +870,7 @@ test("v1.9 LDL-C is entered before FH assessment and SG-FRS, with one shared LDL
 test("FH assessment appears for severe treated or untreated LDL-C, including alongside other pathways", () => {
   assert.match(inlineScript, /const currentUntreatedSevere = ldlTreatmentStatus === "untreated"/);
   assert.match(inlineScript, /const currentTreatedSevere = ldlTreatmentStatus === "treated"[\s\S]*?currentLdl > 4\.9/);
-  assert.match(inlineScript, /const historicalUntreatedSevere = Number\.isFinite\(untreatedLdl\) && untreatedLdl > 4\.9/);
+  assert.match(inlineScript, /const historicalUntreatedSevere = historicalWasUntreated && Number\.isFinite\(untreatedLdl\) && untreatedLdl > 4\.9/);
   assert.match(inlineScript, /state\.excl\.fh \|\| currentUntreatedSevere \|\| currentTreatedSevere \|\| historicalUntreatedSevere/);
   assert.doesNotMatch(inlineScript, /!sgFrsNotApplicable && \(currentUntreatedSevere/);
   assert.match(inlineScript, /setSectionInteractiveHidden\(fhCard, !fhScreenTriggered\)/);
@@ -887,10 +887,12 @@ test("v1.9 fully hides SG-FRS inputs and placeholder note when a condition-speci
 test("treated LDL-C automatically exposes a documented pre-treatment field", () => {
   assert.doesNotMatch(html, /id="openUntreatedLdlBtn"/);
   assert.match(html, /id="previousUntreatedLdlPanel" class="fh-panel" hidden/);
-  assert.match(inlineScript, /previousLdlPanel\.hidden = !\(valid && ldlTreatmentStatus === "treated"\)/);
-  assert.match(html, /Documented pre-treatment \(untreated\) LDL-C/);
+  assert.match(inlineScript, /previousLdlPanel\.hidden = !\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\)/);
+  assert.match(html, /Previous \/ historical LDL-C/);
+  assert.match(html, /id="fhHistoricalUntreated"/);
+  assert.match(html, /Check a previous LDL-C for MOH GAC eligibility/);
   assert.match(inlineScript, /document\.getElementById\("fhUntreatedLdl"\)\.value/);
-  assert.match(inlineScript, /const untreated = historicalValue !== null[\s\S]*?ldlTreatmentStatus === "untreated" && currentValue !== null \? currentValue : null/);
+  assert.match(inlineScript, /const untreated = historicalValue !== null && historicalIsUntreated[\s\S]*?ldlTreatmentStatus === "untreated" && currentValue !== null \? currentValue : null/);
   assert.doesNotMatch(inlineScript, /copyLdlToUntreated/);
 });
 
@@ -907,7 +909,7 @@ test("treated patients can enter their current regimen after the recommendation 
 
 
 test("current untreated LDL-C feeds DLCN when no historical untreated result is entered", () => {
-  assert.match(inlineScript, /const historicalRaw = document\.getElementById\("fhUntreatedLdl"\)\.value\.trim\(\);[\s\S]*?const currentRaw = document\.getElementById\("ldlInput"\)\.value\.trim\(\);[\s\S]*?ldlTreatmentStatus === "untreated" \? currentRaw : ""/);
+  assert.match(inlineScript, /const historicalRaw = document\.getElementById\("fhUntreatedLdl"\)\.value\.trim\(\);[\s\S]*?const historicalIsUntreated = document\.getElementById\("fhHistoricalUntreated"\)\?\.checked === true[\s\S]*?ldlTreatmentStatus === "untreated" \? currentRaw : ""/);
   assert.match(inlineScript, /Prefer a documented pre-treatment result/);
   assert.match(inlineScript, /never score an on-treatment value/);
 });
@@ -968,7 +970,7 @@ test("TG component is labelled as optional and separate from the LDL pathway", (
 
 test("DLCN unassessed domains remain incomplete and are not silently scored as negative", () => {
   const fields = {
-    fhUntreatedLdl: { value: "5.0" }, ldlInput: { value: "" },
+    fhUntreatedLdl: { value: "5.0" }, fhHistoricalUntreated: { checked: true }, ldlInput: { value: "" },
     fhFamily: { value: "" }, fhClinical: { value: "" }, fhPhysical: { value: "" }, fhGenetic: { checked: false }
   };
   const { functions } = loadFunctions(["calculateDLCN"], { document: { getElementById: id => fields[id] }, ldlTreatmentStatus: "untreated" });
@@ -1021,9 +1023,9 @@ test("one documented pre-treatment LDL-C input feeds DLCN scoring and the treate
   assert.match(html, /id="fhHistoricalGacVerified"/);
   assert.doesNotMatch(html, /fhHistoricalGacLdl|fhHistoricalGacPanel/);
   assert.match(inlineScript, /const gacHistoricalValue = historicalRaw === "" \? null : Number\(historicalRaw\)/);
-  assert.match(inlineScript, /historicalGacCandidate = ldlTreatmentStatus === "treated" && untreatedValid && gacHistoricalValue >= 5\.5/);
+  assert.match(inlineScript, /historicalGacCandidate = gacHistoricalValue !== null && Number\.isFinite\(gacHistoricalValue\) && gacHistoricalValue >= 5\.5/);
   assert.match(inlineScript, /historicalGac = historicalGacCandidate && gacHistoricalVerified/);
-  assert.match(inlineScript, /const untreatedRaw = historicalRaw !== ""[\s\S]*?never score an on-treatment value/);
+  assert.match(inlineScript, /const untreatedRaw = historicalRaw !== "" && historicalIsUntreated[\s\S]*?never score an on-treatment value/);
   assert.match(inlineScript, /fhHistoricalGacVerified/);
 });
 
@@ -1056,10 +1058,10 @@ test("clearing ASCVD exclusion clears both ACS and other-ASCVD subtype selection
 });
 
 
-test("GAC referral threshold reuses the single documented pre-treatment LDL-C input", () => {
+test("GAC referral threshold reuses one historical LDL-C input independently of treatment status", () => {
   const fields = {
     ldlFhAlert: { innerHTML: "", classList: { remove() {}, add() {} } },
-    fhUntreatedLdl: { value: "" }, fhHistoricalGacLdl: { value: "" },
+    fhUntreatedLdl: { value: "" }, fhHistoricalUntreated: { checked: false },
     fhHistoricalGacVerified: { checked: false }, ldlInput: { value: "5.6" }
   };
   const { functions } = loadFunctions(["updateLdlFhAlert"], {
@@ -1071,6 +1073,7 @@ test("GAC referral threshold reuses the single documented pre-treatment LDL-C in
   fields.ldlFhAlert.innerHTML = "";
   fields.ldlInput.value = "3.0";
   fields.fhUntreatedLdl.value = "5.7";
+  fields.fhHistoricalUntreated.checked = false;
   fields.fhHistoricalGacVerified.checked = false;
   functions.updateLdlFhAlert(3.0);
   assert.match(fields.ldlFhAlert.innerHTML, /needs verification/);
@@ -1078,6 +1081,7 @@ test("GAC referral threshold reuses the single documented pre-treatment LDL-C in
   fields.fhHistoricalGacVerified.checked = true;
   functions.updateLdlFhAlert(3.0);
   assert.match(fields.ldlFhAlert.innerHTML, /verified historical LDL-C 5\.7/);
+  assert.match(fields.ldlFhAlert.innerHTML, /regardless of whether the patient was on treatment/);
 });
 
 
