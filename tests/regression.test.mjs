@@ -1534,3 +1534,12 @@ test("concomitant medicine checkbox group uses fieldset and legend semantics", (
   assert.ok(html.includes('<legend class="mini-lbl">Concomitant medicines (select all that apply)</legend>'));
   assert.doesNotMatch(html, /<label class="mini-lbl" for="interactionMedicines">/);
 });
+
+
+test("treatment dose selection is cleared when a rebuilt option list no longer contains the prior dose", () => {
+  const doseRebuildStart = inlineScript.indexOf('const doseMarkup =');
+  const doseRebuildEnd = inlineScript.indexOf('let renalHtml =', doseRebuildStart);
+  const doseRebuild = inlineScript.slice(doseRebuildStart, doseRebuildEnd);
+  assert.match(doseRebuild, /if \(doses\.includes\(priorDose\)\)\s*\{\s*doseSelect\.value = priorDose;\s*\}\s*else\s*\{\s*doseSelect\.value = "";\s*\}/);
+  assert.match(doseRebuild, /else if \(!doses\.includes\(priorDose\)\)\s*\{[\s\S]*?doseSelect\.value = "";\s*\}/);
+});
