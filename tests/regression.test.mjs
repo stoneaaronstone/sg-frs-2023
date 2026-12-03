@@ -135,7 +135,7 @@ test("ACE triglyceride decision boundaries are correct immediately below, at and
   };
   const { functions } = loadFunctions(["updateTriglycerideDecision"], {
     document: { getElementById: id => elements[id] },
-    crclBandFromDecimal: raw => Number(raw) < 30 ? "lt30" : Number(raw) < 60 ? "30to59" : "ge60"
+    state: { crcl: null, crclBand: null }
   });
   const evaluate = value => { elements.tgInput.value = String(value); functions.updateTriglycerideDecision(); return elements.tgDecisionOutput.innerHTML; };
   assert.match(evaluate(1.7), /not above the ACE elevated-TG threshold/);
@@ -825,9 +825,9 @@ test("v1.9 TG module requires an explicit fibrate decision and applies formulati
   };
   const globals = {
     document: { getElementById: (id) => elements[id] },
-    crclBandFromDecimal: (raw) => Number(raw) < 30 ? "lt30" : Number(raw) < 60 ? "30to59" : "ge60"
+    state: { crcl: 59, crclBand: "30to59" }
   };
-  const { functions } = loadFunctions(["updateTriglycerideDecision"], globals);
+  const { functions, context } = loadFunctions(["updateTriglycerideDecision"], globals);
   functions.updateTriglycerideDecision();
   assert.equal(elements.tgFibrateChoice.hidden, false);
   assert.match(elements.tgDecisionOutput.innerHTML, /Clinical decision/i);
@@ -835,12 +835,16 @@ test("v1.9 TG module requires an explicit fibrate decision and applies formulati
 
   elements.tgStartFibrate.checked = true;
   elements.crclInput.value = "";
+  context.state.crcl = null;
+  context.state.crclBand = null;
   functions.updateTriglycerideDecision();
   assert.match(elements.tgDecisionOutput.innerHTML, /renal function not assessed/i);
   assert.match(elements.tgDecisionOutput.innerHTML, /145 mg nanoparticle tablet/i);
   assert.doesNotMatch(elements.tgDecisionOutput.innerHTML, /Enter or calculate Cockcroft–Gault CrCl/i);
 
   elements.crclInput.value = "59";
+  context.state.crcl = 59;
+  context.state.crclBand = "30to59";
   functions.updateTriglycerideDecision();
   assert.match(elements.tgDecisionOutput.innerHTML, /100 mg standard capsule/i);
   assert.match(elements.tgDecisionOutput.innerHTML, /fenofibrate is preferred over gemfibrozil/i);
@@ -855,6 +859,8 @@ test("v1.9 TG module requires an explicit fibrate decision and applies formulati
   elements.tgInput.value = "5.1";
   elements.tgStartFibrate.checked = true;
   elements.crclInput.value = "29.999";
+  context.state.crcl = 29.999;
+  context.state.crclBand = "lt30";
   functions.updateTriglycerideDecision();
   assert.match(elements.tgDecisionOutput.innerHTML, /HIGH PRIORITY — PANCREATITIS RISK/i);
   assert.equal(elements.tgDecisionOutput.classList["tg-high-risk"], true);
@@ -1897,8 +1903,8 @@ test("CrCl calculator is embedded contextually in the statin or TG component, ne
   assert.match(inlineScript, /classList\.toggle\("open", !valid\)/);
 });
 
-test("TG assessment reads the same shared CrCl value and flags fenofibrate contraindication below 30", () => {
-  assert.match(inlineScript, /const sharedCrclInput = document\.getElementById\("crclInput"\)/);
+test("TG assessment reads the canonical state CrCl and flags fenofibrate contraindication below 30", () => {
+  assert.match(inlineScript, /const crcl = state\.crcl;\s*const crclBand = state\.crclBand;/);
   const tgStart = inlineScript.indexOf("function updateTriglycerideDecision()");
   const tgEnd = inlineScript.indexOf("\n  function ", tgStart + 10);
   const tgSource = inlineScript.slice(tgStart, tgEnd);
