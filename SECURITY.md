@@ -2,21 +2,36 @@
 
 ## Reporting a vulnerability
 
-Please report suspected security vulnerabilities privately through GitHub's **Report a vulnerability** feature on the repository's Security tab, if that feature is enabled.
+Use GitHub's **Report a vulnerability** feature on the repository Security tab for private reporting, if enabled.
 
-If private vulnerability reporting is unavailable, contact the repository maintainer through GitHub before publishing technical details. Do not post an unpatched vulnerability as a public issue.
-
-## What to include
-
-- A concise description of the issue and its potential impact.
-- Affected URL, file, release version and browser/device where relevant.
-- Reproduction steps using synthetic data only.
-- Suggested mitigation, if known.
-
-## What not to include
-
-Do not send patient-identifiable information, NRIC numbers, medical records, credentials, access tokens or confidential institutional information.
+If private vulnerability reporting is unavailable, contact the maintainer through GitHub before disclosing technical details publicly. Do not publish an unpatched vulnerability as a public issue.
 
 ## Scope
 
-The application is a static client-side calculator hosted on GitHub Pages. Reports concerning the application code, service worker, dependencies, repository configuration or hosting configuration are welcome. This policy does not imply that the application is certified for clinical use or that a vulnerability response-time guarantee exists.
+Reports are welcome for:
+- application code and client-side input handling;
+- service-worker caching and offline behaviour;
+- static-site deployment and generated assets;
+- GitHub Actions workflows and repository configuration; and
+- accidental exposure of secrets or unintended data collection.
+
+The application is a static client-side calculator hosted by GitHub Pages. This architecture does not guarantee that the browser, device, network or hosting platform is secure.
+
+## What to include
+
+- A concise description and potential impact.
+- Affected URL, file, candidate/release version and browser/device.
+- Reproduction steps using synthetic, non-identifiable values only.
+- Suggested mitigation, if known.
+
+## Do not include
+
+Never submit patient-identifiable information, NRIC/FIN numbers, medical records, credentials, access tokens, private keys or confidential institutional information. Do not attach screenshots containing identifiers.
+
+## Response expectations
+
+The project is maintained independently and does not currently publish a guaranteed acknowledgement or remediation SLA. Reports will be assessed for reproducibility, severity, affected scope and feasible mitigation. A report is not confirmation that a vulnerability exists until it has been investigated.
+
+## Clinical safety boundary
+
+A security review does not establish clinical validity, regulatory approval or suitability for patient care. Conversely, a clinical review does not replace software security testing.
