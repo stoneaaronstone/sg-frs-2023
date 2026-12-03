@@ -2188,6 +2188,46 @@
     if (ageSelect) ageSelect.value = ageBandIndex === null ? "" : String(ageBandIndex);
   }
 
+  function resolveAceFhTarget(ageRaw, hasAdditionalRisk, riskFactorAssessmentComplete) {
+    const raw = String(ageRaw ?? "").trim();
+    const age = raw === "" ? null : Number(raw);
+    const ageValid = raw === "" || (Number.isInteger(age) && age >= 18 && age <= 120);
+
+    if (!ageValid) {
+      return {
+        target: null,
+        label: "ACE FH target pending: invalid age — enter an age from 18 to 120 years",
+        note: "<strong>Invalid age input:</strong> Enter an exact age from 18 to 120 years. No age-based FH LDL-C target is assigned until corrected."
+      };
+    }
+    if (hasAdditionalRisk || (age !== null && age > 40)) {
+      return {
+        target: 1.8,
+        label: "ACE FH target to consider: < 1.8 mmol/L (< 70 mg/dL)",
+        note: ""
+      };
+    }
+    if (age === null) {
+      return {
+        target: null,
+        label: "ACE FH target pending: enter current age (>40 vs ≤40) or confirm additional risk factors",
+        note: "<strong>Target caveat:</strong> Current age is not confirmed (or falls in the 40–44-year SG-FRS band without exact age). Enter current age to determine the ACE FH age criterion; do not assume a less intensive target until confirmed."
+      };
+    }
+    if (!riskFactorAssessmentComplete) {
+      return {
+        target: null,
+        label: "ACE FH target pending: assess smoking, hypertension and confirm DM / CKD status",
+        note: "<strong>Risk-factor confirmation needed:</strong> Age is ≤40 and no additional risk factor is currently identified, but smoking, hypertension or DM / CKD status remains unassessed. Subclinical atherosclerosis investigation is not required routinely; count it as an additional risk factor if already identified."
+      };
+    }
+    return {
+      target: 2.6,
+      label: "ACE FH target to consider: < 2.6 mmol/L (< 100 mg/dL)",
+      note: ""
+    };
+  }
+
   function deriveDlcNTriggeredFH() {
     const d = calculateDLCN();
     // Singapore primary-care guidance offers treatment for possible, probable and definite FH.
@@ -2934,9 +2974,6 @@
     } else if (isFH) {
       pathway = "FH";
       const effectiveAgeRaw = (document.getElementById("sharedCurrentAge")?.value || "").trim();
-      const parsedExactAge = effectiveAgeRaw === "" ? null : Number(effectiveAgeRaw);
-      const exactAgeValid = effectiveAgeRaw === "" || (Number.isInteger(parsedExactAge) && parsedExactAge >= 18 && parsedExactAge <= 120);
-      const ageYears = effectiveAgeRaw === "" ? null : (exactAgeValid ? parsedExactAge : null);
       const fhSmoking = document.getElementById("fhRiskSmoking").value;
       const fhHypertension = document.getElementById("fhRiskHypertension").value;
       const fhSubclinicalAtherosclerosis = document.getElementById("fhRiskAtherosclerosis").value;
@@ -2944,30 +2981,10 @@
       // FH-specific risk inputs remain available when SG-FRS Part A is hidden.
       // "Not assessed" must never be interpreted as absence.
       const riskFactorAssessmentComplete = fhSmoking !== "" && fhHypertension !== "" && (state.excl.dm || document.getElementById("fhRiskNoDm").checked) && (state.excl.ckd || document.getElementById("fhRiskNoCkd").checked);
-      const ageCriterionMet = ageYears !== null && Number.isFinite(ageYears) && ageYears > 40;
-      const ageCriterionUncertain = ageYears === null || !exactAgeValid;
-      const invalidExactAge = effectiveAgeRaw !== "" && !exactAgeValid;
-      const riskFactorStatusUnknown = !hasAdditionalRisk && !riskFactorAssessmentComplete;
-
-      if (invalidExactAge) {
-        targetMmol = null;
-        targetLabel = "ACE FH target pending: invalid age — enter an age from 18 to 120 years";
-        bullets.push("<strong>Invalid age input:</strong> Enter an exact age from 18 to 120 years. No age-based FH LDL-C target is assigned until corrected.");
-      } else if (hasAdditionalRisk || ageCriterionMet) {
-        targetMmol = 1.8;
-        targetLabel = "ACE FH target to consider: < 1.8 mmol/L (< 70 mg/dL)";
-      } else if (ageCriterionUncertain) {
-        targetMmol = null;
-        targetLabel = "ACE FH target pending: enter current age (>40 vs ≤40) or confirm additional risk factors";
-        bullets.push("<strong>Target caveat:</strong> Current age is not confirmed (or falls in the 40–44-year SG-FRS band without exact age). Enter current age to determine the ACE FH age criterion; do not assume a less intensive target until confirmed.");
-      } else if (riskFactorStatusUnknown) {
-        targetMmol = null;
-        targetLabel = "ACE FH target pending: assess smoking, hypertension and confirm DM / CKD status";
-        bullets.push("<strong>Risk-factor confirmation needed:</strong> Age is ≤40 and no additional risk factor is currently identified, but smoking, hypertension or DM / CKD status remains unassessed. Subclinical atherosclerosis investigation is not required routinely; count it as an additional risk factor if already identified.");
-      } else {
-        targetMmol = 2.6;
-        targetLabel = "ACE FH target to consider: < 2.6 mmol/L (< 100 mg/dL)";
-      }
+      const fhTarget = resolveAceFhTarget(effectiveAgeRaw, hasAdditionalRisk, riskFactorAssessmentComplete);
+      targetMmol = fhTarget.target;
+      targetLabel = fhTarget.label;
+      if (fhTarget.note) bullets.push(fhTarget.note);
 
       treatmentPill = "Maximally tolerated";
       headline = "FH: Intensive Lipid-Lowering Pathway";
