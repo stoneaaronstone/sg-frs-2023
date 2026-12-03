@@ -966,6 +966,34 @@ test("v1.9 low-risk LDL above the ideal level does not automatically trigger sta
   assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /initiate an appropriate statin intensity/i);
 });
 
+test("pitavastatin CrCl 15–29 mL/min remains within the ACE 15–60 renal dosing band", () => {
+  function evaluate(crcl) {
+    const elements = {
+      currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true },
+      ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+      treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+      currentStatin: { value: "pitavastatin" }, currentStatinDose: { value: "1 mg" },
+      currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+      currentTherapyPrompt: { textContent: "" }
+    };
+    const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+      ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
+      state: { crcl, crclBand: crcl < 30 ? "lt30" : crcl < 60 ? "30to59" : "ge60" },
+      document: { getElementById: id => elements[id] }
+    });
+    functions.updateLdlTreatmentDecision(3.0, 2.6, "CKD", false, "Moderate intensity");
+    return elements;
+  }
+  for (const crcl of [15, 20, 29.999, 30, 59.999, 60]) {
+    const result = evaluate(crcl);
+    assert.match(result.treatmentStrategyOutput.innerHTML, /pitavastatin from 1 mg to 2 mg/i, `CrCl ${crcl}`);
+    assert.doesNotMatch(result.ldlDecisionOutput.innerHTML, /outside the ACE Supplement 1 dosing band/i);
+  }
+  const belowBand = evaluate(14.999);
+  assert.match(belowBand.ldlDecisionOutput.innerHTML, /CrCl below 15 mL\/min is outside the ACE Supplement 1 dosing band/);
+  assert.doesNotMatch(belowBand.treatmentStrategyOutput.innerHTML, /increase pitavastatin/i);
+});
+
 test("v1.9 pitavastatin optimisation respects the ACE renal dose ceiling", () => {
   const elements = {
     currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
