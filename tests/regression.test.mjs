@@ -1368,6 +1368,30 @@ test("simvastatin 80 mg is a restricted established-regimen exception, not a rou
   assert.match(inlineScript, /Do not initiate or titrate to 80 mg/);
 });
 
+test("lovastatin CrCl below 30 is a caution, not a hard dose cap or automatic escalation", () => {
+  const elements = {
+    currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    currentStatin: { value: "lovastatin" }, currentStatinDose: { value: "20 mg" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false }, currentTherapyPrompt: { textContent: "" }
+  };
+  const globals = {
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate", state: { crclBand: "lt30" },
+    document: { getElementById: (id) => elements[id] }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
+  assert.match(elements.ldlDecisionOutput.innerHTML, /Increasing above 20 mg\/day at CrCl &lt;30 mL\/min requires caution/);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /Do not automatically increase lovastatin above 20 mg\/day/);
+
+  elements.currentStatinDose.value = "40 mg";
+  elements.ldlDecisionOutput.innerHTML = "";
+  elements.treatmentStrategyOutput.innerHTML = "";
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
+  assert.match(elements.ldlDecisionOutput.innerHTML, /current dose is above 20 mg\/day and ACE advises caution/);
+  assert.doesNotMatch(elements.ldlDecisionOutput.innerHTML, /contraindicated/i);
+});
+
 test("lovastatin 80 mg remains an ACE-listed dose; CrCl below 30 surfaces caution above 20 mg", () => {
   assert.ok(html.includes('lovastatin:["40 mg once daily with evening meal","80 mg once daily with evening meal"]'));
   assert.doesNotMatch(inlineScript, /establishedLovastatin80/);
