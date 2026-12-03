@@ -2273,7 +2273,7 @@ test("current-regimen optimiser respects ACE interaction caps, avoid advice and 
       treatmentOptionsCard: { hidden: true },
       treatmentStrategyOutput: { innerHTML: "" }
     };
-    const { updateLdlTreatmentDecision } = loadFunctions(["updateLdlTreatmentDecision"], {
+    const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
       document: {
         getElementById: (id) => elements[id] || { value: "", checked: false, hidden: false, innerHTML: "", textContent: "" },
         querySelectorAll: (selector) => selector === "#interactionMedicines input:checked" ? medicines.map((value) => ({ value })) : []
@@ -2283,7 +2283,7 @@ test("current-regimen optimiser respects ACE interaction caps, avoid advice and 
       currentTherapyDuration: "adequate",
       getStatinInteractionDoseRule: () => ({ blocked, maxDoseMg, notes })
     });
-    updateLdlTreatmentDecision(4.2, 2.6, "SG-FRS 10–20%", false, treatmentPill);
+    functions.updateLdlTreatmentDecision(4.2, 2.6, "SG-FRS 10–20%", false, treatmentPill);
     return elements;
   }
 
