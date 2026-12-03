@@ -2240,7 +2240,8 @@ test("v1.9.2 does not display default SG-FRS component points before the full sc
 
 test("browser and installed-app icons use raster assets generated from the canonical SVG artwork", () => {
   assert.ok(html.includes('rel="icon" href="./favicon.ico?v=1.9.11"'));
-  assert.ok(html.includes('rel="icon" type="image/svg+xml" href="./favicon.svg?v=1.9.11"'));
+  assert.ok(html.includes('rel="icon" type="image/svg+xml" href="./favicon.svg?v=1.9.11" sizes="any"'));
+  assert.ok(html.indexOf('rel="icon" type="image/svg+xml"') < html.indexOf('rel="icon" href="./favicon.ico'));
   assert.ok(html.includes('href="./favicon-48.png?v=1.9.11"'));
   assert.ok(html.includes('rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1.9.11"'));
   assert.ok(html.includes("social-preview.png?v=1.9.11"));
