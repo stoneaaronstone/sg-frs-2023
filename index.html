@@ -2578,8 +2578,10 @@
     const result = document.getElementById("fhScoreResult");
     const pill = document.getElementById("fhScorePill");
     const historicalRaw = document.getElementById("fhUntreatedLdl").value.trim();
+    const historicalValue = historicalRaw === "" ? null : Number(historicalRaw);
+    const historicalValid = historicalRaw === "" || (Number.isFinite(historicalValue) && historicalValue >= 0 && historicalValue <= 20);
     const historicalError = document.getElementById("fhUntreatedLdlError");
-    if (historicalError) historicalError.classList.toggle("show", historicalRaw !== "" && !d.validUntreated);
+    if (historicalError) historicalError.classList.toggle("show", !historicalValid);
     if (!d.validUntreated) {
       result.textContent = "Invalid untreated LDL-C entry. Enter 0–20 mmol/L or leave blank.";
       pill.textContent = "Invalid DLCN input";
