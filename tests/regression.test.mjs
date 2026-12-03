@@ -110,10 +110,10 @@ test("MOH GAC LDL-C threshold is inclusive at 5.5 mmol/L and historical results 
     return alert.innerHTML;
   }
   assert.doesNotMatch(run(5.499), /GAC LDL-C threshold reached/);
-  assert.match(run(5.5), /GAC LDL-C threshold reached/);
-  assert.match(run(5.5, "treated"), /GAC LDL-C threshold reached/);
+  assert.match(run(5.5), /Genomic Assessment Centre \\(GAC\\) LDL-C threshold reached/);
+  assert.match(run(5.5, "treated"), /Genomic Assessment Centre \\(GAC\\) LDL-C threshold reached/);
   assert.match(run(5.5, "treated", false, true), /Historical GAC result needs verification/);
-  assert.match(run(5.5, "treated", true, true), /GAC LDL-C threshold reached/);
+  assert.match(run(5.5, "treated", true, true), /Genomic Assessment Centre \\(GAC\\) LDL-C threshold reached/);
 });
 
 test("ACE triglyceride decision boundaries are correct immediately below, at and above thresholds", () => {
@@ -515,7 +515,7 @@ test("FH and severe-LDL thresholds remain explicitly represented", () => {
   assert.match(inlineScript, /untreatedLdlForRouting > 4\.9/);
   assert.match(inlineScript, /currentGac = currentValid && ldl >= 5\.5/);
   assert.match(inlineScript, /historicalGac = historicalGacCandidate && gacHistoricalVerified/);
-  assert.match(inlineScript, /ageYears > 40/);
+  assert.match(inlineScript, /function resolveAceFhTarget[\\s\\S]*?age !== null && age > 40/);
 });
 
 test("reset clears FH risk-assessment controls and clinician confirmation", () => {
