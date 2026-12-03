@@ -1989,6 +1989,7 @@
     }
   };
   function pitavastatinDoseOptionsForCrCl(crcl) {
+    if (crcl === null) return ["1 mg once daily","2 mg once daily","4 mg once daily"];
     if (!Number.isFinite(crcl) || crcl < 15) return [];
     if (crcl <= 60) return ["1 mg once daily","2 mg once daily"];
     return ["1 mg once daily","2 mg once daily","4 mg once daily"];
@@ -2091,11 +2092,10 @@
     const prava = drug === "pravastatin";
     const lova = drug === "lovastatin";
     const crclValid = Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
-    const renalPending = pitava && !crclValid;
     const pitavaOutsideAceRange = pitava && crclValid && state.crcl < 15;
     const pitavaRenalDoseBand = pitava && crclValid && state.crcl >= 15 && state.crcl <= 60;
     // The shared calculator is placed contextually by updateCrclContext().
-    doseCard.hidden = !drug || renalPending || pitavaOutsideAceRange;
+    doseCard.hidden = !drug || pitavaOutsideAceRange;
 
     let doses = drug ? (STATIN_DOSE_OPTIONS[currentStatinIntensity]?.[drug] || []) : [];
     if (pitava) doses = pitavastatinDoseOptionsForCrCl(crclValid ? state.crcl : null);
@@ -2151,7 +2151,7 @@
       }
     } else if (pitava) {
       if (!crclValid) {
-        renalHtml = "<strong>Pitavastatin:</strong> Enter or calculate CrCl before selecting a dose. ACE Supplement 1: CrCl 15–60 mL/min — start 1 mg once daily; maximum 2 mg once daily.";
+        renalHtml = "<strong>Pitavastatin (CrCl not entered):</strong> Dose options remain available according to the recommended intensity; renal safety has not been assessed. ACE Supplement 1: if CrCl is 15–60 mL/min, start 1 mg once daily and do not exceed 2 mg once daily. If renal impairment is known or suspected, verify renal function and current Singapore product information before finalising the dose.";
       } else if (pitavaRenalDoseBand) {
         renalClass = "warn";
         renalHtml = "<strong>Pitavastatin renal dose applied:</strong> CrCl 15–60 mL/min — start 1 mg once daily; maximum 2 mg once daily. The 4 mg option is removed.";
@@ -2208,7 +2208,7 @@
         currentRegimenSafety = "<strong>Current simvastatin regimen:</strong> ACE Supplement 1 states that routine renal dose adjustment is not required. Review the separate 80 mg long-term-use restriction and relevant drug interactions.";
       } else if (currentRegimenStatin === "pitavastatin") {
         if (!crclValid) {
-          currentRegimenSafety = "<strong>Current pitavastatin regimen:</strong> Enter or calculate CrCl to verify renal dosing. ACE Supplement 1 specifies 1 mg/day initially and a 2 mg/day maximum at CrCl 15–60 mL/min.";
+          currentRegimenSafety = "<strong>Current pitavastatin regimen:</strong> CrCl has not been entered (optional), so renal-dose adjustment has not been assessed. ACE Supplement 1 specifies 1 mg/day initially and a 2 mg/day maximum at CrCl 15–60 mL/min; verify renal function if known or clinically indicated.";
           renalClass = "pending";
         } else if (state.crcl < 15) {
           currentRegimenSafety = "<strong>Current pitavastatin regimen:</strong> CrCl &lt;15 mL/min is outside the ACE Supplement 1 dosing band. Verify current product information and seek clinical/pharmacy advice.";
@@ -2248,7 +2248,7 @@
     const doseStatus = document.getElementById("treatmentDoseStatus");
     const dosePill = document.getElementById("treatmentDosePill");
     if (!drug) { doseStatus.textContent = "Select a statin to view dose options."; dosePill.textContent = "Awaiting selection"; }
-    else if (renalPending) { doseStatus.textContent = "Pitavastatin selected: enter or calculate CrCl to view renal-adjusted dose options."; dosePill.textContent = "CrCl required"; }
+    else if (pitava && !crclValid) { doseStatus.textContent = "CrCl not entered. Pitavastatin dose options remain available according to the recommended intensity; renal safety has not been assessed. ACE renal-dose guidance applies if CrCl is 15–60 mL/min."; dosePill.textContent = "Renal review optional"; }
     else if (rosu && !crclValid) { doseStatus.textContent = "CrCl not entered. Dose options are shown according to the recommended statin intensity; renal safety has not been assessed. Review renal function if known or clinically indicated."; dosePill.textContent = "Renal review optional"; }
     else if (rosu && state.crclBand === "lt30") { doseStatus.textContent = "Contraindicated: ACE Supplement 1 lists rosuvastatin as contraindicated at CrCl below 30 mL/min. No dose options are offered."; dosePill.textContent = "Contraindicated"; }
     else if (pitavaOutsideAceRange) { doseStatus.textContent = "CrCl below 30 mL/min is outside the ACE pitavastatin dosing band. Verify current product information; no dose options are offered."; dosePill.textContent = "Review required"; }
@@ -2716,16 +2716,13 @@
       }
     }
     if (statin === "pitavastatin") {
-      if (!Number.isFinite(renalCrcl) || renalCrcl <= 0) {
-        decisionOutput.innerHTML = "<strong>Renal assessment needed:</strong> Enter or calculate CrCl before assessing pitavastatin dose optimisation.";
-        return;
-      }
-      if (renalCrcl < 15) {
+      if (Number.isFinite(renalCrcl) && renalCrcl > 0 && renalCrcl < 15) {
         decisionOutput.innerHTML = "<strong>Pitavastatin dose review required:</strong> CrCl below 15 mL/min is outside the ACE Supplement 1 dosing band (15–60 mL/min). No automatic titration is suggested.";
         return;
       }
-      if (renalCrcl <= 60) maxDose = 2;
+      if (Number.isFinite(renalCrcl) && renalCrcl > 0 && renalCrcl <= 60) maxDose = 2;
     }
+    const pitavastatinCrclUnassessed = statin === "pitavastatin" && (!Number.isFinite(renalCrcl) || renalCrcl <= 0);
     if (statin === "none") {
       if (ezetimibe) {
         decisionOutput.innerHTML = "<strong>Ezetimibe monotherapy is recorded; this is not the same as no lipid-lowering therapy.</strong> ACE reserves ezetimibe monotherapy for a minority unable to tolerate even the lowest statin dose, after systematic assessment. Confirm the statin history, adherence and tolerability before deciding the next step.";
@@ -2808,7 +2805,7 @@
         ? "<strong>Suggested next step:</strong> Ezetimibe is already in use. Consider optimising the current statin to the maximally tolerated / guideline-appropriate dose before considering further escalation."
         : "<strong>Suggested next step:</strong> Consider increasing " + names[statin] + " from " + currentDose + " mg to " + nextDose + " mg daily, if tolerated and appropriate. Recheck LDL-C after the dose change; add ezetimibe if the target remains unmet.";
       optionsCard.hidden = false;
-      decisionOutput.innerHTML = "<strong>LDL-C remains above target despite treatment.</strong> The recorded statin dose is below the app's usual dose ceiling. Check adherence, tolerability, renal / hepatic function and interactions before titration.";
+      decisionOutput.innerHTML = "<strong>LDL-C remains above target despite treatment.</strong> The recorded statin dose is below the app's usual dose ceiling. Check adherence, tolerability, renal / hepatic function and interactions before titration." + (pitavastatinCrclUnassessed ? " CrCl has not been entered, so renal-dose adjustment has not been assessed; ACE Supplement 1 limits pitavastatin to 2 mg/day at CrCl 15–60 mL/min." : "");
       return;
     }
     if (!ezetimibe) {
