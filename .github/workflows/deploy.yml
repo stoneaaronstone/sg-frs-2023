@@ -42,14 +42,12 @@ jobs:
           # Rasterise the canonical SVG artwork for browser tabs, installed PWAs,
           # Apple touch icons and social-preview crawlers.
           rsvg-convert -w 48 -h 48 favicon.svg > _site/favicon-48.png
-          rsvg-convert -w 48 -h 48 favicon.svg > _site/favicon-48-source.png
           rsvg-convert -w 180 -h 180 icon.svg > _site/apple-touch-icon.png
           rsvg-convert -w 192 -h 192 icon.svg > _site/icon-192.png
           rsvg-convert -w 512 -h 512 icon.svg > _site/icon-512.png
           rsvg-convert -w 512 -h 512 icon-maskable.svg > _site/icon-maskable-512.png
           rsvg-convert -w 1200 -h 630 social-preview.svg > _site/social-preview.png
           convert _site/favicon-48.png _site/favicon.ico
-          rm _site/favicon-48-source.png
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
