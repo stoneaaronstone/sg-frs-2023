@@ -835,7 +835,7 @@
     <a href="#ldlCard">2 · LDL-C</a>
     <a href="#severeLdlCard" id="workflowFhJump" hidden>3 · FH assessment</a>
     <a href="#partAGrid" id="workflowRiskJump">4 · SG-FRS</a>
-    <a href="#enhancersCard">5 · Risk enhancers</a>
+    <a href="#enhancersCard" id="workflowEnhancersJump">5 · Risk enhancers</a>
     <a href="#clinicalWorkflowPanel">6 · Plan &amp; safety</a>
     <a href="#triglycerideCard">7 · TG (optional)</a>
   </nav>
@@ -2184,6 +2184,8 @@
     const sgFrsNotApplicable = isSgFrsNotApplicable(probableOrDefiniteFH);
     const riskJump = document.getElementById("workflowRiskJump");
     if (riskJump) riskJump.hidden = sgFrsNotApplicable;
+    const enhancersJump = document.getElementById("workflowEnhancersJump");
+    if (enhancersJump) enhancersJump.hidden = sgFrsNotApplicable;
     const currentLdlRaw = document.getElementById("ldlInput").value.trim();
     const currentLdl = currentLdlRaw === "" ? null : Number(currentLdlRaw);
     const untreatedLdlRaw = document.getElementById("fhUntreatedLdl").value.trim();
