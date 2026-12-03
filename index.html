@@ -2733,7 +2733,10 @@
         decisionOutput.innerHTML = "<strong>Pitavastatin dose review required:</strong> CrCl below 15 mL/min is outside the ACE Supplement 1 dosing band (15–60 mL/min). No automatic titration is suggested.";
         return;
       }
-      if (Number.isFinite(renalCrcl) && renalCrcl > 0 && renalCrcl <= 60) maxDose = 2;
+      if (Number.isFinite(renalCrcl) && renalCrcl > 0 && renalCrcl <= 60) {
+        maxDose = 2;
+        safetyCeiling = 2;
+      }
     }
     const pitavastatinCrclUnassessed = statin === "pitavastatin" && (!Number.isFinite(renalCrcl) || renalCrcl <= 0);
     if (statin === "none") {
@@ -2754,6 +2757,12 @@
     if (statin === "rosuvastatin" && renalBand === "lt30") {
       decisionOutput.innerHTML = "<strong>Rosuvastatin is contraindicated at CrCl &lt;30 mL/min (ACE Supplement 1).</strong> Do not follow the routine rosuvastatin titration pathway. Promptly review the current regimen with the prescriber / renal or lipid specialist and select an alternative only after checking its renal dosing and current Singapore product information. No rosuvastatin dose options are offered.";
       strategy.innerHTML = "<strong>Safety review required:</strong> Do not increase rosuvastatin. Review the contraindicated current regimen and an appropriate alternative with the prescriber / specialist.";
+      optionsCard.hidden = false;
+      return;
+    }
+    if (statin === "pitavastatin" && Number.isFinite(renalCrcl) && renalCrcl >= 15 && renalCrcl <= 60 && currentDose > 2) {
+      decisionOutput.innerHTML = "<strong>Pitavastatin dose exceeds the ACE renal maximum.</strong> At CrCl 15–60 mL/min, ACE Supplement 1 specifies an initial dose of 1 mg/day and a maximum of 2 mg/day. Review and correct the recorded 4 mg regimen before further titration.";
+      strategy.innerHTML = "<strong>Safety review required:</strong> Do not automatically continue or escalate pitavastatin above 2 mg/day at this CrCl. Review the current regimen and consider an appropriate alternative or add-on therapy after correction.";
       optionsCard.hidden = false;
       return;
     }
