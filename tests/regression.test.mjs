@@ -1092,7 +1092,7 @@ test("GAC referral threshold reuses one historical LDL-C input independently of 
     fhUntreatedLdl: { value: "" }, fhHistoricalUntreated: { checked: false },
     fhHistoricalGacVerified: { checked: false }, ldlInput: { value: "5.6" }
   };
-  const { functions } = loadFunctions(["updateLdlFhAlert"], {
+  const { functions, context } = loadFunctions(["updateLdlFhAlert"], {
     document: { getElementById: id => fields[id] },
     ldlTreatmentStatus: "treated", formatClinicalNumber: value => String(value)
   });
@@ -1110,6 +1110,10 @@ test("GAC referral threshold reuses one historical LDL-C input independently of 
   functions.updateLdlFhAlert(3.0);
   assert.match(fields.ldlFhAlert.innerHTML, /verified historical LDL-C 5\.7/);
   assert.match(fields.ldlFhAlert.innerHTML, /A historical result remains relevant regardless of whether the patient was on treatment/);
+  fields.ldlFhAlert.innerHTML = "";
+  context.ldlTreatmentStatus = "untreated";
+  functions.updateLdlFhAlert(3.0);
+  assert.match(fields.ldlFhAlert.innerHTML, /verified historical LDL-C 5\.7/, "historical GAC eligibility is independent of current treatment status");
 });
 
 
