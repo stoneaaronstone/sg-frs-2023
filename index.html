@@ -1445,7 +1445,7 @@
       <span class="pt-pill" id="crclBandPill">Not Entered</span>
     </div>
     <input type="number" id="crclInput" min="1" max="250" step="any" placeholder="Enter verified CrCl manually if needed" />
-    <div class="helper-note">Manual override: enter a verified CrCl from an external source if appropriate. The “Calculate &amp; apply CrCl” action below applies the Cockcroft–Gault result and replaces this value.</div>
+    <div class="helper-note">Manual override: enter a verified CrCl from an external source if appropriate. A valid Cockcroft–Gault result is applied automatically when age, sex, weight and serum creatinine are available.</div>
     <div class="field-note" id="crclStaleNotice" role="status" hidden>Previous CrCl cleared because age, sex, weight or serum creatinine changed. Re-enter a verified value or recalculate Cockcroft–Gault before using renal-dose guidance.</div>
     <div class="error-text" id="crclError">Enter a valid CrCl between 1 and 250 mL/min, or leave blank until calculated.</div>
 
@@ -1494,8 +1494,7 @@
       <div class="helper-note" style="margin-bottom:8px;">Cockcroft–Gault formula: [(140 &minus; Age) &times; entered body weight (kg)] / [72 &times; SCr(mg/dL)] (&times;0.85 if female). The calculator uses the entered weight without automatic adjustment. In obesity, oedema, ascites or fluid overload, confirm the appropriate weight scalar (actual, ideal or adjusted) against local clinical guidance before applying the result.</div>
       <div class="crcl-result-bar">
         <span id="cgCalcOutput">Calculated CrCl: — (enter age, weight &amp; SCr)</span>
-        <button type="button" class="btn-apply" id="applyCrclBtn" hidden>Calculate &amp; apply CrCl</button>
-        <div class="helper-note">CrCl is calculated and applied automatically when age, sex, weight and serum creatinine are valid.</div>
+        <div class="helper-note">CrCl is calculated and applied automatically when age, sex, weight and serum creatinine are valid. A verified external CrCl may also be entered manually above.</div>
       </div>
     </div>
   </section>
@@ -2102,7 +2101,21 @@
       document.getElementById("crclPanel").classList.remove("open");
       return;
     }
-    if (card.parentElement !== host) host.appendChild(card);
+    if (card.parentElement !== host) {
+      // Preserve focus and selection when moving the shared CrCl input between pathway hosts.
+      const active = card.contains(document.activeElement) ? document.activeElement : null;
+      const activeId = active?.id || "";
+      const selectionStart = typeof active?.selectionStart === "number" ? active.selectionStart : null;
+      const selectionEnd = typeof active?.selectionEnd === "number" ? active.selectionEnd : null;
+      host.appendChild(card);
+      if (active && activeId) {
+        const restored = document.getElementById(activeId);
+        restored?.focus({ preventScroll: true });
+        if (selectionStart !== null && typeof restored?.setSelectionRange === "function") {
+          try { restored.setSelectionRange(selectionStart, selectionEnd); } catch (_) { /* number inputs may not support selection ranges */ }
+        }
+      }
+    }
     card.hidden = false;
     const valid = Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
     const previousContext = card.dataset.context || "";
@@ -2508,23 +2521,23 @@
     return Boolean(d.validUntreated && d.assessed && d.total >= 3);
   }
 
-  function isFhAssessmentPending(probableOrDefiniteFH = deriveDlcNTriggeredFH()) {
+  function isFhAssessmentPending(possibleOrHigherFH = deriveDlcNTriggeredFH()) {
     const status = document.getElementById("fhAssessmentStatus")?.value || "pending";
-    return Boolean(!state.excl.fh && status === "pending" && probableOrDefiniteFH);
+    return Boolean(!state.excl.fh && status === "pending" && possibleOrHigherFH);
   }
 
-  function isSgFrsNotApplicable(probableOrDefiniteFH = deriveDlcNTriggeredFH()) {
+  function isSgFrsNotApplicable(possibleOrHigherFH = deriveDlcNTriggeredFH()) {
     // General-population CAD risk scores are not used in clinically diagnosed FH.
     // A possible/probable/definite DLCN result also pauses SG-FRS until the clinician records the assessment outcome.
     const confirmedFH = Boolean(state.excl.fh);
-    const fhAssessmentPending = !confirmedFH && isFhAssessmentPending(probableOrDefiniteFH);
+    const fhAssessmentPending = !confirmedFH && isFhAssessmentPending(possibleOrHigherFH);
     const dialysisDependent = Boolean(document.getElementById("ckdDialysis")?.checked);
     return Boolean(state.excl.ascvd || confirmedFH || fhAssessmentPending || state.excl.dm || state.excl.ckd || dialysisDependent);
   }
 
-  function updateProgressiveDisclosure(probableOrDefiniteFH = deriveDlcNTriggeredFH()) {
+  function updateProgressiveDisclosure(possibleOrHigherFH = deriveDlcNTriggeredFH()) {
     syncFhExpandedState();
-    const sgFrsNotApplicable = isSgFrsNotApplicable(probableOrDefiniteFH);
+    const sgFrsNotApplicable = isSgFrsNotApplicable(possibleOrHigherFH);
     const riskJump = document.getElementById("workflowRiskJump");
     if (riskJump) riskJump.hidden = sgFrsNotApplicable;
     const enhancersJump = document.getElementById("workflowEnhancersJump");
@@ -2540,14 +2553,14 @@
     // A high on-treatment LDL-C prompts FH / secondary-cause review, but is never
     // substituted for an untreated value in DLCN scoring. Historical GAC eligibility is assessed separately.
     // Confirmed FH enters management directly; do not reopen the diagnostic screening / DLCN workflow.
-    const fhScreenTriggered = Boolean(!state.excl.fh && (currentUntreatedSevere || currentTreatedSevere || historicalUntreatedSevere || probableOrDefiniteFH || fhManualOverride === true));
+    const fhScreenTriggered = Boolean(!state.excl.fh && (currentUntreatedSevere || currentTreatedSevere || historicalUntreatedSevere || possibleOrHigherFH || fhManualOverride === true));
     const fhCard = document.getElementById("severeLdlCard");
     const fhBanner = document.getElementById("fhScreenBanner");
     setSectionInteractiveHidden(fhCard, !fhScreenTriggered);
     setSectionInteractiveHidden(fhBanner, !fhScreenTriggered);
     const fhJump = document.getElementById("workflowFhJump");
     if (fhJump) fhJump.hidden = !fhScreenTriggered;
-    const dlcnSuggestsFH = Boolean(probableOrDefiniteFH);
+    const dlcnSuggestsFH = Boolean(possibleOrHigherFH);
     const fhPathwayActive = Boolean(!state.excl.ascvd && state.excl.fh);
     const fhRiskAssessment = document.getElementById("fhRiskAssessment");
     // Apply FH-specific target modifiers after the clinician records the clinical FH diagnosis.
@@ -3075,7 +3088,7 @@
       ? `<br><strong>On-treatment LDL-C caveat:</strong> The current treated LDL-C is not scored as untreated LDL-C. Without a documented pre-treatment result, the DLCN score may underestimate the untreated phenotype and is incomplete. A very high treated LDL-C still triggers FH/secondary-cause assessment because the result may change clinical management.`
       : "";
     result.innerHTML = `<strong>${categoryLabel}: ${d.total} — ${d.category} FH.</strong><br>Family history ${familyLabel} + personal history ${clinicalLabel} + physical signs ${physicalLabel} + untreated LDL-C ${d.ldlPoints} + genetic result ${document.getElementById("fhGenetic").checked ? 8 : 0} points.${incompleteNote}${mismatchNote}${treatedNote}`;
-    pill.textContent = d.complete ? `${d.total} points: ${d.category}` : `Incomplete · minimum ${d.total} points`;
+    pill.textContent = d.complete ? `${d.total} points: ${d.category}` : (d.assessed && d.total === 0 ? "Assessment started · 0 points" : `Incomplete · minimum ${d.total} points`);
     return d;
   }
 
@@ -3315,15 +3328,15 @@
       (historicalUntreatedLdl !== null && historicalUntreatedLdl > 4.9);
     const severeTreatedLdlReview = ldlTreatmentStatus === "treated" && ldl !== null && Number.isFinite(ldl) && ldl > 4.9;
     syncFhExpandedState();
-    const probableOrDefiniteFH = deriveDlcNTriggeredFH();
+    const possibleOrHigherFH = deriveDlcNTriggeredFH();
     // DLCN ≥3 identifies possible/probable/definite FH for clinical review.
     // The clinician-confirmed clinical diagnosis control activates the FH pathway; genetic testing is not required.
     const isFH = Boolean(state.excl.fh);
 
-    updateProgressiveDisclosure(probableOrDefiniteFH);
+    updateProgressiveDisclosure(possibleOrHigherFH);
 
     const fhReviewAlert = document.getElementById("fhReviewAlert");
-    if (probableOrDefiniteFH && !state.excl.fh && document.getElementById("fhAssessmentStatus")?.value === "pending") {
+    if (possibleOrHigherFH && !state.excl.fh && document.getElementById("fhAssessmentStatus")?.value === "pending") {
       fhReviewAlert.classList.add("show");
       fhReviewAlert.innerHTML = `<strong>DLCN suggests ${dlcn.category.toLowerCase()} FH:</strong> Score ${dlcn.total}. MOH Healthier SG advises offering treatment to patients with possible, probable or definite FH according to ACE lipid guidance. Complete the clinical assessment before using SG-FRS; general-population CAD risk scores should not be used once FH is diagnosed. Consider specialist input where necessary, particularly for complex FH. Select an assessment outcome below; a DLCN score alone does not establish the diagnosis.`;
     } else {
@@ -3377,7 +3390,7 @@
       headline = "FH: Intensive Lipid-Lowering Pathway";
       bullets.push("<strong>ACE Recommendation 4:</strong> Use high-intensity or maximally-tolerated statin; add ezetimibe 10 mg daily if needed.");
       bullets.push("<strong>Specialist evaluation:</strong> For suspected / undiagnosed FH (including a DLCN possible, probable or definite category), consider referral to a lipid specialist / relevant SOC for diagnostic review and treatment planning. If the patient is a Singapore Citizen / PR with a clearly documented LDL-C ≥5.5 mmol/L (current or historical, regardless of treatment status), consider referral to an MOH Genomic Assessment Centre under the National FH Genetic Testing Programme. If LDL-C is >4.9 but <5.5 mmol/L, do not refer to GAC solely for subsidised testing; consider specialist referral outside GAC if genetic testing may be beneficial. If a pathogenic / likely pathogenic variant is identified, discuss first-degree relative cascade testing. Consider PCSK9 monoclonal antibody or inclisiran if LDL-C remains ≥2.6 mmol/L despite maximally-tolerated statin plus ezetimibe.");
-      if (probableOrDefiniteFH && !state.excl.fh) bullets.push(`<strong>Automated flag:</strong> Minimum known DLCN score ${dlcn.total} (${dlcn.category} FH) meets the possible-FH threshold (≥3). ${dlcn.complete ? "Review the clinical details before coding or referral." : "Assessment is incomplete; missing domains are not scored as negative. Complete the assessment and review the clinical details before coding or referral."}`);
+      if (possibleOrHigherFH && !state.excl.fh) bullets.push(`<strong>Automated flag:</strong> Minimum known DLCN score ${dlcn.total} (${dlcn.category} FH) meets the possible-FH threshold (≥3). ${dlcn.complete ? "Review the clinical details before coding or referral." : "Assessment is incomplete; missing domains are not scored as negative. Complete the assessment and review the clinical details before coding or referral."}`);
     } else if (state.excl.dm) {
       pathway = "DM";
       const dmComplicated = document.getElementById("dmAdditionalRisk").checked || ckdPathway;
@@ -3470,7 +3483,7 @@
     document.getElementById("rxTarget").textContent = targetLabel;
     document.getElementById("rxPathwayLabel").textContent = `ACE pathway: ${pathway}`;
 
-    const scoreNotApplicable = isSgFrsNotApplicable(probableOrDefiniteFH);
+    const scoreNotApplicable = isSgFrsNotApplicable(possibleOrHigherFH);
     if (scoreNotApplicable) {
       document.getElementById("summarySubLabel").textContent = `SG-FRS not applicable • ${state.ethnicity || "Ethnicity not selected"} ${sexLabel}`;
       document.getElementById("riskOutput").textContent = "N/A";
@@ -3612,14 +3625,14 @@
       `Pathway flags: ${activeExcls.length ? activeExcls.join(", ") : "None"}`,
       `ACE pathway: ${pathway}`,
       `Guidance: ${headline} — ${targetLabel}`,
-      `Clinician-entered FH flag: ${state.excl.fh ? "Yes" : "No"} | DLCN-derived FH flag: ${probableOrDefiniteFH ? `Yes (${dlcn.total}, ${dlcn.category})` : "No"}`,
+      `Clinician-entered FH flag: ${state.excl.fh ? "Yes" : "No"} | DLCN-derived FH flag: ${possibleOrHigherFH ? `Yes (${dlcn.total}, ${dlcn.category})` : "No"}`,
       `DLCN: ${dlcn.assessed && dlcn.validUntreated ? `${dlcn.total} (${dlcn.category})${dlcn.complete ? "" : " — minimum known score; incomplete assessment"}` : "Not assessed / invalid input"}`,
       `Selected statin: ${document.getElementById("treatmentMedication").selectedOptions[0]?.textContent || "Not selected"}`,
       `Selected dose: ${document.getElementById("treatmentDose").selectedOptions[0]?.textContent || "Not selected"}`,
       `Renal safety: ${renal.shortNote}`,
       `FH / GAC alert:
 ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
-      `Triglycerides: ${document.getElementById("tgInput").value.trim() || "Not entered"} mmol/L | CrCl: ${document.getElementById("crclInput").value.trim() || "Not entered"} mL/min`,
+      `Triglycerides: ${document.getElementById("tgInput").value.trim() || "Not entered"} mmol/L | CrCl: ${state.crcl !== null && Number.isFinite(state.crcl) ? formatCrclDisplay(state.crcl, state.crclBand) : "Not entered"}`,
       `TG / fenofibrate assessment: ${htmlToPlainText(document.getElementById("tgDecisionOutput").innerHTML) || "Not assessed"}`,
       "--- Clinical pathway notes and safety warnings ---",
       bullets.map(htmlToPlainText).filter(Boolean).map((line) => `- ${line}`).join("\n") || "- None"
@@ -3836,8 +3849,8 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     render();
   });
 
-  document.getElementById("sharedCurrentAge").addEventListener("input", () => { syncCgDemographics(); invalidateAppliedCrclForCalculatorChange(); render(); });
-  document.getElementById("sharedCurrentAge").addEventListener("change", () => { syncCgDemographics(); invalidateAppliedCrclForCalculatorChange(); render(); });
+  document.getElementById("sharedCurrentAge").addEventListener("input", syncCgDemographics);
+  document.getElementById("sharedCurrentAge").addEventListener("change", () => { syncCgDemographics(); invalidateAppliedCrclForCalculatorChange(); });
   ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"].forEach((id) => document.getElementById(id).addEventListener("change", render));
   ["fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalGacVerified"].forEach((id) => document.getElementById(id).addEventListener("change", render));
 
@@ -3882,7 +3895,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       render();
       return;
     }
-    const v = parseFloat(raw);
+    const v = Number(raw);
     if (!Number.isFinite(v) || v < 0.2 || v > 20) {
       state.ldlMmol = NaN;
       err.classList.add("show");
@@ -3982,31 +3995,6 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   ["cgWeight", "cgScr"].forEach((id) => {
     document.getElementById(id).addEventListener("input", invalidateAppliedCrclForCalculatorChange);
     document.getElementById(id).addEventListener("change", invalidateAppliedCrclForCalculatorChange);
-  });
-
-  const applyCrclButton = document.getElementById("applyCrclBtn");
-  if (applyCrclButton) applyCrclButton.hidden = true;
-  if (applyCrclButton) applyCrclButton.addEventListener("click", () => {
-    const val = calculateCockcroftGault();
-    if (val !== null && Number.isFinite(val) && val >= 1 && val <= 250) {
-      state.crcl = val;
-      state.crclBand = lastCalculatedCrclBand;
-      state.crclSource = "calculator";
-      const staleNotice = document.getElementById("crclStaleNotice");
-      if (staleNotice) staleNotice.hidden = true;
-      document.getElementById("crclInput").value = String(val);
-      document.getElementById("crclError").classList.remove("show");
-      render();
-      showToast(`Applied CrCl ${formatCrclDisplay(val, lastCalculatedCrclBand)}`);
-    } else {
-      state.crcl = null;
-      state.crclBand = null;
-      state.crclSource = null;
-      document.getElementById("crclInput").value = "";
-      document.getElementById("crclError").classList.add("show");
-      render();
-      showToast("Calculated CrCl outside 1–250 mL/min or invalid inputs; not applied");
-    }
   });
 
   document.getElementById("resetBtn").addEventListener("click", () => {
@@ -4368,7 +4356,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     setCacheStatus("Offline support unavailable", true);
   }
 
-  /* v1.7.26 — PWA installation support */
+  /* PWA installation support — introduced in v1.7.26; maintained in the current app version. */
   (() => {
     const card = document.getElementById("installCard");
     const action = document.getElementById("installActionBtn");
