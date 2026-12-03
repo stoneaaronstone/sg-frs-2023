@@ -611,20 +611,20 @@ test("reset clears v1.9 LDL treatment workflow selections", () => {
   assert.ok(inlineScript.includes('document.getElementById("crclInput").value = "";'));
 });
 
-test("v1.9.0 release versions, manifest assets and orientation are aligned", () => {
-  assert.ok(html.includes('const APP_VERSION = "v1.9.0"'));
-  assert.ok(html.includes('<div class="subtitle">v1.9.0'));
-  assert.ok(html.includes('App v1.9.0 · Do not enter patient-identifiable information'));
+test("v1.9.1 release versions, manifest assets and orientation are aligned", () => {
+  assert.ok(html.includes('const APP_VERSION = "v1.9.1"'));
+  assert.ok(html.includes('<div class="subtitle">v1.9.1'));
+  assert.ok(html.includes('App v1.9.1 · Do not enter patient-identifiable information'));
   assert.match(previewHtml, /<div class="subtitle">v1\.8-dev PREVIEW/);
   assert.match(previewHtml, /Independent, unofficial tool · App v1\.8-dev PREVIEW/);
-  assert.ok(readme.includes('Latest released version:** v1.9.0'));
+  assert.ok(readme.includes('Latest released version:** v1.9.1'));
   assert.ok(!readme.includes('Development branch:** `v1.9-dev`'));
   assert.ok(changelog.includes('## [1.9.0] — 3 December 2026'));
   assert.ok(changelog.includes('## [1.8.0] - 2026-12-02'));
   assert.match(sources, /Application source reviewed:\*\* `?v1\.9-dev`?(?: development branch| commit )/);
-  assert.ok(sw.includes('Application version: v1.9.0'));
+  assert.ok(sw.includes('Application version: v1.9.1'));
   assert.ok(sw.includes('Service worker version: v29'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v29"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v30"'));
   assert.equal(manifest.orientation, "any");
   const pngIcons = manifest.icons.filter(icon => icon.type === "image/png");
   assert.ok(pngIcons.some(icon => icon.sizes === "192x192" && icon.src === "./icon-192.png"));
@@ -1520,7 +1520,7 @@ test("CrCl calculator is embedded contextually in the statin or TG component, ne
   assert.doesNotMatch(html, /href="#crclCard"/);
   assert.match(inlineScript, /function updateCrclContext\(\)/);
   assert.match(inlineScript, /tg > 4\.5 && tg < 10 && tgStartFibrate && tgSecondaryReviewed/);
-  assert.match(inlineScript, /const context = tgNeedsCrcl \? "tg" : statinNeedsCrcl \? "statin" : ""/);
+  assert.match(inlineScript, /const context = statinNeedsCrcl \? "statin" : tgNeedsCrcl \? "tg" : ""/);
   assert.match(inlineScript, /card\.dataset\.context = context/);
   assert.match(inlineScript, /classList\.toggle\("open", !valid\)/);
 });
@@ -1729,14 +1729,14 @@ test("current rosuvastatin regimen exposes the shared optional CrCl input outsid
   assert.ok(currentCard < crclHost && crclHost < decisionCard, "CrCl host must be available beside the current regimen, not nested in a conditionally hidden card");
   assert.ok(optionsCard < safetyCard && !html.slice(optionsCard, safetyCard).includes('id="crclHostStatin"'));
   assert.match(inlineScript, /const current = document\.getElementById\("currentStatin"\)\?\.value \|\| ""/);
-  assert.match(inlineScript, /const context = tgNeedsCrcl \? "tg" : statinNeedsCrcl \? "statin" : ""/);
+  assert.match(inlineScript, /const context = statinNeedsCrcl \? "statin" : tgNeedsCrcl \? "tg" : ""/);
   assert.match(inlineScript, /CrCl has not been entered \(optional\)\. This tool does not require CrCl to review the current regimen/);
   assert.match(inlineScript, /CrCl has not been entered \(optional\)[\s\S]*?For Asian patients, ACE advises an initial dose of 5 mg\/day and routine maintenance up to 20 mg\/day/);
   assert.doesNotMatch(inlineScript, /Current rosuvastatin regimen[\s\S]{0,500}CrCl has not been entered[\s\S]{0,200}renalClass = "pending"/);
 });
 
-test("TG fenofibrate initiation takes priority for the shared CrCl card; otherwise statin context remains available", () => {
-  assert.match(inlineScript, /const context = tgNeedsCrcl \? "tg" : statinNeedsCrcl \? "statin" : ""/);
+test("Step 6 statin renal context takes priority for the shared CrCl card; TG context remains available otherwise", () => {
+  assert.match(inlineScript, /const context = statinNeedsCrcl \? "statin" : tgNeedsCrcl \? "tg" : ""/);
   assert.match(inlineScript, /tg > 4\.5 && tg < 10 && tgStartFibrate && tgSecondaryReviewed/);
   assert.ok(html.indexOf('id="crclHostStatin"') < html.indexOf('id="crclHostTg"'));
   assert.match(inlineScript, /const host = context === "statin" \? document\.getElementById\("crclHostStatin"\)/);
@@ -1896,7 +1896,7 @@ test("v1.9 development preview is isolated from the released application", () =>
   assert.match(preview19Sw, /const CACHE_NAME = "sg-frs-preview-v1\.9-24"/);
   assert.match(preview19Manifest.description, /Development preview only/);
   assert.match(preview19Manifest.scope, /^\.\//);
-  assert.ok(html.includes('const APP_VERSION = "v1.9.0"'));
+  assert.ok(html.includes('const APP_VERSION = "v1.9.1"'));
 });
 
 
