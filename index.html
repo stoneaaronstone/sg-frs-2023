@@ -3176,7 +3176,7 @@
     if (weightRaw !== "" && (!Number.isFinite(weight) || weight < 20 || weight > 250)) {
       errors.push("Weight must be 20–250 kg.");
     }
-    if (sex !== "male" && sex !== "female") errors.push("Select biological sex in Step 0.");
+    if (sex !== "male" && sex !== "female") errors.push("Select biological sex in Step 1.");
     if (scrText !== "" && (!Number.isFinite(scrRaw) || scrRaw < minScr || scrRaw > maxScr)) {
       errors.push(`SCr must be ${minScr}–${maxScr} ${unitText}.`);
     }
@@ -3893,11 +3893,22 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       render();
     });
   });
+  // Track whether dialysis selection itself added the CKD exclusion, so a
+  // temporary dialysis toggle does not leave a false-positive CKD selection.
+  let dialysisAutoSetCkd = false;
   ["dmAdditionalRisk", "ckdDialysis"].forEach((id) => {
     document.getElementById(id).addEventListener("change", () => {
-      if (id === "ckdDialysis" && document.getElementById("ckdDialysis").checked) {
-        document.getElementById("exclCkd").checked = true;
-        state.excl.ckd = true;
+      if (id === "ckdDialysis") {
+        const ckdControl = document.getElementById("exclCkd");
+        if (document.getElementById("ckdDialysis").checked) {
+          dialysisAutoSetCkd = !ckdControl.checked;
+          ckdControl.checked = true;
+          state.excl.ckd = true;
+        } else if (dialysisAutoSetCkd) {
+          ckdControl.checked = false;
+          state.excl.ckd = false;
+          dialysisAutoSetCkd = false;
+        }
       }
       render();
     });
@@ -4001,11 +4012,15 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   function invalidateAppliedCrclForCalculatorChange() {
     // Any change to age, sex, weight or SCr invalidates both calculated and
     // manually verified CrCl because the value may no longer describe this patient.
-    if (state.crclSource === "calculator" || state.crclSource === "manual") {
+    const manualInput = document.getElementById("crclInput");
+    const hasUnappliedInvalidManualInput = Boolean(
+      manualInput.value.trim() && state.crclSource === null && !Number.isFinite(state.crcl)
+    );
+    if (state.crclSource === "calculator" || state.crclSource === "manual" || hasUnappliedInvalidManualInput) {
       state.crcl = null;
       state.crclBand = null;
       state.crclSource = null;
-      document.getElementById("crclInput").value = "";
+      manualInput.value = "";
       document.getElementById("crclError").classList.remove("show");
       const staleNotice = document.getElementById("crclStaleNotice");
       if (staleNotice) staleNotice.hidden = false;
@@ -4017,8 +4032,8 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   document.getElementById("cgUnit").addEventListener("change", handleCgUnitChange);
   document.getElementById("cgHeight").addEventListener("input", updateCgBmiWarning);
   document.getElementById("cgWeight").addEventListener("input", updateCgBmiWarning);
+  // Invalidate only after the field edit is committed (blur/change), not on each keystroke.
   ["cgWeight", "cgScr"].forEach((id) => {
-    document.getElementById(id).addEventListener("input", invalidateAppliedCrclForCalculatorChange);
     document.getElementById(id).addEventListener("change", invalidateAppliedCrclForCalculatorChange);
   });
 
@@ -4030,6 +4045,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     historicalLdlExpanded = false;
     currentTherapyDuration = null;
     lastCalculatedCrclBand = null;
+    dialysisAutoSetCkd = false;
     ["exclAscvd", "exclDm", "exclCkd", "ascvdAcs", "ascvdOther", "dmAdditionalRisk", "ckdDialysis"].forEach((id) => { document.getElementById(id).checked = false; });
     document.getElementById("exclFh").checked = false;
     document.getElementById("fhAssessmentStatus").value = "pending";
@@ -4208,6 +4224,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
 
   if ("serviceWorker" in navigator) {
     let swStatusRequestTimer = null;
+    let swStatusFallbackTimer = null;
     let swStatusRequestId = 0;
     let latestNetworkProbeId = 0;
     let lastShellMeta = null;
@@ -4227,6 +4244,10 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
 
     function applyShellMeta(data) {
       if (!data || data.requestId !== swStatusRequestId) return;
+      if (swStatusFallbackTimer) {
+        clearTimeout(swStatusFallbackTimer);
+        swStatusFallbackTimer = null;
+      }
       lastShellMeta = data;
       if (["cache", "network", "install"].includes(data.lastOutcome)) {
         setCacheStatus("Offline-ready");
@@ -4299,13 +4320,18 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       }
 
       const requestId = ++swStatusRequestId;
+      if (swStatusFallbackTimer) {
+        clearTimeout(swStatusFallbackTimer);
+        swStatusFallbackTimer = null;
+      }
       const sent = safePostMessage(worker, {
         type: "GET_APP_SHELL_STATUS",
         requestId
       }, "Service-worker status unavailable · reload the app and retry.");
 
       if (sent) {
-        setTimeout(() => {
+        swStatusFallbackTimer = setTimeout(() => {
+          swStatusFallbackTimer = null;
           if (requestId === swStatusRequestId && (!lastShellMeta || lastShellMeta.requestId !== requestId)) {
             setCacheStatus("Cache status unavailable", true);
           }
@@ -4343,6 +4369,10 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     window.addEventListener("offline", () => {
       latestNetworkProbeId++;
       probeInFlight = false;
+      if (swStatusFallbackTimer) {
+        clearTimeout(swStatusFallbackTimer);
+        swStatusFallbackTimer = null;
+      }
       if (swStatusRequestTimer) {
         clearTimeout(swStatusRequestTimer);
         swStatusRequestTimer = null;

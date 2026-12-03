@@ -2,6 +2,17 @@
 
 All notable application changes are documented here. Dates use Singapore time. The latest published release is **v1.9.3**. The `Unreleased` section records changes deployed from `main` after that tag; it is not a formal release. Historical development entries are retained below their original version headings.
 
+## [Unreleased] — CrCl edit and dialysis-state safeguards
+
+### Clinical input consistency
+- Defer Cockcroft–Gault weight and serum-creatinine invalidation until the field edit is committed, avoiding loss of an applied CrCl during intermediate keystrokes.
+- Clear invalid manually entered CrCl text when patient demographics change, so an obsolete invalid value cannot remain displayed.
+- Revert the CKD checkbox when dialysis is unchecked only if dialysis selection itself had automatically added CKD; preserve a pre-existing clinician-selected CKD state.
+- Correct the Cockcroft–Gault validation prompt to reference biological sex in Step 1.
+
+### Status handling
+- Cancel superseded service-worker cache-status fallback timers when a newer status request arrives, a valid response is received, or the app goes offline.
+
 ## [Unreleased] — FH history and age-band synchronisation
 
 ### Clinical input consistency

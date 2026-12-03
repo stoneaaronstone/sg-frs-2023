@@ -2592,3 +2592,33 @@ test("Cloudflare Web Analytics beacon is configured and disclosed without clinic
   assert.match(privacyHtml, /does not transmit.*clinical values|not configured to transmit calculator inputs/i);
   assert.match(privacyHtml, /cloudflareinsights\.com/);
 });
+
+
+test("Cockcroft-Gault weight and SCr edits invalidate applied CrCl only on commit", () => {
+  assert.match(inlineScript, /\["cgWeight", "cgScr"\]\.forEach\(\(id\) => \{\s*document\.getElementById\(id\)\.addEventListener\("change", invalidateAppliedCrclForCalculatorChange\);\s*\}\);/);
+  assert.doesNotMatch(inlineScript, /\["cgWeight", "cgScr"\]\.forEach\(\(id\) => \{\s*document\.getElementById\(id\)\.addEventListener\("input", invalidateAppliedCrclForCalculatorChange\)/);
+});
+
+test("dialysis toggle removes only the CKD exclusion it automatically added", () => {
+  assert.match(inlineScript, /let dialysisAutoSetCkd = false/);
+  assert.match(inlineScript, /dialysisAutoSetCkd = !ckdControl\.checked/);
+  assert.match(inlineScript, /else if \(dialysisAutoSetCkd\) \{\s*ckdControl\.checked = false;\s*state\.excl\.ckd = false;\s*dialysisAutoSetCkd = false;/);
+  assert.match(inlineScript, /dialysisAutoSetCkd = false;[\s\S]*?resetBtn/);
+});
+
+test("demographic changes clear invalid manually entered CrCl text", () => {
+  assert.match(inlineScript, /const hasUnappliedInvalidManualInput = Boolean\([\s\S]*?manualInput\.value\.trim\(\)[\s\S]*?state\.crclSource === null[\s\S]*?!Number\.isFinite\(state\.crcl\)/);
+  assert.match(inlineScript, /state\.crclSource === "manual" \|\| hasUnappliedInvalidManualInput/);
+});
+
+test("service-worker cache fallback timer is cancelled when superseded or resolved", () => {
+  assert.match(inlineScript, /let swStatusFallbackTimer = null/);
+  assert.match(inlineScript, /clearTimeout\(swStatusFallbackTimer\)/);
+  assert.match(inlineScript, /swStatusFallbackTimer = setTimeout\(/);
+  assert.match(inlineScript, /if \(swStatusFallbackTimer\) \{\s*clearTimeout\(swStatusFallbackTimer\);\s*swStatusFallbackTimer = null;\s*\}\s*lastShellMeta = data/);
+});
+
+test("Cockcroft-Gault validation refers to the visible Step 1 demographics section", () => {
+  assert.match(inlineScript, /Select biological sex in Step 1\./);
+  assert.doesNotMatch(inlineScript, /Select biological sex in Step 0\./);
+});
