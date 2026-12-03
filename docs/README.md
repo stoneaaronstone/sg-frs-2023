@@ -1,27 +1,19 @@
-# Documentation index
+# Project documentation
 
-This directory contains the maintained product and engineering documentation for SG-FRS-2023.
+Maintained technical, clinical-workflow, privacy, validation and release documentation for the published **SG-FRS-2023 v1.9.3** application.
 
-| Document | Audience | Purpose |
-|---|---|---|
-| [Clinical workflow and decision logic](./clinical-workflow.md) | Clinicians, clinical reviewers, developers | Intended use, pathway behaviour, assumptions and safety invariants |
-| [System architecture](./architecture.md) | Developers and maintainers | Runtime components, data flow, PWA cache and deployment architecture |
-| [Verification and validation plan](./validation.md) | QA, clinical reviewers, maintainers | Test evidence, residual limitations and release acceptance |
-| [Release management](./release-process.md) | Maintainers | Versioning, release gates, publication and rollback |
-| [Privacy and security model](./privacy-security.md) | Users, maintainers and reviewers | Data handling, trust boundaries and security limitations |
-| [Draft v1.9.3 release notes](./release-notes-v1.9.3-draft.md) | Users and release reviewers | Proposed user-facing summary; not published release notes |
+## Current release
+- [Published v1.9.3 release notes](./release-notes-v1.9.3.md)
+- [GitHub Release and tag](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.3)
+- [Release audit and verification record](../PRE_RELEASE_AUDIT.md)
+- [Changelog](../CHANGELOG.md)
 
-## Repository-level records
+## Maintained documentation
+- [Architecture](./architecture.md)
+- [Clinical workflow](./clinical-workflow.md)
+- [Privacy and security](./privacy-security.md)
+- [Verification and validation](./validation.md)
+- [Release management](./release-process.md)
 
-- [README](../README.md) — product overview, intended use and getting started.
-- [CHANGELOG](../CHANGELOG.md) — chronological application and maintenance changes.
-- [Clinical source register](../SOURCES.md) — authoritative references and historical source-to-code evidence.
-- [Pre-release audit](../PRE_RELEASE_AUDIT.md) — current readiness disposition and open release gates.
-- [Privacy notice](../privacy.html) — public-facing privacy statement.
-- [Security policy](../SECURITY.md) — vulnerability reporting instructions.
-
-## Document governance
-
-Documents describe the current candidate only where explicitly stated. Historical audit rows retain their original version/commit scope. When a change affects clinical behaviour, privacy, data flow, deployment or release state, update the relevant specification and evidence record in the same change.
-
-Do not interpret documentation presence as proof that a control has been independently assessed or that a release has been approved.
+## Historical working material
+- [Pre-publication v1.9.3 draft notes](./release-notes-v1.9.3-draft.md) are retained for traceability only. They are superseded by the published release notes and are not the current release-status record.

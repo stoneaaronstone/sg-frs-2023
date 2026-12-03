@@ -5,7 +5,7 @@
 **Live application:** https://stoneaaronstone.github.io/sg-frs-2023/  
 **Register date:** 3 December 2026  
 **Public source links rechecked:** 3 December 2026  
-**Current candidate:** `main` at `fd5dd65ba573d0bfd8f7579e7b86ffab29016753`, application version `v1.9.3` (deployed to GitHub Pages; formal GitHub Release/tag remains v1.8.0).  
+**Current published release:** `v1.9.3`; tag `v1.9.3` points to `main` commit `366af659951cccec2370cf2ebb21f08adb92686a` (3 December 2026). GitHub Actions regression and Pages deployment workflows passed on this exact commit.  
 **Evidence boundary:** historical source-to-code entries below identify the specific commits and versions actually reviewed; they must not be read as a full independent re-audit of every current main-branch line.  
 **Verification scope:** Source-to-code review of SG-FRS-2023 tables, ACE lipid-management pathways, confirmed and suspected FH routing/DLCN scoring, LDL-C target attainment and treatment-status workflow, statin optimisation and interaction prompts, Cockcroft–Gault calculation, statin-specific renal dosing, triglyceride / fenofibrate guidance, theme preference behaviour, and PWA shell assets.
 
@@ -208,7 +208,7 @@ The theme feature has automated regression coverage. The application was also te
 
 ## 13. Current candidate status and maintenance boundary
 
-The current `main` branch reports application version `v1.9.3`, but the latest published GitHub Release/tag is `v1.8.0`. The main-branch candidate is therefore unreleased. The 3 December 2026 raster-icon compatibility change is a deployment/asset change and does not alter clinical logic.
+The current `main` branch and published stable GitHub Release are both `v1.9.3`. The `v1.9.3` tag points to commit `366af659951cccec2370cf2ebb21f08adb92686a`. Regression workflow [47100988669](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47100988669) and Pages deployment workflow [47100988583](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47100988583) passed on that exact commit. The 3 December 2026 raster-icon compatibility change is a deployment/asset change and does not alter clinical logic.
 
 The historical source-to-code log above records checks performed at the versions/commits named in each row. The current candidate source is `main` at `fd5dd65ba573d0bfd8f7579e7b86ffab29016753`. The final candidate's relevant clinical pathways and deployment assets were reconciled against the source register; the candidate branch and merged-main regression runs both passed 141/141 tests. The Pages deployment succeeded and the generated artifact was inspected. This does not constitute an independent clinician sign-off or proof of correctness for every conceivable clinical context.
 

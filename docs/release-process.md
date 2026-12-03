@@ -1,8 +1,9 @@
 # Release management
 
 **Document:** Controlled release procedure  
-**Current published tag:** v1.8.0  
-**Candidate:** v1.9.3 (unreleased)  
+**Latest published tag:** v1.9.3  
+**Current application version:** v1.9.3 (stable; published 3 December 2026)  
+**Release commit:** `366af659951cccec2370cf2ebb21f08adb92686a`  
 **Reviewed:** 3 December 2026
 
 ## 1. Release principles
@@ -17,12 +18,13 @@
 
 | Item | State |
 |---|---|
-| Latest published GitHub Release | v1.8.0 |
-| Latest production release tag | v1.8.0 |
-| Main-branch application version | v1.9.3 |
-| Candidate status | Unreleased |
-| Candidate tag | Not created |
-| Candidate GitHub Release | Not published |
+| Latest published GitHub Release | [v1.9.3](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.3) |
+| Latest production release tag | `v1.9.3` |
+| Main-branch application version | `v1.9.3` |
+| Release status | Published stable release |
+| Tag target | `366af659951cccec2370cf2ebb21f08adb92686a` (same as `main` at publication) |
+| Regression workflow | [47100988669 — passed](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47100988669) |
+| Pages deployment | [47100988583 — succeeded](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47100988583) |
 
 Keep the application version, changelog, documentation and eventual tag consistent. Do not increment or retag casually after final verification.
 
@@ -63,7 +65,7 @@ Only after approval:
 - include user-facing highlights, compatibility notes, known limitations and a changelog link; and
 - confirm the release page identifies the correct tag and commit.
 
-**This document is not authorisation to publish.** No tag or GitHub Release should be created during documentation preparation.
+**Current state:** v1.9.3 has already been published. The steps above are the controlled procedure for a future release; they do not imply that v1.9.3 remains a candidate.
 
 ## 6. Deployment and rollback
 

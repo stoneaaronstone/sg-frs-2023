@@ -1,29 +1,29 @@
 # Changelog
 
-All notable application changes are documented here. Dates use Singapore time. The latest published release is **v1.8.0**. Entries after v1.8.0 describe unreleased development on `main` unless explicitly marked otherwise.
+All notable application changes are documented here. Dates use Singapore time. The latest published release is **v1.9.3**. Historical development entries are retained below their original version headings.
 
-## Unreleased — v1.9.3 candidate (3 December 2026)
+## [1.9.3] — 3 December 2026
 
 ### PWA compatibility and deployment
 - Generate browser and PWA raster assets from the canonical project SVG artwork during the Pages build: ICO/PNG favicon, 180×180 Apple touch icon, 192×192 and 512×512 app icons, maskable 512×512 icon and 1200×630 social-preview image.
 - Use raster assets for browser tab, Apple touch, PWA manifest and Open Graph preview compatibility; retain SVG as source artwork.
-- Bump the production service-worker cache generation to v39 and version browser favicon, Apple touch, manifest, PWA icon and social-preview URLs with asset revision `1.9.11` to invalidate stale application-shell references.
-- Add regression assertions for the declared raster assets, deployment rasterisation steps and cache generation.
-- No clinical calculations, score tables, thresholds, pathway logic or treatment recommendations changed in this icon/deployment maintenance patch.
+- Bump the production service-worker cache generation to v39 and version browser favicon, Apple touch, manifest, PWA icon and social-preview URLs with asset revision 1.9.11.
+- Add regression assertions for declared raster assets, deployment rasterisation steps and cache generation.
+- No clinical calculations, score tables, thresholds, pathway logic or treatment recommendations changed in this final icon/deployment maintenance patch.
 
-### Clinical-safety and workflow corrections
+### Clinical-safety and workflow corrections in the v1.9 development series
 - Keep CrCl optional for statin selection; display renal status as unassessed when no value is supplied.
 - Apply rosuvastatin contraindication at CrCl <30 mL/min and remove doses above 20 mg/day at CrCl 30–59 mL/min.
-- Apply pitavastatin 1 mg initial / 2 mg maximum at CrCl 15–60 mL/min; do not present the below-15 range as an ACE contraindication.
-- Preserve the lovastatin >20 mg caution at CrCl <30 mL/min without converting it into a hard dose cap.
-- Add the conditional ACE simvastatin–ezetimibe caution for eGFR <60 mL/min/1.73m² and doses >20 mg/day; do not infer eGFR from Cockcroft–Gault CrCl.
-- Treat dialysis-dependent status as CKD for pathway routing and state that SG-FRS predicts myocardial infarction/coronary death rather than ischaemic stroke.
-- Regression run [47100451214](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47100451214): 141 passed, 0 failed on commit `8afb6b84`. Pages deployment [47100451039](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47100451039) succeeded on the same commit. The generated artifact inspection is recorded in `PRE_RELEASE_AUDIT.md` and refers to the separately identified artifact run.
+- Apply pitavastatin 1 mg initial / 2 mg maximum at CrCl 15–60 mL/min; preserve the lovastatin caution without converting it into a hard cap.
+- Add the conditional ACE simvastatin–ezetimibe caution for eGFR <60 mL/min/1.73m²; do not infer eGFR from Cockcroft–Gault CrCl.
+- Treat dialysis-dependent status as CKD for pathway routing and clarify that SG-FRS predicts myocardial infarction/coronary death rather than ischaemic stroke.
+- Reorganise FH/DLCN, treated/untreated LDL-C, treatment optimisation and triglyceride/fenofibrate workflows as described in the [published release notes](./docs/release-notes-v1.9.3.md).
 
-### Release status
-- This candidate is not tagged or published as a GitHub Release.
-- The latest published release remains v1.8.0.
-- The candidate and release-readiness documentation are on `main`. The latest main commit `8afb6b84dd5532dadfa585db8affee71f458099e` passed the 141-test regression workflow and Pages deployment workflow. The candidate is deployed through GitHub Pages but remains formally unreleased until a `v1.9.3` tag and GitHub Release are created. Public-facing draft notes: [v1.9.3 release notes](./docs/release-notes-v1.9.3.md).
+### Verification and publication
+- Regression workflow [47100988669](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47100988669) passed on release commit `366af659951cccec2370cf2ebb21f08adb92686a`.
+- GitHub Pages deployment workflow [47100988583](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47100988583) succeeded on the same commit.
+- Published as stable GitHub Release/tag [v1.9.3](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.3), targeting `366af659951cccec2370cf2ebb21f08adb92686a`.
+- Verification limitations, including the absence of independent clinician sign-off, remain explicit in the release notes and audit record.
 
 ## [1.9.2] — development history (3 December 2026)
 

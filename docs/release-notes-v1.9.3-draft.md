@@ -1,10 +1,10 @@
 # SG-FRS-2023 v1.9.3 — draft release notes
 
-**UNRELEASED DRAFT — DO NOT PUBLISH**
+**ARCHIVED HISTORICAL WORKING DRAFT — SUPERSEDED; NOT THE RELEASE RECORD**
 
 **Proposed version:** v1.9.3  
 **Latest published version:** v1.8.0  
-**Status:** Candidate summary for review only. No v1.9.3 tag or GitHub Release has been created.
+**Historical status:** This document records the draft state before publication on 3 December 2026. The stable v1.9.3 GitHub Release is now published. Use [the final published release notes](./release-notes-v1.9.3.md) and [GitHub Release page](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.3) as authoritative.
 
 ## Release highlights
 
@@ -55,6 +55,6 @@ The v1.9 development series contains substantive workflow and clinical decision-
 - Fenofibrate formulation and dosing must be checked against the exact Singapore product information.
 - No HSA classification determination, regulatory approval or independent clinical sign-off is claimed.
 
-## Publication gate
+## Historical publication gate
 
-Do not publish these notes until the final candidate SHA has passed the release gates in [PRE_RELEASE_AUDIT.md](../PRE_RELEASE_AUDIT.md), the changelog is finalised, and the maintainer explicitly approves the v1.9.3 tag and GitHub Release.
+The instructions in this section applied before publication and are retained only to explain the original draft workflow. They have been superseded. v1.9.3 is now published; do not use this draft as release notes or as the current publication checklist.

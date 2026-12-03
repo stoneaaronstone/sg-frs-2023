@@ -1,15 +1,15 @@
-# Pre-release audit and readiness assessment
+# v1.9.3 release audit and verification record
 
 **Project:** SG-FRS-2023 Clinical Calculator  
-**Candidate:** v1.9.3  
+**Released version:** v1.9.3  
 **Assessment date:** 3 December 2026 (Singapore time)  
-**Latest published release:** v1.8.0  
-**Code candidate:** `f7620d0d7cc4e9e0ffed30e7275ae4fe48e69d3b`; latest documentation/main commit at this audit update: `8afb6b84dd5532dadfa585db8affee71f458099e`; regression run `47100451214` passed (141/141) and Pages deployment run `47100451039` succeeded  
+**Latest published release:** v1.9.3  
+**Release commit:** `366af659951cccec2370cf2ebb21f08adb92686a`; regression run [47100988669](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47100988669) passed and Pages deployment run [47100988583](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47100988583) succeeded on this exact commit. Published stable tag: `v1.9.3`.  
 **Purpose:** provide a traceable engineering and clinical-source verification record. This is not an independent clinical endorsement, regulatory determination or guarantee of defect-free software.
 
 ## 1. Executive disposition
 
-**Status: ENGINEERING VERIFICATION COMPLETE — READY FOR FORMAL PUBLICATION WITH LIMITATIONS DISCLOSED**
+**Status: v1.9.3 PUBLISHED — verification evidence and limitations recorded**
 
 The v1.9 development cycle has undergone extensive source-to-implementation analysis, calculation checks, rule-level comparison against Singapore clinical guidance, synthetic patient-scenario testing, boundary testing and iterative regression testing. Expected outputs for the scenarios exercised were consistent with the reference results derived from the applicable official guidance. The latest applicable ACE/MOH guideline materials were reviewed and re-verified during this review cycle; source versions and dates are recorded in the source register.
 
@@ -17,7 +17,7 @@ The application has also been tested on Android and iOS devices. No blocking iss
 
 No independent clinician sign-off is recorded. This limitation is explicit and does not erase the substantial engineering and source-comparison work already performed. It means the project must not describe the candidate as independently clinically validated.
 
-The latest published GitHub Release/tag remains **v1.8.0**. The application source on `main` identifies itself as **v1.9.3**. The code candidate at `f7620d0` passed regression and Pages deployment. The subsequent documentation-only main commit `8afb6b84` also passed the 141-test regression workflow and Pages deployment. The candidate remains formally unreleased until the v1.9.3 tag and GitHub Release are created. Live deployment and formal release status are distinct.
+The stable GitHub Release and tag **v1.9.3** are now published. The tag `v1.9.3` resolves to release commit `366af659951cccec2370cf2ebb21f08adb92686a`, which is also the `main` head recorded at publication. Regression workflow [47100988669](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47100988669) and Pages deployment workflow [47100988583](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47100988583) both completed successfully on that exact commit. The release is published; deployment and formal release remain distinct controls, and both are evidenced here.
 
 ## 2. Evidence-backed verification summary
 
@@ -30,7 +30,7 @@ The latest published GitHub Release/tag remains **v1.8.0**. The application sour
 | Pages deployment and artifact | [Merged-main deployment run 47100451039](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47100451039); artifact SHA-256 `8878b2fb5aec0ff600e250df8c225d015d08bbd35a44b409b2deec806ee2e702` | Build and deployment succeeded. The downloaded artifact was inspected: expected favicon/Apple/PWA/maskable/social PNGs were present at 48, 180, 192, 512, 512 and 1200×630 sizes; manifest points to revision `1.9.11`; service-worker cache is `v39`. This verifies the build artifact, not every browser/launcher cache. |
 | Android and iOS | Application tested on Android and iOS devices | No blocking issues identified during the reported testing; testing does not exclude undiscovered or device-specific defects |
 | Independent clinical review | No signed independent review record supplied | Not completed / not claimed |
-| Formal release | No v1.9.3 tag or GitHub Release | Not released |
+| Formal release | Stable GitHub Release/tag `v1.9.3`, targeting `366af659951cccec2370cf2ebb21f08adb92686a` | Published; [release page](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.3) |
 
 The clinical/application code candidate is commit `f7620d0d7cc4e9e0ffed30e7275ae4fe48e69d3b`. The documentation-updated main commit `8afb6b84dd5532dadfa585db8affee71f458099e` passed regression and Pages deployment; the public release-notes file is being added as a further documentation-only change and its own workflows must pass before tagging. The generated artifact inspection recorded above applies to the earlier inspected artifact; the latest deployment confirms the build/deployment path, but does not by itself repeat the artifact-level inspection or prove every device, browser cache or social-preview crawler will refresh identically.
 
@@ -99,11 +99,11 @@ The current audit does not independently observe the devices or contain those de
 - [x] Review the deployed source tree and build output for patient-identifiable data or debug/test artifacts; no patient records or test fixtures are shipped in the Pages artifact. This is not a formal secret-scanning or penetration-test certification.
 
 ### Governance and publication
-- [x] Reconcile README, changelog, source register, privacy notice and release notes with the unreleased candidate state and its limitations.
+- [x] Reconcile README, changelog, source register, privacy notice and release notes with the published v1.9.3 state and its limitations.
 - [x] Maintainer has explicitly authorised proceeding to publication once the stated verification criteria pass.
 - [ ] Independent clinician sign-off remains unavailable; do not claim it. It is not represented as completed or substituted by software tests.
 - [ ] No formal HSA classification determination, legal opinion, penetration test, accessibility conformance audit or third-party licensing opinion is claimed. Obtain qualified review if required by the intended commercial/distribution model.
-- [ ] Create the annotated v1.9.3 tag and GitHub Release after the final main-branch documentation commit has passed regression and Pages deployment workflows.
+- [x] Create and verify the stable `v1.9.3` tag and GitHub Release against the final main-branch commit.
 - [ ] Perform and record a post-release smoke test; retain rollback instructions.
 
 ## 7. Risk and limitation register
@@ -118,10 +118,10 @@ The current audit does not independently observe the devices or contain those de
 
 ## 8. Final decision
 
-**Decision: READY FOR FORMAL v1.9.3 PUBLICATION, WITH THE LIMITATIONS BELOW DISCLOSED.**
+**Decision: v1.9.3 PUBLISHED. The verification evidence and limitations below remain applicable.**
 
 The candidate has undergone extensive documented clinical-source analysis, calculation checks, structured synthetic-case and boundary testing, and iterative automated regression testing. The latest applicable ACE/MOH guideline materials were reviewed and re-verified during this review cycle. The application was tested on Android and iOS devices, with no blocking issues identified during that testing. These are meaningful verification activities and should be described accurately and confidently.
 
 The evidence does **not** justify claims of exhaustive testing of every possible patient combination, independent clinical sign-off, or a guarantee that the application is bug-free. The absence of independent clinician sign-off must be disclosed plainly.
 
-The latest published release remains **v1.8.0** until the formal v1.9.3 tag and GitHub Release are created. Independent clinician sign-off, regulatory determination, formal penetration testing and accessibility conformance review are not claimed. The candidate must not be described as bug-free or independently clinically validated.
+The latest published stable release is **v1.9.3**. The tag points to `366af659951cccec2370cf2ebb21f08adb92686a`; both regression and Pages deployment workflows passed on that exact commit. Independent clinician sign-off, regulatory determination, formal penetration testing and accessibility conformance review are not claimed. The candidate must not be described as bug-free or independently clinically validated.

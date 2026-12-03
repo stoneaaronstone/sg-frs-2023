@@ -9,15 +9,15 @@
 |---|---|
 | Live application | https://stoneaaronstone.github.io/sg-frs-2023/ |
 | Source repository | https://github.com/stoneaaronstone/sg-frs-2023 |
-| Latest published release | **v1.8.0** |
-| Main-branch application candidate | **v1.9.3 — unreleased** |
+| Latest published release | **[v1.9.3](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.3)** |
+| Main-branch application version | **v1.9.3 — released** |
 | Development preview snapshot | https://stoneaaronstone.github.io/sg-frs-2023/preview/v1.9/index.html |
 | Changelog | [CHANGELOG.md](./CHANGELOG.md) |
 | Clinical source register | [SOURCES.md](./SOURCES.md) |
 | Release-readiness assessment | [PRE_RELEASE_AUDIT.md](./PRE_RELEASE_AUDIT.md) |
 | Documentation index | [docs/README.md](./docs/README.md) |
 
-> **Release status:** v1.8.0 is the latest published GitHub Release/tag. The v1.9.3 application on `main` is an unreleased candidate. GitHub Pages deploys from `main`, so the live site may contain candidate code even though no v1.9.3 release has been published. A Pages deployment and a formal software release are separate events.
+> **Release status (3 December 2026):** v1.9.3 is the latest published stable GitHub Release and tag. The `v1.9.3` tag points to `main` commit `366af659951cccec2370cf2ebb21f08adb92686a`. GitHub Pages deploys from `main`; deployment and formal release are separate events, and both have completed for this version. [View the published release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.3).
 
 ## 1. Product purpose and intended users
 
