@@ -1,0 +1,53 @@
+# SG-FRS-2023 v1.9.3 — draft release notes
+
+**UNRELEASED DRAFT — DO NOT PUBLISH**
+
+**Proposed version:** v1.9.3  
+**Latest published version:** v1.8.0  
+**Status:** Candidate summary for review only. No v1.9.3 tag or GitHub Release has been created.
+
+## Release highlights
+
+### A more complete lipid-management workflow
+
+- Reorganises the assessment around high-risk condition screening before general-population SG-FRS estimation.
+- Adds a clearer treated/untreated LDL-C workflow and a more structured review of current therapy when LDL-C remains above target.
+- Improves the distinction between confirmed FH, suspected FH and incomplete DLCN assessment.
+- Adds stepwise treatment optimisation prompts while preserving clinician decision-making.
+
+### Additional clinical reference support
+
+- Adds selected statin interaction prompts based on ACE Supplement 1; this remains a focused reference, not a comprehensive interaction checker.
+- Adds statin-specific renal guidance linked to Cockcroft–Gault CrCl.
+- Adds a separate triglyceride/pancreatitis-risk pathway with formulation-specific fenofibrate renal cautions.
+- Adds safeguards for stale renal values, untreated LDL-C scoring, incomplete inputs and pending recommendations.
+
+### Usability and PWA improvements
+
+- Adds System, Light and Dark appearance settings.
+- Refines progressive disclosure, workflow navigation and incomplete-state messaging.
+- Improves browser, PWA and social-preview image compatibility by generating PNG/ICO assets from the canonical vector artwork during deployment.
+- Refreshes the service-worker application-shell cache generation.
+
+## Verification summary
+
+The application underwent extensive source-to-implementation analysis, calculation checks, synthetic patient-scenario testing and boundary testing. Results for the scenarios exercised were consistent with expected results derived from the applicable official guidance. The latest applicable ACE/MOH guideline materials were reviewed and re-verified during this review cycle. The application was tested on Android and iOS devices, with no blocking issues identified during that testing. These activities reduce risk but do not guarantee the absence of undiscovered defects or device-specific issues. Independent clinician sign-off has not been obtained.
+
+## Clinical impact statement
+
+The v1.9 development series contains substantive workflow and clinical decision-support changes compared with v1.8.0. The v1.9.3 icon/deployment maintenance patch itself does not change clinical calculations, thresholds or recommendations. The full candidate must be reviewed as a whole; this draft does not assert that every clinical output has been independently validated.
+
+## Important limitations
+
+- Intended for healthcare professionals as an independent calculation/reference aid.
+- Not for patient self-diagnosis or self-treatment.
+- Not a substitute for clinical judgement, current ACE/MOH guidance, product information or local protocols.
+- SG-FRS-2023 estimates 10-year coronary heart disease risk, not total ASCVD or stroke risk.
+- The statin interaction reference is not comprehensive.
+- Cockcroft–Gault estimates CrCl, not eGFR; clinicians must select the appropriate weight scalar.
+- Fenofibrate formulation and dosing must be checked against the exact Singapore product information.
+- No HSA classification determination, regulatory approval or independent clinical sign-off is claimed.
+
+## Publication gate
+
+Do not publish these notes until the final candidate SHA has passed the release gates in [PRE_RELEASE_AUDIT.md](../PRE_RELEASE_AUDIT.md), the changelog is finalised, and the maintainer explicitly approves the v1.9.3 tag and GitHub Release.
