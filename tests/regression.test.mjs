@@ -424,7 +424,7 @@ test("v1.9 preview literal getElementById references resolve to preview DOM elem
 test("v1.9 development preview is isolated from the released application", () => {
   assert.match(preview19Html, /const APP_VERSION = "v1\.9-dev PREVIEW"/);
   assert.match(preview19Html, /<div class="subtitle">v1\.9-dev PREVIEW/);
-  assert.match(preview19Html, /Independent, unofficial tool · App v1\.9-dev PREVIEW/);
+  assert.match(preview19Html, /Independent, unofficial clinical decision-support tool/);
   assert.match(preview19Html, /<meta name="robots" content="noindex, nofollow"/);
   assert.match(preview19Sw, /const CACHE_NAME = "sg-frs-preview-v1\.9-9"/);
   assert.match(preview19Manifest.description, /Development preview only/);
@@ -440,7 +440,7 @@ test("v1.9 preview uses treatment-aware LDL-first FH routing", () => {
   const recommendation = preview19Html.indexOf('id="rxCard"');
   const currentTherapy = preview19Html.indexOf('id="currentTherapyCard"');
   assert.ok(conditions < ldl && ldl < fh && fh < sgfrs && sgfrs < recommendation && recommendation < currentTherapy);
-  assert.match(preview19Html, /id="openUntreatedLdlBtn" hidden/);
+  assert.doesNotMatch(preview19Html, /id="openUntreatedLdlBtn"/);
   assert.match(preview19Html, /previousLdlPanel\.hidden = !\(valid && ldlTreatmentStatus === "treated"\)/);
   assert.match(preview19Html, /const currentUntreatedSevere = ldlTreatmentStatus === "untreated"/);
   assert.match(preview19Html, /const untreated = historicalValue !== null/);
@@ -583,7 +583,7 @@ test("v1.9 preview keeps CrCl available for existing rosuvastatin and checks its
   const previewScript = [...preview19Html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
     .find(match => match[2].includes("const SG_FRS_2023_DATA"))?.[2];
   assert.ok(previewScript, "v1.9 preview application script must exist");
-  assert.match(previewScript, /const crclRelevant = \[drug, hasCurrentRegimenStatin \? currentRegimenStatin : ""\]/);
+  assert.match(previewScript, /const interactionDrug = drug \|\| \(hasCurrentRegimenStatin \? currentRegimenStatin : ""\)/);
   assert.match(previewScript, /renalBox\.hidden = !drug && !hasCurrentRegimenStatin/);
   assert.match(previewScript, /Current rosuvastatin regimen/);
   assert.match(previewScript, /Current pitavastatin regimen/);
@@ -595,7 +595,7 @@ test("v1.9 preview keeps CrCl available for existing rosuvastatin and checks its
 test("v1.9 preview groups recommendations and medication safety in one progressive workflow panel", () => {
   assert.match(preview19Html, /id="clinicalWorkflowPanel" hidden aria-label="Clinical recommendation and medication safety"/);
   assert.match(preview19Html, /workflow-panel-heading">Clinical recommendation &amp; treatment plan/);
-  assert.match(preview19Html, /<a href="#clinicalWorkflowPanel">4 · Plan &amp; safety<\/a>/);
+  assert.match(preview19Html, /<a href="#clinicalWorkflowPanel" id="workflowPlanJump">6 · Plan &amp; safety<\/a>/);
   const previewScript = [...preview19Html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
     .find(match => match[2].includes("const SG_FRS_2023_DATA"))?.[2];
   assert.match(previewScript, /function updateClinicalWorkflowPanelVisibility\(\)/);
@@ -614,7 +614,7 @@ test("v1.9 preview places detailed clinical recommendations after medication and
   assert.ok(dose > top && bottom > dose && tg > bottom);
   assert.doesNotMatch(preview19Html, /id="rxBullets"/);
   assert.match(preview19Html, /OPTIONAL · SEPARATE COMPONENT[\s\S]*?<h2>Triglyceride assessment<\/h2>/);
-  assert.match(preview19Html, /6 · TG \(optional\)/);
+  assert.match(preview19Html, /7 · TG \(optional\)/);
   const previewScript = [...preview19Html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
     .find(match => match[2].includes("const SG_FRS_2023_DATA"))?.[2];
   assert.match(previewScript, /state\.excl\.dm && ldl === null/);
