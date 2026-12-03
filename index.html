@@ -2488,8 +2488,14 @@
     }
     const establishedSimvastatin80 = statin === "simvastatin" && currentDose === 80;
     if (currentDose > safetyCeiling && !establishedSimvastatin80) {
-      decisionOutput.innerHTML = "<strong>Recorded dose is above this tool's routine dose ceiling.</strong> Do not use the automatic escalation suggestion. ACE Table 1 lists rosuvastatin 20–40 mg as high-intensity, but Asian-patient maintenance is generally up to 20 mg and doses above 20 mg require caution. Verify renal function, interactions, current Singapore product information and specialist oversight; this is a review prompt, not an assertion that 40 mg is categorically contraindicated.";
-      strategy.innerHTML = "<strong>Safety review required:</strong> The recorded dose is above the dose ceiling used by this decision aid. Resolve this discrepancy before adding or increasing medication.";
+      if (statin === "rosuvastatin" && renalBand === "30to59") {
+        decisionOutput.innerHTML = "<strong>Rosuvastatin dose exceeds the ACE renal cap.</strong> At CrCl 30–59 mL/min, do not use doses above 20 mg/day. A recorded 40 mg regimen requires prompt prescriber review and dose correction; do not follow the routine titration pathway.";
+      } else if (statin === "rosuvastatin") {
+        decisionOutput.innerHTML = "<strong>Recorded rosuvastatin dose is above the range supported by this aid.</strong> ACE Table 1 lists 20–40 mg as high-intensity; for Asian patients, doses above 20 mg require caution and specialist-led individualisation. Verify the indication, renal function, interactions and current Singapore product information.";
+      } else {
+        decisionOutput.innerHTML = "<strong>Recorded dose is above this tool's routine dose ceiling.</strong> Do not use the automatic escalation suggestion. Verify the current Singapore product information, renal function, interactions and tolerability before changing therapy.";
+      }
+      strategy.innerHTML = "<strong>Safety review required:</strong> Resolve the recorded dose / safety discrepancy before adding or increasing medication.";
       return;
     }
     if (establishedSimvastatin80) {
