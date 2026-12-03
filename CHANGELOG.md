@@ -27,6 +27,14 @@ All notable application changes are documented here. Dates use the release date 
 - Add full-bleed SVG and maskable Material-inspired PWA icons, avoiding a white inset border on Android adaptive launchers.
 - Keep LDL-C target attainment distinct from pharmacotherapy indication. In low-risk patients, an LDL-C of 3.4–4.1 mmol/L is not an automatic statin indication; persistent LDL-C >4.1 mmol/L despite intensive lifestyle changes prompts a risk-benefit discussion.
 
+### Safety, consistency and maintainability fixes
+- Invalidate both manually entered and Cockcroft–Gault-derived CrCl when age, sex, weight or serum creatinine changes; display a stale-value warning until a verified value is re-entered or recalculated.
+- Distinguish ezetimibe monotherapy from no lipid-lowering therapy. Keep monotherapy as an ACE-supported option only after systematic assessment of complete statin intolerance; prompt review of alternative / non-daily statin strategies and specialist input where indicated.
+- Reconcile rosuvastatin high-intensity dosing with ACE Table 1: offer 20 mg routinely and a 40 mg ACE high-intensity option only after CrCl is verified and ≥60 mL/min, with explicit caution / specialist review for Asian patients. Enforce the 20 mg/day cap at CrCl 30–59 mL/min and the contraindication below 30 mL/min. Keep automatic dose titration capped at 20 mg/day in Asian patients rather than automatically escalating to 40 mg.
+- Use one shared FH expansion-state resolver for render and progressive disclosure; preserve clinician manual open / close choices.
+- Renumber workflow navigation and body banners as one conditional but linear sequence; hide navigation links when their destination section is inapplicable.
+- Remove the unused ASCVD placeholder node and desktop grid gap; extract SG-FRS score calculation into a pure helper separate from DOM rendering.
+
 ### Clinical scope and limitations
 - The 4-week stable-regimen definition is an operational app convention only. ACE emphasises adherence, tolerability, medication administration and response assessment but does not specify a universal minimum duration.
 - A probable / definite DLCN score is a prompt for clinical confirmation, not an automatic FH diagnosis.
