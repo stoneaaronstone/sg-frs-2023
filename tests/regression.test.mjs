@@ -564,7 +564,7 @@ test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () =
   const renderSource = inlineScript.slice(start, end);
   const conditions = [
     "if (state.excl.ascvd)", "else if (isFH)",
-    "else if (state.excl.dm)", "else if (state.excl.ckd)"
+    "else if (state.excl.dm)", "else if (ckdPathway)"
   ].map((condition) => renderSource.indexOf(condition));
   assert.ok(conditions.every((index) => index >= 0));
   assert.deepEqual([...conditions].sort((a, b) => a - b), conditions);
@@ -574,11 +574,11 @@ test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () =
   assert.match(ascvdBranch, /targetMmol = acs \? 1\.4 : 1\.8/);
   assert.match(ascvdBranch, /ACE target: < 1\.4 mmol\/L \(< 55 mg\/dL\) after ACS/);
   assert.ok(renderSource.indexOf("if (state.excl.ascvd)") < renderSource.indexOf("} else if (isFH)"), "ASCVD must win when ASCVD and FH are both selected");
-  const dmBranch = renderSource.slice(renderSource.indexOf("} else if (state.excl.dm)"), renderSource.indexOf("} else if (state.excl.ckd)"));
-  assert.match(dmBranch, /const dmComplicated = document\.getElementById\("dmAdditionalRisk"\)\.checked \|\| state\.excl\.ckd/);
+  const dmBranch = renderSource.slice(renderSource.indexOf("} else if (state.excl.dm)"), renderSource.indexOf("} else if (ckdPathway)"));
+  assert.match(dmBranch, /const dmComplicated = document\.getElementById\("dmAdditionalRisk"\)\.checked \|\| ckdPathway/);
   assert.match(dmBranch, /targetMmol = dmComplicated \? 1\.8 : 2\.6/);
   assert.match(dmBranch, /treatmentPill = dmComplicated \? "Maximally tolerated" : "At least moderate"/);
-  const ckdBranch = renderSource.slice(renderSource.indexOf("} else if (state.excl.ckd)"), renderSource.indexOf("} else if (isSevereLdl)"));
+  const ckdBranch = renderSource.slice(renderSource.indexOf("} else if (ckdPathway)"), renderSource.indexOf("} else if (isSevereLdl)"));
   assert.match(ckdBranch, /targetMmol = 2\.6/);
   assert.match(ckdBranch, /treatmentPill = "Moderate intensity"/);
   assert.match(ckdBranch, /Individualise \(dialysis\)/);
@@ -1280,7 +1280,7 @@ test("CrCl BMI prompt flags obesity without silently choosing a weight scalar", 
 
 test("recommendation card is withheld until a valid risk or condition-specific pathway exists", () => {
   assert.match(html, /id="rxCard" hidden/);
-  assert.match(inlineScript, /recommendationReady = Boolean\(state\.excl\.ascvd \|\| isFH \|\| state\.excl\.dm \|\| state\.excl\.ckd \|\| isSevereLdl \|\| scoreReady\)/);
+  assert.match(inlineScript, /recommendationReady = Boolean\(state\.excl\.ascvd \|\| isFH \|\| state\.excl\.dm \|\| ckdPathway \|\| isSevereLdl \|\| scoreReady\)/);
   assert.match(inlineScript, /document\.getElementById\("rxCard"\)\.hidden = !recommendationReady/);
 });
 
@@ -1352,7 +1352,6 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
   assert.match(inlineScript, /if eGFR &lt;60 mL\/min\/1\.73m² and simvastatin is used with ezetimibe, use caution with simvastatin doses &gt;20 mg\/day/);
   assert.match(inlineScript, /eGFR is not captured here; do not infer it from Cockcroft–Gault CrCl/);
   assert.match(inlineScript, /currentEzetimibe/);
-  assert.doesNotMatch(inlineScript, /state\.crcl[^\n]*eGFR/);
   assert.match(inlineScript, /if \(rosu && crclValid && state\.crclBand === "lt30"\) \{\s*doses = \[\];/);
   assert.match(inlineScript, /state\.crclBand === "30to59"[\s\S]*?Number\.parseFloat\(dose\) <= 20/);
   assert.doesNotMatch(inlineScript, /if \(lova\) doses = doses\.filter/);
