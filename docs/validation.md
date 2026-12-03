@@ -34,16 +34,18 @@ The latest applicable ACE/MOH guideline materials were reviewed and re-verified 
 ## 3. Automated evidence
 
 Recorded baseline:
-- **131 tests passed; 0 failed.**
-- Regression run: [47071462527](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47071462527).
-- Successful Pages build/deployment for the icon-compatibility change: [47071462501](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47071462501).
-- Regression evidence applies to commit `41dbe77ba13b72c0761288117b6ad13503173b26`; rerun on the exact final candidate SHA.
+- **141 tests passed; 0 failed** on the candidate branch and again on merged `main`.
+- Candidate PR regression run: [47095132761](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47095132761).
+- Merged-main regression run: [47095949361](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47095949361), commit `fd5dd65ba573d0bfd8f7579e7b86ffab29016753`.
+- Merged-main Pages deployment: [47095949340](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47095949340); generated artifact inspected for icon dimensions, manifest revision `1.9.11` and service-worker cache `v39`.
 
 Run locally with Node.js 24:
 
 ```bash
 node --test tests/*.test.mjs
 ```
+
+SG-FRS regression tests exercise all 24,000 encoded patient-input combinations. This is exhaustive for the encoded input domain, not every conceivable clinical context or unrepresented input.
 
 ## 4. Synthetic-case and boundary coverage
 
@@ -113,6 +115,6 @@ For a more reproducible record, retain device model, OS version, browser version
 
 ## 8. Acceptance status
 
-**Prepared for formal release review; not approved for publication.**
+**Engineering verification complete; ready for formal publication with limitations disclosed.**
 
 The project has performed extensive source analysis, rule mapping, calculation checks, synthetic patient-scenario testing and automated regression coverage. Results from the scenarios exercised were consistent with expected results derived from the reviewed official guidance. The latest applicable ACE/MOH guideline materials were reviewed and re-verified during this review cycle. The application was tested on Android and iOS devices, with no blocking issues identified during that testing. Independent clinician sign-off is not recorded. Testing cannot exclude undiscovered defects or guarantee correct behaviour in every possible clinical scenario. Formal publication remains subject to final-source reconciliation, exact-SHA CI, full-diff review, governance checks and explicit maintainer approval.
