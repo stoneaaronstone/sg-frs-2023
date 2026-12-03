@@ -1175,14 +1175,13 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
   assert.match(inlineScript, /CrCl is not below 30 mL\/min/);
   assert.match(inlineScript, /caution with doses &gt;20 mg\/day/);
   assert.match(inlineScript, /Atorvastatin:<\/strong> ACE Supplement 1 states that renal dose adjustment is not required/);
-  assert.match(inlineScript, /Simvastatin:<\/strong> Routine renal dose adjustment is not required/);
-  assert.match(inlineScript, /eGFR is &lt;60 mL\/min\/1\.73 m²/);
+  assert.match(inlineScript, /Simvastatin \+ ezetimibe:<\/strong> ACE advises caution with simvastatin doses above 20 mg\/day if eGFR is &lt;60 mL\/min\/1\.73 m²/);
+  assert.match(inlineScript, /Current simvastatin \+ ezetimibe regimen/);
   assert.match(inlineScript, /Cockcroft–Gault CrCl is not interchangeable with eGFR/);
   assert.match(inlineScript, /if \(rosu && crclValid && state\.crclBand === "lt30"\) \{\s*doses = \[\];/);
   assert.match(inlineScript, /state\.crclBand === "30to59"[\s\S]*?Number\.parseFloat\(dose\) <= 20/);
-  assert.match(inlineScript, /if \(lova\) doses = doses\.filter\(\(dose\) => Number\.parseFloat\(dose\) < 80\)/);
-  assert.match(inlineScript, /Lovastatin 80 mg\/day is not offered for initiation or titration/);
-  assert.match(inlineScript, /ACE restricts 80 mg\/day to patients already taking it long-term without evidence of myopathy/);
+  assert.doesNotMatch(inlineScript, /if \(lova\) doses = doses\.filter/);
+  assert.match(inlineScript, /lovastatin: 80/);
   assert.match(inlineScript, /const statinNeedsCrcl = \[drug, current\]\.some\(statin =>/);
   assert.match(inlineScript, /\["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"\]/);
   assert.match(inlineScript, /const renalPending = pitava && !crclValid/);
@@ -1365,39 +1364,16 @@ test("simvastatin 80 mg is a restricted established-regimen exception, not a rou
   assert.match(inlineScript, /establishedSimvastatin80 = statin === "simvastatin" && currentDose === 80/);
   assert.match(inlineScript, /restricted long-term-use exception/);
   assert.match(inlineScript, /Do not initiate or titrate to 80 mg/);
-  assert.match(inlineScript, /establishedLovastatin80 = statin === "lovastatin" && currentDose === 80/);
-  assert.match(inlineScript, /if \(currentDose > safetyCeiling && !establishedSimvastatin80 && !establishedLovastatin80\)/);
+  assert.match(inlineScript, /if \(currentDose > safetyCeiling && !establishedSimvastatin80\)/);
   assert.match(inlineScript, /Do not initiate or titrate to 80 mg/);
 });
 
-test("lovastatin renal caution remains visible when CrCl is below 30", () => {
+test("lovastatin 80 mg remains an ACE-listed dose; CrCl below 30 surfaces caution above 20 mg", () => {
+  assert.match(inlineScript, /lovastatin: \[.*80 mg once daily/);
+  assert.doesNotMatch(inlineScript, /establishedLovastatin80/);
   const renalCaution = inlineScript.indexOf('else if (lova && crclValid && state.crclBand === "lt30") { doseStatus.textContent = "Caution: ACE advises caution with lovastatin doses above 20 mg/day');
-  const generalLovastatin = inlineScript.indexOf('else if (lova) { doseStatus.textContent = "Lovastatin 80 mg/day is not offered');
-  assert.ok(renalCaution >= 0 && generalLovastatin > renalCaution);
-  assert.match(inlineScript, /doses = doses\.filter\(\(dose\) => Number\.parseFloat\(dose\) <= 20\)/);
-});
-
-test("lovastatin 80 mg is not offered for initiation or escalation and existing use is reviewed", () => {
-  const elements = {
-    currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
-    treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
-    currentStatin: { value: "lovastatin" }, currentStatinDose: { value: "40 mg" },
-    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false }, currentTherapyPrompt: { textContent: "" }
-  };
-  const globals = {
-    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate", state: { crclBand: "ge60" },
-    document: { getElementById: (id) => elements[id] }
-  };
-  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
-  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
-  assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /lovastatin from 40 mg to 80 mg/i);
-
-  elements.currentStatinDose.value = "80 mg";
-  elements.treatmentStrategyOutput.innerHTML = "";
-  elements.ldlDecisionOutput.innerHTML = "";
-  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
-  assert.match(elements.ldlDecisionOutput.innerHTML, /Existing lovastatin 80 mg regimen — restricted long-term-use exception/);
-  assert.match(elements.ldlDecisionOutput.innerHTML, /Do not initiate or titrate to 80 mg/);
+  assert.ok(renalCaution >= 0);
+  assert.match(inlineScript, /currentRegimenStatin === "lovastatin"[\s\S]*?ACE advises caution with doses above 20 mg\/day when CrCl is &lt;30 mL\/min/);
 });
 
 test("FH lower-intensity target does not require routine subclinical atherosclerosis imaging", () => {
