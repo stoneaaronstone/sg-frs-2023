@@ -1,3 +1,11 @@
+## 3 December 2026 — repository icon asset cleanup
+
+- Removed the obsolete blue ECG-heart SVG files from production and archived preview directories, including icon.svg, icon-maskable.svg, and the redundant favicon.svg wrapper.
+- Production favicon, Apple touch icon and manifest now reference only the current PNG artwork (icon-192.png, icon-512.png).
+- Removed SVG icon references from production and preview HTML, manifests and service-worker precache/allowlists.
+- Bumped the production service-worker cache to v35. Regression tests assert that legacy SVG files are absent and that only current PNG assets are referenced.
+- This is an asset/deployment maintenance change only; no clinical logic, calculations, thresholds or recommendations changed. Physical browser-tab verification remains outstanding.
+
 ## 3 December 2026 — v1.9.3 PWA icon refresh
 
 - Versioned all manifest icon URLs (icon-192.png, icon-512.png, icon.svg, icon-maskable.svg) and the favicon / Apple touch icon URLs with ?v=1.9.3 to invalidate stale icon metadata and browser caches.
