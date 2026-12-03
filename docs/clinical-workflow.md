@@ -94,6 +94,16 @@ The calculator estimates CrCl using the Cockcroft–Gault equation and the body 
 - Changes to age, sex, weight or serum creatinine must invalidate a previously applied value or trigger a stale-value warning.
 - CrCl prompts are medicine-specific; CrCl is not a universal gate for every statin or fibrate pathway.
 
+### Statin-specific renal interpretation
+
+- Rosuvastatin: CrCl <30 mL/min is contraindicated; at CrCl 30–59 mL/min, do not use doses above 20 mg/day.
+- Pitavastatin: at CrCl 15–60 mL/min, ACE lists 1 mg daily initially and 2 mg daily maximum. Below 15 mL/min is outside this dosing band; the application does not label it an ACE contraindication.
+- Lovastatin: at CrCl <30 mL/min, use caution with doses above 20 mg/day. This is a caution, not a universal hard cap or contraindication.
+- Simvastatin: routine renal dose adjustment is not required. Separately, if eGFR <60 mL/min/1.73m² and ezetimibe is co-prescribed, ACE advises caution with simvastatin doses above 20 mg/day. The app does not infer eGFR from Cockcroft–Gault CrCl.
+- CrCl is optional for the statin shortlist; missing CrCl is not treated as normal renal function.
+
+Dialysis-dependent status is routed as CKD for pathway precedence and relevant FH/DM risk assessment; lipid treatment remains individualised. SG-FRS estimates 10-year myocardial infarction and coronary death risk, not ischaemic stroke.
+
 ## 8. Triglyceride and fenofibrate pathway
 
 The separate pathway represents selected ACE recommendations: address lifestyle and secondary causes when TG is elevated; consider fibrate therapy above the represented pancreatitis-risk threshold; seek specialist assessment at the represented severe-TG threshold; and apply formulation-specific renal cautions when fenofibrate is considered.
