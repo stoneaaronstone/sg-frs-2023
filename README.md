@@ -56,6 +56,12 @@ The SG-FRS-2023 estimates 10-year coronary heart disease risk; it does not estim
 
 **No clinical decision should be made solely on the basis of this application.** The application is provided as an independent reference tool, without a guarantee that every output is complete, current or appropriate for every patient. Publication of the source code and automated regression tests does not constitute regulatory approval, certification, institutional endorsement or independent clinical validation.
 
+## CI and deployment
+
+- Regression tests run automatically on pushes and pull requests using Node.js 24 (`.github/workflows/test.yml`).
+- The static site is deployed to GitHub Pages on pushes to `main` through GitHub Actions (`.github/workflows/deploy.yml`), using `actions/upload-pages-artifact@v5` and `actions/deploy-pages@v5`.
+- The deployment workflow suppresses only Node.js warning code `DEP0040` for the deploy action because its current bundled dependency emits the deprecated-core-module warning. Other warnings and deployment failures remain visible. This is a narrow logging workaround, not an upstream dependency repair.
+- A successful workflow run confirms that the site artifact was uploaded and GitHub Pages accepted the deployment; it does not constitute clinical validation.
 ## Development workflow
 
 The proposed sequence is: existing high-risk conditions (including ASCVD) → FH / severe untreated LDL-C and DLCN screening → SG-FRS only when no higher-risk condition applies → LDL-C target recommendation → current LDL-C and treated/untreated status → target-attainment interpretation → treatment initiation or optimisation → separate triglyceride / pancreatitis-risk assessment. Treated patients above target are asked to enter their current statin, dose and ezetimibe use. The app distinguishes an inadequate or uncertain trial from a stable regimen and prompts adherence, tolerability and administration review before routine escalation.
