@@ -662,7 +662,7 @@ test("v1.9.3 released metadata, manifest assets and release documentation are al
   assert.match(previewHtml, /<div class="subtitle">v1\.8-dev PREVIEW/);
   assert.match(previewHtml, /Independent, unofficial tool · App v1\.8-dev PREVIEW/);
   assert.ok(readme.includes('Latest published release | **[v1.9.3]'));
-  assert.ok(readme.includes('Main-branch application version | **v1.9.3 — released**'));
+  assert.ok(readme.includes('Main-branch application version | **v1.9.3 code line; latest post-release fixes are deployed from `main`**'));
   assert.ok(readme.includes('https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.3'));
   assert.ok(readme.includes('[docs/README.md](./docs/README.md)'));
   assert.ok(existsSync(path.join(root, 'docs/architecture.md')));
