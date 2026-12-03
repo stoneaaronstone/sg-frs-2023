@@ -1,3 +1,11 @@
+## 3 December 2026 — CI / Pages deployment maintenance
+
+- Replaced the legacy Pages build/deployment pipeline with `.github/workflows/deploy.yml`, a static-site deployment triggered by pushes to `main` (plus manual dispatch).
+- Deployment uses `actions/checkout@v5`, `actions/upload-pages-artifact@v5` and `actions/deploy-pages@v5`; regression CI uses Node.js 24.
+- The deploy step sets `NODE_OPTIONS=--disable-warning=DEP0040` to suppress the specific Node.js `punycode` deprecation warning emitted by the current bundled dependency in `actions/deploy-pages`. This is a narrowly scoped warning suppression, not a fix to the upstream dependency. All other warning codes remain visible.
+- Verified commit: `64d67cf0bc8b38a399ee994a2c4cd49b2421bcec`. GitHub Pages deployment run [47052918321](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47052918321) and regression run [47052918388](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47052918388) both completed successfully.
+- Scope: repository automation and deployment only. No clinical logic, calculation, threshold, treatment recommendation, or application version was changed. This CI result is not evidence of independent clinical validation.
+
 ## v1.9.2 patch audit — 3 December 2026
 
 - Moved the historical LDL-C panel into the treatment-status panel, directly after the treated / untreated selector. Existing input IDs, values, untreated confirmation and MOH GAC verification logic are retained.
