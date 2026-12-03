@@ -1313,6 +1313,10 @@
 </div>
     <div class="fh-grid" style="margin-top:8px;">
       <label class="chk-item"><input type="checkbox" id="tgSecondaryReviewed" /><span>Secondary causes and lifestyle factors have been assessed and addressed as appropriate</span></label>
+      <div id="tgFibrateChoice" class="field-note" hidden>
+        <label class="chk-item"><input type="checkbox" id="tgStartFibrate" /><span><strong>Proceed with fenofibrate initiation</strong> — clinician decision after considering pancreatitis risk, patient factors and preferences</span></label>
+        <div class="helper-note">Leave unchecked to defer fibrate treatment. Selecting this option opens the CrCl assessment and formulation-specific renal guidance; it does not generate an electronic prescription.</div>
+      </div>
       <label class="chk-item"><input type="checkbox" id="tgPriorPancreatitis" /><span>Previous hypertriglyceridaemia-associated pancreatitis</span></label>
       <label class="chk-item"><input type="checkbox" id="tgOnStatin" /><span>Patient is currently taking a statin</span></label>
     </div>
@@ -1818,13 +1822,16 @@
     const card = document.getElementById("crclCard");
     const tgRaw = document.getElementById("tgInput")?.value?.trim() || "";
     const tg = tgRaw === "" ? null : Number(tgRaw);
-    const tgNeedsCrcl = Number.isFinite(tg) && tg > 4.5 && tg < 10;
+    const tgStartFibrate = document.getElementById("tgStartFibrate")?.checked === true;
+    const tgSecondaryReviewed = document.getElementById("tgSecondaryReviewed")?.checked === true;
+    const tgNeedsCrcl = Number.isFinite(tg) && tg > 4.5 && tg < 10 && tgStartFibrate && tgSecondaryReviewed;
     const drug = document.getElementById("treatmentMedication")?.value || "";
     const current = document.getElementById("currentStatin")?.value || "";
     const statinNeedsCrcl = [drug, current].some(statin =>
       ["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"].includes(statin)
     );
-    const context = statinNeedsCrcl ? "statin" : tgNeedsCrcl ? "tg" : "";
+    // When the clinician elects to start a fibrate, show the shared CrCl tool in the TG pathway.
+    const context = tgNeedsCrcl ? "tg" : statinNeedsCrcl ? "statin" : "";
     const host = context === "statin" ? document.getElementById("crclHostStatin")
       : context === "tg" ? document.getElementById("crclHostTg") : null;
     if (!context || !host) {
@@ -2270,6 +2277,14 @@
     const secondaryReviewed = document.getElementById("tgSecondaryReviewed").checked;
     const priorPancreatitis = document.getElementById("tgPriorPancreatitis").checked;
     const onStatin = document.getElementById("tgOnStatin").checked;
+    const startFibrate = document.getElementById("tgStartFibrate");
+    const fibrateChoice = document.getElementById("tgFibrateChoice");
+    if (tg === null || !Number.isFinite(tg) || tg <= 4.5 || tg >= 10 || !secondaryReviewed) {
+      if (startFibrate) startFibrate.checked = false;
+      if (fibrateChoice) fibrateChoice.hidden = true;
+    } else if (fibrateChoice) {
+      fibrateChoice.hidden = false;
+    }
     if (tg === null) {
       output.innerHTML = "Enter triglycerides to assess the need for lifestyle intervention, secondary-cause review or fibrate consideration.";
       return;
@@ -2295,23 +2310,28 @@
       return;
     }
     if (priorPancreatitis) result += "<br><br><strong>Previous pancreatitis:</strong> Higher recurrence concern; consider prompt specialist assessment and individualise the treatment threshold.";
-    if (crclRaw !== "" && Number.isFinite(crcl) && crcl >= 1 && crcl <= 250 && crclBand === "lt30") {
-      result += "<br><br><strong>Fenofibrate contraindicated: CrCl &lt;30 mL/min.</strong> Do not start fenofibrate. Seek specialist advice for severe hypertriglyceridaemia.";
+    if (!secondaryReviewed) {
+      result += "<br><br><strong>Next step:</strong> Assess and address secondary causes and lifestyle factors before deciding whether to initiate a fibrate.";
       output.innerHTML = result;
       return;
     }
-    if (!secondaryReviewed) {
-      result += "<br><br><strong>Next step:</strong> Assess and address secondary causes and lifestyle factors before considering a fibrate.";
+    if (!startFibrate?.checked) {
+      result += "<br><br><strong>Clinical decision:</strong> You may proceed with fenofibrate after considering patient-specific benefits, risks and preferences, or defer pharmacotherapy and continue lifestyle / secondary-cause management. Select “Proceed with fenofibrate initiation” above to open the CrCl assessment and renal-dose guidance.";
       output.innerHTML = result;
       return;
     }
     if (crclRaw === "") {
-      result += "<br><br><strong>Renal dose check required:</strong> Use the Cockcroft–Gault calculator shown in this TG section. No fenofibrate dose is suggested until renal function is known.";
+      result += "<br><br><strong>Renal dose check:</strong> Enter or calculate Cockcroft–Gault CrCl in the TG section before selecting a fenofibrate formulation or dose.";
       output.innerHTML = result;
       return;
     }
     if (!Number.isFinite(crcl) || crcl < 1 || crcl > 250 || !crclBand) {
       output.innerHTML = result + "<br><br><strong>Invalid CrCl:</strong> Enter a valid Cockcroft–Gault CrCl between 1 and 250 mL/min.";
+      return;
+    }
+    if (crclBand === "lt30") {
+      result += "<br><br><strong>Fenofibrate contraindicated: CrCl &lt;30 mL/min.</strong> Do not start fenofibrate. Seek specialist advice for severe hypertriglyceridaemia.";
+      output.innerHTML = result;
       return;
     }
     if (crclBand === "30to59") {
@@ -2324,7 +2344,6 @@
     }
     output.innerHTML = result;
   }
-
   function updateCurrentStatinDoseOptions() {
     const statin = document.getElementById("currentStatin").value;
     const wrap = document.getElementById("currentStatinDoseWrap");
@@ -3472,7 +3491,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
 
   document.getElementById("tgInput").addEventListener("input", render);
   document.getElementById("tgInput").addEventListener("change", render);
-  ["tgSecondaryReviewed", "tgPriorPancreatitis", "tgOnStatin"].forEach((id) => {
+  ["tgSecondaryReviewed", "tgStartFibrate", "tgPriorPancreatitis", "tgOnStatin"].forEach((id) => {
     document.getElementById(id).addEventListener("change", render);
   });
   document.getElementById("toggleCrclCalcBtn").addEventListener("click", () => {
@@ -3569,7 +3588,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     ["sexGroup", "ethnicityGroup", "smokeGroup", "bpTxGroup"].forEach((id) => document.querySelectorAll(`#${id} .seg-btn`).forEach((b) => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); }));
     document.getElementById("ldlInput").value = "";
     document.getElementById("tgInput").value = "";
-    ["tgSecondaryReviewed", "tgPriorPancreatitis", "tgOnStatin"].forEach((id) => { document.getElementById(id).checked = false; });
+    ["tgSecondaryReviewed", "tgStartFibrate", "tgPriorPancreatitis", "tgOnStatin"].forEach((id) => { document.getElementById(id).checked = false; });
     document.getElementById("currentStatin").value = "";
     document.getElementById("currentStatinDose").value = "";
     
