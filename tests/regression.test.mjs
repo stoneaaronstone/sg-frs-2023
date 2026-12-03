@@ -844,13 +844,13 @@ test("v1.9 treatment workflow suggests statin optimisation and reserves PCSK9 re
     document: { getElementById: (id) => elements[id] }
   };
   const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
-  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false);
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
   assert.equal(elements.treatmentOptionsCard.hidden, false);
   assert.match(elements.treatmentStrategyOutput.innerHTML, /atorvastatin from 40 mg to 80 mg/i);
 
   elements.currentStatinDose.value = "80 mg";
   elements.currentEzetimibe.checked = true;
-  functions.updateLdlTreatmentDecision(1.9, 1.4, "ASCVD", false);
+  functions.updateLdlTreatmentDecision(1.9, 1.4, "ASCVD", false, "Maximally tolerated");
   assert.equal(elements.treatmentOptionsCard.hidden, true);
   assert.match(elements.treatmentStrategyOutput.innerHTML, /PCSK9 monoclonal antibody or inclisiran/i);
 });
