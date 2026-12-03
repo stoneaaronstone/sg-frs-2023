@@ -539,7 +539,7 @@ test("FH-specific cardiovascular risk assessment is disclosed only for the FH pa
     deriveProbableOrDefiniteFH: () => false
   };
   const { functions } = loadFunctions([
-    "resolveFhExpanded", "syncFhExpandedState", "setSectionInteractiveHidden", "isSgFrsNotApplicable", "updateProgressiveDisclosure"
+    "resolveFhExpanded", "syncFhExpandedState", "setSectionInteractiveHidden", "isFhAssessmentPending", "isSgFrsNotApplicable", "updateProgressiveDisclosure"
   ], globals);
 
   functions.updateProgressiveDisclosure(false);
