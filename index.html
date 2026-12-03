@@ -2112,16 +2112,13 @@
     const untreated = historicalValue !== null && historicalIsUntreated
       ? historicalValue
       : (ldlTreatmentStatus === "untreated" && currentValue !== null ? currentValue : null);
-    const untreatedRaw = historicalValue !== null && historicalIsUntreated
-      ? historicalRaw
-      : (ldlTreatmentStatus === "untreated" && currentValue !== null ? currentRaw : "");
-    const currentValid = ldl !== null && Number.isFinite(ldl);
+    const currentValid = ldl !== null && Number.isFinite(ldl) && ldl >= 0.2 && ldl <= 20;
     const untreatedValid = untreated !== null && Number.isFinite(untreated) && untreated >= 0 && untreated <= 20;
     const currentSevere = currentValid && ldlTreatmentStatus === "untreated" && ldl > 4.9;
     const currentTreatedSevere = currentValid && ldlTreatmentStatus === "treated" && ldl > 4.9;
     const untreatedSevere = untreatedValid && untreated > 4.9;
     const currentGac = currentValid && ldl >= 5.5;
-    const historicalGacCandidate = gacHistoricalValue !== null && Number.isFinite(gacHistoricalValue) && gacHistoricalValue >= 5.5;
+    const historicalGacCandidate = gacHistoricalValue !== null && Number.isFinite(gacHistoricalValue) && gacHistoricalValue >= 5.5 && gacHistoricalValue <= 20;
     const historicalGac = historicalGacCandidate && gacHistoricalVerified;
 
     alertBox.classList.remove("show");
