@@ -258,8 +258,8 @@ test("exact-age changes sync SG-FRS band, but unrelated renders preserve manual 
   functions.syncSgFrsAgeBandFromCurrentAge();
   assert.equal(context.state.ageIdx, 2);
   assert.equal(elements.ageSelect.value, "2");
-  assert.match(inlineScript, /sharedCurrentAge"\)\.addEventListener\("input", syncCgDemographics\)/);
-  assert.match(inlineScript, /sharedCurrentAge"\)\.addEventListener\("change", \(\) => \{ syncCgDemographics\(\); invalidateAppliedCrclForCalculatorChange\(\); \}\)/);
+  assert.match(inlineScript, /sharedCurrentAge"\)\.addEventListener\("input", \(\) => \{[\s\S]*?syncCgDemographics\(\);[\s\S]*?syncSgFrsAgeBandFromCurrentAge\(\);[\s\S]*?render\(\);/);
+  assert.match(inlineScript, /sharedCurrentAge"\)\.addEventListener\("change", \(\) => \{[\s\S]*?syncCgDemographics\(\);[\s\S]*?syncSgFrsAgeBandFromCurrentAge\(\);[\s\S]*?invalidateAppliedCrclForCalculatorChange\(\);/);
   assert.doesNotMatch(inlineScript, /function render\(\) \{\s*try \{\s*syncSgFrsAgeBandFromCurrentAge\(\);/);
 
   // A clinician can deliberately select a different validated age band.
@@ -590,8 +590,8 @@ test("LDL input uses strict numeric parsing and rejects trailing non-numeric cha
 });
 
 test("shared age edits defer CrCl invalidation until change is committed", () => {
-  assert.match(inlineScript, /sharedCurrentAge"\)\.addEventListener\("input", syncCgDemographics\)/);
-  assert.match(inlineScript, /sharedCurrentAge"\)\.addEventListener\("change", \(\) => \{ syncCgDemographics\(\); invalidateAppliedCrclForCalculatorChange\(\); \}\)/);
+  assert.match(inlineScript, /sharedCurrentAge"\)\.addEventListener\("input", \(\) => \{[\s\S]*?syncSgFrsAgeBandFromCurrentAge\(\)/);
+  assert.match(inlineScript, /sharedCurrentAge"\)\.addEventListener\("change", \(\) => \{[\s\S]*?syncSgFrsAgeBandFromCurrentAge\(\);[\s\S]*?invalidateAppliedCrclForCalculatorChange\(\)/);
 });
 
 test("CrCl summary uses the same formatted value as the main CrCl record", () => {
@@ -612,6 +612,44 @@ test("DLCN zero-point assessment is labelled as started rather than incomplete",
 test("FH trigger variable explicitly includes possible FH", () => {
   assert.match(inlineScript, /function isFhAssessmentPending\(possibleOrHigherFH = deriveDlcNTriggeredFH\(\)\)/);
   assert.doesNotMatch(inlineScript, /probableOrDefiniteFH/);
+});
+
+test("historical untreated checkbox immediately refreshes DLCN and clinical outputs", () => {
+  assert.match(inlineScript, /fhHistoricalUntreated.*addEventListener\("change", render\)/);
+  assert.match(inlineScript, /function renderUnsafe\(\)[\s\S]*?const dlcn = updateDLCNDisplay\(\)/);
+  assert.match(inlineScript, /function deriveDlcNTriggeredFH\(\)[\s\S]*?updateDLCNDisplay|function deriveDlcNTriggeredFH/);
+});
+
+test("exact age automatically synchronises the SG-FRS age band and preserves CrCl invalidation on commit", () => {
+  assert.match(inlineScript, /sharedCurrentAge"\)\.addEventListener\("input", \(\) => \{[\s\S]*?syncSgFrsAgeBandFromCurrentAge\(\);[\s\S]*?render\(\);/);
+  assert.match(inlineScript, /sharedCurrentAge"\)\.addEventListener\("change", \(\) => \{[\s\S]*?syncSgFrsAgeBandFromCurrentAge\(\);[\s\S]*?invalidateAppliedCrclForCalculatorChange\(\);/);
+  assert.match(inlineScript, /fhAssessmentStatus"[\s\S]*?syncSgFrsAgeBandFromCurrentAge\(\)/);
+});
+
+test("pending FH has distinct paused SG-FRS header messaging", () => {
+  assert.match(inlineScript, /const fhAssessmentPending = isFhAssessmentPending\(possibleOrHigherFH\)/);
+  assert.match(inlineScript, /FH assessment pending • SG-FRS paused/);
+  assert.match(inlineScript, /SG-FRS paused pending clinical FH assessment/);
+  assert.match(inlineScript, /FH assessment pending" : "Condition-specific pathway/);
+});
+
+test("copied summary records ASCVD subtype and FH clinical assessment outcome", () => {
+  assert.match(inlineScript, /ascvdSubtypeRecord = !state\.excl\.ascvd \? "Not applicable"/);
+  assert.match(inlineScript, /"Other established ASCVD" : "Subtype pending"/);
+  assert.match(inlineScript, /FH clinical assessment: \$\{fhAssessmentRecord\}/);
+  assert.match(inlineScript, /"FH not diagnosed after clinical assessment"/);
+  assert.match(inlineScript, /"Pending clinical assessment"/);
+});
+
+test("CrCl card returns to its default TG host when no contextual prompt is needed", () => {
+  assert.match(inlineScript, /if \(!context \|\| !host\) \{[\s\S]*?const defaultHost = document\.getElementById\("crclHostTg"\)[\s\S]*?defaultHost\.appendChild\(card\)/);
+});
+
+test("network and cache status chips use consistent initial labels", () => {
+  assert.match(html, /id="networkStatus"[^>]*>Checking…</);
+  assert.match(html, /id="cacheStatus"[^>]*>Checking…</);
+  assert.doesNotMatch(html, /id="networkStatus"[^>]*>Connection: Checking/);
+  assert.doesNotMatch(html, /id="cacheStatus"[^>]*>Cache: Checking/);
 });
 
 test("SG-FRS endpoint limitation is explicit: myocardial infarction and coronary death, not ischaemic stroke", () => {
