@@ -1524,7 +1524,7 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
 });
 
 test("pitavastatin dose options follow the ACE CrCl 15–60 mL/min band inclusively", () => {
-  const { functions } = loadFunctions(["pitavastatinDoseOptionsForCrCl"]);
+  const { functions } = loadFunctions(["decimalToFraction", "compareFractionToInteger", "pitavastatinDoseOptionsForCrCl"]);
   const options = (value) => JSON.stringify(functions.pitavastatinDoseOptionsForCrCl(value));
   assert.equal(options(null), JSON.stringify(["1 mg once daily", "2 mg once daily", "4 mg once daily"]));
   assert.equal(options(14.999), "[]");
