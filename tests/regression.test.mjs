@@ -555,8 +555,8 @@ test("release versions, manifest assets and orientation are aligned", () => {
   assert.match(changelog, /^## \[1\.8\.0\] - 2026-12-02/m);
   assert.match(sources, /Application source reviewed:\*\* v1\.9-dev development branch/);
   assert.match(sw, /Application version: v1.9-dev PREVIEW/);
-  assert.match(sw, /Service worker version: v27/);
-  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v27"/);
+  assert.match(sw, /Service worker version: v28/);
+  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v28"/);
   assert.equal(manifest.orientation, "any");
   const pngIcons = manifest.icons.filter(icon => icon.type === "image/png");
   assert.ok(pngIcons.some(icon => icon.sizes === "192x192" && icon.src === "./icon-192.png"));
