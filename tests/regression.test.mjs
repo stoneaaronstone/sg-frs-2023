@@ -1840,3 +1840,17 @@ test("confirmed FH with current LDL-C 5.0 mmol/L does not show an empty FH alert
   assert.equal(fields.ldlFhAlert.innerHTML, "");
   assert.equal(classes.has("show"), false);
 });
+
+
+test("theme defaults to system appearance and supports explicit light and dark overrides", () => {
+  const { functions } = loadFunctions(["resolveThemeAppearance"]);
+  assert.equal(functions.resolveThemeAppearance("system", true), "dark");
+  assert.equal(functions.resolveThemeAppearance("system", false), "light");
+  assert.equal(functions.resolveThemeAppearance("light", true), "light");
+  assert.equal(functions.resolveThemeAppearance("dark", false), "dark");
+  assert.match(html, /localStorage\.getItem\("sgfrs_theme_preference"\)/);
+  assert.match(html, /prefers-color-scheme: dark/);
+  assert.match(html, /id="themeToggleBtn"/);
+  assert.match(html, /localStorage\.setItem\("sgfrs_theme_preference", mode\)/);
+  assert.match(html, /media\.addEventListener\("change", onSystemChange\)/);
+});
