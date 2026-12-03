@@ -2959,14 +2959,14 @@
     } else if (numericRisk > 20) {
       pathway = "SG-FRS >20%";
       targetMmol = 1.8;
-      targetLabel = "ACE target to consider: < 2.6 mmol/L (< 100 mg/dL)";
+      targetLabel = "ACE target to consider: < 1.8 mmol/L (< 70 mg/dL)";
       treatmentPill = "Maximally tolerated";
       headline = "High 10-Year Risk: Consider Intensive Lipid Lowering";
       bullets.push("<strong>ACE Recommendation 5:</strong> Consider high-intensity or maximally-tolerated statin ± ezetimibe; address modifiable risk factors.");
     } else if (numericRisk >= 10) {
       pathway = "SG-FRS 10–20%";
       targetMmol = getAcePrimaryPreventionTarget(numericRisk);
-      targetLabel = "ACE target to consider: < 1.8 mmol/L (< 70 mg/dL)";
+      targetLabel = "ACE target to consider: < 2.6 mmol/L (< 100 mg/dL)";
       treatmentPill = "Moderate intensity";
       headline = "Intermediate Risk: Consider Moderate-Intensity Statin";
       bullets.push("<strong>ACE Recommendation 6:</strong> Consider a moderate-intensity statin, especially if Box A risk enhancers are present.");
