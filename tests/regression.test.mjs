@@ -107,7 +107,7 @@ test("exact patient age maps to the correct SG-FRS age band", () => {
   }
 });
 
-test("automatic age sync respects condition-specific pathways and preserves manual selection if age is blank", () => {
+test("exact-age changes sync SG-FRS band, but unrelated renders preserve manual band selection", () => {
   const elements = { sharedCurrentAge: { value: "40" }, ageSelect: { value: "" } };
   let notApplicable = false;
   const globals = {
@@ -118,10 +118,27 @@ test("automatic age sync respects condition-specific pathways and preserves manu
   const { functions, context } = loadFunctions(
     ["getSgFrsAgeBandIndex", "syncSgFrsAgeBandFromCurrentAge"], globals
   );
+  // The shared-age input handler performs this sync when exact age changes.
   functions.syncSgFrsAgeBandFromCurrentAge();
-  assert.match(inlineScript, /function render\(\) \{\s*try \{\s*syncSgFrsAgeBandFromCurrentAge\(\);\s*renderUnsafe\(\);/);
   assert.equal(context.state.ageIdx, 2);
   assert.equal(elements.ageSelect.value, "2");
+  assert.match(inlineScript, /sharedCurrentAge[\s\S]*?syncCgDemographics\(\);\s*invalidateAppliedCrclForCalculatorChange\(\);\s*render\(\);/);
+  assert.doesNotMatch(inlineScript, /function render\(\) \{\s*try \{\s*syncSgFrsAgeBandFromCurrentAge\(\);/);
+
+  // A clinician can deliberately select a different validated age band.
+  context.state.ageIdx = 4;
+  elements.ageSelect.value = "4";
+  elements.sharedCurrentAge.value = "40";
+  // render() no longer calls the sync function, so unrelated re-renders
+  // cannot overwrite the clinician's selection.
+  assert.equal(context.state.ageIdx, 4);
+  assert.equal(elements.ageSelect.value, "4");
+
+  // Changing the exact age explicitly re-synchronises the band.
+  elements.sharedCurrentAge.value = "50";
+  functions.syncSgFrsAgeBandFromCurrentAge();
+  assert.equal(context.state.ageIdx, 4);
+  assert.equal(elements.ageSelect.value, "4");
 
   elements.sharedCurrentAge.value = "80";
   functions.syncSgFrsAgeBandFromCurrentAge();
@@ -130,11 +147,6 @@ test("automatic age sync respects condition-specific pathways and preserves manu
 
   context.state.ageIdx = 4;
   elements.ageSelect.value = "4";
-  elements.sharedCurrentAge.value = "";
-  functions.syncSgFrsAgeBandFromCurrentAge();
-  assert.equal(context.state.ageIdx, 4);
-  assert.equal(elements.ageSelect.value, "4");
-
   elements.sharedCurrentAge.value = "50";
   notApplicable = true;
   functions.syncSgFrsAgeBandFromCurrentAge();
