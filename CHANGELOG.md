@@ -1,6 +1,25 @@
 # Changelog
 
-All notable application changes are documented here. Dates use Singapore time. The latest published release is **v1.9.3**. Historical development entries are retained below their original version headings.
+All notable application changes are documented here. Dates use Singapore time. The latest published release is **v1.9.3**. The `Unreleased` section records changes deployed from `main` after that tag; it is not a formal release. Historical development entries are retained below their original version headings.
+
+## [Unreleased] — deployed to main, 3 December 2026
+
+### FH clinical assessment workflow
+- Replace the binary FH confirmation control with explicit clinical assessment outcomes: pending, FH diagnosed clinically, or FH not diagnosed after clinical assessment.
+- Pause general-population SG-FRS when the minimum known DLCN score reaches the possible-FH range (≥3) and the clinician has not yet resolved the assessment outcome.
+- Keep the automated DLCN signal distinct from a clinical diagnosis; unassessed DLCN domains remain unknown and are not treated as negative.
+- Route clinician-diagnosed FH to the FH management pathway without requiring genetic confirmation; a clinician-recorded negative assessment permits SG-FRS only when no other exclusion applies.
+- Do not treat declining or deferring treatment as evidence that FH is absent. Specialist input is considered where clinically necessary; no automatic SOC referral threshold is inferred from DLCN alone.
+- Re-open assessment when relevant DLCN inputs change after a previous negative clinical assessment.
+
+### Privacy and documentation
+- Document the active Cloudflare Web Analytics beacon and distinguish aggregate page/performance telemetry from calculator inputs processed locally.
+- Align clinical workflow, source traceability, validation evidence, release status and privacy documentation with the deployed `main` commit.
+
+### Verification and deployment
+- Regression workflow [47127966044](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47127966044): **144/144 passed** on `ce28b97b6145446a3a9e47281a2e867b2cbe0329`.
+- GitHub Pages deployment workflow [47127966368](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47127966368): **succeeded** on the same commit.
+- This is a post-release `main` update, not a new GitHub Release or tag. `v1.9.3` remains the latest published release.
 
 ## [1.9.3] — 3 December 2026
 
