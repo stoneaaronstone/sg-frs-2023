@@ -72,6 +72,22 @@ test("FH pathway explains specialist referral, GAC genetic-testing criteria and 
   assert.match(html, /cascade testing of first-degree biological relatives/);
 });
  
+test("LDL target comparison treats exact equality as not meeting a strict below-target goal", () => {
+  const decision = extractFunction("updateLdlTreatmentDecision");
+  assert.match(decision, /const aboveTarget = targetValid && ldl >= targetMmol/);
+  assert.match(decision, /ldl === targetMmol \? "At target threshold" : "Above target"/);
+  assert.match(decision, /LDL-C is exactly at the target threshold; the goal is below this value/);
+  assert.match(decision, /LDL-C is below the recommended target/);
+});
+
+test("unused FH/workflow locals and duplicate reset assignments are absent", () => {
+  assert.doesNotMatch(extractFunction("deriveDlcNTriggeredFH"), /nonLdlPts/);
+  assert.doesNotMatch(extractFunction("updateLdlWorkflowDisclosure"), /hasPreviousLdl/);
+  const reset = inlineScript.slice(inlineScript.indexOf('document.getElementById("resetBtn").addEventListener("click"'));
+  assert.equal((reset.match(/document\.getElementById\("dmAdditionalRisk"\)\.checked = false/g) || []).length, 0);
+  assert.equal((reset.match(/document\.getElementById\("ckdDialysis"\)\.checked = false/g) || []).length, 0);
+});
+
 test("application and service-worker JavaScript parse", () => {
   assert.doesNotThrow(() => new vm.Script(inlineScript));
   assert.doesNotThrow(() => new vm.Script(sw));
