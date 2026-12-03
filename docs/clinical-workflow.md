@@ -1,7 +1,7 @@
 # Clinical workflow and decision logic
 
 **Document:** Clinical product specification  
-**Applies to:** published application v1.9.3 (3 December 2026)  
+**Applies to:** published v1.9.3 release plus post-release `main` workflow deployed 3 December 2026 (`ce28b97`)  
 **Clinical source register:** [SOURCES.md](../SOURCES.md)  
 **Reviewed:** 3 December 2026
 
@@ -49,7 +49,11 @@ The DLCN framework scores family history, personal history, physical findings, u
 - Use untreated/pre-treatment LDL-C for the DLCN LDL-C component.
 - Do not treat an on-treatment LDL-C as untreated.
 - Do not treat unassessed DLCN domains as negative.
-- A minimum known score in the possible-FH range can trigger a consideration pathway; this is not a confirmed diagnosis.
+- A minimum known score ≥3 (possible-FH range) triggers an FH assessment prompt. It is a screening signal, not a confirmed diagnosis; unassessed domains remain unknown.
+- While this signal is present and the clinical assessment outcome is pending, general-population SG-FRS is paused. The clinician must record whether FH is diagnosed clinically or not diagnosed after clinical assessment.
+- If FH is diagnosed clinically, the FH pathway applies and genetic confirmation is not required. General-population SG-FRS remains inappropriate even if the patient declines or defers treatment.
+- If FH is not diagnosed after clinical assessment, SG-FRS may resume only if no other exclusion applies. Changes to relevant DLCN inputs invalidate the previous negative assessment and require reassessment.
+- The current Healthier SG Lipid Disorders protocol advises offering treatment for possible, probable or definite FH and not using general-population CAD risk calculators in FH. It says to consider specialist input/referral where necessary, including complex FH; the application does not impose a mandatory SOC referral threshold based solely on DLCN.
 - A variant of uncertain significance is not equivalent to a pathogenic/likely pathogenic variant.
 
 ### MOH GAC programme threshold
