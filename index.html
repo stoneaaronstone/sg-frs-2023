@@ -916,6 +916,7 @@
         <div id="previousUntreatedLdlPanel" class="fh-panel" hidden style="margin-top:10px;">
           <label class="mini-lbl" for="fhUntreatedLdl">Previous / historical LDL-C (mmol/L)</label>
           <input type="number" id="fhUntreatedLdl" min="0" max="20" step="0.1" placeholder="Enter previous documented result" />
+          <div class="error-text" id="fhUntreatedLdlError">Enter a valid historical LDL-C between 0 and 20 mmol/L, or leave blank.</div>
           <label class="chk-item" style="margin-top:8px;"><input type="checkbox" id="fhHistoricalUntreated" /><span>This previous result was measured before lipid-lowering treatment (use for DLCN scoring)</span></label>
           <label class="chk-item" style="margin-top:8px;"><input type="checkbox" id="fhHistoricalGacVerified" /><span>Historical result verified on an objective medical / laboratory report (MOH GAC)</span></label>
           <div class="helper-note">Enter a previous LDL-C result once. If ≥5.5 mmol/L and objectively documented, it may meet the MOH GAC threshold regardless of whether the patient was on treatment at the time. DLCN LDL points use this result only if you confirm it was untreated. Never substitute an on-treatment result for untreated LDL-C in DLCN.</div>
@@ -1526,12 +1527,22 @@
   };
   let latestSummary = "";
   let fhExpanded = false;
+  // null = automatic disclosure; boolean = explicit clinician choice.
+  let fhManualOverride = null;
   let currentStatinIntensity = "none";
   let ldlTreatmentStatus = null;
   let historicalLdlExpanded = false;
   let currentTherapyDuration = null;
 
   const fmtPts = (n) => (n > 0 ? `+${n} pt${n === 1 ? "" : "s"}` : `${n} pt${Math.abs(n) === 1 ? "" : "s"}`);
+
+  function resolveFhExpanded(autoTriggered, independentlyConfirmed, manualOverride) {
+    return manualOverride === null
+      ? Boolean(autoTriggered || independentlyConfirmed)
+      : Boolean(manualOverride);
+  }
+
+  const DEFAULT_INTERACTION_GUIDANCE = "Select a current or proposed statin and any concomitant medicines to view the corresponding ACE interaction notes.";
 
   function decimalToFraction(raw) {
     const text = String(raw ?? "").trim();
@@ -1722,7 +1733,7 @@
       if (linkedStatin) candidates.push({ statin: linkedStatin, label: "Selected statin" });
     }
     if (!candidates.length) {
-      output.textContent = "Select a current or proposed statin and any concomitant medicines to view the corresponding ACE interaction notes.";
+      output.textContent = DEFAULT_INTERACTION_GUIDANCE;
       return;
     }
     output.replaceChildren();
@@ -2566,6 +2577,9 @@
     const d = calculateDLCN();
     const result = document.getElementById("fhScoreResult");
     const pill = document.getElementById("fhScorePill");
+    const historicalRaw = document.getElementById("fhUntreatedLdl").value.trim();
+    const historicalError = document.getElementById("fhUntreatedLdlError");
+    if (historicalError) historicalError.classList.toggle("show", historicalRaw !== "" && !d.validUntreated);
     if (!d.validUntreated) {
       result.textContent = "Invalid untreated LDL-C entry. Enter 0–20 mmol/L or leave blank.";
       pill.textContent = "Invalid DLCN input";
@@ -2816,13 +2830,11 @@
       (ldlTreatmentStatus === "untreated" && ldl !== null && Number.isFinite(ldl) && ldl > 4.9) ||
       (historicalUntreatedLdl !== null && historicalUntreatedLdl > 4.9);
     const severeTreatedLdlReview = ldlTreatmentStatus === "treated" && ldl !== null && Number.isFinite(ldl) && ldl > 4.9;
-    if (severeUntreatedLdlPresent || severeTreatedLdlReview) {
-      fhExpanded = true;
-    } else if (!state.excl.fh) {
-      // Auto-expanded screening must collapse again when its LDL trigger resolves.
-      // Preserve the open assessment when FH has been independently confirmed.
-      fhExpanded = false;
-    }
+    fhExpanded = resolveFhExpanded(
+      severeUntreatedLdlPresent || severeTreatedLdlReview,
+      state.excl.fh,
+      fhManualOverride
+    );
     const probableOrDefiniteFH = deriveDlcNTriggeredFH();
     const isFH = Boolean(state.excl.fh || probableOrDefiniteFH);
 
@@ -3343,7 +3355,8 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   });
 
   document.getElementById("fhToggleBtn").addEventListener("click", () => {
-    fhExpanded = !fhExpanded;
+    fhManualOverride = !fhExpanded;
+    fhExpanded = fhManualOverride;
     updateProgressiveDisclosure();
     render();
   });
@@ -3518,6 +3531,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   document.getElementById("resetBtn").addEventListener("click", () => {
     state = { ...defaultState, excl: { ...defaultState.excl }, enhancers: [] };
     fhExpanded = false;
+    fhManualOverride = null;
     ldlTreatmentStatus = null;
     historicalLdlExpanded = false;
     currentTherapyDuration = null;
@@ -3549,7 +3563,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     document.getElementById("treatmentDose").value = "";
     document.getElementById("interactionStatin").value = "";
     document.querySelectorAll("#interactionMedicines input").forEach((input) => { input.checked = false; });
-    document.getElementById("interactionResults").textContent = "Select a statin, complete any required CrCl check and choose a dose to view interaction guidance.";
+    document.getElementById("interactionResults").textContent = DEFAULT_INTERACTION_GUIDANCE;
     document.getElementById("cgUnit").value = "umol";
     previousCgUnit = "umol";
     syncCgScrUnitAttributes();
