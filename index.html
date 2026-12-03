@@ -3854,6 +3854,8 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     state.excl.fh = status === "diagnosed";
     const fhExclusionControl = document.getElementById("exclFh");
     if (fhExclusionControl) fhExclusionControl.checked = state.excl.fh;
+    // If FH assessment is resolved as not diagnosed, restore the exact-age SG-FRS band.
+    syncSgFrsAgeBandFromCurrentAge();
     render();
   });
 
@@ -3873,7 +3875,6 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     syncCgDemographics();
     syncSgFrsAgeBandFromCurrentAge();
     invalidateAppliedCrclForCalculatorChange();
-    render();
   });
   ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"].forEach((id) => document.getElementById(id).addEventListener("change", render));
   ["fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalGacVerified", "fhHistoricalUntreated"].forEach((id) => document.getElementById(id).addEventListener("change", render));
