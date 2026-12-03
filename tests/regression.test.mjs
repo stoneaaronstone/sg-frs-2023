@@ -932,6 +932,7 @@ test("severe untreated or on-treatment LDL-C automatically expands FH review wit
   assert.match(inlineScript, /fhExpanded = resolveFhExpanded\([\s\S]*?severeUntreatedLdlPresent \|\| severeTreatedLdlReview[\s\S]*?state\.excl\.fh[\s\S]*?fhManualOverride/);
   assert.match(inlineScript, /fhManualOverride = !fhExpanded/);
   assert.match(inlineScript, /fhManualOverride = null/);
+  assert.match(inlineScript, /fhScreenTriggered = Boolean\([\s\S]*?fhManualOverride === true\)/);
   assert.match(inlineScript, /setSectionInteractiveHidden\(fhCard, !fhScreenTriggered\)/);
 });
 
@@ -1041,6 +1042,12 @@ test("FH lower-intensity target does not require routine subclinical atheroscler
   assert.match(sources, /minimum known DLCN score ≥3 activates FH consideration/);
 });
 
+
+test("interaction guidance uses the same default message after reset and when no statin is selected", () => {
+  assert.match(inlineScript, /const DEFAULT_INTERACTION_GUIDANCE = "Select a current or proposed statin and any concomitant medicines to view the corresponding ACE interaction notes\."/);
+  assert.match(inlineScript, /interactionResults"\)\.textContent = DEFAULT_INTERACTION_GUIDANCE/);
+  assert.match(inlineScript, /output\.textContent = DEFAULT_INTERACTION_GUIDANCE/);
+});
 
 test("historical LDL-C field displays inline validation only for a non-empty invalid value", () => {
   assert.match(html, /class="error-text" id="fhUntreatedLdlError"/);
