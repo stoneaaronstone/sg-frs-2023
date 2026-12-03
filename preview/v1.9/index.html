@@ -914,16 +914,10 @@
         <input type="number" id="ldlInput" min="0.2" max="20" step="any" placeholder="e.g. 3.6 mmol/L" />
         <div class="error-text" id="ldlError">Enter a valid LDL-C between 0.2 and 20.0 mmol/L.</div>
         <div id="previousUntreatedLdlPanel" class="fh-panel" hidden style="margin-top:10px;">
-          <label class="mini-lbl" for="fhUntreatedLdl">Documented pre-treatment (untreated) LDL-C for DLCN (mmol/L)</label>
+          <label class="mini-lbl" for="fhUntreatedLdl">Documented pre-treatment (untreated) LDL-C (mmol/L)</label>
           <input type="number" id="fhUntreatedLdl" min="0" max="20" step="0.1" placeholder="Enter documented pre-treatment result" />
-          <div class="helper-note">Use the highest documented untreated LDL-C, supported by a laboratory result where possible. This value is used for DLCN scoring; do not enter an on-treatment result here.</div>
-        </div>
-        <div class="fh-panel" id="fhHistoricalGacPanel" hidden style="margin-top:10px;">
-          <strong style="font-size:0.84rem;">Historical LDL-C for MOH GAC referral (not used for DLCN scoring)</strong>
-          <label class="mini-lbl" for="fhHistoricalGacLdl" style="margin-top:8px;">Documented historical LDL-C (mmol/L)</label>
-          <input type="number" id="fhHistoricalGacLdl" min="0.2" max="20" step="0.1" placeholder="Enter historical laboratory result" />
-          <label class="chk-item" style="margin-top:8px;"><input type="checkbox" id="fhHistoricalGacVerified" /><span>Verified on an objective medical / laboratory report</span></label>
-          <div class="helper-note">For a treated patient, a clearly documented historical LDL-C ≥5.5 mmol/L may meet the MOH GAC numerical threshold even when the current on-treatment LDL-C is lower. Verify against an objective medical / laboratory report.</div>
+          <label class="chk-item" style="margin-top:8px;"><input type="checkbox" id="fhHistoricalGacVerified" /><span>Pre-treatment result verified on an objective medical / laboratory report</span></label>
+          <div class="helper-note">Enter the highest documented untreated LDL-C once. This same value is used for DLCN LDL scoring and, if ≥5.5 mmol/L with the objective report verified, the MOH GAC numerical referral threshold. Never enter the current on-treatment LDL-C here.</div>
         </div>
       </div>
       <div class="helper-note">Enter the current measured LDL-C and select whether it was measured on treatment. LDL-C &gt;4.9 mmol/L triggers FH / secondary-cause assessment whether treated or untreated. If treated, the pre-treatment LDL-C field appears automatically; enter a documented baseline if available. Never use the treated value as untreated DLCN input.</div>
@@ -2078,8 +2072,7 @@
   function updateLdlFhAlert(ldl) {
     const alertBox = document.getElementById("ldlFhAlert");
     const historicalRaw = document.getElementById("fhUntreatedLdl").value.trim();
-    const gacHistoricalRaw = document.getElementById("fhHistoricalGacLdl").value.trim();
-    const gacHistoricalValue = gacHistoricalRaw === "" ? null : Number(gacHistoricalRaw);
+    const gacHistoricalValue = historicalRaw === "" ? null : Number(historicalRaw);
     const gacHistoricalVerified = document.getElementById("fhHistoricalGacVerified").checked;
     const currentRaw = document.getElementById("ldlInput").value.trim();
     const currentValue = currentRaw === "" ? null : Number(currentRaw);
@@ -2094,7 +2087,7 @@
     const currentTreatedSevere = currentValid && ldlTreatmentStatus === "treated" && ldl > 4.9;
     const untreatedSevere = untreatedValid && untreated > 4.9;
     const currentGac = currentValid && ldl >= 5.5;
-    const historicalGacCandidate = ldlTreatmentStatus === "treated" && gacHistoricalValue !== null && Number.isFinite(gacHistoricalValue) && gacHistoricalValue >= 5.5 && gacHistoricalValue <= 20;
+    const historicalGacCandidate = ldlTreatmentStatus === "treated" && untreatedValid && gacHistoricalValue >= 5.5;
     const historicalGac = historicalGacCandidate && gacHistoricalVerified;
 
     alertBox.classList.remove("show");
@@ -2233,8 +2226,6 @@
     const previousLdlInput = document.getElementById("fhUntreatedLdl");
     const hasPreviousLdl = Boolean(previousLdlInput && previousLdlInput.value.trim() !== "");
     if (previousLdlPanel) previousLdlPanel.hidden = !(valid && ldlTreatmentStatus === "treated");
-    const historicalGacPanel = document.getElementById("fhHistoricalGacPanel");
-    if (historicalGacPanel) historicalGacPanel.hidden = !(valid && ldlTreatmentStatus === "treated");
     const buttons = document.querySelectorAll("#ldlTreatmentStatusGroup .seg-btn");
     buttons.forEach(button => {
       const active = button.dataset.val === ldlTreatmentStatus;
@@ -3106,7 +3097,7 @@
       `Adequate treatment trial confirmed: ${currentTherapyDuration || "Not selected"}`,
       `LDL-C response: ${htmlToPlainText(document.getElementById("ldlDecisionOutput").innerHTML) || "Not assessed"}`,
       `Untreated LDL-C for DLCN: ${dlcn.validUntreated && dlcn.untreated !== null ? `${formatClinicalNumber(dlcn.untreated)} mmol/L` : (document.getElementById("fhUntreatedLdl").value.trim() ? "Invalid — correct input" : "Not entered")}`,
-      `Historical LDL-C for GAC: ${document.getElementById("fhHistoricalGacLdl").value.trim() || "Not entered"} mmol/L | Objective report verified: ${yesNo("fhHistoricalGacVerified")}`,
+      `Pre-treatment LDL-C (shared DLCN / GAC input): ${document.getElementById("fhUntreatedLdl").value.trim() || "Not entered"} mmol/L | Objective report verified: ${yesNo("fhHistoricalGacVerified")}`,
       `Current age for FH target: ${selectedText("sharedCurrentAge")}`,
       `FH family history domain: ${selectedText("fhFamily")}`,
       `FH clinical history domain: ${selectedText("fhClinical")}`,
@@ -3337,8 +3328,6 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   document.getElementById("sharedCurrentAge").addEventListener("change", () => { syncCgDemographics(); invalidateAppliedCrclForCalculatorChange(); render(); });
   ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"].forEach((id) => document.getElementById(id).addEventListener("change", render));
   ["fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalGacVerified"].forEach((id) => document.getElementById(id).addEventListener("change", render));
-  document.getElementById("fhHistoricalGacLdl").addEventListener("input", render);
-  document.getElementById("fhHistoricalGacLdl").addEventListener("change", render);
 
   ["fhUntreatedLdl", "fhFamily", "fhClinical", "fhPhysical", "fhGenetic"].forEach((id) => {
     document.getElementById(id).addEventListener("input", () => {
@@ -3525,7 +3514,6 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     document.getElementById("crclInput").value = "";
     document.getElementById("sharedCurrentAge").value = "";
     document.getElementById("fhUntreatedLdl").value = "";
-    document.getElementById("fhHistoricalGacLdl").value = "";
     ["fhFamily", "fhClinical", "fhPhysical"].forEach((id) => { document.getElementById(id).value = ""; });
     document.getElementById("cgAge").value = "";
     document.getElementById("cgSex").value = "";
