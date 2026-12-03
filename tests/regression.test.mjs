@@ -109,6 +109,8 @@ test("MOH GAC LDL-C threshold is inclusive at 5.5 mmol/L and historical results 
     functions.updateLdlFhAlert(historical ? null : value);
     return alert.innerHTML;
   }
+  assert.doesNotMatch(run(4.9), /FH \/ secondary-cause assessment indicated/);
+  assert.match(run(4.9001), /FH \/ secondary-cause assessment indicated/);
   assert.doesNotMatch(run(5.499), /GAC LDL-C threshold reached/);
   assert.doesNotMatch(run(20.01), /GAC LDL-C threshold reached/);
   assert.doesNotMatch(run(20.01, "treated", true, true), /GAC LDL-C threshold reached/);
@@ -548,6 +550,14 @@ test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () =
   assert.match(ascvdBranch, /targetMmol = acs \? 1\.4 : 1\.8/);
   assert.match(ascvdBranch, /ACE target: < 1\.4 mmol\/L \(< 55 mg\/dL\) after ACS/);
   assert.ok(renderSource.indexOf("if (state.excl.ascvd)") < renderSource.indexOf("} else if (isFH)"), "ASCVD must win when ASCVD and FH are both selected");
+  const dmBranch = renderSource.slice(renderSource.indexOf("} else if (state.excl.dm)"), renderSource.indexOf("} else if (state.excl.ckd)"));
+  assert.match(dmBranch, /const dmComplicated = document\.getElementById\("dmAdditionalRisk"\)\.checked \|\| state\.excl\.ckd/);
+  assert.match(dmBranch, /targetMmol = dmComplicated \? 1\.8 : 2\.6/);
+  assert.match(dmBranch, /treatmentPill = dmComplicated \? "Maximally tolerated" : "At least moderate"/);
+  const ckdBranch = renderSource.slice(renderSource.indexOf("} else if (state.excl.ckd)"), renderSource.indexOf("} else if (isSevereLdl)"));
+  assert.match(ckdBranch, /targetMmol = 2\.6/);
+  assert.match(ckdBranch, /treatmentPill = "Moderate intensity"/);
+  assert.match(ckdBranch, /Individualise \(dialysis\)/);
 });
 
 test("FH and severe-LDL thresholds remain explicitly represented", () => {
