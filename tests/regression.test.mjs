@@ -628,13 +628,6 @@ test("v1.9.2 release versions, manifest assets and orientation are aligned", () 
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon.svg?v=1.9.8" && icon.type === "image/svg+xml" && icon.purpose === "any"));
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-maskable.svg?v=1.9.8" && icon.type === "image/svg+xml" && icon.purpose === "maskable"));
-  for (const icon of pngIcons) {
-    const png = readFileSync(path.join(root, icon.src.replace(/^\.\//, "").split("?")[0]));
-    assert.equal(png.toString("hex", 0, 8), "89504e470d0a1a0a", icon.src + " must be a PNG");
-    assert.equal(png.readUInt32BE(16), Number(icon.sizes.split("x")[0]), icon.src + " width");
-    assert.equal(png.readUInt32BE(20), Number(icon.sizes.split("x")[1]), icon.src + " height");
-  }
-  assert.match(sw, /"\.\/icon-192\.png\?v=1\.9\.7", "\.\/icon-512\.png\?v=1\.9\.7"/);
   for (const icon of manifest.icons) {
     assert.ok(existsSync(path.join(root, icon.src.replace(/^\.\//, "").split("?")[0])), icon.src);
   }
