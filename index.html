@@ -2132,7 +2132,7 @@
     if (untreatedSevere) severeSources.push(`documented untreated LDL-C ${formatClinicalNumber(untreated)} mmol/L`);
     let message = "";
     // A clinician-confirmed FH diagnosis bypasses diagnostic FH screening / DLCN prompts.
-    if (severeSources.length && !state.excl.fh) {
+    if (severeSources.length && document.getElementById("exclFh")?.checked !== true) {
       message = `<strong>FH / secondary-cause assessment indicated:</strong> ${severeSources.join(" and ")} exceed 4.9 mmol/L. Review secondary causes and assess for FH using DLCN or Simon Broome criteria. LDL-C alone does not establish an FH diagnosis.`;
       if (currentTreatedSevere && !untreatedSevere) message += `<br><strong>Important:</strong> A treated LDL-C may be falsely low relative to the untreated baseline. It is a valid trigger for assessment, but do not enter it as untreated LDL-C or use it for DLCN LDL points. Seek a documented pre-treatment result where available; otherwise interpret the DLCN score as potentially underestimated.`;
     }
