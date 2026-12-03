@@ -628,7 +628,7 @@ test("v1.9 requires high-intensity statin optimisation before PCSK9 escalation i
   assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /PCSK9 monoclonal antibody or inclisiran/i);
 });
 
-test("rosuvastatin 40 mg is ACE-listed but not auto-titrated and is gated by renal function", () => {
+test("rosuvastatin 40 mg is ACE-listed; renal cautions do not hide dose options", () => {
   const elements = {
     currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
     treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
@@ -644,7 +644,8 @@ test("rosuvastatin 40 mg is ACE-listed but not auto-titrated and is gated by ren
   assert.match(elements.treatmentStrategyOutput.innerHTML, /adding ezetimibe 10 mg once daily/i);
   assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /increase rosuvastatin to 40 mg/i);
   assert.ok(inlineScript.includes('rosuvastatin:["20 mg once daily","40 mg once daily (ACE high-intensity;'));
-  assert.ok(inlineScript.includes('if (rosu && crclValid && state.crclBand === "30to59")'));
+  assert.ok(inlineScript.includes('CrCl 30–59 mL/min — ACE Supplement 1 advises not to use doses above 20 mg/day'));
+  assert.ok(inlineScript.includes('dose choices remain visible for clinician review'));
   assert.ok(inlineScript.includes('safetyCeiling = 40'));
   assert.ok(inlineScript.includes('safetyCeiling = 20'));
 
@@ -875,7 +876,7 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
   assert.match(inlineScript, /Simvastatin:<\/strong> ACE Supplement 1 states that renal dose adjustment is not required/);
   assert.match(inlineScript, /const statinNeedsCrcl = \[drug, current\]\.some\(statin =>/);
   assert.match(inlineScript, /\["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"\]/);
-  assert.match(inlineScript, /const renalPending = \(rosu \|\| pitava\) && !crclValid/);
+  assert.match(inlineScript, /const renalPending = pitava && !crclValid/);
 });
 
 test("pitavastatin dose options follow the ACE CrCl 15–60 mL/min band inclusively", () => {
