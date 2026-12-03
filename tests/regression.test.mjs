@@ -589,7 +589,8 @@ test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () =
   assert.deepEqual([...conditions].sort((a, b) => a - b), conditions);
   assert.match(inlineScript, /function isSgFrsNotApplicable[\s\S]*?state\.excl\.ascvd \|\| confirmedFH \|\| state\.excl\.dm \|\| state\.excl\.ckd/);
   assert.match(inlineScript, /const isFH = Boolean\(state\.excl\.fh\)/);
-  assert.match(inlineScript, /SG-FRS and Box A remain available while FH is unconfirmed/);
+  assert.match(inlineScript, /MOH Healthier SG advises offering treatment to patients with possible, probable or definite FH/);
+  assert.match(inlineScript, /Genetic confirmation is not required for a clinical diagnosis/);
   const ascvdBranch = renderSource.slice(renderSource.indexOf("if (state.excl.ascvd)"), renderSource.indexOf("} else if (isFH)"));
   assert.match(ascvdBranch, /const acs = document\.getElementById\("ascvdAcs"\)\.checked/);
   assert.match(ascvdBranch, /targetMmol = acs \? 1\.4 : 1\.8/);
