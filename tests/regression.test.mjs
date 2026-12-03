@@ -387,7 +387,7 @@ test("FH and severe-LDL thresholds remain explicitly represented", () => {
 });
 
 test("reset clears FH risk-assessment controls and clinician confirmation", () => {
-  for (const id of ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis", "fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalGacVerified", "fhHistoricalGacLdl"]) {
+  for (const id of ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis", "fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalGacVerified"]) {
     assert.ok(inlineScript.includes('"' + id + '"'), id + " should be included in reset logic");
   }
   assert.match(inlineScript, /\["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"\][\s\S]*?\["fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalGacVerified"\]/);
@@ -541,7 +541,7 @@ test("very high treated LDL-C triggers FH assessment, is not scored as untreated
   function run(status) {
     const alertBox = { innerHTML: "", classList: { remove() {}, add() {} } };
     const untreatedInput = { value: "" };
-    const elements = { ldlFhAlert: alertBox, fhUntreatedLdl: untreatedInput, fhHistoricalGacLdl: { value: "" }, fhHistoricalGacVerified: { checked: false }, ldlInput: { value: "5.5" } };
+    const elements = { ldlFhAlert: alertBox, fhUntreatedLdl: untreatedInput, fhHistoricalGacVerified: { checked: false }, ldlInput: { value: "5.5" } };
     const globals = { ldlTreatmentStatus: status, document: { getElementById: (id) => elements[id] } };
     const { functions } = loadFunctions(["formatClinicalNumber", "updateLdlFhAlert"], globals);
     functions.updateLdlFhAlert(5.5);
@@ -888,7 +888,7 @@ test("treated LDL-C automatically exposes a documented pre-treatment field", () 
   assert.doesNotMatch(html, /id="openUntreatedLdlBtn"/);
   assert.match(html, /id="previousUntreatedLdlPanel" class="fh-panel" hidden/);
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(valid && ldlTreatmentStatus === "treated"\)/);
-  assert.match(html, /pre-treatment \(untreated\) LDL-C for DLCN/);
+  assert.match(html, /Documented pre-treatment \(untreated\) LDL-C/);
   assert.match(inlineScript, /document\.getElementById\("fhUntreatedLdl"\)\.value/);
   assert.match(inlineScript, /const untreated = historicalValue !== null[\s\S]*?ldlTreatmentStatus === "untreated" && currentValue !== null \? currentValue : null/);
   assert.doesNotMatch(inlineScript, /copyLdlToUntreated/);
@@ -1056,7 +1056,7 @@ test("clearing ASCVD exclusion clears both ACS and other-ASCVD subtype selection
 });
 
 
-test("GAC referral threshold accepts current treated LDL-C and separately verified historical LDL-C", () => {
+test("GAC referral threshold reuses the single documented pre-treatment LDL-C input", () => {
   const fields = {
     ldlFhAlert: { innerHTML: "", classList: { remove() {}, add() {} } },
     fhUntreatedLdl: { value: "" }, fhHistoricalGacLdl: { value: "" },
@@ -1070,7 +1070,7 @@ test("GAC referral threshold accepts current treated LDL-C and separately verifi
   assert.match(fields.ldlFhAlert.innerHTML, /current measured LDL-C 5\.6/);
   fields.ldlFhAlert.innerHTML = "";
   fields.ldlInput.value = "3.0";
-  fields.fhHistoricalGacLdl.value = "5.7";
+  fields.fhUntreatedLdl.value = "5.7";
   fields.fhHistoricalGacVerified.checked = false;
   functions.updateLdlFhAlert(3.0);
   assert.match(fields.ldlFhAlert.innerHTML, /needs verification/);
