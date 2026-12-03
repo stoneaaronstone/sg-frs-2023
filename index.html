@@ -1909,7 +1909,6 @@
     const prava = drug === "pravastatin";
     const lova = drug === "lovastatin";
     const crclValid = Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
-    const renalBlocked = false; // Rosuvastatin remains selectable; known renal risks are surfaced as advisory warnings.
     const renalPending = pitava && !crclValid;
     const pitavaOutsideAceRange = pitava && crclValid && state.crcl < 15;
     const pitavaRenalDoseBand = pitava && crclValid && state.crcl >= 15 && state.crcl <= 60;
