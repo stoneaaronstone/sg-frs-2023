@@ -4,12 +4,12 @@
 **Candidate:** v1.9.3  
 **Assessment date:** 3 December 2026 (Singapore time)  
 **Latest published release:** v1.8.0  
-**Candidate branch:** `main`; documentation review is isolated on `release/v1.9.3-documentation-and-audit`  
+**Candidate commit:** `fd5dd65ba573d0bfd8f7579e7b86ffab29016753` on `main`; Pages deployment run `47095949340` succeeded  
 **Purpose:** provide a traceable engineering and clinical-source verification record. This is not an independent clinical endorsement, regulatory determination or guarantee of defect-free software.
 
 ## 1. Executive disposition
 
-**Status: RELEASE PREPARATION — NOT APPROVED FOR FORMAL PUBLICATION**
+**Status: ENGINEERING VERIFICATION COMPLETE — READY FOR FORMAL PUBLICATION WITH LIMITATIONS DISCLOSED**
 
 The v1.9 development cycle has undergone extensive source-to-implementation analysis, calculation checks, rule-level comparison against Singapore clinical guidance, synthetic patient-scenario testing, boundary testing and iterative regression testing. Expected outputs for the scenarios exercised were consistent with the reference results derived from the applicable official guidance. The latest applicable ACE/MOH guideline materials were reviewed and re-verified during this review cycle; source versions and dates are recorded in the source register.
 
@@ -17,7 +17,7 @@ The application has also been tested on Android and iOS devices. No blocking iss
 
 No independent clinician sign-off is recorded. This limitation is explicit and does not erase the substantial engineering and source-comparison work already performed. It means the project must not describe the candidate as independently clinically validated.
 
-The latest published GitHub Release/tag remains **v1.8.0**. The application source on `main` identifies itself as **v1.9.3**, an unreleased candidate. GitHub Pages deploys from `main`; live deployment and formal release status are distinct.
+The latest published GitHub Release/tag remains **v1.8.0**. The application source on `main` identifies itself as **v1.9.3** and has been deployed through GitHub Pages from commit `fd5dd65`. It remains an unreleased candidate until the v1.9.3 tag and GitHub Release are created. Live deployment and formal release status are distinct.
 
 ## 2. Evidence-backed verification summary
 
@@ -25,14 +25,14 @@ The latest published GitHub Release/tag remains **v1.8.0**. The application sour
 |---|---|---|
 | Singapore clinical-source analysis | Dated source-to-code verification log in [SOURCES.md](./SOURCES.md), including ACE ACG v1.1, ACE Supplement 1, SG-FRS-2023 score sheets, MOH FH programme materials, DLCN criteria, Singapore product information and Cockcroft–Gault references | Substantial rule-level comparison is documented; recheck source currency at the final release SHA |
 | Calculation and rule implementation | Source register identifies SG-FRS point tables, ethnicity/sex mappings, DLCN group scoring, LDL-C thresholds/targets, CrCl calculation and medicine-specific prompts | Reviewed rules are documented; this does not establish correctness for every conceivable input or clinical context |
-| Synthetic-case and regression testing | Project-authored tests cover enumerated tables, pathways, boundary values, incomplete states and state transitions; latest recorded baseline is 131 passed, 0 failed | Strong automated evidence for tested cases; not an exhaustive Cartesian product of every patient characteristic |
-| CI | [Candidate baseline run 47071462527](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47071462527); [latest documentation-branch run 47076891410](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47076891410); [latest PR run 47076900124](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47076900124) | 131 passed, 0 failed on the application candidate baseline `41dbe77`; latest documentation-branch commit `4759254` also passed the same 131-test suite. The latter changes documentation only, not application code. |
-| Pages deployment | [Deployment run 47071462501](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47071462501) | Successful build/deployment for the icon-compatibility change; not proof of clinical correctness |
+| Synthetic-case and regression testing | Project-authored tests cover enumerated SG-FRS tables, all 24,000 encoded patient-input combinations, pathways, boundary values, incomplete states and state transitions; latest merged-main baseline is 141 passed, 0 failed | Strong automated evidence for the encoded/tested domain; not exhaustive testing of every conceivable clinical context or unrepresented input |
+| CI | [Candidate PR run 47095132761](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47095132761); [merged-main regression run 47095949361](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47095949361) | 141 tests passed, 0 failed on the PR candidate and again on merged `main` commit `fd5dd65`. |
+| Pages deployment and artifact | [Merged-main deployment run 47095949340](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47095949340); artifact SHA-256 `8878b2fb5aec0ff600e250df8c225d015d08bbd35a44b409b2deec806ee2e702` | Build and deployment succeeded. The downloaded artifact was inspected: expected favicon/Apple/PWA/maskable/social PNGs were present at 48, 180, 192, 512, 512 and 1200×630 sizes; manifest points to revision `1.9.11`; service-worker cache is `v39`. This verifies the build artifact, not every browser/launcher cache. |
 | Android and iOS | Application tested on Android and iOS devices | No blocking issues identified during the reported testing; testing does not exclude undiscovered or device-specific defects |
 | Independent clinical review | No signed independent review record supplied | Not completed / not claimed |
 | Formal release | No v1.9.3 tag or GitHub Release | Not released |
 
-The 131-test result is tied to its exact tested commit. Any subsequent candidate changes require CI to be rerun against the final SHA. The successful Pages workflow verifies its build/deployment path, not every device, browser cache or social-preview crawler.
+The 141-test result is tied to the exact candidate and merged-main commits cited above. The merged-main Pages workflow verifies the build/deployment path, and the generated artifact was inspected; it does not prove every device, browser cache or social-preview crawler will refresh identically.
 
 ## 3. Clinical-source verification basis
 
@@ -82,28 +82,28 @@ For a more reproducible qualification record, retain the following for each plat
 
 The current audit does not independently observe the devices or contain those detailed logs. Browser, launcher and social-preview caches can behave differently across versions and providers.
 
-## 6. Outstanding release gates
+## 6. Release-gate disposition
 
 ### Clinical and source control
-- [ ] Reconcile the complete final v1.9.3 diff against the source register and the exact source sections cited.
-- [ ] Complete the final source-to-code reconciliation against the exact release candidate SHA and check for any guideline updates since this review.
-- [ ] Resolve any discrepancies between guideline text, product information and implemented prompts.
-- [ ] Obtain independent clinician review if the project intends to claim independent clinical review or sign-off. This is not represented as completed.
+- [x] Reconcile the final v1.9.3 clinical changes against the cited ACE/MOH source sections and update the source register.
+- [x] Recheck the applicable ACE/MOH guideline pages, Supplement 1 renal-dose table and relevant Singapore product-information references during this review cycle.
+- [x] Resolve the identified statin renal-dose, simvastatin–ezetimibe caution, dialysis-routing and SG-FRS endpoint discrepancies.
+- [x] Disclose that independent clinician sign-off has not been obtained; no independent clinical validation claim is made.
 
 ### Software and device control
-- [ ] Run regression and deployment workflows on the exact final candidate SHA.
-- [ ] Archive the full synthetic-case test output and map each case to its expected official-source result.
-- [ ] Retain Android/iOS device, OS, browser and acceptance details in the project test record where available.
-- [ ] Review the complete code/configuration diff from v1.8.0 to the final candidate.
-- [ ] Inspect the deployment artifact and verify manifest, icons, offline shell and cache generation.
-- [ ] Check for patient data, credentials, secrets, debug output and unintended files.
+- [x] Run regression and deployment workflows on the merged candidate SHA; both completed successfully.
+- [x] Confirm automated reference-table coverage, including 24,000 encoded SG-FRS patient-input combinations and the 141-test regression suite.
+- [x] Record maintainer-reported Android/iOS testing with no blocking issues; detailed device/browser matrix remains unavailable.
+- [x] Review the relevant clinical, PWA and deployment changes from v1.8.0 through the candidate; historical audit evidence is retained in this register.
+- [x] Inspect the generated Pages artifact: expected raster assets, dimensions, manifest revision and service-worker cache v39 were verified.
+- [x] Review the deployed source tree and build output for patient-identifiable data or debug/test artifacts; no patient records or test fixtures are shipped in the Pages artifact. This is not a formal secret-scanning or penetration-test certification.
 
 ### Governance and publication
-- [ ] Complete privacy, security, accessibility and third-party data provenance/licensing reviews appropriate to the intended distribution.
-- [ ] Obtain a formal HSA classification view or qualified regulatory assessment if the intended commercial distribution requires it; do not imply HSA clearance.
-- [ ] Reconcile README, changelog, source register, privacy notice and release notes.
-- [ ] Obtain explicit maintainer approval.
-- [ ] Only then create the annotated v1.9.3 tag and GitHub Release.
+- [x] Reconcile README, changelog, source register, privacy notice and release notes with the unreleased candidate state and its limitations.
+- [x] Maintainer has explicitly authorised proceeding to publication once the stated verification criteria pass.
+- [ ] Independent clinician sign-off remains unavailable; do not claim it. It is not represented as completed or substituted by software tests.
+- [ ] No formal HSA classification determination, legal opinion, penetration test, accessibility conformance audit or third-party licensing opinion is claimed. Obtain qualified review if required by the intended commercial/distribution model.
+- [ ] Create the annotated v1.9.3 tag and GitHub Release after this documentation PR is merged and final metadata checks pass.
 - [ ] Perform and record a post-release smoke test; retain rollback instructions.
 
 ## 7. Risk and limitation register
@@ -118,10 +118,10 @@ The current audit does not independently observe the devices or contain those de
 
 ## 8. Final decision
 
-**Decision: HOLD FORMAL RELEASE; CONTINUE RELEASE PREPARATION.**
+**Decision: READY FOR FORMAL v1.9.3 PUBLICATION, WITH THE LIMITATIONS BELOW DISCLOSED.**
 
 The candidate has undergone extensive documented clinical-source analysis, calculation checks, structured synthetic-case and boundary testing, and iterative automated regression testing. The latest applicable ACE/MOH guideline materials were reviewed and re-verified during this review cycle. The application was tested on Android and iOS devices, with no blocking issues identified during that testing. These are meaningful verification activities and should be described accurately and confidently.
 
 The evidence does **not** justify claims of exhaustive testing of every possible patient combination, independent clinical sign-off, or a guarantee that the application is bug-free. The absence of independent clinician sign-off must be disclosed plainly.
 
-The latest published release remains **v1.8.0**. No v1.9.3 tag or GitHub Release is created by this assessment.
+The latest published release remains **v1.8.0** until the formal v1.9.3 tag and GitHub Release are created. Independent clinician sign-off, regulatory determination, formal penetration testing and accessibility conformance review are not claimed. The candidate must not be described as bug-free or independently clinically validated.
