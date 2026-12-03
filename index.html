@@ -1156,7 +1156,7 @@
     <div class="helper-note">ACE emphasises checking adherence, tolerability and administration before intensification but does not define a universal minimum treatment duration. For this tool, an adequate trial is operationally defined as a stable regimen for at least 4 weeks, with reasonable adherence and a lipid profile measured after the change. This is an app convention, not an ACE-mandated interval; consider a longer interval when clinically appropriate.</div>
     <div class="field-note" id="currentTherapyPrompt" aria-live="polite">Enter the current regimen and confirm treatment duration, adherence and tolerability.</div>
   </section>
-
+  <div id="crclHostStatin"></div>
 
 <section class="card" id="ldlDecisionCard" hidden>
     <div class="field-header">
@@ -1178,7 +1178,6 @@
       <select id="treatmentMedication"><option value="">Select statin…</option></select>
     </div>
     <div class="helper-note" id="treatmentChoiceNote" aria-live="polite">Complete the assessment to generate treatment options.</div>
-    <div id="crclHostStatin"></div>
 
   </section>
 
@@ -1989,8 +1988,8 @@
       if (currentRegimenStatin === "rosuvastatin") {
         const doseLabel = currentDoseText || "dose not entered";
         if (!crclValid) {
-          currentRegimenSafety = "<strong>Current rosuvastatin regimen (" + doseLabel + "):</strong> CrCl has not been entered. Renal safety has not been assessed; CrCl entry is optional in this tool. If renal impairment is known or suspected, check current Singapore product information: CrCl &lt;60 mL/min — do not use doses above 20 mg/day; CrCl &lt;30 mL/min — contraindicated.";
-          renalClass = "pending";
+          currentRegimenSafety = "<strong>Current rosuvastatin regimen (" + doseLabel + "):</strong> CrCl has not been entered (optional). This tool does not require CrCl to review the current regimen; renal safety has not been assessed. If renal impairment is known or suspected, check current Singapore product information: CrCl &lt;60 mL/min — do not use doses above 20 mg/day; CrCl &lt;30 mL/min — contraindicated.";
+          renalClass = "";
         } else if (state.crclBand === "lt30") {
           currentRegimenSafety = "<strong>Current rosuvastatin regimen (" + doseLabel + "): CONTRAINDICATED.</strong> CrCl is &lt;30 mL/min. Do not continue the routine rosuvastatin regimen; urgently review with the prescriber and current product information.";
           renalClass = "danger";
