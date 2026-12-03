@@ -479,7 +479,9 @@ test("v1.9 TG module requires an explicit fibrate decision and applies formulati
   elements.tgStartFibrate.checked = true;
   elements.crclInput.value = "";
   functions.updateTriglycerideDecision();
-  assert.match(elements.tgDecisionOutput.innerHTML, /CrCl.*before selecting a fenofibrate formulation/i);
+  assert.match(elements.tgDecisionOutput.innerHTML, /renal function has not been assessed/i);
+  assert.match(elements.tgDecisionOutput.innerHTML, /145 mg nanoparticle tablet/i);
+  assert.doesNotMatch(elements.tgDecisionOutput.innerHTML, /Enter or calculate Cockcroft–Gault CrCl/i);
 
   elements.crclInput.value = "59";
   functions.updateTriglycerideDecision();
