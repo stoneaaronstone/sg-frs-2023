@@ -552,11 +552,22 @@ test("FH-specific cardiovascular risk assessment is disclosed only for the FH pa
 
   globals.state.excl.fh = false;
   functions.updateProgressiveDisclosure(true);
-  assert.equal(elements.fhRiskAssessment.hidden, false, "possible/probable/definite DLCN score activates FH target assessment without extra confirmation");
+  assert.equal(elements.fhRiskAssessment.hidden, true, "DLCN suspicion alone must not activate FH-specific targets");
+  assert.equal(elements.partABanner.hidden, false, "DLCN suspicion alone must preserve SG-FRS Part A");
+  assert.equal(elements.partAGrid.hidden, false, "DLCN suspicion alone must preserve SG-FRS inputs");
+  assert.equal(elements.enhancersCard.hidden, false, "DLCN suspicion alone must preserve Box A risk enhancers");
+  assert.equal(functions.isSgFrsNotApplicable(true), false, "possible/probable/definite DLCN is not an automatic SG-FRS exclusion");
 
+  globals.state.excl.fh = true;
+  functions.updateProgressiveDisclosure(false);
+  assert.equal(elements.fhRiskAssessment.hidden, false, "confirmed FH activates FH-specific target assessment");
+  assert.equal(elements.partABanner.hidden, true, "confirmed FH excludes SG-FRS Part A");
+
+  globals.state.excl.fh = false;
   globals.state.excl.ascvd = true;
   functions.updateProgressiveDisclosure(true);
   assert.equal(elements.fhRiskAssessment.hidden, true, "hide when ASCVD takes precedence over the FH target pathway");
+  assert.equal(functions.isSgFrsNotApplicable(true), true, "ASCVD remains an SG-FRS exclusion");
 });
 
 test("SG-FRS endpoint limitation is explicit: myocardial infarction and coronary death, not ischaemic stroke", () => {
@@ -575,7 +586,9 @@ test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () =
   ].map((condition) => renderSource.indexOf(condition));
   assert.ok(conditions.every((index) => index >= 0));
   assert.deepEqual([...conditions].sort((a, b) => a - b), conditions);
-  assert.match(inlineScript, /function isSgFrsNotApplicable[\s\S]*?state\.excl\.ascvd \|\| isFH \|\| state\.excl\.dm \|\| state\.excl\.ckd/);
+  assert.match(inlineScript, /function isSgFrsNotApplicable[\s\S]*?state\.excl\.ascvd \|\| confirmedFH \|\| state\.excl\.dm \|\| state\.excl\.ckd/);
+  assert.match(inlineScript, /const isFH = Boolean\(state\.excl\.fh\)/);
+  assert.match(inlineScript, /SG-FRS and Box A remain available while FH is unconfirmed/);
   const ascvdBranch = renderSource.slice(renderSource.indexOf("if (state.excl.ascvd)"), renderSource.indexOf("} else if (isFH)"));
   assert.match(ascvdBranch, /const acs = document\.getElementById\("ascvdAcs"\)\.checked/);
   assert.match(ascvdBranch, /targetMmol = acs \? 1\.4 : 1\.8/);

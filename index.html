@@ -2507,10 +2507,13 @@
     return Boolean(d.validUntreated && d.assessed && d.total >= 3);
   }
 
-  function isSgFrsNotApplicable(dlcnSuggestsFH = deriveDlcNTriggeredFH()) {
-    const isFH = Boolean(state.excl.fh || dlcnSuggestsFH);
+  function isSgFrsNotApplicable() {
+    // A DLCN score suggesting possible/probable/definite FH prompts clinical review;
+    // it is not, by itself, a clinician-confirmed diagnosis. Keep SG-FRS available
+    // until FH is confirmed, while retaining explicit exclusions for ASCVD, DM and CKD.
+    const confirmedFH = Boolean(state.excl.fh);
     const dialysisDependent = Boolean(document.getElementById("ckdDialysis")?.checked);
-    return Boolean(state.excl.ascvd || isFH || state.excl.dm || state.excl.ckd || dialysisDependent);
+    return Boolean(state.excl.ascvd || confirmedFH || state.excl.dm || state.excl.ckd || dialysisDependent);
   }
 
   function updateProgressiveDisclosure(probableOrDefiniteFH = deriveDlcNTriggeredFH()) {
@@ -2539,9 +2542,10 @@
     const fhJump = document.getElementById("workflowFhJump");
     if (fhJump) fhJump.hidden = !fhScreenTriggered;
     const dlcnSuggestsFH = Boolean(probableOrDefiniteFH);
-    const fhPathwayActive = Boolean(!state.excl.ascvd && (state.excl.fh || dlcnSuggestsFH));
+    const fhPathwayActive = Boolean(!state.excl.ascvd && state.excl.fh);
     const fhRiskAssessment = document.getElementById("fhRiskAssessment");
-    // FH-specific target modifiers are relevant only when the FH pathway applies.
+    // Apply FH-specific target modifiers only after clinician confirmation.
+    // A DLCN-derived suspicion remains visible as a review prompt, not an automatic FH target.
     // Keep the controls mounted so their values are preserved if the pathway changes.
     setSectionInteractiveHidden(fhRiskAssessment, !fhPathwayActive);
     const partABanner = document.getElementById("partABanner");
@@ -3304,14 +3308,16 @@
     const severeTreatedLdlReview = ldlTreatmentStatus === "treated" && ldl !== null && Number.isFinite(ldl) && ldl > 4.9;
     syncFhExpandedState();
     const probableOrDefiniteFH = deriveDlcNTriggeredFH();
-    const isFH = Boolean(state.excl.fh || probableOrDefiniteFH);
+    // DLCN ≥3 is a possible-FH screening signal, not automatic confirmation.
+    // Only the clinician-confirmed FH control activates the condition-specific FH pathway.
+    const isFH = Boolean(state.excl.fh);
 
     updateProgressiveDisclosure(probableOrDefiniteFH);
 
     const fhReviewAlert = document.getElementById("fhReviewAlert");
     if (probableOrDefiniteFH && !state.excl.fh) {
       fhReviewAlert.classList.add("show");
-      fhReviewAlert.innerHTML = `<strong>DLCN suggests ${dlcn.category.toLowerCase()} FH:</strong> Score ${dlcn.total}. This is a clinical assessment prompt, not a confirmed diagnosis. Review secondary causes, family history and clinical criteria. The app applies the FH management pathway for possible/probable/definite scores; clinician judgement may revise the classification.`;
+      fhReviewAlert.innerHTML = `<strong>DLCN suggests ${dlcn.category.toLowerCase()} FH:</strong> Score ${dlcn.total}. This is a clinical assessment prompt, not a confirmed diagnosis. Review secondary causes, family history and clinical criteria, and consider specialist referral. SG-FRS and Box A remain available while FH is unconfirmed. Confirm FH using clinical assessment before activating the FH-specific management pathway and target.`;
     } else {
       fhReviewAlert.classList.remove("show");
       fhReviewAlert.innerHTML = "";
