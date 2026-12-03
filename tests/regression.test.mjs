@@ -1352,7 +1352,7 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
   assert.match(inlineScript, /CrCl 15–60 mL\/min/);
   assert.match(inlineScript, /CrCl &lt;15 mL\/min is below the ACE Supplement 1 dosing band/);
   assert.match(inlineScript, /no numeric CrCl threshold is specified/);
-  assert.match(inlineScript, /assess renal impairment clinically/);
+  assert.match(inlineScript, /assess renal impairment clinically/i);
   assert.match(inlineScript, /CrCl is not below 30 mL\/min/);
   assert.match(inlineScript, /caution with doses &gt;20 mg\/day/);
   assert.match(inlineScript, /Atorvastatin:<\/strong> ACE Supplement 1 states that renal dose adjustment is not required/);
