@@ -445,7 +445,7 @@ test("v1.9 preview uses treatment-aware LDL-first FH routing", () => {
   assert.match(preview19Html, /const currentUntreatedSevere = ldlTreatmentStatus === "untreated"/);
   assert.match(preview19Html, /const untreated = historicalValue !== null/);
   assert.match(preview19Html, /therapyCard\.hidden = ldlTreatmentStatus !== "treated"/);
-  assert.match(preview19Html, /ascvdPartANote\.hidden = true/);
+  assert.doesNotMatch(preview19Html, /ascvdPartANote/);
 });
 
 test("clinical workflow jump navigation targets existing sections and hides inapplicable SG-FRS link", () => {
@@ -618,8 +618,8 @@ test("v1.9 preview places detailed clinical recommendations after medication and
   const previewScript = [...preview19Html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
     .find(match => match[2].includes("const SG_FRS_2023_DATA"))?.[2];
   assert.match(previewScript, /const recommendationReady = Boolean\(state\.excl\.ascvd \|\| isFH \|\| state\.excl\.dm/);
-  assert.match(previewScript, /topRecommendations\.hidden = !showTopRecommendations/);
-  assert.match(previewScript, /bottomRecommendations\.hidden = showTopRecommendations \|\| !recommendationReady/);
+  assert.match(previewScript, /topRecommendations\.hidden = true/);
+  assert.match(previewScript, /bottomRecommendations\.hidden = !recommendationReady/);
   assert.doesNotMatch(previewScript, /bullets\.push\(renal\.html\)/);
   assert.doesNotMatch(previewScript, /rosuvastatin-specific limits are shown above/);
 });
