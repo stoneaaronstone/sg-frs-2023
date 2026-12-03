@@ -826,7 +826,7 @@ test("statin interaction rules cap or block unsafe dose options", () => {
   assert.equal(functions.getStatinInteractionDoseRule("simvastatin", ["nirmatrelvir-ritonavir"]).blocked, true);
   assert.equal(functions.getStatinInteractionDoseRule("lovastatin", ["clarithromycin"]).blocked, true);
   assert.equal(functions.getStatinInteractionDoseRule("rosuvastatin", ["gemfibrozil"]).maxDoseMg, 10);
-  assert.equal(functions.getStatinInteractionDoseRule("atorvastatin", ["gemfibrozil"]).blocked, true);
+  assert.equal(functions.getStatinInteractionDoseRule("atorvastatin", ["gemfibrozil"]).blocked, false);
   assert.equal(functions.getStatinInteractionDoseRule("pitavastatin", ["erythromycin"]).maxDoseMg, 1);
   assert.match(inlineScript, /doseSelect\.disabled = Boolean\(drug && \(interactionRule\.blocked \|\| doses\.length === 0\)\)/);
   assert.match(inlineScript, /doses = doses\.filter\(\(dose\) =>/);
@@ -1482,4 +1482,56 @@ test("current rosuvastatin 5 mg can be assessed without CrCl", () => {
   functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
   assert.match(elements.treatmentStrategyOutput.innerHTML, /titrating rosuvastatin to 20 mg once daily/i);
   assert.doesNotMatch(elements.ldlDecisionOutput.innerHTML, /Renal assessment needed|CrCl required|enter or calculate CrCl/i);
+});
+
+
+test("FH/DLCN review prompt cannot overwrite the ACE Figure 1 exclusion routing notice", () => {
+  assert.match(html, /id="exclusionAlert"/);
+  assert.match(html, /id="fhReviewAlert" role="status"/);
+  assert.match(inlineScript, /const fhReviewAlert = document\.getElementById\("fhReviewAlert"\)/);
+  assert.match(inlineScript, /const exclusionAlert = document\.getElementById\("exclusionAlert"\)/);
+});
+
+test("statin dose parsing uses parseFloat for decimal dose strings", () => {
+  assert.match(inlineScript, /const currentDose = Number\.parseFloat\(doseText,?\s*\)/);
+  assert.doesNotMatch(inlineScript, /Number\.parseInt\(doseText/);
+});
+
+test("gemfibrozil raises a high-risk advisory without blanket-blocking non-rosuvastatin review", () => {
+  const objectValue = (name) => {
+    const marker = "const " + name + " =";
+    const start = inlineScript.indexOf(marker);
+    const open = inlineScript.indexOf("{", start);
+    const end = findBalancedBlock(inlineScript, open);
+    return vm.runInNewContext("(" + inlineScript.slice(open, end) + ")");
+  };
+  const arrayValue = (name) => {
+    const marker = "const " + name + " = new Set(";
+    const start = inlineScript.indexOf(marker);
+    const open = inlineScript.indexOf("[", start);
+    const end = findBalancedBlock(inlineScript, open);
+    return new Set(vm.runInNewContext("(" + inlineScript.slice(open, end) + ")"));
+  };
+  const { functions } = loadFunctions(["getStatinInteractionDoseRule"], {
+    ACE_STATIN_DOSE_RULES: objectValue("ACE_STATIN_DOSE_RULES"),
+    ACE_STATIN_AVOID_PAIRS: arrayValue("ACE_STATIN_AVOID_PAIRS")
+  });
+  assert.equal(functions.getStatinInteractionDoseRule("atorvastatin", ["gemfibrozil"]).blocked, false);
+  assert.match(inlineScript, /HIGH-RISK INTERACTION — avoid combining gemfibrozil with this statin where possible/);
+  assert.match(inlineScript, /Dose options remain visible for clinical review only/);
+  assert.equal(functions.getStatinInteractionDoseRule("simvastatin", ["clarithromycin"]).blocked, true);
+});
+
+test("Reset clears dynamically populated current statin dose options and hides the dose wrapper", () => {
+  const resetStart = inlineScript.indexOf('document.getElementById("resetBtn").addEventListener("click"');
+  const resetEnd = inlineScript.indexOf('document.getElementById("copyBtn").addEventListener("click"', resetStart);
+  const resetSource = inlineScript.slice(resetStart, resetEnd);
+  assert.match(resetSource, /currentStatinDose"\)\.innerHTML = '<option value="">Select dose…<\\/option>'/);
+  assert.match(resetSource, /currentStatinDoseWrap"\)\.hidden = true/);
+});
+
+test("concomitant medicine checkbox group uses fieldset and legend semantics", () => {
+  assert.match(html, /<fieldset class="medication-options" id="interactionMedicines">/);
+  assert.match(html, /<legend class="mini-lbl">Concomitant medicines \(select all that apply\)<\\/legend>/);
+  assert.doesNotMatch(html, /<label class="mini-lbl" for="interactionMedicines">/);
 });
