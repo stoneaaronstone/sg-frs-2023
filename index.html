@@ -2134,6 +2134,13 @@
     }
   }
 
+  function getAcePrimaryPreventionTarget(risk) {
+    if (!Number.isFinite(risk) || risk < 0) return null;
+    if (risk >= 10) return 1.8;
+    if (risk >= 5) return 2.6;
+    return 3.4;
+  }
+
   function getSgFrsAgeBandIndex(age) {
     const exactAge = Number(age);
     if (!Number.isInteger(exactAge) || exactAge < 20 || exactAge > 79) return null;
@@ -2898,7 +2905,7 @@
       treatmentPill = "Maximally tolerated";
       headline = "FH: Intensive Lipid-Lowering Pathway";
       bullets.push("<strong>ACE Recommendation 4:</strong> Use high-intensity or maximally-tolerated statin; add ezetimibe 10 mg daily if needed.");
-      bullets.push("<strong>Specialist evaluation:</strong> For suspected / undiagnosed FH (including a DLCN possible, probable or definite category), consider referral to a lipid specialist / relevant SOC for diagnostic review and treatment planning. If the patient is a Singapore Citizen / PR with a clearly documented LDL-C ≥5.5 mmol/L (including a documented historical pre-treatment result), consider referral to an MOH Genomic Assessment Centre under the National FH Genetic Testing Programme. If LDL-C is >4.9 but <5.5 mmol/L, do not refer to GAC solely for subsidised testing; consider specialist referral outside GAC if genetic testing may be beneficial. If a pathogenic / likely pathogenic variant is identified, discuss first-degree relative cascade testing. Consider PCSK9 monoclonal antibody or inclisiran if LDL-C remains ≥2.6 mmol/L despite maximally-tolerated statin plus ezetimibe.");
+      bullets.push("<strong>Specialist evaluation:</strong> For suspected / undiagnosed FH (including a DLCN possible, probable or definite category), consider referral to a lipid specialist / relevant SOC for diagnostic review and treatment planning. If the patient is a Singapore Citizen / PR with a clearly documented LDL-C ≥5.5 mmol/L (current or historical, regardless of treatment status), consider referral to an MOH Genomic Assessment Centre under the National FH Genetic Testing Programme. If LDL-C is >4.9 but <5.5 mmol/L, do not refer to GAC solely for subsidised testing; consider specialist referral outside GAC if genetic testing may be beneficial. If a pathogenic / likely pathogenic variant is identified, discuss first-degree relative cascade testing. Consider PCSK9 monoclonal antibody or inclisiran if LDL-C remains ≥2.6 mmol/L despite maximally-tolerated statin plus ezetimibe.");
       if (probableOrDefiniteFH && !state.excl.fh) bullets.push(`<strong>Automated flag:</strong> Minimum known DLCN score ${dlcn.total} (${dlcn.category} FH) meets the possible-FH threshold (≥3). ${dlcn.complete ? "Review the clinical details before coding or referral." : "Assessment is incomplete; missing domains are not scored as negative. Complete the assessment and review the clinical details before coding or referral."}`);
     } else if (state.excl.dm) {
       pathway = "DM";
@@ -2926,7 +2933,7 @@
     } else if (isSevereLdl) {
       pathway = "LDL-C >4.9";
       const highRiskScore = scoreReady && numericRisk > 20;
-      targetMmol = !scoreReady ? null : highRiskScore ? 1.8 : numericRisk >= 10 ? 2.6 : 3.4;
+      targetMmol = scoreReady ? getAcePrimaryPreventionTarget(numericRisk) : null;
       targetLabel = targetMmol === null
         ? "LDL-C >4.9 mmol/L and FH not established: complete SG-FRS / clinical risk assessment before assigning an LDL-C target"
         : `LDL-C >4.9 mmol/L and FH not established: use SG-FRS / clinical risk to guide target (reference < ${targetMmol.toFixed(1)} mmol/L)`;
@@ -2958,15 +2965,15 @@
       bullets.push("<strong>ACE Recommendation 5:</strong> Consider high-intensity or maximally-tolerated statin ± ezetimibe; address modifiable risk factors.");
     } else if (numericRisk >= 10) {
       pathway = "SG-FRS 10–20%";
-      targetMmol = 2.6;
-      targetLabel = "ACE target to consider: < 2.6 mmol/L (< 100 mg/dL)";
+      targetMmol = getAcePrimaryPreventionTarget(numericRisk);
+      targetLabel = "ACE target to consider: < 1.8 mmol/L (< 70 mg/dL)";
       treatmentPill = "Moderate intensity";
       headline = "Intermediate Risk: Consider Moderate-Intensity Statin";
       bullets.push("<strong>ACE Recommendation 6:</strong> Consider a moderate-intensity statin, especially if Box A risk enhancers are present.");
     } else if (numericRisk >= 5) {
       pathway = "SG-FRS 5–<10%";
-      targetMmol = 3.4;
-      targetLabel = "ACE target to consider: < 3.4 mmol/L (< 130 mg/dL)";
+      targetMmol = getAcePrimaryPreventionTarget(numericRisk);
+      targetLabel = "ACE target to consider: < 2.6 mmol/L (< 100 mg/dL)";
       treatmentPill = hasEnh ? "Risk-benefit discussion" : "Lifestyle + review";
       headline = hasEnh ? "Borderline Risk: Discuss Statin with Risk Enhancers" : "Borderline Risk: Lifestyle and Risk Review";
       bullets.push("<strong>ACE Recommendation 7:</strong> Consider a risk-benefit discussion for statin therapy if Box A risk enhancers are present.");
