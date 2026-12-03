@@ -293,6 +293,43 @@ test("SG-FRS score tables cover every encoded input combination and ethnicity", 
   assert.equal(combinations, 8000);
 });
 
+test("SG-FRS assessment helper returns the correct risk for every encoded patient-input combination", () => {
+  const data = loadScoreData();
+  const { functions } = loadFunctions(["calculateSgFrsAssessment"]);
+  let assessments = 0;
+  for (const sex of ["male", "female"]) {
+    for (let ageIdx = 0; ageIdx < 10; ageIdx += 1) {
+      for (let tcIdx = 0; tcIdx < 5; tcIdx += 1) {
+        for (let hdlIdx = 0; hdlIdx < 4; hdlIdx += 1) {
+          for (const smoker of ["non-smoker", "smoker"]) {
+            for (const bpTx of ["untreated", "treated"]) {
+              for (let sbpIdx = 0; sbpIdx < 5; sbpIdx += 1) {
+                for (const ethnicity of ["Chinese", "Malay", "Indian"]) {
+                  const input = { sex, ethnicity, ageIdx, tcIdx, hdlIdx, smoker, bpTx, sbpIdx };
+                  const result = functions.calculateSgFrsAssessment(input, data);
+                  const model = data[sex];
+                  const points = model.agePoints[ageIdx] + model.tcPoints[tcIdx][data.ageStratumMap[ageIdx]] +
+                    model.hdlPoints[hdlIdx] + (smoker === "smoker" ? model.smokerPoints[data.ageStratumMap[ageIdx]] : 0) +
+                    model.sbpPoints[bpTx][sbpIdx];
+                  const bounded = Math.max(model.minPoints, Math.min(model.maxPoints, points));
+                  const tableRisk = model.riskTable[String(bounded)][ethnicity];
+                  const expectedRisk = points > model.maxPoints ? `≥${tableRisk}` : tableRisk;
+                  assert.equal(result.scoreReady, true);
+                  assert.equal(result.totalPts, points);
+                  assert.equal(result.riskStr, expectedRisk,
+                    `${sex} age=${ageIdx} TC=${tcIdx} HDL=${hdlIdx} smoker=${smoker} BP=${bpTx} SBP=${sbpIdx} ethnicity=${ethnicity}`);
+                  assessments += 1;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  assert.equal(assessments, 24000);
+});
+
 test("SG-FRS-2023 point allocations and ethnicity-specific risk tables match the official ACE score sheets", () => {
   const data = JSON.parse(JSON.stringify(loadScoreData()));
   assert.deepEqual(data.ageStratumMap, [0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
