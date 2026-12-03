@@ -1404,3 +1404,35 @@ test("rosuvastatin is not hidden or blocked when CrCl is blank or a renal band i
   assert.match(inlineScript, /CrCl 30–59 mL\/min — ACE Supplement 1 advises not to use doses above 20 mg\/day[\s\S]*?remain visible/);
   assert.doesNotMatch(inlineScript, /Renal assessment needed:<\/strong> Enter or calculate CrCl before assessing rosuvastatin dose optimisation/);
 });
+
+test("current rosuvastatin regimen exposes the shared optional CrCl input outside hidden treatment options", () => {
+  const currentCard = html.indexOf('id="currentTherapyCard"');
+  const crclHost = html.indexOf('id="crclHostStatin"');
+  const decisionCard = html.indexOf('id="ldlDecisionCard"');
+  const optionsCard = html.indexOf('id="treatmentOptionsCard"');
+  const safetyCard = html.indexOf('id="medicationSafetyCard"');
+  assert.ok(currentCard < crclHost && crclHost < decisionCard, "CrCl host must be available beside the current regimen, not nested in a conditionally hidden card");
+  assert.ok(optionsCard < safetyCard && !html.slice(optionsCard, safetyCard).includes('id="crclHostStatin"'));
+  assert.match(inlineScript, /const current = document\.getElementById\("currentStatin"\)\?\.value \|\| ""/);
+  assert.match(inlineScript, /const context = tgNeedsCrcl \? "tg" : statinNeedsCrcl \? "statin" : ""/);
+  assert.match(inlineScript, /if \(!valid\)\);?/);
+  assert.match(inlineScript, /CrCl has not been entered \(optional\)\. This tool does not require CrCl to review the current regimen/);
+  assert.doesNotMatch(inlineScript, /Current rosuvastatin regimen[\s\S]{0,500}CrCl has not been entered[\s\S]{0,200}renalClass = "pending"/);
+});
+
+test("current rosuvastatin 5 mg can be assessed without CrCl", () => {
+  const elements = {
+    ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    currentTherapyCard: { hidden: true }, treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    currentStatin: { value: "rosuvastatin" }, currentStatinDose: { value: "5 mg" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false }, currentTherapyPrompt: { textContent: "" }
+  };
+  const globals = {
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate", state: { crclBand: null },
+    document: { getElementById: (id) => elements[id] }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /titrating rosuvastatin to 20 mg once daily/i);
+  assert.doesNotMatch(elements.ldlDecisionOutput.innerHTML, /Renal assessment needed|CrCl required|enter or calculate CrCl/i);
+});
