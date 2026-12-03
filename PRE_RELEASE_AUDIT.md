@@ -1,12 +1,13 @@
 # Pre-release audit report — v1.9-dev
 
 **Audit date:** 3 December 2026 (Singapore time)  
+**Audited source commit:** `45e512d0a1cf755ca27d1b6c68e722f769efe011`  
 **Branch:** `v1.9-dev`  
 **Purpose:** Pre-release verification; not a production release or clinical endorsement.
 
 ## Overall disposition
 
-**Automated software gate: PASS.** The latest completed run on the audited application logic reports **117 tests passed, 0 failed**. The SG-FRS calculation helper was exercised across all **24,000 encoded combinations** (8,000 combinations of sex, age band, TC, HDL, smoking, BP treatment and SBP, multiplied by the three supported ethnicity tables).
+**Development-branch automated software gate: PASS.** The latest completed run on the audited application logic reports **119 tests passed, 0 failed** (GitHub Actions run [47039882700](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47039882700)). The SG-FRS calculation helper was exercised across all **24,000 encoded combinations** (8,000 combinations of sex, age band, TC, HDL, smoking, BP treatment and SBP, multiplied by the three supported ethnicity tables).
 
 **Release disposition: NOT YET APPROVED FOR PUBLIC CLINICAL RELEASE.** No unresolved critical/high-severity defect was identified within the tested code paths after the fixes below. Independent clinician sign-off, real-device/browser acceptance, HSA qualification review and data-provenance/licensing confirmation remain open gates. Automated tests do not establish clinical validity or regulatory status.
 
@@ -66,6 +67,8 @@ Representative pathway simulations and source assertions cover:
 - Manifest references real icon files; PNG headers and dimensions verified as 192×192 and 512×512; SVG any/maskable assets retained.
 - All declared icons are included in the service-worker shell cache; development cache version is v28.
 - Service-worker code was statically reviewed for install precache, activation cleanup, network-first app-shell refresh and cached offline fallback.
+- Theme regression coverage verifies System as the default, explicit Light/Dark overrides, local preference persistence and system appearance changes; mobile theme control is compact at narrow viewport widths.
+- Preview deployment completed successfully (Pages run [47039907118](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47039907118)); this confirms deployment, not visual acceptance on a physical device.
 
 ## Defects found and corrected during this audit
 
@@ -76,11 +79,13 @@ Representative pathway simulations and source assertions cover:
 5. **Target equality wording:** exact equality is now labelled “at threshold”; the tool states that the target is strictly below that value.
 6. **PWA manifest compatibility:** standard 192×192 and 512×512 PNG icons are declared and precached alongside the SVG icons.
 7. **Documentation drift:** README, source register and changelog were reconciled with the FH routing, optional/non-blocking TG CrCl workflow, intensity-specific titration and PWA cache version.
+8. **Appearance preference:** Added System/Light/Dark appearance selection, local persistence for explicit overrides, live system-theme tracking and compact mobile control; 119-test suite passes.
 
 ## Remaining release gates
 
-- [ ] Independent clinician review and sign-off of actual displayed outputs using representative synthetic patient cases, especially FH/DLCN routing, DM/CKD intensity, dialysis, rosuvastatin/pitavastatin renal boundaries, fenofibrate formulation choice and interactions.
+- [ ] Independent clinician review and sign-off of actual displayed outputs using representative synthetic patient cases, especially clinician-confirmed FH bypass, suspected FH/DLCN routing, DM/CKD intensity, dialysis, rosuvastatin/pitavastatin renal boundaries, fenofibrate formulation choice and interactions.
 - [ ] Browser acceptance on current desktop browsers.
+- [ ] Resolve the separate `main`-branch regression run failure before merge: the 3 December preview-sync run (47039908807) failed 5 of 34 checks because the main-branch preview assertions expect stale version/footer/workflow-navigation text. The `v1.9-dev` suite is green; do not treat the main failure as a v1.9 clinical calculation failure, but do not merge with the main CI failure unresolved.
 - [ ] Real iOS Safari and Android Chrome installed-PWA acceptance: first install, icon rendering, online/offline transition, offline launch after successful precache, service-worker update from the previous cache and recovery after reconnecting.
 - [ ] Confirm HSA GL-07 R2 qualification for the app's exact intended use; do not assume non-medical-device status merely because ACE/MOH guidelines are referenced.
 - [ ] Confirm provenance and permitted use of SG-FRS numerical data and all third-party assets/materials before distribution.
@@ -89,6 +94,6 @@ Representative pathway simulations and source assertions cover:
 
 ## Conclusion
 
-The **v1.9 development candidate passes the automated software gate within the tested scope**. The discrete SG-FRS input space has been exhaustively exercised, and representative clinical pathway / threshold scenarios have regression coverage. This is not proof that every possible patient combination is safe or that the app is clinically validated.
+The **v1.9 development candidate passes its automated software gate within the tested scope (119/119)**. The discrete SG-FRS input space has been exhaustively exercised, and representative clinical pathway / threshold scenarios have regression coverage. The preview deployment completed successfully. A separate `main`-branch regression workflow remains red due to stale preview assertions and must be reconciled before merge. These results are not proof that every possible patient combination is safe or that the app is clinically validated.
 
 **Do not publish v1.9 as a clinical release yet.** The remaining blockers are independent clinical sign-off, target-device acceptance, HSA qualification review and data-use/provenance confirmation. Production application code has not been changed by this audit.
