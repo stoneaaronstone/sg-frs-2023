@@ -1783,7 +1783,8 @@
     const autoTriggered =
       (Number.isFinite(currentLdl) && currentLdl > 4.9 &&
         (ldlTreatmentStatus === "untreated" || ldlTreatmentStatus === "treated")) ||
-      (historicalUntreated && Number.isFinite(historicalLdl) && historicalLdl > 4.9);
+      (historicalUntreated && Number.isFinite(historicalLdl) && historicalLdl > 4.9) ||
+      deriveDlcNTriggeredFH();
     fhExpanded = resolveFhExpanded(autoTriggered, state.excl.fh, fhManualOverride);
     return fhExpanded;
   }
@@ -2539,7 +2540,7 @@
     // A high on-treatment LDL-C prompts FH / secondary-cause review, but is never
     // substituted for an untreated value in DLCN scoring. Historical GAC eligibility is assessed separately.
     // Confirmed FH enters management directly; do not reopen the diagnostic screening / DLCN workflow.
-    const fhScreenTriggered = Boolean(!state.excl.fh && (currentUntreatedSevere || currentTreatedSevere || historicalUntreatedSevere || fhManualOverride === true));
+    const fhScreenTriggered = Boolean(!state.excl.fh && (currentUntreatedSevere || currentTreatedSevere || historicalUntreatedSevere || probableOrDefiniteFH || fhManualOverride === true));
     const fhCard = document.getElementById("severeLdlCard");
     const fhBanner = document.getElementById("fhScreenBanner");
     setSectionInteractiveHidden(fhCard, !fhScreenTriggered);
