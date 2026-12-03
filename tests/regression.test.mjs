@@ -1609,6 +1609,26 @@ test("TG fenofibrate initiation takes priority for the shared CrCl card; otherwi
   assert.match(html, /id="tgStartFibrate"/);
 });
 
+test("known CrCl below 30 contraindication prevents routine rosuvastatin titration", () => {
+  const elements = {
+    currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true },
+    ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    currentStatin: { value: "rosuvastatin" }, currentStatinDose: { value: "5 mg" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+    currentTherapyPrompt: { textContent: "" }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
+    state: { crclBand: "lt30" }, document: { getElementById: id => elements[id] }
+  });
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
+  assert.match(elements.ldlDecisionOutput.innerHTML, /Rosuvastatin is contraindicated at CrCl &lt;30 mL\/min/);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /Do not increase rosuvastatin/);
+  assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /titrating rosuvastatin to 20 mg/i);
+  assert.equal(elements.treatmentOptionsCard.hidden, false, "the alternative-treatment review remains available");
+});
+
 test("current rosuvastatin 5 mg can be assessed without CrCl", () => {
   const elements = {
     ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
