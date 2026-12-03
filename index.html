@@ -2679,7 +2679,7 @@
       output.innerHTML = result;
       return;
     }
-    if (crclRaw === "") {
+    if (crcl === null) {
       result += "<br><br><strong>Renal function not assessed in this tool:</strong> CrCl is optional and does not block this pathway. Fenofibrate formulation and dose must be checked against current renal function, the exact Singapore product information and local formulary before prescribing. If renal impairment is known or suspected, assess renal function first.";
       result += "<br><br><strong>Formulation options for clinician review (not interchangeable):</strong> ACE Supplement 1 lists fenofibrate 145 mg nanoparticle tablet once daily or micronised 160 mg once daily with food for appropriate renal function. These are examples only; do not assume renal suitability when CrCl is unknown.";
       if (onStatin) result += "<br><br><strong>Concomitant statin:</strong> Fenofibrate is preferred over gemfibrozil if a fibrate is required because of lower interaction risk. Monitor for muscle symptoms, liver transaminases and renal function; verify product-specific interactions.";
