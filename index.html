@@ -2582,6 +2582,15 @@
       return;
     }
     const highIntensityRequiredByPathway = /maximally tolerated|high-intensity/i.test(treatmentPill || "");
+    if (!highIntensityRequiredByPathway) {
+      // Do not automatically escalate atorvastatin or rosuvastatin beyond
+      // moderate-intensity doses when ACE recommends at least / moderate intensity.
+      const moderateIntensityCeilings = {
+        atorvastatin: 20, rosuvastatin: 10, simvastatin: 40,
+        pravastatin: 80, pitavastatin: 4, lovastatin: 80
+      };
+      maxDose = Math.min(maxDose, moderateIntensityCeilings[statin] ?? maxDose);
+    }
     if (highIntensityNotTolerated && highIntensityRequiredByPathway) maxDose = currentDose;
     const highIntensityRequired = highIntensityRequiredByPathway && !highIntensityNotTolerated;
     const currentHighIntensity = (statin === "atorvastatin" && currentDose >= 40) || (statin === "rosuvastatin" && currentDose >= 20);
