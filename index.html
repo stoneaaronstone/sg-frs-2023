@@ -2698,7 +2698,9 @@
     const selectedInteractionMedicines = typeof document.querySelectorAll === "function"
       ? Array.from(document.querySelectorAll("#interactionMedicines input:checked")).map((input) => input.value)
       : [];
-    const interactionRule = getStatinInteractionDoseRule(statin, selectedInteractionMedicines);
+    const interactionRule = typeof getStatinInteractionDoseRule === "function"
+      ? getStatinInteractionDoseRule(statin, selectedInteractionMedicines)
+      : { blocked: false, maxDoseMg: null, notes: [] };
     const highIntensityNotTolerated = document.getElementById("currentHighIntensityNotTolerated").checked;
     const renalBand = typeof state !== "undefined" ? state.crclBand : null;
     const renalCrcl = typeof state !== "undefined" ? state.crcl : null;
