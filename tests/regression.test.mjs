@@ -426,7 +426,7 @@ test("v1.9 development preview is isolated from the released application", () =>
   assert.match(preview19Html, /<div class="subtitle">v1\.9-dev PREVIEW/);
   assert.match(preview19Html, /Independent, unofficial clinical decision-support tool/);
   assert.match(preview19Html, /<meta name="robots" content="noindex, nofollow"/);
-  assert.match(preview19Sw, /const CACHE_NAME = "sg-frs-preview-v1\.9-9"/);
+  assert.match(preview19Sw, /const CACHE_NAME = "sg-frs-preview-v1\.9-24"/);
   assert.match(preview19Manifest.description, /Development preview only/);
   assert.match(preview19Manifest.scope, /^\.\//);
   assert.doesNotMatch(html, /v1\.9-dev PREVIEW/);
@@ -441,7 +441,7 @@ test("v1.9 preview uses treatment-aware LDL-first FH routing", () => {
   const currentTherapy = preview19Html.indexOf('id="currentTherapyCard"');
   assert.ok(conditions < ldl && ldl < fh && fh < sgfrs && sgfrs < recommendation && recommendation < currentTherapy);
   assert.doesNotMatch(preview19Html, /id="openUntreatedLdlBtn"/);
-  assert.match(preview19Html, /previousLdlPanel\.hidden = !\(valid && ldlTreatmentStatus === "treated"\)/);
+  assert.match(preview19Html, /previousLdlPanel\) previousLdlPanel\.hidden = !\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\)/);
   assert.match(preview19Html, /const currentUntreatedSevere = ldlTreatmentStatus === "untreated"/);
   assert.match(preview19Html, /const untreated = historicalValue !== null/);
   assert.match(preview19Html, /therapyCard\.hidden = ldlTreatmentStatus !== "treated"/);
@@ -617,7 +617,7 @@ test("v1.9 preview places detailed clinical recommendations after medication and
   assert.match(preview19Html, /7 · TG \(optional\)/);
   const previewScript = [...preview19Html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
     .find(match => match[2].includes("const SG_FRS_2023_DATA"))?.[2];
-  assert.match(previewScript, /state\.excl\.dm && ldl === null/);
+  assert.match(previewScript, /const recommendationReady = Boolean\(state\.excl\.ascvd \|\| isFH \|\| state\.excl\.dm/);
   assert.match(previewScript, /topRecommendations\.hidden = !showTopRecommendations/);
   assert.match(previewScript, /bottomRecommendations\.hidden = showTopRecommendations \|\| !recommendationReady/);
   assert.doesNotMatch(previewScript, /bullets\.push\(renal\.html\)/);
