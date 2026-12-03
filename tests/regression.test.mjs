@@ -1215,7 +1215,7 @@ test("CrCl calculator is embedded contextually in the statin or TG component, ne
   assert.doesNotMatch(html, /href="#crclCard"/);
   assert.match(inlineScript, /function updateCrclContext\(\)/);
   assert.match(inlineScript, /tg > 4\.5 && tg < 10/);
-  assert.match(inlineScript, /const context = tgNeedsCrcl \? "tg" : statinNeedsCrcl \? "statin" : ""/);
+  assert.match(inlineScript, /const context = statinNeedsCrcl \? "statin" : tgNeedsCrcl \? "tg" : ""/);
   assert.match(inlineScript, /card\.dataset\.context = context/);
   assert.match(inlineScript, /classList\.toggle\("open", !valid\)/);
 });
@@ -1414,9 +1414,15 @@ test("current rosuvastatin regimen exposes the shared optional CrCl input outsid
   assert.ok(currentCard < crclHost && crclHost < decisionCard, "CrCl host must be available beside the current regimen, not nested in a conditionally hidden card");
   assert.ok(optionsCard < safetyCard && !html.slice(optionsCard, safetyCard).includes('id="crclHostStatin"'));
   assert.match(inlineScript, /const current = document\.getElementById\("currentStatin"\)\?\.value \|\| ""/);
-  assert.match(inlineScript, /const context = tgNeedsCrcl \? "tg" : statinNeedsCrcl \? "statin" : ""/);
+  assert.match(inlineScript, /const context = statinNeedsCrcl \? "statin" : tgNeedsCrcl \? "tg" : ""/);
   assert.match(inlineScript, /CrCl has not been entered \(optional\)\. This tool does not require CrCl to review the current regimen/);
   assert.doesNotMatch(inlineScript, /Current rosuvastatin regimen[\s\S]{0,500}CrCl has not been entered[\s\S]{0,200}renalClass = "pending"/);
+});
+
+test("current rosuvastatin keeps the shared CrCl card in the statin section when TG also needs CrCl", () => {
+  assert.match(inlineScript, /const context = statinNeedsCrcl \? "statin" : tgNeedsCrcl \? "tg" : ""/);
+  assert.ok(html.indexOf('id="crclHostStatin"') < html.indexOf('id="crclHostTg"'));
+  assert.match(inlineScript, /const host = context === "statin" \? document\.getElementById\("crclHostStatin"\)/);
 });
 
 test("current rosuvastatin 5 mg can be assessed without CrCl", () => {
