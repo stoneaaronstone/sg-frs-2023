@@ -917,7 +917,7 @@
   <div class="header-top">
     <div>
       <h1>SG-FRS-2023 Cardiovascular Risk Calculator</h1>
-      <div class="subtitle">v1.9.0 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (updated ACE guidance)</div>
+      <div class="subtitle">v1.9.1 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (updated ACE guidance)</div>
     </div>
     <div class="header-actions">
       <button type="button" class="btn-sm theme-toggle-btn" id="themeToggleBtn" aria-label="Colour theme: System. Activate to switch to Light." title="Colour theme: System (tap to change)">◐ Auto</button>
@@ -1229,11 +1229,11 @@
     <section class="card rx-card" id="rxCard" hidden>
     <div class="field-header">
       <span class="field-title">LDL-C Target Recommendation</span>
-      <span class="pt-pill" id="rxIntensityPill">Lifestyle First</span>
+      <span class="pt-pill" id="rxIntensityPill">Incomplete</span>
     </div>
-    <div class="rx-heading" id="rxHeadline">Focus on Lifestyle Intervention</div>
-    <div class="rx-target" id="rxTarget">Ideal LDL-C Target: &lt; 3.4 mmol/L (&lt; 130 mg/dL)</div>
-    <div class="field-note pathway-tag" id="rxPathwayLabel">ACE pathway: SG-FRS</div>
+    <div class="rx-heading" id="rxHeadline">Complete Required Risk Inputs</div>
+    <div class="rx-target" id="rxTarget">No LDL-C target displayed until the required assessment is complete.</div>
+    <div class="field-note pathway-tag" id="rxPathwayLabel">ACE pathway: pending assessment</div>
     <div class="clinical-recommendation-details" id="clinicalRecommendationTop" hidden></div>
 
   </section>
@@ -1381,13 +1381,13 @@
     <div class="crcl-panel" id="crclPanel">
       <div class="grid-2">
         <div>
-          <label class="mini-lbl" for="cgAge">Age (auto-synced from Step 0)</label>
-          <input type="number" id="cgAge" min="18" max="120" placeholder="Complete Step 0 age" readonly />
+          <label class="mini-lbl" for="cgAge">Age (auto-synced from Step 1)</label>
+          <input type="number" id="cgAge" min="18" max="120" placeholder="Complete Step 1 age" readonly />
         </div>
         <div>
-          <label class="mini-lbl" for="cgSex">Sex (auto-synced from Step 0)</label>
+          <label class="mini-lbl" for="cgSex">Sex (auto-synced from Step 1)</label>
           <select id="cgSex" disabled>
-            <option value="">Select in Step 0</option>
+            <option value="">Select in Step 1</option>
             <option value="male">Male (1.00)</option>
             <option value="female">Female (0.85)</option>
           </select>
@@ -1471,7 +1471,7 @@
       <p><strong>Disclaimer:</strong> Independent, unofficial clinical decision-support tool. It does not replace clinical judgement, secondary-cause evaluation, full drug-interaction screening, current Singapore product information or local formulary checks. Confirm indication, patient factors, contraindications and monitoring before prescribing. Do not enter patient identifiers.</p>
       <p><strong>Interaction checker limitation:</strong> The interaction panel covers selected ACE-listed interactions only. Reconcile the full medication list and check a comprehensive interaction resource; medicines not listed may still interact. It is not a medication-reconciliation attestation or prescribing gate.</p>
       <p><strong>Browser compatibility:</strong> Safari 14+ (iOS/iPadOS 14+), Chrome 67+, Edge 79+, or Firefox 68+. Older browsers may not support the exact-decimal Cockcroft–Gault calculation.</p>
-      <p>App v1.9.0 · Do not enter patient-identifiable information.</p>
+      <p>App v1.9.1 · Do not enter patient-identifiable information.</p>
       <button type="button" class="install-footer-link" id="showInstallHelpBtn" style="display:none;">Install this app</button>
     </div>
   </details>
@@ -1595,7 +1595,7 @@
     new ResizeObserver(syncStickyHeaderOffset).observe(stickyHeader);
   }
 
-  const APP_VERSION = "v1.9.0";
+  const APP_VERSION = "v1.9.1";
 
   function resolveThemeAppearance(mode, systemPrefersDark) {
     return mode === "system" ? (systemPrefersDark ? "dark" : "light") : mode;
@@ -1997,8 +1997,8 @@
     const statinNeedsCrcl = [drug, current].some(statin =>
       ["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"].includes(statin)
     );
-    // When the clinician elects to start a fibrate, show the shared CrCl tool in the TG pathway.
-    const context = tgNeedsCrcl ? "tg" : statinNeedsCrcl ? "statin" : "";
+    // Prefer Step 6 when a selected/current statin has renal-dose considerations; otherwise show the same shared CrCl tool in Step 7 for fibrate initiation.
+    const context = statinNeedsCrcl ? "statin" : tgNeedsCrcl ? "tg" : "";
     const host = context === "statin" ? document.getElementById("crclHostStatin")
       : context === "tg" ? document.getElementById("crclHostTg") : null;
     if (!context || !host) {
