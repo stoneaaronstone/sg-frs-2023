@@ -1175,8 +1175,8 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
   assert.match(inlineScript, /CrCl is not below 30 mL\/min/);
   assert.match(inlineScript, /caution with doses &gt;20 mg\/day/);
   assert.match(inlineScript, /Atorvastatin:<\/strong> ACE Supplement 1 states that renal dose adjustment is not required/);
-  assert.match(inlineScript, /Simvastatin \+ ezetimibe:<\/strong> ACE advises caution with simvastatin doses above 20 mg\/day if eGFR is &lt;60 mL\/min\/1\.73 m²/);
-  assert.match(inlineScript, /Current simvastatin \+ ezetimibe regimen/);
+  assert.match(inlineScript, /If used with ezetimibe and eGFR is &lt;60 mL\/min\/1\.73 m², ACE advises caution with simvastatin doses above 20 mg\/day/);
+  assert.match(inlineScript, /currentRegimenStatin === "simvastatin"/);
   assert.match(inlineScript, /Cockcroft–Gault CrCl is not interchangeable with eGFR/);
   assert.match(inlineScript, /if \(rosu && crclValid && state\.crclBand === "lt30"\) \{\s*doses = \[\];/);
   assert.match(inlineScript, /state\.crclBand === "30to59"[\s\S]*?Number\.parseFloat\(dose\) <= 20/);
