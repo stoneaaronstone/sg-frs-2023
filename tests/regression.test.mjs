@@ -2008,9 +2008,9 @@ test("v1.9.2 does not display default SG-FRS component points before the full sc
 test("browser favicon and installed-app icons use restored Material-style SVG artwork", () => {
   assert.ok(html.includes('rel="icon" href="./favicon.svg?v=1.9.9" type="image/svg+xml"'));
   assert.ok(html.includes('rel="shortcut icon" href="./favicon.svg?v=1.9.9"'));
-  assert.ok(html.includes('href="icon.svg?v=1.9.9"'));
+  assert.ok(html.includes('rel="apple-touch-icon" href="./icon.svg?v=1.9.9"'));
   assert.deepEqual(manifest.icons.map(icon => icon.src), ["./icon.svg?v=1.9.9", "./icon-maskable.svg?v=1.9.9"]);
   assert.match(sw, /sg-frs-2023-v37/);
-  assert.match(sw, /favicon\.svg\?v=1\.9\.8/);
-  assert.match(sw, /icon-maskable\.svg\?v=1\.9\.8/);
+  assert.match(sw, /favicon\.svg\?v=1\.9\.9/);
+  assert.match(sw, /icon-maskable\.svg\?v=1\.9\.9/);
 });
