@@ -9,6 +9,8 @@
 ## [1.9.2] — 3 December 2026
 
 ### Clinical workflow polish
+- Keep all SG-FRS component-point badges neutral (`—`) until the complete required risk-input set is valid; prevent default or partial points from appearing beside unselected inputs.
+- Bump the service-worker cache to v32 so returning PWA users fetch the updated v1.9.2 app shell.
 - Move the previous / historical LDL-C input directly below the treated / untreated selector so clinicians can enter a documented baseline without scrolling back to the LDL-C field.
 - Hide the statin renal guidance box when the selected/current regimen has no renal guidance content, preventing an empty bordered strip when only a non-renal interaction warning applies.
 - Preserve the simvastatin–amlodipine interaction ceiling (20 mg/day) and its dose-exceeded warning; this patch does not make the existing 40 mg regimen acceptable or change clinical thresholds.
