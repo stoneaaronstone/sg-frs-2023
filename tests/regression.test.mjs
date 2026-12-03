@@ -639,7 +639,8 @@ test("v1.9 does not recommend escalation above the app's recorded statin dose ce
   };
   const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
   functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
-  assert.match(elements.ldlDecisionOutput.innerHTML, /exceeds the app's usual or renal dose ceiling/i);
+  assert.match(elements.ldlDecisionOutput.innerHTML, /above this tool's routine dose ceiling/i);
+  assert.match(elements.ldlDecisionOutput.innerHTML, /not an assertion that 40 mg is categorically contraindicated/i);
   assert.match(elements.treatmentStrategyOutput.innerHTML, /Safety review required/i);
   assert.equal(elements.treatmentOptionsCard.hidden, true);
 });
