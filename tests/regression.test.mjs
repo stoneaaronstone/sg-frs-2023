@@ -2326,6 +2326,24 @@ test("current-regimen optimiser respects ACE interaction caps, avoid advice and 
   assert.match(atorvastatinWithGemfibrozil.treatmentStrategyOutput.innerHTML, /alternative statin or add-on therapy/i);
 
 
+  const simvastatinAt20WithEzetimibe = runCase({
+    statin: "simvastatin",
+    dose: 20,
+    ezetimibe: true
+  });
+  assert.match(simvastatinAt20WithEzetimibe.ldlDecisionOutput.innerHTML, /ACE conditional caution/i);
+  assert.match(simvastatinAt20WithEzetimibe.ldlDecisionOutput.innerHTML, /eGFR is not captured here/i);
+  assert.match(simvastatinAt20WithEzetimibe.ldlDecisionOutput.innerHTML, /not a hard dose cap/i);
+  assert.match(simvastatinAt20WithEzetimibe.treatmentStrategyOutput.innerHTML, /Confirm eGFR/i);
+  assert.doesNotMatch(simvastatinAt20WithEzetimibe.treatmentStrategyOutput.innerHTML, /increase simvastatin/i);
+
+  const simvastatinAt10WithEzetimibe = runCase({
+    statin: "simvastatin",
+    dose: 10,
+    ezetimibe: true
+  });
+  assert.match(simvastatinAt10WithEzetimibe.treatmentStrategyOutput.innerHTML, /increasing simvastatin from 10 mg to 20 mg/i);
+
   const simvastatinAt20 = runCase({
     statin: "simvastatin",
     dose: 20,
