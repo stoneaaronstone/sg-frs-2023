@@ -2157,7 +2157,7 @@
         renalHtml = "<strong>Pitavastatin renal dose applied:</strong> CrCl 15–60 mL/min — start 1 mg once daily; maximum 2 mg once daily. The 4 mg option is removed.";
       } else if (state.crclBand === "lt30") {
         renalClass = "danger";
-        renalHtml = "<strong>Pitavastatin:</strong> CrCl &lt;30 mL/min is outside the ACE Supplement 1 dosing band (15–60). No automatic dose options are shown; verify current Singapore product information and seek appropriate clinical/pharmacy advice.";
+        renalHtml = "<strong>Pitavastatin:</strong> CrCl &lt;15 mL/min is below the ACE Supplement 1 dosing band (15–60). No automatic dose options are shown; verify current Singapore product information and seek appropriate clinical/pharmacy advice.";
       } else {
         renalClass = "";
         renalHtml = "<strong>Pitavastatin:</strong> CrCl ≥60 mL/min — ACE Supplement 1 does not specify a renal dose reduction. Standard dose range may be considered, subject to other patient factors.";
@@ -2251,7 +2251,7 @@
     else if (pitava && !crclValid) { doseStatus.textContent = "CrCl not entered. Pitavastatin dose options remain available according to the recommended intensity; renal safety has not been assessed. ACE renal-dose guidance applies if CrCl is 15–60 mL/min."; dosePill.textContent = "Renal review optional"; }
     else if (rosu && !crclValid) { doseStatus.textContent = "CrCl not entered. Dose options are shown according to the recommended statin intensity; renal safety has not been assessed. Review renal function if known or clinically indicated."; dosePill.textContent = "Renal review optional"; }
     else if (rosu && state.crclBand === "lt30") { doseStatus.textContent = "Contraindicated: ACE Supplement 1 lists rosuvastatin as contraindicated at CrCl below 30 mL/min. No dose options are offered."; dosePill.textContent = "Contraindicated"; }
-    else if (pitavaOutsideAceRange) { doseStatus.textContent = "CrCl below 30 mL/min is outside the ACE pitavastatin dosing band. Verify current product information; no dose options are offered."; dosePill.textContent = "Review required"; }
+    else if (pitavaOutsideAceRange) { doseStatus.textContent = "CrCl below 15 mL/min is below the ACE pitavastatin dosing band. Verify current product information; no dose options are offered."; dosePill.textContent = "Review required"; }
     else if (interactionRule.blocked) { doseStatus.textContent = "Do not proceed with this statin–medicine combination. Select an alternative statin or resolve the interacting medicine and recheck current product information."; dosePill.textContent = "Interaction block"; }
     else if (interactionRule.maxDoseMg !== null && doses.length === 0) { doseStatus.textContent = "No dose in the recommended shortlist is within the interaction-related maximum of " + interactionRule.maxDoseMg + " mg/day. Select an alternative statin or review the interacting medicine."; dosePill.textContent = "Dose limit — no safe option"; }
     else if (interactionRule.maxDoseMg !== null) { doseStatus.textContent = "Interaction-related dose limit: maximum " + interactionRule.maxDoseMg + " mg/day. " + interactionRule.notes.join(" "); dosePill.textContent = "Interaction dose cap"; }
