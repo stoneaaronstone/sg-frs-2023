@@ -623,11 +623,11 @@ test("v1.9.2 release versions, manifest assets and orientation are aligned", () 
   assert.ok(changelog.includes('## [1.8.0] - 2026-12-02'));
   assert.match(sources, /Application source reviewed:\*\* `?v1\.9-dev`?(?: development branch| commit )/);
   assert.ok(sw.includes('Application version: v1.9.3'));
-  assert.ok(sw.includes('Service worker version: v36'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v36"'));
+  assert.ok(sw.includes('Service worker version: v37'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v37"'));
   assert.equal(manifest.orientation, "any");
-  assert.ok(manifest.icons.some(icon => icon.src === "./icon.svg?v=1.9.8" && icon.type === "image/svg+xml" && icon.purpose === "any"));
-  assert.ok(manifest.icons.some(icon => icon.src === "./icon-maskable.svg?v=1.9.8" && icon.type === "image/svg+xml" && icon.purpose === "maskable"));
+  assert.ok(manifest.icons.some(icon => icon.src === "./icon.svg?v=1.9.9" && icon.type === "image/svg+xml" && icon.purpose === "any"));
+  assert.ok(manifest.icons.some(icon => icon.src === "./icon-maskable.svg?v=1.9.9" && icon.type === "image/svg+xml" && icon.purpose === "maskable"));
   for (const icon of manifest.icons) {
     assert.ok(existsSync(path.join(root, icon.src.replace(/^\.\//, "").split("?")[0])), icon.src);
   }
@@ -701,8 +701,8 @@ test("v1.9 TG module requires an explicit fibrate decision and applies formulati
 
 test("PWA manifest uses the restored current SVG app icons", () => {
   assert.equal(manifest.icons.length, 2);
-  assert.deepEqual(manifest.icons.map(icon => icon.src), ["./icon.svg?v=1.9.8", "./icon-maskable.svg?v=1.9.8"]);
-  assert.ok(sw.includes("icon.svg?v=1.9.8") && sw.includes("icon-maskable.svg?v=1.9.8"));
+  assert.deepEqual(manifest.icons.map(icon => icon.src), ["./icon.svg?v=1.9.9", "./icon-maskable.svg?v=1.9.9"]);
+  assert.ok(sw.includes("icon.svg?v=1.9.9") && sw.includes("icon-maskable.svg?v=1.9.9"));
   for (const asset of ["icon.svg", "icon-maskable.svg", "favicon.svg"]) assert.equal(existsSync(path.join(root, asset)), true);
 });
 
@@ -1972,7 +1972,7 @@ test("v1.9.2 places historical LDL immediately after treatment status and suppre
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\)/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.3"/);
-  assert.match(sw, /sg-frs-2023-v36/);
+  assert.match(sw, /sg-frs-2023-v37/);
 });
 
 
@@ -2001,16 +2001,16 @@ test("v1.9.2 does not display default SG-FRS component points before the full sc
   assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
   assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
   assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
-  assert.match(sw, /sg-frs-2023-v36/);
+  assert.match(sw, /sg-frs-2023-v37/);
 });
 
 
 test("browser favicon and installed-app icons use restored Material-style SVG artwork", () => {
-  assert.ok(html.includes('rel="icon" href="./favicon.svg?v=1.9.8" type="image/svg+xml"'));
-  assert.ok(html.includes('rel="shortcut icon" href="./favicon.svg?v=1.9.8"'));
-  assert.ok(html.includes('href="icon.svg?v=1.9.8"'));
-  assert.deepEqual(manifest.icons.map(icon => icon.src), ["./icon.svg?v=1.9.8", "./icon-maskable.svg?v=1.9.8"]);
-  assert.match(sw, /sg-frs-2023-v36/);
+  assert.ok(html.includes('rel="icon" href="./favicon.svg?v=1.9.9" type="image/svg+xml"'));
+  assert.ok(html.includes('rel="shortcut icon" href="./favicon.svg?v=1.9.9"'));
+  assert.ok(html.includes('href="icon.svg?v=1.9.9"'));
+  assert.deepEqual(manifest.icons.map(icon => icon.src), ["./icon.svg?v=1.9.9", "./icon-maskable.svg?v=1.9.9"]);
+  assert.match(sw, /sg-frs-2023-v37/);
   assert.match(sw, /favicon\.svg\?v=1\.9\.8/);
   assert.match(sw, /icon-maskable\.svg\?v=1\.9\.8/);
 });
