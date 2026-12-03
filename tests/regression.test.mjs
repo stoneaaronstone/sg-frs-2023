@@ -594,19 +594,19 @@ test("reset clears v1.9 LDL treatment workflow selections", () => {
 });
 
 test("v1.9.0 release versions, manifest assets and orientation are aligned", () => {
-  assert.match(inlineScript, /const APP_VERSION = "v1\\.9.0"/);
-  assert.match(html, /<div class="subtitle">v1\\.9.0/);
-  assert.match(html, /App v1\\.9.0 · Do not enter patient-identifiable information/);
+  assert.match(inlineScript, /const APP_VERSION = "v1\.9.0"/);
+  assert.match(html, /<div class="subtitle">v1\.9.0/);
+  assert.match(html, /App v1\.9.0 · Do not enter patient-identifiable information/);
   assert.match(previewHtml, /<div class="subtitle">v1\.8-dev PREVIEW/);
   assert.match(previewHtml, /Independent, unofficial tool · App v1\.8-dev PREVIEW/);
   assert.doesNotMatch(html, /v1\.7\.27/);
   assert.doesNotMatch(previewHtml, /v1\.7\.27/);
-  assert.match(readme, /Latest released version:\\*\\* v1\\.9\\.0/);
-  assert.doesNotMatch(readme, /Development branch:\\*\\* `v1\\.9-dev`/);
+  assert.match(readme, /Latest released version:\\*\\* v1\.9\\.0/);
+  assert.doesNotMatch(readme, /Development branch:\\*\\* `v1\.9-dev`/);
   assert.match(changelog, /^## \\[1\\.9\\.0\\] — 3 December 2026/m);
   assert.match(changelog, /^## \[1\.8\.0\] - 2026-12-02/m);
   assert.match(sources, /Application source reviewed:\*\* `?v1\.9-dev`?(?: development branch| commit )/);
-  assert.match(sw, /Application version: v1.9-dev PREVIEW/);
+  assert.match(sw, /Application version: v1.9.0/);
   assert.match(sw, /Service worker version: v29/);
   assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v29"/);
   assert.equal(manifest.orientation, "any");
