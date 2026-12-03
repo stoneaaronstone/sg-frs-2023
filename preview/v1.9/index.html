@@ -34,6 +34,22 @@
   }
   </script>
   <link rel="manifest" href="manifest.json" />
+  <script>
+    // Apply the saved theme before styles render to avoid a light/dark flash.
+    (function () {
+      let preference = "system";
+      try {
+        const saved = localStorage.getItem("sgfrs_theme_preference");
+        if (saved === "light" || saved === "dark") preference = saved;
+      } catch (_) {}
+      const systemDark = !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      const resolved = preference === "system" ? (systemDark ? "dark" : "light") : preference;
+      document.documentElement.dataset.themeMode = preference;
+      document.documentElement.dataset.theme = resolved;
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) themeMeta.setAttribute("content", resolved === "dark" ? "#0b1220" : "#0f172a");
+    })();
+  </script>
   <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
     :root {
@@ -799,6 +815,94 @@
       body { background: #fff; padding-bottom: 0; }
       .card, .disclaimer { box-shadow: none; break-inside: avoid; }
     }
+
+    /* Accessible dark palette. System preference is resolved by the early theme bootstrap. */
+    :root { color-scheme: light; }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0b1220;
+      --surface: #111c2e;
+      --primary: #e2e8f0;
+      --accent: #60a5fa;
+      --accent-soft: #172b46;
+      --text: #e5edf7;
+      --muted: #9aabc0;
+      --border: #35445a;
+      --low: #059669;
+      --borderline: #b45309;
+      --intermediate: #c2410c;
+      --high: #dc2626;
+      --warn-bg: #332813;
+      --warn-border: #d97706;
+      --danger-bg: #351b23;
+      --danger-border: #dc5555;
+      --ok-bg: #123126;
+      --ok-border: #16a34a;
+    }
+    html[data-theme="dark"] body { background: var(--bg); color: var(--text); }
+    html[data-theme="dark"] header { background: #0b1220; border-bottom: 1px solid #26364b; }
+    html[data-theme="dark"] .subtitle,
+    html[data-theme="dark"] .risk-label { color: #a7b7cb; }
+    html[data-theme="dark"] .btn-sm { border-color: #475569; background: #1e293b; color: #f1f5f9; }
+    html[data-theme="dark"] .btn-copy { background: var(--accent); border-color: var(--accent); color: #071426; }
+    html[data-theme="dark"] .summary-card { background: linear-gradient(135deg, #1e293b 0%, #111827 100%); border-color: #475569; }
+    html[data-theme="dark"] .risk-value { color: #fff; }
+    html[data-theme="dark"] .risk-meta { color: #cbd5e1; }
+    html[data-theme="dark"] .status-chip { border-color: #475569; background: #1e293b; color: #e2e8f0; }
+    html[data-theme="dark"] .status-chip[data-state="good"] { border-color: #166534; background: #14532d; color: #dcfce7; }
+    html[data-theme="dark"] .status-chip[data-state="bad"] { border-color: #991b1b; background: #7f1d1d; color: #fee2e2; }
+    html[data-theme="dark"] .status-chip[data-state="warning"] { border-color: #92400e; background: #78350f; color: #fef3c7; }
+    html[data-theme="dark"] .workflow-nav a { border-color: #3b4b61; background: #172337; color: #e2e8f0; }
+    html[data-theme="dark"] .workflow-nav a:hover,
+    html[data-theme="dark"] .workflow-nav a:focus-visible { background: #1b3554; color: #93c5fd; }
+    html[data-theme="dark"] .section-banner { color: #a9bad0; }
+    html[data-theme="dark"] .card { background: var(--surface); border-color: #2b3a50; box-shadow: 0 1px 3px rgba(0,0,0,.24); }
+    html[data-theme="dark"] .clinical-workflow-panel > .card:not([hidden]) ~ .card:not([hidden]),
+    html[data-theme="dark"] .clinical-recommendation-details,
+    html[data-theme="dark"] .dose-inline { border-color: #35445a !important; }
+    html[data-theme="dark"] .seg-btn { background: #172337; color: var(--text); }
+    html[data-theme="dark"] .seg-btn.active { background: #1b3554; color: #93c5fd; }
+    html[data-theme="dark"] select,
+    html[data-theme="dark"] input[type="number"],
+    html[data-theme="dark"] textarea,
+    html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+      color: var(--text); background: #172337; border-color: #46566d; color-scheme: dark;
+    }
+    html[data-theme="dark"] select option { background: #172337; color: var(--text); }
+    html[data-theme="dark"] .ascvd-subtype-prompt,
+    html[data-theme="dark"] .exclusion-alert { background: var(--warn-bg); color: #fcd99a; }
+    html[data-theme="dark"] .ascvd-subtype-prompt .chk-item { background: rgba(15,23,42,.55); }
+    html[data-theme="dark"] .chk-item { background: #172337; border-color: #35445a; }
+    html[data-theme="dark"] .rx-target { background: #263449; color: #e2e8f0; }
+    html[data-theme="dark"] .rx-list { color: #d5deea; }
+    html[data-theme="dark"] .crcl-inline,
+    html[data-theme="dark"] .crcl-panel,
+    html[data-theme="dark"] .fh-panel,
+    html[data-theme="dark"] .crcl-toggle-btn { background: #172337; border-color: #46566d; color: #e2e8f0; }
+    html[data-theme="dark"] .crcl-result-bar { background: #080f1c; color: #f8fafc; }
+    html[data-theme="dark"] .mini-lbl,
+    html[data-theme="dark"] .field-note { color: #a9bad0; }
+    html[data-theme="dark"] .fh-toggle-btn { background: #172337; color: #e2e8f0; }
+    html[data-theme="dark"] .fh-toggle-btn:hover { background: #263449; }
+    html[data-theme="dark"] .fh-result { background: #172b46; border-color: #3b82f6; color: #bfdbfe; }
+    html[data-theme="dark"] .pathway-tag { color: #93c5fd; }
+    html[data-theme="dark"] .intro-note { border-color: #2b3a50; }
+    html[data-theme="dark"] .disclaimer { background: #172337; border-color: #35445a; color: #a9bad0; }
+    html[data-theme="dark"] .toast { background: #e2e8f0; color: #0f172a; }
+    html[data-theme="dark"] .install-card { background: #172b46; border-color: #355b87; color: #bfdbfe; }
+    html[data-theme="dark"] .install-dismiss { border-color: #355b87; color: #bfdbfe; }
+    html[data-theme="dark"] .install-instructions { border-color: #355b87; }
+    html[data-theme="dark"] .med-alert-danger { color: #fecaca; background: #351b23; border-color: #b91c1c; }
+    html[data-theme="dark"] .medication-results.tg-high-risk { color: #fecaca; }
+    html[data-theme="dark"] .renal-box { color: #bbf7d0; }
+    html[data-theme="dark"] .renal-box.pending { background: #172337; border-color: #64748b; color: #cbd5e1; }
+    html[data-theme="dark"] .renal-box.warn { color: #fcd99a; }
+    html[data-theme="dark"] .renal-box.danger { color: #fecaca; }
+    .theme-toggle-btn { min-width: 76px; padding-left: 8px; padding-right: 8px; }
+    @media print {
+      html[data-theme="dark"] body { background: #fff !important; color: #111827 !important; }
+      html[data-theme="dark"] .card { background: #fff !important; color: #111827 !important; }
+    }
   </style>
 </head>
 <body>
@@ -810,6 +914,7 @@
       <div class="subtitle">v1.9-dev PREVIEW • 10-Yr CAD Risk &amp; ACE Lipid Guidance (updated ACE guidance)</div>
     </div>
     <div class="header-actions">
+      <button type="button" class="btn-sm theme-toggle-btn" id="themeToggleBtn" aria-label="Colour theme: System. Activate to switch to Light." title="Colour theme: System (tap to change)">◐ Auto</button>
       <button type="button" class="btn-sm" id="printBtn">Print</button>
       <button type="button" class="btn-sm" id="resetBtn">Reset</button>
       <button type="button" class="btn-sm btn-copy" id="copyBtn">Copy</button>
@@ -1485,6 +1590,51 @@
   }
 
   const APP_VERSION = "v1.9-dev PREVIEW";
+
+  function resolveThemeAppearance(mode, systemPrefersDark) {
+    return mode === "system" ? (systemPrefersDark ? "dark" : "light") : mode;
+  }
+
+  (function initialiseThemeControl() {
+    const root = document.documentElement;
+    const button = document.getElementById("themeToggleBtn");
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+    const modes = ["system", "light", "dark"];
+    const labels = { system: "◐ Auto", light: "☀ Light", dark: "☾ Dark" };
+    let mode = modes.includes(root.dataset.themeMode) ? root.dataset.themeMode : "system";
+
+    function applyTheme(nextMode, save) {
+      mode = modes.includes(nextMode) ? nextMode : "system";
+      const resolved = resolveThemeAppearance(mode, !!(media && media.matches));
+      root.dataset.themeMode = mode;
+      root.dataset.theme = resolved;
+      if (meta) meta.setAttribute("content", resolved === "dark" ? "#0b1220" : "#0f172a");
+      if (button) {
+        const next = modes[(modes.indexOf(mode) + 1) % modes.length];
+        button.textContent = labels[mode];
+        button.setAttribute("aria-label", "Colour theme: " + (mode === "system" ? "System" : mode === "light" ? "Light" : "Dark") + ". Activate to switch to " + (next === "system" ? "System" : next === "light" ? "Light" : "Dark") + ".");
+        button.title = "Colour theme: " + (mode === "system" ? "System" : mode === "light" ? "Light" : "Dark") + " (tap to change)";
+      }
+      if (save) {
+        try {
+          if (mode === "system") localStorage.removeItem("sgfrs_theme_preference");
+          else localStorage.setItem("sgfrs_theme_preference", mode);
+        } catch (_) {}
+      }
+    }
+
+    if (button) button.addEventListener("click", () => {
+      const next = modes[(modes.indexOf(mode) + 1) % modes.length];
+      applyTheme(next, true);
+    });
+    if (media) {
+      const onSystemChange = () => { if (mode === "system") applyTheme("system", false); };
+      if (typeof media.addEventListener === "function") media.addEventListener("change", onSystemChange);
+      else if (typeof media.addListener === "function") media.addListener(onSystemChange);
+    }
+    applyTheme(mode, false);
+  })();
 
   const defaultState = {
     excl: { ascvd: false, fh: false, dm: false, ckd: false },
