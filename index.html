@@ -2090,7 +2090,6 @@
     const pitava = drug === "pitavastatin";
     const prava = drug === "pravastatin";
     const lova = drug === "lovastatin";
-    const currentEzetimibeUsed = document.getElementById("currentEzetimibe").checked;
     const crclValid = Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
     const renalPending = pitava && !crclValid;
     const pitavaOutsideAceRange = pitava && crclValid && state.crcl < 15;
@@ -2178,9 +2177,7 @@
       renalHtml = "<strong>Atorvastatin:</strong> ACE Supplement 1 states that renal dose adjustment is not required. In advanced CKD, titrate cautiously and monitor for adverse effects.";
     } else if (drug === "simvastatin") {
       renalClass = "";
-      renalHtml = currentEzetimibeUsed
-        ? "<strong>Simvastatin + ezetimibe:</strong> ACE advises caution with simvastatin doses above 20 mg/day if eGFR is &lt;60 mL/min/1.73 m². This tool does not collect eGFR; assess it separately. Cockcroft–Gault CrCl is not interchangeable with eGFR."
-        : "<strong>Simvastatin:</strong> Routine renal dose adjustment is not required. ACE's additional caution for doses above 20 mg/day applies when simvastatin is used with ezetimibe and eGFR is &lt;60 mL/min/1.73 m².";
+      renalHtml = "<strong>Simvastatin:</strong> Routine renal dose adjustment is not required. If used with ezetimibe and eGFR is &lt;60 mL/min/1.73 m², ACE advises caution with simvastatin doses above 20 mg/day. This tool does not collect eGFR; assess it separately. Cockcroft–Gault CrCl is not interchangeable with eGFR.";
     }
     if (hasCurrentRegimenStatin) {
       const currentDoseText = document.getElementById("currentStatinDose").value;
@@ -2208,9 +2205,7 @@
           if (asianDoseWarning) renalClass = "warn";
         }
       } else if (currentRegimenStatin === "simvastatin") {
-        currentRegimenSafety = document.getElementById("currentEzetimibe").checked
-          ? "<strong>Current simvastatin + ezetimibe regimen:</strong> ACE advises caution with simvastatin doses above 20 mg/day if eGFR is &lt;60 mL/min/1.73 m². This tool does not collect eGFR; assess it separately. Cockcroft–Gault CrCl is not interchangeable with eGFR."
-          : "<strong>Current simvastatin regimen:</strong> Routine renal dose adjustment is not required. The additional ACE caution for doses above 20 mg/day applies when simvastatin is used with ezetimibe and eGFR is &lt;60 mL/min/1.73 m².";
+        currentRegimenSafety = "<strong>Current simvastatin regimen:</strong> Routine renal dose adjustment is not required. If used with ezetimibe and eGFR is &lt;60 mL/min/1.73 m², ACE advises caution with simvastatin doses above 20 mg/day. This tool does not collect eGFR; assess it separately. Cockcroft–Gault CrCl is not interchangeable with eGFR.";
       } else if (currentRegimenStatin === "pitavastatin") {
         if (!crclValid) {
           currentRegimenSafety = "<strong>Current pitavastatin regimen:</strong> Enter or calculate CrCl to verify renal dosing. ACE Supplement 1 specifies 1 mg/day initially and a 2 mg/day maximum at CrCl 15–60 mL/min.";
