@@ -2431,6 +2431,6 @@ test("pravastatin 80 mg is recordable only with an explicit out-of-range warning
     document: { getElementById: (id) => elements[id] }
   });
   functions.updateCurrentStatinDoseOptions();
-  assert.match(elements.currentStatinDose.innerHTML, /80 mg \(outside ACE Supplement 1 Singapore dose range; verify\)/);
+  assert.match(elements.currentStatinDose.innerHTML, /80 mg \(outside ACE Supplement 1 listed dose range; verify\)/);
   assert.match(inlineScript, /pravastatin: 40/);
 });

@@ -2240,7 +2240,7 @@
         }
       } else if (currentRegimenStatin === "pravastatin") {
         currentRegimenSafety = Number.isFinite(currentDoseMg) && currentDoseMg > 40
-          ? "<strong>Current pravastatin regimen (" + currentDoseText + "): above the ACE Supplement 1 Singapore dose range.</strong> Table 2 lists 10–40 mg/day, although Table 1 lists 40–80 mg as moderate-intensity. Do not use this aid to escalate above 40 mg/day; verify current Singapore product information and the clinical rationale."
+          ? "<strong>Current pravastatin regimen (" + currentDoseText + "): above the ACE Supplement 1 listed dose range.</strong> Table 2 lists 10–40 mg/day, although Table 1 lists 40–80 mg as moderate-intensity. Do not use this aid to escalate above 40 mg/day; verify current Singapore product information and the clinical rationale."
           : "<strong>Current pravastatin regimen:</strong> ACE Supplement 1 Table 2 lists 10–40 mg/day. In moderate-to-severe renal impairment, the initial dose is 10 mg/day; no numeric CrCl threshold is specified. Assess renal impairment clinically.";
         if (Number.isFinite(currentDoseMg) && currentDoseMg > 40) renalClass = "warn";
       }
@@ -2591,7 +2591,7 @@
       atorvastatin: ["10 mg", "20 mg", "40 mg", "80 mg"],
       rosuvastatin: ["5 mg", "10 mg", "20 mg", "40 mg"],
       simvastatin: ["10 mg", "20 mg", "40 mg", "80 mg (long-term use only; not recommended for initiation)"],
-      pravastatin: ["10 mg", "20 mg", "40 mg", "80 mg (outside ACE Supplement 1 Singapore dose range; verify)"],
+      pravastatin: ["10 mg", "20 mg", "40 mg", "80 mg (outside ACE Supplement 1 listed dose range; verify)"],
       pitavastatin: ["1 mg", "2 mg", "4 mg"],
       lovastatin: ["20 mg", "40 mg", "80 mg"]
     };
