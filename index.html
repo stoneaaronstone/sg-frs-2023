@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v1.9.2: pending-first LDL recommendation and Step 6 priority for shared CrCl. -->
+<!-- v1.9.3: pending-first LDL recommendation and Step 6 priority for shared CrCl. -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="icon" href="./icon.svg?v=1.9.3" type="image/svg+xml" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SG-FRS 2023" />
   <title>SG-FRS-2023 Calculator | Singapore Cardiovascular Risk &amp; Lipid Management</title>
@@ -51,7 +51,7 @@
       if (themeMeta) themeMeta.setAttribute("content", resolved === "dark" ? "#0b1220" : "#0f172a");
     })();
   </script>
-  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png?v=1.9.3" />
   <style>
     :root {
       --bg: #f1f5f9;
@@ -918,7 +918,7 @@
   <div class="header-top">
     <div>
       <h1>SG-FRS-2023 Cardiovascular Risk Calculator</h1>
-      <div class="subtitle">v1.9.2 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (updated ACE guidance)</div>
+      <div class="subtitle">v1.9.3 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (updated ACE guidance)</div>
     </div>
     <div class="header-actions">
       <button type="button" class="btn-sm theme-toggle-btn" id="themeToggleBtn" aria-label="Colour theme: System. Activate to switch to Light." title="Colour theme: System (tap to change)">◐ Auto</button>
@@ -1472,7 +1472,7 @@
       <p><strong>Disclaimer:</strong> Independent, unofficial clinical decision-support tool. It does not replace clinical judgement, secondary-cause evaluation, full drug-interaction screening, current Singapore product information or local formulary checks. Confirm indication, patient factors, contraindications and monitoring before prescribing. Do not enter patient identifiers.</p>
       <p><strong>Interaction checker limitation:</strong> The interaction panel covers selected ACE-listed interactions only. Reconcile the full medication list and check a comprehensive interaction resource; medicines not listed may still interact. It is not a medication-reconciliation attestation or prescribing gate.</p>
       <p><strong>Browser compatibility:</strong> Safari 14+ (iOS/iPadOS 14+), Chrome 67+, Edge 79+, or Firefox 68+. Older browsers may not support the exact-decimal Cockcroft–Gault calculation.</p>
-      <p>App v1.9.2 · Do not enter patient-identifiable information.</p>
+      <p>App v1.9.3 · Do not enter patient-identifiable information.</p>
       <button type="button" class="install-footer-link" id="showInstallHelpBtn" style="display:none;">Install this app</button>
     </div>
   </details>
@@ -1596,7 +1596,7 @@
     new ResizeObserver(syncStickyHeaderOffset).observe(stickyHeader);
   }
 
-  const APP_VERSION = "v1.9.2";
+  const APP_VERSION = "v1.9.3";
 
   function resolveThemeAppearance(mode, systemPrefersDark) {
     return mode === "system" ? (systemPrefersDark ? "dark" : "light") : mode;
