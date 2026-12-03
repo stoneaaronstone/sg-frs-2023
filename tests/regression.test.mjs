@@ -552,16 +552,17 @@ test("FH-specific cardiovascular risk assessment is disclosed only for the FH pa
 
   globals.state.excl.fh = false;
   functions.updateProgressiveDisclosure(true);
-  assert.equal(elements.fhRiskAssessment.hidden, true, "DLCN suspicion alone must not activate FH-specific targets");
-  assert.equal(elements.partABanner.hidden, false, "DLCN suspicion alone must preserve SG-FRS Part A");
-  assert.equal(elements.partAGrid.hidden, false, "DLCN suspicion alone must preserve SG-FRS inputs");
-  assert.equal(elements.enhancersCard.hidden, false, "DLCN suspicion alone must preserve Box A risk enhancers");
-  assert.equal(functions.isSgFrsNotApplicable(true), false, "possible/probable/definite DLCN is not an automatic SG-FRS exclusion");
+  assert.equal(elements.fhRiskAssessment.hidden, true, "DLCN score alone does not make the clinical diagnosis or activate FH targets");
+  assert.equal(elements.partABanner.hidden, false, "SG-FRS remains available until clinician records the clinical FH diagnosis");
+  assert.equal(elements.partAGrid.hidden, false, "SG-FRS inputs remain available pending clinical assessment");
+  assert.equal(elements.enhancersCard.hidden, false, "Box A remains available pending clinical assessment");
+  assert.equal(functions.isSgFrsNotApplicable(true), false, "DLCN score alone does not override the clinician's diagnostic assessment");
 
   globals.state.excl.fh = true;
   functions.updateProgressiveDisclosure(false);
-  assert.equal(elements.fhRiskAssessment.hidden, false, "confirmed FH activates FH-specific target assessment");
-  assert.equal(elements.partABanner.hidden, true, "confirmed FH excludes SG-FRS Part A");
+  assert.equal(elements.fhRiskAssessment.hidden, false, "clinician-assessed FH activates FH-specific target assessment");
+  assert.equal(elements.partABanner.hidden, true, "clinically diagnosed FH excludes SG-FRS Part A");
+  assert.equal(functions.isSgFrsNotApplicable(), true, "clinical FH diagnosis suppresses general-population SG-FRS");
 
   globals.state.excl.fh = false;
   globals.state.excl.ascvd = true;
@@ -717,7 +718,9 @@ test("v1.9 places LDL-C before FH screening and SG-FRS, with treatment response 
   assert.match(html, /id="ldlTreatmentStatus"/);
   assert.match(inlineScript, /const fhPathwayActive = Boolean\(!state\.excl\.ascvd && state\.excl\.fh\)/);
   assert.match(inlineScript, /const isFH = Boolean\(state\.excl\.fh\)/);
-  assert.match(inlineScript, /SG-FRS and Box A remain available while FH is unconfirmed/);
+  assert.match(html, /Clinician-assessed FH \(clinical diagnosis\)[\s\S]*?genetic confirmation is not required/);
+  assert.match(inlineScript, /MOH Healthier SG advises offering treatment to patients with possible, probable or definite FH/);
+  assert.match(inlineScript, /Genetic confirmation is not required for a clinical diagnosis/);
 });
 
 test("v1.9 TG module requires an explicit fibrate decision and applies formulation-specific renal prompts", () => {

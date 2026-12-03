@@ -1161,7 +1161,7 @@
         <label class="chk-item"><input type="checkbox" id="fhGenetic" /><span>Pathogenic or likely pathogenic variant in LDLR, APOB or PCSK9 (+8 DLCN points)</span></label>
         <div class="field-note">Select only when a clinical genetic report classifies the variant as pathogenic or likely pathogenic. Do not score a variant of uncertain significance (VUS), likely benign or benign variant.</div>
         <div class="fh-result" id="fhScoreResult" aria-live="polite">DLCN score: not assessed. Enter untreated LDL-C and clinical history where known.</div>
-        <label class="chk-item" style="margin-top:10px;"><input type="checkbox" id="fhClinicalConfirmed" /><span><strong>Clinician-confirmed FH</strong> — activate the FH-specific target and management pathway</span></label>
+        <label class="chk-item" style="margin-top:10px;"><input type="checkbox" id="fhClinicalConfirmed" /><span><strong>Clinician-assessed FH (clinical diagnosis)</strong> — based on DLCN, Simon Broome or another validated clinical criterion; genetic confirmation is not required</span></label><div class="field-note">Select only after reviewing the clinical history, examination and secondary causes. MOH advises offering treatment to patients with possible, probable or definite FH and not using general-population CAD risk scores once clinical FH is diagnosed. This control records the clinician’s assessment; it does not require a genetic test.</div>
       </div>
       <div class="fh-panel">
         <strong style="font-size:0.84rem;">Secondary causes to review (LDL-C &gt;4.9 mmol/L)</strong>
@@ -2508,9 +2508,9 @@
   }
 
   function isSgFrsNotApplicable() {
-    // A DLCN score suggesting possible/probable/definite FH prompts clinical review;
-    // it is not, by itself, a clinician-confirmed diagnosis. Keep SG-FRS available
-    // until FH is confirmed, while retaining explicit exclusions for ASCVD, DM and CKD.
+    // A DLCN score ≥3 identifies possible/probable/definite FH for clinician assessment.
+    // The clinician records the clinical diagnosis separately; genetic confirmation is not required.
+    // Once clinically diagnosed, FH is an SG-FRS exclusion under Singapore guidance.
     const confirmedFH = Boolean(state.excl.fh);
     const dialysisDependent = Boolean(document.getElementById("ckdDialysis")?.checked);
     return Boolean(state.excl.ascvd || confirmedFH || state.excl.dm || state.excl.ckd || dialysisDependent);
@@ -2544,8 +2544,8 @@
     const dlcnSuggestsFH = Boolean(probableOrDefiniteFH);
     const fhPathwayActive = Boolean(!state.excl.ascvd && state.excl.fh);
     const fhRiskAssessment = document.getElementById("fhRiskAssessment");
-    // Apply FH-specific target modifiers only after clinician confirmation.
-    // A DLCN-derived suspicion remains visible as a review prompt, not an automatic FH target.
+    // Apply FH-specific target modifiers after the clinician records the clinical FH diagnosis.
+    // A DLCN score prompts assessment; it does not independently make the diagnosis.
     // Keep the controls mounted so their values are preserved if the pathway changes.
     setSectionInteractiveHidden(fhRiskAssessment, !fhPathwayActive);
     const partABanner = document.getElementById("partABanner");
@@ -3308,8 +3308,8 @@
     const severeTreatedLdlReview = ldlTreatmentStatus === "treated" && ldl !== null && Number.isFinite(ldl) && ldl > 4.9;
     syncFhExpandedState();
     const probableOrDefiniteFH = deriveDlcNTriggeredFH();
-    // DLCN ≥3 is a possible-FH screening signal, not automatic confirmation.
-    // Only the clinician-confirmed FH control activates the condition-specific FH pathway.
+    // DLCN ≥3 identifies possible/probable/definite FH for clinical review.
+    // The clinician-confirmed clinical diagnosis control activates the FH pathway; genetic testing is not required.
     const isFH = Boolean(state.excl.fh);
 
     updateProgressiveDisclosure(probableOrDefiniteFH);
@@ -3317,7 +3317,7 @@
     const fhReviewAlert = document.getElementById("fhReviewAlert");
     if (probableOrDefiniteFH && !state.excl.fh) {
       fhReviewAlert.classList.add("show");
-      fhReviewAlert.innerHTML = `<strong>DLCN suggests ${dlcn.category.toLowerCase()} FH:</strong> Score ${dlcn.total}. This is a clinical assessment prompt, not a confirmed diagnosis. Review secondary causes, family history and clinical criteria, and consider specialist referral. SG-FRS and Box A remain available while FH is unconfirmed. Confirm FH using clinical assessment before activating the FH-specific management pathway and target.`;
+      fhReviewAlert.innerHTML = `<strong>DLCN suggests ${dlcn.category.toLowerCase()} FH:</strong> Score ${dlcn.total}. MOH Healthier SG advises offering treatment to patients with possible, probable or definite FH according to ACE lipid guidance; general-population CAD risk scores should not be used once clinical FH is diagnosed. Review secondary causes, family history and clinical criteria, and consider specialist input where needed. This score prompts clinical assessment but does not independently establish the diagnosis. After clinical assessment, select “Clinician-assessed FH” to activate the FH pathway and suppress SG-FRS. Genetic confirmation is not required for a clinical diagnosis.`;
     } else {
       fhReviewAlert.classList.remove("show");
       fhReviewAlert.innerHTML = "";
