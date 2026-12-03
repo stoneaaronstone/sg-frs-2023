@@ -1123,7 +1123,7 @@
   <section class="card risk-input-card">
     <div class="field-header">
       <label class="field-title" for="ageSelect">3. Age Band (SG-FRS-2023)</label>
-      <span class="pt-pill" id="agePtsPill">0 pts</span>
+      <span class="pt-pill" id="agePtsPill">—</span>
     </div>
     <select id="ageSelect">
       <option value="" selected disabled>Select...</option>
@@ -1144,7 +1144,7 @@
   <section class="card risk-input-card">
     <div class="field-header">
       <label class="field-title" for="tcSelect">4. Total Cholesterol</label>
-      <span class="pt-pill" id="tcPtsPill">+3 pts</span>
+      <span class="pt-pill" id="tcPtsPill">—</span>
     </div>
     <select id="tcSelect">
       <option value="" selected disabled>Select...</option>
@@ -1160,7 +1160,7 @@
   <section class="card risk-input-card">
     <div class="field-header">
       <label class="field-title" for="hdlSelect">5. HDL Cholesterol</label>
-      <span class="pt-pill" id="hdlPtsPill">0 pts</span>
+      <span class="pt-pill" id="hdlPtsPill">—</span>
     </div>
     <select id="hdlSelect">
       <option value="" selected disabled>Select...</option>
@@ -1174,7 +1174,7 @@
   <section class="card risk-input-card">
     <div class="field-header">
       <span class="field-title">6. Smoking Status</span>
-      <span class="pt-pill" id="smokePtsPill">0 pts</span>
+      <span class="pt-pill" id="smokePtsPill">—</span>
     </div>
     <div class="seg-group cols-2" id="smokeGroup" role="group" aria-label="Smoking status">
       <button type="button" class="seg-btn" aria-pressed="false" data-val="non-smoker">Non-Smoker</button>
@@ -1185,7 +1185,7 @@
   <section class="card risk-input-card bp-card" id="sbpCard">
     <div class="field-header">
       <label class="field-title" for="sbpSelect">7. Systolic Blood Pressure</label>
-      <span class="pt-pill" id="sbpPtsPill">+1 pt</span>
+      <span class="pt-pill" id="sbpPtsPill">—</span>
     </div>
     <div class="bp-input-layout">
       <div class="seg-group cols-2" id="bpTxGroup" role="group" aria-label="Blood pressure treatment status">
@@ -3080,11 +3080,14 @@
 
     const { scoreReady, model, stratum, agePts, tcPts, hdlPts, smokePts, sbpPts, totalPts, riskStr, numericRisk, tierText, tierClass } = calculateSgFrsAssessment(state, SG_FRS_2023_DATA);
 
-    document.getElementById("agePtsPill").textContent = fmtPts(agePts);
-    document.getElementById("tcPtsPill").textContent = fmtPts(tcPts);
-    document.getElementById("hdlPtsPill").textContent = fmtPts(hdlPts);
-    document.getElementById("smokePtsPill").textContent = fmtPts(smokePts);
-    document.getElementById("sbpPtsPill").textContent = fmtPts(sbpPts);
+    // Do not display default/partial SG-FRS point contributions before the full score is valid.
+    // The scoring function intentionally returns zero contributions while required inputs are incomplete.
+    const pointDisplay = scoreReady ? fmtPts : () => "—";
+    document.getElementById("agePtsPill").textContent = pointDisplay(agePts);
+    document.getElementById("tcPtsPill").textContent = pointDisplay(tcPts);
+    document.getElementById("hdlPtsPill").textContent = pointDisplay(hdlPts);
+    document.getElementById("smokePtsPill").textContent = pointDisplay(smokePts);
+    document.getElementById("sbpPtsPill").textContent = pointDisplay(sbpPts);
 
     const sexLabel = state.sex === "male" ? "Male" : state.sex === "female" ? "Female" : "Sex not selected";
     document.getElementById("summarySubLabel").textContent = scoreReady ? `10-Year CAD Risk • ${state.ethnicity} ${sexLabel}` : "10-Year CAD Risk • Complete all required inputs";
