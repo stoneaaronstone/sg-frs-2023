@@ -1370,6 +1370,13 @@ test("simvastatin 80 mg is a restricted established-regimen exception, not a rou
   assert.match(inlineScript, /Do not initiate or titrate to 80 mg/);
 });
 
+test("lovastatin renal caution remains visible when CrCl is below 30", () => {
+  const renalCaution = inlineScript.indexOf('else if (lova && crclValid && state.crclBand === "lt30") { doseStatus.textContent = "Caution: ACE advises caution with lovastatin doses above 20 mg/day');
+  const generalLovastatin = inlineScript.indexOf('else if (lova) { doseStatus.textContent = "Lovastatin 80 mg/day is not offered');
+  assert.ok(renalCaution >= 0 && generalLovastatin > renalCaution);
+  assert.match(inlineScript, /doses = doses\.filter\(\(dose\) => Number\.parseFloat\(dose\) <= 20\)/);
+});
+
 test("lovastatin 80 mg is not offered for initiation or escalation and existing use is reviewed", () => {
   const elements = {
     currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
