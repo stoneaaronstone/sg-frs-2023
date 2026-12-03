@@ -1984,3 +1984,20 @@ test("v1.9.2 places historical LDL immediately after treatment status and suppre
   assert.match(html, /const APP_VERSION = "v1\.9\.2"/);
   assert.match(sw, /sg-frs-2023-v31/);
 });
+
+
+test("v1.9.2 has one gated historical LDL control set and no historical checkboxes beside current LDL", () => {
+  for (const id of ["fhUntreatedLdl", "fhHistoricalUntreated", "fhHistoricalGacVerified", "previousUntreatedLdlPanel"]) {
+    assert.equal((html.match(new RegExp('id="' + id + '"', "g")) || []).length, 1, id + " must appear exactly once");
+  }
+  const ldlCardStart = html.indexOf('id="ldlCard"');
+  const statusStart = html.indexOf('id="ldlTreatmentStatus"');
+  const historicalStart = html.indexOf('id="previousUntreatedLdlPanel"');
+  const currentInput = html.indexOf('id="ldlInput"', ldlCardStart);
+  const currentInputEnd = html.indexOf('id="ldlError"', currentInput);
+  assert.ok(currentInput >= 0 && currentInputEnd > currentInput && currentInputEnd < statusStart);
+  const currentEntry = html.slice(currentInput, statusStart);
+  assert.ok(!currentEntry.includes('fhHistoricalUntreated'));
+  assert.ok(!currentEntry.includes('fhHistoricalGacVerified'));
+  assert.ok(historicalStart > statusStart);
+});
