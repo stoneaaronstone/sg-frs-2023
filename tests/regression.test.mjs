@@ -171,6 +171,8 @@ test("LDL target comparison treats exact equality as not meeting a strict below-
   assert.match(decision, /ldl === targetMmol \? "At target threshold" : "Above target"/);
   assert.match(decision, /LDL-C is exactly at the target threshold; the goal is below this value/);
   assert.match(decision, /LDL-C is below the recommended target/);
+  assert.match(inlineScript, /ldlPill\.textContent = `\$\{formatClinicalNumber\(ldl\)\} \(At threshold \$\{targetMmol\}\)`/);
+  assert.match(inlineScript, /equals the threshold; the goal is strictly below/);
 });
 
 test("unused FH/workflow locals and duplicate reset assignments are absent", () => {
