@@ -931,6 +931,62 @@ test("rosuvastatin 40 mg is ACE-listed; renal cautions do not hide dose options"
   assert.match(elements.treatmentStrategyOutput.innerHTML, /Do not increase rosuvastatin/);
 });
 
+test("rosuvastatin dose selector removes doses above 20 and all options at contraindicated CrCl", () => {
+  function run(crcl, band) {
+    let doseValue = "40 mg once daily";
+    let doseOptions = ["", "20 mg once daily", "40 mg once daily"].map(value => ({ value }));
+    const doseSelect = {
+      get value() { return doseValue; },
+      set value(value) { doseValue = value; },
+      get options() { return doseOptions; },
+      set innerHTML(markup) {
+        doseOptions = [...markup.matchAll(/<option value="([^"]*)"/g)].map(match => ({ value: match[1] }));
+      }
+    };
+    const medSelect = { value: "rosuvastatin", options: [{ value: "" }, { value: "rosuvastatin" }] };
+    const elements = {
+      treatmentMedication: medSelect, treatmentDose: doseSelect,
+      treatmentMedicationWrap: { hidden: false }, crclCard: { hidden: false },
+      treatmentDoseCard: { hidden: false }, medicationSafetyCard: { hidden: false },
+      treatmentChoiceNote: { textContent: "" }, treatmentIntensityPill: { textContent: "" },
+      rosuRenalBox: { className: "", innerHTML: "", hidden: false },
+      currentStatin: { value: "none" }, currentStatinDose: { value: "" },
+      currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+      treatmentDoseStatus: { textContent: "" }, treatmentDosePill: { textContent: "" },
+      interactionStatin: { value: "" }, interactionResults: { textContent: "" }
+    };
+    const globals = {
+      state: { crcl, crclBand: band, ethnicity: "Chinese" },
+      currentStatinIntensity: "high",
+      STATIN_DOSE_OPTIONS: { high: { rosuvastatin: ["20 mg once daily", "40 mg once daily"] } },
+      STATIN_LABELS: { rosuvastatin: "Rosuvastatin" },
+      document: {
+        getElementById: id => elements[id],
+        querySelectorAll: () => []
+      },
+      getStatinInteractionDoseRule: () => ({ blocked: false, maxDoseMg: null, notes: [] }),
+      renderStatinInteractionCheck: () => {},
+      updateSelectedTreatmentSummary: () => {},
+      updateCrclContext: () => {},
+      pitavastatinDoseOptionsForCrCl: () => []
+    };
+    const { functions } = loadFunctions(["updateTreatmentControls"], globals);
+    functions.updateTreatmentControls();
+    return { elements, doseOptions: doseOptions.map(option => option.value), doseValue };
+  }
+  const contraindicated = run(29.9, "lt30");
+  assert.deepEqual(contradicatedValues(contraindicated), [""]);
+  assert.match(contraindicated.elements.rosuRenalBox.innerHTML, /contraindicated/i);
+  const capped = run(30, "30to59");
+  assert.deepEqual(capped.doseOptions, ["", "20 mg once daily"]);
+  assert.equal(capped.doseValue, "");
+  assert.match(capped.elements.treatmentDoseStatus.textContent, /doses above 20 mg\/day are removed/);
+});
+
+function contradictedValues(result) {
+  return result.doseOptions;
+}
+
 test("high-intensity intolerance does not block moderate-intensity optimisation in intermediate risk", () => {
   const elements = {
     currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
