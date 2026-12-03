@@ -49,7 +49,7 @@ All notable application changes are documented here. Dates use the release date 
 - A probable / definite DLCN score is a prompt for clinical confirmation, not an automatic FH diagnosis.
 - Treatment suggestions are decision-support prompts, not prescribing instructions. Consider patient preference, contraindications, intolerance, renal/hepatic function, interactions and local product information.
 - The updated ACE ACG webpage was last updated 4 August 2026. TG recommendations are based on its Recommendation 8; fenofibrate renal prompts use ACE Supplement 1 and require formulation-specific product information.
-- Automated tests are software verification only; browser-based clinical usability testing, independent clinical validation and clinician sign-off remain outstanding.
+- Automated tests provide reproducible software and scenario checks; final browser/device acceptance and source/provenance checks remain separate release-preparation tasks.
 - This development branch is not a released clinical build.
 
 ## [1.8.0] - 2026-12-02
@@ -67,7 +67,7 @@ All notable application changes are documented here. Dates use the release date 
 ### Clinical scope and limitations
 - No SG-FRS numerical tables, risk thresholds, LDL-C targets or ACE treatment recommendations were changed in this release.
 - Statin renal prompts implement the selected ACE Supplement 1 Table 2 guidance; verify current Singapore product information and individual clinical factors before prescribing.
-- Automated regression tests and source-to-code checks are software verification, not independent clinical validation or clinician sign-off.
+- Automated regression tests and source-to-code checks verify the represented rules and software behaviour; they do not establish comprehensive interaction safety or guarantee suitability for every patient.
 
 ## [1.7.27] - 2026-11-29
 
