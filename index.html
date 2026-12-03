@@ -2206,9 +2206,9 @@
         }
       } else if (currentRegimenStatin === "simvastatin") {
         currentRegimenSafety = "<strong>Current simvastatin regimen:</strong> ACE Supplement 1 states that routine renal dose adjustment is not required. Review the separate 80 mg long-term-use restriction and relevant drug interactions.";
-        if (document.getElementById("currentEzetimibe").checked && Number.isFinite(currentDoseMg) && currentDoseMg > 20) {
-          currentRegimenSafety += " <strong>ACE conditional caution:</strong> If eGFR &lt;60 mL/min/1.73m² while using ezetimibe, use caution with simvastatin doses &gt;20 mg/day. eGFR is not captured here; do not infer it from Cockcroft–Gault CrCl.";
-          renalClass = "warn";
+        if (document.getElementById("currentEzetimibe").checked) {
+          currentRegimenSafety += " <strong>ACE conditional caution:</strong> If eGFR &lt;60 mL/min/1.73m² and simvastatin is used with ezetimibe, use caution with simvastatin doses &gt;20 mg/day. eGFR is not captured here; do not infer it from Cockcroft–Gault CrCl. Confirm eGFR before increasing above 20 mg/day.";
+          if (Number.isFinite(currentDoseMg) && currentDoseMg > 20) renalClass = "warn";
         }
       } else if (currentRegimenStatin === "pitavastatin") {
         if (!crclValid) {
@@ -2826,6 +2826,12 @@
         decisionOutput.innerHTML = "<strong>Recorded dose is above this tool's routine dose ceiling.</strong> Do not use the automatic escalation suggestion. Verify the current Singapore product information, renal function, interactions and tolerability before changing therapy.";
       }
       strategy.innerHTML = "<strong>Safety review required:</strong> Resolve the recorded dose / safety discrepancy before adding or increasing medication.";
+      return;
+    }
+    if (statin === "simvastatin" && ezetimibe && (currentDose > 20 || currentDose * 2 > 20)) {
+      decisionOutput.innerHTML = "<strong>ACE conditional caution:</strong> If eGFR &lt;60 mL/min/1.73m² and simvastatin is used with ezetimibe, use caution with simvastatin doses &gt;20 mg/day. eGFR is not captured here and must not be inferred from Cockcroft–Gault CrCl. Confirm eGFR before automatically increasing above 20 mg/day. This is a conditional caution, not a hard dose cap or contraindication.";
+      strategy.innerHTML = "<strong>Suggested next step:</strong> Confirm eGFR and review myopathy risk before increasing simvastatin above 20 mg/day. The dose selector remains available for clinician review; consider an alternative statin or add-on therapy as appropriate.";
+      optionsCard.hidden = false;
       return;
     }
     if (establishedSimvastatin80) {
