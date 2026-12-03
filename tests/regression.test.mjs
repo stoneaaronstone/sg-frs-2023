@@ -1015,21 +1015,21 @@ test("FH lower-intensity target does not require routine subclinical atheroscler
 });
 
 
-test("historical GAC LDL-C is disclosed only for treated patients and remains separate from DLCN scoring", () => {
-  assert.match(html, /id="fhHistoricalGacPanel" hidden/);
-  assert.match(html, /id="fhHistoricalGacLdl"/);
+test("one documented pre-treatment LDL-C input feeds DLCN scoring and the treated-patient GAC threshold", () => {
+  assert.match(html, /id="previousUntreatedLdlPanel" class="fh-panel" hidden/);
+  assert.match(html, /id="fhUntreatedLdl"/);
   assert.match(html, /id="fhHistoricalGacVerified"/);
-  assert.match(inlineScript, /historicalGacPanel\.hidden = !\(valid && ldlTreatmentStatus === "treated"\)/);
-  assert.match(inlineScript, /currentGac = currentValid && ldl >= 5\.5/);
-  assert.match(inlineScript, /historicalGacCandidate = ldlTreatmentStatus === "treated" &&/);
+  assert.doesNotMatch(html, /fhHistoricalGacLdl|fhHistoricalGacPanel/);
+  assert.match(inlineScript, /const gacHistoricalValue = historicalRaw === "" \? null : Number\(historicalRaw\)/);
+  assert.match(inlineScript, /historicalGacCandidate = ldlTreatmentStatus === "treated" && untreatedValid && gacHistoricalValue >= 5\.5/);
   assert.match(inlineScript, /historicalGac = historicalGacCandidate && gacHistoricalVerified/);
   assert.match(inlineScript, /const untreatedRaw = historicalRaw !== ""[\s\S]*?never score an on-treatment value/);
   assert.match(inlineScript, /fhHistoricalGacVerified/);
 });
 
-test("reset clears newly separated GAC history and DLCN domain values", () => {
+test("reset clears the shared pre-treatment LDL verification and DLCN domain values", () => {
   assert.match(inlineScript, /"fhHistoricalGacVerified"/);
-  assert.match(inlineScript, /fhHistoricalGacLdl"\)\.value = ""/);
+  assert.doesNotMatch(inlineScript, /fhHistoricalGacLdl/);
   assert.match(inlineScript, /\["fhFamily", "fhClinical", "fhPhysical"\][\s\S]*?value = ""/);
 });
 
