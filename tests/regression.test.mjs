@@ -2364,6 +2364,20 @@ test("current-regimen optimiser respects ACE interaction caps, avoid advice and 
   });
   assert.match(highIntensityRosuvastatinCapped.treatmentStrategyOutput.innerHTML, /alternative high-intensity statin/i);
   assert.doesNotMatch(highIntensityRosuvastatinCapped.treatmentStrategyOutput.innerHTML, /rosuvastatin to 20 mg/i);
+  const pravastatinAt10 = runCase({ statin: "pravastatin", dose: 10 });
+  assert.match(pravastatinAt10.treatmentStrategyOutput.innerHTML, /increasing pravastatin from 10 mg to 40 mg/i);
+  assert.doesNotMatch(pravastatinAt10.treatmentStrategyOutput.innerHTML, /20 mg/i);
+
+  const pravastatinAt40 = runCase({ statin: "pravastatin", dose: 40 });
+  assert.match(pravastatinAt40.treatmentStrategyOutput.innerHTML, /ezetimibe/i);
+  assert.doesNotMatch(pravastatinAt40.treatmentStrategyOutput.innerHTML, /pravastatin to 80 mg/i);
+
+  const pravastatinAt80 = runCase({ statin: "pravastatin", dose: 80 });
+  assert.match(pravastatinAt80.ldlDecisionOutput.innerHTML, /above this tool's routine dose ceiling/i);
+
+  assert.match(inlineScript, /pravastatin: \["10 mg once daily \(renal-impairment starting dose\)","40 mg once daily \(moderate-intensity dose; not the renal starting dose\)"\]/);
+  assert.match(inlineScript, /Table 2 lists 10–40 mg\/day, although Table 1 lists 40–80 mg as moderate-intensity/);
+
 
   const interactionChangeHandler = inlineScript.slice(
     inlineScript.indexOf('document.querySelectorAll("#interactionMedicines input")')
