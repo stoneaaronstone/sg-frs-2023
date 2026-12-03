@@ -5,7 +5,8 @@ An independent, Singapore-focused clinical calculation and reference tool for he
 - **Website:** https://stoneaaronstone.github.io/sg-frs-2023/
 - **Source repository:** https://github.com/stoneaaronstone/sg-frs-2023/
 - **Latest released version:** v1.8.0
-- **Development branch:** `v1.9-dev` (work in progress; not a released or clinically validated build)
+- **Development branch:** `v1.9-dev` (pre-release candidate; not yet approved for clinical use)
+- **Preview:** https://stoneaaronstone.github.io/sg-frs-2023/preview/v1.9/index.html
 - **Release history:** [CHANGELOG.md](./CHANGELOG.md)
 - **Clinical source register:** [SOURCES.md](./SOURCES.md)
 - **Latest pre-release audit:** [PRE_RELEASE_AUDIT.md](./PRE_RELEASE_AUDIT.md)
@@ -24,12 +25,12 @@ Depending on the current release, functionality includes:
 - Pre-SG-FRS familial hypercholesterolaemia (FH) screening and Dutch Lipid Clinic Network (DLCN) scoring using untreated LDL-C where available.
 - Cockcroft–Gault creatinine clearance (CrCl) estimation.
 - Statin treatment-options shortlist linked to the ACE pathway recommendation, followed by structured statin and dose selection.
-- Cockcroft–Gault CrCl prompts for rosuvastatin, pitavastatin, pravastatin and lovastatin, with selected ACE renal-dose cautions and restrictions.
+- Cockcroft–Gault CrCl calculator with statin-specific renal cautions; renal function is not a universal hard gate. Pitavastatin optimisation and supplied CrCl values trigger the relevant ACE renal-dose guidance.
 - A focused statin–medicine interaction reference covering selected entries from ACE Supplement 1 Table 3. It is not a comprehensive interaction checker and cannot establish that an unlisted combination is safe.
 - A separate ACE triglyceride / pancreatitis-risk pathway with fenofibrate formulation-specific renal prompts.
 
-The `v1.9-dev` branch screens established ASCVD and FH / severe untreated LDL-C before SG-FRS, then shows the risk-based LDL-C target, current LDL-C and treatment status, treatment optimisation, and a separate triglyceride / fenofibrate renal-safety pathway. It also introduces full-bleed SVG and maskable app icons. This work-in-progress branch must not be used for clinical decisions until it has completed review and a formal release.
-- Offline-capable application-shell caching through a versioned service worker (v1.8.0 / cache v25).
+The `v1.9-dev` branch screens established ASCVD and FH / severe untreated LDL-C before SG-FRS, then shows the risk-based LDL-C target, current LDL-C and treatment status, treatment optimisation, and a separate triglyceride / fenofibrate renal-safety pathway. Clinician-confirmed FH bypasses diagnostic FH/DLCN screening and proceeds to FH management. CrCl remains optional/non-blocking for rosuvastatin and fenofibrate; when supplied, relevant renal cautions are displayed. The branch also adds a system-aware Light/Dark theme with a persistent manual override.
+- Offline-capable application-shell caching through a versioned service worker (development cache v28).
 
 Check the version displayed in the application and consult the [changelog](./CHANGELOG.md) for the functionality and changes in each release.
 
@@ -80,7 +81,7 @@ The project includes dependency-free Node.js regression tests for core software 
 
 - Comparison with the current authoritative source documents.
 - Independent clinical review and sign-off.
-- Browser, mobile-device and installed-PWA acceptance testing.
+- Browser, mobile-device and installed-PWA acceptance testing (not yet completed for this candidate).
 - Testing of service-worker updates and offline behaviour on target devices.
 - Documented HSA GL-07 R2 qualification / regulatory review for the exact intended use; do not assume non-medical-device status without an appropriate determination.
 - Confirmation of the provenance and permitted use of SG-FRS numerical data and third-party materials before distribution.
