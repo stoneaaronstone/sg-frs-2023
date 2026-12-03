@@ -1398,6 +1398,9 @@ test("lovastatin 80 mg remains an ACE-listed dose; CrCl below 30 surfaces cautio
   const renalCaution = inlineScript.indexOf('else if (lova && crclValid && state.crclBand === "lt30") { doseStatus.textContent = "Caution: ACE advises caution with lovastatin doses above 20 mg/day');
   assert.ok(renalCaution >= 0);
   assert.match(inlineScript, /currentRegimenStatin === "lovastatin"[\s\S]*?ACE advises caution with doses above 20 mg\/day when CrCl is &lt;30 mL\/min/);
+  assert.doesNotMatch(inlineScript, /if \(statin === "lovastatin" && renalBand === "lt30"\) maxDose = 20/);
+  assert.match(inlineScript, /if \(statin === "lovastatin" && renalBand === "lt30" && \(currentDose > 20 \|\| currentDose \* 2 > 20\)\)/);
+  assert.doesNotMatch(inlineScript, /dose shortlist may remain visible for clinician review/);
 });
 
 test("FH lower-intensity target does not require routine subclinical atherosclerosis imaging", () => {
