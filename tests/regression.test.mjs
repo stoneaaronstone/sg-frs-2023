@@ -2014,13 +2014,13 @@ test("v1.9.2 does not display default SG-FRS component points before the full sc
 });
 
 
-test("v1.9.5 provides a dedicated versioned browser favicon with PNG fallback", () => {
-  assert.ok(html.includes('rel="icon" href="./favicon.svg?v=1.9.5" type="image/svg+xml" sizes="any"'));
-  assert.ok(html.includes('rel="shortcut icon" href="./favicon.svg?v=1.9.5"'));
-  assert.ok(html.includes('href="./icon-192.png?v=1.9.5"'));
+test("v1.9.6 browser favicon embeds the current app artwork", () => {
+  assert.ok(html.includes('rel="icon" href="./favicon.svg?v=1.9.6" type="image/svg+xml" sizes="any"'));
+  assert.ok(html.includes('rel="shortcut icon" href="./favicon.svg?v=1.9.6"'));
+  assert.ok(html.includes('href="./icon-192.png?v=1.9.6"'));
   assert.ok(html.includes('type="image/png" sizes="192x192"'));
   assert.ok(html.includes('type="image/svg+xml"'));
-  assert.match(readFileSync(path.join(root, "favicon.svg"), "utf8"), /<svg/);
+  assert.match(readFileSync(path.join(root, "favicon.svg"), "utf8"), /data:image\/png;base64,/);
   assert.equal(manifest.icons.length, 4);
   for (const icon of manifest.icons) assert.match(icon.src, /\?v=1\.9\.3$/);
   assert.match(sw, /sg-frs-2023-v34/);
