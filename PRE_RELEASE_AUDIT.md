@@ -7,9 +7,9 @@
 
 ## Overall disposition
 
-**Development-branch automated software gate: PASS.** The latest completed run on the audited application logic reports **119 tests passed, 0 failed** (GitHub Actions run [47039882700](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47039882700)). The SG-FRS calculation helper was exercised across all **24,000 encoded combinations** (8,000 combinations of sex, age band, TC, HDL, smoking, BP treatment and SBP, multiplied by the three supported ethnicity tables).
+**Development-branch automated software gate: PASS.** The latest completed run on the audited application logic reports **119 tests passed, 0 failed** on the latest documented run [47040574994](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47040574994). The SG-FRS calculation helper was exercised across all **24,000 encoded combinations** (8,000 combinations of sex, age band, TC, HDL, smoking, BP treatment and SBP, multiplied by the three supported ethnicity tables).
 
-**Release disposition: NOT YET APPROVED FOR PUBLIC CLINICAL RELEASE.** No unresolved critical/high-severity defect was identified within the tested code paths after the fixes below. Independent clinician sign-off, real-device/browser acceptance, HSA qualification review and data-provenance/licensing confirmation remain open gates. Automated tests do not establish clinical validity or regulatory status.
+**Release-preparation disposition: READY TO PREPARE A v1.9 RELEASE CANDIDATE; NOT YET PUBLISHED.** No unresolved critical/high-severity defect was identified within the tested code paths after the fixes below. This project does not make independent clinician sign-off or an HSA determination a software-release gate. The remaining project checks are technical acceptance (especially real-device PWA/offline behaviour), final source/data provenance review, and a green merge-candidate CI run. This audit does not make a legal or regulatory classification claim.
 
 ## Authoritative references checked
 
@@ -81,19 +81,19 @@ Representative pathway simulations and source assertions cover:
 7. **Documentation drift:** README, source register and changelog were reconciled with the FH routing, optional/non-blocking TG CrCl workflow, intensity-specific titration and PWA cache version.
 8. **Appearance preference:** Added System/Light/Dark appearance selection, local persistence for explicit overrides, live system-theme tracking and compact mobile control; 119-test suite passes.
 
-## Remaining release gates
+## Remaining release-preparation checks
 
-- [ ] Independent clinician review and sign-off of actual displayed outputs using representative synthetic patient cases, especially clinician-confirmed FH bypass, suspected FH/DLCN routing, DM/CKD intensity, dialysis, rosuvastatin/pitavastatin renal boundaries, fenofibrate formulation choice and interactions.
-- [ ] Browser acceptance on current desktop browsers.
-- [ ] Resolve the separate `main`-branch regression run failure before merge: the 3 December preview-sync run (47039908807) failed 5 of 34 checks because the main-branch preview assertions expect stale version/footer/workflow-navigation text. The `v1.9-dev` suite is green; do not treat the main failure as a v1.9 clinical calculation failure, but do not merge with the main CI failure unresolved.
-- [ ] Real iOS Safari and Android Chrome installed-PWA acceptance: first install, icon rendering, online/offline transition, offline launch after successful precache, service-worker update from the previous cache and recovery after reconnecting.
-- [ ] Confirm HSA GL-07 R2 qualification for the app's exact intended use; do not assume non-medical-device status merely because ACE/MOH guidelines are referenced.
-- [ ] Confirm provenance and permitted use of SG-FRS numerical data and all third-party assets/materials before distribution.
-- [ ] Verify current Singapore product availability and exact product information for fenofibrate formulations and statin products represented.
-- [ ] Only after the above: bump development-preview metadata to a release version, prepare release notes, update the production branch and create a version tag.
+- [ ] Run and review the final source-to-code comparison for every encoded SG-FRS table, LDL-C threshold/target, FH/DLCN rule, statin intensity/renal limit, represented interaction and TG/fenofibrate recommendation against the linked ACE/MOH source version. Preserve source/page/table references and test evidence in this report.
+- [ ] Complete real-device PWA acceptance on iOS Safari and Android Chrome: first install, icon rendering, system/manual theme switching, online/offline transition, offline launch after successful precache, service-worker update from the previous cache and recovery after reconnecting. Record what was actually tested; do not infer device acceptance from CI.
+- [ ] Resolve the separate `main`-branch regression failure before merge: the 3 December preview-sync run (47039908807) failed 5 of 34 checks because main-branch preview assertions expect stale preview metadata/navigation text. Update the tests/fixture without changing the production v1.8.0 app, then require green main and dev CI.
+- [ ] Confirm the provenance and permitted use of SG-FRS numerical data and all third-party assets/materials before distribution; public citation is not a licence.
+- [ ] Recheck current Singapore product information/availability for fenofibrate formulations and statin products represented; keep formulation and product-specific caveats explicit.
+- [ ] After the above, freeze the release-candidate commit, update release metadata and release notes, merge to production, create the version tag, and verify the production Pages deployment.
+
+**Not project release gates:** independent clinician sign-off and a formal HSA classification determination are not prerequisites defined by this project for preparing its independent clinician-facing reference-tool release. The tool must continue to state its intended audience, limitations, source citations and requirement for clinicians to verify outputs against current authoritative guidance and individual patient context. This statement is not a legal determination of regulatory status.
 
 ## Conclusion
 
-The **v1.9 development candidate passes its automated software gate within the tested scope (119/119)**. The discrete SG-FRS input space has been exhaustively exercised, and representative clinical pathway / threshold scenarios have regression coverage. The preview deployment completed successfully. A separate `main`-branch regression workflow remains red due to stale preview assertions and must be reconciled before merge. These results are not proof that every possible patient combination is safe or that the app is clinically validated.
+The **v1.9 development candidate passes its automated software gate within the tested scope (119/119)**. The discrete SG-FRS input space has been exhaustively exercised across all 24,000 encoded combinations, and the test suite includes representative synthetic patient-pathway simulations covering condition precedence, target/intensity selection, renal boundaries, FH/GAC distinctions, interaction prompts and TG/fenofibrate logic. The preview deployment completed successfully. These results support release-candidate preparation but do not prove that every possible patient combination is represented or guarantee an appropriate outcome in every individual case.
 
-**Do not publish v1.9 as a clinical release yet.** The remaining blockers are independent clinical sign-off, target-device acceptance, HSA qualification review and data-use/provenance confirmation. Production application code has not been changed by this audit.
+**Disposition: proceed with release preparation, not publication yet.** Resolve the listed technical and provenance checks, obtain green CI on both the development branch and merge candidate, and complete actual device/PWA acceptance. Production application code has not been changed by this audit.
