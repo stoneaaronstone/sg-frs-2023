@@ -195,15 +195,6 @@
       color: #475569;
       padding: 4px 2px 0;
     }
-    .ascvd-na-note {
-      padding: 12px 14px;
-      border-radius: var(--radius);
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: #334155;
-      font-size: 0.82rem;
-      line-height: 1.45;
-    }
     .card {
       background: var(--surface);
       border-radius: var(--radius);
@@ -1597,7 +1588,7 @@
         bandLabel: "Not Entered",
         boxClass: "pending",
         shortNote: "CrCl not entered: renal safety check pending (do not assume normal CrCl).",
-        html: "<strong>Rosuvastatin renal / Asian dosing:</strong> CrCl not entered. Renal dose check is pending; do not assume normal renal function. ACE guidance: CrCl <30 mL/min contraindicated; CrCl <60 mL/min do not use doses >20 mg/day. Asian patients: initial 5 mg/day, maintenance up to 20 mg/day; higher doses require caution."
+        html: "<strong>Rosuvastatin renal / Asian dosing:</strong> CrCl not entered. Renal dose check is pending; do not assume normal renal function. ACE Table 1 lists rosuvastatin 20–40 mg as high-intensity; for Asian patients start at 5 mg/day and use up to 20 mg/day as routine maintenance. Doses >20 mg require caution and specialist-led individualisation. CrCl <30 mL/min is contraindicated; CrCl <60 mL/min do not use doses >20 mg/day."
       };
     }
     if (!Number.isFinite(crcl) || crcl <= 0) {
@@ -1629,7 +1620,7 @@
       bandLabel: `CrCl ${formatCrclDisplay(crcl, renalBand)} (≥60)`,
       boxClass: "",
       shortNote: `Rosuvastatin CrCl ≥60 mL/min: Asian start 5 mg/day, maintenance up to 20 mg/day (caution >20 mg/day).`,
-      html: `<strong>Rosuvastatin Renal &amp; Asian Dosing (CrCl ${formatCrclDisplay(crcl, renalBand)} &ge;60):</strong> Asian initial dose <strong>5 mg once daily</strong>; maintenance <strong>up to 20 mg once daily</strong>. Doses <strong>&gt;20 mg daily</strong> require caution (specialist supervision and renal monitoring if 40 mg is used).`
+      html: `<strong>Rosuvastatin Renal &amp; Asian Dosing (CrCl ${formatCrclDisplay(crcl, renalBand)} &ge;60):</strong> ACE Table 1 lists 20–40 mg as high-intensity. For Asian patients, use an initial dose of <strong>5 mg once daily</strong> and routine maintenance up to <strong>20 mg once daily</strong>; doses <strong>&gt;20 mg daily</strong> require caution, specialist oversight and renal monitoring if considered.`
     };
   }
 
@@ -2484,7 +2475,7 @@
     }
     const establishedSimvastatin80 = statin === "simvastatin" && currentDose === 80;
     if (currentDose > maxDose && !establishedSimvastatin80) {
-      decisionOutput.innerHTML = "<strong>Recorded dose exceeds the app's usual or renal dose ceiling.</strong> Do not use the automatic escalation suggestion. Verify the current Singapore product information, renal function, ethnicity-specific guidance and whether the dose is appropriate; consider an alternative statin or specialist / pharmacist review.";
+      decisionOutput.innerHTML = "<strong>Recorded dose is above this tool's routine dose ceiling.</strong> Do not use the automatic escalation suggestion. ACE Table 1 lists rosuvastatin 20–40 mg as high-intensity, but Asian-patient maintenance is generally up to 20 mg and doses above 20 mg require caution. Verify renal function, interactions, current Singapore product information and specialist oversight; this is a review prompt, not an assertion that 40 mg is categorically contraindicated.";
       strategy.innerHTML = "<strong>Safety review required:</strong> The recorded dose is above the dose ceiling used by this decision aid. Resolve this discrepancy before adding or increasing medication.";
       return;
     }
