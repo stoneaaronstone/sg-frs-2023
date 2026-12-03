@@ -18,12 +18,12 @@ All notable application changes are documented here. Dates use Singapore time. T
 - Preserve the lovastatin >20 mg caution at CrCl <30 mL/min without converting it into a hard dose cap.
 - Add the conditional ACE simvastatin–ezetimibe caution for eGFR <60 mL/min/1.73m² and doses >20 mg/day; do not infer eGFR from Cockcroft–Gault CrCl.
 - Treat dialysis-dependent status as CKD for pathway routing and state that SG-FRS predicts myocardial infarction/coronary death rather than ischaemic stroke.
-- Latest merged-main regression run: 141 passed, 0 failed; Pages build/deployment succeeded and the generated artifact was inspected.
+- Regression run [47100451214](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47100451214): 141 passed, 0 failed on commit `8afb6b84`. Pages deployment [47100451039](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47100451039) succeeded on the same commit. The generated artifact inspection is recorded in `PRE_RELEASE_AUDIT.md` and refers to the separately identified artifact run.
 
 ### Release status
 - This candidate is not tagged or published as a GitHub Release.
 - The latest published release remains v1.8.0.
-- Documentation and release-readiness work is being prepared on a separate branch. A merge to `main` will deploy the candidate through GitHub Pages; publishing a GitHub Release remains a separate, explicit action.
+- The candidate and release-readiness documentation are on `main`. The latest main commit `8afb6b84dd5532dadfa585db8affee71f458099e` passed the 141-test regression workflow and Pages deployment workflow. The candidate is deployed through GitHub Pages but remains formally unreleased until a `v1.9.3` tag and GitHub Release are created.
 
 ## [1.9.2] — development history (3 December 2026)
 
