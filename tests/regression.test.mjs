@@ -835,7 +835,8 @@ test("non-Chinese/Malay/Indian ethnicity is not silently mapped to a proxy SG-FR
 });
 
 test("workflow navigation groups recommendation and medication safety into one destination", () => {
-  assert.match(html, /<a href="#enhancersCard">5 · Risk enhancers<\/a>/);
+  assert.match(html, /<a href="#enhancersCard" id="workflowEnhancersJump">5 · Risk enhancers<\/a>/);
+  assert.match(inlineScript, /workflowEnhancersJump[\s\S]*?hidden = sgFrsNotApplicable/);
   assert.match(html, /<a href="#clinicalWorkflowPanel">6 · Plan &amp; safety<\/a>/);
   assert.match(html, /<a href="#triglycerideCard">7 · TG \(optional\)<\/a>/);
   assert.match(html, /id="clinicalWorkflowPanel"/);
