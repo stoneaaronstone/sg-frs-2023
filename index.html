@@ -2090,6 +2090,7 @@
     const pitava = drug === "pitavastatin";
     const prava = drug === "pravastatin";
     const lova = drug === "lovastatin";
+    const currentEzetimibeUsed = document.getElementById("currentEzetimibe").checked;
     const crclValid = Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
     const renalPending = pitava && !crclValid;
     const pitavaOutsideAceRange = pitava && crclValid && state.crcl < 15;
@@ -2111,9 +2112,6 @@
     } else if (rosu && crclValid && state.crclBand === "30to59") {
       doses = doses.filter((dose) => Number.parseFloat(dose) <= 20);
     }
-    // ACE restricts lovastatin 80 mg to established long-term use without myopathy;
-    // it must not be offered as a new initiation or titration option.
-    if (lova) doses = doses.filter((dose) => Number.parseFloat(dose) < 80);
     if (interactionRule.blocked) {
       doses = [];
     } else if (interactionRule.maxDoseMg !== null) {
@@ -2180,7 +2178,9 @@
       renalHtml = "<strong>Atorvastatin:</strong> ACE Supplement 1 states that renal dose adjustment is not required. In advanced CKD, titrate cautiously and monitor for adverse effects.";
     } else if (drug === "simvastatin") {
       renalClass = "";
-      renalHtml = "<strong>Simvastatin:</strong> Routine renal dose adjustment is not required. ACE advises caution with doses above 20 mg/day when eGFR is &lt;60 mL/min/1.73 m². This tool's Cockcroft–Gault CrCl is not interchangeable with eGFR; assess the patient's eGFR separately and review concomitant medicines.";
+      renalHtml = currentEzetimibeUsed
+        ? "<strong>Simvastatin + ezetimibe:</strong> ACE advises caution with simvastatin doses above 20 mg/day if eGFR is &lt;60 mL/min/1.73 m². This tool does not collect eGFR; assess it separately. Cockcroft–Gault CrCl is not interchangeable with eGFR."
+        : "<strong>Simvastatin:</strong> Routine renal dose adjustment is not required. ACE's additional caution for doses above 20 mg/day applies when simvastatin is used with ezetimibe and eGFR is &lt;60 mL/min/1.73 m².";
     }
     if (hasCurrentRegimenStatin) {
       const currentDoseText = document.getElementById("currentStatinDose").value;
@@ -2208,7 +2208,9 @@
           if (asianDoseWarning) renalClass = "warn";
         }
       } else if (currentRegimenStatin === "simvastatin") {
-        currentRegimenSafety = "<strong>Current simvastatin regimen:</strong> Routine renal dose adjustment is not required. ACE advises caution with doses above 20 mg/day when eGFR is &lt;60 mL/min/1.73 m². This tool's Cockcroft–Gault CrCl is not interchangeable with eGFR; assess eGFR separately.";
+        currentRegimenSafety = document.getElementById("currentEzetimibe").checked
+          ? "<strong>Current simvastatin + ezetimibe regimen:</strong> ACE advises caution with simvastatin doses above 20 mg/day if eGFR is &lt;60 mL/min/1.73 m². This tool does not collect eGFR; assess it separately. Cockcroft–Gault CrCl is not interchangeable with eGFR."
+          : "<strong>Current simvastatin regimen:</strong> Routine renal dose adjustment is not required. The additional ACE caution for doses above 20 mg/day applies when simvastatin is used with ezetimibe and eGFR is &lt;60 mL/min/1.73 m².";
       } else if (currentRegimenStatin === "pitavastatin") {
         if (!crclValid) {
           currentRegimenSafety = "<strong>Current pitavastatin regimen:</strong> Enter or calculate CrCl to verify renal dosing. ACE Supplement 1 specifies 1 mg/day initially and a 2 mg/day maximum at CrCl 15–60 mL/min.";
@@ -2227,17 +2229,14 @@
           renalClass = "";
         }
       } else if (currentRegimenStatin === "lovastatin") {
-        const established80Note = Number.isFinite(currentDoseMg) && currentDoseMg >= 80
-          ? " ACE restricts 80 mg/day to patients already taking it long-term without evidence of myopathy; do not initiate or titrate to 80 mg/day."
-          : "";
         if (!crclValid) {
-          currentRegimenSafety = "<strong>Current lovastatin regimen:</strong> Enter or calculate CrCl to assess the ACE caution for doses &gt;20 mg/day when CrCl is &lt;30 mL/min." + established80Note;
+          currentRegimenSafety = "<strong>Current lovastatin regimen:</strong> Enter or calculate CrCl to assess the ACE caution for doses &gt;20 mg/day when CrCl is &lt;30 mL/min.";
           renalClass = "pending";
         } else if (state.crclBand === "lt30" && Number.isFinite(currentDoseMg) && currentDoseMg > 20) {
-          currentRegimenSafety = "<strong>Current lovastatin regimen (" + currentDoseText + "): caution.</strong> ACE advises caution with doses above 20 mg/day when CrCl is &lt;30 mL/min." + established80Note;
+          currentRegimenSafety = "<strong>Current lovastatin regimen (" + currentDoseText + "): caution.</strong> ACE advises caution with doses above 20 mg/day when CrCl is &lt;30 mL/min.";
           renalClass = "warn";
         } else {
-          currentRegimenSafety = "<strong>Current lovastatin regimen:</strong> The ACE renal caution applies to doses &gt;20 mg/day when CrCl is &lt;30 mL/min." + established80Note;
+          currentRegimenSafety = "<strong>Current lovastatin regimen:</strong> The ACE renal caution applies to doses &gt;20 mg/day when CrCl is &lt;30 mL/min. Review again if renal function or dose changes.";
           renalClass = "";
         }
       } else if (currentRegimenStatin === "pravastatin") {
@@ -2262,8 +2261,7 @@
     else if (interactionRule.maxDoseMg !== null && doses.length === 0) { doseStatus.textContent = "No dose in the recommended shortlist is within the interaction-related maximum of " + interactionRule.maxDoseMg + " mg/day. Select an alternative statin or review the interacting medicine."; dosePill.textContent = "Dose limit — no safe option"; }
     else if (interactionRule.maxDoseMg !== null) { doseStatus.textContent = "Interaction-related dose limit: maximum " + interactionRule.maxDoseMg + " mg/day. " + interactionRule.notes.join(" "); dosePill.textContent = "Interaction dose cap"; }
     else if (rosu && state.crclBand === "30to59") { doseStatus.textContent = "CrCl 30–59 mL/min: doses above 20 mg/day are removed. For Asian patients, start conservatively at 5 mg/day and titrate cautiously."; dosePill.textContent = "Renal cap applied"; }
-    else if (lova && crclValid && state.crclBand === "lt30") { doseStatus.textContent = "Caution: ACE advises caution with lovastatin doses above 20 mg/day when CrCl is below 30 mL/min. This is a caution, not a stated contraindication. Lovastatin 80 mg/day is not offered for initiation or titration."; dosePill.textContent = "Renal caution"; }
-    else if (lova) { doseStatus.textContent = "Lovastatin 80 mg/day is not offered for initiation or titration; ACE restricts it to established long-term use without myopathy."; dosePill.textContent = "80 mg restricted"; }
+    else if (lova && crclValid && state.crclBand === "lt30") { doseStatus.textContent = "Caution: ACE advises caution with lovastatin doses above 20 mg/day when CrCl is below 30 mL/min. This is a caution, not a stated contraindication."; dosePill.textContent = "Caution applies"; }
     else if (pitavaRenalDoseBand) { doseStatus.textContent = "CrCl 15–60 mL/min: initial 1 mg daily; maximum 2 mg daily. The 4 mg dose is not offered."; dosePill.textContent = "Renal cap applies"; }
     else if (prava) { doseStatus.textContent = "ACE recommends pravastatin 10 mg daily as the initial dose in moderate-to-severe renal impairment; no numeric CrCl threshold is specified. Assess renal impairment clinically and select the 10 mg starting dose if applicable."; dosePill.textContent = "Starting dose review"; }
     else if (rosu) { doseStatus.textContent = "Renal check passed. Asian patients: initial 5 mg/day; routine maintenance up to 20 mg/day. The 40 mg ACE high-intensity option is shown for CrCl ≥60 mL/min only and requires caution / specialist review in Asian patients."; dosePill.textContent = "Renal check passed"; }
@@ -2733,10 +2731,6 @@
       }
       if (renalCrcl <= 60) maxDose = 2;
     }
-    if (statin === "lovastatin") {
-      maxDose = Math.min(maxDose, 40);
-      safetyCeiling = Math.min(safetyCeiling, 40);
-    }
     if (statin === "lovastatin" && renalBand === "lt30") maxDose = 20;
     if (statin === "none") {
       if (ezetimibe) {
@@ -2760,8 +2754,7 @@
       return;
     }
     const establishedSimvastatin80 = statin === "simvastatin" && currentDose === 80;
-    const establishedLovastatin80 = statin === "lovastatin" && currentDose === 80;
-    if (currentDose > safetyCeiling && !establishedSimvastatin80 && !establishedLovastatin80) {
+    if (currentDose > safetyCeiling && !establishedSimvastatin80) {
       if (statin === "rosuvastatin" && renalBand === "30to59") {
         decisionOutput.innerHTML = "<strong>Rosuvastatin dose exceeds the ACE renal cap.</strong> At CrCl 30–59 mL/min, do not use doses above 20 mg/day. A recorded 40 mg regimen requires prompt prescriber review and dose correction; do not follow the routine titration pathway.";
       } else if (statin === "rosuvastatin") {
@@ -2772,12 +2765,11 @@
       strategy.innerHTML = "<strong>Safety review required:</strong> Resolve the recorded dose / safety discrepancy before adding or increasing medication.";
       return;
     }
-    if (establishedSimvastatin80 || establishedLovastatin80) {
-      const restrictedDrug = establishedSimvastatin80 ? "simvastatin" : "lovastatin";
-      decisionOutput.innerHTML = "<strong>Existing " + restrictedDrug + " 80 mg regimen — restricted long-term-use exception.</strong> ACE does not recommend this dose for initiation or titration; retain it only if the patient has taken it long-term without evidence of myopathy. Verify duration, myopathy history and interacting medicines. Do not initiate or titrate to 80 mg.";
+    if (establishedSimvastatin80) {
+      decisionOutput.innerHTML = "<strong>Existing simvastatin 80 mg regimen — restricted long-term-use exception.</strong> ACE does not recommend this dose for initiation; retain it only if the patient has taken it long-term without evidence of myopathy. Verify duration, myopathy history and interacting medicines. Do not initiate or titrate to 80 mg.";
       strategy.innerHTML = ezetimibe
-        ? "<strong>Suggested next step:</strong> Do not increase " + restrictedDrug + ". If LDL-C remains above target, review adherence, interactions and tolerability, then consider specialist-guided additional LDL-lowering therapy."
-        : "<strong>Suggested next step:</strong> Do not increase " + restrictedDrug + ". If LDL-C remains above target and no contraindication exists, consider adding ezetimibe 10 mg once daily after reviewing adherence, interactions and tolerability.";
+        ? "<strong>Suggested next step:</strong> Do not increase simvastatin. If LDL-C remains above target, review adherence, interactions and tolerability, then consider specialist-guided additional LDL-lowering therapy."
+        : "<strong>Suggested next step:</strong> Do not increase simvastatin. If LDL-C remains above target and no contraindication exists, consider adding ezetimibe 10 mg once daily after reviewing adherence, interactions and tolerability.";
       optionsCard.hidden = false;
       return;
     }
