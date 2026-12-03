@@ -2788,9 +2788,12 @@
       const proposedDose = currentDose * 2;
       const wouldExceedConsideration = considerationCeiling === null || currentDose > considerationCeiling || proposedDose > considerationCeiling;
       if (wouldExceedConsideration) {
-        decisionOutput.innerHTML = "<strong>ACE interaction caution:</strong> " + interactionCautionNote + (considerationCeiling !== null
-          ? " Automatic escalation above " + considerationCeiling + " mg/day is withheld. This is a consideration, not a formal dose cap or contraindication."
-          : " Automatic escalation is paused pending clinician review. This is not a hard dose cap or software contraindication.");
+        const avoidAdvice = /avoid/i.test(interactionCautionNote);
+        decisionOutput.innerHTML = avoidAdvice
+          ? "<strong>ACE interaction warning:</strong> " + interactionCautionNote + " ACE advises avoiding this combination where possible. Automatic titration is paused pending clinician review; the selector remains available for clinician review only, not as an endorsement to co-prescribe."
+          : "<strong>ACE interaction caution:</strong> " + interactionCautionNote + (considerationCeiling !== null
+            ? " Automatic escalation above " + considerationCeiling + " mg/day is withheld. This is a consideration, not a formal dose cap or contraindication."
+            : " Automatic escalation is paused pending clinician review. This is not a hard dose cap or software contraindication.");
         strategy.innerHTML = "<strong>Suggested next step:</strong> Review the selected interaction, myopathy risk and patient-specific benefit–risk before increasing this statin. Consider an alternative statin or add-on therapy as appropriate; dose options remain available for clinician review.";
         optionsCard.hidden = false;
         return;
