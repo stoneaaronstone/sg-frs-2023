@@ -630,14 +630,14 @@ test("v1.9.2 release versions, manifest assets and orientation are aligned", () 
   assert.ok(pngIcons.some(icon => icon.sizes === "192x192" && icon.src === "./icon-192.png?v=1.9.3"));
   assert.ok(pngIcons.some(icon => icon.sizes === "512x512" && icon.src === "./icon-512.png?v=1.9.3"));
   for (const icon of pngIcons) {
-    const png = readFileSync(path.join(root, icon.src.replace(/^\.\//, "").split("?")[0].split("?")[0]));
+    const png = readFileSync(path.join(root, icon.src.replace(/^\.\//, "").split("?")[0]));
     assert.equal(png.toString("hex", 0, 8), "89504e470d0a1a0a", icon.src + " must be a PNG");
     assert.equal(png.readUInt32BE(16), Number(icon.sizes.split("x")[0]), icon.src + " width");
     assert.equal(png.readUInt32BE(20), Number(icon.sizes.split("x")[1]), icon.src + " height");
   }
   assert.match(sw, /"\.\/icon-192\.png\?v=1\.9\.3", "\.\/icon-512\.png\?v=1\.9\.3"/);
   for (const icon of manifest.icons) {
-    assert.ok(existsSync(path.join(root, icon.src.replace(/^\.\//, ""))), icon.src);
+    assert.ok(existsSync(path.join(root, icon.src.replace(/^\.\//, "").split("?")[0])), icon.src);
   }
   assert.match(sw, /self\.addEventListener\("activate"/);
   assert.match(sw, /self\.addEventListener\("fetch"/);
@@ -2021,6 +2021,6 @@ test("v1.9.3 versions every PWA icon URL to trigger icon metadata refresh", () =
   assert.equal(manifest.icons.length, 4);
   for (const icon of manifest.icons) assert.match(icon.src, /\?v=1\.9\.3$/);
   assert.match(sw, /sg-frs-2023-v33/);
-  assert.match(sw, /icon-192\\.png\\?v=1\\.9\\.3/);
-  assert.match(sw, /icon-maskable\\.svg\\?v=1\\.9\\.3/);
+  assert.match(sw, /icon-192\.png\?v=1\.9\.3/);
+  assert.match(sw, /icon-maskable\.svg\?v=1\.9\.3/);
 });
