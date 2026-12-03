@@ -1,7 +1,7 @@
 # System architecture
 
 **Document:** Software architecture overview  
-**Applies to:** published application v1.9.3 (3 December 2026)  
+**Applies to:** published v1.9.3 release and deployed post-release `main` build (`ce28b97`, 3 December 2026)  
 **Reviewed:** 3 December 2026
 
 ## 1. System context
@@ -16,6 +16,7 @@ flowchart TD
   Browser --> Logic[Client-side calculation and workflow logic]
   Logic --> UI[Clinical prompts and calculated outputs]
   Browser <--> Cache[Service-worker application-shell cache]
+  Browser -->|Page/performance beacon| Analytics[Cloudflare Web Analytics]
   Browser -->|Voluntary issue report| Issues[GitHub Issues]
 ```
 
@@ -38,6 +39,7 @@ This is a logical architecture view, not a network trace. Browser, operating-sys
 - Clinical values are entered and processed in the browser.
 - The application does not intentionally transmit calculator inputs to a maintainer-controlled server.
 - The service worker caches application resources, not a server-side patient chart.
+- The Cloudflare Web Analytics beacon measures aggregate page views and browser-performance metrics; it is not configured to read or transmit calculator fields.
 - Voluntary GitHub issue submissions are handled by GitHub and may be public.
 - Appearance preference is a local presentation setting, not a clinical record.
 
