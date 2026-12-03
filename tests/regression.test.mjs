@@ -632,14 +632,15 @@ test("reset clears v1.9 LDL treatment workflow selections", () => {
   assert.ok(inlineScript.includes('document.getElementById("crclInput").value = "";'));
 });
 
-test("v1.9.3 candidate metadata, manifest assets and release documentation are aligned", () => {
+test("v1.9.3 released metadata, manifest assets and release documentation are aligned", () => {
   assert.ok(html.includes('const APP_VERSION = "v1.9.3"'));
   assert.ok(html.includes('<div class="subtitle">v1.9.3'));
   assert.ok(html.includes('App v1.9.3 · Do not enter patient-identifiable information'));
   assert.match(previewHtml, /<div class="subtitle">v1\.8-dev PREVIEW/);
   assert.match(previewHtml, /Independent, unofficial tool · App v1\.8-dev PREVIEW/);
-  assert.ok(readme.includes('Latest published release | **v1.8.0**'));
-  assert.ok(readme.includes('Main-branch application candidate | **v1.9.3 — unreleased**'));
+  assert.ok(readme.includes('Latest published release | **[v1.9.3]'));
+  assert.ok(readme.includes('Main-branch application version | **v1.9.3 — released**'));
+  assert.ok(readme.includes('https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.3'));
   assert.ok(readme.includes('[docs/README.md](./docs/README.md)'));
   assert.ok(existsSync(path.join(root, 'docs/architecture.md')));
   assert.ok(existsSync(path.join(root, 'docs/clinical-workflow.md')));
@@ -651,7 +652,8 @@ test("v1.9.3 candidate metadata, manifest assets and release documentation are a
   assert.ok(!readme.includes('Development branch:** `v1.9-dev`'));
   assert.ok(changelog.includes('## [1.9.0] — 3 December 2026'));
   assert.ok(changelog.includes('## [1.8.0] - 2026-12-02'));
-  assert.match(sources, /Current candidate:\*\* `main` at `fd5dd65/);
+  assert.match(sources, /Current published release:\*\* `v1\.9\.3`/);
+  assert.match(sources, /tag `v1\.9\.3` points to release commit `366af659/);
   assert.ok(sw.includes('Application version: v1.9.3'));
   assert.ok(sw.includes('Service worker version: v39'));
   assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v39"'));
