@@ -2136,8 +2136,8 @@
 
   function getAcePrimaryPreventionTarget(risk) {
     if (!Number.isFinite(risk) || risk < 0) return null;
-    if (risk >= 10) return 1.8;
-    if (risk >= 5) return 2.6;
+    if (risk > 20) return 1.8;
+    if (risk >= 10) return 2.6;
     return 3.4;
   }
 
@@ -2959,7 +2959,7 @@
     } else if (numericRisk > 20) {
       pathway = "SG-FRS >20%";
       targetMmol = 1.8;
-      targetLabel = "ACE target to consider: < 1.8 mmol/L (< 70 mg/dL)";
+      targetLabel = "ACE target to consider: < 2.6 mmol/L (< 100 mg/dL)";
       treatmentPill = "Maximally tolerated";
       headline = "High 10-Year Risk: Consider Intensive Lipid Lowering";
       bullets.push("<strong>ACE Recommendation 5:</strong> Consider high-intensity or maximally-tolerated statin ± ezetimibe; address modifiable risk factors.");
@@ -2973,7 +2973,7 @@
     } else if (numericRisk >= 5) {
       pathway = "SG-FRS 5–<10%";
       targetMmol = getAcePrimaryPreventionTarget(numericRisk);
-      targetLabel = "ACE target to consider: < 2.6 mmol/L (< 100 mg/dL)";
+      targetLabel = "ACE target to consider: < 3.4 mmol/L (< 130 mg/dL)";
       treatmentPill = hasEnh ? "Risk-benefit discussion" : "Lifestyle + review";
       headline = hasEnh ? "Borderline Risk: Discuss Statin with Risk Enhancers" : "Borderline Risk: Lifestyle and Risk Review";
       bullets.push("<strong>ACE Recommendation 7:</strong> Consider a risk-benefit discussion for statin therapy if Box A risk enhancers are present.");
