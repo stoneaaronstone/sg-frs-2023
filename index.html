@@ -3380,7 +3380,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       render();
     });
   });
-  ["ascvdAcs", "dmAdditionalRisk", "ckdDialysis"].forEach((id) => {
+  ["dmAdditionalRisk", "ckdDialysis"].forEach((id) => {
     document.getElementById(id).addEventListener("change", () => {
       if (id === "ckdDialysis" && document.getElementById("ckdDialysis").checked) {
         document.getElementById("exclCkd").checked = true;
@@ -3495,10 +3495,6 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     render();
   }
 
-  document.getElementById("sharedCurrentAge").addEventListener("input", () => {
-    syncCgDemographics();
-    invalidateAppliedCrclForCalculatorChange();
-  });
   document.getElementById("cgUnit").addEventListener("change", handleCgUnitChange);
   document.getElementById("cgHeight").addEventListener("input", updateCgBmiWarning);
   document.getElementById("cgWeight").addEventListener("input", updateCgBmiWarning);
@@ -3570,8 +3566,6 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     previousCgUnit = "umol";
     syncCgScrUnitAttributes();
     document.getElementById("fhGenetic").checked = false;
-    document.getElementById("ascvdAcs").checked = false;
-    document.getElementById("ascvdOther").checked = false;
     document.getElementById("dmAdditionalRisk").checked = false;
     document.getElementById("ckdDialysis").checked = false;
     document.querySelectorAll(".secondary-cause").forEach((c) => { c.checked = false; });
