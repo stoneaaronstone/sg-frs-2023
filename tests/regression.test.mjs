@@ -974,6 +974,9 @@ test("rosuvastatin dose selector removes doses above 20 and all options at contr
     functions.updateTreatmentControls();
     return { elements, doseOptions: doseOptions.map(option => option.value), doseValue };
   }
+  const noCrCl = run(null, null);
+  assert.deepEqual(noCrCl.doseOptions, ["", "20 mg once daily", "40 mg once daily"]);
+  assert.match(noCrCl.elements.rosuRenalBox.innerHTML, /CrCl assessment is optional/);
   const contraindicated = run(29.9, "lt30");
   assert.deepEqual(contraindicated.doseOptions, [""]);
   assert.match(contraindicated.elements.rosuRenalBox.innerHTML, /contraindicated/i);
