@@ -7,7 +7,7 @@
 
 ## Overall disposition
 
-**Development-branch automated software gate: PASS.** The latest completed run on the audited application logic reports **119 tests passed, 0 failed** on the latest documented run [47040574994](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47040574994). The SG-FRS calculation helper was exercised across all **24,000 encoded combinations** (8,000 combinations of sex, age band, TC, HDL, smoking, BP treatment and SBP, multiplied by the three supported ethnicity tables).
+**Development-branch automated software gate: PASS.** The latest completed run on the audited application logic reports **119 tests passed, 0 failed** on the latest full v1.9-dev verification run [47041377278](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47041377278). The SG-FRS calculation helper was exercised across all **24,000 encoded combinations** (8,000 combinations of sex, age band, TC, HDL, smoking, BP treatment and SBP, multiplied by the three supported ethnicity tables).
 
 **Release-preparation disposition: READY TO PREPARE A v1.9 RELEASE CANDIDATE; NOT YET PUBLISHED.** No unresolved critical/high-severity defect was identified within the tested code paths after the fixes below. This project does not make independent clinician sign-off or an HSA determination a software-release gate. The remaining project checks are technical acceptance (especially real-device PWA/offline behaviour), final source/data provenance review, and a green merge-candidate CI run. This audit does not make a legal or regulatory classification claim.
 
