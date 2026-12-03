@@ -525,7 +525,7 @@ test("rosuvastatin renal guidance changes at the correct CrCl boundaries", () =>
 });
 
 test("FH-specific cardiovascular risk assessment is disclosed only for the FH pathway", () => {
-  const ids = ["partABanner", "partAGrid", "ascvdPartANote", "enhancersCard", "fhBody", "fhToggleBtn", "fhRiskAssessment", "fhClinicalConfirmed", "ckdDialysis", "ldlInput", "fhUntreatedLdl", "severeLdlCard", "fhScreenBanner", "workflowFhJump"];
+  const ids = ["partABanner", "partAGrid", "ascvdPartANote", "enhancersCard", "fhBody", "fhToggleBtn", "fhRiskAssessment", "fhAssessmentStatus", "ckdDialysis", "ldlInput", "fhUntreatedLdl", "severeLdlCard", "fhScreenBanner", "workflowFhJump"];
   const elements = Object.fromEntries(ids.map((id) => [id, {
     hidden: false, inert: false, checked: false, value: "", innerHTML: "", textContent: "",
     setAttribute() {}
@@ -553,16 +553,19 @@ test("FH-specific cardiovascular risk assessment is disclosed only for the FH pa
   globals.state.excl.fh = false;
   functions.updateProgressiveDisclosure(true);
   assert.equal(elements.fhRiskAssessment.hidden, true, "DLCN score alone does not make the clinical diagnosis or activate FH targets");
-  assert.equal(elements.partABanner.hidden, false, "SG-FRS remains available until clinician records the clinical FH diagnosis");
-  assert.equal(elements.partAGrid.hidden, false, "SG-FRS inputs remain available pending clinical assessment");
-  assert.equal(elements.enhancersCard.hidden, false, "Box A remains available pending clinical assessment");
-  assert.equal(functions.isSgFrsNotApplicable(true), false, "DLCN score alone does not override the clinician's diagnostic assessment");
+  assert.equal(elements.partABanner.hidden, true, "SG-FRS is paused while a possible/probable/definite FH assessment is pending");
+  assert.equal(elements.partAGrid.hidden, true, "SG-FRS inputs are unavailable while FH remains unresolved");
+  assert.equal(elements.enhancersCard.hidden, true, "Box A is not presented as part of general-population SG-FRS while FH remains unresolved");
+  assert.equal(functions.isSgFrsNotApplicable(true), true, "DLCN possible/probable/definite FH pauses SG-FRS pending clinician assessment");
+  elements.fhAssessmentStatus.value = "not-diagnosed";
+  assert.equal(functions.isSgFrsNotApplicable(true), false, "SG-FRS can resume only after clinician records FH not diagnosed");
+  elements.fhAssessmentStatus.value = "pending";
 
   globals.state.excl.fh = true;
   functions.updateProgressiveDisclosure(false);
   assert.equal(elements.fhRiskAssessment.hidden, false, "clinician-assessed FH activates FH-specific target assessment");
   assert.equal(elements.partABanner.hidden, true, "clinically diagnosed FH excludes SG-FRS Part A");
-  assert.equal(functions.isSgFrsNotApplicable(), true, "clinical FH diagnosis suppresses general-population SG-FRS");
+  assert.equal(functions.isSgFrsNotApplicable(false), true, "clinical FH diagnosis suppresses general-population SG-FRS");
 
   globals.state.excl.fh = false;
   globals.state.excl.ascvd = true;
@@ -587,7 +590,7 @@ test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () =
   ].map((condition) => renderSource.indexOf(condition));
   assert.ok(conditions.every((index) => index >= 0));
   assert.deepEqual([...conditions].sort((a, b) => a - b), conditions);
-  assert.match(inlineScript, /function isSgFrsNotApplicable[\s\S]*?state\.excl\.ascvd \|\| confirmedFH \|\| state\.excl\.dm \|\| state\.excl\.ckd/);
+  assert.match(inlineScript, /function isSgFrsNotApplicable[\s\S]*?state\.excl\.ascvd \|\| confirmedFH \|\| fhAssessmentPending \|\| state\.excl\.dm \|\| state\.excl\.ckd/);
   assert.match(inlineScript, /const isFH = Boolean\(state\.excl\.fh\)/);
   assert.match(inlineScript, /MOH Healthier SG advises offering treatment to patients with possible, probable or definite FH/);
   assert.match(inlineScript, /Genetic confirmation is not required for a clinical diagnosis/);
@@ -655,7 +658,8 @@ test("reset clears FH risk-assessment controls and clinician confirmation", () =
     assert.ok(inlineScript.includes('"' + id + '"'), id + " should be included in reset logic");
   }
   assert.match(inlineScript, /\["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"\][\s\S]*?\["fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalGacVerified"\]/);
-  assert.match(inlineScript, /"ckdDialysis", "fhClinicalConfirmed"\]\.forEach/);
+  assert.match(inlineScript, /document\.getElementById\("fhAssessmentStatus"\)\.value = "pending"/);
+  assert.match(inlineScript, /document\.getElementById\("fhAssessmentStatus"\)\.addEventListener\("change"/);
   assert.match(inlineScript, /"ascvdAcs", "ascvdOther"[\s\S]*?\.forEach/);
   assert.match(inlineScript, /document\.getElementById\("ascvdOther"\)\.checked = false/);
   assert.doesNotMatch(html, /id="interactionReviewConfirmed"/);
@@ -719,7 +723,8 @@ test("v1.9 places LDL-C before FH screening and SG-FRS, with treatment response 
   assert.match(html, /id="ldlTreatmentStatus"/);
   assert.match(inlineScript, /const fhPathwayActive = Boolean\(!state\.excl\.ascvd && state\.excl\.fh\)/);
   assert.match(inlineScript, /const isFH = Boolean\(state\.excl\.fh\)/);
-  assert.match(html, /Clinician-assessed FH \(clinical diagnosis\)[\s\S]*?genetic confirmation is not required/);
+  assert.match(html, /id="fhAssessmentStatus"[\s\S]*?FH diagnosed clinically[\s\S]*?FH not diagnosed after clinical assessment/);
+  assert.match(html, /declining or deferring treatment alone does not rule out FH/);
   assert.match(inlineScript, /MOH Healthier SG advises offering treatment to patients with possible, probable or definite FH/);
   assert.match(inlineScript, /Genetic confirmation is not required for a clinical diagnosis/);
 });
