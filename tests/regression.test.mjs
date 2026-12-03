@@ -1043,7 +1043,7 @@ test("FH lower-intensity target does not require routine subclinical atheroscler
 
 
 test("historical LDL-C field displays inline validation only for a non-empty invalid value", () => {
-  assert.match(html, /id="fhUntreatedLdlError" class="error-text"/);
+  assert.match(html, /class="error-text" id="fhUntreatedLdlError"/);
   const errorClasses = new Set();
   const fields = {
     fhUntreatedLdl: { value: "20.1" },
