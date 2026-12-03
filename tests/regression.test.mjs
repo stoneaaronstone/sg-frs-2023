@@ -110,6 +110,8 @@ test("MOH GAC LDL-C threshold is inclusive at 5.5 mmol/L and historical results 
     return alert.innerHTML;
   }
   assert.doesNotMatch(run(5.499), /GAC LDL-C threshold reached/);
+  assert.doesNotMatch(run(20.01), /GAC LDL-C threshold reached/);
+  assert.doesNotMatch(run(20.01, "treated", true, true), /GAC LDL-C threshold reached/);
   assert.match(run(5.5), /Genomic Assessment Centre \\(GAC\\) LDL-C threshold reached/);
   assert.match(run(5.5, "treated"), /Genomic Assessment Centre \\(GAC\\) LDL-C threshold reached/);
   assert.match(run(5.5, "treated", false, true), /Historical GAC result needs verification/);
