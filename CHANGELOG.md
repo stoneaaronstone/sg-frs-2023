@@ -2,6 +2,17 @@
 
 All notable application changes are documented here. Dates use Singapore time. The latest published release is **v1.9.3**. The `Unreleased` section records changes deployed from `main` after that tag; it is not a formal release. Historical development entries are retained below their original version headings.
 
+## [Unreleased] — engineering hardening after FH workflow deployment
+
+### Input validation and interaction safety
+- Reject malformed LDL-C values using strict numeric parsing rather than accepting numeric prefixes.
+- Defer shared-age CrCl invalidation until the age field is committed, avoiding repeated clearing while the user is typing; the committed change still invalidates the previous CrCl.
+- Preserve focus and input selection when the shared CrCl card moves between clinical pathway hosts.
+- Use the same formatted CrCl value in the copied triglyceride summary as in the primary CrCl record.
+- Remove the hidden, unused Apply CrCl control and its unreachable handler; calculator-derived CrCl continues to apply automatically when inputs are valid.
+- Clarify the DLCN zero-point state as an assessment started with zero points, rather than an incomplete score with no explanation.
+- Rename the internal FH trigger variable to explicitly include possible FH.
+
 ## [Unreleased] — deployed to main, 3 December 2026
 
 ### FH clinical assessment workflow
