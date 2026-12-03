@@ -2099,8 +2099,8 @@
 
     let doses = drug ? (STATIN_DOSE_OPTIONS[currentStatinIntensity]?.[drug] || []) : [];
     if (pitava) doses = pitavastatinDoseOptionsForCrCl(crclValid ? state.crcl : null);
-    // Rosuvastatin dose options follow the recommended intensity even when CrCl is absent.
-    // A known renal impairment is surfaced below as a clinical warning, not a UI lockout.
+    // CrCl is optional when unknown. Enforce known rosuvastatin contraindication
+    // and dose cap in the selector; show non-contraindicating renal cautions separately.
     if (prava) {
       doses = ["10 mg once daily (renal-impairment starting dose)","40 mg once daily (moderate-intensity dose; not the renal starting dose)"];
     }
