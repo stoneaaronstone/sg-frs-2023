@@ -1109,7 +1109,7 @@ test("GAC referral threshold reuses one historical LDL-C input independently of 
   fields.fhHistoricalGacVerified.checked = true;
   functions.updateLdlFhAlert(3.0);
   assert.match(fields.ldlFhAlert.innerHTML, /verified historical LDL-C 5\.7/);
-  assert.match(fields.ldlFhAlert.innerHTML, /current treatment status does not invalidate an otherwise qualifying historical result/);
+  assert.match(fields.ldlFhAlert.innerHTML, /A historical result remains relevant regardless of whether the patient was on treatment/);
 });
 
 
