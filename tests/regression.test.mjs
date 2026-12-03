@@ -2303,7 +2303,7 @@ test("current-regimen optimiser respects ACE interaction caps, avoid advice and 
     medicines: ["amlodipine"],
     notes: ["Monitor signs and symptoms of myopathy; consider limiting lovastatin to 20 mg daily."]
   });
-  assert.match(lovastatinAt10.treatmentStrategyOutput.innerHTML, /increase lovastatin from 10 mg to 20 mg/i);
+  assert.match(lovastatinAt10.treatmentStrategyOutput.innerHTML, /increasing lovastatin from 10 mg to 20 mg/i);
   const atorvastatinWithVerapamil = runCase({
     statin: "atorvastatin",
     dose: 20,
