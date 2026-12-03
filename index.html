@@ -2554,6 +2554,11 @@
       return;
     }
     if (priorPancreatitis) result += "<br><br><strong>Previous pancreatitis:</strong> Higher recurrence concern; consider prompt specialist assessment and individualise the treatment threshold.";
+    if (document.getElementById("ckdDialysis")?.checked === true) {
+      result += "<br><br><strong>Dialysis-dependent CKD:</strong> Do not use this CrCl workflow to authorise fenofibrate. ACE Supplement 1 lists fenofibrate as contraindicated at CrCl &lt;30 mL/min, and relevant Singapore product information identifies dialysis as a contraindication. Do not initiate fenofibrate through this aid; arrange renal / lipid specialist review for severe hypertriglyceridaemia.";
+      output.innerHTML = result;
+      return;
+    }
     if (!secondaryReviewed) {
       result += "<br><br><strong>Next step:</strong> Assess and address secondary causes and lifestyle factors before deciding whether to initiate a fibrate.";
       output.innerHTML = result;

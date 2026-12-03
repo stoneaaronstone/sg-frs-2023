@@ -621,6 +621,10 @@ test("dialysis suppresses non-dialysis CrCl prompts and rosuvastatin contraindic
   assert.match(render, /const crclBelow30 = !dialysisDependent && state\.crclBand === "lt30"/);
   assert.match(render, /dialysisDependent \? "Dialysis — CrCl thresholds not applied"/);
   assert.match(render, /Do not infer a rosuvastatin contraindication from a calculated CrCl/);
+  const tgStart = inlineScript.indexOf("function updateTriglycerideDecision()");
+  const tgEnd = inlineScript.indexOf("function updateCurrentStatinDoseOptions", tgStart);
+  const tgSource = inlineScript.slice(tgStart, tgEnd);
+  assert.match(tgSource, /if \(document\.getElementById\("ckdDialysis"\)\?\.checked === true\)[\s\S]*?Do not use this CrCl workflow to authorise fenofibrate[\s\S]*?return;/);
 });
 
 test("FH and severe-LDL thresholds remain explicitly represented", () => {
