@@ -5,8 +5,8 @@
 **Live application:** https://stoneaaronstone.github.io/sg-frs-2023/  
 **Register date:** 3 December 2026  
 **Public source links rechecked:** 3 December 2026  
-**Application source reviewed:** v1.9-dev development branch (not released; implementation and verification in progress)  
-**Verification scope:** Source-to-code review of SG-FRS-2023 tables, ACE lipid-management pathways, DLCN scoring, LDL-C target attainment and treatment-status workflow, statin optimisation and interaction prompts, Cockcroft–Gault calculation, statin-specific renal dosing, triglyceride / fenofibrate guidance, and PWA shell assets.
+**Application source reviewed:** `v1.9-dev` commit `45e512d0a1cf755ca27d1b6c68e722f769efe011` (pre-release candidate; not released)  
+**Verification scope:** Source-to-code review of SG-FRS-2023 tables, ACE lipid-management pathways, confirmed and suspected FH routing/DLCN scoring, LDL-C target attainment and treatment-status workflow, statin optimisation and interaction prompts, Cockcroft–Gault calculation, statin-specific renal dosing, triglyceride / fenofibrate guidance, theme preference behaviour, and PWA shell assets.
 
 This register identifies the principal public references relevant to the calculator. It is a source map and verification record, not a claim of endorsement, certification, regulatory approval, independent clinician sign-off or permission to reproduce protected material. The application maintainer should keep a version-specific record of which tables, thresholds, equations and product-information statements are implemented.
 
@@ -193,3 +193,10 @@ A link to a public source is a citation, not a licence. Keep a separate record o
 | 29 Nov 2026 | v1.7.27 | Application maintenance changes | FH progressive disclosure and reset; exact-age SG-FRS mapping | Regression tests cover pathway disclosure, ASCVD precedence, reset controls, exact age mapping and release metadata. Automated tests are software checks, not clinical validation. |
 
 **Important:** This register describes the v1.8.0 source-to-code review scope plus the v1.9-dev triglyceride and workflow changes. It is not independent clinical validation or clinician sign-off. Recheck the official sources whenever a clinical source, product insert or encoded rule changes.
+
+
+## 7. Application interface and local appearance preference
+
+The v1.9-dev interface supports System (default), Light and Dark appearance. System follows the browser/device `prefers-color-scheme` setting; an explicit Light or Dark choice is stored in browser `localStorage` under `sgfrs_theme_preference`. Selecting System clears that override. This is a local presentation preference only and is not a clinical input or patient record. The application-shell service worker currently uses cache `sg-frs-2023-v28`; cache identifiers are implementation details and should be updated when the app shell changes.
+
+This feature has automated regression coverage but has not yet completed physical-device visual acceptance on iOS Safari or Android Chrome.
