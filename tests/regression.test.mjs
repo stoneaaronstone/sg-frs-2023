@@ -601,9 +601,9 @@ test("v1.9.0 release versions, manifest assets and orientation are aligned", () 
   assert.match(previewHtml, /Independent, unofficial tool · App v1\.8-dev PREVIEW/);
   assert.doesNotMatch(html, /v1\.7\.27/);
   assert.doesNotMatch(previewHtml, /v1\.7\.27/);
-  assert.match(readme, /Latest released version:\\*\\* v1\.9\\.0/);
-  assert.doesNotMatch(readme, /Development branch:\\*\\* `v1\.9-dev`/);
-  assert.match(changelog, /^## \\[1\\.9\\.0\\] — 3 December 2026/m);
+  assert.match(readme, /Latest released version:\*\* v1\.9\.0/);
+  assert.doesNotMatch(readme, /Development branch:\*\* `v1\.9-dev`/);
+  assert.match(changelog, /^## \[1\.9\.0\] — 3 December 2026/m);
   assert.match(changelog, /^## \[1\.8\.0\] - 2026-12-02/m);
   assert.match(sources, /Application source reviewed:\*\* `?v1\.9-dev`?(?: development branch| commit )/);
   assert.match(sw, /Application version: v1.9.0/);
