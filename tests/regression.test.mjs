@@ -1373,7 +1373,8 @@ test("CrCl demographics are synced from Step 0 and missing sex cannot silently d
   assert.ok(html.indexOf('id="sexGroup"') < html.indexOf('id="partABanner"'), "sex remains available when SG-FRS is hidden");
   assert.match(inlineScript, /function syncCgDemographics\(\)[\s\S]*?cgAge"[\s\S]*?cgSex"[\s\S]*?state\.sex/);
   assert.match(inlineScript, /Select biological sex in Step 0/);
-  assert.match(html, /Calculate &amp; apply CrCl/);
+  assert.doesNotMatch(html, /Calculate &amp; apply CrCl/);
+  assert.match(html, /CrCl is calculated and applied automatically/);
   assert.match(html, /Manual override: enter a verified CrCl from an external source/);
 });
 
