@@ -612,7 +612,7 @@ test("reset clears v1.9 LDL treatment workflow selections", () => {
 });
 
 test("v1.9.1 release versions, manifest assets and orientation are aligned", () => {
-  assert.ok(html.includes('const APP_VERSION = "v1.9.1"'));
+  assert.ok(html.includes('const APP_VERSION = "v1.9.2"'));
   assert.ok(html.includes('<div class="subtitle">v1.9.1'));
   assert.ok(html.includes('App v1.9.1 · Do not enter patient-identifiable information'));
   assert.match(previewHtml, /<div class="subtitle">v1\.8-dev PREVIEW/);
@@ -624,7 +624,7 @@ test("v1.9.1 release versions, manifest assets and orientation are aligned", () 
   assert.match(sources, /Application source reviewed:\*\* `?v1\.9-dev`?(?: development branch| commit )/);
   assert.ok(sw.includes('Application version: v1.9.1'));
   assert.ok(sw.includes('Service worker version: v29'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v30"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v31"'));
   assert.equal(manifest.orientation, "any");
   const pngIcons = manifest.icons.filter(icon => icon.type === "image/png");
   assert.ok(pngIcons.some(icon => icon.sizes === "192x192" && icon.src === "./icon-192.png"));
@@ -1896,7 +1896,7 @@ test("v1.9 development preview is isolated from the released application", () =>
   assert.match(preview19Sw, /const CACHE_NAME = "sg-frs-preview-v1\.9-24"/);
   assert.match(preview19Manifest.description, /Development preview only/);
   assert.match(preview19Manifest.scope, /^\.\//);
-  assert.ok(html.includes('const APP_VERSION = "v1.9.1"'));
+  assert.ok(html.includes('const APP_VERSION = "v1.9.2"'));
 });
 
 
@@ -1970,4 +1970,17 @@ test("v1.9 preview places detailed clinical recommendations after medication and
   assert.match(previewScript, /bottomRecommendations\.hidden = !recommendationReady/);
   assert.doesNotMatch(previewScript, /bullets\.push\(renal\.html\)/);
   assert.doesNotMatch(previewScript, /rosuvastatin-specific limits are shown above/);
+});
+
+
+test("v1.9.2 places historical LDL immediately after treatment status and suppresses empty renal guidance", () => {
+  const status = html.indexOf('id="ldlTreatmentStatus"');
+  const statusGroup = html.indexOf('id="ldlTreatmentStatusGroup"', status);
+  const historical = html.indexOf('id="previousUntreatedLdlPanel"');
+  const fhBanner = html.indexOf('id="fhScreenBanner"', status);
+  assert.ok(status >= 0 && statusGroup > status && historical > statusGroup && historical < fhBanner);
+  assert.match(inlineScript, /previousLdlPanel\\.hidden = !\\(valid && \\(ldlTreatmentStatus === "treated" \\|\\| historicalLdlExpanded\\)\\)/);
+  assert.match(inlineScript, /renalBox\\.hidden = !renalHtml\\.trim\\(\\)/);
+  assert.match(html, /const APP_VERSION = "v1\\.9\\.2"/);
+  assert.match(sw, /sg-frs-2023-v31/);
 });
