@@ -14,8 +14,8 @@ body:
     id: app-version
     attributes:
       label: Application version
-      description: Copy the version displayed in the application.
-      placeholder: "e.g. v1.9.3 — copy the exact version displayed in the app"
+      description: Copy the exact version displayed in the application.
+      placeholder: "Enter the version shown in the app"
     validations:
       required: true
   - type: dropdown
