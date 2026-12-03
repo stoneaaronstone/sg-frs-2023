@@ -72,6 +72,95 @@ test("FH pathway explains specialist referral, GAC genetic-testing criteria and 
   assert.match(html, /cascade testing of first-degree biological relatives/);
 });
  
+test("ACE FH target resolver covers exact age and additional-risk boundaries without assuming unassessed risk is absent", () => {
+  const { functions } = loadFunctions(["resolveAceFhTarget"]);
+  const cases = [
+    ["40", false, true, 2.6],
+    ["41", false, false, 1.8],
+    ["40", true, false, 1.8],
+    ["40", false, false, null],
+    ["", true, false, 1.8],
+    ["", false, true, null],
+    ["17", true, true, null],
+    ["121", false, true, null]
+  ];
+  for (const [age, risk, complete, target] of cases) {
+    assert.equal(functions.resolveAceFhTarget(age, risk, complete).target, target,
+      `FH target age=${age || "missing"}, additionalRisk=${risk}, complete=${complete}`);
+  }
+  assert.match(functions.resolveAceFhTarget("40", false, false).note, /risk-factor confirmation needed/i);
+  assert.match(functions.resolveAceFhTarget("", false, true).note, /current age is not confirmed/i);
+  assert.match(functions.resolveAceFhTarget("17", false, true).note, /invalid age input/i);
+});
+
+test("MOH GAC LDL-C threshold is inclusive at 5.5 mmol/L and historical results require verification", () => {
+  function run(value, status = "untreated", verified = false, historical = false) {
+    const alert = { innerHTML: "", classList: { add() {}, remove() {} } };
+    const elements = {
+      ldlFhAlert: alert,
+      fhUntreatedLdl: { value: historical ? String(value) : "" },
+      fhHistoricalUntreated: { checked: false },
+      fhHistoricalGacVerified: { checked: verified },
+      ldlInput: { value: historical ? "" : String(value) }
+    };
+    const { functions } = loadFunctions(["formatClinicalNumber", "updateLdlFhAlert"], {
+      ldlTreatmentStatus: status, document: { getElementById: id => elements[id] }
+    });
+    functions.updateLdlFhAlert(historical ? null : value);
+    return alert.innerHTML;
+  }
+  assert.doesNotMatch(run(5.499), /GAC LDL-C threshold reached/);
+  assert.match(run(5.5), /GAC LDL-C threshold reached/);
+  assert.match(run(5.5, "treated"), /GAC LDL-C threshold reached/);
+  assert.match(run(5.5, "treated", false, true), /Historical GAC result needs verification/);
+  assert.match(run(5.5, "treated", true, true), /GAC LDL-C threshold reached/);
+});
+
+test("ACE triglyceride decision boundaries are correct immediately below, at and above thresholds", () => {
+  const elements = {
+    tgInput: { value: "1.7" }, crclInput: { value: "" },
+    tgSecondaryReviewed: { checked: true }, tgStartFibrate: { checked: false },
+    tgFibrateChoice: { hidden: true }, tgPriorPancreatitis: { checked: false },
+    tgOnStatin: { checked: false },
+    tgDecisionOutput: { innerHTML: "", classList: { add(name) { this[name] = true; }, remove(name) { delete this[name]; } } }
+  };
+  const { functions } = loadFunctions(["updateTriglycerideDecision"], {
+    document: { getElementById: id => elements[id] },
+    crclBandFromDecimal: raw => Number(raw) < 30 ? "lt30" : Number(raw) < 60 ? "30to59" : "ge60"
+  });
+  const evaluate = value => { elements.tgInput.value = String(value); functions.updateTriglycerideDecision(); return elements.tgDecisionOutput.innerHTML; };
+  assert.match(evaluate(1.7), /not above the ACE elevated-TG threshold/);
+  assert.match(evaluate(1.7001), /Elevated TG/);
+  assert.match(evaluate(4.5), /Do not add a fibrate solely for cardiovascular risk reduction/);
+  assert.match(evaluate(4.5001), /HIGH PRIORITY — PANCREATITIS RISK/);
+  assert.match(evaluate(9.999), /Clinical decision/);
+  assert.match(evaluate(10), /Specialist assessment is generally warranted/);
+});
+
+test("fenofibrate renal guidance respects CrCl 30 and 60 boundaries without a CrCl hard gate", () => {
+  const elements = {
+    tgInput: { value: "5" }, crclInput: { value: "" },
+    tgSecondaryReviewed: { checked: true }, tgStartFibrate: { checked: true },
+    tgFibrateChoice: { hidden: false }, tgPriorPancreatitis: { checked: false },
+    tgOnStatin: { checked: false },
+    tgDecisionOutput: { innerHTML: "", classList: { add() {}, remove() {} } }
+  };
+  const { functions } = loadFunctions(["updateTriglycerideDecision"], {
+    document: { getElementById: id => elements[id] },
+    crclBandFromDecimal: raw => Number(raw) < 30 ? "lt30" : Number(raw) < 60 ? "30to59" : "ge60"
+  });
+  const evaluate = value => {
+    elements.crclInput.value = value === null ? "" : String(value);
+    functions.updateTriglycerideDecision();
+    return elements.tgDecisionOutput.innerHTML;
+  };
+  assert.match(evaluate(null), /CrCl is optional and does not block this pathway/);
+  assert.match(evaluate(29.999), /Fenofibrate contraindicated/);
+  assert.match(evaluate(30), /100 mg standard capsule/);
+  assert.match(evaluate(59.999), /100 mg standard capsule/);
+  assert.match(evaluate(60), /CrCl ≥60 mL\/min/);
+});
+
 test("LDL target comparison treats exact equality as not meeting a strict below-target goal", () => {
   const decision = extractFunction("updateLdlTreatmentDecision");
   assert.match(decision, /const aboveTarget = targetValid && ldl >= targetMmol/);
