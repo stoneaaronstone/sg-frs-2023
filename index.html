@@ -3082,10 +3082,12 @@
 
   function renderUnsafe() {
     const activeExcls = [];
+    const dialysisDependent = Boolean(document.getElementById("ckdDialysis")?.checked);
+    const ckdPathway = Boolean(state.excl.ckd || dialysisDependent);
     if (state.excl.ascvd) activeExcls.push("ASCVD");
     if (state.excl.fh) activeExcls.push("FH");
     if (state.excl.dm) activeExcls.push("DM");
-    if (state.excl.ckd) activeExcls.push("CKD");
+    if (ckdPathway) activeExcls.push("CKD");
 
     const exclPill = document.getElementById("exclStatusPill");
     const exclAlert = document.getElementById("exclusionAlert");
@@ -3179,10 +3181,10 @@
       const fhSmoking = document.getElementById("fhRiskSmoking").value;
       const fhHypertension = document.getElementById("fhRiskHypertension").value;
       const fhSubclinicalAtherosclerosis = document.getElementById("fhRiskAtherosclerosis").value;
-      const hasAdditionalRisk = state.excl.dm || state.excl.ckd || fhSmoking === "yes" || fhHypertension === "yes" || fhSubclinicalAtherosclerosis === "yes";
+      const hasAdditionalRisk = state.excl.dm || ckdPathway || fhSmoking === "yes" || fhHypertension === "yes" || fhSubclinicalAtherosclerosis === "yes";
       // FH-specific risk inputs remain available when SG-FRS Part A is hidden.
       // "Not assessed" must never be interpreted as absence.
-      const riskFactorAssessmentComplete = fhSmoking !== "" && fhHypertension !== "" && (state.excl.dm || document.getElementById("fhRiskNoDm").checked) && (state.excl.ckd || document.getElementById("fhRiskNoCkd").checked);
+      const riskFactorAssessmentComplete = fhSmoking !== "" && fhHypertension !== "" && (state.excl.dm || document.getElementById("fhRiskNoDm").checked) && (ckdPathway || document.getElementById("fhRiskNoCkd").checked);
       const fhTarget = resolveAceFhTarget(effectiveAgeRaw, hasAdditionalRisk, riskFactorAssessmentComplete);
       targetMmol = fhTarget.target;
       targetLabel = fhTarget.label;
@@ -3195,7 +3197,7 @@
       if (probableOrDefiniteFH && !state.excl.fh) bullets.push(`<strong>Automated flag:</strong> Minimum known DLCN score ${dlcn.total} (${dlcn.category} FH) meets the possible-FH threshold (≥3). ${dlcn.complete ? "Review the clinical details before coding or referral." : "Assessment is incomplete; missing domains are not scored as negative. Complete the assessment and review the clinical details before coding or referral."}`);
     } else if (state.excl.dm) {
       pathway = "DM";
-      const dmComplicated = document.getElementById("dmAdditionalRisk").checked || state.excl.ckd;
+      const dmComplicated = document.getElementById("dmAdditionalRisk").checked || ckdPathway;
       targetMmol = dmComplicated ? 1.8 : 2.6;
       targetLabel = dmComplicated ? "ACE DM target to consider: < 1.8 mmol/L (< 70 mg/dL)" : "ACE DM target: < 2.6 mmol/L (< 100 mg/dL), consider lower if appropriate";
       treatmentPill = dmComplicated ? "Maximally tolerated" : "At least moderate";
@@ -3204,7 +3206,7 @@
         ? "<strong>ACE Recommendation 5:</strong> With DM-specific risk factors, consider maximally-tolerated statin ± ezetimibe."
         : `<strong>ACE Recommendation 5:</strong> Use at least a moderate-intensity statin (${ACE_STATIN_DOSES.moderate}).`);
       bullets.push("<strong>DM-specific risk factors:</strong> CKD, multiple microvascular complications, DM duration ≥10 years, or glycaemic level persistently above target despite optimal treatment.");
-    } else if (state.excl.ckd) {
+    } else if (ckdPathway) {
       pathway = "CKD";
       targetMmol = 2.6;
       targetLabel = "ACE CKD target: < 2.6 mmol/L (< 100 mg/dL), consider lower if appropriate";
@@ -3271,7 +3273,7 @@
       headline = "Low Risk: Focus on Lifestyle Intervention";
       bullets.push("<strong>ACE Recommendation 7:</strong> Statin therapy is generally not needed at low 10-year risk. If LDL-C remains >4.1 mmol/L despite intensive lifestyle changes, consider a risk-benefit discussion.");
     }
-    const recommendationReady = Boolean(state.excl.ascvd || isFH || state.excl.dm || state.excl.ckd || isSevereLdl || scoreReady);
+    const recommendationReady = Boolean(state.excl.ascvd || isFH || state.excl.dm || ckdPathway || isSevereLdl || scoreReady);
     document.getElementById("rxCard").hidden = !recommendationReady;
     document.getElementById("rxIntensityPill").textContent = treatmentPill;
     document.getElementById("rxHeadline").textContent = headline;
@@ -3296,7 +3298,7 @@
     if (ldl !== null && Number.isFinite(ldl)) {
       if (ldl > 4.9) {
         ldlPill.textContent = `${formatClinicalNumber(ldl)} (>4.9 FH/Eval)`;
-        ldlNote = document.getElementById("ckdDialysis").checked
+        ldlNote = dialysisDependent
           ? `<strong>Severe Hypercholesterolaemia (LDL-C ${formatClinicalNumber(ldl)} mmol/L &gt; 4.9 mmol/L / &gt;190 mg/dL):</strong> Exclude secondary causes and evaluate for FH. Because the patient is dialysis-dependent, do not treat the usual severe-LDL statin suggestion as an automatic initiation instruction; individualise initiation versus continuation with renal / cardiovascular specialist input.`
           : `<strong>Severe Hypercholesterolaemia (LDL-C ${formatClinicalNumber(ldl)} mmol/L &gt; 4.9 mmol/L / &gt;190 mg/dL):</strong> Exclude secondary causes and evaluate for FH; consider at least moderate-intensity statin.`;
       } else if (targetMmol !== null && ldl > targetMmol) {
@@ -3335,9 +3337,6 @@
 
     if (document.getElementById("ascvdAcs").checked && !state.excl.ascvd) bullets.push("<strong>Input consistency warning:</strong> ACS is selected but established ASCVD is not. Select ASCVD if the patient has established ASCVD; the ACS target is otherwise not applied.");
     if (document.getElementById("dmAdditionalRisk").checked && !state.excl.dm) bullets.push("<strong>Input consistency warning:</strong> DM-specific risk factors are selected without DM; they are not used to determine the DM pathway.");
-    if (document.getElementById("ckdDialysis").checked && !state.excl.ckd) bullets.push("<strong>Input consistency warning:</strong> Dialysis status should be linked to CKD; select CKD or confirm the dialysis entry.");
-
-    const dialysisDependent = document.getElementById("ckdDialysis").checked;
     if (dialysisDependent) {
       if (pathway === "CKD") {
         treatmentPill = "Individualise (dialysis)";

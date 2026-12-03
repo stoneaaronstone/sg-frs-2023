@@ -584,6 +584,20 @@ test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () =
   assert.match(ckdBranch, /Individualise \(dialysis\)/);
 });
 
+test("dialysis status is treated as CKD for pathway routing and FH/DM risk assessment", () => {
+  const start = inlineScript.indexOf("function renderUnsafe()");
+  const end = inlineScript.indexOf("function render()", start);
+  const renderSource = inlineScript.slice(start, end);
+  assert.match(renderSource, /const dialysisDependent = Boolean\(document\.getElementById\("ckdDialysis"\)\?\.checked\)/);
+  assert.match(renderSource, /const ckdPathway = Boolean\(state\.excl\.ckd \|\| dialysisDependent\)/);
+  assert.match(renderSource, /if \(ckdPathway\) activeExcls\.push\("CKD"\)/);
+  assert.match(renderSource, /else if \(ckdPathway\)/);
+  assert.match(renderSource, /const dmComplicated = document\.getElementById\("dmAdditionalRisk"\)\.checked \|\| ckdPathway/);
+  assert.match(renderSource, /const hasAdditionalRisk = state\.excl\.dm \|\| ckdPathway/);
+  assert.match(renderSource, /const recommendationReady = Boolean\(state\.excl\.ascvd \|\| isFH \|\| state\.excl\.dm \|\| ckdPathway/);
+  assert.match(renderSource, /if \(dialysisDependent\) \{[\s\S]*?if \(pathway === "CKD"\)[\s\S]*?targetMmol = null/);
+});
+
 test("FH and severe-LDL thresholds remain explicitly represented", () => {
   assert.match(inlineScript, /untreatedLdlForRouting > 4\.9/);
   assert.match(inlineScript, /currentGac = currentValid && ldl >= 5\.5/);
