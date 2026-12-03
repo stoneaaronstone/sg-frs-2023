@@ -734,6 +734,31 @@ test("v1.9 treatment workflow does not intensify an inadequate or uncertain tria
   assert.match(elements.ldlDecisionOutput.innerHTML, /adequate treatment trial has not been confirmed/i);
 });
 
+test("moderate-intensity ACE pathways do not automatically escalate atorvastatin or rosuvastatin to high intensity", () => {
+  function run(statin, dose, pathway, treatmentPill) {
+    const elements = {
+      currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true },
+      ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+      treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+      currentStatin: { value: statin }, currentStatinDose: { value: dose },
+      currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+      currentTherapyPrompt: { textContent: "" }
+    };
+    const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+      ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
+      state: { crclBand: "ge60" }, document: { getElementById: id => elements[id] }
+    });
+    functions.updateLdlTreatmentDecision(3.0, 2.6, pathway, false, treatmentPill);
+    return elements.treatmentStrategyOutput.innerHTML;
+  }
+  const atorvastatin = run("atorvastatin", "20 mg", "CKD", "Moderate intensity");
+  assert.match(atorvastatin, /adding ezetimibe 10 mg once daily/i);
+  assert.doesNotMatch(atorvastatin, /increase atorvastatin from 20 mg to 40 mg/i);
+  const rosuvastatin = run("rosuvastatin", "10 mg", "DM", "At least moderate");
+  assert.match(rosuvastatin, /adding ezetimibe 10 mg once daily/i);
+  assert.doesNotMatch(rosuvastatin, /increase rosuvastatin from 10 mg to 20 mg/i);
+});
+
 test("v1.9 treatment workflow suggests statin optimisation and reserves PCSK9 review for ACE ASCVD/FH thresholds", () => {
   const elements = {
     currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
