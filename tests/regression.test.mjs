@@ -1031,7 +1031,7 @@ test("pitavastatin dose options remain available without CrCl and apply the ACE 
   assert.equal(unassessed.elements.treatmentDoseCard.hidden, false);
   assert.deepEqual(unassessed.doseOptions, ["", "1 mg once daily", "2 mg once daily", "4 mg once daily"]);
   assert.match(unassessed.elements.rosuRenalBox.innerHTML, /renal safety has not been assessed/i);
-  assert.match(unassessed.elements.treatmentDoseStatus.textContent, /renal review optional/i);
+  assert.match(unassessed.elements.treatmentDoseStatus.textContent, /CrCl not entered.*renal safety has not been assessed/i);
   const renalBand = run(59.9, "30to59");
   assert.deepEqual(renalBand.doseOptions, ["", "1 mg once daily", "2 mg once daily"]);
   const belowBand = run(14.9, "lt30");
@@ -1054,7 +1054,7 @@ test("pitavastatin optimisation continues without CrCl while stating that renal 
     document: { getElementById: id => elements[id] }
   });
   functions.updateLdlTreatmentDecision(2.1, 1.8, "CKD", false, "Moderate intensity");
-  assert.match(elements.treatmentStrategyOutput.innerHTML, /increase pitavastatin from 1 mg to 2 mg/i);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 1 mg to 2 mg/i);
   assert.match(elements.ldlDecisionOutput.innerHTML, /CrCl has not been entered, so renal-dose adjustment has not been assessed/i);
 });
 
@@ -1296,7 +1296,7 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
   assert.match(inlineScript, /const pitavaRenalDoseBand = pitava && crclValid && state\.crcl >= 15 && state\.crcl <= 60/);
   assert.match(inlineScript, /maximum 2 mg once daily/);
   assert.match(inlineScript, /CrCl 15–60 mL\/min/);
-  assert.match(inlineScript, /CrCl &lt;30 mL\/min is outside the ACE Supplement 1 dosing band/);
+  assert.match(inlineScript, /CrCl &lt;15 mL\/min is below the ACE Supplement 1 dosing band/);
   assert.match(inlineScript, /does not define a numeric CrCl threshold/);
   assert.match(inlineScript, /assess renal impairment clinically/);
   assert.match(inlineScript, /CrCl is not below 30 mL\/min/);
