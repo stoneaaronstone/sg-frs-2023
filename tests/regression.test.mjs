@@ -558,6 +558,12 @@ test("FH-specific cardiovascular risk assessment is disclosed only for the FH pa
   assert.equal(elements.fhRiskAssessment.hidden, true, "hide when ASCVD takes precedence over the FH target pathway");
 });
 
+test("SG-FRS endpoint limitation is explicit: myocardial infarction and coronary death, not ischaemic stroke", () => {
+  assert.match(html, /SG-FRS estimates 10-year myocardial infarction and coronary death risk/);
+  assert.match(html, /does not include ischaemic stroke/);
+  assert.match(html, /Assess stroke-specific risk factors separately/);
+});
+
 test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () => {
   const start = inlineScript.indexOf("function renderUnsafe()");
   const end = inlineScript.indexOf("function render()", start);
