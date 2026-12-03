@@ -604,6 +604,25 @@ test("dialysis status is treated as CKD for pathway routing and FH/DM risk asses
   assert.match(renderSource, /if \(dialysisDependent\) \{[\s\S]*?if \(pathway === "CKD"\)[\s\S]*?targetMmol = null/);
 });
 
+test("dialysis suppresses non-dialysis CrCl prompts and rosuvastatin contraindication logic", () => {
+  const crclContextStart = inlineScript.indexOf("function updateCrclContext()");
+  const crclContextEnd = inlineScript.indexOf("function updateTreatmentControls", crclContextStart);
+  const crclContext = inlineScript.slice(crclContextStart, crclContextEnd);
+  assert.match(crclContext, /const dialysisDependent = document\.getElementById\("ckdDialysis"\)\?\.checked === true/);
+  assert.match(crclContext, /const context = dialysisDependent \? ""/);
+  const treatmentStart = inlineScript.indexOf("function updateTreatmentControls");
+  const treatmentEnd = inlineScript.indexOf("function formatClinicalNumber", treatmentStart);
+  const treatment = inlineScript.slice(treatmentStart, treatmentEnd);
+  assert.match(treatment, /const crclValid = !dialysisDependent && Number\.isFinite\(state\.crcl\)/);
+  assert.match(treatment, /if \(dialysisDependent\) \{[\s\S]*?Do not apply the non-dialysis Cockcroft–Gault CrCl dose bands[\s\S]*?\} else if \(currentRegimenStatin === "rosuvastatin"\)/);
+  const renderStart = inlineScript.indexOf("function renderUnsafe()");
+  const renderEnd = inlineScript.indexOf("function render()", renderStart);
+  const render = inlineScript.slice(renderStart, renderEnd);
+  assert.match(render, /const crclBelow30 = !dialysisDependent && state\.crclBand === "lt30"/);
+  assert.match(render, /dialysisDependent \? "Dialysis — CrCl thresholds not applied"/);
+  assert.match(render, /Do not infer a rosuvastatin contraindication from a calculated CrCl/);
+});
+
 test("FH and severe-LDL thresholds remain explicitly represented", () => {
   assert.match(inlineScript, /untreatedLdlForRouting > 4\.9/);
   assert.match(inlineScript, /currentGac = currentValid && ldl >= 5\.5/);

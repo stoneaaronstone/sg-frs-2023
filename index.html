@@ -2004,11 +2004,13 @@
     const tgNeedsCrcl = Number.isFinite(tg) && tg > 4.5 && tg < 10 && tgStartFibrate && tgSecondaryReviewed;
     const drug = document.getElementById("treatmentMedication")?.value || "";
     const current = document.getElementById("currentStatin")?.value || "";
+    const dialysisDependent = document.getElementById("ckdDialysis")?.checked === true;
     const statinNeedsCrcl = [drug, current].some(statin =>
       ["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"].includes(statin)
     );
-    // Prefer Step 6 when a selected/current statin has renal-dose considerations; otherwise show the same shared CrCl tool in Step 7 for fibrate initiation.
-    const context = statinNeedsCrcl ? "statin" : tgNeedsCrcl ? "tg" : "";
+    // Dialysis is a separate clinical pathway: do not prompt for Cockcroft–Gault CrCl to apply non-dialysis statin thresholds.
+    // The TG/fibrate workflow is also suppressed here; dialysis-specific prescribing requires specialist review.
+    const context = dialysisDependent ? "" : statinNeedsCrcl ? "statin" : tgNeedsCrcl ? "tg" : "";
     const host = context === "statin" ? document.getElementById("crclHostStatin")
       : context === "tg" ? document.getElementById("crclHostTg") : null;
     if (!context || !host) {
@@ -2091,7 +2093,9 @@
     const pitava = drug === "pitavastatin";
     const prava = drug === "pravastatin";
     const lova = drug === "lovastatin";
-    const crclValid = Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
+    const dialysisDependent = document.getElementById("ckdDialysis")?.checked === true;
+    // A stored CrCl must not trigger non-dialysis renal thresholds once dialysis-dependent status is selected.
+    const crclValid = !dialysisDependent && Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
     const pitavaOutsideAceRange = pitava && crclValid && state.crcl < 15;
     const pitavaRenalDoseBand = pitava && crclValid && state.crcl >= 15 && state.crcl <= 60;
     // The shared calculator is placed contextually by updateCrclContext().
@@ -2183,7 +2187,10 @@
       const currentDoseText = document.getElementById("currentStatinDose").value;
       const currentDoseMg = Number.parseFloat(currentDoseText);
       let currentRegimenSafety = "";
-      if (currentRegimenStatin === "rosuvastatin") {
+      if (dialysisDependent) {
+        currentRegimenSafety = "<strong>Current " + (STATIN_LABELS[currentRegimenStatin] || currentRegimenStatin) + " regimen:</strong> Dialysis-dependent patient. Do not apply the non-dialysis Cockcroft–Gault CrCl dose bands or infer a rosuvastatin contraindication from a calculated CrCl. Review continuation versus modification with renal / cardiovascular specialist input and current Singapore product information; do not automatically stop or continue based on this tool.";
+        renalClass = "pending";
+      } else if (currentRegimenStatin === "rosuvastatin") {
         const doseLabel = currentDoseText || "dose not entered";
         if (!crclValid) {
           currentRegimenSafety = "<strong>Current rosuvastatin regimen (" + doseLabel + "):</strong> CrCl has not been entered (optional). This tool does not require CrCl to review the current regimen; renal safety has not been assessed. If renal impairment is known or suspected, check current Singapore product information: CrCl &lt;60 mL/min — do not use doses above 20 mg/day; CrCl &lt;30 mL/min — contraindicated. For Asian patients, ACE advises an initial dose of 5 mg/day and routine maintenance up to 20 mg/day; doses above 20 mg/day require caution and specialist-led individualisation.";
@@ -3402,13 +3409,16 @@
     document.getElementById("enhancerCountPill").textContent = `${state.enhancers.length} Selected`;
 
     const renal = evaluateRosuvastatinRenal(state.crcl, state.crclBand);
-    const crclBelow30 = state.crclBand === "lt30";
-    const crclBelow60 = crclBelow30 || state.crclBand === "30to59";
-    if (Number.isFinite(state.crcl) && crclBelow60) bullets.push("<strong>Renal impairment prompt:</strong> CrCl <60 mL/min warrants review for CKD and confirmation using eGFR / urine ACR and chronicity. Cockcroft–Gault CrCl alone does not establish CKD or replace eGFR/ACR criteria.");
-    document.getElementById("crclBandPill").textContent = renal.bandLabel;
+    const dialysisDependent = Boolean(document.getElementById("ckdDialysis")?.checked);
+    const crclBelow30 = !dialysisDependent && state.crclBand === "lt30";
+    const crclBelow60 = !dialysisDependent && (crclBelow30 || state.crclBand === "30to59");
+    if (!dialysisDependent && Number.isFinite(state.crcl) && crclBelow60) bullets.push("<strong>Renal impairment prompt:</strong> CrCl <60 mL/min warrants review for CKD and confirmation using eGFR / urine ACR and chronicity. Cockcroft–Gault CrCl alone does not establish CKD or replace eGFR/ACR criteria.");
+    document.getElementById("crclBandPill").textContent = dialysisDependent ? "Dialysis — CrCl thresholds not applied" : renal.bandLabel;
     const renalBox = document.getElementById("rosuRenalBox");
-    renalBox.className = `renal-box ${renal.boxClass}`;
-    renalBox.innerHTML = renal.html;
+    renalBox.className = dialysisDependent ? "renal-box pending" : `renal-box ${renal.boxClass}`;
+    renalBox.innerHTML = dialysisDependent
+      ? "<strong>Dialysis-dependent CKD:</strong> The non-dialysis Cockcroft–Gault CrCl thresholds shown here are not applied. Do not infer a rosuvastatin contraindication from a calculated CrCl or use this panel to determine suitability in dialysis. Review any existing statin and any proposed initiation individually with renal / cardiovascular specialist input and current Singapore product information."
+      : renal.html;
 
     if (document.getElementById("ascvdAcs").checked && !state.excl.ascvd) bullets.push("<strong>Input consistency warning:</strong> ACS is selected but established ASCVD is not. Select ASCVD if the patient has established ASCVD; the ACS target is otherwise not applied.");
     if (document.getElementById("dmAdditionalRisk").checked && !state.excl.dm) bullets.push("<strong>Input consistency warning:</strong> DM-specific risk factors are selected without DM; they are not used to determine the DM pathway.");
