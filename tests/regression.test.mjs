@@ -928,10 +928,21 @@ test("current untreated LDL-C feeds DLCN when no historical untreated result is 
   assert.match(inlineScript, /never score an on-treatment value/);
 });
 
-test("severe untreated or on-treatment LDL-C automatically expands FH review; DLCN still requires untreated LDL-C", () => {
-  assert.match(inlineScript, /const severeTreatedLdlReview = ldlTreatmentStatus === "treated"[\s\S]*?ldl > 4\.9;\s*if \(severeUntreatedLdlPresent \|\| severeTreatedLdlReview\) \{\s*fhExpanded = true;\s*\} else if \(!state\.excl\.fh\) \{[\s\S]*?fhExpanded = false;/);
-  assert.match(inlineScript, /else \{\s*fhReviewAlert\.classList\.remove\("show"\);\s*fhReviewAlert\.innerHTML = "";/);
+test("severe untreated or on-treatment LDL-C automatically expands FH review without overriding clinician choice", () => {
+  assert.match(inlineScript, /fhExpanded = resolveFhExpanded\([\s\S]*?severeUntreatedLdlPresent \|\| severeTreatedLdlReview[\s\S]*?state\.excl\.fh[\s\S]*?fhManualOverride/);
+  assert.match(inlineScript, /fhManualOverride = !fhExpanded/);
+  assert.match(inlineScript, /fhManualOverride = null/);
   assert.match(inlineScript, /setSectionInteractiveHidden\(fhCard, !fhScreenTriggered\)/);
+});
+
+test("FH disclosure preserves manual open and closed choices while automatic mode follows LDL triggers", () => {
+  const { functions } = loadFunctions(["resolveFhExpanded"]);
+  assert.equal(functions.resolveFhExpanded(false, false, null), false);
+  assert.equal(functions.resolveFhExpanded(true, false, null), true);
+  assert.equal(functions.resolveFhExpanded(false, true, null), true);
+  assert.equal(functions.resolveFhExpanded(false, false, true), true, "manual open persists after trigger resolves");
+  assert.equal(functions.resolveFhExpanded(true, false, false), false, "manual close is respected while auto-trigger remains");
+  assert.equal(functions.resolveFhExpanded(true, true, null), true);
 });
 
 
@@ -1030,6 +1041,27 @@ test("FH lower-intensity target does not require routine subclinical atheroscler
   assert.match(sources, /minimum known DLCN score ≥3 activates FH consideration/);
 });
 
+
+test("historical LDL-C field displays inline validation only for a non-empty invalid value", () => {
+  assert.match(html, /id="fhUntreatedLdlError" class="error-text"/);
+  const errorClasses = new Set();
+  const fields = {
+    fhUntreatedLdl: { value: "20.1" },
+    fhHistoricalUntreated: { checked: false },
+    fhFamily: { value: "" }, fhClinical: { value: "" }, fhPhysical: { value: "" },
+    fhGenetic: { checked: false },
+    fhUntreatedLdlError: { classList: { toggle: (name, on) => on ? errorClasses.add(name) : errorClasses.delete(name) } },
+    fhScoreResult: { textContent: "" }, fhScorePill: { textContent: "" }
+  };
+  const { functions } = loadFunctions(["calculateDLCN", "updateDLCNDisplay"], {
+    document: { getElementById: id => fields[id] }, ldlTreatmentStatus: "treated"
+  });
+  functions.updateDLCNDisplay();
+  assert.equal(errorClasses.has("show"), true);
+  fields.fhUntreatedLdl.value = "";
+  functions.updateDLCNDisplay();
+  assert.equal(errorClasses.has("show"), false);
+});
 
 test("one historical LDL-C input feeds GAC eligibility and DLCN only when confirmed untreated", () => {
   assert.match(html, /id="previousUntreatedLdlPanel" class="fh-panel" hidden/);
