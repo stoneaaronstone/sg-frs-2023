@@ -1241,6 +1241,9 @@ test("statin interaction rules cap or block unsafe dose options", () => {
     ACE_STATIN_AVOID_PAIRS: arrayValue("ACE_STATIN_AVOID_PAIRS")
   });
   assert.equal(functions.getStatinInteractionDoseRule("simvastatin", ["amlodipine"]).maxDoseMg, 20);
+  assert.equal(functions.getStatinInteractionDoseRule("lovastatin", ["amlodipine"]).blocked, false);
+  assert.equal(functions.getStatinInteractionDoseRule("lovastatin", ["amlodipine"]).maxDoseMg, null);
+  assert.ok(inlineScript.includes("consider limiting lovastatin dose to 20 mg daily"));
   assert.equal(functions.getStatinInteractionDoseRule("simvastatin", ["diltiazem"]).maxDoseMg, 10);
   assert.equal(functions.getStatinInteractionDoseRule("simvastatin", ["nirmatrelvir-ritonavir"]).blocked, true);
   assert.equal(functions.getStatinInteractionDoseRule("lovastatin", ["clarithromycin"]).blocked, true);
