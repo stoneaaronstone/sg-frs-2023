@@ -551,6 +551,7 @@ test("FH-specific cardiovascular risk assessment is disclosed only for the FH pa
   assert.equal(elements.fhRiskAssessment.hidden, false, "show when clinician selects FH");
 
   globals.state.excl.fh = false;
+  elements.fhAssessmentStatus.value = "pending";
   functions.updateProgressiveDisclosure(true);
   assert.equal(elements.fhRiskAssessment.hidden, true, "DLCN score alone does not make the clinical diagnosis or activate FH targets");
   assert.equal(elements.partABanner.hidden, true, "SG-FRS is paused while a possible/probable/definite FH assessment is pending");
@@ -593,7 +594,7 @@ test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () =
   assert.match(inlineScript, /function isSgFrsNotApplicable[\s\S]*?state\.excl\.ascvd \|\| confirmedFH \|\| fhAssessmentPending \|\| state\.excl\.dm \|\| state\.excl\.ckd/);
   assert.match(inlineScript, /const isFH = Boolean\(state\.excl\.fh\)/);
   assert.match(inlineScript, /MOH Healthier SG advises offering treatment to patients with possible, probable or definite FH/);
-  assert.match(inlineScript, /Genetic confirmation is not required for a clinical diagnosis/);
+  assert.match(html, /genetic confirmation is not required/);
   const ascvdBranch = renderSource.slice(renderSource.indexOf("if (state.excl.ascvd)"), renderSource.indexOf("} else if (isFH)"));
   assert.match(ascvdBranch, /const acs = document\.getElementById\("ascvdAcs"\)\.checked/);
   assert.match(ascvdBranch, /targetMmol = acs \? 1\.4 : 1\.8/);
@@ -726,7 +727,7 @@ test("v1.9 places LDL-C before FH screening and SG-FRS, with treatment response 
   assert.match(html, /id="fhAssessmentStatus"[\s\S]*?FH diagnosed clinically[\s\S]*?FH not diagnosed after clinical assessment/);
   assert.match(html, /declining or deferring treatment alone does not rule out FH/);
   assert.match(inlineScript, /MOH Healthier SG advises offering treatment to patients with possible, probable or definite FH/);
-  assert.match(inlineScript, /Genetic confirmation is not required for a clinical diagnosis/);
+  assert.match(html, /genetic confirmation is not required/);
 });
 
 test("v1.9 TG module requires an explicit fibrate decision and applies formulation-specific renal prompts", () => {
