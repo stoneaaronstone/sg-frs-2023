@@ -1364,6 +1364,29 @@ test("simvastatin 80 mg is a restricted established-regimen exception, not a rou
   assert.match(inlineScript, /Do not initiate or titrate to 80 mg/);
 });
 
+test("lovastatin 80 mg is not offered for initiation or escalation and existing use is reviewed", () => {
+  const elements = {
+    currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    currentStatin: { value: "lovastatin" }, currentStatinDose: { value: "40 mg" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false }, currentTherapyPrompt: { textContent: "" }
+  };
+  const globals = {
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate", state: { crclBand: "ge60" },
+    document: { getElementById: (id) => elements[id] }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
+  assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /lovastatin from 40 mg to 80 mg/i);
+
+  elements.currentStatinDose.value = "80 mg";
+  elements.treatmentStrategyOutput.innerHTML = "";
+  elements.ldlDecisionOutput.innerHTML = "";
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
+  assert.match(elements.ldlDecisionOutput.innerHTML, /Existing lovastatin 80 mg regimen — restricted long-term-use exception/);
+  assert.match(elements.ldlDecisionOutput.innerHTML, /Do not initiate or titrate to 80 mg/);
+});
+
 test("FH lower-intensity target does not require routine subclinical atherosclerosis imaging", () => {
   assert.match(inlineScript, /riskFactorAssessmentComplete = fhSmoking !== "" && fhHypertension !== ""/);
   assert.doesNotMatch(inlineScript, /riskFactorAssessmentComplete =[^;]*fhSubclinicalAtherosclerosis !== ""/);
