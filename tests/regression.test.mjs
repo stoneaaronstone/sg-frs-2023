@@ -624,7 +624,7 @@ test("v1.9.2 release versions, manifest assets and orientation are aligned", () 
   assert.match(sources, /Application source reviewed:\*\* `?v1\.9-dev`?(?: development branch| commit )/);
   assert.ok(sw.includes('Application version: v1.9.3'));
   assert.ok(sw.includes('Service worker version: v37'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v37"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v38"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon.svg?v=1.9.9" && icon.type === "image/svg+xml" && icon.purpose === "any"));
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-maskable.svg?v=1.9.9" && icon.type === "image/svg+xml" && icon.purpose === "maskable"));
@@ -1972,7 +1972,7 @@ test("v1.9.2 places historical LDL immediately after treatment status and suppre
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\)/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.3"/);
-  assert.match(sw, /sg-frs-2023-v37/);
+  assert.match(sw, /sg-frs-2023-v38/);
 });
 
 
@@ -2001,7 +2001,7 @@ test("v1.9.2 does not display default SG-FRS component points before the full sc
   assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
   assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
   assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
-  assert.match(sw, /sg-frs-2023-v37/);
+  assert.match(sw, /sg-frs-2023-v38/);
 });
 
 
@@ -2014,6 +2014,6 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.10");
   assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.10");
   assert.match(sw, /sg-frs-2023-v38/);
-  assert.match(sw, /favicon\\.ico\\?v=1\\.9\\.10/);
-  assert.match(sw, /icon-maskable-512\\.png\\?v=1\\.9\\.10/);
+  assert.match(sw, /favicon\.ico\?v=1\.9\.10/);
+  assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.10/);
 });
