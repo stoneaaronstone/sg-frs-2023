@@ -77,6 +77,20 @@ test("application and service-worker JavaScript parse", () => {
   assert.doesNotThrow(() => new vm.Script(sw));
 });
 
+test("ACE primary-prevention LDL-C targets follow SG-FRS risk bands at exact boundaries", () => {
+  const { functions } = loadFunctions(["getAcePrimaryPreventionTarget"]);
+  const cases = [
+    [0, 3.4], [4.99, 3.4], [5, 2.6], [9.99, 2.6],
+    [10, 1.8], [20, 1.8], [20.01, 1.8], [null, null], [-1, null]
+  ];
+  for (const [risk, target] of cases) {
+    assert.equal(functions.getAcePrimaryPreventionTarget(risk), target, "10-year SG-FRS risk " + risk);
+  }
+  assert.match(inlineScript, /targetMmol = scoreReady \? getAcePrimaryPreventionTarget\(numericRisk\) : null/);
+  assert.match(inlineScript, /SG-FRS 10–20%[\s\S]*?targetMmol = getAcePrimaryPreventionTarget\(numericRisk\)/);
+  assert.match(inlineScript, /SG-FRS 5–<10%[\s\S]*?targetMmol = getAcePrimaryPreventionTarget\(numericRisk\)/);
+});
+
 test("exact patient age maps to the correct SG-FRS age band", () => {
   const { functions } = loadFunctions(["getSgFrsAgeBandIndex"]);
   const expected = [
@@ -387,7 +401,7 @@ test("FH and severe-LDL thresholds remain explicitly represented", () => {
 });
 
 test("reset clears FH risk-assessment controls and clinician confirmation", () => {
-  for (const id of ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis", "fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalGacVerified"]) {
+  for (const id of ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis", "fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalUntreated", "fhHistoricalGacVerified"]) {
     assert.ok(inlineScript.includes('"' + id + '"'), id + " should be included in reset logic");
   }
   assert.match(inlineScript, /\["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"\][\s\S]*?\["fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalGacVerified"\]/);
