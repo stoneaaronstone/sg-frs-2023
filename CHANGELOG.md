@@ -2,6 +2,56 @@
 
 All notable application changes are documented here. Dates use the release date in Singapore time.
 
+## [Unreleased] — v1.9 development
+
+### Interface and release preparation
+- Add a system-aware appearance setting: System is the default, with manual Light and Dark overrides; manual choice is stored locally and System follows live device appearance changes.
+- Add a compact icon-only theme control on narrow mobile screens and update the browser theme colour with the selected appearance.
+- Reconcile the README, source register, privacy notice and pre-release audit with the current v1.9-dev implementation and verification status.
+
+### Clinical workflow (development branch only)
+- Reorder the workflow so established ASCVD and FH / severe untreated LDL-C screening appear before SG-FRS; confirmed FH bypasses SG-FRS. Keep the current LDL-C and treated / untreated selection after the target recommendation.
+- Add an explicit treated / untreated LDL-C status selection after entering the current LDL-C.
+- Move the FH/DLCN screen to immediately after established high-risk condition screening and before SG-FRS. Keep current measured LDL-C and treated / untreated selection after the LDL-C target recommendation; use documented untreated LDL-C for DLCN scoring.
+- Route a minimum known DLCN score ≥3 (possible / probable / definite FH) to the FH management-consideration pathway and prompt clinician review. Clearly distinguish this automated pathway flag from a confirmed FH diagnosis; unassessed DLCN domains are not treated as negative.
+- Prevent an on-treatment LDL-C result from being copied into the untreated DLCN LDL-C field; when the user explicitly confirms an untreated result, scroll back to the pre-SG-FRS FH assessment.
+- For treated patients above target, collect current statin, dose, ezetimibe use and whether the current regimen has had an adequate trial. Reset the trial confirmation whenever the regimen changes.
+- Add stepwise suggestions for statin optimisation, ezetimibe add-on and specialist review for selected patients who remain above target despite maximally tolerated oral therapy.
+- Require high-intensity statin optimisation before PCSK9 / inclisiran consideration in pathways where high-intensity treatment is recommended, unless high-intensity statin intolerance / contraindication is documented; apply renal-dose and local app dose-ceiling checks before suggesting escalation.
+- Apply ACE-specific PCSK9 / inclisiran consideration thresholds only to ASCVD (LDL-C ≥1.8 mmol/L) and FH without ASCVD (LDL-C ≥2.6 mmol/L); do not extrapolate these thresholds to other risk groups.
+- Add a separate triglyceride module: lifestyle / secondary-cause review above 1.7 mmol/L, fibrate consideration above 4.5 mmol/L for pancreatitis-risk reduction, specialist assessment at ≥10 mmol/L, and formulation-specific fenofibrate renal prompts.
+- Require an explicit radio choice between prior ACS and other established ASCVD before assigning an ASCVD LDL-C target; neither subtype is preselected, and the target / statin shortlist remains pending until classified.
+- Hide the primary-prevention LDL-C recommendation until the required SG-FRS inputs are complete; condition-specific pathways remain available, while an incomplete ASCVD subtype displays a pending state rather than defaulting to the other-ASCVD target.
+- Move biological sex into Step 0 so it remains available when SG-FRS is not applicable. Auto-sync exact age and sex into Cockcroft–Gault, remove the silent male default, require sex selection, and invalidate a previously applied calculated CrCl when its demographic inputs change.
+- Rename the CrCl action to “Calculate & apply”; add an optional height/BMI prompt that flags BMI ≥30 without silently substituting actual, ideal or adjusted body weight.
+- Show the focused statin interaction review alongside dose selection as an advisory, not a medication-reconciliation attestation or prescribing gate. Check current and proposed statins together; apply hard stops to ACE avoid / stop combinations and prominent warnings or dose caps for other interaction entries.
+- Retain a manual verified-CrCl override while making the Cockcroft–Gault button a single “Calculate & apply” action.
+- Add a high-priority pancreatitis-risk visual alert for TG >4.5 mmol/L. Keep the Box A “persistent TG” enhancer manual because one isolated TG result does not establish persistence.
+- Add an explicit warning that SG-FRS tables in this app cover only Chinese, Malay and Indian groups; do not silently map other or mixed ethnicity to a proxy table.
+- Hide stale clinical recommendation panels if the main render throws a calculation error; bump the development service-worker cache to v28 so the updated preview shell and icon assets are refreshed.
+- Add full-bleed SVG and maskable PWA icons plus standard 192×192 and 512×512 PNG manifest icons; precache all declared icons for offline use.
+- Keep LDL-C target attainment distinct from pharmacotherapy indication. In low-risk patients, an LDL-C of 3.4–4.1 mmol/L is not an automatic statin indication; persistent LDL-C >4.1 mmol/L despite intensive lifestyle changes prompts a risk-benefit discussion.
+- Prevent moderate-intensity ACE pathways (e.g. non-dialysis CKD, uncomplicated DM and intermediate risk) from automatically escalating atorvastatin or rosuvastatin into high-intensity doses; retain high-intensity optimisation for pathways that call for it.
+- Apply the pitavastatin renal dose band at the exact ACE CrCl range of 15–60 mL/min (including 15–29); only CrCl <15 mL/min is outside that dose band.
+- Keep fenofibrate CrCl assessment optional and non-blocking in the tool, while explicitly warning that renal function remains unassessed when blank and applying formulation-specific ACE guidance when supplied.
+- Validate current and historical LDL-C against the accepted input range before evaluating the >4.9 mmol/L FH-assessment trigger or ≥5.5 mmol/L MOH GAC threshold.
+
+### Safety, consistency and maintainability fixes
+- Invalidate both manually entered and Cockcroft–Gault-derived CrCl when age, sex, weight or serum creatinine changes; display a stale-value warning until a verified value is re-entered or recalculated.
+- Distinguish ezetimibe monotherapy from no lipid-lowering therapy. Keep monotherapy as an ACE-supported option only after systematic assessment of complete statin intolerance; prompt review of alternative / non-daily statin strategies and specialist input where indicated.
+- Reconcile rosuvastatin with ACE Table 1: retain 20–40 mg as the ACE high-intensity range, keep the 40 mg option visible for clinician review rather than using CrCl as a UI gate, and do not automatically titrate above 20 mg/day. CrCl remains optional in the tool; when entered, show the ≤20 mg/day cap at CrCl 30–59 and the contraindication below 30. When CrCl <30 is known for a current rosuvastatin regimen, stop routine titration and prompt urgent prescriber / specialist review.
+- Use one shared FH expansion-state resolver for render and progressive disclosure; preserve clinician manual open / close choices.
+- Renumber workflow navigation and body banners as one conditional but linear sequence; hide navigation links when their destination section is inapplicable.
+- Remove the unused ASCVD placeholder node and desktop grid gap; extract SG-FRS score calculation into a pure helper separate from DOM rendering.
+
+### Clinical scope and limitations
+- The 4-week stable-regimen definition is an operational app convention only. ACE emphasises adherence, tolerability, medication administration and response assessment but does not specify a universal minimum duration.
+- A probable / definite DLCN score is a prompt for clinical confirmation, not an automatic FH diagnosis.
+- Treatment suggestions are decision-support prompts, not prescribing instructions. Consider patient preference, contraindications, intolerance, renal/hepatic function, interactions and local product information.
+- The updated ACE ACG webpage was last updated 4 August 2026. TG recommendations are based on its Recommendation 8; fenofibrate renal prompts use ACE Supplement 1 and require formulation-specific product information.
+- Automated tests provide reproducible software and scenario checks; final browser/device acceptance and source/provenance checks remain separate release-preparation tasks.
+- This development branch is not a released clinical build.
+
 ## [1.8.0] - 2026-12-02
 
 ### Clinical workflow
@@ -17,7 +67,7 @@ All notable application changes are documented here. Dates use the release date 
 ### Clinical scope and limitations
 - No SG-FRS numerical tables, risk thresholds, LDL-C targets or ACE treatment recommendations were changed in this release.
 - Statin renal prompts implement the selected ACE Supplement 1 Table 2 guidance; verify current Singapore product information and individual clinical factors before prescribing.
-- Automated regression tests and source-to-code checks are software verification, not independent clinical validation or clinician sign-off.
+- Automated regression tests and source-to-code checks verify the represented rules and software behaviour; they do not establish comprehensive interaction safety or guarantee suitability for every patient.
 
 ## [1.7.27] - 2026-11-29
 

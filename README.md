@@ -4,9 +4,13 @@ An independent, Singapore-focused clinical calculation and reference tool for he
 
 - **Website:** https://stoneaaronstone.github.io/sg-frs-2023/
 - **Source repository:** https://github.com/stoneaaronstone/sg-frs-2023/
-- **Current application version:** v1.8.0
+- **Latest released version:** v1.8.0
+- **Release-candidate branch:** `v1.9-rc` (integrated from current `main`; production remains on v1.8.0 until the release is published)
+- **Development branch:** `v1.9-dev` (ongoing development history; not the merge target)
+- **Preview:** https://stoneaaronstone.github.io/sg-frs-2023/preview/v1.9/index.html
 - **Release history:** [CHANGELOG.md](./CHANGELOG.md)
 - **Clinical source register:** [SOURCES.md](./SOURCES.md)
+- **Latest pre-release audit:** [PRE_RELEASE_AUDIT.md](./PRE_RELEASE_AUDIT.md)
 - **Privacy policy:** https://stoneaaronstone.github.io/sg-frs-2023/privacy.html
 
 > **Independence and endorsement:** This is an independently developed project. It is not an official product of, affiliated with, or endorsed by Singapore's Ministry of Health (MOH), Agency for Care Effectiveness (ACE), National University of Singapore (NUS), National University Health System (NUHS), or any other source organisation.
@@ -19,12 +23,15 @@ Depending on the current release, functionality includes:
 
 - 10-year coronary heart disease risk estimation using the 2023 Singapore-modified Framingham Risk Score (SG-FRS-2023).
 - Lipid-management reference pathways based on ACE's *Lipid management: focus on cardiovascular risk* Clinical Guideline.
-- Familial hypercholesterolaemia (FH) assessment and Dutch Lipid Clinic Network (DLCN) scoring.
+- Pre-SG-FRS familial hypercholesterolaemia (FH) screening and Dutch Lipid Clinic Network (DLCN) scoring using untreated LDL-C where available.
 - Cockcroft–Gault creatinine clearance (CrCl) estimation.
 - Statin treatment-options shortlist linked to the ACE pathway recommendation, followed by structured statin and dose selection.
-- Cockcroft–Gault CrCl prompts for rosuvastatin, pitavastatin, pravastatin and lovastatin, with selected ACE renal-dose cautions and restrictions.
+- Cockcroft–Gault CrCl calculator with statin-specific renal cautions; renal function is not a universal hard gate. Pitavastatin optimisation and supplied CrCl values trigger the relevant ACE renal-dose guidance.
 - A focused statin–medicine interaction reference covering selected entries from ACE Supplement 1 Table 3. It is not a comprehensive interaction checker and cannot establish that an unlisted combination is safe.
-- Offline-capable application-shell caching through a versioned service worker (v1.8.0 / cache v25).
+- A separate ACE triglyceride / pancreatitis-risk pathway with fenofibrate formulation-specific renal prompts.
+
+The `v1.9-dev` branch screens established ASCVD and FH / severe untreated LDL-C before SG-FRS, then shows the risk-based LDL-C target, current LDL-C and treatment status, treatment optimisation, and a separate triglyceride / fenofibrate renal-safety pathway. Clinician-confirmed FH bypasses diagnostic FH/DLCN screening and proceeds to FH management. CrCl remains optional/non-blocking for rosuvastatin and fenofibrate; when supplied, relevant renal cautions are displayed. The branch also adds a system-aware Light/Dark theme with a persistent manual override.
+- Offline-capable application-shell caching through a versioned service worker (development cache v28).
 
 Check the version displayed in the application and consult the [changelog](./CHANGELOG.md) for the functionality and changes in each release.
 
@@ -51,6 +58,14 @@ The SG-FRS-2023 estimates 10-year coronary heart disease risk; it does not estim
 
 **No clinical decision should be made solely on the basis of this application.** The application is provided as an independent reference tool, without a guarantee that every output is complete, current or appropriate for every patient. Publication of the source code and automated regression tests does not constitute regulatory approval, certification, institutional endorsement or independent clinical validation.
 
+## Development workflow under v1.9-dev
+
+The proposed sequence is: existing high-risk conditions (including ASCVD) → FH / severe untreated LDL-C and DLCN screening → SG-FRS only when no higher-risk condition applies → LDL-C target recommendation → current LDL-C and treated/untreated status → target-attainment interpretation → treatment initiation or optimisation → separate triglyceride / pancreatitis-risk assessment. Treated patients above target are asked to enter their current statin, dose and ezetimibe use. The app distinguishes an inadequate or uncertain trial from a stable regimen and prompts adherence, tolerability and administration review before routine escalation.
+
+The app uses an operational adequate-trial convention of at least 4 weeks on an unchanged regimen with reasonable adherence and an LDL-C measurement after the change. **ACE does not define a universal minimum treatment duration**; this convention is an app workflow rule, not a guideline requirement. The clinician must decide whether the interval and response assessment are appropriate for the individual patient.
+
+The triglyceride module follows the ACE ACG last updated 4 August 2026: address lifestyle and secondary causes for TG >1.7 mmol/L; consider fibrates when TG >4.5 mmol/L to reduce pancreatitis risk; and seek specialist assessment for TG ≥10 mmol/L. It does not recommend fibrates solely for cardiovascular risk reduction in statin-optimised patients. Fenofibrate renal prompts are formulation-specific: CrCl 30–59 mL/min, 100 mg standard capsule if available (otherwise not recommended); CrCl <30 mL/min, contraindicated. The module requires secondary-cause and lifestyle review plus an explicit clinician decision before fenofibrate initiation is considered. CrCl is optional in the tool and does not block the pathway: when absent, formulation examples remain visible with an explicit renal-assessment caveat; when supplied, formulation-specific renal guidance is shown, including the CrCl 30–59 mL/min starting-formulation advice and the CrCl <30 mL/min contraindication.
+
 ## Clinical sources and verification
 
 The source register identifies the principal references, their versions and the application areas to which they relate. The current ACE online guideline page and its supplementary materials should be checked for updates before clinical use.
@@ -63,12 +78,7 @@ The source register is a source map and verification record, not a claim of endo
 
 ## Accuracy, validation and reporting issues
 
-The project includes dependency-free Node.js regression tests for core software behaviour and reference-table invariants. These tests help detect unintended changes; they do **not** replace:
-
-- Comparison with the current authoritative source documents.
-- Independent clinical review and sign-off.
-- Browser, mobile-device and installed-PWA acceptance testing.
-- Testing of service-worker updates and offline behaviour on target devices.
+The project includes dependency-free Node.js regression tests for core software behaviour, reference-table invariants and representative synthetic patient scenarios. The release audit compares encoded values and displayed pathway logic with the cited ACE/MOH source documents. These checks are intended to make the tool independently auditable by clinicians; they do not guarantee correctness for every patient or replace clinician interpretation. Remaining technical checks include browser, mobile-device and installed-PWA acceptance, service-worker update/offline behaviour, and confirmation of the provenance and permitted use of SG-FRS numerical data and third-party materials before distribution.
 
 If you identify a suspected calculation error, incorrect recommendation, missing warning or technical issue, please use the repository's [GitHub Issues page](https://github.com/stoneaaronstone/sg-frs-2023/issues) and select the clinical feedback/report template.
 
@@ -112,7 +122,7 @@ Use Node.js 20 or later:
 node --test tests/*.test.mjs
 ```
 
-GitHub Actions runs the regression suite on pushes, pull requests and manual workflow dispatch. A passing test suite is evidence of software regression checks only; it does not establish clinical validity.
+GitHub Actions runs the regression suite on pushes, pull requests and manual workflow dispatch. A passing test suite is evidence that the tested software behaviours and encoded reference values match the test expectations. It does not prove that every clinical scenario is represented or remove the need for clinicians to compare outputs with current source guidance.
 
 ### Local testing
 

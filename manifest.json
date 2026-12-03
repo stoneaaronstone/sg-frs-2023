@@ -1,7 +1,7 @@
 {
   "name": "SG-FRS-2023 Cardiovascular Risk Calculator",
   "short_name": "SG-FRS 2023",
-  "description": "Independent SG-FRS-2023 and ACE lipid-management reference tool with FH/DLCN assessment, Cockcroft–Gault CrCl and statin-specific treatment-safety prompts.",
+  "description": "Independent SG-FRS-2023 and ACE lipid-management reference tool with FH/DLCN assessment, statin treatment optimisation and triglyceride / fenofibrate renal-dose prompts.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0f172a",
@@ -19,6 +19,18 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ]
 }
