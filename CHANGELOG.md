@@ -1,3 +1,11 @@
+## [1.9.2] — 3 December 2026
+
+### Clinical workflow polish
+- Move the previous / historical LDL-C input directly below the treated / untreated selector so clinicians can enter a documented baseline without scrolling back to the LDL-C field.
+- Hide the statin renal guidance box when the selected/current regimen has no renal guidance content, preventing an empty bordered strip when only a non-renal interaction warning applies.
+- Preserve the simvastatin–amlodipine interaction ceiling (20 mg/day) and its dose-exceeded warning; this patch does not make the existing 40 mg regimen acceptable or change clinical thresholds.
+- Bump the application version to v1.9.2 and service-worker cache to v31.
+
 # Changelog
 
 All notable application changes are documented here. Dates use the release date in Singapore time.
