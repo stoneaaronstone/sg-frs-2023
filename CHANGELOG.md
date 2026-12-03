@@ -2,6 +2,17 @@
 
 All notable application changes are documented here. Dates use the release date in Singapore time.
 
+## [1.9.1] — 3 December 2026
+
+### Interface polish
+- Replace the pre-render default LDL-C recommendation with an explicit incomplete/pending state; the <3.4 mmol/L lifestyle-first target is only populated after a valid pathway is resolved.
+- Correct Cockcroft–Gault age and sex helper text to refer to Step 1.
+- Prioritise the shared Cockcroft–Gault calculator in Step 6 whenever a selected/current statin has renal-dose considerations; otherwise it appears in Step 7 when fibrate initiation requires it. No duplicate calculator or CrCl hard gate is introduced.
+- Bump the application version to v1.9.1 and service-worker cache to v30.
+
+### Clinical scope
+- No SG-FRS calculations, clinical thresholds, DLCN scoring rules or ACE treatment recommendations changed.
+
 ## [1.9.0] — 3 December 2026
 
 ### Interface and release preparation
