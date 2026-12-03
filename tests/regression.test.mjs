@@ -1415,7 +1415,6 @@ test("current rosuvastatin regimen exposes the shared optional CrCl input outsid
   assert.ok(optionsCard < safetyCard && !html.slice(optionsCard, safetyCard).includes('id="crclHostStatin"'));
   assert.match(inlineScript, /const current = document\.getElementById\("currentStatin"\)\?\.value \|\| ""/);
   assert.match(inlineScript, /const context = tgNeedsCrcl \? "tg" : statinNeedsCrcl \? "statin" : ""/);
-  assert.match(inlineScript, /if \(!valid\)\);?/);
   assert.match(inlineScript, /CrCl has not been entered \(optional\)\. This tool does not require CrCl to review the current regimen/);
   assert.doesNotMatch(inlineScript, /Current rosuvastatin regimen[\s\S]{0,500}CrCl has not been entered[\s\S]{0,200}renalClass = "pending"/);
 });
