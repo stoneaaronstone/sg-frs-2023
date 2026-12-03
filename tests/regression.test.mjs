@@ -2342,7 +2342,7 @@ test("current-regimen optimiser respects ACE interaction caps, avoid advice and 
     dose: 10,
     ezetimibe: true
   });
-  assert.match(simvastatinAt10WithEzetimibe.treatmentStrategyOutput.innerHTML, /increasing simvastatin from 10 mg to 20 mg/i);
+  assert.match(simvastatinAt10WithEzetimibe.treatmentStrategyOutput.innerHTML, /Ezetimibe is already in use.*optimising the current statin to the maximally tolerated/i);
 
   const simvastatinAt20 = runCase({
     statin: "simvastatin",

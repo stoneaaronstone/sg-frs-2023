@@ -2837,13 +2837,13 @@
       optionsCard.hidden = false;
       return;
     }
-    if (statin === "simvastatin" && ezetimibe && (currentDose > 20 || currentDose * 2 > 20)) {
+    const highIntensityRequiredByPathway = /maximally tolerated|high-intensity/i.test(treatmentPill || "");
+    if (statin === "simvastatin" && ezetimibe && (currentDose > 20 || currentDose * 2 > 20) && !highIntensityRequiredByPathway) {
       decisionOutput.innerHTML = "<strong>ACE conditional caution:</strong> If eGFR &lt;60 mL/min/1.73m² and simvastatin is used with ezetimibe, use caution with simvastatin doses &gt;20 mg/day. eGFR is not captured here and must not be inferred from Cockcroft–Gault CrCl. Confirm eGFR before automatically increasing above 20 mg/day. This is a conditional caution, not a hard dose cap or contraindication.";
       strategy.innerHTML = "<strong>Suggested next step:</strong> Confirm eGFR and review myopathy risk before increasing simvastatin above 20 mg/day. The dose selector remains available for clinician review; consider an alternative statin or add-on therapy as appropriate.";
       optionsCard.hidden = false;
       return;
     }
-    const highIntensityRequiredByPathway = /maximally tolerated|high-intensity/i.test(treatmentPill || "");
     if (!highIntensityRequiredByPathway) {
       // Do not automatically escalate atorvastatin or rosuvastatin beyond
       // moderate-intensity doses when ACE recommends at least / moderate intensity.
