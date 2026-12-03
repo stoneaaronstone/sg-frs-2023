@@ -1748,7 +1748,8 @@
     enhancers: [],
     crcl: null,
     crclBand: null,
-    crclSource: null
+    crclSource: null,
+    crclExact: null
   };
 
   let state = {
@@ -1794,6 +1795,13 @@
   function refreshFhDisclosureForClinicalInput() {
     fhManualOverride = null;
     syncFhExpandedState();
+  }
+
+  // A negative FH assessment is valid only for the data that was reviewed.
+  // Re-open it whenever an input contributing to DLCN changes.
+  function invalidateNegativeFhAssessment() {
+    const status = document.getElementById("fhAssessmentStatus");
+    if (status?.value === "not-diagnosed") status.value = "pending";
   }
 
   const DEFAULT_INTERACTION_GUIDANCE = "Select a current or proposed statin and any concomitant medicines to view the corresponding ACE interaction notes.";
@@ -2078,10 +2086,14 @@
       simvastatin:["20 mg once daily","40 mg once daily"], lovastatin:["40 mg once daily with evening meal","80 mg once daily with evening meal"]
     }
   };
-  function pitavastatinDoseOptionsForCrCl(crcl) {
+  function pitavastatinDoseOptionsForCrCl(crcl, exactCrcl = null) {
     if (crcl === null) return ["1 mg once daily","2 mg once daily","4 mg once daily"];
-    if (!Number.isFinite(crcl) || crcl < 15) return [];
-    if (crcl <= 60) return ["1 mg once daily","2 mg once daily"];
+    if (!Number.isFinite(crcl) || crcl <= 0) return [];
+    const exact = exactCrcl || decimalToFraction(String(crcl));
+    const below15 = compareFractionToInteger(exact, 15) < 0;
+    const atOrBelow60 = compareFractionToInteger(exact, 60) <= 0;
+    if (below15) return [];
+    if (atOrBelow60) return ["1 mg once daily","2 mg once daily"];
     return ["1 mg once daily","2 mg once daily","4 mg once daily"];
   }
 
@@ -2203,13 +2215,16 @@
     const dialysisDependent = document.getElementById("ckdDialysis")?.checked === true;
     // A stored CrCl must not trigger non-dialysis renal thresholds once dialysis-dependent status is selected.
     const crclValid = !dialysisDependent && Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
-    const pitavaOutsideAceRange = pitava && crclValid && state.crcl < 15;
-    const pitavaRenalDoseBand = pitava && crclValid && state.crcl >= 15 && state.crcl <= 60;
+    const crclExact = state.crclExact || decimalToFraction(String(state.crcl));
+    const pitavaBelow15 = crclValid && compareFractionToInteger(crclExact, 15) < 0;
+    const pitavaAtOrBelow60 = crclValid && compareFractionToInteger(crclExact, 60) <= 0;
+    const pitavaOutsideAceRange = pitava && pitavaBelow15;
+    const pitavaRenalDoseBand = pitava && !pitavaBelow15 && pitavaAtOrBelow60;
     // The shared calculator is placed contextually by updateCrclContext().
     doseCard.hidden = !drug || pitavaOutsideAceRange;
 
     let doses = drug ? (STATIN_DOSE_OPTIONS[currentStatinIntensity]?.[drug] || []) : [];
-    if (pitava) doses = pitavastatinDoseOptionsForCrCl(crclValid ? state.crcl : null);
+    if (pitava) doses = pitavastatinDoseOptionsForCrCl(crclValid ? state.crcl : null, crclValid ? crclExact : null);
     // CrCl is optional when unknown. Enforce known rosuvastatin contraindication
     // and dose cap in the selector; show non-contraindicating renal cautions separately.
     if (prava) {
@@ -3234,6 +3249,7 @@
       state.crcl = crcl;
       state.crclBand = lastCalculatedCrclBand;
       state.crclSource = "calculator";
+      state.crclExact = exactCrcl;
       const crclInput = document.getElementById("crclInput");
       if (crclInput) crclInput.value = String(crcl);
       const crclError = document.getElementById("crclError");
@@ -3351,7 +3367,10 @@
       fhReviewAlert.innerHTML = "";
     }
     const untreatedLdlForRouting = dlcn.validUntreated ? dlcn.untreated : null;
-    const isSevereLdl = (ldlTreatmentStatus === "untreated" && ldl !== null && Number.isFinite(ldl) && ldl > 4.9) || (untreatedLdlForRouting !== null && untreatedLdlForRouting > 4.9);
+    // Severe hypercholesterolaemia routing is based on valid measured LDL-C,
+    // whether treated or untreated. DLCN scoring remains untreated-only.
+    const currentSevereLdl = ldl !== null && Number.isFinite(ldl) && ldl > 4.9;
+    const isSevereLdl = currentSevereLdl || (untreatedLdlForRouting !== null && untreatedLdlForRouting > 4.9);
     let pathway = "SG-FRS";
     let targetMmol = 3.4;
     let targetLabel = "Ideal LDL-C target: < 3.4 mmol/L (< 130 mg/dL)";
@@ -3767,6 +3786,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   }
 
   document.querySelectorAll("#ldlTreatmentStatusGroup .seg-btn").forEach(button => button.addEventListener("click", () => {
+    invalidateNegativeFhAssessment();
     ldlTreatmentStatus = button.dataset.val;
     if (ldlTreatmentStatus !== "untreated") historicalLdlExpanded = false;
     currentTherapyDuration = null;
@@ -3881,11 +3901,16 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     invalidateAppliedCrclForCalculatorChange();
   });
   ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"].forEach((id) => document.getElementById(id).addEventListener("change", render));
-  ["fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalGacVerified", "fhHistoricalUntreated"].forEach((id) => document.getElementById(id).addEventListener("change", render));
+  ["fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalGacVerified"].forEach((id) => document.getElementById(id).addEventListener("change", render));
+  document.getElementById("fhHistoricalUntreated").addEventListener("change", () => {
+    invalidateNegativeFhAssessment();
+    updateDLCNDisplay();
+    render();
+  });
 
   ["fhUntreatedLdl", "fhFamily", "fhClinical", "fhPhysical", "fhGenetic"].forEach((id) => {
     document.getElementById(id).addEventListener("input", () => {
-      if (document.getElementById("fhAssessmentStatus")?.value === "not-diagnosed") document.getElementById("fhAssessmentStatus").value = "pending";
+      invalidateNegativeFhAssessment();
       updateDLCNDisplay();
       if (id === "fhUntreatedLdl" && Number(document.getElementById(id).value) > 4.9) refreshFhDisclosureForClinicalInput();
       render();
@@ -3927,6 +3952,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   document.getElementById("sbpSelect").addEventListener("change", (e) => { state.sbpIdx = Number(e.target.value); render(); });
 
   document.getElementById("ldlInput").addEventListener("input", (e) => {
+    invalidateNegativeFhAssessment();
     const raw = e.target.value.trim();
     const err = document.getElementById("ldlError");
     if (raw === "") {
@@ -3959,6 +3985,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       state.crcl = null;
       state.crclBand = null;
       state.crclSource = null;
+      state.crclExact = null;
       err.classList.remove("show");
       render();
       return;
@@ -3969,11 +3996,13 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       state.crcl = NaN;
       state.crclBand = null;
       state.crclSource = null;
+      state.crclExact = null;
       err.classList.add("show");
     } else {
       state.crcl = v;
       state.crclBand = exactBand;
       state.crclSource = "manual";
+      state.crclExact = decimalToFraction(raw);
       err.classList.remove("show");
     }
     render();
@@ -4024,6 +4053,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       state.crcl = null;
       state.crclBand = null;
       state.crclSource = null;
+      state.crclExact = null;
       manualInput.value = "";
       document.getElementById("crclError").classList.remove("show");
       const staleNotice = document.getElementById("crclStaleNotice");
