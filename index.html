@@ -2763,24 +2763,24 @@
   }
 
   function calculateSgFrsAssessment(inputState, scoreData) {
-    const scoreReady = Boolean(state.sex && state.ethnicity && Number.isInteger(state.ageIdx) && Number.isInteger(state.tcIdx) && Number.isInteger(state.hdlIdx) && state.smoker && state.bpTx && Number.isInteger(state.sbpIdx));
-    const model = scoreReady ? SG_FRS_2023_DATA[state.sex] : null;
-    const stratum = scoreReady ? SG_FRS_2023_DATA.ageStratumMap[state.ageIdx] : null;
-    const agePts = scoreReady ? model.agePoints[state.ageIdx] : 0;
-    const tcPts = scoreReady ? model.tcPoints[state.tcIdx][stratum] : 0;
-    const hdlPts = scoreReady ? model.hdlPoints[state.hdlIdx] : 0;
-    const smokePts = scoreReady && state.smoker === "smoker" ? model.smokerPoints[stratum] : 0;
-    const sbpPts = scoreReady ? model.sbpPoints[state.bpTx][state.sbpIdx] : 0;
+    const scoreReady = Boolean(inputState.sex && inputState.ethnicity && Number.isInteger(inputState.ageIdx) && Number.isInteger(inputState.tcIdx) && Number.isInteger(inputState.hdlIdx) && inputState.smoker && inputState.bpTx && Number.isInteger(inputState.sbpIdx));
+    const model = scoreReady ? scoreData[inputState.sex] : null;
+    const stratum = scoreReady ? scoreData.ageStratumMap[inputState.ageIdx] : null;
+    const agePts = scoreReady ? model.agePoints[inputState.ageIdx] : 0;
+    const tcPts = scoreReady ? model.tcPoints[inputState.tcIdx][stratum] : 0;
+    const hdlPts = scoreReady ? model.hdlPoints[inputState.hdlIdx] : 0;
+    const smokePts = scoreReady && inputState.smoker === "smoker" ? model.smokerPoints[stratum] : 0;
+    const sbpPts = scoreReady ? model.sbpPoints[inputState.bpTx][inputState.sbpIdx] : 0;
     const totalPts = agePts + tcPts + hdlPts + smokePts + sbpPts;
 
     let riskStr = null;
     if (scoreReady && totalPts <= model.minPoints) {
-      riskStr = model.riskTable[String(model.minPoints)][state.ethnicity];
+      riskStr = model.riskTable[String(model.minPoints)][inputState.ethnicity];
     } else if (scoreReady && totalPts >= model.maxPoints) {
-      const topVal = model.riskTable[String(model.maxPoints)][state.ethnicity];
+      const topVal = model.riskTable[String(model.maxPoints)][inputState.ethnicity];
       riskStr = totalPts > model.maxPoints ? `≥${topVal}` : topVal;
     } else if (scoreReady) {
-      riskStr = model.riskTable[String(totalPts)][state.ethnicity];
+      riskStr = model.riskTable[String(totalPts)][inputState.ethnicity];
     }
 
     const numericRisk = scoreReady ? (riskStr === "<1%" ? 0.5 : parseFloat(riskStr.replace(/[^0-9.]/g, ""))) : null;
