@@ -1243,3 +1243,18 @@ test("ASCVD subtype reset is performed only by the shared reset list", () => {
   assert.equal((resetSource.match(/"ascvdOther"/g) || []).length, 1);
   assert.doesNotMatch(resetSource, /getElementById\("ascvdAcs"\)\.checked = false|getElementById\("ascvdOther"\)\.checked = false/);
 });
+
+
+test("interaction dose rule uses the proposed statin or current-regimen fallback", () => {
+  assert.match(inlineScript, /const interactionDrug = drug \|\| \(hasCurrentRegimenStatin \? currentRegimenStatin : ""\);[\s\S]*?getStatinInteractionDoseRule\(interactionDrug, selectedInteractionMedicines\)/);
+});
+
+test("invalid LDL is normalized to null before clinical pathway calculations", () => {
+  assert.match(inlineScript, /const rawLdl = state\.ldlMmol;[\s\S]*?const invalidLdlInput = rawLdl !== null && !Number\.isFinite\(rawLdl\);[\s\S]*?const ldl = Number\.isFinite\(rawLdl\) \? rawLdl : null;/);
+  assert.match(inlineScript, /if \(invalidLdlInput\)[\s\S]*?Invalid LDL-C input/);
+  assert.match(inlineScript, /updateLdlTreatmentDecision\(ldl, targetMmol/);
+});
+
+test("ASCVD subtype prompt styling is defined once", () => {
+  assert.equal((inlineScript.match(/\.ascvd-subtype-prompt \{/g) || []).length, 1);
+});
