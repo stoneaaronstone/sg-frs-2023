@@ -206,10 +206,10 @@ The v1.9.3 candidate interface supports System (default), Light and Dark appeara
 The theme feature has automated regression coverage. The application was also tested on Android and iOS devices, with no blocking issues identified during the reported testing. Exact device, OS and browser combinations were not recorded in this register; this does not establish compatibility with every device/browser or exclude undiscovered defects.
 
 
-## 13. Current candidate status and maintenance boundary
+## 13. Current release status and maintenance boundary
 
 The current `main` branch and published stable GitHub Release are both `v1.9.3`. The `v1.9.3` tag points to commit `366af659951cccec2370cf2ebb21f08adb92686a`. Regression workflow [47100988669](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47100988669) and Pages deployment workflow [47100988583](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47100988583) passed on that exact commit. The 3 December 2026 raster-icon compatibility change is a deployment/asset change and does not alter clinical logic.
 
-The historical source-to-code log above records checks performed at the versions/commits named in each row. The current candidate source is `main` at `fd5dd65ba573d0bfd8f7579e7b86ffab29016753`. The final candidate's relevant clinical pathways and deployment assets were reconciled against the source register; the candidate branch and merged-main regression runs both passed 141/141 tests. The Pages deployment succeeded and the generated artifact was inspected. This does not constitute an independent clinician sign-off or proof of correctness for every conceivable clinical context.
+The historical source-to-code log above records checks performed at the versions/commits named in each row. The published release tag `v1.9.3` points to release commit `366af659951cccec2370cf2ebb21f08adb92686a`; the documentation has since been reconciled on `main`. Regression and Pages deployment workflows passed on the tagged release commit. This does not constitute independent clinician sign-off or proof of correctness for every conceivable clinical context.
 
 Source currency must be checked again at release time. A URL remaining available does not establish that the underlying recommendation or programme criteria are unchanged. No HSA classification determination, legal opinion, third-party data licence or independent clinical sign-off is claimed by this register.

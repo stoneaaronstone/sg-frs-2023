@@ -3,7 +3,7 @@
 **ARCHIVED HISTORICAL WORKING DRAFT — SUPERSEDED; NOT THE RELEASE RECORD**
 
 **Proposed version:** v1.9.3  
-**Latest published version:** v1.8.0  
+**Latest published version at the time this draft was prepared:** v1.8.0  
 **Historical status:** This document records the draft state before publication on 3 December 2026. The stable v1.9.3 GitHub Release is now published. Use [the final published release notes](./release-notes-v1.9.3.md) and [GitHub Release page](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.3) as authoritative.
 
 ## Release highlights
