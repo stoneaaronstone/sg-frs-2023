@@ -1036,7 +1036,7 @@ test("pitavastatin dose options remain available without CrCl and apply the ACE 
   assert.deepEqual(renalBand.doseOptions, ["", "1 mg once daily", "2 mg once daily"]);
   const belowBand = run(14.9, "lt30");
   assert.equal(belowBand.elements.treatmentDoseCard.hidden, true);
-  assert.match(belowBand.elements.treatmentDoseStatus.textContent, /outside the ACE pitavastatin dosing band/i);
+  assert.match(belowBand.elements.treatmentDoseStatus.textContent, /below the ACE pitavastatin dosing band/i);
 });
 
 test("pitavastatin optimisation continues without CrCl while stating that renal adjustment is unassessed", () => {
