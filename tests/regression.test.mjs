@@ -632,17 +632,26 @@ test("reset clears v1.9 LDL treatment workflow selections", () => {
   assert.ok(inlineScript.includes('document.getElementById("crclInput").value = "";'));
 });
 
-test("v1.9.2 release versions, manifest assets and orientation are aligned", () => {
+test("v1.9.3 candidate metadata, manifest assets and release documentation are aligned", () => {
   assert.ok(html.includes('const APP_VERSION = "v1.9.3"'));
   assert.ok(html.includes('<div class="subtitle">v1.9.3'));
   assert.ok(html.includes('App v1.9.3 · Do not enter patient-identifiable information'));
   assert.match(previewHtml, /<div class="subtitle">v1\.8-dev PREVIEW/);
   assert.match(previewHtml, /Independent, unofficial tool · App v1\.8-dev PREVIEW/);
-  assert.ok(readme.includes('Latest released version:** v1.9.3'));
+  assert.ok(readme.includes('Latest published release | **v1.8.0**'));
+  assert.ok(readme.includes('Main-branch application candidate | **v1.9.3 — unreleased**'));
+  assert.ok(readme.includes('[docs/README.md](./docs/README.md)'));
+  assert.ok(existsSync(path.join(root, 'docs/architecture.md')));
+  assert.ok(existsSync(path.join(root, 'docs/clinical-workflow.md')));
+  assert.ok(existsSync(path.join(root, 'docs/validation.md')));
+  assert.ok(existsSync(path.join(root, 'docs/release-process.md')));
+  assert.ok(existsSync(path.join(root, 'docs/privacy-security.md')));
+  assert.ok(existsSync(path.join(root, 'docs/release-notes-v1.9.3-draft.md')));
+  assert.match(readme, /No clinical decision should be made solely on the basis of this application/);
   assert.ok(!readme.includes('Development branch:** `v1.9-dev`'));
   assert.ok(changelog.includes('## [1.9.0] — 3 December 2026'));
   assert.ok(changelog.includes('## [1.8.0] - 2026-12-02'));
-  assert.match(sources, /Application source reviewed:\*\* `?v1\.9-dev`?(?: development branch| commit )/);
+  assert.match(sources, /Current candidate:\*\* `main` at `fd5dd65/);
   assert.ok(sw.includes('Application version: v1.9.3'));
   assert.ok(sw.includes('Service worker version: v39'));
   assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v39"'));

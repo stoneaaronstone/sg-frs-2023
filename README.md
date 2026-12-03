@@ -1,157 +1,129 @@
 # SG-FRS-2023 Clinical Calculator
 
-An independent, Singapore-focused clinical calculation and reference tool for healthcare professionals.
+**Independent clinician-facing cardiovascular risk and lipid-management reference application for Singapore practice.**
 
-- **Website:** https://stoneaaronstone.github.io/sg-frs-2023/
-- **Source repository:** https://github.com/stoneaaronstone/sg-frs-2023/
-- **Latest released version:** v1.9.3
-- **Preview:** https://stoneaaronstone.github.io/sg-frs-2023/preview/v1.9/index.html
-- **Release history:** [CHANGELOG.md](./CHANGELOG.md)
-- **Clinical source register:** [SOURCES.md](./SOURCES.md)
-- **Latest pre-release audit:** [PRE_RELEASE_AUDIT.md](./PRE_RELEASE_AUDIT.md)
-- **Privacy policy:** https://stoneaaronstone.github.io/sg-frs-2023/privacy.html
+[![Regression tests](https://github.com/stoneaaronstone/sg-frs-2023/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/stoneaaronstone/sg-frs-2023/actions/workflows/test.yml)
+[![GitHub Pages deployment](https://github.com/stoneaaronstone/sg-frs-2023/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/stoneaaronstone/sg-frs-2023/actions/workflows/deploy.yml)
 
-> **Independence and endorsement:** This is an independently developed project. It is not an official product of, affiliated with, or endorsed by Singapore's Ministry of Health (MOH), Agency for Care Effectiveness (ACE), National University of Singapore (NUS), National University Health System (NUHS), or any other source organisation.
+| Resource | Location |
+|---|---|
+| Live application | https://stoneaaronstone.github.io/sg-frs-2023/ |
+| Source repository | https://github.com/stoneaaronstone/sg-frs-2023 |
+| Latest published release | **v1.8.0** |
+| Main-branch application candidate | **v1.9.3 — unreleased** |
+| Development preview snapshot | https://stoneaaronstone.github.io/sg-frs-2023/preview/v1.9/index.html |
+| Changelog | [CHANGELOG.md](./CHANGELOG.md) |
+| Clinical source register | [SOURCES.md](./SOURCES.md) |
+| Release-readiness assessment | [PRE_RELEASE_AUDIT.md](./PRE_RELEASE_AUDIT.md) |
+| Documentation index | [docs/README.md](./docs/README.md) |
 
-## Overview
+> **Release status:** v1.8.0 is the latest published GitHub Release/tag. The v1.9.3 application on `main` is an unreleased candidate. GitHub Pages deploys from `main`, so the live site may contain candidate code even though no v1.9.3 release has been published. A Pages deployment and a formal software release are separate events.
 
-The application brings selected Singapore-relevant cardiovascular risk calculations and lipid-management reference logic into a lightweight, installable web application.
+## 1. Product purpose and intended users
 
-Depending on the current release, functionality includes:
+SG-FRS-2023 brings selected Singapore-relevant cardiovascular risk calculations and lipid-management prompts into a lightweight, installable browser application. It is intended for healthcare professionals who can independently assess the patient's context and interpret the outputs.
 
-- 10-year coronary heart disease risk estimation using the 2023 Singapore-modified Framingham Risk Score (SG-FRS-2023).
-- Lipid-management reference pathways based on ACE's *Lipid management: focus on cardiovascular risk* Clinical Guideline.
-- Pre-SG-FRS familial hypercholesterolaemia (FH) screening and Dutch Lipid Clinic Network (DLCN) scoring using untreated LDL-C where available.
-- Cockcroft–Gault creatinine clearance (CrCl) estimation.
-- Statin treatment-options shortlist linked to the ACE pathway recommendation, followed by structured statin and dose selection.
-- Cockcroft–Gault CrCl calculator with statin-specific renal cautions; renal function is not a universal hard gate. Pitavastatin optimisation and supplied CrCl values trigger the relevant ACE renal-dose guidance.
-- A focused statin–medicine interaction reference covering selected entries from ACE Supplement 1 Table 3. It is not a comprehensive interaction checker and cannot establish that an unlisted combination is safe.
-- A separate ACE triglyceride / pancreatitis-risk pathway with fenofibrate formulation-specific renal prompts.
+It is not a diagnostic service, prescribing system, electronic health record, autonomous clinical decision-maker or patient self-treatment tool.
 
-The v1.9.3 release retains the v1.9.2 clinical workflow. Repository icon maintenance now uses the current PNG artwork only; obsolete blue ECG-heart SVG assets have been removed from production and preview paths. It screens established ASCVD and FH / severe untreated LDL-C before SG-FRS, then shows the risk-based LDL-C target, current LDL-C and treatment status, treatment optimisation, and a separate triglyceride / fenofibrate renal-safety pathway. Clinician-confirmed FH bypasses diagnostic FH/DLCN screening and proceeds to FH management. CrCl remains optional/non-blocking for rosuvastatin and fenofibrate; when supplied, relevant renal cautions are displayed. The branch also adds a system-aware Light/Dark theme with a persistent manual override.
-- Offline-capable application-shell caching through a versioned service worker (release cache v35).
+### Functional scope
 
-Check the version displayed in the application and consult the [changelog](./CHANGELOG.md) for the functionality and changes in each release.
+- 10-year coronary heart disease risk estimation using the 2023 Singapore-modified Framingham Risk Score (SG-FRS-2023) tables for supported Chinese, Malay and Indian groups.
+- Condition-first routing for established ASCVD, FH/severe LDL-C, diabetes and CKD, with SG-FRS used only when appropriate.
+- FH/DLCN assessment prompts, untreated LDL-C safeguards and separate historical LDL-C evidence handling for MOH GAC programme criteria.
+- ACE-aligned LDL-C target prompts, current treated/untreated status and treatment-response review.
+- Stepwise statin/ezetimibe optimisation support and a focused subset of ACE statin interaction entries.
+- Cockcroft–Gault CrCl estimation and selected statin-specific renal prompts.
+- Separate triglyceride/pancreatitis-risk prompts and formulation-specific fenofibrate renal cautions.
+- System/Light/Dark appearance and installable PWA shell with offline caching.
 
-## Intended audience and clinical disclaimer
+See [Clinical workflow specification](./docs/clinical-workflow.md) for detailed scope, assumptions and safety invariants.
 
-**This application is intended as a calculation and reference aid for healthcare professionals. It is not intended for patient self-diagnosis or self-treatment.**
+## 2. Clinical safety and limitations
 
-The application:
+**No clinical decision should be made solely on the basis of this application.**
 
-- Provides estimates and prompts based on selected published tables, criteria, equations and guidance.
-- Does not establish a diagnosis of FH, ASCVD, diabetes or chronic kidney disease.
-- Does not prescribe treatment or replace a clinician's assessment, professional judgement or shared decision-making.
-- Does not assess every contraindication, drug interaction, comorbidity, patient preference or circumstance that may affect an individual treatment decision.
-- May not reflect a newly revised guideline, product insert, institutional protocol or local formulary immediately after publication.
+The tool presents calculations and prompts derived from selected published sources. It does not establish diagnoses, prescribe medicines, evaluate every contraindication or interaction, or replace professional judgement, shared decision-making, institutional protocols or specialist advice.
 
-Before applying an output in practice, the healthcare professional must:
+Clinicians must verify all inputs, units, source currency, outputs, the full medication list and individual patient context. SG-FRS-2023 estimates 10-year coronary heart disease risk; it is not a total ASCVD or stroke-risk calculator. Cockcroft–Gault estimates CrCl; it is not eGFR.
 
-1. Confirm that the correct patient inputs, units and clinical pathway have been selected.
-2. Check the application version and the current authoritative guideline and product information.
-3. Interpret estimates and targets in the context of the individual patient, including contraindications, interactions, comorbidities, tolerability and preferences.
-4. Apply independent clinical judgement and local institutional protocols; seek specialist advice where appropriate.
+The project is independently developed and is not affiliated with or endorsed by MOH, ACE, NUS, NUHS, HSA or any cited source organisation. Automated testing and source comparison do not constitute independent clinical validation, regulatory approval or certification.
 
-The SG-FRS-2023 estimates 10-year coronary heart disease risk; it does not estimate total ASCVD risk or predict ischaemic stroke. Cockcroft–Gault provides an estimated creatinine clearance, not an eGFR. The appropriate body-weight scalar for Cockcroft–Gault must be selected clinically; the calculator uses the weight entered and does not automatically adjust it.
+## 3. Clinical source governance
 
-**No clinical decision should be made solely on the basis of this application.** The application is provided as an independent reference tool, without a guarantee that every output is complete, current or appropriate for every patient. Publication of the source code and automated regression tests does not constitute regulatory approval, certification, institutional endorsement or independent clinical validation.
+Primary references include the SG-FRS-2023 technical report and ACE-hosted score sheets; ACE's *Lipid management: focus on cardiovascular risk* guideline and Supplement 1; published DLCN criteria; MOH FH programme material; the original Cockcroft–Gault equation; and relevant Singapore product information.
 
-## CI and deployment
+[SOURCES.md](./SOURCES.md) records source versions, intended application use, interpretation limits and historical source-to-code review evidence. Public access to a source is not permission to reproduce protected content and does not imply endorsement.
 
-- Regression tests run automatically on pushes and pull requests using Node.js 24 (`.github/workflows/test.yml`).
-- The static site is deployed to GitHub Pages on pushes to `main` through GitHub Actions (`.github/workflows/deploy.yml`), using `actions/upload-pages-artifact@v5` and `actions/deploy-pages@v5`.
-- The deployment workflow suppresses only Node.js warning code `DEP0040` for the deploy action because its current bundled dependency emits the deprecated-core-module warning. Other warnings and deployment failures remain visible. This is a narrow logging workaround, not an upstream dependency repair.
-- A successful workflow run confirms that the site artifact was uploaded and GitHub Pages accepted the deployment; it does not constitute clinical validation.
-## Development workflow
+## 4. Architecture
 
-The proposed sequence is: existing high-risk conditions (including ASCVD) → FH / severe untreated LDL-C and DLCN screening → SG-FRS only when no higher-risk condition applies → LDL-C target recommendation → current LDL-C and treated/untreated status → target-attainment interpretation → treatment initiation or optimisation → separate triglyceride / pancreatitis-risk assessment. Treated patients above target are asked to enter their current statin, dose and ezetimibe use. The app distinguishes an inadequate or uncertain trial from a stable regimen and prompts adherence, tolerability and administration review before routine escalation.
+The product is a static HTML/CSS/JavaScript site hosted on GitHub Pages. Calculations execute locally in the browser; there is no project-managed patient-data backend or account system.
 
-The app uses an operational adequate-trial convention of at least 4 weeks on an unchanged regimen with reasonable adherence and an LDL-C measurement after the change. **ACE does not define a universal minimum treatment duration**; this convention is an app workflow rule, not a guideline requirement. The clinician must decide whether the interval and response assessment are appropriate for the individual patient.
+| Path | Responsibility |
+|---|---|
+| `index.html` | Application UI, styles, client-side calculations and workflow |
+| `manifest.json` | PWA metadata and icon declarations |
+| `sw.js` | Versioned application-shell cache and offline behaviour |
+| `*.svg` | Canonical project artwork |
+| `.github/workflows/test.yml` | Node.js regression suite |
+| `.github/workflows/deploy.yml` | Raster asset generation and Pages deployment |
+| `tests/regression.test.mjs` | Software regression and clinical-rule boundary assertions |
+| `preview/v1.8/`, `preview/v1.9/` | Historical/preview builds; not canonical current source |
 
-The triglyceride module follows the ACE ACG last updated 4 August 2026: address lifestyle and secondary causes for TG >1.7 mmol/L; consider fibrates when TG >4.5 mmol/L to reduce pancreatitis risk; and seek specialist assessment for TG ≥10 mmol/L. It does not recommend fibrates solely for cardiovascular risk reduction in statin-optimised patients. Fenofibrate renal prompts are formulation-specific: CrCl 30–59 mL/min, 100 mg standard capsule if available (otherwise not recommended); CrCl <30 mL/min, contraindicated. The module requires secondary-cause and lifestyle review plus an explicit clinician decision before fenofibrate initiation is considered. CrCl is optional in the tool and does not block the pathway: when absent, formulation examples remain visible with an explicit renal-assessment caveat; when supplied, formulation-specific renal guidance is shown, including the CrCl 30–59 mL/min starting-formulation advice and the CrCl <30 mL/min contraindication.
+The Pages workflow derives PNG/ICO assets from the canonical SVG artwork for browser favicon, PWA installation and social previews. See [System architecture](./docs/architecture.md).
 
-## Clinical sources and verification
+## 5. Verification status
 
-The source register identifies the principal references, their versions and the application areas to which they relate. The current ACE online guideline page and its supplementary materials should be checked for updates before clinical use.
+The application has undergone extensive source-to-implementation analysis, calculation checks, synthetic patient-scenario testing and boundary testing. Expected results for the scenarios exercised were consistent with the reference results derived from the reviewed official guidance. The latest applicable ACE/MOH guideline materials were reviewed and re-verified during this review cycle. The app was tested on Android and iOS devices, with no blocking issues identified during that testing. The recorded automated baseline is **131 regression tests passed, 0 failed**, with a successful Pages deployment for the recent icon-compatibility change. Testing cannot exclude undiscovered defects, device-specific issues or incorrect behaviour outside the scenarios exercised; independent clinician sign-off has not been obtained.
 
-- [ACE Clinical Guideline — Lipid management: focus on cardiovascular risk](https://www.ace-hta.gov.sg/healthcare-professionals/acg/lipids-title-test/)
-- [ACE SG-FRS-2023 score sheets and practice reminders (PDF)](https://isomer-user-content.by.gov.sg/68/e6135535-74c7-43aa-b1a9-8a21aae5e675/additional-resource-for-CV-risk-assessment-using-SG-FRS-2023.pdf)
-- [Full source and clinical reference register](./SOURCES.md)
+The [release-readiness assessment](./PRE_RELEASE_AUDIT.md) identifies completed evidence, limitations and outstanding release gates. A green CI result is necessary but not sufficient for release.
 
-The source register is a source map and verification record, not a claim of endorsement, certification or permission to reproduce protected material.
+## 6. Privacy and security
 
-## Accuracy, validation and reporting issues
+The application is designed to process calculator inputs locally in the browser. It has no application account system, patient-record database, analytics SDK or advertising SDK in the current implementation. Browser storage may retain local presentation preferences; the service worker caches application resources.
 
-The project includes dependency-free Node.js regression tests for core software behaviour, reference-table invariants and representative synthetic patient scenarios. The release audit compares encoded values and displayed pathway logic with the cited ACE/MOH source documents. These checks are intended to make the tool independently auditable by clinicians; they do not guarantee correctness for every patient or replace clinician interpretation. Remaining technical checks include browser, mobile-device and installed-PWA acceptance, service-worker update/offline behaviour, and confirmation of the provenance and permitted use of SG-FRS numerical data and third-party materials before distribution.
+GitHub Pages and GitHub Issues may process technical information under their own policies. Never enter patient names, NRIC/FIN numbers, contact details, medical records, credentials or confidential institutional information. Use synthetic examples only in public issue reports.
 
-If you identify a suspected calculation error, incorrect recommendation, missing warning or technical issue, please use the repository's [GitHub Issues page](https://github.com/stoneaaronstone/sg-frs-2023/issues) and select the clinical feedback/report template.
+- [Privacy notice](https://stoneaaronstone.github.io/sg-frs-2023/privacy.html)
+- [Security policy](./SECURITY.md)
+- [Privacy and security model](./docs/privacy-security.md)
 
-**Do not submit patient-identifiable information, NRIC/FIN numbers, medical records, screenshots containing identifiers, credentials or confidential institutional information.** Use synthetic, non-identifiable example inputs only. GitHub issues are public unless GitHub explicitly indicates otherwise; do not include information that should remain confidential.
+## 7. Development and testing
 
-## Privacy
+**Requirements:** Node.js 24 for parity with CI; a modern browser; Python 3 is optional for local static serving.
 
-The current web application is designed to perform calculations locally in the browser. It does not include an account system, cloud patient-record database, analytics SDK or advertising SDK. The application does not intentionally transmit the clinical values entered into the calculator to the project maintainer.
-
-The website is hosted by GitHub Pages. GitHub may process technical request information under its own policies. Information that a user chooses to submit in a GitHub issue is handled by GitHub and may be publicly visible.
-
-- **Privacy policy:** https://stoneaaronstone.github.io/sg-frs-2023/privacy.html
-
-Do not enter patient names, NRIC/FIN numbers, contact details or other identifying information. If analytics, advertising, crash reporting, accounts, cloud synchronisation or other third-party integrations are introduced in a future release, the data practices and privacy documentation must be reviewed and updated before deployment.
-
-## Independent project and attribution
-
-This project is independently developed. Source attribution is provided in [SOURCES.md](./SOURCES.md). Attribution does not imply endorsement or grant permission to reproduce third-party copyrighted material.
-
-## Copyright and licensing
-
-Unless a separate licence is explicitly included in this repository, **no open-source licence is granted by this README**. All rights in the application's original code and original materials are reserved by their respective rights holders.
-
-Clinical facts, mathematical methods and published numerical data may have a different legal status from the original expression, tables, figures, software or documents in which they appear. Before commercial distribution, the maintainer should document the provenance and permitted use of SG-FRS numerical data and any third-party datasets, text, tables, figures, logos or other materials. A public source link is a citation, not a licence.
-
-## Development
-
-### Automated regression tests
-
-The repository includes dependency-free Node.js regression tests for:
-
-- SG-FRS-2023 point allocations and ethnicity-specific risk tables, compared with the published ACE score sheets.
-- Exact-age to SG-FRS age-band mapping.
-- DLCN scoring thresholds and diagnostic category boundaries.
-- Cockcroft–Gault renal-band classification and statin-specific renal guidance, including pitavastatin, pravastatin, lovastatin and rosuvastatin.
-- Clinical pathway precedence, FH progressive disclosure, reset controls, v1.9.2 treatment workflow, selected interaction-reference boundaries and visible release metadata.
-
-Use Node.js 20 or later:
-
-```bash
-node --test tests/*.test.mjs
-```
-
-GitHub Actions runs the regression suite on pushes, pull requests and manual workflow dispatch. A passing test suite is evidence that the tested software behaviours and encoded reference values match the test expectations. It does not prove that every clinical scenario is represented or remove the need for clinicians to compare outputs with current source guidance.
-
-### Local testing
-
-Clone the repository:
+Run the tests:
 
 ```bash
 git clone https://github.com/stoneaaronstone/sg-frs-2023.git
 cd sg-frs-2023
+node --test tests/*.test.mjs
+```
+
+Run locally:
+
+```bash
 python -m http.server 8000
 ```
 
-Open http://localhost:8000/ in a browser. Use a local HTTP server rather than opening `index.html` directly, because service workers require an appropriate secure context (localhost is generally suitable).
+Open http://localhost:8000/. Use an HTTP server rather than opening the HTML file directly because service workers require a secure context (localhost is generally treated as secure).
 
-Before committing changes:
+Clinical changes must identify their governing source, exact rule, affected code path, boundary cases and regression coverage. UI changes must be checked for unintended clinical-state or recommendation changes.
 
-- Check the application version displayed in the UI.
-- Keep the service-worker cache version in sync with the intended release.
-- Run the regression tests and JavaScript syntax checks.
-- Test calculation boundaries, pathway transitions and reset behaviour.
-- Test online, offline and service-worker update flows.
-- Test supported desktop and mobile browsers and installed PWAs.
-- Update [SOURCES.md](./SOURCES.md) whenever a clinical source, version, encoded rule or product-information statement changes.
+## 8. Release management
 
-## Contributing and feedback
+A push to `main` triggers GitHub Pages deployment. Candidate work intended to remain unpublished should stay on a non-`main` branch. Do not create a release tag or GitHub Release until the fixed candidate SHA has passed all required gates and the maintainer has explicitly approved publication.
 
-Bug reports and clinical suggestions are welcome through [GitHub Issues](https://github.com/stoneaaronstone/sg-frs-2023/issues). Clinical-rule changes should include the authoritative primary source, the relevant section or table, units, intended population and a reproducible example using synthetic inputs.
+See [Release management](./docs/release-process.md).
 
-Do not change a clinical rule based solely on an AI-generated review or an isolated anecdote. Confirm the source, comparator, units, population, pathway and intended clinical interpretation before changing the application.
+## 9. Feedback, vulnerabilities and intellectual property
+
+- Clinical/functional feedback: [GitHub Issues](https://github.com/stoneaaronstone/sg-frs-2023/issues).
+- Security reports: follow [SECURITY.md](./SECURITY.md) and use private vulnerability reporting where enabled.
+
+Never submit patient-identifiable data or confidential information. Issues are public by default.
+
+This is an independently developed project. Attribution is recorded in [SOURCES.md](./SOURCES.md). Citation is not a licence. Unless a separate licence file explicitly grants rights, no open-source licence is granted. Before commercial distribution or redistribution, document the permitted use of SG-FRS numerical data and third-party material and obtain appropriate legal advice. This README is not a legal opinion.
+
+---
+
+**Quality principle:** clinical claims must be traceable; software behaviour must be testable; limitations must be explicit; and release status must be accurate.
