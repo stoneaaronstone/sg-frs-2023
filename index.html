@@ -2178,11 +2178,12 @@
     const currentLdl = currentLdlRaw === "" ? null : Number(currentLdlRaw);
     const untreatedLdlRaw = document.getElementById("fhUntreatedLdl").value.trim();
     const untreatedLdl = untreatedLdlRaw === "" ? null : Number(untreatedLdlRaw);
+    const historicalWasUntreated = document.getElementById("fhHistoricalUntreated")?.checked === true;
     const currentUntreatedSevere = ldlTreatmentStatus === "untreated" && Number.isFinite(currentLdl) && currentLdl > 4.9;
     const currentTreatedSevere = ldlTreatmentStatus === "treated" && Number.isFinite(currentLdl) && currentLdl > 4.9;
-    const historicalUntreatedSevere = Number.isFinite(untreatedLdl) && untreatedLdl > 4.9;
+    const historicalUntreatedSevere = historicalWasUntreated && Number.isFinite(untreatedLdl) && untreatedLdl > 4.9;
     // A high on-treatment LDL-C prompts FH / secondary-cause review, but is never
-    // substituted for an untreated value in DLCN scoring or GAC eligibility.
+    // substituted for an untreated value in DLCN scoring. Historical GAC eligibility is assessed separately.
     const fhScreenTriggered = Boolean(state.excl.fh || currentUntreatedSevere || currentTreatedSevere || historicalUntreatedSevere);
     const fhCard = document.getElementById("severeLdlCard");
     const fhBanner = document.getElementById("fhScreenBanner");
