@@ -28,8 +28,8 @@ Depending on the current release, functionality includes:
 - A focused statin–medicine interaction reference covering selected entries from ACE Supplement 1 Table 3. It is not a comprehensive interaction checker and cannot establish that an unlisted combination is safe.
 - A separate ACE triglyceride / pancreatitis-risk pathway with fenofibrate formulation-specific renal prompts.
 
-The v1.9.3 release retains the v1.9.2 clinical workflow and adds versioned icon URLs for browser and installed-app icon refresh. It screens established ASCVD and FH / severe untreated LDL-C before SG-FRS, then shows the risk-based LDL-C target, current LDL-C and treatment status, treatment optimisation, and a separate triglyceride / fenofibrate renal-safety pathway. Clinician-confirmed FH bypasses diagnostic FH/DLCN screening and proceeds to FH management. CrCl remains optional/non-blocking for rosuvastatin and fenofibrate; when supplied, relevant renal cautions are displayed. The branch also adds a system-aware Light/Dark theme with a persistent manual override.
-- Offline-capable application-shell caching through a versioned service worker (release cache v29).
+The v1.9.3 release retains the v1.9.2 clinical workflow. Repository icon maintenance now uses the current PNG artwork only; obsolete blue ECG-heart SVG assets have been removed from production and preview paths. It screens established ASCVD and FH / severe untreated LDL-C before SG-FRS, then shows the risk-based LDL-C target, current LDL-C and treatment status, treatment optimisation, and a separate triglyceride / fenofibrate renal-safety pathway. Clinician-confirmed FH bypasses diagnostic FH/DLCN screening and proceeds to FH management. CrCl remains optional/non-blocking for rosuvastatin and fenofibrate; when supplied, relevant renal cautions are displayed. The branch also adds a system-aware Light/Dark theme with a persistent manual override.
+- Offline-capable application-shell caching through a versioned service worker (release cache v35).
 
 Check the version displayed in the application and consult the [changelog](./CHANGELOG.md) for the functionality and changes in each release.
 
