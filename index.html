@@ -2828,18 +2828,18 @@
       strategy.innerHTML = "<strong>Safety review required:</strong> Resolve the recorded dose / safety discrepancy before adding or increasing medication.";
       return;
     }
-    if (statin === "simvastatin" && ezetimibe && (currentDose > 20 || currentDose * 2 > 20)) {
-      decisionOutput.innerHTML = "<strong>ACE conditional caution:</strong> If eGFR &lt;60 mL/min/1.73m² and simvastatin is used with ezetimibe, use caution with simvastatin doses &gt;20 mg/day. eGFR is not captured here and must not be inferred from Cockcroft–Gault CrCl. Confirm eGFR before automatically increasing above 20 mg/day. This is a conditional caution, not a hard dose cap or contraindication.";
-      strategy.innerHTML = "<strong>Suggested next step:</strong> Confirm eGFR and review myopathy risk before increasing simvastatin above 20 mg/day. The dose selector remains available for clinician review; consider an alternative statin or add-on therapy as appropriate.";
-      optionsCard.hidden = false;
-      return;
-    }
     if (establishedSimvastatin80) {
       decisionOutput.innerHTML = "<strong>Existing simvastatin 80 mg regimen — restricted long-term-use exception.</strong> ACE does not recommend this dose for initiation; retain it only if the patient has taken it long-term without evidence of myopathy. Verify duration, myopathy history and interacting medicines. Do not initiate or titrate to 80 mg.";
       strategy.innerHTML = (ezetimibe
         ? "<strong>Suggested next step:</strong> Do not increase simvastatin. If LDL-C remains above target, review adherence, interactions and tolerability, then consider specialist-guided additional LDL-lowering therapy."
         : "<strong>Suggested next step:</strong> Do not increase simvastatin. If LDL-C remains above target and no contraindication exists, consider adding ezetimibe 10 mg once daily after reviewing adherence, interactions and tolerability.") + simvastatinEzetimibeCaution;
       decisionOutput.innerHTML += simvastatinEzetimibeCaution;
+      optionsCard.hidden = false;
+      return;
+    }
+    if (statin === "simvastatin" && ezetimibe && (currentDose > 20 || currentDose * 2 > 20)) {
+      decisionOutput.innerHTML = "<strong>ACE conditional caution:</strong> If eGFR &lt;60 mL/min/1.73m² and simvastatin is used with ezetimibe, use caution with simvastatin doses &gt;20 mg/day. eGFR is not captured here and must not be inferred from Cockcroft–Gault CrCl. Confirm eGFR before automatically increasing above 20 mg/day. This is a conditional caution, not a hard dose cap or contraindication.";
+      strategy.innerHTML = "<strong>Suggested next step:</strong> Confirm eGFR and review myopathy risk before increasing simvastatin above 20 mg/day. The dose selector remains available for clinician review; consider an alternative statin or add-on therapy as appropriate.";
       optionsCard.hidden = false;
       return;
     }
