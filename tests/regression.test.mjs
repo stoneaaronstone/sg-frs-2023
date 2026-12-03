@@ -1982,7 +1982,7 @@ test("v1.9.2 places historical LDL immediately after treatment status and suppre
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\)/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.2"/);
-  assert.match(sw, /sg-frs-2023-v31/);
+  assert.match(sw, /sg-frs-2023-v32/);
 });
 
 
@@ -2000,4 +2000,16 @@ test("v1.9.2 has one gated historical LDL control set and no historical checkbox
   assert.ok(!currentEntry.includes('fhHistoricalUntreated'));
   assert.ok(!currentEntry.includes('fhHistoricalGacVerified'));
   assert.ok(historicalStart > statusStart);
+});
+
+test("v1.9.2 does not display default SG-FRS component points before the full score is ready", () => {
+  for (const id of ["agePtsPill", "tcPtsPill", "hdlPtsPill", "smokePtsPill", "sbpPtsPill"]) {
+    const match = html.match(new RegExp('<span class="pt-pill" id="' + id + '">([^<]*)</span>'));
+    assert.ok(match, id + " must exist");
+    assert.equal(match[1], "—", id + " must start neutral");
+  }
+  assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
+  assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
+  assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
+  assert.match(sw, /sg-frs-2023-v32/);
 });
