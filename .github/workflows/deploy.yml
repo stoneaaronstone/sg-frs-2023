@@ -46,3 +46,7 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+        env:
+          # Upstream deploy-pages bundle still imports Node's deprecated core punycode module.
+          # Suppress only DEP0040; keep all other warnings visible.
+          NODE_OPTIONS: --disable-warning=DEP0040
