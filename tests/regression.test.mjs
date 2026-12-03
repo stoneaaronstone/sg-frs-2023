@@ -771,6 +771,42 @@ test("v1.9 treatment workflow does not intensify an inadequate or uncertain tria
   assert.match(elements.ldlDecisionOutput.innerHTML, /adequate treatment trial has not been confirmed/i);
 });
 
+test("patient pathway simulation matrix matches ACE statin-intensity and shared-decision recommendations", () => {
+  function evaluate({ pathway, treatmentPill, ldl = 3.0, target = 2.6 }) {
+    const elements = {
+      currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true },
+      ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+      treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+      currentStatin: { value: "" }, currentStatinDose: { value: "" },
+      currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+      currentTherapyPrompt: { textContent: "" }
+    };
+    const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+      ldlTreatmentStatus: "untreated", currentTherapyDuration: null,
+      document: { getElementById: id => elements[id] }
+    });
+    functions.updateLdlTreatmentDecision(ldl, target, pathway, false, treatmentPill);
+    return { decision: elements.ldlDecisionOutput.innerHTML, strategy: elements.treatmentStrategyOutput.innerHTML, optionsHidden: elements.treatmentOptionsCard.hidden };
+  }
+  const cases = [
+    { pathway: "ASCVD", treatmentPill: "Maximally tolerated", expected: /Offer or initiate the statin intensity/i },
+    { pathway: "FH", treatmentPill: "Maximally tolerated", expected: /Offer or initiate the statin intensity/i },
+    { pathway: "DM", treatmentPill: "At least moderate", expected: /Offer or initiate the statin intensity/i },
+    { pathway: "CKD", treatmentPill: "Moderate intensity", expected: /Offer or initiate the statin intensity/i },
+    { pathway: "SG-FRS >20%", treatmentPill: "Maximally tolerated", expected: /Offer or initiate the statin intensity/i },
+    { pathway: "SG-FRS 10–20%", treatmentPill: "Moderate intensity", expected: /Offer or initiate the statin intensity/i },
+    { pathway: "LDL-C >4.9", treatmentPill: "At least moderate", expected: /Offer or initiate the statin intensity/i },
+    { pathway: "SG-FRS 5–<10%", treatmentPill: "Risk-benefit discussion", expected: /Shared decision-making/i },
+    { pathway: "SG-FRS 5–<10%", treatmentPill: "Lifestyle + review", expected: /not routinely indicated solely/i },
+    { pathway: "SG-FRS <5%", treatmentPill: "Lifestyle first", expected: /not routinely indicated solely/i }
+  ];
+  for (const patient of cases) {
+    const result = evaluate(patient);
+    assert.match(result.strategy, patient.expected, patient.pathway);
+    if (/Lifestyle/.test(patient.treatmentPill)) assert.equal(result.optionsHidden, false);
+  }
+});
+
 test("moderate-intensity ACE pathways do not automatically escalate atorvastatin or rosuvastatin to high intensity", () => {
   function run(statin, dose, pathway, treatmentPill) {
     const elements = {
