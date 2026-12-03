@@ -2842,7 +2842,11 @@
       } else if (statin === "rosuvastatin" && currentDose < 20 && maxDose >= 20) {
         strategy.innerHTML = "<strong>Suggested next step:</strong> Consider titrating rosuvastatin to 20 mg once daily if renal function, ethnicity-specific guidance and tolerability permit. Reassess LDL-C response.";
       } else {
-        strategy.innerHTML = "<strong>Suggested next step:</strong> The recorded statin is not a high-intensity option at this dose. If tolerated and clinically appropriate, consider switching to high-intensity atorvastatin 40–80 mg or rosuvastatin 20 mg (subject to renal and local product restrictions) before considering further escalation.";
+        const highIntensityThreshold = statin === "atorvastatin" ? 40 : statin === "rosuvastatin" ? 20 : null;
+        const interactionLimitsHighIntensity = highIntensityThreshold !== null && interactionRule.maxDoseMg !== null && interactionRule.maxDoseMg < highIntensityThreshold;
+        strategy.innerHTML = interactionLimitsHighIntensity
+          ? "<strong>Suggested next step:</strong> The selected interaction limits the current statin below the high-intensity range. Consider an alternative high-intensity statin with a suitable interaction profile or specialist review; verify renal and local product restrictions before selecting an alternative."
+          : "<strong>Suggested next step:</strong> The recorded statin is not a high-intensity option at this dose. If higher-intensity therapy is required and tolerated, consider an alternative high-intensity statin with a suitable interaction profile, subject to renal and local product restrictions.";
       }
       optionsCard.hidden = false;
       decisionOutput.innerHTML = "<strong>The current regimen may not yet meet the intensity recommended for this risk pathway.</strong> Optimise to a high-intensity or maximally tolerated statin, where appropriate, before treating the regimen as maximised.";
