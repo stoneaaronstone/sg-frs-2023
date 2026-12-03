@@ -644,7 +644,7 @@ test("v1.9.2 release versions, manifest assets and orientation are aligned", () 
   assert.ok(changelog.includes('## [1.8.0] - 2026-12-02'));
   assert.match(sources, /Application source reviewed:\*\* `?v1\.9-dev`?(?: development branch| commit )/);
   assert.ok(sw.includes('Application version: v1.9.3'));
-  assert.ok(sw.includes('Service worker version: v38'));
+  assert.ok(sw.includes('Service worker version: v39'));
   assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v39"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -2249,6 +2249,6 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.11");
   assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.11");
   assert.match(sw, /sg-frs-2023-v39/);
-  assert.match(sw, /favicon\.ico\?v=1\.9\.10/);
-  assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.10/);
+  assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
+  assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
 });
