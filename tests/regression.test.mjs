@@ -154,12 +154,15 @@ test("fenofibrate renal guidance respects CrCl 30 and 60 boundaries without a Cr
     tgOnStatin: { checked: false },
     tgDecisionOutput: { innerHTML: "", classList: { add() {}, remove() {} } }
   };
-  const { functions } = loadFunctions(["updateTriglycerideDecision"], {
+  const globals = {
     document: { getElementById: id => elements[id] },
-    crclBandFromDecimal: raw => Number(raw) < 30 ? "lt30" : Number(raw) < 60 ? "30to59" : "ge60"
-  });
+    state: { crcl: null, crclBand: null }
+  };
+  const { functions, context } = loadFunctions(["updateTriglycerideDecision"], globals);
   const evaluate = value => {
     elements.crclInput.value = value === null ? "" : String(value);
+    context.state.crcl = value;
+    context.state.crclBand = value === null ? null : value < 30 ? "lt30" : value < 60 ? "30to59" : "ge60";
     functions.updateTriglycerideDecision();
     return elements.tgDecisionOutput.innerHTML;
   };
@@ -168,6 +171,12 @@ test("fenofibrate renal guidance respects CrCl 30 and 60 boundaries without a Cr
   assert.match(evaluate(30), /100 mg standard capsule/);
   assert.match(evaluate(59.999), /100 mg standard capsule/);
   assert.match(evaluate(60), /CrCl ≥60 mL\/min/);
+  // The TG pathway must use state, not a potentially stale or edited DOM value.
+  context.state.crcl = 29;
+  context.state.crclBand = "lt30";
+  elements.crclInput.value = "90";
+  functions.updateTriglycerideDecision();
+  assert.match(elements.tgDecisionOutput.innerHTML, /Fenofibrate contraindicated/);
 });
 
 test("LDL target comparison treats exact equality as not meeting a strict below-target goal", () => {
@@ -2621,4 +2630,49 @@ test("service-worker cache fallback timer is cancelled when superseded or resolv
 test("Cockcroft-Gault validation refers to the visible Step 1 demographics section", () => {
   assert.match(inlineScript, /Select biological sex in Step 1\./);
   assert.doesNotMatch(inlineScript, /Select biological sex in Step 0\./);
+});
+
+
+test("over-ceiling current statin dose exposes the safety review options card", () => {
+  const elements = {
+    ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" },
+    ldlDecisionPill: { textContent: "" }, currentTherapyCard: { hidden: true },
+    currentStatin: { value: "rosuvastatin" }, currentStatinDose: { value: "40 mg" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+    currentTherapyPrompt: { textContent: "" }, treatmentOptionsCard: { hidden: true },
+    treatmentStrategyOutput: { innerHTML: "" }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+    document: { getElementById: id => elements[id] || { value: "", checked: false, hidden: false, innerHTML: "", textContent: "" }, querySelectorAll: () => [] },
+    state: { crcl: 45, crclBand: "30to59" },
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
+    getStatinInteractionDoseRule: () => ({ blocked: false, maxDoseMg: null, notes: [] })
+  });
+  functions.updateLdlTreatmentDecision(4.2, 2.6, "SG-FRS 10–20%", false, "High-intensity statin");
+  assert.equal(elements.treatmentOptionsCard.hidden, false);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /Safety review required/);
+});
+
+test("copy action commits focused CrCl-demographic edits before refreshing the summary", () => {
+  const copyStart = inlineScript.indexOf('document.getElementById("copyBtn").addEventListener("click"');
+  const copyEnd = inlineScript.indexOf("initialiseShareModal", copyStart);
+  const copySource = inlineScript.slice(copyStart, copyEnd);
+  assert.match(copySource, /const activeInput = document\.activeElement/);
+  assert.match(copySource, /\["sharedCurrentAge", "cgWeight", "cgScr"\]\.includes\(activeInput\.id\)/);
+  assert.match(copySource, /activeInput\.blur\(\);[\s\S]*?render\(\);[\s\S]*?writeText\(latestSummary\)/);
+});
+
+test("triglyceride renal checks use the canonical state CrCl and band", () => {
+  const tgStart = inlineScript.indexOf("function updateTriglycerideDecision()");
+  const tgEnd = inlineScript.indexOf("function updateCurrentStatinDoseOptions", tgStart);
+  const tgSource = inlineScript.slice(tgStart, tgEnd);
+  assert.match(tgSource, /const crcl = state\.crcl;\s*const crclBand = state\.crclBand;/);
+  assert.doesNotMatch(tgSource, /crclBandFromDecimal\(crclRaw\)/);
+});
+
+test("unused severe-LDL locals are absent from renderUnsafe", () => {
+  const start = inlineScript.indexOf("function renderUnsafe()");
+  const end = inlineScript.indexOf("function render()", start);
+  const source = inlineScript.slice(start, end);
+  assert.doesNotMatch(source, /severeUntreatedLdlPresent|severeTreatedLdlReview/);
 });

@@ -2624,10 +2624,10 @@
     output.classList?.remove("tg-high-risk");
     const raw = document.getElementById("tgInput").value.trim();
     const tg = raw === "" ? null : Number(raw);
-    const sharedCrclInput = document.getElementById("crclInput");
-    const crclRaw = sharedCrclInput?.value?.trim() || "";
-    const crcl = crclRaw === "" ? null : Number(crclRaw);
-    const crclBand = crclRaw === "" ? null : crclBandFromDecimal(crclRaw);
+    // Use the canonical CrCl state shared with the statin pathway; never
+    // independently reinterpret the input element in the TG pathway.
+    const crcl = state.crcl;
+    const crclBand = state.crclBand;
     const secondaryReviewed = document.getElementById("tgSecondaryReviewed").checked;
     const priorPancreatitis = document.getElementById("tgPriorPancreatitis").checked;
     const onStatin = document.getElementById("tgOnStatin").checked;
@@ -2940,6 +2940,7 @@
       ? " If eGFR &lt;60 mL/min/1.73m² and simvastatin is used with ezetimibe, ACE advises caution with doses &gt;20 mg/day. eGFR is not captured here; do not infer it from Cockcroft–Gault CrCl."
       : "";
     if (currentDose > safetyCeiling && !establishedSimvastatin80) {
+      optionsCard.hidden = false;
       if (statin === "rosuvastatin" && renalBand === "30to59") {
         decisionOutput.innerHTML = "<strong>Rosuvastatin dose exceeds the ACE renal cap.</strong> At CrCl 30–59 mL/min, do not use doses above 20 mg/day. A recorded 40 mg regimen requires prompt prescriber review and dose correction; do not follow the routine titration pathway.";
       } else if (statin === "rosuvastatin") {
@@ -3325,11 +3326,6 @@
     const ldl = Number.isFinite(rawLdl) ? rawLdl : null;
     updateLdlFhAlert(ldl);
     const dlcn = updateDLCNDisplay();
-    const historicalUntreatedLdl = dlcn.validUntreated ? dlcn.untreated : null;
-    const severeUntreatedLdlPresent =
-      (ldlTreatmentStatus === "untreated" && ldl !== null && Number.isFinite(ldl) && ldl > 4.9) ||
-      (historicalUntreatedLdl !== null && historicalUntreatedLdl > 4.9);
-    const severeTreatedLdlReview = ldlTreatmentStatus === "treated" && ldl !== null && Number.isFinite(ldl) && ldl > 4.9;
     syncFhExpandedState();
     const possibleOrHigherFH = deriveDlcNTriggeredFH();
     // DLCN ≥3 identifies possible/probable/definite FH for clinical review.
@@ -4110,6 +4106,12 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
 
   document.getElementById("copyBtn").addEventListener("click", async () => {
     try {
+      // Commit any focused numeric edit before generating the copied summary.
+      // The field's normal change handler then invalidates stale CrCl if needed.
+      const activeInput = document.activeElement;
+      if (activeInput && ["sharedCurrentAge", "cgWeight", "cgScr"].includes(activeInput.id)) {
+        activeInput.blur();
+      }
       render();
       await navigator.clipboard.writeText(latestSummary);
       showToast("Summary copied");

@@ -2,6 +2,14 @@
 
 All notable application changes are documented here. Dates use Singapore time. The latest published release is **v1.9.3**. The `Unreleased` section records changes deployed from `main` after that tag; it is not a formal release. Historical development entries are retained below their original version headings.
 
+## [Unreleased] — shared CrCl state and copy-time consistency
+
+### Clinical input consistency
+- Use the canonical shared CrCl value and renal band for triglyceride / fenofibrate decisions rather than reparsing the displayed input independently.
+- Reveal the treatment-options safety panel when a recorded statin dose exceeds the applicable safety ceiling, alongside the explicit safety-review message.
+- Commit a focused age, weight or serum-creatinine field edit before generating the copied clinical summary, so stale CrCl is invalidated before the summary is refreshed.
+- Remove unused severe-LDL intermediate variables from the render pathway.
+
 ## [Unreleased] — CrCl edit and dialysis-state safeguards
 
 ### Clinical input consistency
