@@ -350,6 +350,7 @@ test("FH-specific cardiovascular risk assessment is disclosed only for the FH pa
   const globals = {
     state: { excl: { ascvd: false, fh: false, dm: false, ckd: false } },
     fhExpanded: false,
+    fhManualOverride: null,
     ldlTreatmentStatus: null,
     document: { getElementById: (id) => elements[id] },
     deriveProbableOrDefiniteFH: () => false
