@@ -558,6 +558,16 @@ test("release versions, manifest assets and orientation are aligned", () => {
   assert.match(sw, /Service worker version: v27/);
   assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v27"/);
   assert.equal(manifest.orientation, "any");
+  const pngIcons = manifest.icons.filter(icon => icon.type === "image/png");
+  assert.ok(pngIcons.some(icon => icon.sizes === "192x192" && icon.src === "./icon-192.png"));
+  assert.ok(pngIcons.some(icon => icon.sizes === "512x512" && icon.src === "./icon-512.png"));
+  for (const icon of pngIcons) {
+    const png = readFileSync(path.join(root, icon.src.replace(/^\.\//, "")));
+    assert.equal(png.toString("hex", 0, 8), "89504e470d0a1a0a", icon.src + " must be a PNG");
+    assert.equal(png.readUInt32BE(16), Number(icon.sizes.split("x")[0]), icon.src + " width");
+    assert.equal(png.readUInt32BE(20), Number(icon.sizes.split("x")[1]), icon.src + " height");
+  }
+  assert.match(sw, /"\.\/icon-192\.png", "\.\/icon-512\.png"/);
   for (const icon of manifest.icons) {
     assert.ok(existsSync(path.join(root, icon.src.replace(/^\.\//, ""))), icon.src);
   }
