@@ -2741,7 +2741,7 @@ test("negative FH assessment is invalidated when the assessment data changes", (
 test("FH assessment invalidation is wired to all DLCN source inputs", () => {
   assert.match(html, /#ldlTreatmentStatusGroup[\s\S]{0,180}invalidateNegativeFhAssessment\(\)/);
   assert.match(html, /fhHistoricalUntreated[\s\S]{0,180}invalidateNegativeFhAssessment\(\)/);
-  assert.match(html, /fhUntreatedLdl[\s\S]{0,600}invalidateNegativeFhAssessment\(\)/);
+  assert.match(html, /\["fhUntreatedLdl", "fhFamily", "fhClinical", "fhPhysical", "fhGenetic"\][\s\S]{0,450}invalidateNegativeFhAssessment\(\)/);
   assert.match(html, /getElementById\("ldlInput"\)\.addEventListener\("input", \(e\) => \{\s*invalidateNegativeFhAssessment\(\)/);
 });
 
