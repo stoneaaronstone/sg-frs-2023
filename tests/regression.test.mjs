@@ -645,11 +645,11 @@ test("v1.9.2 release versions, manifest assets and orientation are aligned", () 
   assert.match(sources, /Application source reviewed:\*\* `?v1\.9-dev`?(?: development branch| commit )/);
   assert.ok(sw.includes('Application version: v1.9.3'));
   assert.ok(sw.includes('Service worker version: v38'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v38"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v39"'));
   assert.equal(manifest.orientation, "any");
-  assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.10" && icon.type === "image/png" && icon.purpose === "any"));
-  assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.10" && icon.type === "image/png" && icon.purpose === "any"));
-  assert.ok(manifest.icons.some(icon => icon.src === "./icon-maskable-512.png?v=1.9.10" && icon.type === "image/png" && icon.purpose === "maskable"));
+  assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
+  assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
+  assert.ok(manifest.icons.some(icon => icon.src === "./icon-maskable-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "maskable"));
   assert.match(deployWorkflow, /rsvg-convert -w 192 -h 192 icon\.svg/);
   assert.match(deployWorkflow, /rsvg-convert -w 1200 -h 630 social-preview\.svg/);
   assert.match(deployWorkflow, /convert _site\/favicon-48\.png _site\/favicon\.ico/);
@@ -723,8 +723,8 @@ test("v1.9 TG module requires an explicit fibrate decision and applies formulati
 
 test("PWA manifest uses raster app icons generated from the canonical SVG artwork", () => {
   assert.equal(manifest.icons.length, 3);
-  assert.deepEqual(manifest.icons.map(icon => icon.src), ["./icon-192.png?v=1.9.10", "./icon-512.png?v=1.9.10", "./icon-maskable-512.png?v=1.9.10"]);
-  assert.ok(sw.includes("icon-192.png?v=1.9.10") && sw.includes("icon-maskable-512.png?v=1.9.10"));
+  assert.deepEqual(manifest.icons.map(icon => icon.src), ["./icon-192.png?v=1.9.11", "./icon-512.png?v=1.9.11", "./icon-maskable-512.png?v=1.9.11"]);
+  assert.ok(sw.includes("icon-192.png?v=1.9.11") && sw.includes("icon-maskable-512.png?v=1.9.11"));
   for (const asset of ["icon.svg", "icon-maskable.svg", "favicon.svg", "social-preview.svg"]) assert.equal(existsSync(path.join(root, asset)), true);
 });
 
@@ -2205,7 +2205,7 @@ test("v1.9.2 places historical LDL immediately after treatment status and suppre
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\)/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.3"/);
-  assert.match(sw, /sg-frs-2023-v38/);
+  assert.match(sw, /sg-frs-2023-v39/);
 });
 
 
@@ -2234,19 +2234,20 @@ test("v1.9.2 does not display default SG-FRS component points before the full sc
   assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
   assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
   assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
-  assert.match(sw, /sg-frs-2023-v38/);
+  assert.match(sw, /sg-frs-2023-v39/);
 });
 
 
 test("browser and installed-app icons use raster assets generated from the canonical SVG artwork", () => {
-  assert.ok(html.includes('rel="icon" href="./favicon.ico?v=1.9.10"'));
-  assert.ok(html.includes('href="./favicon-48.png?v=1.9.10"'));
-  assert.ok(html.includes('rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1.9.10"'));
-  assert.ok(html.includes("social-preview.png?v=1.9.10"));
-  assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.10");
-  assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.10");
-  assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.10");
-  assert.match(sw, /sg-frs-2023-v38/);
+  assert.ok(html.includes('rel="icon" href="./favicon.ico?v=1.9.11"'));
+  assert.ok(html.includes('rel="icon" type="image/svg+xml" href="./favicon.svg?v=1.9.11"'));
+  assert.ok(html.includes('href="./favicon-48.png?v=1.9.11"'));
+  assert.ok(html.includes('rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1.9.11"'));
+  assert.ok(html.includes("social-preview.png?v=1.9.11"));
+  assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.11");
+  assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.11");
+  assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.11");
+  assert.match(sw, /sg-frs-2023-v39/);
   assert.match(sw, /favicon\.ico\?v=1\.9\.10/);
   assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.10/);
 });
