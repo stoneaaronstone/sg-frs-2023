@@ -921,7 +921,7 @@
           <div class="helper-note">Enter a previous LDL-C result once. If ≥5.5 mmol/L and objectively documented, it may meet the MOH GAC threshold regardless of whether the patient was on treatment at the time. DLCN LDL points use this result only if you confirm it was untreated. Never substitute an on-treatment result for untreated LDL-C in DLCN.</div>
         </div>
       </div>
-      <div class="helper-note">Enter the current measured LDL-C and select whether it was measured on treatment. LDL-C &gt;4.9 mmol/L triggers FH / secondary-cause assessment whether treated or untreated. If treated, the pre-treatment LDL-C field appears automatically; enter a documented baseline if available. Never use the treated value as untreated DLCN input.</div>
+      <div class="helper-note">Enter the current measured LDL-C and select whether it was measured on treatment. LDL-C &gt;4.9 mmol/L triggers FH / secondary-cause assessment whether treated or untreated. If treated, the previous LDL-C field appears automatically. If untreated and current LDL-C is below 5.5 mmol/L, you can optionally check a previous result for MOH GAC eligibility. Confirm whether the historical result was untreated before using it for DLCN scoring.</div>
     </div>
     <div class="exclusion-alert" id="ldlFhAlert" aria-live="polite"></div>
     
@@ -2118,7 +2118,7 @@
       const sources = [];
       if (currentGac) sources.push(`current measured LDL-C ${formatClinicalNumber(ldl)} mmol/L`);
       if (historicalGac) sources.push(`verified historical LDL-C ${formatClinicalNumber(gacHistoricalValue)} mmol/L`);
-      message += `${message ? "<br><br>" : ""}<strong>MOH Genomic Assessment Centre (GAC) LDL-C threshold reached:</strong> ${sources.join(" and ")} meet the ≥5.5 mmol/L threshold. Historical results must be clearly documented on an objective medical / laboratory report; the patient's current treatment status does not invalidate an otherwise qualifying historical result. Consider referral only if Singapore Citizen / PR and current programme eligibility criteria are met. This is a referral criterion, not an FH diagnosis. The separate untreated LDL-C field is used for DLCN scoring only.`;
+      message += `${message ? "<br><br>" : ""}<strong>MOH Genomic Assessment Centre (GAC) LDL-C threshold reached:</strong> ${sources.join(" and ")} meet the ≥5.5 mmol/L threshold. Historical results must be clearly documented on an objective medical / laboratory report; the patient's current treatment status does not invalidate an otherwise qualifying historical result. Consider referral only if Singapore Citizen / PR and current programme eligibility criteria are met. This is a referral criterion, not an FH diagnosis. The shared historical LDL-C value contributes to DLCN scoring only when confirmed to have been measured untreated.`;
     }
 
     alertBox.innerHTML = message;
