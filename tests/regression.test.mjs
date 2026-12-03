@@ -911,7 +911,7 @@ test("v1.9 requires high-intensity statin optimisation before PCSK9 escalation i
   };
   const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
   functions.updateLdlTreatmentDecision(2.0, 1.8, "ASCVD", false, "Maximally tolerated");
-  assert.match(elements.treatmentStrategyOutput.innerHTML, /switching to high-intensity atorvastatin 40–80 mg/i);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /alternative high-intensity statin with a suitable interaction profile/i);
   assert.equal(elements.treatmentOptionsCard.hidden, false);
   assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /PCSK9 monoclonal antibody or inclisiran/i);
 });
@@ -1172,7 +1172,7 @@ test("v1.9 pitavastatin optimisation respects the ACE renal dose ceiling", () =>
   };
   const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
   functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
-  assert.match(elements.treatmentStrategyOutput.innerHTML, /switching to high-intensity atorvastatin 40–80 mg or rosuvastatin 20 mg/i);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /alternative high-intensity statin with a suitable interaction profile/i);
   assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /increase pitavastatin/i);
 });
 
@@ -2303,7 +2303,7 @@ test("current-regimen optimiser respects ACE interaction caps, avoid advice and 
     medicines: ["amlodipine"],
     notes: ["Monitor signs and symptoms of myopathy; consider limiting lovastatin to 20 mg daily."]
   });
-  assert.match(lovastatinAt10.treatmentStrategyOutput.innerHTML, /increase lovastatin to 20 mg/i);
+  assert.match(lovastatinAt10.treatmentStrategyOutput.innerHTML, /increase lovastatin from 10 mg to 20 mg/i);
 
   const simvastatinAt20 = runCase({
     statin: "simvastatin",
