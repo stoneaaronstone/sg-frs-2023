@@ -2726,7 +2726,6 @@
       }
       if (renalCrcl <= 60) maxDose = 2;
     }
-    if (statin === "lovastatin" && renalBand === "lt30") maxDose = 20;
     if (statin === "none") {
       if (ezetimibe) {
         decisionOutput.innerHTML = "<strong>Ezetimibe monotherapy is recorded; this is not the same as no lipid-lowering therapy.</strong> ACE reserves ezetimibe monotherapy for a minority unable to tolerate even the lowest statin dose, after systematic assessment. Confirm the statin history, adherence and tolerability before deciding the next step.";
@@ -2743,8 +2742,18 @@
       return;
     }
     if (statin === "rosuvastatin" && renalBand === "lt30") {
-      decisionOutput.innerHTML = "<strong>Rosuvastatin is contraindicated at CrCl &lt;30 mL/min (ACE Supplement 1).</strong> Do not follow the routine rosuvastatin titration pathway. Promptly review the current regimen with the prescriber / renal or lipid specialist and select an alternative only after checking its renal dosing and current Singapore product information. The dose shortlist may remain visible for clinician review; it is not an endorsement to prescribe rosuvastatin.";
+      decisionOutput.innerHTML = "<strong>Rosuvastatin is contraindicated at CrCl &lt;30 mL/min (ACE Supplement 1).</strong> Do not follow the routine rosuvastatin titration pathway. Promptly review the current regimen with the prescriber / renal or lipid specialist and select an alternative only after checking its renal dosing and current Singapore product information. No rosuvastatin dose options are offered.";
       strategy.innerHTML = "<strong>Safety review required:</strong> Do not increase rosuvastatin. Review the contraindicated current regimen and an appropriate alternative with the prescriber / specialist.";
+      optionsCard.hidden = false;
+      return;
+    }
+    if (statin === "lovastatin" && renalBand === "lt30" && (currentDose > 20 || currentDose * 2 > 20)) {
+      decisionOutput.innerHTML = currentDose > 20
+        ? "<strong>Lovastatin renal caution:</strong> The current dose is above 20 mg/day and ACE advises caution at CrCl &lt;30 mL/min. This is not an absolute contraindication; review myopathy risk, interacting medicines and the individual benefit-risk before continuing or changing the dose."
+        : "<strong>Lovastatin renal caution:</strong> Increasing above 20 mg/day at CrCl &lt;30 mL/min requires caution under ACE Supplement 1. This is not an absolute contraindication; review myopathy risk, interacting medicines and the individual benefit-risk before considering escalation.";
+      strategy.innerHTML = ezetimibe
+        ? "<strong>Suggested next step:</strong> Do not automatically increase lovastatin above 20 mg/day in this renal setting. Review the current regimen and consider specialist / pharmacy input or other LDL-lowering options as clinically appropriate."
+        : "<strong>Suggested next step:</strong> Do not automatically increase lovastatin above 20 mg/day in this renal setting. Review myopathy risk and interactions; consider ezetimibe or specialist / pharmacy input as clinically appropriate.";
       optionsCard.hidden = false;
       return;
     }
