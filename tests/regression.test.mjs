@@ -1302,10 +1302,19 @@ test("interaction dose rule uses the proposed statin or current-regimen fallback
   assert.match(inlineScript, /const interactionDrug = drug \|\| \(hasCurrentRegimenStatin \? currentRegimenStatin : ""\);[\s\S]*?getStatinInteractionDoseRule\(interactionDrug, selectedInteractionMedicines\)/);
 });
 
-test("invalid LDL is normalized to null before clinical pathway calculations", () => {
+test("invalid LDL summary reports invalid input after clinical value is normalized to null", () => {
   assert.match(inlineScript, /const rawLdl = state\.ldlMmol;[\s\S]*?const invalidLdlInput = rawLdl !== null && !Number\.isFinite\(rawLdl\);[\s\S]*?const ldl = Number\.isFinite\(rawLdl\) \? rawLdl : null;/);
   assert.match(inlineScript, /if \(invalidLdlInput\)[\s\S]*?Invalid LDL-C input/);
+  assert.match(inlineScript, /Measured LDL-C: \$\{rawLdl !== null && !Number\.isFinite\(rawLdl\) \? "Invalid — correct input"/);
   assert.match(inlineScript, /updateLdlTreatmentDecision\(ldl, targetMmol/);
+});
+
+test("FH assessment alert has its own container and cannot overwrite ACE comorbidity routing notice", () => {
+  assert.match(html, /id="exclusionAlert"/);
+  assert.match(html, /id="fhReviewAlert"/);
+  assert.match(inlineScript, /const fhReviewAlert = document\.getElementById\("fhReviewAlert"\)/);
+  assert.doesNotMatch(inlineScript, /const fhReviewAlert = document\.getElementById\("exclusionAlert"\)/);
+  assert.match(inlineScript, /\["exclusionAlert", "fhReviewAlert", "ldlFhAlert"/);
 });
 
 test("ASCVD subtype prompt styling is defined once", () => {
