@@ -1351,7 +1351,7 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
   assert.match(inlineScript, /maximum 2 mg once daily/);
   assert.match(inlineScript, /CrCl 15–60 mL\/min/);
   assert.match(inlineScript, /CrCl &lt;15 mL\/min is below the ACE Supplement 1 dosing band/);
-  assert.match(inlineScript, /does not define a numeric CrCl threshold/);
+  assert.match(inlineScript, /no numeric CrCl threshold is specified/);
   assert.match(inlineScript, /assess renal impairment clinically/);
   assert.match(inlineScript, /CrCl is not below 30 mL\/min/);
   assert.match(inlineScript, /caution with doses &gt;20 mg\/day/);
@@ -2375,7 +2375,7 @@ test("current-regimen optimiser respects ACE interaction caps, avoid advice and 
   const pravastatinAt80 = runCase({ statin: "pravastatin", dose: 80 });
   assert.match(pravastatinAt80.ldlDecisionOutput.innerHTML, /above this tool's routine dose ceiling/i);
 
-  assert.match(inlineScript, /pravastatin: \["10 mg once daily \(renal-impairment starting dose\)","40 mg once daily \(moderate-intensity dose; not the renal starting dose\)"\]/);
+  assert.match(inlineScript, /if \(prava\) \{\s*doses = \["10 mg once daily \(renal-impairment starting dose\)","40 mg once daily \(moderate-intensity dose; not the renal starting dose\)"\]/);
   assert.match(inlineScript, /Table 2 lists 10–40 mg\/day, although Table 1 lists 40–80 mg as moderate-intensity/);
 
 
