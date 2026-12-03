@@ -2024,6 +2024,6 @@ test("v1.9.4 provides a versioned PNG browser-tab favicon with SVG fallback", ()
   assert.equal(manifest.icons.length, 4);
   for (const icon of manifest.icons) assert.match(icon.src, /\?v=1\.9\.3$/);
   assert.match(sw, /sg-frs-2023-v34/);
-  assert.match(sw, /icon-192\\.png\\?v=1\\.9\\.4/);
-  assert.match(sw, /icon-maskable\\.svg\\?v=1\\.9\\.4/);
+  assert.match(sw, /icon-192\.png\?v=1\.9\.4/);
+  assert.match(sw, /icon-maskable\.svg\?v=1\.9\.4/);
 });
