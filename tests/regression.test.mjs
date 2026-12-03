@@ -2262,7 +2262,7 @@ test("browser and installed-app icons use raster assets generated from the canon
 
 
 test("current-regimen optimiser respects ACE interaction caps, avoid advice and non-cap cautions", () => {
-  function runCase({ statin, dose, medicines = [], maxDoseMg = null, blocked = false, notes = [], ezetimibe = false, treatmentPill = "Moderate intensity" }) {
+  function runCase({ statin, dose, medicines = [], maxDoseMg = null, blocked = false, notes = [], ezetimibe = false, treatmentPill = "Moderate intensity", crcl = 90, crclBand = "ge60" }) {
     const elements = {
       ldlDecisionCard: { hidden: true },
       ldlDecisionOutput: { innerHTML: "" },
@@ -2281,7 +2281,7 @@ test("current-regimen optimiser respects ACE interaction caps, avoid advice and 
         getElementById: (id) => elements[id] || { value: "", checked: false, hidden: false, innerHTML: "", textContent: "" },
         querySelectorAll: (selector) => selector === "#interactionMedicines input:checked" ? medicines.map((value) => ({ value })) : []
       },
-      state: { crclBand: "ge60", crcl: 90 },
+      state: { crclBand, crcl },
       ldlTreatmentStatus: "treated",
       currentTherapyDuration: "adequate",
       getStatinInteractionDoseRule: () => ({ blocked, maxDoseMg, notes })
@@ -2371,6 +2371,23 @@ test("current-regimen optimiser respects ACE interaction caps, avoid advice and 
   const pravastatinAt40 = runCase({ statin: "pravastatin", dose: 40 });
   assert.match(pravastatinAt40.treatmentStrategyOutput.innerHTML, /ezetimibe/i);
   assert.doesNotMatch(pravastatinAt40.treatmentStrategyOutput.innerHTML, /pravastatin to 80 mg/i);
+
+  const pitavastatinAt4Crcl30 = runCase({
+    statin: "pitavastatin",
+    dose: 4,
+    crcl: 30,
+    crclBand: "30to59"
+  });
+  assert.match(pitavastatinAt4Crcl30.ldlDecisionOutput.innerHTML, /pitavastatin dose exceeds the ACE renal maximum/i);
+  assert.match(pitavastatinAt4Crcl30.treatmentStrategyOutput.innerHTML, /above 2 mg\/day at this CrCl/i);
+
+  const pitavastatinAt1Crcl60 = runCase({
+    statin: "pitavastatin",
+    dose: 1,
+    crcl: 60,
+    crclBand: "ge60"
+  });
+  assert.match(pitavastatinAt1Crcl60.treatmentStrategyOutput.innerHTML, /increase pitavastatin from 1 mg to 2 mg/i);
 
   const pravastatinAt80 = runCase({ statin: "pravastatin", dose: 80 });
   assert.match(pravastatinAt80.ldlDecisionOutput.innerHTML, /above this tool's routine dose ceiling/i);
