@@ -148,7 +148,7 @@ The [Healthier SG Lipid Disorders care protocol](https://www.primarycarepages.sg
 
 ### Current automated evidence
 
-- Main commit: `ce28b97b6145446a3a9e47281a2e867b2cbe0329`.
+- FH workflow implementation commit: `ce28b97b6145446a3a9e47281a2e867b2cbe0329`.
 - Regression workflow [47127966044](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47127966044): **144/144 passed**.
 - Pages deployment workflow [47127966368](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47127966368): **succeeded** on the same commit.
 
