@@ -1043,7 +1043,7 @@
           <label class="chk-item"><input type="radio" name="ascvdSubtype" id="ascvdOther" value="other" /><span><strong>Other established ASCVD</strong> — stable IHD, ischaemic stroke/TIA, PAD, AAA, post-CABG or post-PCI without prior ACS (target &lt;1.8 mmol/L)</span></label>
         </div>
       </div>
-      <label class="chk-item"><input type="checkbox" id="exclFh" /><span>Clinician-confirmed Familial Hypercholesterolaemia (FH)</span></label>
+      <input type="checkbox" id="exclFh" hidden aria-hidden="true" tabindex="-1" />
       <label class="chk-item"><input type="checkbox" id="exclDm" /><span>Diabetes Mellitus (DM)</span></label>
       <label class="chk-item"><input type="checkbox" id="exclCkd" /><span>CKD (eGFR &lt;60 mL/min/1.73m&sup2; and/or ACR &ge;3 mg/mmol, sustained &ge;3 months)</span></label>
     </div>
@@ -1161,7 +1161,7 @@
         <label class="chk-item"><input type="checkbox" id="fhGenetic" /><span>Pathogenic or likely pathogenic variant in LDLR, APOB or PCSK9 (+8 DLCN points)</span></label>
         <div class="field-note">Select only when a clinical genetic report classifies the variant as pathogenic or likely pathogenic. Do not score a variant of uncertain significance (VUS), likely benign or benign variant.</div>
         <div class="fh-result" id="fhScoreResult" aria-live="polite">DLCN score: not assessed. Enter untreated LDL-C and clinical history where known.</div>
-        <label class="chk-item" style="margin-top:10px;"><input type="checkbox" id="fhClinicalConfirmed" /><span><strong>Clinician-assessed FH (clinical diagnosis)</strong> — based on DLCN, Simon Broome or another validated clinical criterion; genetic confirmation is not required</span></label><div class="field-note">Select only after reviewing the clinical history, examination and secondary causes. MOH advises offering treatment to patients with possible, probable or definite FH and not using general-population CAD risk scores once clinical FH is diagnosed. This control records the clinician’s assessment; it does not require a genetic test.</div>
+        <div style="margin-top:10px;"><label class="mini-lbl" for="fhAssessmentStatus"><strong>Clinical FH assessment outcome</strong></label><select id="fhAssessmentStatus"><option value="pending">Assessment pending / not yet determined</option><option value="diagnosed">FH diagnosed clinically</option><option value="not-diagnosed">FH not diagnosed after clinical assessment</option></select><div class="field-note">If DLCN suggests possible, probable or definite FH, complete the clinical assessment before proceeding. Select “FH diagnosed clinically” to activate FH management and suppress SG-FRS; genetic confirmation is not required. Select “FH not diagnosed” only after clinical review — declining or deferring treatment alone does not rule out FH. Consider specialist input where necessary, particularly for complex FH.</div></div>
       </div>
       <div class="fh-panel">
         <strong style="font-size:0.84rem;">Secondary causes to review (LDL-C &gt;4.9 mmol/L)</strong>
@@ -2403,7 +2403,7 @@
     if (untreatedSevere) severeSources.push(`documented untreated LDL-C ${formatClinicalNumber(untreated)} mmol/L`);
     let message = "";
     // A clinician-confirmed FH diagnosis bypasses diagnostic FH screening / DLCN prompts.
-    if (severeSources.length && document.getElementById("exclFh")?.checked !== true) {
+    if (severeSources.length && state.excl.fh !== true) {
       message = `<strong>FH / secondary-cause assessment indicated:</strong> ${severeSources.join(" and ")} exceed 4.9 mmol/L. Review secondary causes and assess for FH using DLCN or Simon Broome criteria. LDL-C alone does not establish an FH diagnosis.`;
       if (currentTreatedSevere && !untreatedSevere) message += `<br><strong>Important:</strong> A treated LDL-C may be falsely low relative to the untreated baseline. It is a valid trigger for assessment, but do not enter it as untreated LDL-C or use it for DLCN LDL points. Seek a documented pre-treatment result where available; otherwise interpret the DLCN score as potentially underestimated.`;
     }
@@ -2507,13 +2507,18 @@
     return Boolean(d.validUntreated && d.assessed && d.total >= 3);
   }
 
+  function isFhAssessmentPending() {
+    const status = document.getElementById("fhAssessmentStatus")?.value || "pending";
+    return Boolean(!state.excl.fh && status === "pending" && deriveDlcNTriggeredFH());
+  }
+
   function isSgFrsNotApplicable() {
-    // A DLCN score ≥3 identifies possible/probable/definite FH for clinician assessment.
-    // The clinician records the clinical diagnosis separately; genetic confirmation is not required.
-    // Once clinically diagnosed, FH is an SG-FRS exclusion under Singapore guidance.
+    // General-population CAD risk scores are not used in clinically diagnosed FH.
+    // A possible/probable/definite DLCN result also pauses SG-FRS until the clinician records the assessment outcome.
     const confirmedFH = Boolean(state.excl.fh);
+    const fhAssessmentPending = isFhAssessmentPending();
     const dialysisDependent = Boolean(document.getElementById("ckdDialysis")?.checked);
-    return Boolean(state.excl.ascvd || confirmedFH || state.excl.dm || state.excl.ckd || dialysisDependent);
+    return Boolean(state.excl.ascvd || confirmedFH || fhAssessmentPending || state.excl.dm || state.excl.ckd || dialysisDependent);
   }
 
   function updateProgressiveDisclosure(probableOrDefiniteFH = deriveDlcNTriggeredFH()) {
@@ -2558,8 +2563,10 @@
     setSectionInteractiveHidden(enhancersCard, sgFrsNotApplicable);
     setSectionInteractiveHidden(enhancersBanner, sgFrsNotApplicable);
 
-    const fhConfirmedControl = document.getElementById("fhClinicalConfirmed");
-    if (fhConfirmedControl) fhConfirmedControl.checked = Boolean(state.excl.fh);
+    const fhAssessmentControl = document.getElementById("fhAssessmentStatus");
+    if (fhAssessmentControl) fhAssessmentControl.value = state.excl.fh ? "diagnosed" : (fhAssessmentControl.value || "pending");
+    const fhExclusionControl = document.getElementById("exclFh");
+    if (fhExclusionControl) fhExclusionControl.checked = Boolean(state.excl.fh);
     const fhBody = document.getElementById("fhAssessmentBody");
     const fhToggleBtn = document.getElementById("fhToggleBtn");
     setSectionInteractiveHidden(fhBody, !fhExpanded);
@@ -3315,9 +3322,9 @@
     updateProgressiveDisclosure(probableOrDefiniteFH);
 
     const fhReviewAlert = document.getElementById("fhReviewAlert");
-    if (probableOrDefiniteFH && !state.excl.fh) {
+    if (probableOrDefiniteFH && !state.excl.fh && document.getElementById("fhAssessmentStatus")?.value === "pending") {
       fhReviewAlert.classList.add("show");
-      fhReviewAlert.innerHTML = `<strong>DLCN suggests ${dlcn.category.toLowerCase()} FH:</strong> Score ${dlcn.total}. MOH Healthier SG advises offering treatment to patients with possible, probable or definite FH according to ACE lipid guidance; general-population CAD risk scores should not be used once clinical FH is diagnosed. Review secondary causes, family history and clinical criteria, and consider specialist input where needed. This score prompts clinical assessment but does not independently establish the diagnosis. After clinical assessment, select “Clinician-assessed FH” to activate the FH pathway and suppress SG-FRS. Genetic confirmation is not required for a clinical diagnosis.`;
+      fhReviewAlert.innerHTML = `<strong>DLCN suggests ${dlcn.category.toLowerCase()} FH:</strong> Score ${dlcn.total}. MOH Healthier SG advises offering treatment to patients with possible, probable or definite FH according to ACE lipid guidance. Complete the clinical assessment before using SG-FRS; general-population CAD risk scores should not be used once FH is diagnosed. Consider specialist input where necessary, particularly for complex FH. Select an assessment outcome below; a DLCN score alone does not establish the diagnosis.`;
     } else {
       fhReviewAlert.classList.remove("show");
       fhReviewAlert.innerHTML = "";
@@ -3350,6 +3357,13 @@
         bullets.push("<strong>ACE Recommendation 4:</strong> Use a high-intensity or maximally-tolerated statin; add ezetimibe 10 mg daily if needed to reach target.");
         bullets.push("<strong>Further escalation:</strong> If LDL-C remains ≥1.8 mmol/L despite maximally-tolerated statin plus ezetimibe, consider PCSK9 monoclonal antibody or inclisiran based on clinical need (especially post-ACS, recurrent or polyvascular ASCVD, or FH).");
       }
+    } else if (isFhAssessmentPending()) {
+      pathway = "FH assessment pending";
+      targetMmol = null;
+      targetLabel = "No LDL-C target assigned until the FH assessment outcome is recorded";
+      treatmentPill = "Assessment required";
+      headline = "Complete Clinical FH Assessment";
+      bullets.push("<strong>SG-FRS paused:</strong> DLCN suggests possible, probable or definite FH. Review the clinical history, examination and secondary causes, then record whether FH is clinically diagnosed. Do not use a general-population CAD risk score while FH remains unresolved. Consider specialist input where necessary; the current Healthier SG protocol does not set a mandatory DLCN score threshold for referral.");
     } else if (isFH) {
       pathway = "FH";
       const effectiveAgeRaw = (document.getElementById("sharedCurrentAge")?.value || "").trim();
@@ -3586,7 +3600,7 @@
       `FH clinical history domain: ${selectedText("fhClinical")}`,
       `FH physical examination domain: ${selectedText("fhPhysical")}`,
       `Pathogenic / likely pathogenic FH variant marked: ${yesNo("fhGenetic")}`,
-      `ASCVD: ${yesNo("exclAscvd")} | ACS: ${yesNo("ascvdAcs")} | FH: ${yesNo("exclFh")} | DM: ${yesNo("exclDm")} | CKD: ${yesNo("exclCkd")} | Dialysis: ${yesNo("ckdDialysis")}`,
+      `ASCVD: ${yesNo("exclAscvd")} | ACS: ${yesNo("ascvdAcs")} | FH: ${state.excl.fh ? "Yes" : "No"} | DM: ${yesNo("exclDm")} | CKD: ${yesNo("exclCkd")} | Dialysis: ${yesNo("ckdDialysis")}`,
       `DM-specific additional risk: ${yesNo("dmAdditionalRisk")}`,
       `Box A risk enhancers: ${state.enhancers.length ? state.enhancers.join("; ") : "None selected"}`,
       `Secondary causes reviewed: ${Array.from(document.querySelectorAll(".secondary-cause:checked")).map(x => x.value).join("; ") || "None marked"}`,
@@ -3769,7 +3783,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   bindSeg("smokeGroup", "smoker");
   bindSeg("bpTxGroup", "bpTx");
 
-  ["exclAscvd", "exclFh", "exclDm", "exclCkd"].forEach((id) => {
+  ["exclAscvd", "exclDm", "exclCkd"].forEach((id) => {
     document.getElementById(id).addEventListener("change", (e) => {
       const map = { exclAscvd: "ascvd", exclFh: "fh", exclDm: "dm", exclCkd: "ckd" };
       if (id === "exclCkd" && document.getElementById("ckdDialysis").checked && !e.target.checked) {
@@ -3806,9 +3820,11 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     });
   });
 
-  document.getElementById("fhClinicalConfirmed").addEventListener("change", (event) => {
-    document.getElementById("exclFh").checked = event.target.checked;
-    state.excl.fh = event.target.checked;
+  document.getElementById("fhAssessmentStatus").addEventListener("change", (event) => {
+    const status = event.target.value;
+    state.excl.fh = status === "diagnosed";
+    const fhExclusionControl = document.getElementById("exclFh");
+    if (fhExclusionControl) fhExclusionControl.checked = state.excl.fh;
     render();
   });
 
@@ -3998,7 +4014,9 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     historicalLdlExpanded = false;
     currentTherapyDuration = null;
     lastCalculatedCrclBand = null;
-    ["exclAscvd", "exclFh", "exclDm", "exclCkd", "ascvdAcs", "ascvdOther", "dmAdditionalRisk", "ckdDialysis", "fhClinicalConfirmed"].forEach((id) => { document.getElementById(id).checked = false; });
+    ["exclAscvd", "exclDm", "exclCkd", "ascvdAcs", "ascvdOther", "dmAdditionalRisk", "ckdDialysis"].forEach((id) => { document.getElementById(id).checked = false; });
+    document.getElementById("exclFh").checked = false;
+    document.getElementById("fhAssessmentStatus").value = "pending";
     document.querySelectorAll(".enh-chk").forEach((c) => { c.checked = false; });
     ["ageSelect", "tcSelect", "hdlSelect", "sbpSelect"].forEach((id) => { document.getElementById(id).value = ""; });
     ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"].forEach((id) => { document.getElementById(id).value = ""; });
