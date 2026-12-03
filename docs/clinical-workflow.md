@@ -53,7 +53,7 @@ The DLCN framework scores family history, personal history, physical findings, u
 - While this signal is present and the clinical assessment outcome is pending, general-population SG-FRS is paused. The clinician must record whether FH is diagnosed clinically or not diagnosed after clinical assessment.
 - If FH is diagnosed clinically, the FH pathway applies and genetic confirmation is not required. General-population SG-FRS remains inappropriate even if the patient declines or defers treatment.
 - If FH is not diagnosed after clinical assessment, SG-FRS may resume only if no other exclusion applies. Changes to relevant DLCN inputs invalidate the previous negative assessment and require reassessment.
-- The current Healthier SG Lipid Disorders protocol advises offering treatment for possible, probable or definite FH and not using general-population CAD risk calculators in FH. It says to consider specialist input/referral where necessary, including complex FH; the application does not impose a mandatory SOC referral threshold based solely on DLCN.
+- The current [Healthier SG Lipid Disorders protocol](https://www.primarycarepages.sg/healthier-sg/care-protocols/chronic/lipid-disorders) advises offering treatment for possible, probable or definite FH and not using general-population CAD risk calculators in FH. It says to consider specialist input/referral where necessary, including complex FH; it does not define a mandatory SOC referral cut-off based solely on DLCN, so the application leaves referral to clinician judgement.
 - A variant of uncertain significance is not equivalent to a pathogenic/likely pathogenic variant.
 
 ### MOH GAC programme threshold
