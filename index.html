@@ -1010,8 +1010,8 @@
     <div id="tierBadge" class="badge badge-borderline">Incomplete — select all risk inputs</div>
   </div>
   <div id="swStatus" class="app-status" role="status" aria-live="polite" aria-label="Connection and offline availability">
-    <span id="networkStatus" class="status-chip" data-state="checking" title="Online means the app server responded; Offline means the app server could not be reached or the device reports no connection.">Connection: Checking…</span>
-    <span id="cacheStatus" class="status-chip" data-state="checking" title="Offline-ready means the service worker has confirmed an app-shell cache outcome.">Cache: Checking…</span>
+    <span id="networkStatus" class="status-chip" data-state="checking" title="Online means the app server responded; Offline means the app server could not be reached or the device reports no connection.">Checking…</span>
+    <span id="cacheStatus" class="status-chip" data-state="checking" title="Offline-ready means the service worker has confirmed an app-shell cache outcome.">Checking…</span>
   </div>
 </header>
 
@@ -2096,8 +2096,11 @@
     const host = context === "statin" ? document.getElementById("crclHostStatin")
       : context === "tg" ? document.getElementById("crclHostTg") : null;
     if (!context || !host) {
+      const defaultHost = document.getElementById("crclHostTg");
+      if (defaultHost && card.parentElement !== defaultHost) defaultHost.appendChild(card);
       card.hidden = true;
       card.dataset.context = "";
+      card.dataset.hasValid = String(Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null);
       document.getElementById("crclPanel").classList.remove("open");
       return;
     }
@@ -3483,12 +3486,17 @@
     document.getElementById("rxTarget").textContent = targetLabel;
     document.getElementById("rxPathwayLabel").textContent = `ACE pathway: ${pathway}`;
 
+    const fhAssessmentPending = isFhAssessmentPending(possibleOrHigherFH);
     const scoreNotApplicable = isSgFrsNotApplicable(possibleOrHigherFH);
     if (scoreNotApplicable) {
-      document.getElementById("summarySubLabel").textContent = `SG-FRS not applicable • ${state.ethnicity || "Ethnicity not selected"} ${sexLabel}`;
-      document.getElementById("riskOutput").textContent = "N/A";
-      document.getElementById("pointsOutput").textContent = "SG-FRS not applicable for ASCVD / FH / DM / CKD";
-      document.getElementById("tierBadge").textContent = "Condition-specific pathway";
+      document.getElementById("summarySubLabel").textContent = fhAssessmentPending
+        ? "FH assessment pending • SG-FRS paused"
+        : `SG-FRS not applicable • ${state.ethnicity || "Ethnicity not selected"} ${sexLabel}`;
+      document.getElementById("riskOutput").textContent = fhAssessmentPending ? "Paused" : "N/A";
+      document.getElementById("pointsOutput").textContent = fhAssessmentPending
+        ? `SG-FRS paused pending clinical FH assessment (DLCN ${dlcn.total}: ${dlcn.category}). Record the clinician's FH assessment outcome to continue.`
+        : "SG-FRS not applicable for ASCVD / FH / DM / CKD";
+      document.getElementById("tierBadge").textContent = fhAssessmentPending ? "FH assessment pending" : "Condition-specific pathway";
       document.getElementById("tierBadge").className = "badge badge-borderline";
     }
 
@@ -3583,6 +3591,13 @@
       return el.value.trim() || "Not entered";
     };
     const yesNo = (id) => document.getElementById(id).checked ? "Yes" : "No";
+    const ascvdSubtypeRecord = !state.excl.ascvd ? "Not applicable" :
+      document.getElementById("ascvdAcs").checked ? "Prior ACS" :
+      document.getElementById("ascvdOther").checked ? "Other established ASCVD" : "Subtype pending";
+    const fhAssessmentStatus = document.getElementById("fhAssessmentStatus")?.value || "pending";
+    const fhAssessmentRecord = fhAssessmentStatus === "diagnosed" ? "FH diagnosed by clinician" :
+      fhAssessmentStatus === "not-diagnosed" ? "FH not diagnosed after clinical assessment" :
+      "Pending clinical assessment";
     const crclRecord = state.crcl !== null && Number.isFinite(state.crcl)
       ? `${formatCrclDisplay(state.crcl, state.crclBand)}; source: ${state.crclSource === "calculator" ? "Cockcroft–Gault calculator" : state.crclSource === "manual" ? "manually entered" : "unknown"}`
       : "Not entered";
@@ -3614,7 +3629,7 @@
       `FH clinical history domain: ${selectedText("fhClinical")}`,
       `FH physical examination domain: ${selectedText("fhPhysical")}`,
       `Pathogenic / likely pathogenic FH variant marked: ${yesNo("fhGenetic")}`,
-      `ASCVD: ${yesNo("exclAscvd")} | ACS: ${yesNo("ascvdAcs")} | FH: ${yesNo("exclFh")} | DM: ${yesNo("exclDm")} | CKD: ${yesNo("exclCkd")} | Dialysis: ${yesNo("ckdDialysis")}`,
+      `ASCVD: ${yesNo("exclAscvd")} | Subtype: ${ascvdSubtypeRecord} | FH: ${yesNo("exclFh")} | FH clinical assessment: ${fhAssessmentRecord} | DM: ${yesNo("exclDm")} | CKD: ${yesNo("exclCkd")} | Dialysis: ${yesNo("ckdDialysis")}`,
       `DM-specific additional risk: ${yesNo("dmAdditionalRisk")}`,
       `Box A risk enhancers: ${state.enhancers.length ? state.enhancers.join("; ") : "None selected"}`,
       `Secondary causes reviewed: ${Array.from(document.querySelectorAll(".secondary-cause:checked")).map(x => x.value).join("; ") || "None marked"}`,
@@ -3849,10 +3864,19 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     render();
   });
 
-  document.getElementById("sharedCurrentAge").addEventListener("input", syncCgDemographics);
-  document.getElementById("sharedCurrentAge").addEventListener("change", () => { syncCgDemographics(); invalidateAppliedCrclForCalculatorChange(); });
+  document.getElementById("sharedCurrentAge").addEventListener("input", () => {
+    syncCgDemographics();
+    syncSgFrsAgeBandFromCurrentAge();
+    render();
+  });
+  document.getElementById("sharedCurrentAge").addEventListener("change", () => {
+    syncCgDemographics();
+    syncSgFrsAgeBandFromCurrentAge();
+    invalidateAppliedCrclForCalculatorChange();
+    render();
+  });
   ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"].forEach((id) => document.getElementById(id).addEventListener("change", render));
-  ["fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalGacVerified"].forEach((id) => document.getElementById(id).addEventListener("change", render));
+  ["fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalGacVerified", "fhHistoricalUntreated"].forEach((id) => document.getElementById(id).addEventListener("change", render));
 
   ["fhUntreatedLdl", "fhFamily", "fhClinical", "fhPhysical", "fhGenetic"].forEach((id) => {
     document.getElementById(id).addEventListener("input", () => {
