@@ -7,9 +7,18 @@ All notable application changes are documented here. Dates use Singapore time. T
 ### PWA compatibility and deployment
 - Generate browser and PWA raster assets from the canonical project SVG artwork during the Pages build: ICO/PNG favicon, 180×180 Apple touch icon, 192×192 and 512×512 app icons, maskable 512×512 icon and 1200×630 social-preview image.
 - Use raster assets for browser tab, Apple touch, PWA manifest and Open Graph preview compatibility; retain SVG as source artwork.
-- Bump the production service-worker cache generation to v38 and version the new asset URLs to invalidate stale application-shell references.
+- Bump the production service-worker cache generation to v39 and version browser favicon, Apple touch, manifest, PWA icon and social-preview URLs with asset revision `1.9.11` to invalidate stale application-shell references.
 - Add regression assertions for the declared raster assets, deployment rasterisation steps and cache generation.
 - No clinical calculations, score tables, thresholds, pathway logic or treatment recommendations changed in this icon/deployment maintenance patch.
+
+### Clinical-safety and workflow corrections
+- Keep CrCl optional for statin selection; display renal status as unassessed when no value is supplied.
+- Apply rosuvastatin contraindication at CrCl <30 mL/min and remove doses above 20 mg/day at CrCl 30–59 mL/min.
+- Apply pitavastatin 1 mg initial / 2 mg maximum at CrCl 15–60 mL/min; do not present the below-15 range as an ACE contraindication.
+- Preserve the lovastatin >20 mg caution at CrCl <30 mL/min without converting it into a hard dose cap.
+- Add the conditional ACE simvastatin–ezetimibe caution for eGFR <60 mL/min/1.73m² and doses >20 mg/day; do not infer eGFR from Cockcroft–Gault CrCl.
+- Treat dialysis-dependent status as CKD for pathway routing and state that SG-FRS predicts myocardial infarction/coronary death rather than ischaemic stroke.
+- Latest merged-main regression run: 141 passed, 0 failed; Pages build/deployment succeeded and the generated artifact was inspected.
 
 ### Release status
 - This candidate is not tagged or published as a GitHub Release.
