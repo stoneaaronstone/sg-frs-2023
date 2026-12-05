@@ -1272,7 +1272,7 @@ test("pitavastatin guidance distinguishes ACE CrCl bands from Livalo GFR dosing"
   assert.match(inlineScript, /ACE Supplement 1 uses CrCl 15–60 mL\/min/);
   assert.match(inlineScript, /Livalo product information separately uses GFR 30–59 and 15–29 mL\/1\.73m²/);
   assert.match(inlineScript, /Do not infer eGFR from CrCl/);
-  assert.match(inlineScript, /current Singapore Livalo product information separately specifies 1 mg\/day initially and a maximum 2 mg\/day at GFR 30–59 or 15–29/);
+  assert.match(inlineScript, /current Singapore Livalo product information separately uses GFR 30–59 and 15–29 mL\/min\/1\.73m² and ESRD on haemodialysis \(1 mg\/day initially; maximum 2 mg\/day\)/);
 });
 
 test("pitavastatin haemodialysis options follow the current Singapore Livalo product information", () => {
