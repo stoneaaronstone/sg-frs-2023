@@ -1186,12 +1186,11 @@
     }
 
     @media (max-width: 600px) {
-      /* Phone header: prioritise a readable product title and usable controls
-         instead of inheriting the compressed tablet/200%-zoom layout. */
+      /* Phone header: clear two-line identity and roomy, labelled controls. */
       header {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: auto auto auto;
-        row-gap: 9px;
+        row-gap: 10px;
         padding: 12px 14px;
       }
       .header-top {
@@ -1200,30 +1199,40 @@
         flex-direction: column;
         align-items: stretch;
         justify-content: flex-start;
-        gap: 10px;
+        gap: 11px;
         margin: 0;
       }
       h1 {
         max-width: none;
-        font-size: 1.28rem;
-        line-height: 1.22;
-        font-weight: 800;
-        letter-spacing: -0.02em;
+        font-size: 1.12rem;
+        line-height: 1.2;
+        font-weight: 850;
+        letter-spacing: 0;
+      }
+      .subtitle {
+        display: block;
+        margin-top: 3px;
+        font-size: 0.88rem;
+        line-height: 1.3;
+        color: #cbd5e1;
       }
       .header-actions {
         width: 100%;
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 6px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
         flex: 0 0 auto;
       }
       .header-actions .btn-sm {
         min-width: 0;
-        min-height: 38px;
-        padding: 6px 4px;
-        font-size: 0.72rem;
-        line-height: 1.15;
-        white-space: nowrap;
+        min-height: 42px;
+        padding: 7px 8px;
+        font-size: 0.78rem;
+        line-height: 1.2;
+        white-space: normal;
+      }
+      .header-actions #copyBtn {
+        grid-column: 1 / -1;
       }
       .summary-card {
         grid-column: 1;
@@ -1286,15 +1295,15 @@
 <header>
   <div class="header-top">
     <div>
-      <h1>SG-FRS-2023 Cardiovascular Risk Calculator</h1>
-      <div class="subtitle">v1.9.3 • 10-Yr CAD Risk &amp; ACE Lipid Guidance (updated ACE guidance)</div>
+      <h1>SG-FRS-2023</h1>
+      <div class="subtitle">Cardiovascular Risk Calculator <span aria-hidden="true">·</span> v1.9.3</div>
     </div>
     <div class="header-actions">
-      <button type="button" class="btn-sm" id="shareAppBtn" aria-haspopup="dialog" aria-controls="shareModal">Share App</button>
+      <button type="button" class="btn-sm" id="shareAppBtn" aria-haspopup="dialog" aria-controls="shareModal">Share app</button>
       <button type="button" class="btn-sm theme-toggle-btn" id="themeToggleBtn" aria-label="Colour theme: System. Activate to switch to Light." title="Colour theme: System (tap to change)">◐ Auto</button>
       <button type="button" class="btn-sm" id="printBtn">Print</button>
       <button type="button" class="btn-sm" id="resetBtn">Reset</button>
-      <button type="button" class="btn-sm btn-copy" id="copyBtn">Copy</button>
+      <button type="button" class="btn-sm btn-copy" id="copyBtn">Copy summary</button>
     </div>
   </div>
 
