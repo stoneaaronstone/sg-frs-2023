@@ -57,7 +57,7 @@ function loadFunctions(names, globals = {}) {
   const dependencies = {
     getPitavastatinCrclBand: ["decimalToFraction", "compareFractionToInteger"],
     pitavastatinDoseOptionsForCrCl: ["decimalToFraction", "compareFractionToInteger", "getPitavastatinCrclBand"],
-    updateTreatmentControls: ["decimalToFraction", "compareFractionToInteger", "getPitavastatinCrclBand"],
+    updateTreatmentControls: ["decimalToFraction", "compareFractionToInteger", "getPitavastatinCrclBand", "getRecordedStatinIntensity"],
     updateLdlTreatmentDecision: ["decimalToFraction", "compareFractionToInteger", "getPitavastatinCrclBand"]
   };
   const ordered = [];
@@ -1118,6 +1118,17 @@ test("patient pathway simulation matrix matches ACE statin-intensity and shared-
   }
 });
 
+test("recorded high-intensity statin is never replaced by a lower-intensity shortlist", () => {
+  const { functions } = loadFunctions(["getRecordedStatinIntensity"]);
+  assert.equal(functions.getRecordedStatinIntensity("atorvastatin", "40 mg"), "high");
+  assert.equal(functions.getRecordedStatinIntensity("atorvastatin", "20 mg"), "moderate");
+  assert.equal(functions.getRecordedStatinIntensity("rosuvastatin", "20 mg"), "high");
+  assert.equal(functions.getRecordedStatinIntensity("rosuvastatin", "10 mg"), "moderate");
+  assert.equal(functions.getRecordedStatinIntensity("simvastatin", "40 mg"), "moderate");
+  assert.equal(functions.getRecordedStatinIntensity("pitavastatin", "1 mg"), "none");
+  assert.match(inlineScript, /recordedIntensity === "high" && !highIntensityNotTolerated/);
+});
+
 test("moderate-intensity ACE pathways do not automatically escalate atorvastatin or rosuvastatin to high intensity", () => {
   function run(statin, dose, pathway, treatmentPill) {
     const elements = {
@@ -1182,10 +1193,11 @@ test("final FH medication summary gives an actionable untreated option and follo
   assert.doesNotMatch(elements.rxActionHighlight.innerHTML, /atorvastatin 40 mg once daily/i);
 });
 
-test("final medication summary is placed after the treatment and medication-safety sections", () => {
-  const treatmentEnd = html.indexOf('id="clinicalRecommendationBottom"');
+test("recommended medication plan precedes clinical guidance and safety notes", () => {
   const finalSummary = html.indexOf('id="rxActionHighlight"');
-  assert.ok(finalSummary > treatmentEnd, "final medication summary must appear at the end of the treatment workflow");
+  const clinicalGuidance = html.indexOf('id="clinicalRecommendationBottom"');
+  assert.ok(finalSummary > html.indexOf('id="treatmentDoseCard"'), "medication plan follows the medication-selection and safety controls");
+  assert.ok(finalSummary < clinicalGuidance, "recommended medication plan must appear before clinical guidance and safety notes");
   assert.match(html, /class="next-action-highlight"[^>]*id="rxActionHighlight"/);
 });
 
@@ -1277,6 +1289,42 @@ test("rosuvastatin 40 mg is ACE-listed; renal cautions do not hide dose options"
   functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
   assert.match(elements.ldlDecisionOutput.innerHTML, /Rosuvastatin is contraindicated at CrCl &lt;30 mL\/min/);
   assert.match(elements.treatmentStrategyOutput.innerHTML, /Do not increase rosuvastatin/);
+});
+
+test("CrCl calculator relocates and opens when a renal-sensitive statin is selected, including statin-to-statin switches", () => {
+  const card = { hidden: true, dataset: {}, parentElement: null, contains: () => false };
+  const statinHost = { appendChild(node) { node.parentElement = this; } };
+  const tgHost = { appendChild(node) { node.parentElement = this; } };
+  card.parentElement = tgHost;
+  let panelOpen = false;
+  const panel = { classList: {
+    toggle(_name, value) { panelOpen = value; },
+    remove() { panelOpen = false; }
+  }};
+  const elements = {
+    crclCard: card, crclHostStatin: statinHost, crclHostTg: tgHost,
+    tgInput: { value: "" }, tgStartFibrate: { checked: false }, tgSecondaryReviewed: { checked: false },
+    treatmentMedication: { value: "atorvastatin" }, currentStatin: { value: "" },
+    ckdDialysis: { checked: false }, crclPanel: panel, toggleCrclCalcBtn: { textContent: "" }
+  };
+  const globals = {
+    state: { crcl: null, crclBand: null },
+    document: { getElementById: id => elements[id], activeElement: null }
+  };
+  const { functions } = loadFunctions(["updateCrclContext"], globals);
+  functions.updateCrclContext();
+  assert.equal(card.parentElement, statinHost);
+  assert.equal(card.hidden, false);
+  assert.equal(panelOpen, true, "first renal-sensitive statin selection opens the calculator");
+  // A clinician may collapse the panel without it reopening on an unrelated render.
+  panelOpen = false;
+  functions.updateCrclContext();
+  assert.equal(panelOpen, false);
+  // Switching to rosuvastatin changes the selected-agent key while staying in the statin context.
+  elements.treatmentMedication.value = "rosuvastatin";
+  functions.updateCrclContext();
+  assert.equal(panelOpen, true, "switching statins reopens CrCl when no valid result exists");
+  assert.equal(elements.toggleCrclCalcBtn.textContent, "Calculate Cockcroft–Gault CrCl");
 });
 
 test("rosuvastatin dose selector removes doses above 20 and all options at contraindicated CrCl", () => {
