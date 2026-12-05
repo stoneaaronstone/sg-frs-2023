@@ -1067,6 +1067,7 @@ test("v1.9 treatment workflow does not intensify an inadequate or uncertain tria
   const elements = {
     currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
     treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    treatmentMedicationWrap: { hidden: false },
     currentStatin: { value: "atorvastatin" }, currentStatinDose: { value: "40 mg" },
     currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false }, currentTherapyPrompt: { textContent: "" }
   };
@@ -1218,9 +1219,13 @@ test("v1.9 treatment workflow suggests statin optimisation and reserves PCSK9 re
   assert.match(elements.treatmentStrategyOutput.innerHTML, /atorvastatin from 40 mg to 80 mg/i);
 
   elements.currentStatinDose.value = "80 mg";
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /adding ezetimibe 10 mg once daily/i);
+  assert.equal(elements.treatmentMedicationWrap.hidden, true, "at maximum statin dose, do not offer another statin as the next step");
   elements.currentEzetimibe.checked = true;
   functions.updateLdlTreatmentDecision(1.9, 1.4, "ASCVD", false, "Maximally tolerated");
   assert.equal(elements.treatmentOptionsCard.hidden, true);
+  assert.equal(elements.treatmentMedicationWrap.hidden, true);
   assert.match(elements.treatmentStrategyOutput.innerHTML, /PCSK9 monoclonal antibody or inclisiran/i);
   assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /atorvastatin 40 mg/i);
   const highlight = { hidden: true, innerHTML: "", dataset: {} };
