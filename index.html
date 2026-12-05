@@ -1186,37 +1186,62 @@
     }
 
     @media (max-width: 600px) {
+      /* Phone header: prioritise a readable product title and usable controls
+         instead of inheriting the compressed tablet/200%-zoom layout. */
       header {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: auto auto auto;
-        row-gap: 5px;
+        row-gap: 9px;
+        padding: 12px 14px;
       }
-      /* On phones, give the product heading its own line and restore
-         readable type; keep the action buttons on a separate compact row. */
       .header-top {
         grid-column: 1;
         grid-row: 1;
         flex-direction: column;
-        align-items: flex-start;
-        justify-content: center;
-        gap: 7px;
+        align-items: stretch;
+        justify-content: flex-start;
+        gap: 10px;
+        margin: 0;
       }
       h1 {
         max-width: none;
-        font-size: 1rem;
-        line-height: 1.25;
+        font-size: 1.28rem;
+        line-height: 1.22;
+        font-weight: 800;
+        letter-spacing: -0.02em;
       }
       .header-actions {
         width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
         flex: 0 0 auto;
       }
       .header-actions .btn-sm {
-        font-size: 0.64rem;
-        padding: 4px 5px;
+        min-width: 0;
+        min-height: 38px;
+        padding: 6px 4px;
+        font-size: 0.72rem;
+        line-height: 1.15;
+        white-space: nowrap;
       }
       .summary-card {
         grid-column: 1;
         grid-row: 2;
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .risk-label { font-size: 0.64rem; }
+      .risk-value { font-size: 1.4rem; }
+      .risk-meta {
+        display: block;
+        font-size: 0.64rem;
+        line-height: 1.3;
+      }
+      .badge {
+        max-width: 132px;
+        padding: 5px 7px;
+        font-size: 0.62rem;
       }
       #swStatus {
         grid-column: 1;
