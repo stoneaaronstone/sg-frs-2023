@@ -1753,6 +1753,7 @@
       <span class="pt-pill">ACE Recommendation 8</span>
     </div>
     <p class="field-note">This is a separate pathway from LDL-C treatment. Enter the measured triglyceride level (mmol/L). ACE recommends addressing lifestyle and secondary causes; consider a fibrate when TG is &gt;4.5 mmol/L to reduce pancreatitis risk. Fibrates are not routinely added solely to reduce cardiovascular risk in patients already optimised on statins.</p>
+    <div class="helper-note">Confirm fasting status when interpreting severe-TG / pancreatitis thresholds; the Healthier SG protocol refers to fasting TG. If TG remains &gt;4.5 mmol/L despite dietary changes and maximum tolerated drug therapy, consider endocrinology referral. ACE describes TG ≥10 mmol/L as generally warranting specialist assessment; the MOH Healthier SG referral threshold is &gt;10 mmol/L.</div>
     <div class="grid-2">
       <div>
         <label class="mini-lbl" for="tgInput">Triglycerides (mmol/L)</label>
@@ -3031,6 +3032,7 @@
       return;
     }
     if (priorPancreatitis) result += "<br><br><strong>Previous pancreatitis:</strong> Higher recurrence concern; consider prompt specialist assessment and individualise the treatment threshold.";
+    if (secondaryReviewed) result += "<br><br><strong>Referral consideration:</strong> If TG remains &gt;4.5 mmol/L despite dietary changes and maximum tolerated drug therapy, consider endocrinology referral under the current Healthier SG Lipid Disorders protocol.";
     if (document.getElementById("ckdDialysis")?.checked === true) {
       result += "<br><br><strong>Dialysis-dependent CKD:</strong> Do not use this CrCl workflow to authorise fenofibrate. ACE Supplement 1 lists fenofibrate as contraindicated at CrCl &lt;30 mL/min, and relevant Singapore product information identifies dialysis as a contraindication. Do not initiate fenofibrate through this aid; arrange renal / lipid specialist review for severe hypertriglyceridaemia.";
       output.innerHTML = result;
