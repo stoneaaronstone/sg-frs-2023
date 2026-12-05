@@ -662,6 +662,9 @@ test("FH-specific cardiovascular risk assessment is disclosed only for the FH pa
   assert.equal(elements.fhRiskAssessment.hidden, false, "show when clinician selects FH");
 
   globals.state.excl.fh = false;
+  elements.fhAssessmentStatus.value = "diagnosed";
+  functions.updateProgressiveDisclosure(false);
+  assert.equal(elements.fhRiskAssessment.hidden, false, "show FH target modifiers when FH is confirmed through the clinical outcome selector, even if DLCN does not independently trigger");
   elements.fhAssessmentStatus.value = "pending";
   functions.updateProgressiveDisclosure(true);
   assert.equal(elements.fhRiskAssessment.hidden, false, "possible-or-higher DLCN results activate the FH target workflow without confirming FH");
