@@ -1216,38 +1216,37 @@
         line-height: 1.3;
         color: #cbd5e1;
       }
-      /* Keep phone controls compact and content-sized: three per row, no stretched buttons. */
+      /* Keep all five phone controls together in one balanced row. */
       .header-actions {
         width: 100%;
-        display: grid;
-        grid-template-columns: repeat(3, max-content);
+        display: flex;
+        flex-wrap: nowrap;
         justify-content: space-between;
-        justify-items: center;
-        column-gap: 6px;
-        row-gap: 6px;
+        align-items: center;
+        gap: 5px;
         flex: 0 0 auto;
       }
       .header-actions .btn-sm {
+        flex: 1 1 0;
         width: auto;
         min-width: 0;
         min-height: 34px;
-        padding: 5px 9px;
-        font-size: 0.72rem;
+        padding: 5px 4px;
+        font-size: 0.68rem;
         line-height: 1.15;
         white-space: nowrap;
-      }
-      .header-actions #copyBtn {
-        grid-column: 3;
+        text-align: center;
       }
       .header-actions .theme-toggle-btn {
-        min-width: 36px;
-        padding-left: 7px;
-        padding-right: 7px;
-        font-size: 0;
+        min-width: 0;
+        width: auto;
+        padding-left: 4px;
+        padding-right: 4px;
+        font-size: 0.68rem;
       }
-      .header-actions .theme-toggle-btn::before {
-        content: attr(data-theme-icon);
-        font-size: 0.95rem;
+      .header-actions .theme-toggle-btn::before,
+      .header-actions .theme-toggle-btn::after {
+        content: none !important;
       }
       .summary-card {
         grid-column: 1;
