@@ -1175,8 +1175,8 @@ test("rosuvastatin dose selector removes doses above 20 and all options at contr
     return { elements, doseOptions: doseOptions.map(option => option.value), doseValue };
   }
   const noCrCl = run(null, null);
-  assert.deepEqual(noCrCl.doseOptions, ["", "20 mg once daily", "40 mg once daily"]);
-  assert.match(noCrCl.elements.rosuRenalBox.innerHTML, /CrCl assessment is optional/);
+  assert.deepEqual(noCrCl.doseOptions, ["", "20 mg once daily", "40 mg once daily (only if CrCl ≥60 mL/min)"]);
+  assert.match(noCrCl.elements.rosuRenalBox.innerHTML, /Doses above 20 mg\/day should only be considered when CrCl is confirmed ≥60 mL\/min/);
   const contraindicated = run(29.9, "lt30");
   assert.deepEqual(contraindicated.doseOptions, [""]);
   assert.match(contraindicated.elements.rosuRenalBox.innerHTML, /contraindicated/i);
@@ -2173,7 +2173,7 @@ test("ezetimibe monotherapy is distinct from no lipid-lowering therapy and follo
   assert.match(branch, /Current therapy is recorded as no lipid-lowering medication/);
 });
 
-test("rosuvastatin intensity options remain available without CrCl and renal guidance is advisory", () => {
+test("rosuvastatin intensity options remain available but doses above 20 mg require verified CrCl", () => {
   assert.match(inlineScript, /ACE Table 1 lists rosuvastatin 20–40 mg daily as high-intensity/);
   assert.match(inlineScript, /routine maintenance is up to 20 mg/);
   assert.match(inlineScript, /doses above 20 mg require caution and specialist-led individualisation/);
@@ -2181,7 +2181,7 @@ test("rosuvastatin intensity options remain available without CrCl and renal gui
   assert.match(inlineScript, /const pitavaBelow15 = crclValid && compareFractionToInteger\(crclExact, 15\) < 0[\s\S]*?const pitavaOutsideAceRange = pitava && pitavaBelow15/);
   assert.match(inlineScript, /doseCard\.hidden = !drug \|\| pitavaOutsideAceRange/);
   assert.doesNotMatch(inlineScript, /rosu && crclValid && state\.crclBand === "lt30"[^;]*doseCard\.hidden/);
-  assert.match(inlineScript, /CrCl assessment is optional in this tool and is not assumed to be normal/);
+  assert.match(inlineScript, /Doses above 20 mg\/day should only be considered when CrCl is confirmed ≥60 mL\/min/);
   assert.match(inlineScript, /No rosuvastatin dose options are offered/);
   assert.match(inlineScript, /No CrCl entered: do not force renal testing or block the intensity pathway/);
   assert.match(inlineScript, /maxima = \{[^}]*rosuvastatin: 20/);
@@ -2207,14 +2207,14 @@ test("hidden interaction select does not reserve an empty desktop grid column; r
 test("rosuvastatin remains available without CrCl but enforces known renal contraindication and dose cap", () => {
   assert.match(inlineScript, /const pitavaBelow15 = crclValid && compareFractionToInteger\(crclExact, 15\) < 0[\s\S]*?const pitavaOutsideAceRange = pitava && pitavaBelow15/);
   assert.doesNotMatch(inlineScript, /renalBlocked/);
-  assert.match(inlineScript, /if \(rosu\) \{\s*if \(!crclValid\)[\s\S]*?CrCl assessment is optional/);
+  assert.match(inlineScript, /if \(rosu\) \{\s*if \(!crclValid\)[\s\S]*?Doses above 20 mg\/day should only be considered when CrCl is confirmed ≥60 mL\/min/);
   assert.match(inlineScript, /CrCl &lt;30 mL\/min — ACE Supplement 1 lists rosuvastatin as contraindicated[\s\S]*?No rosuvastatin dose options are offered/);
   assert.match(inlineScript, /CrCl 30–59 mL\/min — ACE Supplement 1 advises not to use rosuvastatin doses above 20 mg\/day/);
   assert.match(inlineScript, /state\.crclBand === "30to59"[\s\S]*?Number\.parseFloat\(dose\) <= 20/);
   assert.doesNotMatch(inlineScript, /Renal assessment needed:<\/strong> Enter or calculate CrCl before assessing rosuvastatin dose optimisation/);
 });
 
-test("current rosuvastatin regimen exposes the shared optional CrCl input outside hidden treatment options", () => {
+test("current rosuvastatin regimen exposes CrCl and flags doses above 20 mg when renal status is unknown", () => {
   const currentCard = html.indexOf('id="currentTherapyCard"');
   const crclHost = html.indexOf('id="crclHostStatin"');
   const decisionCard = html.indexOf('id="ldlDecisionCard"');
@@ -2224,8 +2224,8 @@ test("current rosuvastatin regimen exposes the shared optional CrCl input outsid
   assert.ok(optionsCard < safetyCard && !html.slice(optionsCard, safetyCard).includes('id="crclHostStatin"'));
   assert.match(inlineScript, /const current = document\.getElementById\("currentStatin"\)\?\.value \|\| ""/);
   assert.match(inlineScript, /const context = dialysisDependent \? "" : statinNeedsCrcl \? "statin" : tgNeedsCrcl \? "tg" : ""/);
-  assert.match(inlineScript, /CrCl has not been entered \(optional\)\. This tool does not require CrCl to review the current regimen/);
-  assert.match(inlineScript, /CrCl has not been entered \(optional\)[\s\S]*?For Asian patients, ACE advises an initial dose of 5 mg\/day and routine maintenance up to 20 mg\/day/);
+  assert.match(inlineScript, /Current rosuvastatin regimen \(" \+ doseLabel \+ "\): renal eligibility is unverified/);
+  assert.match(inlineScript, /Confirm CrCl before continuing or changing a dose above 20 mg\/day/);
   assert.doesNotMatch(inlineScript, /Current rosuvastatin regimen[\s\S]{0,500}CrCl has not been entered[\s\S]{0,200}renalClass = "pending"/);
 });
 
