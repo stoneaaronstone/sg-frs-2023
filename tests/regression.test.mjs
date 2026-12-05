@@ -1829,7 +1829,7 @@ test("clearing ASCVD exclusion clears both ACS and other-ASCVD subtype selection
 });
 
 
-test("historical on-treatment LDL-C can qualify for GAC but is excluded from DLCN LDL points", () => {
+test("historical LDL-C can qualify for GAC but is excluded from DLCN unless confirmed untreated", () => {
   const fields = {
     fhUntreatedLdl: { value: "5.7" }, fhHistoricalUntreated: { checked: false },
     fhFamily: { value: "0" }, fhClinical: { value: "0" }, fhPhysical: { value: "0" },
@@ -1866,7 +1866,7 @@ test("GAC referral threshold reuses one historical LDL-C input independently of 
   fields.fhHistoricalGacVerified.checked = true;
   functions.updateLdlFhAlert(3.0);
   assert.match(fields.ldlFhAlert.innerHTML, /verified historical LDL-C 5\.7/);
-  assert.match(fields.ldlFhAlert.innerHTML, /A historical result remains relevant regardless of whether the patient was on treatment/);
+  assert.match(fields.ldlFhAlert.innerHTML, /GAC eligibility is separate from the untreated LDL-C requirement for DLCN scoring/);
   fields.ldlFhAlert.innerHTML = "";
   context.ldlTreatmentStatus = "untreated";
   functions.updateLdlFhAlert(3.0);
