@@ -2813,10 +2813,14 @@
     renalBox.hidden = !renalHtml.trim();
     const asianPatientForRosu = ["Chinese", "Malay", "Indian"].includes(state.ethnicity);
     const asianCaution = document.getElementById("rosuAsianCaution");
-    const showRosuAsianCaution = rosu && crclValid && state.crclBand === "ge60" && rosuvastatin40Selected && asianPatientForRosu && !dialysisDependent;
+    // The Asian high-dose caution is triggered by the selected 40 mg dose,
+    // not by the presence of a CrCl result. Missing CrCl must not suppress it.
+    const showRosuAsianCaution = rosu && rosuvastatin40Selected && asianPatientForRosu && !dialysisDependent;
     asianCaution.hidden = !showRosuAsianCaution;
     asianCaution.innerHTML = showRosuAsianCaution
-      ? "<strong>Asian-patient high-dose caution:</strong> CrCl ≥60 mL/min removes the renal restriction, but does not remove the ethnicity-related caution. ACE advises starting rosuvastatin at 5 mg once daily and routine maintenance up to 20 mg once daily. A 40 mg dose is above the usual Asian maintenance dose and should be considered only after individualised benefit–risk assessment, specialist-led review and appropriate renal / adverse-effect monitoring."
+      ? crclValid && state.crclBand === "ge60"
+        ? "<strong>Asian-patient high-dose caution:</strong> CrCl ≥60 mL/min removes the renal restriction, but does not remove the ethnicity-related caution. ACE advises starting rosuvastatin at 5 mg once daily and routine maintenance up to 20 mg once daily. A 40 mg dose is above the usual Asian maintenance dose and should be considered only after individualised benefit–risk assessment, specialist-led review and appropriate renal / adverse-effect monitoring."
+        : "<strong>Asian-patient high-dose caution:</strong> ACE advises starting rosuvastatin at 5 mg once daily and routine maintenance up to 20 mg once daily. A 40 mg dose is above the usual Asian maintenance dose and should be considered only after individualised benefit–risk assessment, specialist-led review and appropriate renal / adverse-effect monitoring. CrCl has not been confirmed; renal eligibility for 40 mg is therefore unverified (CrCl 30–59 mL/min: maximum 20 mg/day; CrCl <30 mL/min: contraindicated)."
       : "";
 
     doseSelect.disabled = Boolean(drug && (interactionRule.blocked || doses.length === 0 || renalAssessmentRequired));
@@ -3257,9 +3261,36 @@
     decisionCard.hidden = true;
     therapyCard.hidden = ldlTreatmentStatus !== "treated";
     optionsCard.hidden = true;
-    if (!validLdl || !ldlTreatmentStatus) return;
+    if (!validLdl || !ldlTreatmentStatus) {
+      // The Step 2 risk-based recommendation must remain actionable even before
+      // an LDL-C value / treatment-status entry. Do not make the statin shortlist
+      // depend on the separate LDL-C target-response workflow.
+      const initialIntensity = recommendedStatinIntensity(treatmentPill, pathway);
+      if (!dialysisDependent && ldlTreatmentStatus !== "treated" && initialIntensity !== "none") {
+        optionsCard.hidden = false;
+        strategy.innerHTML = initialIntensity === "high"
+          ? "<strong>Risk-based treatment option:</strong> The Step 2 pathway supports a high-intensity or maximally tolerated statin. Select an appropriate option after reviewing contraindications, interactions and patient preferences. Enter LDL-C separately to assess the treatment target."
+          : /risk-benefit discussion/i.test(treatmentPill || "")
+            ? "<strong>Shared decision-making:</strong> The Step 2 pathway supports discussing a moderate-intensity statin. If clinician and patient agree, select an option below. Enter LDL-C separately to assess the treatment target."
+            : "<strong>Risk-based treatment option:</strong> The Step 2 pathway supports at least moderate-intensity statin therapy. Select an appropriate option after reviewing contraindications, interactions and patient preferences. Enter LDL-C separately to assess the treatment target.";
+      }
+      return;
+    }
 
     const aboveTarget = targetValid && ldl >= targetMmol;
+    const statinRecommended = ["ASCVD", "FH", "Possible / suspected FH", "DM", "CKD", "SG-FRS >20%", "SG-FRS 10–20%", "LDL-C >4.9"].includes(pathway);
+    const statinDiscussion = pathway === "SG-FRS 5–<10%" && treatmentPill === "Risk-benefit discussion";
+    const lifestyleLed = pathway === "SG-FRS <5%" || (pathway === "SG-FRS 5–<10%" && !statinDiscussion);
+
+    // For untreated patients, pharmacotherapy eligibility comes from the risk
+    // pathway, not from whether LDL-C happens to be above the target value.
+    // Keep the recommended shortlist visible while separately reporting LDL-C.
+    if (!dialysisDependent && ldlTreatmentStatus === "untreated" && (statinRecommended || statinDiscussion)) {
+      optionsCard.hidden = false;
+      strategy.innerHTML = statinDiscussion
+        ? "<strong>Shared decision-making:</strong> ACE supports an individualised risk-benefit discussion for borderline 10-year risk, particularly with Box A risk enhancers. If the patient and clinician agree to pharmacotherapy, consider a moderate-intensity statin; this is not an automatic treatment instruction."
+        : "<strong>Risk-based treatment option:</strong> The Step 2 pathway supports the displayed statin intensity. LDL-C is assessed separately against the target below; being at or below target does not erase the risk-based treatment recommendation.";
+    }
     if (dialysisDependent) {
       decisionCard.hidden = false;
       decisionPill.textContent = "Individualise";
@@ -3285,10 +3316,6 @@
 
     decisionCard.hidden = false;
     decisionPill.textContent = ldl === targetMmol ? "At target threshold" : "Above target";
-    const statinRecommended = ["ASCVD", "FH", "Possible / suspected FH", "DM", "CKD", "SG-FRS >20%", "SG-FRS 10–20%", "LDL-C >4.9"].includes(pathway);
-    const statinDiscussion = pathway === "SG-FRS 5–<10%" && treatmentPill === "Risk-benefit discussion";
-    const lifestyleLed = pathway === "SG-FRS <5%" || (pathway === "SG-FRS 5–<10%" && !statinDiscussion);
-
     if (ldlTreatmentStatus === "untreated") {
       decisionOutput.innerHTML = ldl === targetMmol
         ? "<strong>LDL-C is exactly at the target threshold; the goal is below this value.</strong> Interpret this alongside the Step 2 pharmacotherapy recommendation; an LDL-C target is not, by itself, an automatic statin indication."
