@@ -4269,6 +4269,15 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
         document.getElementById("ascvdOther").checked = false;
       }
       state.excl[map[id]] = e.target.checked;
+      // Keep the FH-specific risk status visibly aligned with the high-risk
+      // condition flags. A selected condition is definitive "Yes" and must
+      // not require duplicate entry in the FH assessment.
+      if (id === "exclDm") {
+        document.getElementById("fhRiskDm").value = e.target.checked ? "yes" : "";
+      }
+      if (id === "exclCkd") {
+        document.getElementById("fhRiskCkd").value = e.target.checked ? "yes" : "";
+      }
       if (id === "exclFh") {
         // Keep the visible high-risk flag and detailed clinical assessment as one diagnosis state.
         document.getElementById("fhAssessmentStatus").value = e.target.checked ? "diagnosed" : "pending";
@@ -4322,7 +4331,24 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     invalidateAppliedCrclForCalculatorChange();
   });
   ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"].forEach((id) => document.getElementById(id).addEventListener("change", render));
-  ["fhRiskDm", "fhRiskCkd", "fhHistoricalGacVerified"].forEach((id) => document.getElementById(id).addEventListener("change", render));
+  ["fhRiskDm", "fhRiskCkd"].forEach((id) => {
+    document.getElementById(id).addEventListener("change", (e) => {
+      const conditionId = id === "fhRiskDm" ? "exclDm" : "exclCkd";
+      const stateKey = id === "fhRiskDm" ? "dm" : "ckd";
+      const condition = document.getElementById(conditionId);
+      // A positive FH risk selection is also a high-risk condition flag;
+      // confirmed No / Unknown clears that flag unless dialysis requires CKD.
+      if (e.target.value === "yes") {
+        condition.checked = true;
+        state.excl[stateKey] = true;
+      } else if (!(id === "fhRiskCkd" && document.getElementById("ckdDialysis").checked)) {
+        condition.checked = false;
+        state.excl[stateKey] = false;
+      }
+      render();
+    });
+  });
+  document.getElementById("fhHistoricalGacVerified").addEventListener("change", render);
   document.getElementById("fhHistoricalUntreated").addEventListener("change", () => {
     invalidateNegativeFhAssessment();
     updateDLCNDisplay();
