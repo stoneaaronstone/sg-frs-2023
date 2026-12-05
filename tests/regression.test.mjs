@@ -1905,7 +1905,7 @@ test("FH assessment appears for severe treated or untreated LDL-C, including alo
   assert.match(inlineScript, /const currentTreatedSevere = ldlTreatmentStatus === "treated"[\s\S]*?currentLdl > 4\.9/);
   assert.match(inlineScript, /const historicalLdlValid = Number\.isFinite\(untreatedLdl\) && untreatedLdl >= 0 && untreatedLdl <= 20/);
   assert.match(inlineScript, /const historicalUntreatedSevere = historicalWasUntreated && historicalLdlValid && untreatedLdl > 4\.9/);
-  assert.match(inlineScript, /!state\.excl\.fh && \(currentUntreatedSevere \|\| currentTreatedSevere \|\| historicalUntreatedSevere/);
+  assert.match(inlineScript, /const clinicianConfirmedFH = Boolean\(state\.excl\.fh \|\| fhOutcomeForTargets === "diagnosed"\);\s*const fhScreenTriggered = Boolean\(clinicianConfirmedFH \|\| currentUntreatedSevere \|\| currentTreatedSevere \|\| historicalUntreatedSevere/);
   assert.doesNotMatch(inlineScript, /!sgFrsNotApplicable && \(currentUntreatedSevere/);
   assert.match(inlineScript, /setSectionInteractiveHidden\(fhCard, !fhScreenTriggered\)/);
   assert.match(inlineScript, /if \(fhJump\) fhJump\.hidden = !fhScreenTriggered/);
