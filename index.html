@@ -1706,8 +1706,6 @@
     <div class="medication-results" id="ldlDecisionOutput" aria-live="polite">Enter LDL-C and treatment status to interpret the result against the recommended target.</div>
   </section>
 
-<div class="next-action-highlight" id="rxActionHighlight" role="status" aria-live="polite" hidden></div>
-
  <section class="card treatment-options-card" id="treatmentOptionsCard" hidden>
     <div class="field-header">
       <span class="field-title">Treatment Options</span>
@@ -1772,6 +1770,8 @@
   <div class="renal-box pending" id="selectedTreatmentSummary" hidden aria-live="polite"><strong>Recommended treatment option:</strong> <span id="selectedTreatmentSummaryText"></span></div>
   </section>
   
+  <div class="next-action-highlight" id="rxActionHighlight" role="status" aria-live="polite" hidden></div>
+
   <div class="clinical-recommendation-details" id="clinicalRecommendationBottom" hidden></div>
   </section>
 
@@ -2475,9 +2475,10 @@
     const drug = document.getElementById("treatmentMedication")?.value || "";
     const current = document.getElementById("currentStatin")?.value || "";
     const dialysisDependent = document.getElementById("ckdDialysis")?.checked === true;
-    const statinNeedsCrcl = [drug, current].some(statin =>
-      ["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"].includes(statin)
-    );
+    // Either the current regimen OR the proposed alternative must reveal the shared calculator.
+    // Dialysis remains a separate pathway and suppresses non-dialysis CrCl prompts.
+    const renalRelevantStatins = new Set(["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"]);
+    const statinNeedsCrcl = renalRelevantStatins.has(drug) || renalRelevantStatins.has(current);
     // Dialysis is a separate clinical pathway: do not prompt for Cockcroft–Gault CrCl to apply non-dialysis statin thresholds.
     // The TG/fibrate workflow is also suppressed here; dialysis-specific prescribing requires specialist review.
     const context = dialysisDependent ? "" : statinNeedsCrcl ? "statin" : tgNeedsCrcl ? "tg" : "";
@@ -2578,7 +2579,7 @@
     if (refreshRecommendation) {
       medWrap.hidden = allowed.length === 0;
       if (medicationLabel) medicationLabel.textContent = ldlTreatmentStatus === "treated"
-        ? "Alternative statin (same or higher intensity)"
+        ? "Equivalent-intensity alternative (or higher if pathway requires)"
         : "Recommended statin options";
       intensityPill.textContent = currentStatinIntensity === "high" ? "High intensity" :
         currentStatinIntensity === "moderate" ? "Moderate intensity" : "No automatic statin shortlist";
@@ -2594,7 +2595,7 @@
           : /risk-benefit discussion/i.test(treatmentPill || "")
             ? "The recommendation is to discuss the potential benefits and risks. Moderate-intensity options are shown to support that discussion, not as an automatic treatment instruction."
             : ldlTreatmentStatus === "treated"
-              ? "For an above-target treated patient, the options below are equivalent- or higher-intensity alternatives to the recorded regimen. A lower-intensity substitution is not offered."
+              ? "Dose optimisation of the current statin remains the primary suggested step where appropriate. The options below are also valid equivalent-intensity alternatives (or higher when required by the pathway); lower-intensity substitutions are not offered."
               : "The recommendation supports at least moderate-intensity statin therapy. Select an appropriate option below.";
       }
       const allowedMarkup = '<option value="">Select statin…</option>' + allowed.map(v=>'<option value="'+v+'">'+STATIN_LABELS[v]+'</option>').join("");
@@ -3529,7 +3530,7 @@
           ? "<strong>Suggested next step:</strong> The selected interaction limits the current statin below the high-intensity range. Consider an alternative high-intensity statin with a suitable interaction profile or specialist review; verify renal and local product restrictions before selecting an alternative."
           : "<strong>Suggested next step:</strong> The recorded statin is not a high-intensity option at this dose. If higher-intensity therapy is required and tolerated, consider an alternative high-intensity statin with a suitable interaction profile, subject to renal and local product restrictions.";
       }
-      strategy.innerHTML += " An equivalent- or higher-intensity alternative statin may also be selected from the options below, if clinically appropriate; lower-intensity substitutions are not suggested.";
+      strategy.innerHTML += " A same-intensity alternative statin is also a valid option from the selector (or a higher-intensity option when required by the pathway), if clinically appropriate. Lower-intensity substitutions are not offered.";
       optionsCard.hidden = false;
       decisionOutput.innerHTML = "<strong>The current regimen may not yet meet the intensity recommended for this risk pathway.</strong> Optimise to a high-intensity or maximally tolerated statin, where appropriate, before treating the regimen as maximised.";
       return;
