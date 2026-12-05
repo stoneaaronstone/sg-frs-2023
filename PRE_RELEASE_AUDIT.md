@@ -4,15 +4,15 @@
 **Candidate version:** v1.9.4  
 **Assessment date:** 5 December 2026  
 **Candidate branch:** `fix/clinical-routing-and-renal-boundaries`  
-**Candidate code commit:** `9e702a3e5a9244ac7cd8ba0228f67b9b7599bd70`  
+**Candidate code commit:** `d793008c510971ec630aa4e88c9ebb89b673975f`  
 **Pull request:** [#5](https://github.com/stoneaaronstone/sg-frs-2023/pull/5)  
 **Release status:** candidate; not yet merged, tagged or published.
 
 ## 1. Executive disposition
 
-The v1.9.4 candidate has completed a project-maintainer source-to-implementation review across the clinical pathways listed below. Identified implementation and documentation gaps were corrected, and the complete automated regression suite passed **202/202 tests** on code commit `9e702a3e5a9244ac7cd8ba0228f67b9b7599bd70`, including same-statin dose-floor enforcement, matched atorvastatin / rosuvastatin high-intensity dose pairs, conditional rosuvastatin 40 mg Asian / renal review, and the existing clinical workflow coverage.
+The v1.9.4 candidate has completed a project-maintainer source-to-implementation review across the clinical pathways listed below. Identified implementation and documentation gaps were corrected, and the complete automated regression suite passed **202/202 tests** on code commit `d793008c510971ec630aa4e88c9ebb89b673975f`, including same-statin dose-floor enforcement, matched atorvastatin / rosuvastatin high-intensity dose pairs, conditional rosuvastatin 40 mg Asian / renal review, and the existing clinical workflow coverage.
 
-- **Regression workflow:** [run 47535300968](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47535300968) — Node.js 24, 202 passed, 0 failed on code commit `9e702a3e5a9244ac7cd8ba0228f67b9b7599bd70`.
+- **Regression workflow:** [run 47535671608](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47535671608) — Node.js 24, 202 passed, 0 failed on code commit `d793008c510971ec630aa4e88c9ebb89b673975f`.
 - **Source register:** [SOURCES.md](./SOURCES.md), reviewed 5 December 2026.
 - **Clinical specification:** [docs/clinical-workflow.md](./docs/clinical-workflow.md).
 - **Validation scope:** [docs/validation.md](./docs/validation.md).
@@ -59,9 +59,9 @@ The review used the method retained for the main application: identify the curre
 
 ## 4. Automated test evidence
 
-**Exact code SHA tested:** `9e702a3e5a9244ac7cd8ba0228f67b9b7599bd70`
+**Exact code SHA tested:** `d793008c510971ec630aa4e88c9ebb89b673975f`
 
-**Workflow:** [47535300968](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47535300968)
+**Workflow:** [47535671608](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47535671608)
 
 | Metric | Result |
 |---|---:|
