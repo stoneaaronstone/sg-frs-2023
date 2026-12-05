@@ -2546,6 +2546,7 @@
     const dialysisDependent = document.getElementById("ckdDialysis")?.checked === true;
     // A stored CrCl must not trigger non-dialysis renal thresholds once dialysis-dependent status is selected.
     const crclValid = !dialysisDependent && Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
+    const renalAssessmentRequired = Boolean(state.excl?.ckd && !dialysisDependent && !crclValid && ["rosuvastatin", "pitavastatin", "lovastatin"].includes(drug));
     const crclExact = state.crclExact || decimalToFraction(String(state.crcl));
     const pitavaBelow15 = crclValid && compareFractionToInteger(crclExact, 15) < 0;
     const pitavaAtOrBelow60 = crclValid && compareFractionToInteger(crclExact, 60) <= 0;
@@ -2733,11 +2734,12 @@
     renalBox.innerHTML = renalHtml;
     renalBox.hidden = !renalHtml.trim();
 
-    doseSelect.disabled = Boolean(drug && (interactionRule.blocked || doses.length === 0));
+    doseSelect.disabled = Boolean(drug && (interactionRule.blocked || doses.length === 0 || renalAssessmentRequired));
     const doseStatus = document.getElementById("treatmentDoseStatus");
     const dosePill = document.getElementById("treatmentDosePill");
     if (!drug) { doseStatus.textContent = "Select a statin to view dose options."; dosePill.textContent = "Awaiting selection"; }
     else if (dialysisDependent) { doseStatus.textContent = pitava ? "Dialysis-dependent CKD: ACE renal table excludes dialysis. Current Singapore Livalo product information specifies 1 mg/day initially and a maximum of 2 mg/day in haemodialysis; verify the exact product and individualise with specialist input." : "Dialysis-dependent CKD: non-dialysis CrCl dose bands are not applied. Individualise statin choice and dose with renal / cardiovascular specialist input and current product information."; dosePill.textContent = pitava ? "Product-specific renal limit" : "Individualise (dialysis)"; }
+    else if (renalAssessmentRequired) { doseStatus.textContent = "CKD is selected and CrCl is missing or invalid. Verify renal function and the exact product-specific renal metric before selecting or changing this statin. This tool does not infer eGFR from CrCl."; dosePill.textContent = "Renal review required"; }
     else if (pitava && !crclValid) { doseStatus.textContent = "CrCl not entered. Verify renal function before titrating pitavastatin; 4 mg is appropriate only when CrCl is confirmed above 60 mL/min. At CrCl 15–60 mL/min, maximum 2 mg/day; below 15 mL/min, seek product-specific / specialist advice."; dosePill.textContent = "Renal check required"; }
     else if (rosu && !crclValid) { doseStatus.textContent = "CrCl not entered or valid. Verify renal function before selecting rosuvastatin above 20 mg/day; doses above 20 mg/day are only within the renal dose band when CrCl is ≥60 mL/min."; dosePill.textContent = "Renal check required for >20 mg"; }
     else if (rosu && state.crclBand === "lt30") { doseStatus.textContent = "Contraindicated: ACE Supplement 1 lists rosuvastatin as contraindicated at CrCl below 30 mL/min. No dose options are offered."; dosePill.textContent = "Contraindicated"; }
@@ -3250,6 +3252,7 @@
       }
     }
     const pitavastatinCrclUnassessed = statin === "pitavastatin" && (!Number.isFinite(renalCrcl) || renalCrcl <= 0);
+    const renalAssessmentMissing = !Number.isFinite(renalCrcl) || renalCrcl <= 0;
     if (statin === "none") {
       if (ezetimibe) {
         decisionOutput.innerHTML = "<strong>Ezetimibe monotherapy is recorded; this is not the same as no lipid-lowering therapy.</strong> ACE reserves ezetimibe monotherapy for a minority unable to tolerate even the lowest statin dose, after systematic assessment. Confirm the statin history, adherence and tolerability before deciding the next step.";
@@ -3281,6 +3284,15 @@
       const interactionDetails = interactionRule.notes.join(" ");
       decisionOutput.innerHTML = "<strong>ACE interaction review required:</strong> " + (interactionDetails || "The selected statin–medicine combination is listed as avoid / contraindicated in ACE Supplement 1.") + " Do not follow the routine titration pathway while this combination is selected; review an alternative statin or temporary interruption as appropriate.";
       strategy.innerHTML = "<strong>Safety review required:</strong> Resolve the selected statin–medicine interaction before continuing the optimisation pathway. The treatment selector remains available for review of alternatives.";
+      optionsCard.hidden = false;
+      return;
+    }
+    if (typeof state !== "undefined" && state.excl?.ckd && renalAssessmentMissing && ["rosuvastatin", "lovastatin"].includes(statin)) {
+      const renalMessage = statin === "rosuvastatin"
+        ? "Rosuvastatin is contraindicated at CrCl <30 mL/min and is limited to 20 mg/day at CrCl 30–59 mL/min; doses above 20 mg/day require CrCl ≥60 mL/min."
+        : "Lovastatin requires caution with doses above 20 mg/day when CrCl is <30 mL/min.";
+      decisionOutput.innerHTML = "<strong>Known CKD with renal function not assessed:</strong> " + renalMessage + " Do not use the automatic dose-optimisation pathway until the required renal assessment and exact product information have been reviewed.";
+      strategy.innerHTML = "<strong>Next step:</strong> Verify Cockcroft–Gault CrCl or the renal metric specified by the exact product information. This tool does not infer eGFR from CrCl. If renal function cannot be confirmed, consider a suitable alternative with no corresponding renal dose restriction after clinical review.";
       optionsCard.hidden = false;
       return;
     }
