@@ -2141,7 +2141,11 @@
         (ldlTreatmentStatus === "untreated" || ldlTreatmentStatus === "treated")) ||
       (historicalUntreated && Number.isFinite(historicalLdl) && historicalLdl >= 0 && historicalLdl <= 20 && historicalLdl > 4.9) ||
       deriveDlcNTriggeredFH();
-    fhExpanded = resolveFhExpanded(autoTriggered, state.excl.fh, fhManualOverride);
+    const clinicianConfirmedFH = Boolean(
+      state.excl.fh ||
+      document.getElementById("fhAssessmentStatus")?.value === "diagnosed"
+    );
+    fhExpanded = resolveFhExpanded(autoTriggered, clinicianConfirmedFH, fhManualOverride);
     return fhExpanded;
   }
 
@@ -2976,8 +2980,12 @@
     const historicalUntreatedSevere = historicalWasUntreated && historicalLdlValid && untreatedLdl > 4.9;
     // A high on-treatment LDL-C prompts FH / secondary-cause review, but is never
     // substituted for an untreated value in DLCN scoring. Historical GAC eligibility is assessed separately.
-    // Confirmed FH enters management directly; do not reopen the diagnostic screening / DLCN workflow.
-    const fhScreenTriggered = Boolean(!state.excl.fh && (currentUntreatedSevere || currentTreatedSevere || historicalUntreatedSevere || possibleOrHigherFH || fhManualOverride === true));
+    // The risk-assessment panel currently lives inside the FH assessment card.
+    // Keep that parent mounted and expanded after clinical confirmation; hiding
+    // the screening card here also hides the required FH management fields.
+    const fhOutcomeForTargets = document.getElementById("fhAssessmentStatus")?.value || "pending";
+    const clinicianConfirmedFH = Boolean(state.excl.fh || fhOutcomeForTargets === "diagnosed");
+    const fhScreenTriggered = Boolean(clinicianConfirmedFH || currentUntreatedSevere || currentTreatedSevere || historicalUntreatedSevere || possibleOrHigherFH || fhManualOverride === true);
     const fhCard = document.getElementById("severeLdlCard");
     const fhBanner = document.getElementById("fhScreenBanner");
     setSectionInteractiveHidden(fhCard, !fhScreenTriggered);
@@ -2985,7 +2993,6 @@
     const fhJump = document.getElementById("workflowFhJump");
     if (fhJump) fhJump.hidden = !fhScreenTriggered;
     const dlcnSuggestsFH = Boolean(possibleOrHigherFH);
-    const fhOutcomeForTargets = document.getElementById("fhAssessmentStatus")?.value || "pending";
     const fhPathwayActive = Boolean(!state.excl.ascvd && (state.excl.fh || fhOutcomeForTargets === "diagnosed" || (possibleOrHigherFH && fhOutcomeForTargets !== "not-diagnosed")));
     const fhRiskAssessment = document.getElementById("fhRiskAssessment");
     const exactCurrentAge = Number((document.getElementById("sharedCurrentAge")?.value || "").trim());
