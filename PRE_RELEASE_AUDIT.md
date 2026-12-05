@@ -4,7 +4,7 @@
 **Candidate version:** v1.9.4  
 **Assessment date:** 5 December 2026  
 **Candidate branch:** `fix/clinical-routing-and-renal-boundaries`  
-**Candidate commit:** `a595f4d04949a58f1cdf48a5a9633668484ee9d5`  
+**Candidate commit:** `ac7fb313b79b221087f6490fb14bffae53b55edd`  
 **Pull request:** [#5](https://github.com/stoneaaronstone/sg-frs-2023/pull/5)  
 **Release status:** candidate; not yet merged, tagged or published.
 
@@ -12,7 +12,7 @@
 
 The v1.9.4 candidate has completed a project-maintainer source-to-implementation review across the clinical pathways listed below. Identified implementation and documentation gaps were corrected, and the complete automated regression suite passed **201/201 tests** on the current candidate, including the medication-plan hierarchy, equivalent-intensity alternative options, current / proposed renal-sensitive statin CrCl visibility, and the separate patient-demographics section.
 
-- **Regression workflow:** [run 47533170584](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47520058268) — Node.js 24, 201 passed, 0 failed on candidate commit `acf1f4f46f08c8da42519a6e17c7de33f97b4e8d`.
+- **Regression workflow:** [run 47533269661](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47520058268) — Node.js 24, 201 passed, 0 failed on candidate commit `acf1f4f46f08c8da42519a6e17c7de33f97b4e8d`.
 - **Source register:** [SOURCES.md](./SOURCES.md), reviewed 5 December 2026.
 - **Clinical specification:** [docs/clinical-workflow.md](./docs/clinical-workflow.md).
 - **Validation scope:** [docs/validation.md](./docs/validation.md).
