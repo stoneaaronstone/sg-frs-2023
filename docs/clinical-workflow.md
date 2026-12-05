@@ -109,11 +109,13 @@ The application encodes the following Singapore target prompts. FH targets are t
 | SG-FRS 5–<10% | <3.4 mmol/L |
 | SG-FRS <5% | Ideal <3.4 mmol/L; lifestyle first, statin generally not needed. If LDL-C remains >4.1 mmol/L despite intensive lifestyle changes, consider a risk-benefit discussion. |
 
-Possible / probable / definite DLCN FH activates the FH-oriented treatment pathway while clinical assessment is pending; this is not an automated clinical diagnosis. The recommendation card highlights the current medication action (e.g. statin optimisation, ezetimibe add-on, or PCSK9 / specialist consideration) so it is visible without searching through explanatory text.
+Possible / probable / definite DLCN FH activates the FH-oriented treatment pathway while clinical assessment is pending; this is not an automated clinical diagnosis. The final blue medication summary is placed after the treatment and medication-safety sections so the clinician can review one consolidated next step at the end of the workflow.
 
-The tool distinguishes current treatment status, treatment duration and LDL-C target attainment. A stable-treatment interval is used as an operational prompt; it is not presented as a universal guideline-mandated waiting period.
+The summary is generated from the active pathway and the treatment optimiser's current decision. For an untreated patient in an FH pathway, it presents atorvastatin 40 mg once daily as a practical high-intensity starting option, subject to contraindications, interactions and tolerability review. It advises considering ezetimibe 10 mg once daily if LDL-C remains above the individualised target despite a maximally tolerated statin. A clinician-selected statin and dose take precedence in the summary.
 
-The treatment optimiser can prompt review of statin intensity, adherence, tolerance and ezetimibe. It does not prescribe a drug or dose. CKD requires low-dose initiation and cautious titration, with drug-specific renal review.
+For treated patients, the summary reflects the recorded statin, dose, ezetimibe use, treatment-trial adequacy and applicable renal / interaction checks. It must not recommend stepping down to a lower dose (for example, atorvastatin 40 mg when atorvastatin 80 mg is already recorded). When a patient is already taking a maximally tolerated high-intensity statin, the usual oral next step is ezetimibe if not already used; if statin plus ezetimibe is already optimised and LDL-C remains above target, use the pathway-specific specialist / shared-care recommendation. Do not imply that switching to rosuvastatin is automatically more potent or appropriate: check CrCl, Asian dosing guidance, interactions and local product information before any clinician-led switch.
+
+The tool distinguishes current treatment status, treatment duration and LDL-C target attainment. A stable-treatment interval is used as an operational prompt; it is not presented as a universal guideline-mandated waiting period. These are clinical decision-support suggestions, not prescriptions; the treating clinician confirms the regimen and dose. CKD requires drug-specific renal review and cautious titration.
 
 ## 7. Renal assessment and medicine safeguards
 
