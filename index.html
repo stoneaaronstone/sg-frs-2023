@@ -3287,11 +3287,18 @@
       optionsCard.hidden = false;
       return;
     }
-    if (typeof state !== "undefined" && state.excl?.ckd && renalAssessmentMissing && ["rosuvastatin", "lovastatin"].includes(statin)) {
+    const knownCkd = typeof state !== "undefined" && Boolean(state.excl?.ckd);
+    const renalDoseReviewRequired = renalAssessmentMissing && (
+      (knownCkd && ["rosuvastatin", "lovastatin"].includes(statin)) ||
+      (statin === "rosuvastatin" && currentDose > 20) ||
+      (statin === "lovastatin" && currentDose > 20)
+    );
+    if (renalDoseReviewRequired) {
       const renalMessage = statin === "rosuvastatin"
         ? "Rosuvastatin is contraindicated at CrCl <30 mL/min and is limited to 20 mg/day at CrCl 30–59 mL/min; doses above 20 mg/day require CrCl ≥60 mL/min."
         : "Lovastatin requires caution with doses above 20 mg/day when CrCl is <30 mL/min.";
-      decisionOutput.innerHTML = "<strong>Known CKD with renal function not assessed:</strong> " + renalMessage + " Do not use the automatic dose-optimisation pathway until the required renal assessment and exact product information have been reviewed.";
+      const heading = knownCkd ? "Known CKD with renal function not assessed:" : "Renal eligibility for the current dose is not established:";
+      decisionOutput.innerHTML = "<strong>" + heading + "</strong> " + renalMessage + " Do not use the automatic dose-optimisation pathway until the required renal assessment and exact product information have been reviewed.";
       strategy.innerHTML = "<strong>Next step:</strong> Verify Cockcroft–Gault CrCl or the renal metric specified by the exact product information. This tool does not infer eGFR from CrCl. If renal function cannot be confirmed, consider a suitable alternative with no corresponding renal dose restriction after clinical review.";
       optionsCard.hidden = false;
       return;
