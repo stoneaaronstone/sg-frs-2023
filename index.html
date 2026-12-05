@@ -1706,7 +1706,9 @@
     <div class="medication-results" id="ldlDecisionOutput" aria-live="polite">Enter LDL-C and treatment status to interpret the result against the recommended target.</div>
   </section>
 
-<section class="card treatment-options-card" id="treatmentOptionsCard" hidden>
+<div class="next-action-highlight" id="rxActionHighlight" role="status" aria-live="polite" hidden></div>
+
+ <section class="card treatment-options-card" id="treatmentOptionsCard" hidden>
     <div class="field-header">
       <span class="field-title">Treatment Options</span>
       <span class="pt-pill" id="treatmentIntensityPill">Awaiting recommendation</span>
@@ -1714,7 +1716,7 @@
     <p class="field-note">Select a statin, review the dose options and check the safety panel.</p>
     <div class="medication-results" id="treatmentStrategyOutput" aria-live="polite">Complete the LDL-C and treatment-status assessment to generate next-step options.</div>
     <div id="treatmentMedicationWrap" hidden>
-      <label class="mini-lbl" for="treatmentMedication">Recommended statin options</label>
+      <label class="mini-lbl" id="treatmentMedicationLabel" for="treatmentMedication">Recommended statin options</label>
       <select id="treatmentMedication"><option value="">Select statin…</option></select>
     </div>
     <div class="helper-note" id="treatmentChoiceNote" aria-live="polite">Complete the assessment to generate treatment options.</div>
@@ -1769,7 +1771,7 @@
   </div>
   <div class="renal-box pending" id="selectedTreatmentSummary" hidden aria-live="polite"><strong>Recommended treatment option:</strong> <span id="selectedTreatmentSummaryText"></span></div>
   </section>
-  <div class="next-action-highlight" id="rxActionHighlight" role="status" aria-live="polite" hidden></div>
+  
   <div class="clinical-recommendation-details" id="clinicalRecommendationBottom" hidden></div>
   </section>
 
@@ -2565,6 +2567,7 @@
     const medCard = document.getElementById("medicationSafetyCard");
     const selectedInteractionMedicines = Array.from(document.querySelectorAll("#interactionMedicines input:checked")).map((input) => input.value);
     const note = document.getElementById("treatmentChoiceNote");
+    const medicationLabel = document.getElementById("treatmentMedicationLabel");
     const intensityPill = document.getElementById("treatmentIntensityPill");
     const renalBox = document.getElementById("rosuRenalBox");
     const priorDrug = medSelect.value;
@@ -2574,6 +2577,9 @@
 
     if (refreshRecommendation) {
       medWrap.hidden = allowed.length === 0;
+      if (medicationLabel) medicationLabel.textContent = ldlTreatmentStatus === "treated"
+        ? "Alternative statin (same or higher intensity)"
+        : "Recommended statin options";
       intensityPill.textContent = currentStatinIntensity === "high" ? "High intensity" :
         currentStatinIntensity === "moderate" ? "Moderate intensity" : "No automatic statin shortlist";
       if (!allowed.length) {
@@ -2587,7 +2593,9 @@
           ? "The recommendation supports a high-intensity or maximally tolerated statin. Select an option below."
           : /risk-benefit discussion/i.test(treatmentPill || "")
             ? "The recommendation is to discuss the potential benefits and risks. Moderate-intensity options are shown to support that discussion, not as an automatic treatment instruction."
-            : "The recommendation supports at least moderate-intensity statin therapy. Select an appropriate option below.";
+            : ldlTreatmentStatus === "treated"
+              ? "For an above-target treated patient, the options below are equivalent- or higher-intensity alternatives to the recorded regimen. A lower-intensity substitution is not offered."
+              : "The recommendation supports at least moderate-intensity statin therapy. Select an appropriate option below.";
       }
       const allowedMarkup = '<option value="">Select statin…</option>' + allowed.map(v=>'<option value="'+v+'">'+STATIN_LABELS[v]+'</option>').join("");
       const existingValues = Array.from(medSelect.options).map(option => option.value);
@@ -3521,6 +3529,7 @@
           ? "<strong>Suggested next step:</strong> The selected interaction limits the current statin below the high-intensity range. Consider an alternative high-intensity statin with a suitable interaction profile or specialist review; verify renal and local product restrictions before selecting an alternative."
           : "<strong>Suggested next step:</strong> The recorded statin is not a high-intensity option at this dose. If higher-intensity therapy is required and tolerated, consider an alternative high-intensity statin with a suitable interaction profile, subject to renal and local product restrictions.";
       }
+      strategy.innerHTML += " An equivalent- or higher-intensity alternative statin may also be selected from the options below, if clinically appropriate; lower-intensity substitutions are not suggested.";
       optionsCard.hidden = false;
       decisionOutput.innerHTML = "<strong>The current regimen may not yet meet the intensity recommended for this risk pathway.</strong> Optimise to a high-intensity or maximally tolerated statin, where appropriate, before treating the regimen as maximised.";
       return;
@@ -3532,6 +3541,7 @@
       strategy.innerHTML = ezetimibe
         ? "<strong>Suggested next step:</strong> Ezetimibe is already in use. Consider optimising the current statin to the maximally tolerated / guideline-appropriate dose before considering further escalation."
         : "<strong>Suggested next step:</strong> Consider increasing " + names[statin] + " from " + currentDose + " mg to " + nextDose + " mg daily, if tolerated and appropriate. Recheck LDL-C after the dose change; add ezetimibe if the target remains unmet.";
+      strategy.innerHTML += " An equivalent-intensity alternative statin may also be selected from the options below, if clinically appropriate; the selector excludes lower-intensity substitutions.";
       optionsCard.hidden = false;
       decisionOutput.innerHTML = "<strong>LDL-C remains above target despite treatment.</strong> The recorded statin dose is below the app's usual dose ceiling. Check adherence, tolerability, renal / hepatic function and interactions before titration." + (pitavastatinCrclUnassessed ? " CrCl has not been entered, so renal-dose adjustment has not been assessed; ACE Supplement 1 limits pitavastatin to 2 mg/day at CrCl 15–60 mL/min." : "");
       return;
@@ -4343,7 +4353,8 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   }));
   document.getElementById("currentStatin").addEventListener("change", () => {
     currentTherapyDuration = null;
-    
+    // Reveal renal assessment immediately when a renal-sensitive current statin is selected.
+    updateCrclContext();
     updateCurrentStatinDoseOptions();
     render();
     updateCrclContext();
@@ -4357,9 +4368,9 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   document.getElementById("currentHighIntensityNotTolerated").addEventListener("change", () => { currentTherapyDuration = null; render(); });
   document.getElementById("treatmentMedication").addEventListener("change", () => {
     document.getElementById("treatmentDose").value = "";
-    
+    // Re-evaluate CrCl immediately when the proposed statin changes.
+    updateCrclContext();
     updateTreatmentControls();
-    // Re-evaluate contextual CrCl visibility immediately after the selected agent changes.
     updateCrclContext();
     updatePrimaryMedicationActionHighlight(document.getElementById("rxActionHighlight")?.dataset.pathway || "");
   });
