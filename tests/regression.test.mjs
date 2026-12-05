@@ -778,7 +778,7 @@ test("dialysis status is treated as CKD for pathway routing and FH/DM risk asses
   assert.match(renderSource, /if \(ckdPathway\) activeExcls\.push\("CKD"\)/);
   assert.match(renderSource, /else if \(ckdPathway\)/);
   assert.match(renderSource, /const dmComplicated = document\.getElementById\("dmAdditionalRisk"\)\.checked \|\| ckdPathway/);
-  assert.match(renderSource, /const hasAdditionalRisk = state\.excl\.dm \|\| ckdPathway/);
+  assert.match(renderSource, /const hasAdditionalRisk = dmPresent \|\| ckdPresent \|\| fhSmoking === "yes"/);
   assert.match(renderSource, /const recommendationReady = Boolean\(state\.excl\.ascvd \|\| isFH \|\| state\.excl\.dm \|\| ckdPathway/);
   assert.match(renderSource, /if \(dialysisDependent\) \{[\s\S]*?if \(pathway === "CKD"\)[\s\S]*?targetMmol = null/);
 });
@@ -814,10 +814,10 @@ test("FH and severe-LDL thresholds remain explicitly represented", () => {
 });
 
 test("reset clears FH risk-assessment controls and clinician confirmation", () => {
-  for (const id of ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis", "fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalUntreated", "fhHistoricalGacVerified"]) {
+  for (const id of ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis", "fhRiskDm", "fhRiskCkd", "fhHistoricalUntreated", "fhHistoricalGacVerified"]) {
     assert.ok(inlineScript.includes('"' + id + '"'), id + " should be included in reset logic");
   }
-  assert.match(inlineScript, /\["fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalGacVerified"\]/);
+  assert.match(inlineScript, /\["fhRiskDm", "fhRiskCkd", "fhHistoricalGacVerified"\]/);
   assert.match(inlineScript, /document\.getElementById\("fhAssessmentStatus"\)\.value = "pending"/);
   assert.match(inlineScript, /document\.getElementById\("fhAssessmentStatus"\)\.addEventListener\("change"/);
   assert.match(inlineScript, /"ascvdAcs", "ascvdOther"[\s\S]*?\.forEach/);
@@ -1995,6 +1995,12 @@ test("lovastatin 80 mg remains an ACE-listed dose; CrCl below 30 surfaces cautio
 
 test("FH lower-intensity target does not require routine subclinical atherosclerosis imaging", () => {
   assert.match(inlineScript, /riskFactorAssessmentComplete = fhSmoking !== "" && fhHypertension !== ""/);
+  assert.match(inlineScript, /const fhDm = document\.getElementById\("fhRiskDm"\)\.value/);
+  assert.match(inlineScript, /const fhCkd = document\.getElementById\("fhRiskCkd"\)\.value/);
+  assert.match(inlineScript, /Unknown is neither positive nor negative/);
+  assert.match(inlineScript, /If all additional risk factors are confirmed absent/);
+  assert.match(html, /id="fhRiskDm"[\s\S]*?Unknown \/ not assessed[\s\S]*?No — confirmed absent[\s\S]*?Yes — present/);
+  assert.match(html, /id="fhRiskCkd"[\s\S]*?Unknown \/ not assessed[\s\S]*?No — confirmed absent[\s\S]*?Yes — present/);
   assert.doesNotMatch(inlineScript, /riskFactorAssessmentComplete =[^;]*fhSubclinicalAtherosclerosis !== ""/);
   assert.match(inlineScript, /Subclinical atherosclerosis investigation is not required routinely/);
   assert.match(sources, /A minimum known DLCN score ≥3 triggers clinical assessment, not an automatic diagnosis/);
