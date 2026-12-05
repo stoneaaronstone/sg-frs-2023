@@ -2038,7 +2038,7 @@
   };
 
   const ACE_STATIN_DOSES = {
-    high: "Atorvastatin 40–80 mg daily; ACE Table 1 lists rosuvastatin 20–40 mg daily as high-intensity. This Singapore-focused aid offers 20 mg as the routine option: ACE advises Asian patients to start at 5 mg, maintain up to 20 mg, and use higher doses only with caution / specialist oversight.",
+    high: "Atorvastatin 40–80 mg daily; ACE Table 1 lists rosuvastatin 20–40 mg daily as high-intensity. Rosuvastatin doses above 20 mg require confirmation of renal eligibility and, in Asian patients, an individualised benefit–risk review.",
     moderate: "Atorvastatin 10–20 mg daily; Rosuvastatin 5–10 mg daily; Pitavastatin 1–4 mg daily; Pravastatin 40 mg daily (verify current Singapore product information); Simvastatin 20–40 mg daily; Lovastatin 40–80 mg daily with evening meal (30–49% LDL-C reduction; avoid simvastatin 80 mg)"
   };
 
@@ -2453,7 +2453,7 @@
   }
   const STATIN_LABELS = { atorvastatin:"Atorvastatin", rosuvastatin:"Rosuvastatin", pitavastatin:"Pitavastatin", pravastatin:"Pravastatin", simvastatin:"Simvastatin", lovastatin:"Lovastatin" };
   const STATIN_DOSE_OPTIONS = {
-    high: { atorvastatin:["40 mg once daily","80 mg once daily"], rosuvastatin:["20 mg once daily","40 mg once daily (ACE high-intensity; >20 mg requires caution / specialist review in Asian patients)"] },
+    high: { atorvastatin:["40 mg once daily","80 mg once daily"], rosuvastatin:["20 mg once daily","40 mg once daily (high-intensity)"] },
     moderate: {
       atorvastatin:["10 mg once daily","20 mg once daily"], rosuvastatin:["5 mg once daily","10 mg once daily"],
       pitavastatin:["1 mg once daily","2 mg once daily","4 mg once daily"], pravastatin:["40 mg once daily"],
@@ -2721,8 +2721,8 @@
         renalClass = "danger";
         renalHtml = "<strong>Contraindication:</strong> CrCl &lt;30 mL/min — ACE Supplement 1 lists rosuvastatin as contraindicated. No rosuvastatin dose options are offered when this CrCl is entered. Select an alternative only after checking its renal dosing and current Singapore product information; seek specialist / pharmacy advice where appropriate.";
       } else if (!rosuvastatin40Selected) {
-        // The >20 mg / Asian caution is shown only when the 40 mg option is selected.
-        renalHtml = "";
+        renalClass = "pending";
+        renalHtml = "<strong>Rosuvastatin renal assessment:</strong> CrCl ≥60 mL/min. The renal restriction does not cap the dose at 20 mg/day; 20 mg and 40 mg are available when supported by the treatment-intensity pathway. For Asian patients, the additional 40 mg caution appears only if 40 mg is selected.";
       } else if (!crclValid) {
         renalHtml = "<strong>Rosuvastatin 40 mg — renal / Asian review required:</strong> CrCl has not been entered or validated. Confirm CrCl ≥60 mL/min before considering 40 mg; CrCl 30–59 mL/min limits the dose to 20 mg/day and CrCl &lt;30 mL/min is a contraindication. For Asian patients, ACE advises an initial dose of 5 mg/day and routine maintenance up to 20 mg/day; 40 mg requires caution and specialist-led individualisation.";
       } else if (state.crclBand === "30to59") {
