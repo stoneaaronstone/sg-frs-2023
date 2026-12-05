@@ -10,7 +10,7 @@ A browser-based clinical decision-support tool for Singapore cardiovascular risk
 ## Open the application
 
 - **Live application:** https://stoneaaronstone.github.io/sg-frs-2023/
-- **v1.9.4 feature preview (test only):** https://raw.githack.com/stoneaaronstone/sg-frs-2023/3dc87af20f68116fd1123c9ba2e9caf84877c6c3/preview/v1.9.4/index.html
+- **v1.9.4 feature preview (test only):** https://raw.githack.com/stoneaaronstone/sg-frs-2023/a595f4d04949a58f1cdf48a5a9633668484ee9d5/preview/v1.9.4/index.html
 - **Source repository:** https://github.com/stoneaaronstone/sg-frs-2023
 - **Privacy notice:** [privacy.html](./privacy.html)
 
@@ -19,6 +19,7 @@ The live site is deployed from `main`. A feature-branch preview is not the publi
 ## What it supports
 
 - SG-FRS-2023 10-year coronary heart disease risk estimation for supported Chinese, Malay and Indian adults aged 20–79.
+- Separate patient-demographics section for exact age and biological sex, followed by existing high-risk-condition screening.
 - Condition-first routing for established ASCVD, diabetes, CKD, severe LDL-C and FH assessment.
 - Dutch Lipid Clinic Network (DLCN) scoring with explicit untreated-LDL handling and clinician-recorded FH outcomes.
 - MOH Genomic Assessment Centre (GAC) referral prompts, including documented historical LDL-C, report verification and subsidy caveats.
