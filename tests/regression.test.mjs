@@ -89,6 +89,12 @@ test("FH pathway explains specialist referral, GAC genetic-testing criteria and 
   assert.match(html, /cascade testing of first-degree biological relatives/);
 });
  
+test("FH genetic testing does not replace clinical diagnosis or exclude FH when negative", () => {
+  assert.match(html, /A negative genetic panel does not exclude clinical FH/);
+  assert.match(html, /Do not score a variant of uncertain significance \(VUS\)/);
+  assert.match(html, /genetic confirmation is not required/);
+});
+
 test("ACE FH target resolver covers exact age and additional-risk boundaries without assuming unassessed risk is absent", () => {
   const { functions } = loadFunctions(["resolveAceFhTarget"]);
   const cases = [
