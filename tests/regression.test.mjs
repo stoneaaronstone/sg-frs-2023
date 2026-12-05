@@ -1195,11 +1195,14 @@ test("final FH medication summary gives an actionable untreated option and follo
   assert.doesNotMatch(elements.rxActionHighlight.innerHTML, /atorvastatin 40 mg once daily/i);
 });
 
-test("recommended medication plan precedes clinical guidance and safety notes", () => {
+test("recommended medication plan is promoted above treatment options and clinical guidance", () => {
   const finalSummary = html.indexOf('id="rxActionHighlight"');
+  const decisionCard = html.indexOf('id="ldlDecisionCard"');
+  const optionsCard = html.indexOf('id="treatmentOptionsCard"');
+  const safetyCard = html.indexOf('id="medicationSafetyCard"');
   const clinicalGuidance = html.indexOf('id="clinicalRecommendationBottom"');
-  assert.ok(finalSummary > html.indexOf('id="treatmentDoseCard"'), "medication plan follows the medication-selection and safety controls");
-  assert.ok(finalSummary < clinicalGuidance, "recommended medication plan must appear before clinical guidance and safety notes");
+  assert.ok(decisionCard < finalSummary && finalSummary < optionsCard, "medication plan follows LDL response and precedes treatment options");
+  assert.ok(finalSummary < safetyCard && finalSummary < clinicalGuidance, "recommended medication plan must precede detailed safety and clinical guidance");
   assert.match(html, /class="next-action-highlight"[^>]*id="rxActionHighlight"/);
 });
 
@@ -1219,6 +1222,8 @@ test("v1.9 treatment workflow suggests statin optimisation and reserves PCSK9 re
   functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
   assert.equal(elements.treatmentOptionsCard.hidden, false);
   assert.match(elements.treatmentStrategyOutput.innerHTML, /atorvastatin from 40 mg to 80 mg/i);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /equivalent-intensity alternative statin may also be selected/i);
+  assert.match(html, /Alternative statin \(same or higher intensity\)/);
 
   elements.currentStatinDose.value = "80 mg";
   functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
@@ -1298,6 +1303,30 @@ test("rosuvastatin 40 mg is ACE-listed; renal cautions do not hide dose options"
   assert.match(elements.treatmentStrategyOutput.innerHTML, /Do not increase rosuvastatin/);
 });
 
+test("CrCl opens when rosuvastatin is selected as the current regimen, not only as the proposed statin", () => {
+  const card = { hidden: true, dataset: {}, parentElement: null, contains: () => false };
+  const statinHost = { appendChild(node) { node.dataset.host = "statin"; node.parentElement = this; } };
+  const tgHost = { appendChild(node) { node.dataset.host = "tg"; node.parentElement = this; } };
+  let panelOpen = false;
+  const panel = { classList: { toggle(_name, value) { panelOpen = value; }, remove() { panelOpen = false; } } };
+  const elements = {
+    crclCard: card, crclHostStatin: statinHost, crclHostTg: tgHost,
+    tgInput: { value: "" }, tgStartFibrate: { checked: false }, tgSecondaryReviewed: { checked: false },
+    treatmentMedication: { value: "" }, currentStatin: { value: "rosuvastatin" },
+    ckdDialysis: { checked: false }, crclPanel: panel, toggleCrclCalcBtn: { textContent: "" }
+  };
+  const { functions } = loadFunctions(["updateCrclContext"], {
+    state: { crcl: null, crclBand: null },
+    document: { getElementById: id => elements[id], activeElement: null }
+  });
+  functions.updateCrclContext();
+  assert.equal(card.hidden, false, "current rosuvastatin must reveal CrCl");
+  assert.equal(card.dataset.host, "statin");
+  assert.equal(panelOpen, true, "current rosuvastatin must open the unassessed calculator");
+  elements.currentStatin.value = "atorvastatin";
+  functions.updateCrclContext();
+  assert.equal(card.hidden, true, "switching to a statin without a CrCl prompt hides the calculator when no other renal-sensitive statin is selected");
+});
 test("CrCl calculator relocates and opens when a renal-sensitive statin is selected, including statin-to-statin switches", () => {
   const card = { hidden: true, dataset: {}, parentElement: null, contains: () => false };
   const statinHost = { appendChild(node) { node.dataset.host = "statin"; node.parentElement = this; } };
