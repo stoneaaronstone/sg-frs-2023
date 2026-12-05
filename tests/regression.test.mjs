@@ -12,6 +12,9 @@ const previewHtml = readFileSync(path.join(root, "preview/v1.8/index.html"), "ut
 const preview19Html = readFileSync(path.join(root, "preview/v1.9/index.html"), "utf8");
 const preview19Sw = readFileSync(path.join(root, "preview/v1.9/sw.js"), "utf8");
 const preview19Manifest = JSON.parse(readFileSync(path.join(root, "preview/v1.9/manifest.json"), "utf8"));
+const preview194Html = readFileSync(path.join(root, "preview/v1.9.4/index.html"), "utf8");
+const preview194Sw = readFileSync(path.join(root, "preview/v1.9.4/sw.js"), "utf8");
+const preview194Manifest = JSON.parse(readFileSync(path.join(root, "preview/v1.9.4/manifest.json"), "utf8"));
 const sw = readFileSync(path.join(root, "sw.js"), "utf8");
 const deployWorkflow = readFileSync(path.join(root, ".github/workflows/deploy.yml"), "utf8");
 const manifest = JSON.parse(readFileSync(path.join(root, "manifest.json"), "utf8"));
@@ -1260,6 +1263,21 @@ test("treated-patient escalation keeps dose optimisation primary while allowing 
   assert.match(html, /same-intensity alternative statin is also a valid option/);
   assert.match(html, /Equivalent-intensity alternative \(or higher if pathway requires\)/);
   assert.match(inlineScript, /const allowed = currentStatinIntensity === "high"/);
+});
+
+test("v1.9.4 feature preview is isolated, noindex and contains the current treatment and CrCl fixes", () => {
+  assert.match(preview194Html, /const APP_VERSION = "v1\.9\.4 PREVIEW"/);
+  assert.match(preview194Html, /<meta name="robots" content="noindex, nofollow"/);
+  assert.match(preview194Html, /v1\.9\.4 PREVIEW · TEST ONLY/);
+  const previewSafety = preview194Html.indexOf('id="medicationSafetyCard"');
+  const previewPlan = preview194Html.indexOf('id="rxActionHighlight"');
+  const previewGuidance = preview194Html.indexOf('id="clinicalRecommendationBottom"');
+  assert.ok(previewSafety < previewPlan && previewPlan < previewGuidance);
+  assert.match(preview194Html, /same-intensity alternative statin is also a valid option/);
+  assert.match(preview194Html, /renalRelevantStatins\.has\(drug\) \|\| renalRelevantStatins\.has\(current\)/);
+  assert.match(preview194Sw, /sg-frs-preview-v1\.9\.4-1/);
+  assert.equal(preview194Manifest.scope, "./");
+  assert.match(preview194Manifest.description, /Development preview only/);
 });
 
 test("v1.9 treatment workflow suggests statin optimisation and reserves PCSK9 review for ACE ASCVD/FH thresholds", () => {
