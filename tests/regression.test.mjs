@@ -1471,7 +1471,7 @@ test("pitavastatin optimisation pauses until CrCl is verified", () => {
   });
   functions.updateLdlTreatmentDecision(2.1, 1.8, "CKD", false, "Moderate intensity");
   assert.match(elements.ldlDecisionOutput.innerHTML, /Verify renal function before pitavastatin titration/i);
-  assert.match(elements.treatmentStrategyOutput.innerHTML, /Verify Cockcroft–Gault CrCl/i);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /Verify the renal metric specified by the exact product information/);
   assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 1 mg to 2 mg/i);
 });
 
@@ -3077,7 +3077,7 @@ test("pitavastatin optimisation requires verified CrCl before any titration", ()
   });
   functions.updateLdlTreatmentDecision(3.0, 2.6, "CKD", false, "Moderate intensity");
   assert.match(elements.ldlDecisionOutput.innerHTML, /Verify renal function before pitavastatin titration/);
-  assert.match(elements.treatmentStrategyOutput.innerHTML, /Verify Cockcroft–Gault CrCl/);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /Verify the renal metric specified by the exact product information/);
   assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /increase pitavastatin from 2 mg to 4 mg/i);
   clinicalState.crcl = NaN;
   clinicalState.crclBand = null;
