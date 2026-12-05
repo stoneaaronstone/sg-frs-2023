@@ -2811,15 +2811,22 @@
     renalBox.className = "renal-box " + renalClass;
     renalBox.innerHTML = renalHtml;
     renalBox.hidden = !renalHtml.trim();
-    const asianPatientForRosu = ["Chinese", "Malay", "Indian"].includes(state.ethnicity);
+    // Read ethnicity from the live control as well as state. This keeps the
+    // safety prompt synchronized during rapid pathway / statin changes and
+    // prevents a stale state snapshot from suppressing the Asian-dose warning.
+    const selectedEthnicity = document.querySelector("#ethnicityGroup .seg-btn.active")?.dataset.val || state.ethnicity || "";
+    const asianPatientForRosu = ["Chinese", "Malay", "Indian"].includes(selectedEthnicity);
     const asianCaution = document.getElementById("rosuAsianCaution");
     const currentRegimenDoseMgForAsianCheck = Number.parseFloat(document.getElementById("currentStatinDose")?.value || "");
     const currentRegimenRosu40 = currentRegimenStatin === "rosuvastatin" &&
       Number.isFinite(currentRegimenDoseMgForAsianCheck) && currentRegimenDoseMgForAsianCheck > 20;
-    // Apply the Asian high-dose caution to either a proposed 40 mg dose or an
-    // existing rosuvastatin regimen above 20 mg. Do not require CrCl merely to
-    // display the caution; missing CrCl is stated transparently below.
-    const showRosuAsianCaution = ((rosu && rosuvastatin40Selected) || currentRegimenRosu40) &&
+    const proposedDoseTextForAsianCheck = doseSelect.options[doseSelect.selectedIndex]?.value || doseSelect.value || "";
+    const proposedDoseMgForAsianCheck = Number.parseFloat(proposedDoseTextForAsianCheck);
+    const proposedRosu40 = drug === "rosuvastatin" &&
+      Number.isFinite(proposedDoseMgForAsianCheck) && proposedDoseMgForAsianCheck > 20;
+    // Apply the warning to the actual proposed rosuvastatin dose OR the
+    // recorded current regimen. CrCl is not a prerequisite for displaying it.
+    const showRosuAsianCaution = (proposedRosu40 || currentRegimenRosu40) &&
       asianPatientForRosu && !dialysisDependent;
     asianCaution.hidden = !showRosuAsianCaution;
     asianCaution.innerHTML = showRosuAsianCaution
