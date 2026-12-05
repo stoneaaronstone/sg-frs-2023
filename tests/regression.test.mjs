@@ -1876,7 +1876,7 @@ test("recommendations and medication safety are presented in one progressive wor
   assert.match(html, /id="clinicalWorkflowPanel" hidden aria-label="Clinical recommendation and medication safety"/);
   assert.match(html, /workflow-panel-heading">Clinical recommendation &amp; treatment plan/);
   assert.match(inlineScript, /function updateClinicalWorkflowPanelVisibility\(\)/);
-  assert.match(inlineScript, /panel\.hidden = !hasVisibleSection/);
+  assert.ok(inlineScript.includes("panel.hidden = !(hasVisibleCard || hasVisibleGacPrompt)"));
   assert.match(inlineScript, /updateClinicalWorkflowPanelVisibility\(\)/);
 });
 
