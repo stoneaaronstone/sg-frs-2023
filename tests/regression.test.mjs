@@ -602,6 +602,14 @@ test("rosuvastatin renal guidance changes at the correct CrCl boundaries", () =>
 });
 
 test("FH-specific cardiovascular risk assessment is disclosed only for the FH pathway", () => {
+  const screeningCardStart = html.indexOf('id="screeningCard"');
+  const fhRiskAssessmentStart = html.indexOf('id="fhRiskAssessment"');
+  const screeningCardEnd = html.indexOf('</section>', screeningCardStart);
+  const severeLdlCardStart = html.indexOf('id="severeLdlCard"');
+  assert.ok(screeningCardStart < fhRiskAssessmentStart && fhRiskAssessmentStart < screeningCardEnd,
+    "FH target risk controls must live in the always-visible Step 1 card, not the conditional FH screening card");
+  assert.ok(fhRiskAssessmentStart < severeLdlCardStart,
+    "confirming FH must not hide its additional-risk-factor controls with the diagnostic screening card");
   const ids = ["partABanner", "partAGrid", "ascvdPartANote", "enhancersCard", "fhBody", "fhToggleBtn", "fhRiskAssessment", "fhAssessmentStatus", "ckdDialysis", "ldlInput", "fhUntreatedLdl", "severeLdlCard", "fhScreenBanner", "workflowFhJump"];
   const elements = Object.fromEntries(ids.map((id) => [id, {
     hidden: false, inert: false, checked: false, value: "", innerHTML: "", textContent: "",
