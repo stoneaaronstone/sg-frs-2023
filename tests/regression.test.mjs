@@ -2904,15 +2904,23 @@ test("pitavastatin optimisation requires verified CrCl before any titration", ()
     currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
     currentTherapyPrompt: { textContent: "" }
   };
+  const clinicalState = { crcl: null, crclBand: null, crclExact: null };
   const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
     ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
-    state: { crcl: null, crclBand: null, crclExact: null },
+    state: clinicalState,
     document: { getElementById: id => elements[id], querySelectorAll: () => [] }
   });
   functions.updateLdlTreatmentDecision(3.0, 2.6, "CKD", false, "Moderate intensity");
   assert.match(elements.ldlDecisionOutput.innerHTML, /Verify CrCl before pitavastatin titration/);
   assert.match(elements.treatmentStrategyOutput.innerHTML, /Verify Cockcroft–Gault CrCl/);
   assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /increase pitavastatin from 2 mg to 4 mg/i);
+  clinicalState.crcl = NaN;
+  clinicalState.crclBand = null;
+  clinicalState.crclExact = null;
+  elements.ldlDecisionOutput.innerHTML = "";
+  elements.treatmentStrategyOutput.innerHTML = "";
+  functions.updateLdlTreatmentDecision(3.0, 2.6, "CKD", false, "Moderate intensity");
+  assert.match(elements.ldlDecisionOutput.innerHTML, /Verify CrCl before pitavastatin titration/);
 });
 
 test("out-of-range LDL-C values do not trigger the FH assessment workflow", () => {
