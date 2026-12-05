@@ -1031,9 +1031,15 @@
         grid-template-columns: minmax(320px, 0.9fr) minmax(0, 1.1fr);
         gap: 28px;
       }
-      .ldl-card,
-      .enhancers-card {
+      /* Override the earlier desktop span-1 rules: these are full-width
+         workflow steps, not side-by-side dashboard tiles. */
+      main > section.card.ldl-card,
+      main > section.card.enhancers-card {
+        grid-column: 1 / -1;
         width: 100%;
+        min-width: 0;
+        height: auto;
+        display: block;
       }
       .ldl-card .field-header,
       .ldl-card .ldl-entry-layout,
