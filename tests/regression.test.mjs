@@ -1313,7 +1313,8 @@ test("pitavastatin dose options remain available without CrCl and apply the ACE 
   assert.equal(unassessed.elements.treatmentDoseCard.hidden, false);
   assert.deepEqual(unassessed.doseOptions, ["", "1 mg once daily", "2 mg once daily", "4 mg once daily (only if CrCl >60 mL/min)"]);
   assert.match(unassessed.elements.rosuRenalBox.innerHTML, /renal safety has not been assessed/i);
-  assert.match(unassessed.elements.treatmentDoseStatus.textContent, /CrCl not entered.*renal safety has not been assessed/i);
+  assert.match(unassessed.elements.treatmentDoseStatus.textContent, /Verify renal function before titrating pitavastatin/i);
+  assert.equal(unassessed.elements.treatmentDosePill.textContent, "Renal check required");
   const renalBand = run(59.9, "30to59");
   assert.deepEqual(renalBand.doseOptions, ["", "1 mg once daily", "2 mg once daily"]);
   const belowBand = run(14.9, "lt30");
