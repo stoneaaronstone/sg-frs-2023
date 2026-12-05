@@ -2571,7 +2571,11 @@ test("v1.9 preview groups recommendations and medication safety in one progressi
   const previewScript = [...preview19Html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
     .find(match => match[2].includes("const SG_FRS_2023_DATA"))?.[2];
   assert.match(previewScript, /function updateClinicalWorkflowPanelVisibility\(\)/);
-  assert.match(previewScript, /panel\.hidden = !hasVisibleSection/);
+  assert.match(previewScript, /const hasVisibleCard = Array\.from\(panel\.children\)/);
+  assert.match(previewScript, /const hasVisibleGacPrompt = Boolean\(document\.getElementById\("ldlFhAlert"\)\?\.classList\.contains\("show"\)\)/);
+  assert.match(previewScript, /panel\.hidden = !\(hasVisibleCard \|\| hasVisibleGacPrompt\)/);
+  assert.match(preview19Html, /workflow-panel-intro[\s\S]*?<div class="exclusion-alert" id="ldlFhAlert"/);
+  assert.doesNotMatch(preview19Html, /id="fhHistoricalGacVerified"[\s\S]{0,900}id="ldlFhAlert"/);
 });
 
 
