@@ -3251,8 +3251,8 @@
         safetyCeiling = 2;
       }
     }
-    const pitavastatinCrclUnassessed = statin === "pitavastatin" && (!Number.isFinite(renalCrcl) || renalCrcl <= 0);
-    const renalAssessmentMissing = !Number.isFinite(renalCrcl) || renalCrcl <= 0;
+    const pitavastatinCrclUnassessed = statin === "pitavastatin" && (!Number.isFinite(renalCrcl) || renalCrcl <= 0 || !renalBand);
+    const renalAssessmentMissing = !Number.isFinite(renalCrcl) || renalCrcl <= 0 || !renalBand;
     if (statin === "none") {
       if (ezetimibe) {
         decisionOutput.innerHTML = "<strong>Ezetimibe monotherapy is recorded; this is not the same as no lipid-lowering therapy.</strong> ACE reserves ezetimibe monotherapy for a minority unable to tolerate even the lowest statin dose, after systematic assessment. Confirm the statin history, adherence and tolerability before deciding the next step.";
