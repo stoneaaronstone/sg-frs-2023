@@ -1301,7 +1301,6 @@ test("CrCl calculator relocates and opens when a renal-sensitive statin is selec
   const card = { hidden: true, dataset: {}, parentElement: null, contains: () => false };
   const statinHost = { appendChild(node) { node.dataset.host = "statin"; node.parentElement = this; } };
   const tgHost = { appendChild(node) { node.dataset.host = "tg"; node.parentElement = this; } };
-  card.parentElement = tgHost;
   let panelOpen = false;
   const panel = { classList: {
     toggle(_name, value) { panelOpen = value; },
