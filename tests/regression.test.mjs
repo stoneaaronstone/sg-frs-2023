@@ -2533,6 +2533,18 @@ test("treatment dose selection is cleared when a rebuilt option list no longer c
 });
 
 
+test("confirmed FH selection resolves pathway state before branching and preserves the viewport", () => {
+  const pendingDeclaration = inlineScript.indexOf("const fhAssessmentPending = isFhAssessmentPending(possibleOrHigherFH);");
+  const fhBranch = inlineScript.indexOf("} else if (isFH) {");
+  assert.ok(pendingDeclaration >= 0 && pendingDeclaration < fhBranch,
+    "fhAssessmentPending must be initialised before the confirmed/suspected FH branch reads it");
+  assert.match(inlineScript, /function renderPreservingViewport\(anchor\)[\s\S]*?window\.scrollBy\(\{ top: delta, left: 0, behavior: "instant" \}\)/);
+  assert.match(inlineScript, /renderPreservingViewport\(anchor\)/);
+  assert.match(inlineScript, /renderPreservingViewport\(event\.target\.closest\("\.card"\) \|\| event\.target\)/);
+  assert.match(inlineScript, /fhAssessmentStatus"\)\.value = e\.target\.checked \? "diagnosed" : "pending"/);
+  assert.match(inlineScript, /fhExclusionControl\) fhExclusionControl\.checked = state\.excl\.fh/);
+});
+
 test("confirmed FH with current LDL-C 5.0 mmol/L does not show an empty FH alert", () => {
   const classes = new Set();
   const fields = {
