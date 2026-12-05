@@ -2621,16 +2621,16 @@
       }
     } else if (pitava) {
       if (!crclValid) {
-        renalHtml = "<strong>Pitavastatin (CrCl not entered):</strong> Dose options remain available according to the recommended intensity; renal safety has not been assessed. ACE Supplement 1: if CrCl is 15–60 mL/min, start 1 mg once daily and do not exceed 2 mg once daily. If renal impairment is known or suspected, verify renal function and current Singapore product information before finalising the dose.";
+        renalHtml = "<strong>Pitavastatin (CrCl not entered):</strong> Dose options remain available according to the recommended intensity; renal safety has not been assessed. ACE Supplement 1 uses CrCl 15–60 mL/min (start 1 mg once daily; maximum 2 mg). The current Singapore Livalo product information separately uses GFR: start 1 mg and maximum 2 mg at GFR 30–59 or 15–29 mL/min/1.73m² and in ESRD on haemodialysis. Do not infer eGFR from CrCl; verify the metric and exact product before finalising the dose.";
       } else if (pitavaRenalDoseBand) {
         renalClass = "warn";
-        renalHtml = "<strong>Pitavastatin renal dose applied:</strong> CrCl 15–60 mL/min — start 1 mg once daily; maximum 2 mg once daily. The 4 mg option is removed.";
+        renalHtml = "<strong>Pitavastatin renal dose applied:</strong> CrCl 15–60 mL/min — ACE Supplement 1 specifies 1 mg once daily initially; maximum 2 mg once daily. The 4 mg option is removed. The current Singapore Livalo product information separately uses GFR 30–59 and 15–29 mL/min/1.73m² for the same 1 mg starting / 2 mg maximum dose. CrCl and eGFR are not interchangeable; verify the product-specific renal metric.";
       } else if (state.crclBand === "lt30") {
         renalClass = "danger";
-        renalHtml = "<strong>Pitavastatin:</strong> CrCl &lt;15 mL/min is below the ACE Supplement 1 dosing band (15–60). No automatic dose options are shown; verify current Singapore product information and seek appropriate clinical/pharmacy advice.";
+        renalHtml = "<strong>Pitavastatin:</strong> CrCl &lt;15 mL/min is below the ACE Supplement 1 dosing band (15–60). No automatic dose options are shown. The current Singapore Livalo product information separately specifies 1 mg initially and maximum 2 mg when GFR is 15–29 mL/min/1.73m²; do not infer GFR from CrCl. Verify the product-specific renal metric and seek clinical/pharmacy advice.";
       } else {
         renalClass = "";
-        renalHtml = "<strong>Pitavastatin:</strong> CrCl ≥60 mL/min — ACE Supplement 1 does not specify a renal dose reduction. Standard dose range may be considered, subject to other patient factors.";
+        renalHtml = "<strong>Pitavastatin:</strong> CrCl ≥60 mL/min — ACE Supplement 1 does not specify a renal dose reduction. The current Singapore Livalo product information separately specifies 1 mg initially and maximum 2 mg when GFR is 30–59 or 15–29 mL/min/1.73m², or in ESRD on haemodialysis. Do not infer eGFR from CrCl; verify the product-specific renal metric before finalising the dose.";
       }
     } else if (prava) {
       renalClass = "pending";
@@ -3237,13 +3237,13 @@
     }
     if (statin === "pitavastatin") {
       if (pitavastatinRenalBand === "unassessed" || pitavastatinRenalBand === "invalid") {
-        decisionOutput.innerHTML = "<strong>Verify CrCl before pitavastatin titration:</strong> Renal-dose eligibility has not been assessed. At CrCl 15–60 mL/min, ACE Supplement 1 specifies 1 mg/day initially and a 2 mg/day maximum; below 15 mL/min, the dose is outside the stated band. Do not automatically titrate pitavastatin until CrCl is verified.";
-        strategy.innerHTML = "<strong>Next step:</strong> Verify Cockcroft–Gault CrCl or an appropriate documented renal assessment before changing pitavastatin. If CrCl is 15–60 mL/min, do not exceed 2 mg/day; if below 15 mL/min, seek product-specific / specialist advice.";
+        decisionOutput.innerHTML = "<strong>Verify renal function before pitavastatin titration:</strong> Renal-dose eligibility has not been assessed. ACE Supplement 1 uses CrCl 15–60 mL/min (1 mg/day initially; maximum 2 mg/day). The current Singapore Livalo product information separately uses GFR 30–59 and 15–29 mL/min/1.73m² and ESRD on haemodialysis (1 mg/day initially; maximum 2 mg/day). Do not infer eGFR from CrCl.";
+        strategy.innerHTML = "<strong>Next step:</strong> Verify the renal metric specified by the exact product information before changing pitavastatin. Apply the ACE CrCl band only when CrCl is the relevant metric; if CrCl is below 15 mL/min, seek product-specific / specialist advice.";
         optionsCard.hidden = false;
         return;
       }
       if (pitavastatinRenalBand === "lt15") {
-        decisionOutput.innerHTML = "<strong>Pitavastatin dose review required:</strong> CrCl below 15 mL/min is outside the ACE Supplement 1 dosing band (15–60 mL/min). No automatic titration is suggested.";
+        decisionOutput.innerHTML = "<strong>Pitavastatin dose review required:</strong> CrCl below 15 mL/min is outside the ACE Supplement 1 dosing band (15–60 mL/min). The current Singapore Livalo product information separately uses GFR 15–29 mL/min/1.73m² for a 1 mg starting dose and 2 mg maximum; do not infer eGFR from CrCl. No automatic titration is suggested.";
         return;
       }
       if (pitavastatinRenalBand === "15to60") {
