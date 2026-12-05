@@ -3560,11 +3560,11 @@
       return;
     }
     if (!ezetimibe) {
-      strategy.innerHTML = "<strong>Suggested next step:</strong> The recorded statin is already at the app's usual dose ceiling. Consider adding ezetimibe 10 mg once daily if appropriate, then reassess LDL-C response." + simvastatinEzetimibeCaution;
+      strategy.innerHTML = "<strong>Suggested next step:</strong> The recorded statin is already at the app's usual dose ceiling. Consider adding ezetimibe 10 mg once daily as the preferred next oral step, if appropriate, then reassess LDL-C response. If a change of statin is clinically preferred, an equivalent-intensity alternative (including rosuvastatin for a patient taking high-intensity atorvastatin) remains selectable; check renal function, interactions, ethnicity-specific cautions and local product information before switching." + simvastatinEzetimibeCaution;
       optionsCard.hidden = false;
-      const alternativeWrap = document.getElementById("treatmentMedicationWrap");
-      if (alternativeWrap) alternativeWrap.hidden = true;
-      decisionOutput.innerHTML = "<strong>LDL-C remains above target on a high / maximum recorded statin dose.</strong> Check adherence and tolerability, then consider ezetimibe as the next oral step." + simvastatinEzetimibeCaution;
+      // Keep the equivalent-intensity alternative selector available at the statin ceiling.
+      // Ezetimibe remains the preferred next oral step; the selector supports clinician choice.
+      decisionOutput.innerHTML = "<strong>LDL-C remains above target on a high / maximum recorded statin dose.</strong> Check adherence and tolerability, then consider ezetimibe as the preferred next oral step. An equivalent-intensity alternative statin remains available for clinician selection." + simvastatinEzetimibeCaution;
       return;
     }
 
