@@ -22,11 +22,10 @@ The application does not:
 The application uses a condition-first workflow. The first applicable established condition takes precedence over general-population SG-FRS:
 
 1. **Established ASCVD** — use the relevant secondary-prevention LDL-C target.
-2. **Clinician-confirmed FH** — use the FH pathway; do not calculate general-population SG-FRS.
+2. **FH suggested by DLCN (possible / probable / definite), pending clinical assessment, or clinician-confirmed FH** — offer ACE-guided FH treatment and use the Singapore FH target framework; do not calculate general-population SG-FRS. The DLCN result is not an automated diagnosis.
 3. **Diabetes** — use the diabetes-specific target and risk-factor pathway.
 4. **CKD** — use the CKD pathway; dialysis-dependent disease is handled separately.
-5. **FH assessment pending** — pause SG-FRS until the clinician records an FH outcome.
-6. **Severe LDL-C** — current treated LDL-C >4.9 mmol/L or qualifying historical untreated LDL-C prompts severe-hypercholesterolaemia / FH assessment. It does not automatically diagnose FH.
+5. **Severe LDL-C** — current treated LDL-C >4.9 mmol/L or qualifying historical untreated LDL-C prompts severe-hypercholesterolaemia / FH assessment. It does not automatically diagnose FH.
 7. **Primary prevention** — calculate SG-FRS only when no higher-priority exclusion applies and the required inputs are valid.
 
 A severe LDL-C result remains clinically relevant when the patient is already receiving treatment. DLCN LDL-C points, however, require an untreated value.
@@ -48,7 +47,7 @@ Do not use SG-FRS for established ASCVD, confirmed FH, diabetes or CKD. A pendin
 A minimum known DLCN score ≥3 prompts clinical FH assessment. It is a screening trigger, not an automatic diagnosis. Missing domains remain unknown; they are not treated as negative.
 
 The clinician records one of three outcomes:
-- **Pending:** further clinical assessment is required; SG-FRS remains paused.
+- **Pending:** further clinical assessment is required. If DLCN is possible / probable / definite, offer ACE-guided FH treatment while assessment is pending; SG-FRS remains paused.
 - **FH diagnosed clinically:** the FH pathway applies. Genetic confirmation is not required.
 - **FH not diagnosed after clinical assessment:** SG-FRS may resume only if no other exclusion applies.
 
@@ -94,13 +93,13 @@ LDL-C >4.9 but <5.5 mmol/L does not meet the GAC threshold. If clinical suspicio
 
 ## 6. LDL-C targets and treatment review
 
-The application encodes the following ACE target prompts:
+The application encodes the following Singapore target prompts. FH targets are taken from the Singapore Lipid CPG / AMS-ACE ACG Figure 1; ACE Recommendation 4 supplies the intensive-treatment recommendation. Do not attribute the age-stratified FH target values to ACE Recommendation 4 alone:
 
 | Clinical group | LDL-C target prompt |
 |---|---:|
 | ACS | <1.4 mmol/L |
 | Other established ASCVD | <1.8 mmol/L |
-| FH, age >40 or additional CV risk factors | <1.8 mmol/L |
+| FH, age >40 or additional CV risk factors | <1.8 mmol/L (Singapore Lipid CPG / AMS-ACE ACG Figure 1) |
 | FH, age ≤40 without additional risk factors | <2.6 mmol/L |
 | Diabetes with diabetes-specific risk factors | <1.8 mmol/L |
 | Diabetes without those risk factors | <2.6 mmol/L |
@@ -109,6 +108,8 @@ The application encodes the following ACE target prompts:
 | SG-FRS 10–20% | <2.6 mmol/L |
 | SG-FRS 5–<10% | <3.4 mmol/L |
 | SG-FRS <5% | Ideal <3.4 mmol/L; lifestyle first, statin generally not needed. If LDL-C remains >4.1 mmol/L despite intensive lifestyle changes, consider a risk-benefit discussion. |
+
+Possible / probable / definite DLCN FH activates the FH-oriented treatment pathway while clinical assessment is pending; this is not an automated clinical diagnosis. The recommendation card highlights the current medication action (e.g. statin optimisation, ezetimibe add-on, or PCSK9 / specialist consideration) so it is visible without searching through explanatory text.
 
 The tool distinguishes current treatment status, treatment duration and LDL-C target attainment. A stable-treatment interval is used as an operational prompt; it is not presented as a universal guideline-mandated waiting period.
 
