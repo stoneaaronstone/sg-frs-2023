@@ -1080,7 +1080,7 @@ test("moderate-intensity ACE pathways do not automatically escalate atorvastatin
     };
     const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
       ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
-      state: { crcl: 60, crclBand: "ge60" }, document: { getElementById: id => elements[id] }
+      state: { crclBand: "ge60" }, document: { getElementById: id => elements[id] }
     });
     functions.updateLdlTreatmentDecision(3.0, 2.6, pathway, false, treatmentPill);
     return elements.treatmentStrategyOutput.innerHTML;
@@ -1142,7 +1142,7 @@ test("rosuvastatin 40 mg is ACE-listed; renal cautions do not hide dose options"
     currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false }, currentTherapyPrompt: { textContent: "" }
   };
   const globals = {
-    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate", state: { crclBand: "ge60" },
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate", state: { crcl: 60, crclBand: "ge60" },
     document: { getElementById: (id) => elements[id] }
   };
   const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
