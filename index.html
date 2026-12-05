@@ -1490,20 +1490,7 @@
         <div class="field-note">Select only when a clinical genetic report classifies the variant as pathogenic or likely pathogenic. Do not score a variant of uncertain significance (VUS), likely benign or benign variant. A VUS does not confirm FH, but a clinical FH diagnosis may still be made from the phenotype and validated diagnostic criteria. A negative genetic panel likewise does not exclude clinical FH; manage as FH if clinically diagnosed.</div>
         <div class="fh-result" id="fhScoreResult" aria-live="polite">DLCN score: not assessed. Enter untreated LDL-C and clinical history where known.</div>
         <div style="margin-top:10px;"><label class="mini-lbl" for="fhAssessmentStatus"><strong>Clinical FH assessment outcome</strong></label><select id="fhAssessmentStatus"><option value="pending">Assessment pending / not yet determined</option><option value="diagnosed">FH diagnosed clinically</option><option value="not-diagnosed">FH not diagnosed after clinical assessment</option></select><div class="field-note">If DLCN suggests possible, probable or definite FH, complete the clinical assessment before proceeding. Select “FH diagnosed clinically” to activate FH management and suppress SG-FRS; genetic confirmation is not required. Select “FH not diagnosed” only after clinical review — declining or deferring treatment alone does not rule out FH. Consider specialist input where necessary, particularly for complex FH.</div></div>
-          <div class="fh-panel fh-risk-assessment" id="fhRiskAssessment">
-      <strong style="font-size:0.84rem;">FH LDL-C target: additional cardiovascular risk assessment</strong>
-      <div class="field-note">Complete these FH-specific fields even when the SG-FRS section is hidden. A positive additional risk factor is sufficient for the more intensive FH target. The less intensive target is considered when age is ≤40 and no additional cardiovascular risk factors are identified. Assess smoking, hypertension, DM and CKD. Unknown status is not treated as absent or present; the app will show a provisional target pathway until clarified. Count subclinical atherosclerosis if already identified, but routine imaging is not required.</div>
-      <div class="fh-grid">
-        <div><label class="mini-lbl" for="fhRiskSmoking">Current smoking status</label><select id="fhRiskSmoking"><option value="">Not assessed</option><option value="yes">Current smoker</option><option value="no">Not currently smoking</option></select></div>
-        <div><label class="mini-lbl" for="fhRiskHypertension">Hypertension</label><select id="fhRiskHypertension"><option value="">Not assessed</option><option value="yes">Diagnosed hypertension (treated or untreated)</option><option value="no">No known hypertension</option></select></div>
-        <div><label class="mini-lbl" for="fhRiskAtherosclerosis">Subclinical atherosclerosis (if investigated)</label><select id="fhRiskAtherosclerosis"><option value="">Not assessed / not investigated</option><option value="yes">Present</option><option value="no">Investigated; not detected</option></select></div>
-      </div>
-      <div class="fh-grid">
-        <div><label class="mini-lbl" for="fhRiskDm">Diabetes mellitus</label><select id="fhRiskDm"><option value="">Unknown / not assessed</option><option value="no">No — confirmed absent</option><option value="yes">Yes — present</option></select></div>
-        <div><label class="mini-lbl" for="fhRiskCkd">Chronic kidney disease</label><select id="fhRiskCkd"><option value="">Unknown / not assessed</option><option value="no">No — confirmed absent</option><option value="yes">Yes — present</option></select></div>
-      </div>
-      <div class="field-note">Do not interpret “not assessed / not investigated” as absence. This assessment is separate from DLCN diagnostic scoring and does not establish FH.</div>
-    </div>
+          
       </div>
       <div class="fh-panel">
         <strong style="font-size:0.84rem;">Secondary causes to review (LDL-C &gt;4.9 mmol/L)</strong>
@@ -1519,7 +1506,21 @@
       </div>
       <div class="helper-note"><strong>Referral and genetic-testing pathway (Singapore):</strong><ul><li><strong>Clinical suspicion:</strong> LDL-C &gt;4.9 mmol/L after excluding secondary causes, or a DLCN score suggesting possible / probable / definite FH, warrants clinical FH assessment. Consider referral to a lipid specialist / relevant SOC for further evaluation.</li><li><strong>MOH National FH Genetic Testing Programme (GAC):</strong> Consider GAC referral only if the patient is a Singapore Citizen / PR and has a current or objectively documented historical LDL-C ≥5.5 mmol/L. A historical result remains relevant even if the current LDL-C is lower and regardless of the patient's current lipid-lowering treatment status. Verify the report and current programme eligibility before referral.</li><li><strong>Below GAC threshold:</strong> Do not refer to GAC if LDL-C is &gt;4.9 but &lt;5.5 mmol/L; this does not meet the MOH GAC referral criteria. If clinical suspicion remains and genetic testing may change management, consider referral to a relevant specialist outside the GAC for further evaluation.</li><li><strong>After a pathogenic / likely pathogenic variant:</strong> discuss cascade testing of first-degree biological relatives through the appropriate pathway.</li></ul><strong>Important:</strong> A high on-treatment LDL-C triggers assessment but must not be entered as untreated LDL-C for DLCN scoring. Verify the actual documented LDL result and eligibility before referral.</div>
     </div>
-  </section>
+  <div class="fh-panel fh-risk-assessment" id="fhRiskAssessment">
+      <strong style="font-size:0.84rem;">FH LDL-C target: additional cardiovascular risk assessment</strong>
+      <div class="field-note">Complete these FH-specific fields even when the SG-FRS section is hidden. A positive additional risk factor is sufficient for the more intensive FH target. The less intensive target is considered when age is ≤40 and no additional cardiovascular risk factors are identified. Assess smoking, hypertension, DM and CKD. Unknown status is not treated as absent or present; the app will show a provisional target pathway until clarified. Count subclinical atherosclerosis if already identified, but routine imaging is not required.</div>
+      <div class="fh-grid">
+        <div><label class="mini-lbl" for="fhRiskSmoking">Current smoking status</label><select id="fhRiskSmoking"><option value="">Not assessed</option><option value="yes">Current smoker</option><option value="no">Not currently smoking</option></select></div>
+        <div><label class="mini-lbl" for="fhRiskHypertension">Hypertension</label><select id="fhRiskHypertension"><option value="">Not assessed</option><option value="yes">Diagnosed hypertension (treated or untreated)</option><option value="no">No known hypertension</option></select></div>
+        <div><label class="mini-lbl" for="fhRiskAtherosclerosis">Subclinical atherosclerosis (if investigated)</label><select id="fhRiskAtherosclerosis"><option value="">Not assessed / not investigated</option><option value="yes">Present</option><option value="no">Investigated; not detected</option></select></div>
+      </div>
+      <div class="fh-grid">
+        <div><label class="mini-lbl" for="fhRiskDm">Diabetes mellitus</label><select id="fhRiskDm"><option value="">Unknown / not assessed</option><option value="no">No — confirmed absent</option><option value="yes">Yes — present</option></select></div>
+        <div><label class="mini-lbl" for="fhRiskCkd">Chronic kidney disease</label><select id="fhRiskCkd"><option value="">Unknown / not assessed</option><option value="no">No — confirmed absent</option><option value="yes">Yes — present</option></select></div>
+      </div>
+      <div class="field-note">Do not interpret “not assessed / not investigated” as absence. This assessment is separate from DLCN diagnostic scoring and does not establish FH.</div>
+    </div>
+   </section>
 
   <div class="section-banner" id="partABanner">Step 4: SG-FRS-2023 primary-prevention risk score (ages 20–79)</div>
   <div class="part-a-grid" id="partAGrid">
@@ -2122,12 +2123,10 @@
   const fmtPts = (n) => (n > 0 ? `+${n} pt${n === 1 ? "" : "s"}` : `${n} pt${Math.abs(n) === 1 ? "" : "s"}`);
 
   function resolveFhExpanded(autoTriggered, independentlyConfirmed, manualOverride) {
-    // A confirmed clinical FH diagnosis must always expose its management fields.
-    // A prior manual collapse must never hide the required FH risk assessment.
-    if (independentlyConfirmed) return true;
-    return manualOverride === null
-      ? Boolean(autoTriggered)
-      : Boolean(manualOverride);
+    // Confirmed FH activates management, not diagnostic DLCN disclosure.
+    // An explicit clinician interaction with the disclosure control takes precedence.
+    if (manualOverride !== null) return Boolean(manualOverride);
+    return Boolean(autoTriggered && !independentlyConfirmed);
   }
 
   function syncFhExpandedState() {
@@ -4377,8 +4376,10 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
         document.getElementById("fhRiskCkd").value = e.target.checked ? "yes" : "";
       }
       if (id === "exclFh") {
-        // Keep the visible high-risk flag and detailed clinical assessment as one diagnosis state.
+        // The High Risk checkbox records an already-established diagnosis.
+        // Keep DLCN collapsed unless the clinician explicitly opens it.
         document.getElementById("fhAssessmentStatus").value = e.target.checked ? "diagnosed" : "pending";
+        fhManualOverride = e.target.checked ? false : null;
       }
       const anchor = e.target.closest(".chk-item") || e.target;
       renderPreservingViewport(anchor);
@@ -4404,6 +4405,9 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
 
   document.getElementById("fhAssessmentStatus").addEventListener("change", (event) => {
     const status = event.target.value;
+    // Selecting a clinical outcome inside the open assessment is an explicit
+    // interaction; keep that assessment visible for the clinician's review.
+    fhManualOverride = status === "diagnosed" ? true : null;
     state.excl.fh = status === "diagnosed";
     const fhExclusionControl = document.getElementById("exclFh");
     if (fhExclusionControl) fhExclusionControl.checked = state.excl.fh;
