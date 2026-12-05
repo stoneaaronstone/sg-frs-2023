@@ -4380,9 +4380,11 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
           dialysisAutoSetCkd = !ckdControl.checked;
           ckdControl.checked = true;
           state.excl.ckd = true;
+          document.getElementById("fhRiskCkd").value = "yes";
         } else if (dialysisAutoSetCkd) {
           ckdControl.checked = false;
           state.excl.ckd = false;
+          document.getElementById("fhRiskCkd").value = "";
           dialysisAutoSetCkd = false;
         }
       }
