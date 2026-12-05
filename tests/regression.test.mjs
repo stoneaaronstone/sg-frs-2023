@@ -54,9 +54,21 @@ function extractFunction(name) {
 }
 
 function loadFunctions(names, globals = {}) {
+  const dependencies = {
+    getPitavastatinCrclBand: ["decimalToFraction", "compareFractionToInteger"],
+    pitavastatinDoseOptionsForCrCl: ["decimalToFraction", "compareFractionToInteger", "getPitavastatinCrclBand"],
+    updateLdlTreatmentDecision: ["decimalToFraction", "compareFractionToInteger", "getPitavastatinCrclBand"]
+  };
+  const ordered = [];
+  const add = (name) => {
+    if (ordered.includes(name)) return;
+    (dependencies[name] || []).forEach(add);
+    ordered.push(name);
+  };
+  names.forEach(add);
   const context = vm.createContext({ ...globals });
-  const declarations = names.map(extractFunction).join("\n");
-  const exports = names.map((name) => JSON.stringify(name) + ": " + name).join(", ");
+  const declarations = ordered.map(extractFunction).join("\n");
+  const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
   return { functions: context.__exports, context };
 }
