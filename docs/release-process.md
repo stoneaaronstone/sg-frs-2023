@@ -1,99 +1,116 @@
-# Release management
+# Release process
 
-**Document:** Controlled release procedure  
-**Latest published tag:** v1.9.3  
-**Displayed application version:** v1.9.3  
-**Latest published release:** v1.9.3 (3 December 2026)  
-**FH workflow implementation commit:** `ce28b97b6145446a3a9e47281a2e867b2cbe0329`  
-**Release commit:** `366af659951cccec2370cf2ebb21f08adb92686a`  
-**Reviewed:** 3 December 2026
+This process governs changes to the public SG-FRS-2023 application. A Git merge, Pages deployment and GitHub Release are separate events and must be verified separately.
 
-## 1. Release principles
+## 1. Versioning
 
-- A commit on `main` may deploy to GitHub Pages automatically.
-- A successful Pages deployment is not a tagged software release.
-- A version string in the UI, changelog or README does not create a Git tag or GitHub Release.
-- A candidate is not approved solely because automated tests pass.
-- Do not publish a release tag until the maintainer explicitly approves the final candidate.
+Use semantic versioning:
 
-## 2. Version state
+- **Patch** (`1.9.x`): clinical-rule corrections, safety refinements, bug fixes, documentation and compatible usability changes.
+- **Minor** (`1.x.0`): backward-compatible user-facing functionality.
+- **Major** (`x.0.0`): breaking changes to supported workflows, inputs or outputs.
 
-| Item | State |
-|---|---|
-| Latest published GitHub Release | [v1.9.3](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.3) |
-| Latest production release tag | `v1.9.3` |
-| Displayed application version | `v1.9.3` (version string retained; does not uniquely identify the deployed commit) |
-| Latest published release | [v1.9.3](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.3) |
-| Release tag target | `366af659951cccec2370cf2ebb21f08adb92686a` |
-| FH workflow implementation commit | `ce28b97b6145446a3a9e47281a2e867b2cbe0329` |
-| Regression workflow | [47127966044 — 144/144 passed](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47127966044) |
-| Pages deployment | [47127966368 — succeeded](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47127966368) |
-| Formal release status | Post-release `main` changes deployed; no new release tag created |
+The v1.9.3 → v1.9.4 change is a patch release. Do not use a four-part version such as `v1.9.3.1`.
 
-Keep the application version, changelog, documentation and eventual tag consistent. Do not increment or retag casually after final verification.
+Keep these identifiers aligned:
+- `APP_VERSION` and visible app version in `index.html`.
+- Service-worker cache name in `sw.js`.
+- Changelog and release notes.
+- Release audit and source register.
+- Git tag and GitHub Release title.
 
-## 3. Candidate preparation
+The icon / manifest query marker (`v=1.9.11`) is an asset revision, not the application version.
 
-1. Freeze scope and record the exact commit SHA.
-2. Review the complete diff from the latest production tag, not only the latest commit.
-3. Compare changed clinical logic with current authoritative sources.
-4. Review input validation, state transitions, reset behaviour and failure handling.
-5. Run regression tests locally and in CI.
-6. Complete synthetic scenario testing and record inputs, expected outputs and results.
-7. Complete browser/PWA acceptance, including offline and service-worker update tests.
-8. Review privacy, security, attribution and licensing constraints.
-9. Reconcile README, source register, architecture, validation plan, privacy notice, changelog and audit.
-10. Obtain explicit release approval.
-11. Create the annotated tag and GitHub Release from the approved commit.
-12. Verify the release and deployment; run post-release smoke tests.
+## 2. Development and review
 
-## 4. Required release gates
+1. Create a feature branch from the current `main`.
+2. Make focused changes; preserve existing clinical behaviour unless a source-based correction requires a change.
+3. Update regression tests for every changed threshold, unit, pathway, state transition or dose boundary.
+4. Update [SOURCES.md](../SOURCES.md) when a source, threshold or clinical interpretation changes.
+5. Review the complete diff, including documentation, PWA assets and privacy disclosures.
+6. Keep the pull request draft until code review, source review and automated checks are ready.
 
-| Gate | Minimum evidence | Blocks release if |
-|---|---|---|
-| Clinical source integrity | Current source register and resolved discrepancies | Material discrepancy unresolved |
-| Clinical workflow | Independent review and documented scenarios | Critical/high-severity clinical defect |
-| Software verification | All required CI checks green on exact SHA | Required check failed or pending |
-| Device acceptance | Browser, PWA, offline and update results recorded | Core workflow or update failure |
-| Security/privacy | No exposed secrets/patient data; notices accurate | Material privacy/security issue |
-| Documentation | Version, scope, limitations and status consistent | Contradictory release claims |
-| Release operations | Correct SHA, tag plan and rollback ready | Wrong SHA or unapproved publication |
+Never force-push or delete `main`. Do not bypass a required review or status check.
 
-## 5. Tagging and publication
+## 3. Clinical release gate
 
-Only after approval:
-- confirm the final commit on the intended release branch;
-- ensure the changelog has a final version heading and release date;
-- create an annotated tag matching the application version (for example, `v1.9.3`);
-- create the GitHub Release from that exact tag;
-- include user-facing highlights, compatibility notes, known limitations and a changelog link; and
-- confirm the release page identifies the correct tag and commit.
+Before a clinical release:
 
-**Current state:** v1.9.3 has already been published. The steps above are the controlled procedure for a future release; they do not imply that v1.9.3 remains a candidate.
+- Recheck current ACE, MOH / Healthier SG and Singapore product-information sources.
+- Record the source version, date, exact clinical rule and affected implementation.
+- Check units, inclusive / exclusive boundaries, treatment status, missing values and special populations.
+- Run source-derived synthetic cases and boundary tests.
+- Confirm that a clinical score or genetic result is not presented as an automatic diagnosis.
+- Document unresolved limitations plainly.
 
-## 6. Deployment and rollback
+Independent clinician review should be obtained where available and appropriate. If it has not been obtained, say so explicitly; engineering tests are not a substitute for clinical sign-off.
 
-Because Pages deploys from `main`, merging the candidate to `main` triggers deployment independently of release publication.
+## 4. Automated and manual verification
 
-If a material defect is found:
-1. Triage severity and affected versions/devices.
-2. Stop further promotion and communicate the issue.
-3. Revert or deploy a known-good application commit through the Pages workflow.
-4. Increment the service-worker cache generation when required to prevent stale/new shell mixing.
-5. Verify online and offline recovery.
-6. Publish a corrective release only after the controlled checks.
-7. Record incident, root cause, impact and corrective/preventive actions.
+Required automated check:
 
-A Pages rollback does not guarantee immediate replacement of every browser cache or social preview.
+```bash
+node --test tests/*.test.mjs
+```
 
-## 7. Release-note standard
+Run with Node.js 24. The GitHub Actions regression workflow must pass on the exact candidate commit. Review the complete workflow result, not just the workflow badge.
 
-Release notes state:
-- version and release date;
-- user-visible changes;
-- clinical logic changes versus presentation/maintenance changes;
-- compatibility or migration implications;
-- known limitations; and
-- whether calculations, thresholds or recommendations changed.
+Before publication, perform and record a manual smoke test on supported desktop and mobile browsers:
+- First load and refresh.
+- Core SG-FRS calculation and incomplete-input handling.
+- FH assessment, historical LDL-C and GAC prompt.
+- LDL-C target / treatment pathway.
+- CrCl calculation and renal boundaries.
+- TG thresholds, previous pancreatitis and fibrate prompts.
+- Reset, theme, copy, share and print.
+- Keyboard navigation, focus behaviour and 200% zoom.
+- PWA install, offline launch, reconnection and service-worker update.
 
-Never describe automated test success as proof of clinical safety or regulatory approval.
+Record device model, OS, browser, date and tested commit SHA. Do not claim a full device matrix when only a subset was tested.
+
+## 5. Merge and deployment
+
+1. Confirm the pull request targets `main` and has no unresolved review threads.
+2. Confirm required status checks are successful and branch protection is satisfied.
+3. Mark the PR ready for review.
+4. Merge using the repository's configured merge policy. Do not bypass protection.
+5. Confirm the resulting `main` commit and the GitHub Pages deployment workflow.
+6. Verify the public URL loads the expected application version and that the service worker reports the new cache version.
+
+The Pages workflow runs regression tests before building and deploying the static site. A successful feature-branch preview does not update production.
+
+## 6. Tag and publish
+
+After the successful deployment:
+
+1. Create an annotated tag matching the app version (for example, `v1.9.4`) on the exact deployed `main` commit.
+2. Create the GitHub Release from that tag.
+3. Attach the corresponding release notes.
+4. Confirm the tag target, release commit and deployed `main` SHA match.
+5. Perform a post-release smoke test and record the result in `PRE_RELEASE_AUDIT.md`.
+
+Do not describe a version as officially released until the tag, GitHub Release and deployment are verified.
+
+## 7. Rollback
+
+If a release causes a blocking defect:
+
+1. Stop further release activity and identify the affected commit / asset cache.
+2. Revert the offending change through a reviewed pull request.
+3. Confirm regression checks and Pages deployment on the revert.
+4. Increment the service-worker cache version so clients can fetch the corrected app shell.
+5. Record the incident, impact, correction and affected release tag.
+
+Do not silently retag an existing release. Publish a new patch version for a correction.
+
+## 8. Release evidence
+
+For every release, retain:
+- Release tag and commit SHA.
+- Pull request and review status.
+- Regression workflow URL and test count.
+- Pages deployment workflow URL.
+- Source review date and source versions.
+- Manual smoke-test matrix.
+- Independent clinical sign-off status.
+- Known limitations and post-release smoke-test result.

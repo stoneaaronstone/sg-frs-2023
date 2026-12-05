@@ -1,0 +1,278 @@
+
+/*
+ * SG-FRS-2023 PWA
+ * Application version: v1.9.4 PREVIEW
+ * Service worker version: preview-24
+ *
+ * - Requires the core index.html app shell to precache successfully.
+ * - Network-first for app-shell navigation and index.html only.
+ * - Refreshes both ./ and ./index.html cache entries on successful network responses.
+ * - Falls back to the cached shell on network errors, timeout, or non-OK HTTP responses.
+ * - Persists app-shell provenance and supports an independent connectivity probe.
+ * - Distinguishes an HTTP error from failure to reach the app origin.
+ * - Only explicitly allowlisted static assets use cache-first handling.
+ * - Other navigations and non-allowlisted GET requests remain network-only.
+ */
+
+const CACHE_NAME = "sg-frs-preview-v1.9.4-1";
+const APP_ROOT = new URL("./", self.registration.scope).toString();
+const APP_INDEX = new URL("./index.html", self.registration.scope).toString();
+const APP_META = new URL("./.app-shell-meta", self.registration.scope).toString();
+const APP_SHELL = ["./index.html", "./manifest.json", "../../icon-192.png", "../../icon-512.png"];
+const STATIC_ASSET_URLS = new Set(
+  ["./manifest.json", "../../icon-192.png", "../../icon-512.png"].map(path => new URL(path, self.registration.scope).toString())
+);
+const NETWORK_TIMEOUT_MS = 4000;
+
+async function fetchWithTimeout(request) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), NETWORK_TIMEOUT_MS);
+  try {
+    return await fetch(request, { signal: controller.signal });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function readMeta(cache) {
+  try {
+    const response = await cache.match(APP_META);
+    return response ? await response.json() : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function writeMeta(cache, patch) {
+  const previous = await readMeta(cache) || {};
+  const next = { ...previous, ...patch };
+  await cache.put(APP_META, new Response(JSON.stringify(next), {
+    headers: { "Content-Type": "application/json; charset=utf-8" }
+  }));
+  return next;
+}
+
+async function postToClient(client, message) {
+  if (!client || typeof client.postMessage !== "function") return;
+  try {
+    client.postMessage(message);
+  } catch (error) {
+    console.warn("[SW] Client notification could not be delivered:", error);
+  }
+}
+
+async function notifyClients(message) {
+  const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+  await Promise.all(clients.map(client => postToClient(client, message)));
+}
+
+async function getCachedShell(request, cache) {
+  return await caches.match(request, { ignoreSearch: true })
+    || await cache.match(APP_ROOT)
+    || await cache.match(APP_INDEX);
+}
+
+self.addEventListener("install", (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const core = await fetch("./index.html", { cache: "reload" });
+    if (!core.ok) throw new Error(`Core app-shell precache failed: ${core.status}`);
+
+    await cache.put(APP_INDEX, core.clone());
+    await cache.put(APP_ROOT, core.clone());
+
+    const installedAt = new Date().toISOString();
+    await writeMeta(cache, {
+      lastNetworkRefresh: installedAt,
+      lastCheckedAt: installedAt,
+      lastOutcome: "install"
+    });
+
+    await Promise.all(APP_SHELL.filter(asset => asset !== "./index.html").map(async (asset) => {
+      try {
+        const response = await fetch(asset, { cache: "reload" });
+        if (response.ok) {
+          await cache.put(new URL(asset, self.registration.scope).toString(), response);
+        } else {
+          console.warn(`[SW] Optional precache skipped (${response.status}): ${asset}`);
+        }
+      } catch (error) {
+        console.warn(`[SW] Optional precache failed: ${asset}`, error);
+      }
+    }));
+
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(
+      keys
+        .filter(key => key.startsWith("sg-frs-2023-") && key !== CACHE_NAME)
+        .map(key => caches.delete(key))
+    );
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("message", (event) => {
+  const data = event.data || {};
+  if (data.type !== "GET_APP_SHELL_STATUS" && data.type !== "CHECK_NETWORK_STATUS") return;
+
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const meta = await readMeta(cache) || {};
+
+    if (data.type === "GET_APP_SHELL_STATUS") {
+      await postToClient(event.source, {
+        type: "APP_SHELL_STATUS",
+        requestId: data.requestId ?? null,
+        lastNetworkRefresh: meta.lastNetworkRefresh || null,
+        lastCheckedAt: meta.lastCheckedAt || null,
+        lastOutcome: meta.lastOutcome || "unknown"
+      });
+      return;
+    }
+
+    // This request originates inside the worker, bypassing its fetch handler.
+    // A unique query and no-store request prevent an HTTP-cache false positive.
+    let reachable = false;
+    let serverOk = false;
+    let httpStatus = null;
+    let probeError = null;
+    const probeUrl = new URL(APP_INDEX);
+    probeUrl.searchParams.set(
+      "__connectivity_probe",
+      `${Date.now()}-${Math.random().toString(36).slice(2)}`
+    );
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), NETWORK_TIMEOUT_MS);
+
+    try {
+      const response = await fetch(probeUrl.toString(), {
+        method: "GET",
+        cache: "no-store",
+        headers: { "Cache-Control": "no-cache" },
+        redirect: "follow",
+        signal: controller.signal
+      });
+
+      httpStatus = response.status;
+      const finalUrl = response.url ? new URL(response.url) : probeUrl;
+      reachable = finalUrl.origin === self.location.origin;
+      serverOk = reachable && response.ok;
+
+      if (!reachable) probeError = "redirected-away-from-app-origin";
+
+      // Do not let a body-cancellation issue rewrite a valid connectivity result.
+      if (response.body) {
+        try { await response.body.cancel(); } catch (_) {}
+      }
+    } catch (error) {
+      probeError = error && error.name ? error.name : "NetworkError";
+    } finally {
+      clearTimeout(timeout);
+    }
+
+    await postToClient(event.source, {
+      type: "NETWORK_STATUS",
+      requestId: data.requestId ?? null,
+      reachable,
+      serverOk,
+      httpStatus,
+      probeError,
+      checkedAt: new Date().toISOString(),
+      lastNetworkRefresh: meta.lastNetworkRefresh || null,
+      lastOutcome: meta.lastOutcome || "unknown"
+    });
+  })());
+});
+
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  if (request.method !== "GET") return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  const rootPath = new URL(APP_ROOT).pathname;
+  const indexPath = new URL(APP_INDEX).pathname;
+  const isShellNavigation = request.mode === "navigate" &&
+    (url.pathname === rootPath || url.pathname === indexPath);
+  const isIndex = url.pathname === indexPath;
+
+  if (isShellNavigation || isIndex) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const fresh = await fetchWithTimeout(request);
+        if (fresh && fresh.ok) {
+          await cache.put(APP_INDEX, fresh.clone());
+          await cache.put(APP_ROOT, fresh.clone());
+          const now = new Date().toISOString();
+          const meta = await writeMeta(cache, {
+            lastNetworkRefresh: now,
+            lastCheckedAt: now,
+            lastOutcome: "network"
+          });
+          await notifyClients({
+            type: "APP_SHELL_NETWORK",
+            updatedAt: meta.lastNetworkRefresh,
+            lastNetworkRefresh: meta.lastNetworkRefresh,
+            lastOutcome: "network"
+          });
+          return fresh;
+        }
+
+        const cached = await getCachedShell(request, cache);
+        if (cached) {
+          const now = new Date().toISOString();
+          const meta = await writeMeta(cache, { lastCheckedAt: now, lastOutcome: "cache" });
+          await notifyClients({
+            type: "APP_SHELL_CACHE",
+            updatedAt: meta.lastNetworkRefresh || null,
+            lastNetworkRefresh: meta.lastNetworkRefresh || null,
+            lastOutcome: "cache"
+          });
+          return cached;
+        }
+        return fresh;
+      } catch (error) {
+        const cached = await getCachedShell(request, cache);
+        if (cached) {
+          const now = new Date().toISOString();
+          const meta = await writeMeta(cache, { lastCheckedAt: now, lastOutcome: "cache" });
+          await notifyClients({
+            type: "APP_SHELL_CACHE",
+            updatedAt: meta.lastNetworkRefresh || null,
+            lastNetworkRefresh: meta.lastNetworkRefresh || null,
+            lastOutcome: "cache"
+          });
+          return cached;
+        }
+        throw error;
+      }
+    })());
+    return;
+  }
+
+  // Non-shell navigations are network-only.
+  if (request.mode === "navigate") return;
+
+  // Only explicitly listed static assets are cached. Do not cache arbitrary
+  // same-origin GETs, which may later include dynamic/API responses.
+  if (!STATIC_ASSET_URLS.has(url.href)) return;
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(url.href);
+    if (cached) return cached;
+
+    const response = await fetch(request);
+    if (response && response.ok) await cache.put(url.href, response.clone());
+    return response;
+  })());
+});
