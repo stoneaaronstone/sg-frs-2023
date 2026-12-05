@@ -1393,6 +1393,17 @@
         <button type="button" class="seg-btn" aria-pressed="false" data-val="female">Female</button>
       </div>
     </div>
+    <div class="fh-panel fh-risk-assessment" id="fhRiskAssessment">
+      <strong style="font-size:0.84rem;">FH LDL-C target: additional cardiovascular risk assessment</strong>
+      <div class="field-note">Complete these FH-specific fields even when the SG-FRS section is hidden. A positive additional risk factor is sufficient for the more intensive FH target. The less intensive target is considered when age is ≤40 and no additional cardiovascular risk factors are identified. Assess smoking, hypertension, DM and CKD; count subclinical atherosclerosis if already identified, but routine imaging is not required. DM and CKD are taken from the condition flags above.</div>
+      <div class="fh-grid">
+        <div><label class="mini-lbl" for="fhRiskSmoking">Current smoking status</label><select id="fhRiskSmoking"><option value="">Not assessed</option><option value="yes">Current smoker</option><option value="no">Not currently smoking</option></select></div>
+        <div><label class="mini-lbl" for="fhRiskHypertension">Hypertension</label><select id="fhRiskHypertension"><option value="">Not assessed</option><option value="yes">Diagnosed hypertension (treated or untreated)</option><option value="no">No known hypertension</option></select></div>
+        <div><label class="mini-lbl" for="fhRiskAtherosclerosis">Subclinical atherosclerosis (if investigated)</label><select id="fhRiskAtherosclerosis"><option value="">Not assessed / not investigated</option><option value="yes">Present</option><option value="no">Investigated; not detected</option></select></div>
+      </div>
+      <div class="fh-grid"><label class="chk-item"><input type="checkbox" id="fhRiskNoDm" /><span>No diabetes mellitus (confirmed; leave unchecked if present or uncertain)</span></label><label class="chk-item"><input type="checkbox" id="fhRiskNoCkd" /><span>No chronic kidney disease (confirmed; leave unchecked if present or uncertain)</span></label></div>
+      <div class="field-note">Do not interpret “not assessed / not investigated” as absence. This assessment is separate from DLCN diagnostic scoring and does not establish FH.</div>
+    </div>
   </section>
 
 <div class="section-banner">Step 2: Current LDL-C and FH trigger</div>
@@ -1440,17 +1451,6 @@
         <span class="pt-pill" id="fhScorePill">DLCN not assessed</span>
         <button type="button" class="fh-toggle-btn" id="fhToggleBtn" aria-expanded="false" aria-controls="fhAssessmentBody">Show FH / DLCN</button>
       </div>
-    </div>
-    <div class="fh-panel fh-risk-assessment" id="fhRiskAssessment">
-      <strong style="font-size:0.84rem;">FH LDL-C target: additional cardiovascular risk assessment</strong>
-      <div class="field-note">Complete these FH-specific fields even when the SG-FRS section is hidden. A positive additional risk factor is sufficient for the more intensive FH target. The less intensive target is considered when age is ≤40 and no additional cardiovascular risk factors are identified. Assess smoking, hypertension, DM and CKD; count subclinical atherosclerosis if already identified, but routine imaging is not required. DM and CKD are taken from the condition flags above.</div>
-      <div class="fh-grid">
-        <div><label class="mini-lbl" for="fhRiskSmoking">Current smoking status</label><select id="fhRiskSmoking"><option value="">Not assessed</option><option value="yes">Current smoker</option><option value="no">Not currently smoking</option></select></div>
-        <div><label class="mini-lbl" for="fhRiskHypertension">Hypertension</label><select id="fhRiskHypertension"><option value="">Not assessed</option><option value="yes">Diagnosed hypertension (treated or untreated)</option><option value="no">No known hypertension</option></select></div>
-        <div><label class="mini-lbl" for="fhRiskAtherosclerosis">Subclinical atherosclerosis (if investigated)</label><select id="fhRiskAtherosclerosis"><option value="">Not assessed / not investigated</option><option value="yes">Present</option><option value="no">Investigated; not detected</option></select></div>
-      </div>
-      <div class="fh-grid"><label class="chk-item"><input type="checkbox" id="fhRiskNoDm" /><span>No diabetes mellitus (confirmed; leave unchecked if present or uncertain)</span></label><label class="chk-item"><input type="checkbox" id="fhRiskNoCkd" /><span>No chronic kidney disease (confirmed; leave unchecked if present or uncertain)</span></label></div>
-      <div class="field-note">Do not interpret “not assessed / not investigated” as absence. This assessment is separate from DLCN diagnostic scoring and does not establish FH.</div>
     </div>
     <div id="fhAssessmentBody" class="fh-body" hidden>
       <div class="helper-note">An LDL-C &gt;4.9 mmol/L triggers this FH assessment. Exclude secondary causes and evaluate clinically; LDL-C alone does not diagnose FH. An LDL-C value &le;4.9 mmol/L does not exclude FH, especially in patients already on lipid-lowering therapy. Complete this screen before SG-FRS where possible; it supports clinical assessment and does not establish or exclude FH.</div>
