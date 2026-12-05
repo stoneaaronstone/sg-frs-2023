@@ -878,6 +878,16 @@
     .medication-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px 12px; padding:10px; border:1px solid var(--border, #d7dee8); border-radius:10px; background:var(--surface, #fff); }
     .medication-options label { display:flex; align-items:flex-start; gap:7px; font-size:0.82rem; line-height:1.35; }
     .medication-options input { margin:2px 0 0; flex:0 0 auto; }
+    .next-action-highlight {
+      margin-top: 12px; padding: 14px 16px; border: 2px solid var(--accent);
+      border-left-width: 6px; border-radius: 12px; background: var(--accent-soft);
+      color: var(--text); font-size: 1rem; line-height: 1.5; font-weight: 650;
+    }
+    .next-action-highlight strong { font-weight: 800; }
+    .next-action-highlight .action-eyebrow {
+      display: block; margin-bottom: 4px; color: var(--accent); font-size: .72rem;
+      font-weight: 850; letter-spacing: .06em; text-transform: uppercase;
+    }
     .medication-results { margin:10px 0; padding:12px; border:1px solid var(--border, #d7dee8); border-radius:10px; background:var(--surface, #fff); font-size:0.86rem; line-height:1.5; }
     .medication-results ul { margin:6px 0 0; padding-left:20px; }
     .medication-results li + li { margin-top:6px; }
@@ -1646,7 +1656,8 @@
     </div>
     <div class="rx-heading" id="rxHeadline">Complete Required Risk Inputs</div>
     <div class="rx-target" id="rxTarget">No LDL-C target displayed until the required assessment is complete.</div>
-    <div class="field-note pathway-tag" id="rxPathwayLabel">ACE pathway: pending assessment</div>
+    <div class="field-note pathway-tag" id="rxPathwayLabel">Singapore guideline pathway: pending assessment</div>
+    <div class="next-action-highlight" id="rxActionHighlight" role="status" aria-live="polite" hidden></div>
     <div class="clinical-recommendation-details" id="clinicalRecommendationTop" hidden></div>
 
   </section>
@@ -2888,34 +2899,34 @@
     if (!ageValid) {
       return {
         target: null,
-        label: "ACE FH target pending: invalid age — enter an age from 18 to 120 years",
+        label: "Singapore FH target pending: invalid age — enter an age from 18 to 120 years",
         note: "<strong>Invalid age input:</strong> Enter an exact age from 18 to 120 years. No age-based FH LDL-C target is assigned until corrected."
       };
     }
     if (hasAdditionalRisk || (age !== null && age > 40)) {
       return {
         target: 1.8,
-        label: "ACE FH target to consider: < 1.8 mmol/L (< 70 mg/dL)",
+        label: "Singapore FH target to consider: < 1.8 mmol/L (< 70 mg/dL)",
         note: ""
       };
     }
     if (age === null) {
       return {
         target: null,
-        label: "ACE FH target pending: enter current age (>40 vs ≤40) or confirm additional risk factors",
+        label: "Singapore FH target pending: enter current age (>40 vs ≤40) or confirm additional risk factors",
         note: "<strong>Target caveat:</strong> Current age is not confirmed (or falls in the 40–44-year SG-FRS band without exact age). Enter current age to determine the ACE FH age criterion; do not assume a less intensive target until confirmed."
       };
     }
     if (!riskFactorAssessmentComplete) {
       return {
         target: null,
-        label: "ACE FH target pending: assess smoking, hypertension and confirm DM / CKD status",
+        label: "Singapore FH target pending: assess smoking, hypertension and confirm DM / CKD status",
         note: "<strong>Provisional FH target:</strong> At least one required risk factor remains unknown, so do not assume it is absent or present. If all additional risk factors are confirmed absent, consider LDL-C <strong>&lt;2.6 mmol/L</strong>; if any additional risk factor is confirmed present, consider <strong>&lt;1.8 mmol/L</strong>. Clarify the outstanding smoking, hypertension, DM or CKD status. Subclinical atherosclerosis investigation is not required routinely; count it if already identified."
       };
     }
     return {
       target: 2.6,
-      label: "ACE FH target to consider: < 2.6 mmol/L (< 100 mg/dL)",
+      label: "Singapore FH target to consider: < 2.6 mmol/L (< 100 mg/dL)",
       note: ""
     };
   }
@@ -2969,11 +2980,10 @@
     const fhJump = document.getElementById("workflowFhJump");
     if (fhJump) fhJump.hidden = !fhScreenTriggered;
     const dlcnSuggestsFH = Boolean(possibleOrHigherFH);
-    const fhPathwayActive = Boolean(!state.excl.ascvd && state.excl.fh);
+    const fhPathwayActive = Boolean(!state.excl.ascvd && (state.excl.fh || possibleOrHigherFH));
     const fhRiskAssessment = document.getElementById("fhRiskAssessment");
-    // Apply FH-specific target modifiers after the clinician records the clinical FH diagnosis.
-    // A DLCN score prompts assessment; it does not independently make the diagnosis.
-    // Keep the controls mounted so their values are preserved if the pathway changes.
+    // Show target modifiers for a DLCN possible-or-higher result as well as clinician-confirmed FH.
+    // This supports guideline-based treatment while assessment is pending; it does not confirm FH.
     setSectionInteractiveHidden(fhRiskAssessment, !fhPathwayActive);
     const partABanner = document.getElementById("partABanner");
     const partAGrid = document.getElementById("partAGrid");
@@ -3129,6 +3139,26 @@
     dose.innerHTML = '<option value="">Select dose…</option>' + choices.map(value => '<option value="' + value + '">' + value + '</option>').join("");
     dose.value = "";
     wrap.hidden = choices.length === 0;
+  }
+
+  function updatePrimaryMedicationActionHighlight(pathway) {
+    const box = document.getElementById("rxActionHighlight");
+    if (!box) return;
+    const decisionCard = document.getElementById("ldlDecisionCard");
+    const optionsCard = document.getElementById("treatmentOptionsCard");
+    const decision = document.getElementById("ldlDecisionOutput");
+    const strategy = document.getElementById("treatmentStrategyOutput");
+    let source = "";
+    if (optionsCard && !optionsCard.hidden && strategy?.innerHTML.trim()) source = strategy.innerHTML;
+    else if (decisionCard && !decisionCard.hidden && decision?.innerHTML.trim()) source = decision.innerHTML;
+    else if (["FH", "Possible / suspected FH"].includes(pathway)) {
+      source = "<strong>Recommended treatment approach:</strong> ACE Recommendation 4 supports high-intensity or maximally tolerated statin therapy for FH, with ezetimibe added if needed to achieve the agreed LDL-C goal.";
+    } else if (pathway === "ASCVD") {
+      source = "<strong>Recommended treatment approach:</strong> ACE Recommendation 4 supports intensive lipid lowering with a high-intensity or maximally tolerated statin and ezetimibe as needed.";
+    }
+    if (!source) { box.hidden = true; box.innerHTML = ""; return; }
+    box.innerHTML = '<span class="action-eyebrow">Key medication action</span>' + source;
+    box.hidden = false;
   }
 
   function updateLdlTreatmentDecision(ldl, targetMmol, pathway, dialysisDependent, treatmentPill) {
@@ -3763,9 +3793,11 @@
     const dlcn = updateDLCNDisplay();
     syncFhExpandedState();
     const possibleOrHigherFH = deriveDlcNTriggeredFH();
-    // DLCN ≥3 identifies possible/probable/definite FH for clinical review.
-    // The clinician-confirmed clinical diagnosis control activates the FH pathway; genetic testing is not required.
-    const isFH = Boolean(state.excl.fh);
+    // Healthier SG advises offering ACE-guided treatment for possible, probable and definite FH.
+    // A DLCN category does not itself confirm the diagnosis, but activates FH-oriented treatment
+    // while clinical assessment remains pending. A clinician-recorded exclusion returns to non-FH care.
+    const fhAssessmentStatus = document.getElementById("fhAssessmentStatus")?.value || "pending";
+    const isFH = Boolean(state.excl.fh || (possibleOrHigherFH && fhAssessmentStatus !== "not-diagnosed"));
 
     updateProgressiveDisclosure(possibleOrHigherFH);
 
@@ -3809,7 +3841,7 @@
         bullets.push("<strong>Further escalation:</strong> If LDL-C remains ≥1.8 mmol/L despite maximally-tolerated statin plus ezetimibe, consider PCSK9 monoclonal antibody or inclisiran based on clinical need (especially post-ACS, recurrent or polyvascular ASCVD, or FH).");
       }
     } else if (isFH) {
-      pathway = "FH";
+      pathway = fhAssessmentPending ? "Possible / suspected FH" : "FH";
       const effectiveAgeRaw = (document.getElementById("sharedCurrentAge")?.value || "").trim();
       const fhSmoking = document.getElementById("fhRiskSmoking").value;
       const fhHypertension = document.getElementById("fhRiskHypertension").value;
@@ -3830,7 +3862,8 @@
 
       treatmentPill = "Maximally tolerated";
       headline = "FH: Intensive Lipid-Lowering Pathway";
-      bullets.push("<strong>ACE Recommendation 4:</strong> Use high-intensity or maximally-tolerated statin; add ezetimibe 10 mg daily if needed.");
+      bullets.push("<strong>ACE Recommendation 4:</strong> Use high-intensity or maximally tolerated statin; add ezetimibe 10 mg daily if needed to achieve the agreed LDL-C goal.");
+      if (fhAssessmentPending) bullets.push("<strong>Clinical status:</strong> DLCN suggests possible, probable or definite FH. This is a treatment-routing flag, not an automated FH diagnosis. Complete clinical assessment; the clinician retains diagnostic responsibility. Healthier SG advises offering ACE-guided treatment for possible, probable or definite FH and considering specialist referral where necessary.");
       bullets.push("<strong>Specialist evaluation:</strong> For suspected / undiagnosed FH (including a DLCN possible, probable or definite category), consider referral to a lipid specialist / relevant SOC for diagnostic review and treatment planning. If the patient is a Singapore Citizen / PR with a clearly documented LDL-C ≥5.5 mmol/L (current or historical, regardless of treatment status), consider referral to an MOH Genomic Assessment Centre under the National FH Genetic Testing Programme. If LDL-C is >4.9 but <5.5 mmol/L, do not refer to GAC solely for subsidised testing; consider specialist referral outside GAC if genetic testing may be beneficial. If a pathogenic / likely pathogenic variant is identified, discuss first-degree relative cascade testing. Consider PCSK9 monoclonal antibody or inclisiran if LDL-C remains ≥2.6 mmol/L despite maximally-tolerated statin plus ezetimibe.");
       if (possibleOrHigherFH && !state.excl.fh) bullets.push(`<strong>Automated flag:</strong> Minimum known DLCN score ${dlcn.total} (${dlcn.category} FH) meets the possible-FH threshold (≥3). ${dlcn.complete ? "Review the clinical details before coding or referral." : "Assessment is incomplete; missing domains are not scored as negative. Complete the assessment and review the clinical details before coding or referral."}`);
     } else if (state.excl.dm) {
@@ -3859,10 +3892,10 @@
     } else if (isFhAssessmentPending()) {
       pathway = "FH assessment pending";
       targetMmol = null;
-      targetLabel = "No LDL-C target assigned until the FH assessment outcome is recorded";
+      targetLabel = "No FH-specific target assigned until the FH assessment outcome is recorded";
       treatmentPill = "Assessment required";
       headline = "Complete Clinical FH Assessment";
-      bullets.push("<strong>SG-FRS paused:</strong> DLCN suggests possible, probable or definite FH. Review the clinical history, examination and secondary causes, then record whether FH is clinically diagnosed. Do not use a general-population CAD risk score while FH remains unresolved. Consider specialist input where necessary; the current Healthier SG protocol does not set a mandatory DLCN score threshold for referral.");
+      bullets.push("<strong>SG-FRS paused:</strong> Complete clinical FH assessment before using a general-population CAD risk score.");
     } else if (isSevereLdl) {
       pathway = "LDL-C >4.9";
       const highRiskScore = scoreReady && numericRisk > 20;
@@ -3923,7 +3956,7 @@
     document.getElementById("rxIntensityPill").textContent = treatmentPill;
     document.getElementById("rxHeadline").textContent = headline;
     document.getElementById("rxTarget").textContent = targetLabel;
-    document.getElementById("rxPathwayLabel").textContent = `ACE pathway: ${pathway}`;
+    document.getElementById("rxPathwayLabel").textContent = `Singapore guideline pathway: ${pathway}`;
 
     const fhAssessmentPending = isFhAssessmentPending(possibleOrHigherFH);
     const scoreNotApplicable = isSgFrsNotApplicable(possibleOrHigherFH);
@@ -4013,6 +4046,7 @@
     if (ldlNote) bullets.push(ldlNote);
     updateTreatmentControls(treatmentPill, pathway);
     updateLdlTreatmentDecision(ldl, targetMmol, pathway, dialysisDependent, treatmentPill);
+    updatePrimaryMedicationActionHighlight(pathway);
     updateTriglycerideDecision();
     updateCrclContext();
     bullets.push("<strong>Follow-up and safety:</strong> Reassess lipid profile, adherence, tolerability and modifiable risk factors. Check baseline liver transaminases, renal function, pregnancy / preconception and breastfeeding status where relevant, myopathy risks and drug interactions. Avoid statins during pregnancy, breastfeeding, and when planning to conceive; stop and seek clinician review if pregnancy is planned or occurs. Exceptional very-high-risk situations require specialist-led individualisation. Review the selected agent-specific renal and interaction checks shown in the prescribing section. Lifestyle intervention applies to all risk groups.");
