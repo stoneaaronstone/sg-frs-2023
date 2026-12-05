@@ -4,15 +4,15 @@
 **Candidate version:** v1.9.4  
 **Assessment date:** 5 December 2026  
 **Candidate branch:** `fix/clinical-routing-and-renal-boundaries`  
-**Candidate commit:** `ac7fb313b79b221087f6490fb14bffae53b55edd`  
+**Candidate commit:** `4bc629d70fbe2e6d24635e47fc51ef60d2becb59`  
 **Pull request:** [#5](https://github.com/stoneaaronstone/sg-frs-2023/pull/5)  
 **Release status:** candidate; not yet merged, tagged or published.
 
 ## 1. Executive disposition
 
-The v1.9.4 candidate has completed a project-maintainer source-to-implementation review across the clinical pathways listed below. Identified implementation and documentation gaps were corrected, and the complete automated regression suite passed **201/201 tests** on the current candidate, including the medication-plan hierarchy, equivalent-intensity alternative options, current / proposed renal-sensitive statin CrCl visibility, and the separate patient-demographics section.
+The v1.9.4 candidate has completed a project-maintainer source-to-implementation review across the clinical pathways listed below. Identified implementation and documentation gaps were corrected, and the complete automated regression suite passed **202/202 tests** on code commit `9e702a3e5a9244ac7cd8ba0228f67b9b7599bd70`, including same-statin dose-floor enforcement, matched atorvastatin / rosuvastatin high-intensity dose pairs, conditional rosuvastatin 40 mg Asian / renal review, and the existing clinical workflow coverage.
 
-- **Regression workflow:** [run 47534216664](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47520058268) — Node.js 24, 201 passed, 0 failed on candidate commit `acf1f4f46f08c8da42519a6e17c7de33f97b4e8d`.
+- **Regression workflow:** [run 47535300968](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47535300968) — Node.js 24, 202 passed, 0 failed on code commit `9e702a3e5a9244ac7cd8ba0228f67b9b7599bd70`.
 - **Source register:** [SOURCES.md](./SOURCES.md), reviewed 5 December 2026.
 - **Clinical specification:** [docs/clinical-workflow.md](./docs/clinical-workflow.md).
 - **Validation scope:** [docs/validation.md](./docs/validation.md).
@@ -34,7 +34,7 @@ The review used the method retained for the main application: identify the curre
 | FH / DLCN | Checked group scoring, untreated LDL-C, highest-item rules, pathogenic variants, VUS, negative genetic panels, incomplete domains and clinician outcomes. Added pending-FH treatment routing and age / additional-risk target prompts with separate ACE and Singapore CPG attribution. | A minimum known score ≥3 prompts assessment; diagnosis remains clinician-recorded. Negative genetic testing does not exclude clinical FH; VUS does not confirm it. |
 | MOH GAC | Checked SC / PR criteria, LDL-C ≥5.5 mmol/L current or documented historically, report availability, referral value/date, current-treatment-status wording and subsidy caveats. | GAC eligibility is separate from DLCN's untreated-LDL scoring. Proband once-per-lifetime and cascade once-per-variant subsidy rules are distinguished. |
 | Pitavastatin | Checked CrCl immediately below, at and above 15 and 60 mL/min across dose selection, current-regimen safety and treatment optimisation. | Exact decimal comparisons; missing / invalid CrCl blocks automatic titration. |
-| Rosuvastatin | Checked CrCl <30, 30–59 and ≥60 mL/min, Asian dose caution, current high-dose review and missing renal data. | <30 contraindication, 30–59 maximum 20 mg/day, >20 mg/day only with confirmed CrCl ≥60. Unverified current doses >20 pause optimisation. |
+| Rosuvastatin | Checked CrCl <30, 30–59 and ≥60 mL/min, Asian dose caution, current high-dose review and missing renal data. | <30 contraindication; 30–59 maximum 20 mg/day; 40 mg requires confirmed CrCl ≥60 and triggers the Asian-patient / specialist caution only when selected. No persistent >20 mg warning for a selected dose ≤20 mg. |
 | Other statins / CKD | Checked lovastatin caution >20 mg/day at CrCl <30, pravastatin initial 10 mg/day in moderate-to-severe renal impairment, and the simvastatin / ezetimibe eGFR caveat. | Known CKD with missing / invalid CrCl holds renal-dependent dose selection and optimisation. CrCl is not treated as eGFR. |
 | Dialysis | Compared ACE Supplement 1's dialysis exclusion with current Singapore product information. | Non-dialysis CrCl bands are not applied. Livalo haemodialysis dose is shown separately (1 mg/day initially; maximum 2 mg/day); fenofibrate dialysis contraindication is retained. |
 | Fenofibrate | Checked CrCl 30 and 60 boundaries, formulation distinction, <30 contraindication and dialysis handling. | Product-specific prompts retained; formulations are not treated as interchangeable. |
@@ -45,13 +45,13 @@ The review used the method retained for the main application: identify the curre
 
 - Historical LDL-C can be entered for FH / GAC assessment even when current LDL-C is unavailable. The manual FH / DLCN entry path is visible from the LDL workflow.
 - Confirmed-FH workflow: the High Risk FH checkbox activates FH management without automatically expanding DLCN. The FH additional-risk / target panel now sits outside the collapsible diagnostic body; severe LDL-C still triggers DLCN when FH is not confirmed, and explicit manual opening remains available.
-- Medication workflow: patient-specific medication plan precedes clinical guidance / safety notes; treated-patient optimisation preserves existing statin intensity, titrates the current statin before add-on therapy, suppresses alternative-statin selection at the maximally tolerated ceiling, and retains pathway-specific PCSK9 / inclisiran thresholds.
+- Medication workflow: patient-specific medication plan precedes clinical guidance / safety notes; treated-patient optimisation never offers a lower dose of the same statin. Atorvastatin 40 mg ↔ rosuvastatin 20 mg and atorvastatin 80 mg ↔ rosuvastatin 40 mg are the matched high-intensity alternatives; the same statin cannot be selected below its recorded dose. Ezetimibe remains the preferred next oral step at the ceiling while the equivalent-dose alternative remains available for clinician choice.
 - CrCl interface: switching between renal-sensitive statins reopens the shared calculator when no valid CrCl is available; a manual collapse is retained for an unchanged statin selection. Automated DOM-stub coverage is not a substitute for manual browser verification.
 - Historical LDL-C is not automatically treated as untreated for DLCN. The GAC report-verification and DLCN untreated-status controls remain separate.
 - MOH GAC wording no longer conflates the patient's current treatment status with the treatment status at the time of a historical blood test.
 - Proband genetic-testing subsidy (once per lifetime) is distinguished from cascade-testing subsidy (once per variant).
 - Pitavastatin CrCl boundaries use exact decimal fractions consistently; no automatic titration occurs when CrCl is missing or invalid.
-- Rosuvastatin doses above 20 mg/day are conditional on confirmed CrCl ≥60 mL/min. An unverified current dose above 20 mg/day pauses automatic optimisation.
+- Rosuvastatin 40 mg is selectable only with confirmed CrCl ≥60 mL/min; the Asian-patient / renal caution is shown only when 40 mg is selected. The CrCl <30 mL/min contraindication remains applicable at any rosuvastatin dose. An unverified current dose above 20 mg/day pauses automatic optimisation.
 - Known CKD with missing / invalid CrCl holds dose selection for pitavastatin, rosuvastatin, lovastatin and pravastatin; automatic optimisation is also held for rosuvastatin, lovastatin and pravastatin.
 - Pitavastatin review reconciles ACE's CrCl 15–60 mL/min table with the current Singapore Livalo product information's separate GFR 30–59 / 15–29 and haemodialysis dose (1 mg/day initially; maximum 2 mg/day). The documentation and UI explicitly state that CrCl must not be substituted for GFR / eGFR.
 - TG guidance now records fasting-status context and the distinct ACE and Healthier SG referral thresholds.
@@ -59,15 +59,15 @@ The review used the method retained for the main application: identify the curre
 
 ## 4. Automated test evidence
 
-**Exact candidate SHA:** `e567e0edffa032cf6ba76654c6cb870160d5f57c`
+**Exact code SHA tested:** `9e702a3e5a9244ac7cd8ba0228f67b9b7599bd70`
 
-**Workflow:** [47503582210](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47503582210)
+**Workflow:** [47535300968](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47535300968)
 
 | Metric | Result |
 |---|---:|
 | Runtime | Node.js 24 |
-| Tests | 186 |
-| Passed | 186 |
+| Tests | 202 |
+| Passed | 202 |
 | Failed | 0 |
 | Cancelled | 0 |
 
