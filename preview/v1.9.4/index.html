@@ -1773,13 +1773,14 @@
       Select a statin to display its renal dosing considerations.
     </div>
     
+  <div id="crclHostStatin"></div>
   <div class="dose-inline" id="treatmentDoseCard" hidden>
     <div class="field-header"><span class="field-title">Dose selection</span><span class="pt-pill" id="treatmentDosePill">Awaiting selection</span></div>
     <label class="mini-lbl" for="treatmentDose">Dose / frequency</label>
     <select id="treatmentDose"><option value="">Select dose…</option></select>
     <div class="helper-note" id="treatmentDoseStatus" aria-live="polite">Select a statin to view dose options.</div>
   </div>
-  <div id="crclHostStatin"></div>
+  <div class="renal-box warn" id="rosuAsianCaution" hidden role="status" aria-live="polite"></div>
   <div class="renal-box pending" id="selectedTreatmentSummary" hidden aria-live="polite"><strong>Recommended treatment option:</strong> <span id="selectedTreatmentSummaryText"></span></div>
   </section>
   
@@ -2636,14 +2637,14 @@
     const dialysisDependent = document.getElementById("ckdDialysis")?.checked === true;
     // A stored CrCl must not trigger non-dialysis renal thresholds once dialysis-dependent status is selected.
     const crclValid = !dialysisDependent && Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
-    const renalAssessmentRequired = Boolean(state.excl?.ckd && !dialysisDependent && !crclValid && ["rosuvastatin", "pitavastatin", "lovastatin", "pravastatin"].includes(drug));
+    const renalAssessmentRequired = Boolean(!dialysisDependent && !crclValid && (drug === "rosuvastatin" || (state.excl?.ckd && ["pitavastatin", "lovastatin", "pravastatin"].includes(drug))));
     const crclExact = state.crclExact || decimalToFraction(String(state.crcl));
     const pitavaBelow15 = crclValid && compareFractionToInteger(crclExact, 15) < 0;
     const pitavaAtOrBelow60 = crclValid && compareFractionToInteger(crclExact, 60) <= 0;
     const pitavaOutsideAceRange = pitava && pitavaBelow15;
     const pitavaRenalDoseBand = pitava && !pitavaBelow15 && pitavaAtOrBelow60;
     // The shared calculator is placed contextually by updateCrclContext().
-    doseCard.hidden = !drug || pitavaOutsideAceRange;
+    doseCard.hidden = !drug || pitavaOutsideAceRange || (rosu && !crclValid && !dialysisDependent);
 
     let doses = drug ? (STATIN_DOSE_OPTIONS[currentStatinIntensity]?.[drug] || []) : [];
     if (pitava) doses = pitavastatinDoseOptionsForCrCl(crclValid ? state.crcl : null, crclValid ? crclExact : null);
@@ -2715,7 +2716,9 @@
         renalHtml += " For Asian patients, ACE advises an initial rosuvastatin dose of 5 mg/day and routine maintenance up to 20 mg/day; doses above 20 mg/day require caution and specialist-led individualisation.";
       }
     } else if (rosu) {
-      if (state.crclBand === "lt30") {
+      if (!crclValid) {
+        renalHtml = "<strong>Rosuvastatin — renal assessment required before dose selection:</strong> Enter or calculate Cockcroft–Gault CrCl first. Dose options will appear only after a valid CrCl is available. CrCl &lt;30 mL/min: contraindicated; CrCl 30–59 mL/min: maximum 20 mg/day; CrCl ≥60 mL/min: 40 mg/day may be considered subject to the Asian-patient caution where applicable.";
+      } else if (state.crclBand === "lt30") {
         renalClass = "danger";
         renalHtml = "<strong>Contraindication:</strong> CrCl &lt;30 mL/min — ACE Supplement 1 lists rosuvastatin as contraindicated. No rosuvastatin dose options are offered when this CrCl is entered. Select an alternative only after checking its renal dosing and current Singapore product information; seek specialist / pharmacy advice where appropriate.";
       } else if (!rosuvastatin40Selected) {
@@ -2843,6 +2846,13 @@
     renalBox.className = "renal-box " + renalClass;
     renalBox.innerHTML = renalHtml;
     renalBox.hidden = !renalHtml.trim();
+    const asianPatientForRosu = ["Chinese", "Malay", "Indian"].includes(state.ethnicity);
+    const asianCaution = document.getElementById("rosuAsianCaution");
+    const showRosuAsianCaution = rosu && crclValid && state.crclBand === "ge60" && rosuvastatin40Selected && asianPatientForRosu && !dialysisDependent;
+    asianCaution.hidden = !showRosuAsianCaution;
+    asianCaution.innerHTML = showRosuAsianCaution
+      ? "<strong>Asian-patient high-dose caution:</strong> CrCl ≥60 mL/min removes the renal restriction, but does not remove the ethnicity-related caution. ACE advises starting rosuvastatin at 5 mg once daily and routine maintenance up to 20 mg once daily. A 40 mg dose is above the usual Asian maintenance dose and should be considered only after individualised benefit–risk assessment, specialist-led review and appropriate renal / adverse-effect monitoring."
+      : "";
 
     doseSelect.disabled = Boolean(drug && (interactionRule.blocked || doses.length === 0 || renalAssessmentRequired));
     const doseStatus = document.getElementById("treatmentDoseStatus");
@@ -2852,7 +2862,7 @@
     else if (renalAssessmentRequired) { doseStatus.textContent = "CKD is selected and CrCl is missing or invalid. Verify renal function and the exact product-specific renal metric before selecting or changing this statin. This tool does not infer eGFR from CrCl."; dosePill.textContent = "Renal review required"; }
     else if (pitava && !crclValid) { doseStatus.textContent = "CrCl not entered. Verify renal function before titrating pitavastatin; 4 mg is appropriate only when CrCl is confirmed above 60 mL/min. At CrCl 15–60 mL/min, maximum 2 mg/day; below 15 mL/min, seek product-specific / specialist advice."; dosePill.textContent = "Renal check required"; }
     else if (rosu && !crclValid && rosuvastatin40Selected) { doseStatus.textContent = "40 mg selected: confirm CrCl ≥60 mL/min before considering this dose; Asian patients require additional caution / specialist-led individualisation."; dosePill.textContent = "40 mg renal / Asian review"; }
-    else if (rosu && !crclValid) { doseStatus.textContent = "No dose above 20 mg/day is selected. Confirm CrCl ≥60 mL/min before considering 40 mg."; dosePill.textContent = "40 mg requires CrCl"; }
+    else if (rosu && !crclValid) { doseStatus.textContent = "Enter or calculate Cockcroft–Gault CrCl to establish renal eligibility. Dose options remain hidden until CrCl is valid."; dosePill.textContent = "CrCl required first"; }
     else if (rosu && state.crclBand === "lt30") { doseStatus.textContent = "Contraindicated: ACE Supplement 1 lists rosuvastatin as contraindicated at CrCl below 30 mL/min. No dose options are offered."; dosePill.textContent = "Contraindicated"; }
     else if (pitavaOutsideAceRange) { doseStatus.textContent = "CrCl below 15 mL/min is below the ACE pitavastatin dosing band. Verify current product information; no dose options are offered."; dosePill.textContent = "Review required"; }
     else if (interactionRule.blocked) { doseStatus.textContent = "Do not proceed with this statin–medicine combination. Select an alternative statin or resolve the interacting medicine and recheck current product information."; dosePill.textContent = "Interaction block"; }
