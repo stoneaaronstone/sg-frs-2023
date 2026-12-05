@@ -7,18 +7,18 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=1.9.11" sizes="any" />
-  <link rel="icon" type="image/png" sizes="48x48" href="./favicon-48.png?v=1.9.11" />
-  <link rel="icon" href="./favicon.ico?v=1.9.11" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=1.9.11" sizes="any" />
+  <link rel="icon" type="image/png" sizes="48x48" href="../../favicon-48.png?v=1.9.11" />
+  <link rel="icon" href="../../favicon.ico?v=1.9.11" sizes="any" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SG-FRS 2023" />
   <title>SG-FRS-2023 Calculator | Singapore Cardiovascular Risk &amp; Lipid Management</title>
   <meta name="description" content="Free independent SG-FRS-2023 cardiovascular risk calculator with ACE lipid management guidance, familial hypercholesterolaemia (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance and statin-specific renal dosing guidance." />
-  <meta name="robots" content="index, follow, max-image-preview:large" />
-  <link rel="canonical" href="https://stoneaaronstone.github.io/sg-frs-2023/" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="canonical" href="https://stoneaaronstone.github.io/sg-frs-2023/preview/v1.9.4/" />
   <meta property="og:title" content="SG-FRS-2023 Calculator | Singapore Cardiovascular Risk &amp; Lipid Management" />
   <meta property="og:description" content="Free independent SG-FRS-2023 cardiovascular risk calculator with ACE lipid management guidance, familial hypercholesterolaemia (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance and statin-specific renal dosing guidance." />
-  <meta property="og:url" content="https://stoneaaronstone.github.io/sg-frs-2023/" />
+  <meta property="og:url" content="https://stoneaaronstone.github.io/sg-frs-2023/preview/v1.9.4/" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://stoneaaronstone.github.io/sg-frs-2023/social-preview.png?v=1.9.11" />
   <meta property="og:image:secure_url" content="https://stoneaaronstone.github.io/sg-frs-2023/social-preview.png?v=1.9.11" />
@@ -42,7 +42,7 @@
     "description": "Free independent web-based clinical calculator and reference toolkit for Singapore Framingham Risk Score 2023 (SG-FRS-2023) 10-year cardiovascular risk estimation, ACE lipid management guidance, familial hypercholesterolaemia assessment, statin treatment optimisation, and triglyceride / fenofibrate renal-dose decision support."
   }
   </script>
-  <link rel="manifest" href="./manifest.json?v=1.9.11" />
+  <link rel="manifest" href="./manifest.json?v=1.9.4-preview" />
   <script>
     // Apply the saved theme before styles render to avoid a light/dark flash.
     (function () {
@@ -59,7 +59,7 @@
       if (themeMeta) themeMeta.setAttribute("content", resolved === "dark" ? "#0b1220" : "#0f172a");
     })();
   </script>
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1.9.11" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png?v=1.9.11" />
   <style>
     :root {
       --bg: #f1f5f9;
@@ -1328,7 +1328,7 @@
   <div class="header-top">
     <div>
       <h1>SG-FRS-2023</h1>
-      <div class="subtitle">Cardiovascular Risk Calculator <span aria-hidden="true">·</span> v1.9.4</div>
+      <div class="subtitle">Cardiovascular Risk Calculator <span aria-hidden="true">·</span> v1.9.4 PREVIEW · TEST ONLY</div>
     </div>
     <div class="header-actions">
       <button type="button" class="btn-sm" id="shareAppBtn" aria-haspopup="dialog" aria-controls="shareModal">Share</button>
@@ -1913,7 +1913,7 @@
       <p><strong>Disclaimer:</strong> Independent, unofficial clinical decision-support tool. It does not replace clinical judgement, secondary-cause evaluation, full drug-interaction screening, current Singapore product information or local formulary checks. Confirm indication, patient factors, contraindications and monitoring before prescribing. Do not enter patient identifiers.</p>
       <p><strong>Interaction checker limitation:</strong> The interaction panel covers selected ACE-listed interactions only. Reconcile the full medication list and check a comprehensive interaction resource; medicines not listed may still interact. It is not a medication-reconciliation attestation or prescribing gate.</p>
       <p><strong>Browser compatibility:</strong> Safari 14+ (iOS/iPadOS 14+), Chrome 67+, Edge 79+, or Firefox 68+. Older browsers may not support the exact-decimal Cockcroft–Gault calculation.</p>
-      <p>App v1.9.4 · Do not enter patient-identifiable information.</p>
+      <p>App v1.9.4 PREVIEW · TEST ONLY · Do not enter patient-identifiable information.</p>
       <button type="button" class="install-footer-link" id="showInstallHelpBtn" style="display:none;">Install this app</button>
     </div>
   </details>
@@ -2054,7 +2054,7 @@
     new ResizeObserver(syncStickyHeaderOffset).observe(stickyHeader);
   }
 
-  const APP_VERSION = "v1.9.4";
+  const APP_VERSION = "v1.9.4 PREVIEW";
 
   function resolveThemeAppearance(mode, systemPrefersDark) {
     return mode === "system" ? (systemPrefersDark ? "dark" : "light") : mode;
