@@ -53,6 +53,8 @@ The clinician records one of three outcomes:
 
 A previous negative assessment is invalidated when relevant source inputs change. A confirmed clinical diagnosis is not silently removed by changing a score input.
 
+The High Risk **clinician-confirmed FH** checkbox records an established diagnosis and activates the FH treatment / LDL-C target pathway without requiring a DLCN score. It does not automatically expand the collapsible DLCN diagnostic assessment. The FH additional-cardiovascular-risk target panel is a separate interface section and remains available when the FH pathway is active. A clinician may still deliberately open DLCN when further documentation or reassessment is needed. When FH is not yet confirmed, severe LDL-C or a possible-or-higher DLCN result can continue to trigger the suspected-FH assessment workflow.
+
 ### DLCN scoring safeguards
 
 - Use the highest applicable item within each scoring group; do not double-count items in the same group.
