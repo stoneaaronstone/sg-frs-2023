@@ -3190,7 +3190,7 @@
     const highIntensityNotTolerated = document.getElementById("currentHighIntensityNotTolerated").checked;
     const renalBand = typeof state !== "undefined" ? state.crclBand : null;
     const renalCrcl = typeof state !== "undefined" ? state.crcl : null;
-    const pitavastatinRenalBand = statin === "pitavastatin" ? getPitavastatinCrclBand(renalCrcl, state.crclExact) : "unassessed";
+    const pitavastatinRenalBand = statin === "pitavastatin" ? getPitavastatinCrclBand(renalCrcl, typeof state !== "undefined" ? state.crclExact : null) : "unassessed";
     let maxDose = maxima[statin];
     let safetyCeiling = maxDose;
     if (statin === "rosuvastatin") {
