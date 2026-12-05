@@ -2780,6 +2780,29 @@ test("pitavastatin optimisation honours exact CrCl values when Number rounding c
   assert.match(justAbove60.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 2 mg to 4 mg/i);
 });
 
+test("out-of-range LDL-C values do not trigger the FH assessment workflow", () => {
+  function evaluate(current, historical = "", historicalUntreated = false) {
+    const fields = {
+      ldlInput: { value: String(current) },
+      fhUntreatedLdl: { value: String(historical) },
+      fhHistoricalUntreated: { checked: historicalUntreated }
+    };
+    const { functions } = loadFunctions(["resolveFhExpanded", "syncFhExpandedState"], {
+      document: { getElementById: id => fields[id] },
+      ldlTreatmentStatus: "treated",
+      state: { excl: { fh: false } },
+      fhManualOverride: null,
+      deriveDlcNTriggeredFH: () => false,
+      fhExpanded: false
+    });
+    return functions.syncFhExpandedState();
+  }
+  assert.equal(evaluate("21"), false);
+  assert.equal(evaluate("3.0", "21", true), false);
+  assert.equal(evaluate("5.0"), true);
+  assert.equal(evaluate("3.0", "5.2", true), true);
+});
+
 test("negative FH assessment is invalidated when the assessment data changes", () => {
   const status = { value: "not-diagnosed" };
   const { functions } = loadFunctions(["invalidateNegativeFhAssessment"], {
