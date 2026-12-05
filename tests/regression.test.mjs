@@ -1360,7 +1360,7 @@ test("rosuvastatin 40 mg is ACE-listed; renal cautions do not hide dose options"
   functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
   assert.match(elements.treatmentStrategyOutput.innerHTML, /adding ezetimibe 10 mg once daily/i);
   assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /increase rosuvastatin to 40 mg/i);
-  assert.ok(inlineScript.includes('rosuvastatin:["20 mg once daily","40 mg once daily (ACE high-intensity;'));
+  assert.ok(inlineScript.includes('rosuvastatin:["20 mg once daily","40 mg once daily"]'));
   assert.ok(inlineScript.includes('CrCl 30–59 mL/min — ACE Supplement 1 advises not to use doses above 20 mg/day'));
   assert.ok(inlineScript.includes('No rosuvastatin dose options are offered'));
   assert.ok(inlineScript.includes('safetyCeiling = 40'));
@@ -1462,6 +1462,7 @@ test("treated high-intensity statin choices cannot reduce dose and preserve ator
       treatmentDoseCard: { hidden: false }, medicationSafetyCard: { hidden: false },
       treatmentChoiceNote: { textContent: "" }, treatmentIntensityPill: { textContent: "" },
       rosuRenalBox: { className: "", innerHTML: "", hidden: false },
+      rosuAsianCaution: { innerHTML: "", hidden: true },
       currentStatin: { value: "atorvastatin" }, currentStatinDose: { value: currentDose + " mg" },
       currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
       treatmentDoseStatus: { textContent: "" }, treatmentDosePill: { textContent: "" },
@@ -1485,16 +1486,20 @@ test("treated high-intensity statin choices cannot reduce dose and preserve ator
     };
     const { functions } = loadFunctions(["decimalToFraction", "compareFractionToInteger", "updateTreatmentControls"], globals);
     functions.updateTreatmentControls();
-    return doseOptions.map(option => option.value);
+    return { options: doseOptions.map(option => option.value), asianCaution: elements.rosuAsianCaution };
   }
-  assert.deepEqual(run(80, "atorvastatin"), ["", "80 mg once daily"],
+  assert.deepEqual(run(80, "atorvastatin").options, ["", "80 mg once daily"],
     "atorvastatin 80 mg must not offer a reduction to 40 mg");
-  assert.deepEqual(run(80, "rosuvastatin"), ["", "40 mg once daily (only if CrCl ≥60 mL/min)"],
+  assert.deepEqual(run(80, "rosuvastatin").options, ["", "40 mg once daily"],
     "atorvastatin 80 mg maps to rosuvastatin 40 mg, not 20 mg");
-  assert.deepEqual(run(40, "atorvastatin"), ["", "40 mg once daily", "80 mg once daily"],
+  assert.deepEqual(run(40, "atorvastatin").options, ["", "40 mg once daily", "80 mg once daily"],
     "atorvastatin 40 mg may be maintained or increased, never reduced");
-  assert.deepEqual(run(40, "rosuvastatin"), ["", "20 mg once daily"],
-    "atorvastatin 40 mg maps to rosuvastatin 20 mg");
+  const switchedToRosu40 = run(40, "rosuvastatin");
+  assert.deepEqual(switchedToRosu40.options, ["", "20 mg once daily", "40 mg once daily"],
+    "atorvastatin 40 mg maps to equivalent rosuvastatin 20 mg and permits 40 mg");
+  assert.equal(switchedToRosu40.asianCaution.hidden, false,
+    "switching from atorvastatin 40 mg to rosuvastatin 40 mg in an Asian patient must display the caution");
+  assert.match(switchedToRosu40.asianCaution.innerHTML, /Asian-patient high-dose caution/);
 });
 test("rosuvastatin 40 mg renal / Asian warning appears only when the 40 mg option is selected", () => {
   function run(crcl, band, selectedDose = "") {
@@ -1541,9 +1546,9 @@ test("rosuvastatin 40 mg renal / Asian warning appears only when the 40 mg optio
     return { elements, doseOptions: doseOptions.map(option => option.value), doseValue };
   }
   const noCrCl20 = run(null, null, "20 mg once daily");
-  assert.deepEqual(noCrCl20.doseOptions, ["", "20 mg once daily", "40 mg once daily (only if CrCl ≥60 mL/min)"]);
+  assert.deepEqual(noCrCl20.doseOptions, ["", "20 mg once daily", "40 mg once daily"]);
   assert.equal(noCrCl20.elements.rosuAsianCaution.hidden, true, "do not show the Asian >20 mg caution for 20 mg");
-  const noCrCl40 = run(null, null, "40 mg once daily (only if CrCl ≥60 mL/min)");
+  const noCrCl40 = run(null, null, "40 mg once daily");
   assert.equal(noCrCl40.elements.rosuAsianCaution.hidden, false, "Asian warning must display for proposed 40 mg even when CrCl is missing");
   assert.match(noCrCl40.elements.rosuAsianCaution.innerHTML, /Asian-patient high-dose caution/);
   assert.match(noCrCl40.elements.rosuAsianCaution.innerHTML, /renal eligibility is unverified/i);
@@ -3275,7 +3280,7 @@ test("patient age and biological sex are presented separately from high-risk con
   assert.match(demographicsMarkup, /id="sharedCurrentAge"/);
   assert.match(demographicsMarkup, /id="sexGroup"/);
   assert.match(demographicsMarkup, /id="ethnicityGroup"/);
-  assert.match(demographicsMarkup, /Age and biological sex/);
+  assert.match(demographicsMarkup, /Age, biological sex and ethnicity/);
   assert.match(html, /\.demographics-card \{ border-left: 4px solid var\(--accent\); \}/, "the demographics card must have a distinct visual marker");
   assert.doesNotMatch(highRiskMarkup, /id="sharedCurrentAge"|id="sexGroup"|id="ethnicityGroup"/);
   assert.match(html, /href="#patientDemographicsCard">Patient details/);
