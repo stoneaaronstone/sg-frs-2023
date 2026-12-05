@@ -1968,6 +1968,7 @@ test("FH disclosure preserves manual open and closed choices while automatic mod
   assert.equal(functions.resolveFhExpanded(false, false, true), true, "manual open persists after trigger resolves");
   assert.equal(functions.resolveFhExpanded(true, false, false), false, "manual close is respected while auto-trigger remains");
   assert.equal(functions.resolveFhExpanded(true, true, null), true);
+  assert.equal(functions.resolveFhExpanded(false, true, false), true, "confirmed FH overrides a previous manual collapse so required risk fields remain visible");
 });
 
 
