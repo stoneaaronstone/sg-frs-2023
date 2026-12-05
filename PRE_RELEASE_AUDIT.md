@@ -4,15 +4,15 @@
 **Candidate version:** v1.9.4  
 **Assessment date:** 5 December 2026  
 **Candidate branch:** `fix/clinical-routing-and-renal-boundaries`  
-**Candidate commit before this audit update:** `8aef3c88c0d0f38150589dfa625a2cf1b58534b3`  
+**Candidate commit before this audit update:** awaiting latest CI result  
 **Pull request:** [#5](https://github.com/stoneaaronstone/sg-frs-2023/pull/5)  
 **Release status:** candidate; not yet merged, tagged or published.
 
 ## 1. Executive disposition
 
-The v1.9.4 candidate has completed a project-maintainer source-to-implementation review across the clinical pathways listed below. Identified implementation and documentation gaps were corrected, and the complete automated regression suite passed **194/194 tests** on the current candidate. The latest run includes the confirmed-FH / DLCN disclosure correction.
+The v1.9.4 candidate has completed a project-maintainer source-to-implementation review across the clinical pathways listed below. Identified implementation and documentation gaps were corrected, and the The prior candidate passed **194/194 tests**. The medication-plan order, treated-patient escalation and CrCl context corrections have now been added and are awaiting a fresh CI result.
 
-- **Regression workflow:** [run 47515777130](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47515777130) — Node.js 24, 194 passed, 0 failed.
+- **Regression workflow:** prior candidate [run 47515777130](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47515777130) — Node.js 24, 194 passed, 0 failed. Latest candidate result pending.
 - **Source register:** [SOURCES.md](./SOURCES.md), reviewed 5 December 2026.
 - **Clinical specification:** [docs/clinical-workflow.md](./docs/clinical-workflow.md).
 - **Validation scope:** [docs/validation.md](./docs/validation.md).
@@ -45,6 +45,8 @@ The review used the method retained for the main application: identify the curre
 
 - Historical LDL-C can be entered for FH / GAC assessment even when current LDL-C is unavailable. The manual FH / DLCN entry path is visible from the LDL workflow.
 - Confirmed-FH workflow: the High Risk FH checkbox activates FH management without automatically expanding DLCN. The FH additional-risk / target panel now sits outside the collapsible diagnostic body; severe LDL-C still triggers DLCN when FH is not confirmed, and explicit manual opening remains available.
+- Medication workflow: patient-specific medication plan precedes clinical guidance / safety notes; treated-patient optimisation preserves existing statin intensity, titrates the current statin before add-on therapy, suppresses alternative-statin selection at the maximally tolerated ceiling, and retains pathway-specific PCSK9 / inclisiran thresholds.
+- CrCl interface: switching between renal-sensitive statins reopens the shared calculator when no valid CrCl is available; a manual collapse is retained for an unchanged statin selection. Automated DOM-stub coverage is not a substitute for manual browser verification.
 - Historical LDL-C is not automatically treated as untreated for DLCN. The GAC report-verification and DLCN untreated-status controls remain separate.
 - MOH GAC wording no longer conflates the patient's current treatment status with the treatment status at the time of a historical blood test.
 - Proband genetic-testing subsidy (once per lifetime) is distinguished from cascade-testing subsidy (once per variant).
