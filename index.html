@@ -2983,9 +2983,12 @@
     const fhOutcomeForTargets = document.getElementById("fhAssessmentStatus")?.value || "pending";
     const fhPathwayActive = Boolean(!state.excl.ascvd && (state.excl.fh || (possibleOrHigherFH && fhOutcomeForTargets !== "not-diagnosed")));
     const fhRiskAssessment = document.getElementById("fhRiskAssessment");
-    // Show target modifiers for a DLCN possible-or-higher result as well as clinician-confirmed FH.
-    // This supports guideline-based treatment while assessment is pending; it does not confirm FH.
-    setSectionInteractiveHidden(fhRiskAssessment, !fhPathwayActive);
+    const exactCurrentAge = Number((document.getElementById("sharedCurrentAge")?.value || "").trim());
+    const ageMakesAdditionalRiskAssessmentUnnecessary = Number.isInteger(exactCurrentAge) && exactCurrentAge > 40;
+    // For FH, age >40 independently selects the <1.8 mmol/L target. Do not ask
+    // for additional-risk modifiers that cannot change that age-based target.
+    // Keep the panel for age ≤40, where risk factors determine <1.8 vs <2.6.
+    setSectionInteractiveHidden(fhRiskAssessment, !fhPathwayActive || ageMakesAdditionalRiskAssessmentUnnecessary);
     const partABanner = document.getElementById("partABanner");
     const partAGrid = document.getElementById("partAGrid");
     setSectionInteractiveHidden(partABanner, sgFrsNotApplicable);
