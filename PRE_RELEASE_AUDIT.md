@@ -4,15 +4,15 @@
 **Candidate version:** v1.9.4  
 **Assessment date:** 5 December 2026  
 **Candidate branch:** `fix/clinical-routing-and-renal-boundaries`  
-**Candidate commit:** `dc66c797d91f2ed2fa7e83ebcfb88ff387664194`  
+**Candidate commit:** `acf1f4f46f08c8da42519a6e17c7de33f97b4e8d`  
 **Pull request:** [#5](https://github.com/stoneaaronstone/sg-frs-2023/pull/5)  
 **Release status:** candidate; not yet merged, tagged or published.
 
 ## 1. Executive disposition
 
-The v1.9.4 candidate has completed a project-maintainer source-to-implementation review across the clinical pathways listed below. Identified implementation and documentation gaps were corrected, and the complete automated regression suite passed **197/197 tests** on the current candidate, including the medication-plan order, treated-patient escalation and CrCl context corrections.
+The v1.9.4 candidate has completed a project-maintainer source-to-implementation review across the clinical pathways listed below. Identified implementation and documentation gaps were corrected, and the complete automated regression suite passed **201/201 tests** on the current candidate, including the medication-plan hierarchy, equivalent-intensity alternative options, and current / proposed renal-sensitive statin CrCl visibility.
 
-- **Regression workflow:** [run 47518774872](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47517357157) — Node.js 24, 197 passed, 0 failed on the current candidate commit.
+- **Regression workflow:** [run 47520058268](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47520058268) — Node.js 24, 201 passed, 0 failed on candidate commit `acf1f4f46f08c8da42519a6e17c7de33f97b4e8d`.
 - **Source register:** [SOURCES.md](./SOURCES.md), reviewed 5 December 2026.
 - **Clinical specification:** [docs/clinical-workflow.md](./docs/clinical-workflow.md).
 - **Validation scope:** [docs/validation.md](./docs/validation.md).
@@ -30,7 +30,7 @@ The review used the method retained for the main application: identify the curre
 | SG-FRS-2023 | Compared encoded Chinese, Malay and Indian male/female point tables, age strata, point totals and risk bands with the NUS technical report and ACE score sheets. The suite exercises 24,000 encoded input combinations. | Automated reference-table and calculation tests pass. |
 | Pathway precedence | Reviewed ASCVD, DLCN possible / probable / definite FH pending clinical assessment, clinician-confirmed / excluded FH, diabetes, CKD, severe LDL-C and primary-prevention routing. | Possible / probable / definite DLCN results now activate ACE-guided FH treatment and the Singapore FH target framework while clinical assessment remains pending; SG-FRS remains paused and diagnosis remains clinician-recorded. |
 | LDL-C treatment | Checked ACS / ASCVD, FH, diabetes, CKD and primary-prevention target boundaries; treated LDL-C >4.9 mmol/L; statin intensity and ezetimibe prompts. | Treated severe LDL-C routes to review; targets remain clinician prompts, not automatic prescriptions. |
-| Medication action visibility | Checked that the current next step is promoted from the detailed treatment logic into the main recommendation card, including statin optimisation, ezetimibe and PCSK9 / specialist escalation. | Prominent action callout is placed immediately after the LDL response decision and before treatment options, detailed interaction / renal checks and clinical guidance. Treated-patient optimisation offers current-statin titration or an equivalent-/higher-intensity alternative where appropriate; at the applicable statin ceiling, ezetimibe and then pathway-specific specialist escalation are retained. |
+| Medication action visibility | Checked that the current next step is promoted from the detailed treatment logic into the main recommendation card, including statin optimisation, ezetimibe and PCSK9 / specialist escalation. | Prominent action callout is placed after treatment options and detailed interaction / renal checks, immediately before clinical guidance and safety notes. For above-target treated patients, current-statin titration is the primary suggested step while an equivalent-intensity alternative remains a valid clinician-selected option (or higher intensity when required by the pathway); lower-intensity substitutions are excluded. At the applicable statin ceiling, ezetimibe and then pathway-specific specialist escalation are retained. |
 | FH / DLCN | Checked group scoring, untreated LDL-C, highest-item rules, pathogenic variants, VUS, negative genetic panels, incomplete domains and clinician outcomes. Added pending-FH treatment routing and age / additional-risk target prompts with separate ACE and Singapore CPG attribution. | A minimum known score ≥3 prompts assessment; diagnosis remains clinician-recorded. Negative genetic testing does not exclude clinical FH; VUS does not confirm it. |
 | MOH GAC | Checked SC / PR criteria, LDL-C ≥5.5 mmol/L current or documented historically, report availability, referral value/date, current-treatment-status wording and subsidy caveats. | GAC eligibility is separate from DLCN's untreated-LDL scoring. Proband once-per-lifetime and cascade once-per-variant subsidy rules are distinguished. |
 | Pitavastatin | Checked CrCl immediately below, at and above 15 and 60 mL/min across dose selection, current-regimen safety and treatment optimisation. | Exact decimal comparisons; missing / invalid CrCl blocks automatic titration. |
