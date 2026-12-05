@@ -1152,12 +1152,41 @@ test("key medication action is promoted into the prominent recommendation card, 
     treatmentStrategyOutput: { innerHTML: "<strong>Specialist escalation:</strong> Consider PCSK9 monoclonal antibody or inclisiran." }
   };
   const { functions } = loadFunctions(["updatePrimaryMedicationActionHighlight"], {
+    ldlTreatmentStatus: "treated",
     document: { getElementById: id => elements[id] }
   });
   functions.updatePrimaryMedicationActionHighlight("Possible / suspected FH");
   assert.equal(elements.rxActionHighlight.hidden, false);
   assert.match(elements.rxActionHighlight.innerHTML, /Recommended medication plan/);
   assert.match(elements.rxActionHighlight.innerHTML, /PCSK9 monoclonal antibody or inclisiran/);
+});
+
+test("final FH medication summary gives an actionable untreated option and follows a selected regimen", () => {
+  const elements = {
+    rxActionHighlight: { hidden: true, innerHTML: "", dataset: {} },
+    ldlDecisionCard: { hidden: false },
+    ldlDecisionOutput: { innerHTML: "<strong>LDL-C is above target.</strong>" },
+    treatmentStrategyOutput: { innerHTML: "<strong>Suggested next step:</strong> Offer or initiate the statin intensity specified by the Step 2 pathway, after reviewing secondary causes, contraindications, interactions and patient preferences. For ASCVD or FH, use a high-intensity or maximally tolerated statin; add ezetimibe when indicated and needed to achieve the agreed goal." },
+    treatmentMedication: { value: "" }, treatmentDose: { value: "" }
+  };
+  const { functions } = loadFunctions(["updatePrimaryMedicationActionHighlight"], {
+    ldlTreatmentStatus: "untreated",
+    document: { getElementById: id => elements[id] }
+  });
+  functions.updatePrimaryMedicationActionHighlight("Possible / suspected FH");
+  assert.match(elements.rxActionHighlight.innerHTML, /atorvastatin 40 mg once daily/i);
+  assert.match(elements.rxActionHighlight.innerHTML, /ezetimibe 10 mg once daily/i);
+  elements.treatmentMedication.value = "rosuvastatin";
+  functions.updatePrimaryMedicationActionHighlight("Possible / suspected FH");
+  assert.match(elements.rxActionHighlight.innerHTML, /selected <strong>rosuvastatin/i);
+  assert.doesNotMatch(elements.rxActionHighlight.innerHTML, /atorvastatin 40 mg once daily/i);
+});
+
+test("final medication summary is placed after the treatment and medication-safety sections", () => {
+  const treatmentEnd = html.indexOf('id="clinicalRecommendationBottom"');
+  const finalSummary = html.indexOf('id="rxActionHighlight"');
+  assert.ok(finalSummary > treatmentEnd, "final medication summary must appear at the end of the treatment workflow");
+  assert.match(html, /id="rxActionHighlight"[^>]*class="next-action-highlight"/);
 });
 
 test("v1.9 treatment workflow suggests statin optimisation and reserves PCSK9 review for ACE ASCVD/FH thresholds", () => {
