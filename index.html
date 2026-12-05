@@ -983,7 +983,23 @@
       html[data-theme="dark"] .card { background: #fff !important; color: #111827 !important; }
     }
 
-    /* Responsive layout refinement: consistent full-width sections, balanced
+        /* Keep the TG review checklist in one consistent full-width column.
+       The conditional fibrate panel should not leave an orphaned checkbox beside it. */
+    #triglycerideCard > .fh-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+    #triglycerideCard > .fh-grid > * {
+      grid-column: 1 / -1;
+      min-width: 0;
+    }
+    #triglycerideCard .chk-item {
+      width: 100%;
+      align-items: flex-start;
+    }
+
+/* Responsive layout refinement: consistent full-width sections, balanced
        internal grids, and a compact sticky summary at high browser zoom. */
     main {
       width: min(1480px, calc(100% - 40px));
