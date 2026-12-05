@@ -1318,18 +1318,21 @@ test("CrCl calculator relocates and opens when a renal-sensitive statin is selec
   };
   const { functions } = loadFunctions(["updateCrclContext"], globals);
   functions.updateCrclContext();
+  assert.equal(card.hidden, true, "atorvastatin alone does not require the shared CrCl calculator");
+  elements.treatmentMedication.value = "rosuvastatin";
+  functions.updateCrclContext();
   assert.equal(card.dataset.host, "statin");
   assert.equal(card.hidden, false);
-  assert.equal(panelOpen, true, "first renal-sensitive statin selection opens the calculator");
+  assert.equal(panelOpen, true, "selecting rosuvastatin opens the calculator");
+  assert.equal(elements.toggleCrclCalcBtn.textContent, "Calculate Cockcroft–Gault CrCl");
   // A clinician may collapse the panel without it reopening on an unrelated render.
   panelOpen = false;
   functions.updateCrclContext();
   assert.equal(panelOpen, false);
-  // Switching to rosuvastatin changes the selected-agent key while staying in the statin context.
-  elements.treatmentMedication.value = "rosuvastatin";
+  // Switching between renal-sensitive statins reopens CrCl if no valid result exists.
+  elements.treatmentMedication.value = "pitavastatin";
   functions.updateCrclContext();
-  assert.equal(panelOpen, true, "switching statins reopens CrCl when no valid result exists");
-  assert.equal(elements.toggleCrclCalcBtn.textContent, "Calculate Cockcroft–Gault CrCl");
+  assert.equal(panelOpen, true, "switching renal-sensitive statins reopens CrCl when unassessed");
 });
 
 test("rosuvastatin dose selector removes doses above 20 and all options at contraindicated CrCl", () => {
