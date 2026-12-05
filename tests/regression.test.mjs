@@ -1274,6 +1274,7 @@ test("v1.9.4 feature preview is isolated, noindex and contains the current treat
   const previewGuidance = preview194Html.indexOf('id="clinicalRecommendationBottom"');
   assert.ok(previewSafety < previewPlan && previewPlan < previewGuidance);
   assert.match(preview194Html, /same-intensity alternative statin is also a valid option/);
+  assert.match(preview194Html, /equivalent-intensity alternative.*rosuvastatin for a patient taking high-intensity atorvastatin.*remains selectable/);
   assert.match(preview194Html, /renalRelevantStatins\.has\(drug\) \|\| renalRelevantStatins\.has\(current\)/);
   assert.match(preview194Sw, /sg-frs-preview-v1\.9\.4-1/);
   assert.equal(preview194Manifest.scope, "./");
@@ -1301,8 +1302,10 @@ test("v1.9 treatment workflow suggests statin optimisation and reserves PCSK9 re
 
   elements.currentStatinDose.value = "80 mg";
   functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
-  assert.match(elements.treatmentStrategyOutput.innerHTML, /adding ezetimibe 10 mg once daily/i);
-  assert.equal(elements.treatmentMedicationWrap.hidden, true, "at maximum statin dose, do not offer another statin as the next step");
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /adding ezetimibe 10 mg once daily as the preferred next oral step/i);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /equivalent-intensity alternative.*remains selectable/i);
+  assert.equal(elements.treatmentMedicationWrap.hidden, false, "at maximum statin dose, retain the equivalent-intensity alternative selector while prioritising ezetimibe");
+  assert.match(inlineScript, /const allowed = currentStatinIntensity === "high"/);
   elements.currentEzetimibe.checked = true;
   functions.updateLdlTreatmentDecision(1.9, 1.4, "ASCVD", false, "Maximally tolerated");
   assert.equal(elements.treatmentOptionsCard.hidden, true);
