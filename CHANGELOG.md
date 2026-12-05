@@ -46,3 +46,6 @@ User-visible changes to SG-FRS-2023. Clinical source mapping is maintained in [S
 ## Earlier releases
 
 Earlier v1.9.x and v1.8.x maintenance changes are preserved in the repository history and previous GitHub releases. This changelog intentionally keeps the current release history concise; it is not a substitute for the clinical source register or release audit.
+- Promote the patient-specific recommended medication plan above treatment options and detailed clinical guidance / safety notes.
+- For above-target treated patients, explicitly offer same-statin dose optimisation or an equivalent-/higher-intensity alternative statin; retain ezetimibe and eligible specialist escalation after the applicable statin ceiling.
+- Refresh the shared Cockcroft–Gault CrCl panel immediately when a renal-sensitive current or proposed statin is selected, including rosuvastatin.
