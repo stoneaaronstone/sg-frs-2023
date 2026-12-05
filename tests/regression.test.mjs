@@ -658,7 +658,7 @@ test("FH-specific cardiovascular risk assessment is disclosed only for the FH pa
   globals.state.excl.fh = false;
   elements.fhAssessmentStatus.value = "pending";
   functions.updateProgressiveDisclosure(true);
-  assert.equal(elements.fhRiskAssessment.hidden, true, "DLCN score alone does not make the clinical diagnosis; possible-or-higher DLCN results activate the treatment and target workflow without confirming FH");
+  assert.equal(elements.fhRiskAssessment.hidden, false, "possible-or-higher DLCN results activate the FH target workflow without confirming FH");
   assert.equal(elements.partABanner.hidden, true, "SG-FRS is paused while a possible/probable/definite FH assessment is pending");
   assert.equal(elements.partAGrid.hidden, true, "SG-FRS inputs are unavailable while FH remains unresolved");
   assert.equal(elements.enhancersCard.hidden, true, "Box A is not presented as part of general-population SG-FRS while FH remains unresolved");
@@ -845,7 +845,8 @@ test("reset clears FH risk-assessment controls and clinician confirmation", () =
   for (const id of ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis", "fhRiskDm", "fhRiskCkd", "fhHistoricalUntreated", "fhHistoricalGacVerified"]) {
     assert.ok(inlineScript.includes('"' + id + '"'), id + " should be included in reset logic");
   }
-  assert.match(inlineScript, /\["fhRiskDm", "fhRiskCkd", "fhHistoricalGacVerified"\]/);
+  assert.match(inlineScript, /\["fhRiskDm", "fhRiskCkd"\]/);
+  assert.match(inlineScript, /\["fhHistoricalUntreated", "fhHistoricalGacVerified"\]/);
   assert.match(inlineScript, /document\.getElementById\("fhAssessmentStatus"\)\.value = "pending"/);
   assert.match(inlineScript, /document\.getElementById\("fhAssessmentStatus"\)\.addEventListener\("change"/);
   assert.match(inlineScript, /"ascvdAcs", "ascvdOther"[\s\S]*?\.forEach/);
