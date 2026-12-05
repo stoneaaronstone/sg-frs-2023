@@ -14,9 +14,9 @@ This document describes what the automated suite exercises and what remains outs
 | Input validation | Missing, malformed, non-finite and out-of-range values; no silent conversion to a valid clinical input |
 | Pathway precedence | ASCVD, FH, diabetes, CKD, severe LDL-C, primary prevention and incomplete states |
 | FH / DLCN | Group scoring, highest-item rules, untreated LDL-C, pathogenic variant points, VUS / negative genetic results, incomplete domains and clinician outcomes |
-| FH state transitions | Negative assessment invalidation when source inputs change; confirmed diagnosis is not silently cleared |
+| FH state transitions | Negative assessment invalidation when source inputs change; possible / probable / definite DLCN results route to FH treatment while assessment is pending; targets appear only for active FH pathway; confirmed diagnosis is not silently cleared |
 | MOH GAC | Current and historical LDL-C thresholds, report verification, referral documentation and subsidy caveats |
-| LDL-C treatment | Target precedence, treatment status, current versus historical LDL-C, statin intensity and ezetimibe prompts |
+| LDL-C treatment | Target precedence, treatment status, current versus historical LDL-C, statin intensity and ezetimibe prompts; prominent next-action callout including specialist / PCSK9 escalation when the detailed options panel is collapsed |
 | Renal / medication safety | Cockcroft–Gault arithmetic, exact decimal CrCl boundaries, pitavastatin limits, rosuvastatin limits, dialysis handling, fenofibrate limits and selected interactions |
 | Triglycerides | >4.5 and ≥10 mmol/L boundaries, previous pancreatitis, secondary-cause review, fasting-status wording and Healthier SG referral prompts |
 | UI / accessibility | Duplicate IDs, broken label / ARIA references, unnamed buttons, missing image alt text, conditional visibility and focus behaviour |
