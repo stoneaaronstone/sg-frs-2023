@@ -827,28 +827,29 @@ test("reset clears v1.9 LDL treatment workflow selections", () => {
   assert.ok(inlineScript.includes('document.getElementById("crclInput").value = "";'));
 });
 
-test("v1.9.4 released metadata, manifest assets and release documentation are aligned", () => {
+test("v1.9.4 candidate metadata, manifest assets and documentation are aligned", () => {
   assert.ok(html.includes('const APP_VERSION = "v1.9.4"'));
   assert.match(html, /<div class="subtitle">[\s\S]*?v1\.9\.4<\/div>/);
   assert.ok(html.includes('App v1.9.4 · Do not enter patient-identifiable information'));
   assert.match(previewHtml, /<div class="subtitle">v1\.8-dev PREVIEW/);
   assert.match(previewHtml, /Independent, unofficial tool · App v1\.8-dev PREVIEW/);
-  assert.ok(readme.includes('Latest published release | **[v1.9.4]'));
-  assert.ok(readme.includes('Main-branch application version | **v1.9.4 code line; latest post-release fixes are deployed from `main`**'));
-  assert.ok(readme.includes('https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.4'));
-  assert.ok(readme.includes('[docs/README.md](./docs/README.md)'));
+  assert.ok(readme.includes('**Release line:** v1.9.4'));
+  assert.ok(readme.includes('**Status:** release candidate'));
+  assert.ok(readme.includes('[Documentation index](./docs/README.md)'));
+  assert.ok(existsSync(path.join(root, 'docs/README.md')));
   assert.ok(existsSync(path.join(root, 'docs/architecture.md')));
   assert.ok(existsSync(path.join(root, 'docs/clinical-workflow.md')));
   assert.ok(existsSync(path.join(root, 'docs/validation.md')));
   assert.ok(existsSync(path.join(root, 'docs/release-process.md')));
   assert.ok(existsSync(path.join(root, 'docs/privacy-security.md')));
   assert.ok(existsSync(path.join(root, 'docs/release-notes-v1.9.4.md')));
-  assert.match(readme, /No clinical decision should be made solely on the basis of this application/);
-  assert.ok(!readme.includes('Development branch:** `v1.9-dev`'));
-  assert.ok(changelog.includes('## [1.9.0] — 3 December 2026'));
-  assert.ok(changelog.includes('## [1.8.0] - 2026-12-02'));
-  assert.match(sources, /Current published release:\*\* `v1\.9\.3`/);
-  assert.match(sources, /tag `v1\.9\.3` points to release commit `366af659/);
+  assert.ok(existsSync(path.join(root, 'PRE_RELEASE_AUDIT.md')));
+  assert.match(readme, /not a comprehensive prescribing system/);
+  assert.ok(changelog.includes('## v1.9.4 — 5 December 2026'));
+  assert.ok(changelog.includes('## v1.9.3 — 3 December 2026'));
+  assert.match(sources, /\*\*Candidate release:\*\* v1\.9\.4/);
+  assert.match(sources, /Source review date:\*\* 5 December 2026/);
+  assert.ok(privacy.includes('api.qrserver.com'));
   assert.ok(sw.includes('Application version: v1.9.4'));
   assert.ok(sw.includes('Service worker version: v40'));
   assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v40"'));
