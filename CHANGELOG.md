@@ -8,7 +8,8 @@ User-visible changes to SG-FRS-2023. Clinical source mapping is maintained in [S
 
 ### Clinical safety and workflow
 - Route DLCN possible / probable / definite FH into ACE-guided FH treatment and Singapore FH target guidance while clinical assessment remains pending; do not auto-diagnose FH or calculate SG-FRS.
-- Add a prominent key-medication-action callout to surface the immediate next step, including statin optimisation, ezetimibe add-on and PCSK9 / specialist consideration.
+- Move the final blue medication summary to the end of the treatment workflow and personalise it to the patient's pathway and current regimen; for untreated FH, show a practical atorvastatin 40 mg once-daily starting option with ezetimibe 10 mg once daily when LDL-C remains above the individualised target.
+- For treated patients, summarise the treatment optimiser's actual next step using the recorded statin, dose, ezetimibe use, treatment-trial status and renal / interaction safeguards; do not offer a lower-dose statin when the patient is already on a higher dose.
 - Apply exact decimal CrCl boundaries consistently to pitavastatin dose selection and current-regimen checks.
 - Require verified CrCl before automatic pitavastatin titration; hold renal-dependent statin dose selection / optimisation in known CKD when renal function is unverified, and distinguish missing, invalid and dialysis-dependent context.
 - Apply rosuvastatin renal limits explicitly: doses above 20 mg/day require confirmed CrCl ≥60 mL/min; lower renal bands and the <30 mL/min contraindication are stated.
