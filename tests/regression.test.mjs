@@ -57,6 +57,7 @@ function loadFunctions(names, globals = {}) {
   const dependencies = {
     getPitavastatinCrclBand: ["decimalToFraction", "compareFractionToInteger"],
     pitavastatinDoseOptionsForCrCl: ["decimalToFraction", "compareFractionToInteger", "getPitavastatinCrclBand"],
+    updateTreatmentControls: ["decimalToFraction", "compareFractionToInteger", "getPitavastatinCrclBand"],
     updateLdlTreatmentDecision: ["decimalToFraction", "compareFractionToInteger", "getPitavastatinCrclBand"]
   };
   const ordered = [];
