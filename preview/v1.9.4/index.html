@@ -1356,6 +1356,7 @@
   <p class="intro-note" style="margin:0;">Independent clinical calculator and reference toolkit supporting SG-FRS-2023 10-year coronary artery disease (CAD) risk estimation, ACE lipid management guidance, familial hypercholesterolaemia (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance calculation, and statin-specific renal dosing guidance.</p>
   <p class="helper-note" id="sgFrsEndpointNote" style="margin:6px 0 0;">SG-FRS estimates 10-year myocardial infarction and coronary death risk; it does not include ischaemic stroke. Assess stroke-specific risk factors separately.</p>
   <nav class="workflow-nav" aria-label="Jump to clinical workflow section">
+    <a href="#patientDemographicsCard">Patient details</a>
     <a href="#screeningCard">1 · Conditions</a>
     <a href="#ldlCard">2 · LDL-C</a>
     <a href="#severeLdlCard" id="workflowFhJump" hidden>3 · FH assessment</a>
@@ -1364,7 +1365,28 @@
     <a href="#clinicalWorkflowPanel" id="workflowPlanJump">6 · Plan &amp; safety</a>
     <a href="#triglycerideCard">7 · TG (optional)</a>
   </nav>
-  <div class="section-banner">Step 1: Existing high-risk conditions (ACE Fig. 1)</div>
+  <div class="section-banner">Patient demographics</div>
+  <section class="card demographics-card" id="patientDemographicsCard" aria-labelledby="patientDemographicsHeading">
+    <div class="field-header">
+      <span class="field-title" id="patientDemographicsHeading">Age and biological sex</span>
+      <span class="pt-pill">Patient details</span>
+    </div>
+    <p class="helper-note" style="margin:0 0 10px;">Enter these core patient details separately from the high-risk conditions below. They are used by the relevant risk and dosing calculations.</p>
+    <div style="margin-top:10px;">
+      <label class="mini-lbl" for="sharedCurrentAge">Current patient age (years; used for FH target and SG-FRS age band)</label>
+      <input type="number" id="sharedCurrentAge" min="18" max="120" step="1" placeholder="Enter exact patient age" />
+      <div class="helper-note">Enter the patient’s exact age once. When SG-FRS applies, the matching age band is selected automatically (20–34, then five-year bands through 75–79). Ages outside 20–79 are not assigned an SG-FRS band. Age itself does not contribute points to the DLCN score.</div>
+    </div>
+    <div style="margin-top:10px;">
+      <div class="mini-lbl">Biological sex (also used for Cockcroft–Gault)</div>
+      <div class="seg-group cols-2" id="sexGroup" role="group" aria-label="Biological sex">
+        <button type="button" class="seg-btn" aria-pressed="false" data-val="male">Male</button>
+        <button type="button" class="seg-btn" aria-pressed="false" data-val="female">Female</button>
+      </div>
+    </div>
+  </section>
+
+<div class="section-banner">Step 1: Existing high-risk conditions (ACE Fig. 1)</div>
   <section class="card screening-card" id="screeningCard">
     <div class="field-header">
       <span class="field-title">Comorbidities / High-Risk Conditions</span>
@@ -1391,18 +1413,7 @@
       <label class="chk-item"><input type="checkbox" id="dmAdditionalRisk" /><span>DM-specific risk factors present (CKD, multiple microvascular complications, duration &ge;10 years, or persistently above-target glycaemia)</span></label>
       <label class="chk-item"><input type="checkbox" id="ckdDialysis" /><span>CKD: dialysis-dependent</span></label>
     </div>
-    <div style="margin-top:10px;">
-      <label class="mini-lbl" for="sharedCurrentAge">Current patient age (years; used for FH target and SG-FRS age band)</label>
-      <input type="number" id="sharedCurrentAge" min="18" max="120" step="1" placeholder="Enter exact patient age" />
-      <div class="helper-note">Enter the patient’s exact age once. When SG-FRS applies, the matching age band is selected automatically (20–34, then five-year bands through 75–79). Ages outside 20–79 are not assigned an SG-FRS band. Age itself does not contribute points to the DLCN score.</div>
-    </div>
-    <div style="margin-top:10px;">
-      <div class="mini-lbl">Biological sex (also used for Cockcroft–Gault)</div>
-      <div class="seg-group cols-2" id="sexGroup" role="group" aria-label="Biological sex">
-        <button type="button" class="seg-btn" aria-pressed="false" data-val="male">Male</button>
-        <button type="button" class="seg-btn" aria-pressed="false" data-val="female">Female</button>
-      </div>
-    </div>
+
 
   </section>
 
@@ -3722,7 +3733,7 @@
     if (weightRaw !== "" && (!Number.isFinite(weight) || weight < 20 || weight > 250)) {
       errors.push("Weight must be 20–250 kg.");
     }
-    if (sex !== "male" && sex !== "female") errors.push("Select biological sex in Step 1.");
+    if (sex !== "male" && sex !== "female") errors.push("Select biological sex in the Patient demographics section.");
     if (scrText !== "" && (!Number.isFinite(scrRaw) || scrRaw < minScr || scrRaw > maxScr)) {
       errors.push(`SCr must be ${minScr}–${maxScr} ${unitText}.`);
     }
