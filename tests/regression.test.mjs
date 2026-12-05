@@ -812,31 +812,31 @@ test("reset clears v1.9 LDL treatment workflow selections", () => {
   assert.ok(inlineScript.includes('document.getElementById("crclInput").value = "";'));
 });
 
-test("v1.9.3 released metadata, manifest assets and release documentation are aligned", () => {
-  assert.ok(html.includes('const APP_VERSION = "v1.9.3"'));
+test("v1.9.4 released metadata, manifest assets and release documentation are aligned", () => {
+  assert.ok(html.includes('const APP_VERSION = "v1.9.4"'));
   assert.match(html, /<div class="subtitle">[\s\S]*?v1\.9\.3<\/div>/);
-  assert.ok(html.includes('App v1.9.3 · Do not enter patient-identifiable information'));
+  assert.ok(html.includes('App v1.9.4 · Do not enter patient-identifiable information'));
   assert.match(previewHtml, /<div class="subtitle">v1\.8-dev PREVIEW/);
   assert.match(previewHtml, /Independent, unofficial tool · App v1\.8-dev PREVIEW/);
-  assert.ok(readme.includes('Latest published release | **[v1.9.3]'));
-  assert.ok(readme.includes('Main-branch application version | **v1.9.3 code line; latest post-release fixes are deployed from `main`**'));
-  assert.ok(readme.includes('https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.3'));
+  assert.ok(readme.includes('Latest published release | **[v1.9.4]'));
+  assert.ok(readme.includes('Main-branch application version | **v1.9.4 code line; latest post-release fixes are deployed from `main`**'));
+  assert.ok(readme.includes('https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.4'));
   assert.ok(readme.includes('[docs/README.md](./docs/README.md)'));
   assert.ok(existsSync(path.join(root, 'docs/architecture.md')));
   assert.ok(existsSync(path.join(root, 'docs/clinical-workflow.md')));
   assert.ok(existsSync(path.join(root, 'docs/validation.md')));
   assert.ok(existsSync(path.join(root, 'docs/release-process.md')));
   assert.ok(existsSync(path.join(root, 'docs/privacy-security.md')));
-  assert.ok(existsSync(path.join(root, 'docs/release-notes-v1.9.3-draft.md')));
+  assert.ok(existsSync(path.join(root, 'docs/release-notes-v1.9.4-draft.md')));
   assert.match(readme, /No clinical decision should be made solely on the basis of this application/);
   assert.ok(!readme.includes('Development branch:** `v1.9-dev`'));
   assert.ok(changelog.includes('## [1.9.0] — 3 December 2026'));
   assert.ok(changelog.includes('## [1.8.0] - 2026-12-02'));
   assert.match(sources, /Current published release:\*\* `v1\.9\.3`/);
   assert.match(sources, /tag `v1\.9\.3` points to release commit `366af659/);
-  assert.ok(sw.includes('Application version: v1.9.3'));
+  assert.ok(sw.includes('Application version: v1.9.4'));
   assert.ok(sw.includes('Service worker version: v39'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v39"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v40"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -2412,7 +2412,7 @@ test("v1.9 development preview is isolated from the released application", () =>
   assert.match(preview19Sw, /const CACHE_NAME = "sg-frs-preview-v1\.9-24"/);
   assert.match(preview19Manifest.description, /Development preview only/);
   assert.match(preview19Manifest.scope, /^\.\//);
-  assert.ok(html.includes('const APP_VERSION = "v1.9.3"'));
+  assert.ok(html.includes('const APP_VERSION = "v1.9.4"'));
 });
 
 
@@ -2489,20 +2489,20 @@ test("v1.9 preview places detailed clinical recommendations after medication and
 });
 
 
-test("v1.9.2 places historical LDL immediately after treatment status and suppresses empty renal guidance", () => {
+test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance", () => {
   const status = html.indexOf('id="ldlTreatmentStatus"');
   const statusGroup = html.indexOf('id="ldlTreatmentStatusGroup"', status);
   const historical = html.indexOf('id="previousUntreatedLdlPanel"');
   const fhBanner = html.indexOf('id="fhScreenBanner"', status);
   assert.ok(status >= 0 && statusGroup > status && historical > statusGroup && historical < fhBanner);
-  assert.match(inlineScript, /previousLdlPanel\.hidden = !\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\)/);
+  assert.match(inlineScript, /previousLdlPanel\.hidden = !\(\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\) \|\| fhExpanded\)/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.3"/);
-  assert.match(sw, /sg-frs-2023-v39/);
+  assert.match(sw, /sg-frs-2023-v40/);
 });
 
 
-test("v1.9.2 has one gated historical LDL control set and no historical checkboxes beside current LDL", () => {
+test("v1.9.4 has one gated historical LDL control set and no historical checkboxes beside current LDL", () => {
   for (const id of ["fhUntreatedLdl", "fhHistoricalUntreated", "fhHistoricalGacVerified", "previousUntreatedLdlPanel"]) {
     assert.equal((html.match(new RegExp('id="' + id + '"', "g")) || []).length, 1, id + " must appear exactly once");
   }
@@ -2518,7 +2518,7 @@ test("v1.9.2 has one gated historical LDL control set and no historical checkbox
   assert.ok(historicalStart > statusStart);
 });
 
-test("v1.9.2 does not display default SG-FRS component points before the full score is ready", () => {
+test("v1.9.4 does not display default SG-FRS component points before the full score is ready", () => {
   for (const id of ["agePtsPill", "tcPtsPill", "hdlPtsPill", "smokePtsPill", "sbpPtsPill"]) {
     const match = html.match(new RegExp('<span class="pt-pill" id="' + id + '">([^<]*)</span>'));
     assert.ok(match, id + " must exist");
@@ -2527,7 +2527,7 @@ test("v1.9.2 does not display default SG-FRS component points before the full sc
   assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
   assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
   assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
-  assert.match(sw, /sg-frs-2023-v39/);
+  assert.match(sw, /sg-frs-2023-v40/);
 });
 
 
@@ -2545,7 +2545,7 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.11");
   assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.11");
   assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.11");
-  assert.match(sw, /sg-frs-2023-v39/);
+  assert.match(sw, /sg-frs-2023-v40/);
   assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
   assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
 });
