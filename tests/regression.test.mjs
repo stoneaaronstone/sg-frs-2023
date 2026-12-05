@@ -2777,7 +2777,7 @@ test("pitavastatin optimisation honours exact CrCl values when Number rounding c
   assert.doesNotMatch(exactly60.treatmentStrategyOutput.innerHTML, /increase pitavastatin from 2 mg to 4 mg/i);
 
   const justAbove60 = evaluate(60, "60.000000000000001", 2);
-  assert.match(justAbove60.treatmentStrategyOutput.innerHTML, /increase pitavastatin from 2 mg to 4 mg/i);
+  assert.match(justAbove60.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 2 mg to 4 mg/i);
 });
 
 test("negative FH assessment is invalidated when the assessment data changes", () => {
