@@ -814,7 +814,7 @@ test("reset clears v1.9 LDL treatment workflow selections", () => {
 
 test("v1.9.4 released metadata, manifest assets and release documentation are aligned", () => {
   assert.ok(html.includes('const APP_VERSION = "v1.9.4"'));
-  assert.match(html, /<div class="subtitle">[\s\S]*?v1\.9\.3<\/div>/);
+  assert.match(html, /<div class="subtitle">[\s\S]*?v1\.9\.4<\/div>/);
   assert.ok(html.includes('App v1.9.4 · Do not enter patient-identifiable information'));
   assert.match(previewHtml, /<div class="subtitle">v1\.8-dev PREVIEW/);
   assert.match(previewHtml, /Independent, unofficial tool · App v1\.8-dev PREVIEW/);
@@ -827,7 +827,7 @@ test("v1.9.4 released metadata, manifest assets and release documentation are al
   assert.ok(existsSync(path.join(root, 'docs/validation.md')));
   assert.ok(existsSync(path.join(root, 'docs/release-process.md')));
   assert.ok(existsSync(path.join(root, 'docs/privacy-security.md')));
-  assert.ok(existsSync(path.join(root, 'docs/release-notes-v1.9.4-draft.md')));
+  assert.ok(existsSync(path.join(root, 'docs/release-notes-v1.9.4.md')));
   assert.match(readme, /No clinical decision should be made solely on the basis of this application/);
   assert.ok(!readme.includes('Development branch:** `v1.9-dev`'));
   assert.ok(changelog.includes('## [1.9.0] — 3 December 2026'));
@@ -835,7 +835,7 @@ test("v1.9.4 released metadata, manifest assets and release documentation are al
   assert.match(sources, /Current published release:\*\* `v1\.9\.3`/);
   assert.match(sources, /tag `v1\.9\.3` points to release commit `366af659/);
   assert.ok(sw.includes('Application version: v1.9.4'));
-  assert.ok(sw.includes('Service worker version: v39'));
+  assert.ok(sw.includes('Service worker version: v40'));
   assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v40"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
