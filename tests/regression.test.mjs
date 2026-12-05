@@ -1703,7 +1703,7 @@ test("v1.9 fully hides SG-FRS inputs and removes the unused placeholder note", (
 test("treated LDL-C automatically exposes a documented pre-treatment field", () => {
   assert.doesNotMatch(html, /id="openUntreatedLdlBtn"/);
   assert.match(html, /id="previousUntreatedLdlPanel" class="fh-panel" hidden/);
-  assert.match(inlineScript, /previousLdlPanel\.hidden = !\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\)/);
+  assert.match(inlineScript, /previousLdlPanel\.hidden = !\(\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\) \|\| fhExpanded\)/);
   assert.match(html, /Previous \/ historical LDL-C/);
   assert.match(html, /id="fhHistoricalUntreated"/);
   assert.match(html, /Check a previous LDL-C for MOH GAC eligibility/);
