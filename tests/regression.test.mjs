@@ -2701,26 +2701,34 @@ test("serum-creatinine unit conversion retains full numeric precision", () => {
   assert.doesNotMatch(source, /toFixed\(/);
 });
 
-test("pitavastatin renal dose selection compares exact CrCl decimals at 15 and 60 mL/min", () => {
+test("pitavastatin renal boundaries use exact CrCl fractions in dose selection and optimisation", () => {
   const { functions } = loadFunctions([
     "decimalToFraction",
     "compareFractionToInteger",
+    "getPitavastatinCrclBand",
     "pitavastatinDoseOptionsForCrCl"
   ]);
+  const band = functions.getPitavastatinCrclBand;
   const doses = functions.pitavastatinDoseOptionsForCrCl;
+  assert.equal(band(null), "unassessed");
+  assert.equal(band(14.999999999999999, functions.decimalToFraction("14.9999999999999999")), "lt15");
+  assert.equal(band(15, functions.decimalToFraction("15")), "15to60");
+  assert.equal(band(60, functions.decimalToFraction("60")), "15to60");
+  assert.equal(band(60, functions.decimalToFraction("60.000000000000001")), "gt60");
   assert.deepEqual(Array.from(doses(null)), [
     "1 mg once daily", "2 mg once daily", "4 mg once daily"
   ]);
-  assert.deepEqual(Array.from(doses(15, functions.decimalToFraction("14.999999999999999"))), []);
+  assert.deepEqual(Array.from(doses(15, functions.decimalToFraction("14.9999999999999999"))), []);
   assert.deepEqual(Array.from(doses(15, functions.decimalToFraction("15"))), [
     "1 mg once daily", "2 mg once daily"
   ]);
   assert.deepEqual(Array.from(doses(60, functions.decimalToFraction("60"))), [
     "1 mg once daily", "2 mg once daily"
   ]);
-  assert.deepEqual(Array.from(doses(60, functions.decimalToFraction("60.0000000001"))), [
+  assert.deepEqual(Array.from(doses(60, functions.decimalToFraction("60.000000000000001"))), [
     "1 mg once daily", "2 mg once daily", "4 mg once daily"
   ]);
+  assert.match(inlineScript, /getPitavastatinCrclBand\(renalCrcl, state\.crclExact\)/);
 });
 
 test("negative FH assessment is invalidated when the assessment data changes", () => {
