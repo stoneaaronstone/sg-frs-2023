@@ -2850,6 +2850,10 @@ test("pitavastatin optimisation honours exact CrCl values when Number rounding c
 
   const justAbove60 = evaluate(60, "60.000000000000001", 2);
   assert.match(justAbove60.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 2 mg to 4 mg/i);
+  const justAbove60At4 = evaluate(60, "60.000000000000001", 4);
+  assert.doesNotMatch(justAbove60At4.ldlDecisionOutput.innerHTML, /exceeds the ACE renal dose maximum/i);
+  const exactly60At4 = evaluate(60, "60", 4);
+  assert.match(exactly60At4.ldlDecisionOutput.innerHTML, /exceeds the ACE renal dose maximum/i);
 });
 
 test("out-of-range LDL-C values do not trigger the FH assessment workflow", () => {
