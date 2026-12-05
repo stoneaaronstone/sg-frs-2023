@@ -1562,7 +1562,7 @@ test("v1.9 LDL-C is entered before FH assessment and SG-FRS, with one shared LDL
 test("FH assessment appears for severe treated or untreated LDL-C, including alongside other pathways", () => {
   assert.match(inlineScript, /const currentUntreatedSevere = ldlTreatmentStatus === "untreated"/);
   assert.match(inlineScript, /const currentTreatedSevere = ldlTreatmentStatus === "treated"[\s\S]*?currentLdl > 4\.9/);
-  assert.match(inlineScript, /const historicalUntreatedSevere = historicalWasUntreated && Number\.isFinite\(untreatedLdl\) && untreatedLdl > 4\.9/);
+  assert.match(inlineScript, /const historicalLdlValid = Number\.isFinite\(untreatedLdl\) && untreatedLdl >= 0 && untreatedLdl <= 20/);\n  assert.match(inlineScript, /const historicalUntreatedSevere = historicalWasUntreated && historicalLdlValid && untreatedLdl > 4\.9/);
   assert.match(inlineScript, /!state\.excl\.fh && \(currentUntreatedSevere \|\| currentTreatedSevere \|\| historicalUntreatedSevere/);
   assert.doesNotMatch(inlineScript, /!sgFrsNotApplicable && \(currentUntreatedSevere/);
   assert.match(inlineScript, /setSectionInteractiveHidden\(fhCard, !fhScreenTriggered\)/);
