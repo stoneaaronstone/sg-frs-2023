@@ -10,6 +10,9 @@ v1.9.4 is a clinical-safety and workflow-maintenance release. It tightens renal-
 ## Clinical changes
 
 ### FH and MOH GAC
+- A DLCN possible / probable / definite result activates the ACE-guided FH treatment pathway while clinical assessment is pending; the score does not automatically diagnose FH. The app pauses SG-FRS and exposes the applicable Singapore FH target assessment.
+- FH LDL-C target prompts are attributed to the Singapore Lipid CPG / AMS-ACE ACG Figure 1: consider <1.8 mmol/L for age >40 or additional CV risk factors, and <2.6 mmol/L for age ≤40 without additional risk factors. ACE Recommendation 4 supplies the intensive-treatment recommendation.
+- The recommendation card now promotes the immediate medication action (statin optimisation, ezetimibe add-on, or PCSK9 / specialist consideration) in a prominent callout.
 - FH / DLCN assessment can be opened when current LDL-C is missing, allowing a clinician to record historical LDL-C and other DLCN domains.
 - Historical LDL-C is separated into two uses: MOH GAC documentation and DLCN scoring. DLCN LDL points require confirmation that the result was measured untreated.
 - A VUS does not confirm FH. A negative genetic panel does not exclude a clinical FH diagnosis.
