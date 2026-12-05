@@ -2598,6 +2598,7 @@ test("v1.9 preview places detailed clinical recommendations after medication and
 });
 
 
+// Release-specific assertions must track the APP_VERSION declared by the candidate HTML.
 test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance", () => {
   const status = html.indexOf('id="ldlTreatmentStatus"');
   const statusGroup = html.indexOf('id="ldlTreatmentStatusGroup"', status);
