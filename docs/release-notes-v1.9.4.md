@@ -1,0 +1,53 @@
+# SG-FRS-2023 v1.9.4 release notes
+
+**Date:** 5 December 2026  
+**Release status:** candidate; final tag and deployment evidence are recorded in the release audit.
+
+## Summary
+
+v1.9.4 is a clinical-safety and workflow-maintenance release. It tightens renal-dose boundaries, improves FH assessment when only historical LDL-C is available, clarifies MOH GAC eligibility and subsidy limits, and aligns the triglyceride workflow with current Healthier SG referral guidance.
+
+## Clinical changes
+
+### FH and MOH GAC
+- FH / DLCN assessment can be opened when current LDL-C is missing, allowing a clinician to record historical LDL-C and other DLCN domains.
+- Historical LDL-C is separated into two uses: MOH GAC documentation and DLCN scoring. DLCN LDL points require confirmation that the result was measured untreated.
+- A VUS does not confirm FH. A negative genetic panel does not exclude a clinical FH diagnosis.
+- The GAC prompt now distinguishes the clinical referral threshold (Singapore citizen / permanent resident and LDL-C ≥5.5 mmol/L currently or at a documented point in the past) from subsidy requirements.
+- Referral documentation prompts include the LDL-C value, test date and objective report. Subsidy remains subject to current approved referral-source and once-per-lifetime criteria.
+- LDL-C >4.9 but <5.5 mmol/L does not meet the GAC threshold; consider a relevant specialist outside GAC if suspicion remains.
+
+### Renal and lipid-lowering therapy
+- Pitavastatin CrCl comparisons use exact decimal fractions at 15 and 60 mL/min across dose selection, current-regimen review and treatment optimisation.
+- Missing or invalid CrCl blocks automatic pitavastatin titration. A 4 mg option is explicitly conditional on CrCl >60 mL/min.
+- Rosuvastatin doses above 20 mg/day are conditional on confirmed CrCl ≥60 mL/min. CrCl 30–59 mL/min has a 20 mg/day maximum; CrCl <30 mL/min is contraindicated.
+- Dialysis-dependent patients are not assigned non-dialysis CrCl bands. The current Singapore Livalo product information is shown for haemodialysis review (1 mg/day initially; maximum 2 mg/day); other statin decisions remain product-specific and individualised.
+- Current-regimen capture includes simvastatin 5 mg.
+
+### Triglycerides and CKD
+- The TG workflow asks clinicians to confirm fasting status when interpreting severe-TG / pancreatitis thresholds.
+- It distinguishes ACE's TG ≥10 mmol/L specialist-assessment threshold from the Healthier SG / MOH >10 mmol/L referral threshold.
+- Persistent TG >4.5 mmol/L despite dietary changes and maximum tolerated drug therapy prompts consideration of endocrinology referral.
+- CKD wording clarifies that diagnosis depends on persistent kidney abnormalities or other markers of kidney damage, not one isolated result. Low-dose statin initiation and cautious titration are reinforced.
+
+## Usability and technical changes
+
+- Mobile header actions remain compact and evenly distributed in a single row.
+- The historical FH workflow is available even when no current LDL-C result is entered.
+- Responsive clinical sections and existing full-width TG / LDL-C layouts are retained.
+- PWA cache version is incremented to v40 to ensure clients can receive the updated application.
+- The privacy notice now explains that the QR service receives only the public application URL, not calculator values or patient summaries.
+
+## Verification
+
+The full automated regression suite and exact GitHub Actions run are recorded in [docs/validation.md](./validation.md) and [PRE_RELEASE_AUDIT.md](../PRE_RELEASE_AUDIT.md). Tests cover SG-FRS reference tables, FH/DLCN transitions, GAC prompts, lipid treatment pathways, exact renal boundaries, dialysis handling, TG thresholds, responsive markup and privacy-sensitive sharing behaviour.
+
+## Important limitations
+
+- This is clinical decision support, not a diagnosis, prescription or substitute for clinician judgement.
+- No independent clinician sign-off or formal HSA classification determination is claimed.
+- Automated tests do not prove that every patient scenario is safe or that the software is defect-free.
+- A complete browser / device / offline-PWA acceptance matrix has not been newly documented for this exact candidate.
+- The application does not provide a comprehensive drug-interaction database, penetration-test certification or accessibility-conformance certification.
+
+Always verify the current ACE guideline, MOH / Healthier SG protocol and exact Singapore-registered product information before clinical use.
