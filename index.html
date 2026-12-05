@@ -2122,8 +2122,11 @@
   const fmtPts = (n) => (n > 0 ? `+${n} pt${n === 1 ? "" : "s"}` : `${n} pt${Math.abs(n) === 1 ? "" : "s"}`);
 
   function resolveFhExpanded(autoTriggered, independentlyConfirmed, manualOverride) {
+    // A confirmed clinical FH diagnosis must always expose its management fields.
+    // A prior manual collapse must never hide the required FH risk assessment.
+    if (independentlyConfirmed) return true;
     return manualOverride === null
-      ? Boolean(autoTriggered || independentlyConfirmed)
+      ? Boolean(autoTriggered)
       : Boolean(manualOverride);
   }
 
