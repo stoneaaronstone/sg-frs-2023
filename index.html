@@ -3542,7 +3542,7 @@
       strategy.innerHTML = ezetimibe
         ? "<strong>Suggested next step:</strong> Ezetimibe is already in use. Consider optimising the current statin to the maximally tolerated / guideline-appropriate dose before considering further escalation."
         : "<strong>Suggested next step:</strong> Consider increasing " + names[statin] + " from " + currentDose + " mg to " + nextDose + " mg daily, if tolerated and appropriate. Recheck LDL-C after the dose change; add ezetimibe if the target remains unmet.";
-      strategy.innerHTML += " An equivalent-intensity alternative statin may also be selected from the options below, if clinically appropriate; the selector excludes lower-intensity substitutions.";
+      strategy.innerHTML += " A same-intensity alternative statin is also a valid option from the selector (or a higher-intensity option when required by the pathway), if clinically appropriate. Lower-intensity substitutions are not offered.";
       optionsCard.hidden = false;
       decisionOutput.innerHTML = "<strong>LDL-C remains above target despite treatment.</strong> The recorded statin dose is below the app's usual dose ceiling. Check adherence, tolerability, renal / hepatic function and interactions before titration." + (pitavastatinCrclUnassessed ? " CrCl has not been entered, so renal-dose adjustment has not been assessed; ACE Supplement 1 limits pitavastatin to 2 mg/day at CrCl 15–60 mL/min." : "");
       return;
