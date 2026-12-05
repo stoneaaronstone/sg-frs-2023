@@ -1206,6 +1206,62 @@ test("recommended medication plan is promoted above treatment options and clinic
   assert.match(html, /class="next-action-highlight"[^>]*id="rxActionHighlight"/);
 });
 
+
+test("recommended medication plan sits immediately above clinical guidance after treatment and safety options", () => {
+  const optionsCard = html.indexOf('id="treatmentOptionsCard"');
+  const safetyCard = html.indexOf('id="medicationSafetyCard"');
+  const finalSummary = html.indexOf('id="rxActionHighlight"');
+  const clinicalGuidance = html.indexOf('id="clinicalRecommendationBottom"');
+  assert.ok(optionsCard < safetyCard && safetyCard < finalSummary && finalSummary < clinicalGuidance,
+    "medication plan must follow treatment / interaction review and sit directly before clinical guidance and safety notes");
+  assert.match(html, /class="next-action-highlight"[^>]*id="rxActionHighlight"/);
+});
+
+test("renal-sensitive current or proposed statin reveals and expands the shared CrCl calculator; dialysis suppresses non-dialysis prompts", () => {
+  function run({ current = "", proposed = "", dialysis = false } = {}) {
+    const panelState = { open: false };
+    const card = { hidden: true, dataset: {}, parentElement: null, contains: () => false };
+    const makeHost = () => ({ appendChild(node) { node.parentElement = this; } });
+    const statinHost = makeHost();
+    const tgHost = makeHost();
+    const panel = { classList: {
+      toggle(name, value) { if (name === "open") panelState.open = value; },
+      remove(name) { if (name === "open") panelState.open = false; }
+    }};
+    const elements = {
+      crclCard: card, tgInput: { value: "" }, tgStartFibrate: { checked: false },
+      tgSecondaryReviewed: { checked: false }, treatmentMedication: { value: proposed },
+      currentStatin: { value: current }, ckdDialysis: { checked: dialysis },
+      crclHostStatin: statinHost, crclHostTg: tgHost, crclPanel: panel,
+      toggleCrclCalcBtn: { textContent: "" }
+    };
+    const document = { activeElement: null, getElementById(id) { return elements[id] || null; } };
+    const { functions } = loadFunctions(["updateCrclContext"], { state: { crcl: null, crclBand: null }, document });
+    functions.updateCrclContext();
+    return { card, panelState, statinHost };
+  }
+  for (const statin of ["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"]) {
+    const current = run({ current: statin });
+    assert.equal(current.card.hidden, false, statin + " current regimen must reveal CrCl");
+    assert.equal(current.card.parentElement, current.statinHost);
+    assert.equal(current.panelState.open, true, statin + " should expand CrCl when no value is entered");
+    const proposed = run({ proposed: statin });
+    assert.equal(proposed.card.hidden, false, statin + " proposed alternative must reveal CrCl");
+    assert.equal(proposed.card.parentElement, proposed.statinHost);
+    assert.equal(proposed.panelState.open, true);
+  }
+  const dialysis = run({ current: "rosuvastatin", proposed: "pitavastatin", dialysis: true });
+  assert.equal(dialysis.card.hidden, true, "dialysis must suppress non-dialysis CrCl prompting");
+  assert.equal(dialysis.panelState.open, false);
+});
+
+test("treated-patient escalation keeps dose optimisation primary while allowing same-intensity alternatives", () => {
+  assert.match(html, /Dose optimisation of the current statin remains the primary suggested step/);
+  assert.match(html, /same-intensity alternative statin is also a valid option/);
+  assert.match(html, /Equivalent-intensity alternative \(or higher if pathway requires\)/);
+  assert.match(inlineScript, /const allowed = currentStatinIntensity === "high"/);
+});
+
 test("v1.9 treatment workflow suggests statin optimisation and reserves PCSK9 review for ACE ASCVD/FH thresholds", () => {
   const elements = {
     currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
