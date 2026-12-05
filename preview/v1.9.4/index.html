@@ -2729,8 +2729,10 @@
         renalClass = "warn";
         renalHtml = "<strong>Rosuvastatin 40 mg is not eligible:</strong> CrCl 30–59 mL/min — ACE Supplement 1 advises not to use doses above 20 mg/day.";
       } else {
-        renalClass = "warn";
-        renalHtml = "<strong>Rosuvastatin 40 mg — Asian / renal review:</strong> CrCl ≥60 mL/min permits consideration under the renal band, but ACE advises Asian patients to start at 5 mg/day and maintain routinely up to 20 mg/day. A 40 mg dose requires caution, specialist-led individualisation and renal monitoring.";
+        // CrCl eligibility is confirmed. Show the Asian-patient high-dose caution
+        // in its dedicated position below the dose selector, not above it.
+        renalClass = "pending";
+        renalHtml = "";
       }
     } else if (pitava) {
       if (!crclValid) {
@@ -2871,7 +2873,7 @@
     else if (lova && crclValid && state.crclBand === "lt30") { doseStatus.textContent = "Caution: ACE advises caution with lovastatin doses above 20 mg/day when CrCl is below 30 mL/min. This is a caution, not a stated contraindication."; dosePill.textContent = "Caution applies"; }
     else if (pitavaRenalDoseBand) { doseStatus.textContent = "CrCl 15–60 mL/min: initial 1 mg daily; maximum 2 mg daily. The 4 mg dose is not offered."; dosePill.textContent = "Renal cap applies"; }
     else if (prava) { doseStatus.textContent = "ACE Supplement 1 Table 2 lists pravastatin 10–40 mg once daily. In moderate-to-severe renal impairment, use 10 mg once daily initially; no numeric CrCl threshold is specified. Assess renal impairment clinically."; dosePill.textContent = "Starting dose review"; }
-    else if (rosu && rosuvastatin40Selected) { doseStatus.textContent = "40 mg selected with CrCl ≥60 mL/min. Asian patients require additional caution, specialist-led individualisation and renal monitoring."; dosePill.textContent = "40 mg Asian / renal review"; }
+    else if (rosu && rosuvastatin40Selected) { doseStatus.textContent = "CrCl ≥60 mL/min confirmed: 40 mg meets the renal eligibility threshold. Review the Asian-patient high-dose caution immediately below before finalising."; dosePill.textContent = "Review caution below"; }
     else if (rosu) { doseStatus.textContent = "CrCl ≥60 mL/min confirmed. The selected rosuvastatin dose is 20 mg/day or less; no >20 mg Asian-dose caution applies."; dosePill.textContent = "CrCl check complete"; }
     else { doseStatus.textContent = "Dose shortlist reflects recommendation intensity. Review the agent-specific renal guidance above, product information and other patient factors."; dosePill.textContent = "Clinician review"; }
 
