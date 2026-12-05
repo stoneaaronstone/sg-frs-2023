@@ -1228,6 +1228,44 @@ test("dialysis-dependent statin dose review does not apply non-dialysis CrCl ban
   assert.equal(elements.treatmentDosePill.textContent, "Individualise (dialysis)");
 });
 
+test("current pitavastatin regimen safety uses exact CrCl fractions at 60 mL/min", () => {
+  function run(exactRaw) {
+    const elements = {
+      treatmentMedication: { value: "atorvastatin", options: [{ value: "" }, { value: "atorvastatin" }] },
+      treatmentDose: { value: "", options: [], innerHTML: "" },
+      treatmentMedicationWrap: { hidden: false }, crclCard: { hidden: false },
+      treatmentDoseCard: { hidden: false }, medicationSafetyCard: { hidden: false },
+      treatmentChoiceNote: { textContent: "" }, treatmentIntensityPill: { textContent: "" },
+      rosuRenalBox: { className: "", innerHTML: "", hidden: false },
+      currentStatin: { value: "pitavastatin" }, currentStatinDose: { value: "4 mg" },
+      currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+      currentStatinDoseWrap: { hidden: false },
+      treatmentDoseStatus: { textContent: "" }, treatmentDosePill: { textContent: "" },
+      interactionStatin: { value: "" }, interactionResults: { textContent: "" },
+      ckdDialysis: { checked: false }
+    };
+    const fraction = loadFunctions(["decimalToFraction"]).functions.decimalToFraction(exactRaw);
+    const globals = {
+      state: { crcl: 60, crclBand: "ge60", crclExact: fraction, ethnicity: "Chinese", excl: { ckd: false } },
+      currentStatinIntensity: "moderate",
+      STATIN_DOSE_OPTIONS: { moderate: { atorvastatin: ["10 mg once daily", "20 mg once daily"] } },
+      STATIN_LABELS: { atorvastatin: "Atorvastatin", pitavastatin: "Pitavastatin" },
+      document: { getElementById: id => elements[id], querySelectorAll: () => [] },
+      getStatinInteractionDoseRule: () => ({ blocked: false, maxDoseMg: null, notes: [] }),
+      renderStatinInteractionCheck: () => {},
+      updateSelectedTreatmentSummary: () => {},
+      updateCrclContext: () => {},
+      pitavastatinDoseOptionsForCrCl: () => []
+    };
+    const { functions } = loadFunctions(["updateTreatmentControls"], globals);
+    functions.updateTreatmentControls();
+    return elements.rosuRenalBox.innerHTML;
+  }
+  assert.match(run("60.000000000000001"), /CrCl is &gt;60 mL\/min/);
+  assert.doesNotMatch(run("60.000000000000001"), /exceeds the ACE renal dose maximum/);
+  assert.match(run("60"), /exceeds the ACE renal dose maximum/);
+});
+
 test("pitavastatin dose options remain available without CrCl and apply the ACE renal band when known", () => {
   function run(crcl, band) {
     let doseValue = "4 mg once daily";
