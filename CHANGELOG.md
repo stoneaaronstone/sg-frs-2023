@@ -13,7 +13,7 @@ User-visible changes to SG-FRS-2023. Clinical source mapping is maintained in [S
 - Use the current Singapore Livalo product information for haemodialysis review; do not apply non-dialysis CrCl bands automatically in dialysis.
 - Allow FH / DLCN assessment and documented historical LDL-C entry when a current LDL-C result is unavailable.
 - Separate MOH GAC referral criteria from DLCN's untreated-LDL requirement, and clarify VUS / negative genetic-result interpretation.
-- Clarify GAC referral documentation, historical-result handling, approved referral-source and once-per-lifetime subsidy caveats.
+- Clarify GAC referral documentation, historical-result handling, approved clinical pathway, proband once-per-lifetime and cascade once-per-variant subsidy caveats.
 - Add fasting-status and Healthier SG specialist-referral prompts to the triglyceride workflow; preserve the distinct ACE ≥10 mmol/L assessment and MOH >10 mmol/L referral thresholds.
 - Clarify CKD diagnosis as a clinical determination supported by persistent kidney abnormalities, not a single isolated result.
 - Permit recording of current simvastatin 5 mg therapy.
