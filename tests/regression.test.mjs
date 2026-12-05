@@ -3299,6 +3299,34 @@ test("out-of-range LDL-C values do not trigger the FH assessment workflow", () =
   assert.equal(evaluate("3.0", "5.2", true), true);
 });
 
+test("confirmed FH keeps DLCN closed despite severe LDL while suspected FH still auto-expands", () => {
+  function evaluate({ confirmed, currentLdl = "5.0", manualOverride = null }) {
+    const fields = {
+      ldlInput: { value: currentLdl },
+      fhUntreatedLdl: { value: "" },
+      fhHistoricalUntreated: { checked: false },
+      fhAssessmentStatus: { value: confirmed ? "diagnosed" : "pending" }
+    };
+    const { functions } = loadFunctions(["resolveFhExpanded", "syncFhExpandedState"], {
+      document: { getElementById: id => fields[id] },
+      ldlTreatmentStatus: "treated",
+      state: { excl: { fh: confirmed } },
+      fhManualOverride: manualOverride,
+      deriveDlcNTriggeredFH: () => false,
+      fhExpanded: false
+    });
+    return functions.syncFhExpandedState();
+  }
+  assert.equal(evaluate({ confirmed: true }), false,
+    "the High Risk FH checkbox must not automatically expand DLCN even with LDL-C >4.9");
+  assert.equal(evaluate({ confirmed: false }), true,
+    "severe LDL-C still triggers the suspected-FH assessment");
+  assert.equal(evaluate({ confirmed: true, manualOverride: true }), true,
+    "the clinician may deliberately open DLCN after confirming FH");
+  assert.equal(evaluate({ confirmed: true, manualOverride: false }), false,
+    "a deliberate collapse remains respected after confirmation");
+});
+
 test("negative FH assessment is invalidated when the assessment data changes", () => {
   const status = { value: "not-diagnosed" };
   const { functions } = loadFunctions(["invalidateNegativeFhAssessment"], {
