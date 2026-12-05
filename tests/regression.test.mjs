@@ -286,7 +286,7 @@ test("v1.9.1 polish prevents premature LDL targets and keeps the shared CrCl too
   assert.match(html, /id="rxIntensityPill">Incomplete<\/span>/);
   assert.match(html, /id="rxHeadline">Complete Required Risk Inputs<\/div>/);
   assert.match(html, /id="rxTarget">No LDL-C target displayed until the required assessment is complete\.<\/div>/);
-  assert.match(html, /id="rxPathwayLabel">ACE pathway: pending assessment<\/div>/);
+  assert.match(html, /id="rxPathwayLabel">Singapore guideline pathway: pending assessment<\/div>/);
   assert.doesNotMatch(html, /Ideal LDL-C Target: &lt; 3\.4 mmol\/L/);
   assert.doesNotMatch(html, /auto-synced from Step 0|Complete Step 0 age|Select in Step 0/);
   assert.match(html, /Age \(auto-synced from Step 1\)/);
@@ -658,7 +658,7 @@ test("FH-specific cardiovascular risk assessment is disclosed only for the FH pa
   globals.state.excl.fh = false;
   elements.fhAssessmentStatus.value = "pending";
   functions.updateProgressiveDisclosure(true);
-  assert.equal(elements.fhRiskAssessment.hidden, true, "DLCN score alone does not make the clinical diagnosis or activate FH targets");
+  assert.equal(elements.fhRiskAssessment.hidden, true, "DLCN score alone does not make the clinical diagnosis; possible-or-higher DLCN results activate the treatment and target workflow without confirming FH");
   assert.equal(elements.partABanner.hidden, true, "SG-FRS is paused while a possible/probable/definite FH assessment is pending");
   assert.equal(elements.partAGrid.hidden, true, "SG-FRS inputs are unavailable while FH remains unresolved");
   assert.equal(elements.enhancersCard.hidden, true, "Box A is not presented as part of general-population SG-FRS while FH remains unresolved");
