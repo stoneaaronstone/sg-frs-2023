@@ -12,7 +12,7 @@
 
 The v1.9.4 candidate has completed a project-maintainer source-to-implementation review across the clinical pathways listed below. Identified implementation and documentation gaps were corrected, and the complete automated regression suite passed **186/186 tests** on the exact candidate commit.
 
-- **Regression workflow:** [run 47503585468](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47503585468) — Node.js 24, 186 passed, 0 failed.
+- **Regression workflow:** [run 47503582210](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47503582210) — Node.js 24, 186 passed, 0 failed.
 - **Source register:** [SOURCES.md](./SOURCES.md), reviewed 5 December 2026.
 - **Clinical specification:** [docs/clinical-workflow.md](./docs/clinical-workflow.md).
 - **Validation scope:** [docs/validation.md](./docs/validation.md).
@@ -57,13 +57,13 @@ The review used the method retained for the main application: identify the curre
 
 **Exact candidate SHA:** `e567e0edffa032cf6ba76654c6cb870160d5f57c`
 
-**Workflow:** [47503585468](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47503585468)
+**Workflow:** [47503582210](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47503582210)
 
 | Metric | Result |
 |---|---:|
 | Runtime | Node.js 24 |
-| Tests | 185 |
-| Passed | 185 |
+| Tests | 186 |
+| Passed | 186 |
 | Failed | 0 |
 | Cancelled | 0 |
 
@@ -100,7 +100,7 @@ Record device model, OS, browser, test date and candidate SHA. A preview link is
 - [x] Source register reviewed and updated.
 - [x] Clinical code and user-facing thresholds reconciled for the reviewed scope.
 - [x] Boundary, missing-input and workflow regression tests added / updated.
-- [x] Automated regression suite passed: 185/185 on the exact candidate SHA.
+- [x] Automated regression suite passed: 186/186 on the exact candidate SHA.
 - [x] README, changelog, clinical specification, privacy notice and release notes updated.
 - [ ] Manual candidate smoke test recorded for the latest FH / TG UI changes.
 - [ ] Pull request approved and merged to `main` under repository protection rules.
