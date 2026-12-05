@@ -2814,7 +2814,7 @@
     // Read ethnicity from the live control as well as state. This keeps the
     // safety prompt synchronized during rapid pathway / statin changes and
     // prevents a stale state snapshot from suppressing the Asian-dose warning.
-    const selectedEthnicity = document.querySelector("#ethnicityGroup .seg-btn.active")?.dataset.val || state.ethnicity || "";
+    const selectedEthnicity = document.querySelector?.("#ethnicityGroup .seg-btn.active")?.dataset.val || state.ethnicity || "";
     const asianPatientForRosu = ["Chinese", "Malay", "Indian"].includes(selectedEthnicity);
     const asianCaution = document.getElementById("rosuAsianCaution");
     const currentRegimenDoseMgForAsianCheck = Number.parseFloat(document.getElementById("currentStatinDose")?.value || "");
