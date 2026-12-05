@@ -2948,6 +2948,39 @@ test("pitavastatin optimisation requires verified CrCl before any titration", ()
   assert.match(elements.ldlDecisionOutput.innerHTML, /Verify CrCl before pitavastatin titration/);
 });
 
+test("historical LDL-C and FH assessment remain accessible when current LDL-C is unavailable", () => {
+  function evaluate(fhExpanded) {
+    const elements = {
+      ldlInput: { value: "" },
+      ldlTreatmentStatus: { hidden: true },
+      previousUntreatedLdlPanel: { hidden: true },
+      showHistoricalLdlBtn: { hidden: true },
+      openFhAssessmentBtn: { hidden: true }
+    };
+    const { functions } = loadFunctions(["updateLdlWorkflowDisclosure"], {
+      document: {
+        getElementById: id => elements[id],
+        querySelectorAll: () => []
+      },
+      fhExpanded,
+      state: { excl: { fh: false } },
+      ldlTreatmentStatus: "",
+      currentTherapyDuration: ""
+    });
+    functions.updateLdlWorkflowDisclosure();
+    return elements;
+  }
+  const closed = evaluate(false);
+  assert.equal(closed.openFhAssessmentBtn.hidden, false);
+  assert.equal(closed.ldlTreatmentStatus.hidden, true);
+  assert.equal(closed.previousUntreatedLdlPanel.hidden, true);
+
+  const open = evaluate(true);
+  assert.equal(open.ldlTreatmentStatus.hidden, false);
+  assert.equal(open.previousUntreatedLdlPanel.hidden, false);
+  assert.equal(open.openFhAssessmentBtn.hidden, true);
+});
+
 test("out-of-range LDL-C values do not trigger the FH assessment workflow", () => {
   function evaluate(current, historical = "", historicalUntreated = false) {
     const fields = {
