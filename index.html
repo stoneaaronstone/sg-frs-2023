@@ -1218,12 +1218,13 @@
       }
       /* Keep phone controls compact and content-sized: three per row, no stretched buttons. */
       .header-actions {
-        width: auto;
+        width: 100%;
         display: grid;
         grid-template-columns: repeat(3, max-content);
-        justify-content: start;
-        justify-items: start;
-        gap: 6px;
+        justify-content: space-between;
+        justify-items: center;
+        column-gap: 6px;
+        row-gap: 6px;
         flex: 0 0 auto;
       }
       .header-actions .btn-sm {
@@ -1236,7 +1237,7 @@
         white-space: nowrap;
       }
       .header-actions #copyBtn {
-        grid-column: auto;
+        grid-column: 3;
       }
       .header-actions .theme-toggle-btn {
         min-width: 36px;
