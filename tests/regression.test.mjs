@@ -3206,6 +3206,7 @@ test("patient age and biological sex are presented separately from high-risk con
   assert.match(demographicsMarkup, /id="sharedCurrentAge"/);
   assert.match(demographicsMarkup, /id="sexGroup"/);
   assert.match(demographicsMarkup, /Age and biological sex/);
+  assert.match(html, /\.demographics-card \{ border-left: 4px solid var\(--accent\); \}/, "the demographics card must have a distinct visual marker");
   assert.doesNotMatch(highRiskMarkup, /id="sharedCurrentAge"|id="sexGroup"/);
   assert.match(html, /href="#patientDemographicsCard">Patient details/);
   assert.match(inlineScript, /Select biological sex in the Patient demographics section/);
