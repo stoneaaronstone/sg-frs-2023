@@ -22,7 +22,7 @@ v1.9.4 is a clinical-safety and workflow-maintenance release. It tightens renal-
 - Missing or invalid CrCl blocks automatic pitavastatin titration. A 4 mg option is explicitly conditional on CrCl >60 mL/min.
 - Rosuvastatin doses above 20 mg/day are conditional on confirmed CrCl ≥60 mL/min. CrCl 30–59 mL/min has a 20 mg/day maximum; CrCl <30 mL/min is contraindicated.
 - In known CKD, renal-dependent pitavastatin, rosuvastatin, lovastatin and pravastatin dose selection is held until renal function is verified; rosuvastatin / lovastatin / pravastatin optimisation is also held. Optimisation is also paused when a current rosuvastatin or lovastatin dose >20 mg/day has unverified CrCl, even if CKD has not been selected.
-- Dialysis-dependent patients are not assigned non-dialysis CrCl bands. The current Singapore Livalo product information is shown separately for GFR 30–59, GFR 15–29 and haemodialysis (1 mg/day initially; maximum 2 mg/day); CrCl is not treated as eGFR.
+- Dialysis-dependent patients are not assigned non-dialysis CrCl bands. The current Singapore Livalo product information is shown separately for GFR 30–59, GFR 15–29 and haemodialysis (1 mg/day initially; maximum 2 mg/day); CrCl is not treated as GFR / eGFR.
 - Current-regimen capture includes simvastatin 5 mg.
 
 ### Triglycerides and CKD
