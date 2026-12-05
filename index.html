@@ -2983,7 +2983,7 @@
     if (fhJump) fhJump.hidden = !fhScreenTriggered;
     const dlcnSuggestsFH = Boolean(possibleOrHigherFH);
     const fhOutcomeForTargets = document.getElementById("fhAssessmentStatus")?.value || "pending";
-    const fhPathwayActive = Boolean(!state.excl.ascvd && (state.excl.fh || (possibleOrHigherFH && fhOutcomeForTargets !== "not-diagnosed")));
+    const fhPathwayActive = Boolean(!state.excl.ascvd && (state.excl.fh || fhOutcomeForTargets === "diagnosed" || (possibleOrHigherFH && fhOutcomeForTargets !== "not-diagnosed")));
     const fhRiskAssessment = document.getElementById("fhRiskAssessment");
     const exactCurrentAge = Number((document.getElementById("sharedCurrentAge")?.value || "").trim());
     const ageMakesAdditionalRiskAssessmentUnnecessary = Number.isInteger(exactCurrentAge) && exactCurrentAge > 40;
