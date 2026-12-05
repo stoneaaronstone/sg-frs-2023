@@ -983,7 +983,13 @@
       html[data-theme="dark"] .card { background: #fff !important; color: #111827 !important; }
     }
 
-        /* Keep the TG review checklist in one consistent full-width column.
+        /* Let the TG value field use the full card width; keep this scoped to
+       the first, direct-child input grid (not the CrCl calculator grids). */
+    #triglycerideCard > .grid-2 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Keep the TG review checklist in one consistent full-width column.
        The conditional fibrate panel should not leave an orphaned checkbox beside it. */
     #triglycerideCard > .fh-grid {
       display: grid;
