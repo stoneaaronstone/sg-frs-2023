@@ -165,6 +165,21 @@ test("TG pathway distinguishes fasting thresholds and conditional Healthier SG r
   });
   functions.updateTriglycerideDecision();
   assert.match(elements.tgDecisionOutput.innerHTML, /consider endocrinology referral under the current Healthier SG Lipid Disorders protocol/i);
+
+  elements.tgInput.value = "10";
+  functions.updateTriglycerideDecision();
+  assert.match(elements.tgDecisionOutput.innerHTML, /Specialist assessment is generally warranted/);
+  assert.doesNotMatch(elements.tgDecisionOutput.innerHTML, /Healthier SG Lipid Disorders protocol also recommends considering endocrinology referral/);
+
+  elements.tgInput.value = "10.1";
+  functions.updateTriglycerideDecision();
+  assert.match(elements.tgDecisionOutput.innerHTML, /Healthier SG Lipid Disorders protocol also recommends considering endocrinology referral/);
+});
+
+test("CKD selection is not a stand-alone diagnosis and includes low-dose statin caution", () => {
+  assert.match(html, /Other persistent markers of kidney damage may also establish CKD/);
+  assert.match(inlineScript, /Start at a low dose and titrate cautiously, especially in advanced CKD/);
+  assert.match(inlineScript, /Apply drug-specific CrCl limits rather than assuming all statins share the same renal profile/);
 });
 
 test("GAC referral prompt includes the MOH LDL result, date and report requirements", () => {
