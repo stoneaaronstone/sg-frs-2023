@@ -186,7 +186,7 @@ test("GAC referral prompt includes the MOH LDL result, date and report requireme
   assert.match(inlineScript, /state the LDL-C value and test date in the referral letter/);
   assert.match(inlineScript, /objective medical \/ laboratory report is available on NEHR or attached/);
   assert.match(inlineScript, /qualifying historical or overseas results/);
-  assert.match(inlineScript, /Subsidy is subject to MOH-approved referral-source criteria and once-per-lifetime eligibility/);
+  assert.match(inlineScript, /Proband-testing subsidy is once per lifetime; cascade testing has separate once-per-variant criteria/);
   assert.match(inlineScript, /GAC eligibility is separate from the untreated LDL-C requirement for DLCN scoring/);
 });
 
@@ -1080,7 +1080,7 @@ test("moderate-intensity ACE pathways do not automatically escalate atorvastatin
     };
     const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
       ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
-      state: { crclBand: "ge60" }, document: { getElementById: id => elements[id] }
+      state: { crcl: 60, crclBand: "ge60" }, document: { getElementById: id => elements[id] }
     });
     functions.updateLdlTreatmentDecision(3.0, 2.6, pathway, false, treatmentPill);
     return elements.treatmentStrategyOutput.innerHTML;
@@ -1640,7 +1640,7 @@ test("statin interaction rules cap or block unsafe dose options", () => {
   assert.equal(functions.getStatinInteractionDoseRule("rosuvastatin", ["gemfibrozil"]).maxDoseMg, 10);
   assert.equal(functions.getStatinInteractionDoseRule("atorvastatin", ["gemfibrozil"]).blocked, false);
   assert.equal(functions.getStatinInteractionDoseRule("pitavastatin", ["erythromycin"]).maxDoseMg, 1);
-  assert.match(inlineScript, /doseSelect\.disabled = Boolean\(drug && \(interactionRule\.blocked \|\| doses\.length === 0\)\)/);
+  assert.match(inlineScript, /doseSelect\.disabled = Boolean\(drug && \(interactionRule\.blocked \|\| doses\.length === 0 \|\| renalAssessmentRequired\)\)/);
   assert.match(inlineScript, /doses = doses\.filter\(\(dose\) =>/);
   assert.match(inlineScript, /DO NOT PROCEED: this statin has an avoid \/ stop interaction/);
   assert.match(inlineScript, /DOSE LIMIT EXCEEDED:[\s\S]*?interaction-related maximum/);
@@ -1654,7 +1654,7 @@ test("statin interaction guidance is advisory and never gates dose selection", (
   assert.match(html, /not a medication-reconciliation attestation or prescribing gate/);
   assert.ok(html.indexOf('id="medicationSafetyCard"') < html.indexOf('id="treatmentDoseCard"'));
   assert.match(inlineScript, /const interactionDrug = drug \|\| \(hasCurrentRegimenStatin[\s\S]*?medCard\.hidden = !interactionDrug/);
-  assert.match(inlineScript, /doseSelect\.disabled = Boolean\(drug && \(interactionRule\.blocked \|\| doses\.length === 0\)\)/);
+  assert.match(inlineScript, /doseSelect\.disabled = Boolean\(drug && \(interactionRule\.blocked \|\| doses\.length === 0 \|\| renalAssessmentRequired\)\)/);
   assert.doesNotMatch(inlineScript, /interactionReviewConfirmed/);
   assert.match(inlineScript, /interactionStatin"\)\.value = interactionDrug/);
   assert.match(inlineScript, /#interactionMedicines input[\s\S]*?updateTreatmentControls\(\)/);
@@ -1951,7 +1951,7 @@ test("lovastatin CrCl below 30 is a caution, not a hard dose cap or automatic es
     currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false }, currentTherapyPrompt: { textContent: "" }
   };
   const globals = {
-    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate", state: { crclBand: "lt30" },
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate", state: { crcl: 29, crclBand: "lt30" },
     document: { getElementById: (id) => elements[id] }
   };
   const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
@@ -1982,7 +1982,7 @@ test("FH lower-intensity target does not require routine subclinical atheroscler
   assert.match(inlineScript, /riskFactorAssessmentComplete = fhSmoking !== "" && fhHypertension !== ""/);
   assert.doesNotMatch(inlineScript, /riskFactorAssessmentComplete =[^;]*fhSubclinicalAtherosclerosis !== ""/);
   assert.match(inlineScript, /Subclinical atherosclerosis investigation is not required routinely/);
-  assert.match(sources, /minimum known DLCN score ≥3 activates FH consideration/);
+  assert.match(sources, /A minimum known DLCN score ≥3 triggers clinical assessment, not an automatic diagnosis/);
 });
 
 
@@ -2599,7 +2599,7 @@ test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance
   assert.ok(status >= 0 && statusGroup > status && historical > statusGroup && historical < fhBanner);
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\) \|\| fhExpanded\)/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
-  assert.match(html, /const APP_VERSION = "v1\.9\.3"/);
+  assert.match(html, /const APP_VERSION = "v1\.9\.4"/);
   assert.match(sw, /sg-frs-2023-v40/);
 });
 
