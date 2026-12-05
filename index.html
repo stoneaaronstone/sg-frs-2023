@@ -818,11 +818,18 @@
       }
       .bp-input-layout {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(240px, 0.9fr);
-        align-items: center;
-        gap: 14px;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
       }
       .bp-input-layout .seg-group { margin: 0 !important; }
+      .bp-control-label {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--muted);
+        font-size: 0.76rem;
+        font-weight: 700;
+      }
+      .bp-control-block { min-width: 0; }
 
       main > .ldl-card,
       main > .enhancers-card,
@@ -863,7 +870,7 @@
       main { width: calc(100% - 40px); }
       .header-actions { gap: 4px; }
       .btn-sm { padding: 6px 8px; font-size: 0.72rem; }
-      .bp-input-layout { grid-template-columns: minmax(0, 1fr) minmax(210px, 0.9fr); }
+      .bp-input-layout { grid-template-columns: minmax(0, 1fr); }
       .ldl-entry-layout { grid-template-columns: minmax(190px, 1fr) minmax(0, 1.2fr); }
     }
 
@@ -1584,18 +1591,24 @@
       <span class="pt-pill" id="sbpPtsPill">—</span>
     </div>
     <div class="bp-input-layout">
-      <div class="seg-group cols-2" id="bpTxGroup" role="group" aria-label="Blood pressure treatment status">
-        <button type="button" class="seg-btn" aria-pressed="false" data-val="untreated">Untreated BP</button>
-        <button type="button" class="seg-btn" aria-pressed="false" data-val="treated">Treated (On Meds)</button>
+      <div class="bp-control-block">
+        <label class="bp-control-label" for="sbpSelect">Systolic BP range (mmHg)</label>
+        <select id="sbpSelect">
+          <option value="" selected disabled>Select range...</option>
+          <option value="0">&lt; 120 mmHg</option>
+          <option value="1">120 – 129 mmHg</option>
+          <option value="2">130 – 139 mmHg</option>
+          <option value="3">140 – 159 mmHg</option>
+          <option value="4">&ge; 160 mmHg</option>
+        </select>
       </div>
-      <select id="sbpSelect">
-      <option value="" selected disabled>Select...</option>
-      <option value="0">&lt; 120 mmHg</option>
-      <option value="1">120 – 129 mmHg</option>
-      <option value="2">130 – 139 mmHg</option>
-      <option value="3">140 – 159 mmHg</option>
-      <option value="4">&ge; 160 mmHg</option>
-      </select>
+      <div class="bp-control-block">
+        <div class="bp-control-label" id="bpTreatmentLabel">BP treatment status</div>
+        <div class="seg-group cols-2" id="bpTxGroup" role="group" aria-labelledby="bpTreatmentLabel">
+          <button type="button" class="seg-btn" aria-pressed="false" data-val="untreated">Untreated</button>
+          <button type="button" class="seg-btn" aria-pressed="false" data-val="treated">Treated (On Meds)</button>
+        </div>
+      </div>
     </div>
   </section>
   </div>
