@@ -1444,8 +1444,8 @@ test("CrCl calculator relocates and opens when a renal-sensitive statin is selec
 
 
 test("treated high-intensity statin choices cannot reduce dose and preserve atorvastatin / rosuvastatin dose equivalence", () => {
-  function run(currentDose, selectedDrug) {
-    let doseValue = "";
+  function run(currentDose, selectedDrug, selectedDose = "") {
+    let doseValue = selectedDose;
     let doseOptions = ["", ...(selectedDrug === "atorvastatin" ? ["40 mg once daily", "80 mg once daily"] : ["20 mg once daily", "40 mg once daily"])].map(value => ({ value }));
     const doseSelect = {
       get value() { return doseValue; },
@@ -1494,7 +1494,7 @@ test("treated high-intensity statin choices cannot reduce dose and preserve ator
     "atorvastatin 80 mg maps to rosuvastatin 40 mg, not 20 mg");
   assert.deepEqual(run(40, "atorvastatin").options, ["", "40 mg once daily", "80 mg once daily"],
     "atorvastatin 40 mg may be maintained or increased, never reduced");
-  const switchedToRosu40 = run(40, "rosuvastatin");
+  const switchedToRosu40 = run(40, "rosuvastatin", "40 mg once daily");
   assert.deepEqual(switchedToRosu40.options, ["", "20 mg once daily", "40 mg once daily"],
     "atorvastatin 40 mg maps to equivalent rosuvastatin 20 mg and permits 40 mg");
   assert.equal(switchedToRosu40.asianCaution.hidden, false,
