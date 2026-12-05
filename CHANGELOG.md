@@ -15,6 +15,7 @@ User-visible changes to SG-FRS-2023. Clinical source mapping is maintained in [S
 - Apply rosuvastatin renal limits explicitly: doses above 20 mg/day require confirmed CrCl ≥60 mL/min; lower renal bands and the <30 mL/min contraindication are stated.
 - Reconcile ACE's CrCl-based pitavastatin band with the current Singapore Livalo product information's separate GFR 30–59 / 15–29 and haemodialysis dose (1 mg/day initially; maximum 2 mg/day); do not infer GFR / eGFR from CrCl.
 - Allow FH / DLCN assessment and documented historical LDL-C entry when a current LDL-C result is unavailable.
+- Decouple clinician-confirmed FH management and LDL-target assessment from DLCN disclosure: checking FH in High Risk no longer automatically opens diagnostic scoring, while suspected FH triggers and explicit manual review remain available.
 - Separate MOH GAC referral criteria from DLCN's untreated-LDL requirement, and clarify VUS / negative genetic-result interpretation.
 - Clarify GAC referral documentation, historical-result handling, approved clinical pathway, proband once-per-lifetime and cascade once-per-variant subsidy caveats.
 - Add fasting-status and Healthier SG specialist-referral prompts to the triglyceride workflow; preserve the distinct ACE ≥10 mmol/L assessment and MOH >10 mmol/L referral thresholds.
