@@ -773,6 +773,8 @@ test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () =
   assert.match(inlineScript, /const isFH = Boolean\(state\.excl\.fh \|\| \(possibleOrHigherFH && fhAssessmentStatus !== "not-diagnosed"\)\)/);
   assert.match(inlineScript, /setSectionInteractiveHidden\(fhRiskAssessment, !fhPathwayActive\)/);
   assert.match(inlineScript, /pathway = fhAssessmentPending \? "Possible \/ suspected FH" : "FH"/);
+  assert.match(inlineScript, /FH review: \\$\{dlcn\.category\}/);
+  assert.match(inlineScript, /FH assessment pathway:[\s\S]*?This score does not itself confirm FH/);
   assert.match(inlineScript, /function updatePrimaryMedicationActionHighlight/);
   assert.match(html, /id="rxActionHighlight"/);
   assert.match(html, /\.next-action-highlight/);
@@ -1086,6 +1088,7 @@ test("patient pathway simulation matrix matches ACE statin-intensity and shared-
   const cases = [
     { pathway: "ASCVD", treatmentPill: "Maximally tolerated", expected: /Offer or initiate the statin intensity/i },
     { pathway: "FH", treatmentPill: "Maximally tolerated", expected: /Offer or initiate the statin intensity/i },
+    { pathway: "Possible / suspected FH", treatmentPill: "Maximally tolerated", expected: /Offer or initiate the statin intensity/i },
     { pathway: "DM", treatmentPill: "At least moderate", expected: /Offer or initiate the statin intensity/i },
     { pathway: "CKD", treatmentPill: "Moderate intensity", expected: /Offer or initiate the statin intensity/i },
     { pathway: "SG-FRS >20%", treatmentPill: "Maximally tolerated", expected: /Offer or initiate the statin intensity/i },
