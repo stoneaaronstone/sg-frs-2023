@@ -3798,6 +3798,11 @@
     // while clinical assessment remains pending. A clinician-recorded exclusion returns to non-FH care.
     const fhAssessmentStatus = document.getElementById("fhAssessmentStatus")?.value || "pending";
     const isFH = Boolean(state.excl.fh || (possibleOrHigherFH && fhAssessmentStatus !== "not-diagnosed"));
+    if (possibleOrHigherFH && !state.excl.fh && fhAssessmentStatus !== "not-diagnosed") {
+      exclPill.textContent = `FH review: ${dlcn.category}`;
+      exclAlert.classList.add("show");
+      exclAlert.innerHTML = "<strong>FH assessment pathway:</strong> DLCN suggests possible, probable or definite FH. Offer ACE-guided FH treatment while clinical assessment is pending; SG-FRS is not used in this pathway. This score does not itself confirm FH.";
+    }
 
     updateProgressiveDisclosure(possibleOrHigherFH);
 
