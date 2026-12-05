@@ -137,6 +137,8 @@ Weight selection in Cockcroft–Gault requires clinical judgement, particularly 
 
 ACE Supplement 1 excludes dialysis from its renal dose-adjustment table. Do not apply non-dialysis CrCl bands automatically. Individualise statin initiation, continuation and dose with renal / cardiovascular specialist input and exact product information.
 
+When CKD is selected but CrCl is missing or invalid, dose selection is held for pitavastatin, rosuvastatin and lovastatin until renal function is verified; automatic optimisation is also held for rosuvastatin and lovastatin. The app does not infer eGFR from CrCl. Atorvastatin and simvastatin do not share these CrCl dose bands, but still require product-specific review.
+
 The current Singapore Livalo product information separately specifies pitavastatin 1 mg/day initially and a maximum 2 mg/day in ESRD receiving haemodialysis. The application withholds the 4 mg option in this context. This product-specific instruction must not be inferred from CrCl or generalised to every pitavastatin product.
 
 ## 8. Triglycerides and pancreatitis risk
