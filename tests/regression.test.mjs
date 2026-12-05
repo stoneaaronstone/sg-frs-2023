@@ -137,6 +137,13 @@ test("MOH GAC LDL-C threshold is inclusive at 5.5 mmol/L and historical results 
   assert.match(run(5.5, "treated", true, true), /Genomic Assessment Centre \(GAC\) LDL-C threshold reached/);
 });
 
+test("GAC referral prompt includes the MOH LDL result, date and report requirements", () => {
+  assert.match(inlineScript, /state the LDL-C value and test date in the referral letter/);
+  assert.match(inlineScript, /objective medical \/ laboratory report is available on NEHR or attached/);
+  assert.match(inlineScript, /qualifying historical or overseas results/);
+  assert.match(inlineScript, /GAC eligibility is separate from the untreated LDL-C requirement for DLCN scoring/);
+});
+
 test("ACE triglyceride decision boundaries are correct immediately below, at and above thresholds", () => {
   const elements = {
     tgInput: { value: "1.7" }, crclInput: { value: "" },
