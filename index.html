@@ -982,6 +982,53 @@
       html[data-theme="dark"] body { background: #fff !important; color: #111827 !important; }
       html[data-theme="dark"] .card { background: #fff !important; color: #111827 !important; }
     }
+
+    /* Responsive usability refinement — visual/layout only; clinical logic is unchanged. */
+    @media (min-width: 900px) {
+      header > * { max-width: 1480px; }
+      main {
+        width: min(1480px, calc(100% - 56px));
+        max-width: 1480px;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+      }
+
+      /* Keep the clinical workflow in a clear, full-width sequence.
+         Use internal grids for density rather than leaving half the page empty. */
+      main > .ldl-card,
+      main > .enhancers-card,
+      main > #triglycerideCard,
+      main > .clinical-workflow-panel {
+        grid-column: 1 / -1;
+        min-width: 0;
+      }
+
+      .ldl-entry-layout {
+        grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.2fr);
+        gap: 20px;
+      }
+      .enhancers-card .screen-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      #triglycerideCard .grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* At high browser zoom or in short laptop windows, do not pin the
+       multi-row header over the calculator. Let it scroll naturally. */
+    @media (max-width: 899px), (max-height: 700px) {
+      header {
+        position: relative;
+        top: auto;
+      }
+      .header-actions {
+        flex-wrap: wrap;
+      }
+      .header-actions .btn-sm {
+        flex: 1 1 auto;
+      }
+    }
   </style>
 </head>
 <body>
