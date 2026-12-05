@@ -139,7 +139,7 @@ ACE Supplement 1 excludes dialysis from its renal dose-adjustment table. Do not 
 
 When CKD is selected but CrCl is missing or invalid, dose selection is held for pitavastatin, rosuvastatin, lovastatin and pravastatin until renal function is verified; automatic optimisation is also held for rosuvastatin, lovastatin and pravastatin. Independently of the CKD flag, optimisation is held when a current rosuvastatin or lovastatin dose >20 mg/day has unverified CrCl. The app does not infer eGFR from CrCl. Atorvastatin and simvastatin do not share these CrCl dose bands, but still require product-specific review.
 
-The current Singapore Livalo product information separately specifies pitavastatin 1 mg/day initially and a maximum 2 mg/day in ESRD receiving haemodialysis. The application withholds the 4 mg option in this context. This product-specific instruction must not be inferred from CrCl or generalised to every pitavastatin product.
+The current Singapore Livalo product information separately specifies pitavastatin 1 mg/day initially and a maximum 2 mg/day at GFR 30–59 or 15–29 mL/min/1.73m², and in ESRD receiving haemodialysis. The application withholds the 4 mg option in dialysis. CrCl and eGFR are not interchangeable; this product-specific instruction must not be inferred from CrCl or generalised to every pitavastatin product.
 
 ## 8. Triglycerides and pancreatitis risk
 
