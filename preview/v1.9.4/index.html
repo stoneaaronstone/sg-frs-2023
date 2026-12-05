@@ -1369,7 +1369,7 @@
   <div class="section-banner">Patient demographics</div>
   <section class="card demographics-card" id="patientDemographicsCard" aria-labelledby="patientDemographicsHeading">
     <div class="field-header">
-      <span class="field-title" id="patientDemographicsHeading">Age and biological sex</span>
+      <span class="field-title" id="patientDemographicsHeading">Age, biological sex and ethnicity</span>
       <span class="pt-pill">Patient details</span>
     </div>
     <p class="helper-note" style="margin:0 0 10px;">Enter these core patient details separately from the high-risk conditions below. They are used by the relevant risk and dosing calculations.</p>
@@ -2810,7 +2810,7 @@
     // Read ethnicity from the live control as well as state. This keeps the
     // safety prompt synchronized during rapid pathway / statin changes and
     // prevents a stale state snapshot from suppressing the Asian-dose warning.
-    const selectedEthnicity = document.querySelector?.("#ethnicityGroup .seg-btn.active")?.dataset.val || state.ethnicity || "";
+    const selectedEthnicity = document.getElementById?.("ethnicityGroup")?.querySelector?.(".seg-btn.active")?.dataset.val || state.ethnicity || "";
     const asianPatientForRosu = ["Chinese", "Malay", "Indian"].includes(selectedEthnicity);
     const asianCaution = document.getElementById("rosuAsianCaution");
     const currentRegimenDoseMgForAsianCheck = Number.parseFloat(document.getElementById("currentStatinDose")?.value || "");
