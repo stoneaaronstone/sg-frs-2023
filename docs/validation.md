@@ -67,7 +67,7 @@ Record device model, OS, browser, date and commit SHA when these checks are perf
 
 ## 5. Release evidence
 
-The latest passing regression run for code commit `9e702a3e5a9244ac7cd8ba0228f67b9b7599bd70` is [GitHub Actions run 47535300968](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47535300968): 202 passed, 0 failed. The release audit records the candidate SHA, pull request and remaining deployment / manual-verification gates. A release is not considered published until the tag, GitHub Release and deployed commit are verified against the same SHA.
+The latest passing regression run for code commit `d793008c510971ec630aa4e88c9ebb89b673975f` is [GitHub Actions run 47535671608](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47535671608): 202 passed, 0 failed. The release audit records the candidate SHA, pull request and remaining deployment / manual-verification gates. A release is not considered published until the tag, GitHub Release and deployed commit are verified against the same SHA.
 
 ## 6. Explicit limitations
 
