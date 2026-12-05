@@ -4,7 +4,7 @@
 **Candidate version:** v1.9.4  
 **Assessment date:** 5 December 2026  
 **Candidate branch:** `fix/clinical-routing-and-renal-boundaries`  
-**Candidate commit:** `8d1d2aa01f2b1fc5e14617621e85260b3eb12954`  
+**Candidate commit:** `e567e0edffa032cf6ba76654c6cb870160d5f57c`  
 **Pull request:** [#5](https://github.com/stoneaaronstone/sg-frs-2023/pull/5)  
 **Release status:** candidate; not yet merged, tagged or published.
 
@@ -12,7 +12,7 @@
 
 The v1.9.4 candidate has completed a project-maintainer source-to-implementation review across the clinical pathways listed below. Identified implementation and documentation gaps were corrected, and the complete automated regression suite passed **186/186 tests** on the exact candidate commit.
 
-- **Regression workflow:** [run 47503461969](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47503461969) — Node.js 24, 186 passed, 0 failed.
+- **Regression workflow:** [run 47503585468](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47503585468) — Node.js 24, 186 passed, 0 failed.
 - **Source register:** [SOURCES.md](./SOURCES.md), reviewed 5 December 2026.
 - **Clinical specification:** [docs/clinical-workflow.md](./docs/clinical-workflow.md).
 - **Validation scope:** [docs/validation.md](./docs/validation.md).
@@ -55,9 +55,9 @@ The review used the method retained for the main application: identify the curre
 
 ## 4. Automated test evidence
 
-**Exact candidate SHA:** `8d1d2aa01f2b1fc5e14617621e85260b3eb12954`
+**Exact candidate SHA:** `e567e0edffa032cf6ba76654c6cb870160d5f57c`
 
-**Workflow:** [47503461969](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47503461969)
+**Workflow:** [47503585468](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47503585468)
 
 | Metric | Result |
 |---|---:|
