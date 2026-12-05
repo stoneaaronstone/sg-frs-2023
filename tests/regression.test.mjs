@@ -2579,9 +2579,9 @@ test("v1.9 preview groups recommendations and medication safety in one progressi
 test("current app places MOH GAC prompt with the recommendation and keeps the panel visible for it", () => {
   assert.ok(html.indexOf('workflow-panel-intro') < html.indexOf('id="ldlFhAlert"'));
   assert.ok(html.indexOf('id="fhHistoricalGacVerified"') < html.indexOf('id="ldlFhAlert"'));
-  assert.match(inlineScript, /const hasVisibleCard = Array\\.from\\(panel\\.children\\)/);
-  assert.match(inlineScript, /const hasVisibleGacPrompt = Boolean\\(document\\.getElementById\\("ldlFhAlert"\\)\\?\\.classList\\.contains\\("show"\\)\\)/);
-  assert.match(inlineScript, /panel\\.hidden = !\\(hasVisibleCard \\|\\| hasVisibleGacPrompt\\)/);
+  assert.ok(inlineScript.includes("const hasVisibleCard = Array.from(panel.children)"));
+  assert.ok(inlineScript.includes('const hasVisibleGacPrompt = Boolean(document.getElementById("ldlFhAlert")?.classList.contains("show"))'));
+  assert.ok(inlineScript.includes("panel.hidden = !(hasVisibleCard || hasVisibleGacPrompt)"));
 });
 
 test("v1.9 preview places detailed clinical recommendations after medication and dose options", () => {
