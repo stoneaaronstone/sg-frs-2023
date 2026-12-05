@@ -1075,6 +1075,11 @@
       #triglycerideCard .grid-2 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+      /* The TG value input is the direct-child grid; keep it full-width.
+         Nested CrCl calculator grids retain their two-column layout. */
+      #triglycerideCard > .grid-2 {
+        grid-template-columns: minmax(0, 1fr);
+      }
       .card {
         min-width: 0;
       }
