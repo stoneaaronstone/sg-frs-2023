@@ -2775,26 +2775,25 @@
         }
       } else if (currentRegimenStatin === "rosuvastatin") {
         const doseLabel = currentDoseText || "dose not entered";
+        const currentDoseAbove20 = Number.isFinite(currentDoseMg) && currentDoseMg > 20;
+        const asianPatient = ["Chinese", "Malay", "Indian"].includes(state.ethnicity);
         if (!crclValid) {
-          currentRegimenSafety = Number.isFinite(currentDoseMg) && currentDoseMg > 20
-            ? "<strong>Current rosuvastatin regimen (" + doseLabel + "): renal eligibility is unverified.</strong> Confirm CrCl before continuing or changing a dose above 20 mg/day. Above 20 mg/day is only within the renal dose band when CrCl is ≥60 mL/min; CrCl 30–59 mL/min has a 20 mg/day maximum and CrCl &lt;30 mL/min is contraindicated. For Asian patients, doses above 20 mg/day also require caution and specialist-led individualisation."
-            : "<strong>Current rosuvastatin regimen (" + doseLabel + "):</strong> CrCl has not been entered or validated, so renal safety has not been assessed. If renal impairment is known or suspected, verify CrCl before prescribing. CrCl 30–59 mL/min has a 20 mg/day maximum; CrCl &lt;30 mL/min is contraindicated. For Asian patients, ACE advises an initial dose of 5 mg/day and routine maintenance up to 20 mg/day; higher doses require caution.";
-          renalClass = ["Chinese", "Malay", "Indian"].includes(state.ethnicity) && Number.isFinite(currentDoseMg) && currentDoseMg > 20 ? "warn" : "pending";
+          if (currentDoseAbove20) {
+            currentRegimenSafety = "<strong>Current rosuvastatin regimen (" + doseLabel + "): renal eligibility is unverified.</strong> Confirm CrCl ≥60 mL/min before continuing a dose above 20 mg/day. CrCl 30–59 mL/min has a 20 mg/day maximum and CrCl &lt;30 mL/min is contraindicated. For Asian patients, doses above 20 mg/day require caution and specialist-led individualisation.";
+            renalClass = asianPatient ? "warn" : "pending";
+          } else if (state.excl?.ckd) {
+            currentRegimenSafety = "<strong>Known CKD with current rosuvastatin:</strong> CrCl has not been entered or validated. Verify renal function because CrCl &lt;30 mL/min is a contraindication.";
+            renalClass = "pending";
+          }
         } else if (state.crclBand === "lt30") {
           currentRegimenSafety = "<strong>Current rosuvastatin regimen (" + doseLabel + "): CONTRAINDICATED.</strong> CrCl is &lt;30 mL/min. Do not continue the routine rosuvastatin regimen; urgently review with the prescriber and current product information.";
           renalClass = "danger";
-        } else if (state.crclBand === "30to59") {
-          currentRegimenSafety = Number.isFinite(currentDoseMg) && currentDoseMg > 20
-            ? "<strong>Current rosuvastatin regimen (" + doseLabel + "): exceeds the renal dose cap.</strong> At CrCl 30–59 mL/min, do not exceed 20 mg/day. Review and adjust with clinical judgement."
-            : "<strong>Current rosuvastatin regimen (" + doseLabel + "): within the stated renal dose cap.</strong> At CrCl 30–59 mL/min, do not exceed 20 mg/day. For Asian patients, start at 5 mg/day and titrate cautiously.";
-          renalClass = Number.isFinite(currentDoseMg) && currentDoseMg > 20 ? "danger" : "warn";
-        } else {
-          const asianDoseWarning = ["Chinese", "Malay", "Indian"].includes(state.ethnicity) && Number.isFinite(currentDoseMg) && currentDoseMg > 20;
-          renalClass = asianDoseWarning ? "warn" : "";
-          currentRegimenSafety = asianDoseWarning
-            ? "<strong>Current rosuvastatin regimen (" + doseLabel + "): review dose.</strong> CrCl is ≥60 mL/min, but ACE Asian-patient guidance recommends an initial 5 mg/day and maintenance up to 20 mg/day; doses above 20 mg/day require caution."
-            : "<strong>Current rosuvastatin regimen (" + doseLabel + "):</strong> CrCl is ≥60 mL/min. For Asian patients, ACE advises an initial 5 mg/day and maintenance up to 20 mg/day; higher doses require caution.";
-          if (asianDoseWarning) renalClass = "warn";
+        } else if (currentDoseAbove20 && state.crclBand === "30to59") {
+          currentRegimenSafety = "<strong>Current rosuvastatin regimen (" + doseLabel + "): exceeds the renal dose cap.</strong> At CrCl 30–59 mL/min, do not exceed 20 mg/day. Review and adjust with clinical judgement.";
+          renalClass = "danger";
+        } else if (currentDoseAbove20 && asianPatient && state.crclBand === "ge60") {
+          currentRegimenSafety = "<strong>Current rosuvastatin regimen (" + doseLabel + "): review dose.</strong> CrCl is ≥60 mL/min, but ACE Asian-patient guidance recommends an initial 5 mg/day and maintenance up to 20 mg/day; doses above 20 mg/day require caution.";
+          renalClass = "warn";
         }
       } else if (currentRegimenStatin === "simvastatin") {
         currentRegimenSafety = "<strong>Current simvastatin regimen:</strong> ACE Supplement 1 states that routine renal dose adjustment is not required. Review the separate 80 mg long-term-use restriction and relevant drug interactions.";
