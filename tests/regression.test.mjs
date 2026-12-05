@@ -3022,16 +3022,16 @@ test("pitavastatin optimisation honours exact CrCl values when Number rounding c
 });
 
 test("known CKD blocks rosuvastatin and lovastatin optimisation until renal function is verified", () => {
-  function evaluate(statin, crcl) {
+  function evaluate(statin, crcl, ckd = true, currentDose = null) {
     const elements = {
       currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true },
       ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
       treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
-      currentStatin: { value: statin }, currentStatinDose: { value: statin === "rosuvastatin" ? "10 mg" : "20 mg" },
+      currentStatin: { value: statin }, currentStatinDose: { value: currentDose || (statin === "rosuvastatin" ? "10 mg" : "20 mg") },
       currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
       currentTherapyPrompt: { textContent: "" }
     };
-    const clinicalState = { crcl, crclBand: null, crclExact: null, excl: { ckd: true } };
+    const clinicalState = { crcl, crclBand: null, crclExact: null, excl: { ckd } };
     const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
       ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
       state: clinicalState,
@@ -3047,6 +3047,8 @@ test("known CKD blocks rosuvastatin and lovastatin optimisation until renal func
     const invalid = evaluate(statin, NaN);
     assert.match(invalid.ldlDecisionOutput.innerHTML, /Known CKD with renal function not assessed/);
   }
+  const unverifiedHighDose = evaluate("rosuvastatin", null, false, "40 mg");
+  assert.match(unverifiedHighDose.ldlDecisionOutput.innerHTML, /Renal eligibility for the current dose is not established/);
 });
 
 test("pitavastatin optimisation requires verified CrCl before any titration", () => {
