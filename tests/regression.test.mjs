@@ -3085,6 +3085,13 @@ test("unused severe-LDL locals are absent from renderUnsafe", () => {
 });
 
 
+test("clinician-confirmed FH keeps its parent card visible so the nested risk assessment is not hidden", () => {
+  assert.match(inlineScript, /const clinicianConfirmedFH = Boolean\(\s*state\.excl\.fh \|\|\s*document\.getElementById\("fhAssessmentStatus"\)\?\.value === "diagnosed"\s*\);\s*fhExpanded = resolveFhExpanded\(autoTriggered, clinicianConfirmedFH, fhManualOverride\);/);
+  assert.match(inlineScript, /const fhOutcomeForTargets = document\.getElementById\("fhAssessmentStatus"\)\?\.value \|\| "pending";\s*const clinicianConfirmedFH = Boolean\(state\.excl\.fh \|\| fhOutcomeForTargets === "diagnosed"\);\s*const fhScreenTriggered = Boolean\(clinicianConfirmedFH \|\| currentUntreatedSevere/);
+  assert.match(html, /<div class="fh-panel fh-risk-assessment" id="fhRiskAssessment">/);
+  assert.match(inlineScript, /setSectionInteractiveHidden\(fhRiskAssessment, !fhPathwayActive \|\| ageMakesAdditionalRiskAssessmentUnnecessary\);/);
+});
+
 test("new FH clinical triggers override an earlier manual collapse", () => {
   assert.match(inlineScript, /function refreshFhDisclosureForClinicalInput\(\) \{\s*fhManualOverride = null;\s*syncFhExpandedState\(\);\s*\}/);
   assert.equal((inlineScript.match(/refreshFhDisclosureForClinicalInput\(\);/g) || []).length, 4);
