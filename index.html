@@ -4093,10 +4093,11 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   function updateClinicalWorkflowPanelVisibility() {
     const panel = document.getElementById("clinicalWorkflowPanel");
     if (!panel) return;
-    const hasVisibleSection = Array.from(panel.children).some(child =>
+    const hasVisibleCard = Array.from(panel.children).some(child =>
       child.classList?.contains("card") && !child.hidden
     );
-    panel.hidden = !hasVisibleSection;
+    const hasVisibleGacPrompt = Boolean(document.getElementById("ldlFhAlert")?.classList.contains("show"));
+    panel.hidden = !(hasVisibleCard || hasVisibleGacPrompt);
     const banner = document.getElementById("clinicalWorkflowBanner");
     const planJump = document.getElementById("workflowPlanJump");
     if (banner) banner.hidden = panel.hidden;
