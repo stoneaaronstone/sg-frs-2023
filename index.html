@@ -1008,7 +1008,7 @@
 
       .part-a-grid {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         align-items: stretch;
         gap: 16px;
       }
@@ -1024,12 +1024,22 @@
       }
 
       .screen-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
       }
       .ldl-entry-layout {
-        grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.2fr);
-        gap: 22px;
+        grid-template-columns: minmax(320px, 0.9fr) minmax(0, 1.1fr);
+        gap: 28px;
+      }
+      .ldl-card,
+      .enhancers-card {
+        width: 100%;
+      }
+      .ldl-card .field-header,
+      .ldl-card .ldl-entry-layout,
+      .ldl-card > .exclusion-alert,
+      .ldl-card > #ldlTreatmentStatus {
+        max-width: none;
       }
       .enhancers-card .screen-grid,
       #triglycerideCard .grid-2 {
