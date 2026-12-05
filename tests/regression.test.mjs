@@ -145,6 +145,28 @@ test("MOH GAC LDL-C threshold is inclusive at 5.5 mmol/L and historical results 
   assert.match(run(5.5, "treated", true, true), /Genomic Assessment Centre \(GAC\) LDL-C threshold reached/);
 });
 
+test("TG pathway distinguishes fasting thresholds and conditional Healthier SG referral", () => {
+  assert.match(html, /Confirm fasting status when interpreting severe-TG \/ pancreatitis thresholds/);
+  assert.match(html, /ACE describes TG ≥10 mmol\/L as generally warranting specialist assessment; the MOH Healthier SG referral threshold is &gt;10 mmol\/L/);
+
+  const elements = {
+    tgDecisionOutput: { innerHTML: "", classList: { remove() {}, add() {} } },
+    tgInput: { value: "6" },
+    tgSecondaryReviewed: { checked: true },
+    tgPriorPancreatitis: { checked: false },
+    tgOnStatin: { checked: false },
+    tgStartFibrate: { checked: false },
+    tgFibrateChoice: { hidden: false },
+    ckdDialysis: { checked: false }
+  };
+  const { functions } = loadFunctions(["updateTriglycerideDecision"], {
+    state: { crcl: null, crclBand: null },
+    document: { getElementById: id => elements[id] }
+  });
+  functions.updateTriglycerideDecision();
+  assert.match(elements.tgDecisionOutput.innerHTML, /consider endocrinology referral under the current Healthier SG Lipid Disorders protocol/i);
+});
+
 test("GAC referral prompt includes the MOH LDL result, date and report requirements", () => {
   assert.match(inlineScript, /state the LDL-C value and test date in the referral letter/);
   assert.match(inlineScript, /objective medical \/ laboratory report is available on NEHR or attached/);
