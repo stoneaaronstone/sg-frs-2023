@@ -105,7 +105,10 @@ The application encodes the following ACE target prompts:
 | Diabetes with diabetes-specific risk factors | <1.8 mmol/L |
 | Diabetes without those risk factors | <2.6 mmol/L |
 | Non-dialysis CKD | <2.6 mmol/L |
-| Primary prevention | Based on SG-FRS risk band |
+| SG-FRS >20% | <1.8 mmol/L |
+| SG-FRS 10–20% | <2.6 mmol/L |
+| SG-FRS 5–<10% | <3.4 mmol/L |
+| SG-FRS <5% | Ideal <3.4 mmol/L; lifestyle first, statin generally not needed. If LDL-C remains >4.1 mmol/L despite intensive lifestyle changes, consider a risk-benefit discussion. |
 
 The tool distinguishes current treatment status, treatment duration and LDL-C target attainment. A stable-treatment interval is used as an operational prompt; it is not presented as a universal guideline-mandated waiting period.
 
