@@ -910,7 +910,7 @@ test("v1.9 places LDL-C before FH screening and SG-FRS, with treatment response 
   assert.ok(screening < ldl && ldl < fh && fh < sgFrs && sgFrs < target && target < currentTherapy);
   assert.match(html, /id="fhUntreatedLdl"/);
   assert.match(html, /id="ldlTreatmentStatus"/);
-  assert.match(inlineScript, /const fhPathwayActive = Boolean\(!state\.excl\.ascvd && state\.excl\.fh\)/);
+  assert.match(inlineScript, /const fhPathwayActive = Boolean\(!state\.excl\.ascvd && \(state\.excl\.fh \|\| possibleOrHigherFH\)\)/);
   assert.match(inlineScript, /const isFH = Boolean\(state\.excl\.fh\)/);
   assert.match(html, /id="fhAssessmentStatus"[\s\S]*?FH diagnosed clinically[\s\S]*?FH not diagnosed after clinical assessment/);
   assert.match(html, /declining or deferring treatment alone does not rule out FH/);
@@ -1884,7 +1884,7 @@ test("confirmed FH bypasses diagnostic screening while severe untreated, treated
   assert.ok(inlineScript.includes("fhManualOverride = !fhExpanded"));
   assert.ok(inlineScript.includes("fhScreenTriggered = Boolean(!state.excl.fh && (currentUntreatedSevere || currentTreatedSevere || historicalUntreatedSevere || possibleOrHigherFH || fhManualOverride === true))"));
   assert.ok(inlineScript.includes("setSectionInteractiveHidden(fhCard, !fhScreenTriggered)"));
-  assert.match(inlineScript, /if \(severeSources\.length && document\.getElementById\("exclFh"\)\?\.checked !== true\)/);
+  assert.match(inlineScript, /if \(severeSources\.length && !clinicallyDiagnosedFH\)/);
 });
 
 test("FH disclosure preserves manual open and closed choices while automatic mode follows LDL triggers", () => {
