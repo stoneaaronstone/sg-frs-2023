@@ -1,64 +1,70 @@
-# Privacy and security model
+# Privacy and security
 
-**Document:** Product privacy/security overview  
-**Applies to:** Current browser-based application  
-**Reviewed:** 3 December 2026
+**Reviewed:** 5 December 2026  
+**Application:** SG-FRS-2023 v1.9.4
 
-## 1. Data-flow summary
+This document describes the application's data flows and security boundaries. The public-facing policy is [privacy.html](../privacy.html).
 
-The application is a static client-side calculator. In the current design, calculator inputs are processed in the browser; there is no project-managed application backend, user account or patient-record database.
+## 1. Data processing
 
-The project does not intentionally transmit calculator values to a maintainer-controlled server. This does not mean that the browser, operating system, network, hosting provider or optional services process no technical metadata.
+The calculator runs in the user's browser. It has no patient account, application API, server-side clinical calculation service or patient database.
 
-## 2. Data categories
-
-| Category | Current handling | Limitation |
+| Data / action | Where it is processed | Sent to the maintainer? |
 |---|---|---|
-| Clinical values entered into calculator | Processed locally in browser | Do not enter patient identifiers; not a medical-record system |
-| Appearance preference | May be stored in browser local storage | Clearing site data may reset preference |
-| Application resources | May be cached by service worker | Cached files are not a patient-record backup |
-| Hosting request metadata | GitHub Pages may process technical request data | Governed by GitHub's policies |
-| Voluntary issue reports | Submitted to GitHub; public by default | Synthetic examples only; never include patient information |
+| Clinical and demographic inputs | Browser memory | No, not intentionally |
+| Derived risk scores and prompts | Browser memory | No, not intentionally |
+| Theme preference | Browser local storage | No |
+| Copy Summary | Device clipboard, after user action | No |
+| Native Share / Copy App Link | Browser / operating-system share mechanism; public app URL only | No clinical values are included |
+| Share-dialog QR image | QRServer request containing the public app URL only | No clinical values or patient summary are included |
+| Aggregate page-view measurement | Cloudflare Web Analytics | No calculator values or clinical recommendations are configured as events |
 
-The user-facing policy is `privacy.html`. Reconcile it with this engineering summary whenever data flows change.
+The QR image service is `api.qrserver.com`. It receives the public application URL and ordinary request metadata, such as the requesting IP address. The app does not encode patient inputs or generated clinical summaries in the QR request.
 
-## 3. Security boundaries
+The service worker caches the static app shell and allowlisted public assets. It does not persist patient form values as application records. The app does not intentionally transmit calculator inputs through analytics.
 
-The current application has no user authentication, authorisation model or server-side patient-data store. Security controls focus on:
-- limiting the deployed artifact to intended static files;
-- preventing accidental inclusion of secrets or patient information;
-- maintaining a reviewable Git history;
-- running regression checks on pushes and pull requests;
-- limiting GitHub Actions permissions to workflow requirements;
-- keeping the dependency footprint small; and
-- providing private vulnerability reporting where GitHub enables it.
+## 2. User responsibilities
 
-A static client-side architecture reduces some backend risks but does not make the application or device inherently secure.
+- Do not enter patient names, NRICs, addresses, contact details, exact dates of birth or other identifying information.
+- Do not use the calculator as an electronic health record or as a secure patient-record store.
+- Review the generated summary before copying or sharing it. A summary may contain clinical values entered by the user.
+- Protect the device, browser profile and clipboard according to the organisation's information-security policy.
+- Clear the clipboard and close the session when required by local policy.
 
-## 4. User responsibilities
+The application cannot control browser extensions, device compromise, operating-system clipboard history, screenshots, screen recording, shared-device access or a user's decision to disclose a copied summary.
 
-- Do not enter names, NRIC/FIN numbers, contact details or other identifying information.
-- Do not use the application to store or transmit patient records.
-- Verify device and browser suitability under institutional policy.
-- Use current authoritative clinical sources and local protocols.
-- Do not submit patient-identifiable screenshots or examples in public issues.
+## 3. Hosting and third parties
 
-## 5. Third-party services
+- **GitHub Pages:** static website hosting. GitHub may process standard web request and infrastructure logs.
+- **Cloudflare Web Analytics:** aggregate site usage measurement. The app does not configure clinical input or recommendation events.
+- **QRServer:** provides the QR image requested by the Share dialog. Only the public app URL is supplied.
+- **Browser / operating system:** provides local storage, clipboard and native-share capabilities.
 
-The Share App dialog can request a QR image from the external QR Server service. The request contains only the public application URL; the provider may receive standard connection metadata such as the visitor's IP address. The QR image is loaded only when the user opens the dialog. Native sharing and copy-link actions share only the public app URL.
+The privacy notice identifies these services and should be reviewed whenever an integration or data flow changes.
 
-Cloudflare Web Analytics is active through the site-specific JavaScript beacon in `index.html`. The beacon is loaded from `static.cloudflareinsights.com`; because GitHub Pages is not proxied through Cloudflare, Cloudflare documents that manually embedded beacons send measurements to `cloudflareinsights.com/cdn-cgi/rum`. The integration measures page views and browser performance metrics. Documented dimensions include page path, referrer, country, device type, browser and operating system. Cloudflare states that Web Analytics does not collect or use visitors' personal data and does not use cookies or local storage for analytics. No custom events are configured, and calculator inputs, clinical values, generated recommendations and patient identifiers are not intentionally sent by the app. See the [Cloudflare Web Analytics overview](https://developers.cloudflare.com/web-analytics/about/), [data collection documentation](https://developers.cloudflare.com/web-analytics/data-metrics/data-origin-and-collection/) and [dimensions](https://developers.cloudflare.com/web-analytics/data-metrics/dimensions/).
+## 4. Security controls
 
-GitHub Pages hosts the static website. GitHub Issues may be used for voluntary feedback. These services may process technical and account information under their own policies. The project does not include an advertising SDK. Any future third-party integration requires privacy/security review and updated disclosure before use.
+- No server-side patient database or application authentication surface.
+- Client-side input validation and explicit handling of missing / invalid clinical values.
+- No patient-input analytics events.
+- Explicit user action for copy, native share and QR display.
+- Static asset allowlisting in the service worker; non-allowlisted requests are not placed in the static cache.
+- Versioned service-worker caches and network-first refresh of the application shell.
+- Regression checks for DOM IDs, labels, ARIA references, workflow state transitions and privacy-sensitive share behaviour.
 
-## 6. Vulnerability reporting
+These controls reduce specific risks; they do not constitute a security certification.
 
-Follow [SECURITY.md](../SECURITY.md). Do not publish exploit details for an unpatched vulnerability in a public issue. Provide reproduction steps using synthetic data only.
+## 5. Known limitations
 
-## 7. Change triggers
+The project does not claim:
+- A penetration test or independent security assessment.
+- A formal threat model reviewed by an external security team.
+- WCAG accessibility-conformance certification.
+- A formal HSA classification determination or legal opinion.
+- A guarantee that every browser extension, device, network or third-party service behaves securely.
 
-Re-review this document and the public privacy notice before adding analytics, advertising, crash reporting, accounts, cloud sync, APIs, external AI/clinical services, payment providers, telemetry linked to individual users or a separately distributed native mobile application.
+The app is a public static website. Do not use it to store, transmit or manage identifiable patient information.
 
-## 8. Limitations
+## 6. Incident and vulnerability reporting
 
-This is a product-level description, not a penetration-test report, formal threat model, privacy impact assessment, legal opinion or guarantee of security. No independent assessment of those types is claimed.
+Follow the reporting instructions in [SECURITY.md](../SECURITY.md). Do not publish patient data, credentials or exploitable details in a public issue. Include the affected version, browser / device context and a reproducible description using synthetic data only.
