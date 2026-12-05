@@ -1145,7 +1145,7 @@ test("moderate-intensity ACE pathways do not automatically escalate atorvastatin
 
 test("key medication action is promoted into the prominent recommendation card, including hidden PCSK9 escalation details", () => {
   const elements = {
-    rxActionHighlight: { hidden: true, innerHTML: "" },
+    rxActionHighlight: { hidden: true, innerHTML: "", dataset: {} },
     ldlDecisionCard: { hidden: false },
     treatmentOptionsCard: { hidden: true },
     ldlDecisionOutput: { innerHTML: "<strong>LDL-C remains above target.</strong>" },
