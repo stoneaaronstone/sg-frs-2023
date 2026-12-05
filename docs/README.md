@@ -1,21 +1,28 @@
-# Project documentation
+# Documentation
 
-Maintained technical, clinical-workflow, privacy, validation and release documentation for the published **SG-FRS-2023 v1.9.3** application.
+Use this index to find the authoritative project, clinical and engineering documents. The current candidate is **v1.9.4**.
 
-## Current release
-- [Published v1.9.3 release notes](./release-notes-v1.9.3.md)
-- [GitHub Release and tag](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.3)
-- [Release audit and verification record](../PRE_RELEASE_AUDIT.md)
-- [Changelog](../CHANGELOG.md)
+## Start here
 
-## Maintained documentation
-- [Architecture](./architecture.md)
-- [Clinical workflow](./clinical-workflow.md)
-- [Privacy and security](./privacy-security.md)
-- [Verification and validation](./validation.md)
-- [Release management](./release-process.md)
+- [Project README](../README.md) — application purpose, intended use, privacy summary and development setup.
+- [Clinical source register](../SOURCES.md) — primary Singapore sources and source-to-rule traceability.
+- [Release audit](../PRE_RELEASE_AUDIT.md) — exact release evidence, CI result and unresolved limitations.
 
-## Historical working material
-- [Pre-publication v1.9.3 draft notes](./release-notes-v1.9.3-draft.md) are retained for traceability only. They are superseded by the published release notes and are not the current release-status record.
-- [Unreleased main-branch changes](../CHANGELOG.md) document the post-release FH workflow and analytics disclosure updates deployed on 3 December 2026.
-- [Current verification record](./validation.md) records the latest tested commit and CI evidence. The current main build is not a separately tagged release.
+## Clinical and product documentation
+
+- [Clinical workflow](./clinical-workflow.md) — pathway precedence, FH/DLCN, GAC, LDL-C, renal and triglyceride decision rules.
+- [Release notes v1.9.4](./release-notes-v1.9.4.md) — user-facing summary of the current release candidate.
+- [Release notes v1.9.3](./release-notes-v1.9.3.md) — previous stable release.
+
+## Engineering and governance
+
+- [Architecture](./architecture.md) — static application structure, state flow, PWA caching and deployment.
+- [Validation](./validation.md) — automated coverage, test execution and manual-verification limits.
+- [Privacy and security](./privacy-security.md) — data flows, third-party services, storage and security boundaries.
+- [Release process](./release-process.md) — versioning, branch controls, CI, deployment and publication.
+- [Public privacy notice](../privacy.html) — user-facing privacy policy.
+- [Security reporting](../SECURITY.md) — vulnerability reporting and handling.
+
+## Source of truth
+
+Clinical thresholds and product-specific dosing must be checked against the current primary sources in [SOURCES.md](../SOURCES.md). This documentation explains how the application implements selected rules; it does not replace the source guideline or product insert.
