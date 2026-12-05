@@ -121,7 +121,7 @@ test("ACE FH target resolver covers exact age and additional-risk boundaries wit
 test("FH additional-risk fields are hidden when age over 40 independently determines the intensive target", () => {
   const disclosure = extractFunction("updateProgressiveDisclosure");
   assert.match(disclosure, /Number\.isInteger\(exactCurrentAge\) && exactCurrentAge > 40/);
-  assert.match(disclosure, /setSectionInteractiveHidden\(fhRiskAssessment, !fhPathwayActive \|\| ageMakesAdditionalRiskAssessmentUnnecessary\)/);
+  assert.match(disclosure, /setSectionInteractiveHidden\(fhRiskAssessment, !fhPathwayActive \|\| ageMakesAdditionalRiskAssessmentUnnecessary\)/);\n  assert.match(disclosure, /fhOutcomeForTargets === "diagnosed"/, "clinician-confirmed FH must independently activate the FH risk assessment");
   const { functions } = loadFunctions(["resolveAceFhTarget"]);
   assert.equal(functions.resolveAceFhTarget("41", false, false).target, 1.8);
   assert.equal(functions.resolveAceFhTarget("40", false, false).target, null);
