@@ -1395,13 +1395,16 @@
     </div>
     <div class="fh-panel fh-risk-assessment" id="fhRiskAssessment">
       <strong style="font-size:0.84rem;">FH LDL-C target: additional cardiovascular risk assessment</strong>
-      <div class="field-note">Complete these FH-specific fields even when the SG-FRS section is hidden. A positive additional risk factor is sufficient for the more intensive FH target. The less intensive target is considered when age is ≤40 and no additional cardiovascular risk factors are identified. Assess smoking, hypertension, DM and CKD; count subclinical atherosclerosis if already identified, but routine imaging is not required. DM and CKD are taken from the condition flags above.</div>
+      <div class="field-note">Complete these FH-specific fields even when the SG-FRS section is hidden. A positive additional risk factor is sufficient for the more intensive FH target. The less intensive target is considered when age is ≤40 and no additional cardiovascular risk factors are identified. Assess smoking, hypertension, DM and CKD. Unknown status is not treated as absent or present; the app will show a provisional target pathway until clarified. Count subclinical atherosclerosis if already identified, but routine imaging is not required.</div>
       <div class="fh-grid">
         <div><label class="mini-lbl" for="fhRiskSmoking">Current smoking status</label><select id="fhRiskSmoking"><option value="">Not assessed</option><option value="yes">Current smoker</option><option value="no">Not currently smoking</option></select></div>
         <div><label class="mini-lbl" for="fhRiskHypertension">Hypertension</label><select id="fhRiskHypertension"><option value="">Not assessed</option><option value="yes">Diagnosed hypertension (treated or untreated)</option><option value="no">No known hypertension</option></select></div>
         <div><label class="mini-lbl" for="fhRiskAtherosclerosis">Subclinical atherosclerosis (if investigated)</label><select id="fhRiskAtherosclerosis"><option value="">Not assessed / not investigated</option><option value="yes">Present</option><option value="no">Investigated; not detected</option></select></div>
       </div>
-      <div class="fh-grid"><label class="chk-item"><input type="checkbox" id="fhRiskNoDm" /><span>No diabetes mellitus (confirmed; leave unchecked if present or uncertain)</span></label><label class="chk-item"><input type="checkbox" id="fhRiskNoCkd" /><span>No chronic kidney disease (confirmed; leave unchecked if present or uncertain)</span></label></div>
+      <div class="fh-grid">
+        <div><label class="mini-lbl" for="fhRiskDm">Diabetes mellitus</label><select id="fhRiskDm"><option value="">Unknown / not assessed</option><option value="no">No — confirmed absent</option><option value="yes">Yes — present</option></select></div>
+        <div><label class="mini-lbl" for="fhRiskCkd">Chronic kidney disease</label><select id="fhRiskCkd"><option value="">Unknown / not assessed</option><option value="no">No — confirmed absent</option><option value="yes">Yes — present</option></select></div>
+      </div>
       <div class="field-note">Do not interpret “not assessed / not investigated” as absence. This assessment is separate from DLCN diagnostic scoring and does not establish FH.</div>
     </div>
   </section>
@@ -2899,7 +2902,7 @@
       return {
         target: null,
         label: "ACE FH target pending: assess smoking, hypertension and confirm DM / CKD status",
-        note: "<strong>Risk-factor confirmation needed:</strong> Age is ≤40 and no additional risk factor is currently identified, but smoking, hypertension or DM / CKD status remains unassessed. Subclinical atherosclerosis investigation is not required routinely; count it as an additional risk factor if already identified."
+        note: "<strong>Provisional FH target:</strong> At least one required risk factor remains unknown, so do not assume it is absent or present. If all additional risk factors are confirmed absent, consider LDL-C <strong>&lt;2.6 mmol/L</strong>; if any additional risk factor is confirmed present, consider <strong>&lt;1.8 mmol/L</strong>. Clarify the outstanding smoking, hypertension, DM or CKD status. Subclinical atherosclerosis investigation is not required routinely; count it if already identified."
       };
     }
     return {
@@ -3803,10 +3806,15 @@
       const fhSmoking = document.getElementById("fhRiskSmoking").value;
       const fhHypertension = document.getElementById("fhRiskHypertension").value;
       const fhSubclinicalAtherosclerosis = document.getElementById("fhRiskAtherosclerosis").value;
-      const hasAdditionalRisk = state.excl.dm || ckdPathway || fhSmoking === "yes" || fhHypertension === "yes" || fhSubclinicalAtherosclerosis === "yes";
-      // FH-specific risk inputs remain available when SG-FRS Part A is hidden.
-      // "Not assessed" must never be interpreted as absence.
-      const riskFactorAssessmentComplete = fhSmoking !== "" && fhHypertension !== "" && (state.excl.dm || document.getElementById("fhRiskNoDm").checked) && (ckdPathway || document.getElementById("fhRiskNoCkd").checked);
+      const fhDm = document.getElementById("fhRiskDm").value;
+      const fhCkd = document.getElementById("fhRiskCkd").value;
+      const dmPresent = state.excl.dm || fhDm === "yes";
+      const ckdPresent = ckdPathway || fhCkd === "yes";
+      const hasAdditionalRisk = dmPresent || ckdPresent || fhSmoking === "yes" || fhHypertension === "yes" || fhSubclinicalAtherosclerosis === "yes";
+      // Unknown is neither positive nor negative. A known additional risk factor
+      // determines the intensive target even if another factor remains unknown.
+      const riskFactorAssessmentComplete = fhSmoking !== "" && fhHypertension !== "" &&
+        (dmPresent || fhDm === "no") && (ckdPresent || fhCkd === "no");
       const fhTarget = resolveAceFhTarget(effectiveAgeRaw, hasAdditionalRisk, riskFactorAssessmentComplete);
       targetMmol = fhTarget.target;
       targetLabel = fhTarget.label;
@@ -4314,7 +4322,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     invalidateAppliedCrclForCalculatorChange();
   });
   ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"].forEach((id) => document.getElementById(id).addEventListener("change", render));
-  ["fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalGacVerified"].forEach((id) => document.getElementById(id).addEventListener("change", render));
+  ["fhRiskDm", "fhRiskCkd", "fhHistoricalGacVerified"].forEach((id) => document.getElementById(id).addEventListener("change", render));
   document.getElementById("fhHistoricalUntreated").addEventListener("change", () => {
     invalidateNegativeFhAssessment();
     updateDLCNDisplay();
@@ -4499,7 +4507,8 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     document.querySelectorAll(".enh-chk").forEach((c) => { c.checked = false; });
     ["ageSelect", "tcSelect", "hdlSelect", "sbpSelect"].forEach((id) => { document.getElementById(id).value = ""; });
     ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"].forEach((id) => { document.getElementById(id).value = ""; });
-    ["fhHistoricalUntreated", "fhRiskNoDm", "fhRiskNoCkd", "fhHistoricalGacVerified"].forEach((id) => { document.getElementById(id).checked = false; });
+    ["fhHistoricalUntreated", "fhHistoricalGacVerified"].forEach((id) => { document.getElementById(id).checked = false; });
+    ["fhRiskDm", "fhRiskCkd"].forEach((id) => { document.getElementById(id).value = ""; });
     ["sexGroup", "ethnicityGroup", "smokeGroup", "bpTxGroup"].forEach((id) => document.querySelectorAll(`#${id} .seg-btn`).forEach((b) => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); }));
     document.getElementById("ldlInput").value = "";
     document.getElementById("tgInput").value = "";
