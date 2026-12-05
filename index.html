@@ -983,89 +983,227 @@
       html[data-theme="dark"] .card { background: #fff !important; color: #111827 !important; }
     }
 
-    /* Responsive usability refinement — retain the original two-column desktop
-       workflow, while allowing the page and long-form notes to use the full width. */
+    /* Responsive layout refinement: consistent full-width sections, balanced
+       internal grids, and a compact sticky summary at high browser zoom. */
     main {
-      width: min(1480px, calc(100% - 32px));
+      width: min(1480px, calc(100% - 40px));
       max-width: 1480px;
+      margin: 0 auto;
       min-width: 0;
     }
 
     @media (min-width: 900px) {
       main {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        align-items: stretch;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        align-items: start;
         gap: 16px;
       }
 
-      /* Intro, navigation, step labels and reference material span the page.
-         Clinical input cards remain in the intended two-column workflow. */
-      main > .intro-note,
-      main > #sgFrsEndpointNote,
-      main > .workflow-nav,
-      main > .section-banner,
-      main > .clinical-workflow-panel,
-      main > #triglycerideCard,
-      main > #referenceNotes,
-      main > .install-card,
-      main > .disclaimer,
-      main > .footer-meta {
+      /* Each clinical step gets the same page width and alignment. */
+      main > * {
         grid-column: 1 / -1;
         min-width: 0;
       }
 
-      main > .ldl-card,
-      main > .enhancers-card {
+      .part-a-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 16px;
+      }
+      .part-a-grid > .risk-input-card {
+        grid-column: span 1;
         min-width: 0;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+      .part-a-grid > .bp-card {
+        grid-column: 1 / -1;
       }
 
+      .screen-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
       .ldl-entry-layout {
-        grid-template-columns: minmax(220px, 0.9fr) minmax(0, 1.1fr);
-        gap: 16px;
+        grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.2fr);
+        gap: 22px;
+      }
+      .enhancers-card .screen-grid,
+      #triglycerideCard .grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .card {
+        min-width: 0;
+      }
+      .rx-card {
+        padding: 22px 26px;
+      }
+      .rx-list {
+        max-width: none;
       }
     }
 
-    /* Keep the header sticky at high zoom, but make it less bulky in a
-       short viewport. Controls may wrap rather than forcing page overflow. */
-    @media (max-width: 899px), (max-height: 700px) {
+    /* At 200% zoom the effective viewport is often tablet-sized. Keep the
+       risk summary beside the title/actions and reduce its vertical footprint. */
+    @media (max-width: 1100px) {
       header {
-        position: sticky;
-        top: 0;
-        padding: 7px 10px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(220px, 0.85fr);
+        grid-template-rows: auto auto;
+        align-items: center;
+        column-gap: 10px;
+        row-gap: 5px;
+        padding: 6px 10px;
       }
       .header-top {
-        flex-wrap: wrap;
-        align-items: center;
-        margin-bottom: 5px;
-        gap: 6px;
+        grid-column: 1;
+        grid-row: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 5px;
+        margin: 0;
+        min-width: 0;
+      }
+      h1 {
+        font-size: 0.82rem;
+        line-height: 1.15;
+      }
+      .subtitle {
+        display: none;
       }
       .header-actions {
-        flex-wrap: wrap;
-        gap: 5px;
-      }
-      .header-actions .btn-sm {
-        min-height: 32px;
-        padding: 5px 8px;
-        font-size: 0.7rem;
-      }
-      .summary-card {
-        padding: 7px 10px;
-        gap: 8px;
-      }
-      .risk-value {
-        font-size: 1.25rem;
-      }
-      .risk-meta {
-        font-size: 0.62rem;
-      }
-      .app-status {
-        margin-top: 5px;
+        width: 100%;
+        display: flex;
+        flex-wrap: nowrap;
         gap: 4px;
       }
-      .status-chip {
-        min-height: 20px;
-        font-size: 0.61rem;
+      .header-actions .btn-sm {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 28px;
+        padding: 4px 5px;
+        border-radius: 7px;
+        font-size: 0.64rem;
+        white-space: nowrap;
+      }
+      .theme-toggle-btn {
+        min-width: 0;
+      }
+      .summary-card {
+        grid-column: 2;
+        grid-row: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 6px;
+        min-height: 0;
+        padding: 6px 8px;
+        border-radius: 9px;
+      }
+      .risk-label {
+        font-size: 0.55rem;
+        line-height: 1.15;
+      }
+      .risk-value {
+        font-size: 1.12rem;
+        line-height: 1.05;
+        margin: 1px 0;
+      }
+      .risk-meta {
+        display: none;
+      }
+      .badge {
+        max-width: 112px;
+        padding: 4px 6px;
+        font-size: 0.56rem;
+        line-height: 1.15;
+      }
+      #swStatus {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        display: flex;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 5px;
+        margin: 0 !important;
+      }
+      .app-status .status-chip {
+        min-height: 17px;
+        padding: 1px 6px;
+        font-size: 0.55rem;
+        line-height: 1.1;
+      }
+    }
+
+    @media (max-width: 600px) {
+      header {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto auto;
+        row-gap: 5px;
+      }
+      .header-top {
+        grid-column: 1;
+        grid-row: 1;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      h1 {
+        max-width: 150px;
+        font-size: 0.76rem;
+      }
+      .header-actions {
+        width: auto;
+        flex: 1 1 auto;
+      }
+      .header-actions .btn-sm {
+        font-size: 0.58rem;
+        padding: 4px 3px;
+      }
+      .summary-card {
+        grid-column: 1;
+        grid-row: 2;
+      }
+      #swStatus {
+        grid-column: 1;
+        grid-row: 3;
+      }
+      main {
+        width: calc(100% - 20px);
+        padding-top: 10px;
+      }
+      .part-a-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .part-a-grid > .bp-card {
+        grid-column: 1 / -1;
+      }
+      .screen-grid,
+      .fh-grid,
+      .secondary-checks,
+      .grid-2 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-height: 600px) and (min-width: 601px) {
+      header {
+        padding-top: 4px;
+        padding-bottom: 4px;
+        row-gap: 3px;
+      }
+      .summary-card {
+        padding-top: 4px;
+        padding-bottom: 4px;
+      }
+      .app-status .status-chip {
+        min-height: 15px;
       }
     }
   </style>
