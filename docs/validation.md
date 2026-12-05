@@ -66,7 +66,7 @@ Record device model, OS, browser, date and commit SHA when these checks are perf
 
 ## 5. Release evidence
 
-The exact v1.9.4 commit SHA, successful GitHub Actions run, test count, pull request and Pages deployment evidence are recorded in [PRE_RELEASE_AUDIT.md](../PRE_RELEASE_AUDIT.md). A release is not considered published until the tag, GitHub Release and deployed commit are verified against the same SHA.
+The latest passing regression run for candidate commit `4b616eaa36c362ec5f2152d0f3106d044fddd3d5` is [GitHub Actions run 47503393062](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47503393062): 186 passed, 0 failed. The release audit records the candidate SHA, pull request and remaining deployment / manual-verification gates. A release is not considered published until the tag, GitHub Release and deployed commit are verified against the same SHA.
 
 ## 6. Explicit limitations
 
