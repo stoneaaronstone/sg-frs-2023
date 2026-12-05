@@ -2660,13 +2660,13 @@
     } else if (rosu && crclValid && state.crclBand === "30to59") {
       doses = doses.filter((dose) => Number.parseFloat(dose) <= 20);
     }
-    // In a treated patient, never offer a lower dose of the same statin.
+    // In a treated patient with LDL-C above target after an adequate trial, never offer the same or a lower dose of the same statin; only a dose increase is a valid same-statin escalation.
     // For high-intensity switching, retain only the corresponding dose:
     // atorvastatin 40 ↔ rosuvastatin 20 mg; atorvastatin 80 ↔ rosuvastatin 40 mg.
     const currentDoseMgForChoice = Number.parseFloat(document.getElementById("currentStatinDose")?.value || "");
     if (typeof ldlTreatmentStatus !== "undefined" && ldlTreatmentStatus === "treated" && hasCurrentRegimenStatin && Number.isFinite(currentDoseMgForChoice)) {
       if (drug === currentRegimenStatin) {
-        doses = doses.filter((dose) => Number.parseFloat(dose) >= currentDoseMgForChoice);
+        doses = doses.filter((dose) => Number.parseFloat(dose) > currentDoseMgForChoice);
       } else if (currentStatinIntensity === "high" &&
         ((currentRegimenStatin === "atorvastatin" && drug === "rosuvastatin") ||
          (currentRegimenStatin === "rosuvastatin" && drug === "atorvastatin"))) {
