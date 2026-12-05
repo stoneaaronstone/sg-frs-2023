@@ -1708,7 +1708,7 @@ test("ASCVD requires an explicit ACS versus other-ASCVD subtype before assigning
 });
 
 test("dose change handler does not pass the browser event as a new recommendation", () => {
-  assert.ok(inlineScript.includes('treatmentDose").addEventListener("change", () => { updateTreatmentControls(); updateSelectedTreatmentSummary(); });'));
+  assert.match(inlineScript, /treatmentDose"\)\.addEventListener\("change", \(\) => \{[\s\S]*?updateTreatmentControls\(\);[\s\S]*?updateSelectedTreatmentSummary\(\);[\s\S]*?updatePrimaryMedicationActionHighlight\(/);
   assert.ok(!inlineScript.includes('treatmentDose").addEventListener("change", updateTreatmentControls);'));
 });
 
