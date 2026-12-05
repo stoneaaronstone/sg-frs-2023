@@ -14,7 +14,7 @@ v1.9.4 is a clinical-safety and workflow-maintenance release. It tightens renal-
 - Historical LDL-C is separated into two uses: MOH GAC documentation and DLCN scoring. DLCN LDL points require confirmation that the result was measured untreated.
 - A VUS does not confirm FH. A negative genetic panel does not exclude a clinical FH diagnosis.
 - The GAC prompt now distinguishes the clinical referral threshold (Singapore citizen / permanent resident and LDL-C ≥5.5 mmol/L currently or at a documented point in the past) from subsidy requirements.
-- Referral documentation prompts include the LDL-C value, test date and objective report. Subsidy remains subject to current approved referral-source and once-per-lifetime criteria.
+- Referral documentation prompts include the LDL-C value, test date and objective report. Subsidy remains subject to current approved clinical-pathway and site criteria; proband testing is subsidised once per lifetime and cascade testing once per variant.
 - LDL-C >4.9 but <5.5 mmol/L does not meet the GAC threshold; consider a relevant specialist outside GAC if suspicion remains.
 
 ### Renal and lipid-lowering therapy
