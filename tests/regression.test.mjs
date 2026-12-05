@@ -1133,6 +1133,23 @@ test("moderate-intensity ACE pathways do not automatically escalate atorvastatin
   assert.doesNotMatch(rosuvastatin, /increase rosuvastatin from 10 mg to 20 mg/i);
 });
 
+test("key medication action is promoted into the prominent recommendation card, including hidden PCSK9 escalation details", () => {
+  const elements = {
+    rxActionHighlight: { hidden: true, innerHTML: "" },
+    ldlDecisionCard: { hidden: false },
+    treatmentOptionsCard: { hidden: true },
+    ldlDecisionOutput: { innerHTML: "<strong>LDL-C remains above target.</strong>" },
+    treatmentStrategyOutput: { innerHTML: "<strong>Specialist escalation:</strong> Consider PCSK9 monoclonal antibody or inclisiran." }
+  };
+  const { functions } = loadFunctions(["updatePrimaryMedicationActionHighlight"], {
+    document: { getElementById: id => elements[id] }
+  });
+  functions.updatePrimaryMedicationActionHighlight("Possible / suspected FH");
+  assert.equal(elements.rxActionHighlight.hidden, false);
+  assert.match(elements.rxActionHighlight.innerHTML, /Key medication action/);
+  assert.match(elements.rxActionHighlight.innerHTML, /PCSK9 monoclonal antibody or inclisiran/);
+});
+
 test("v1.9 treatment workflow suggests statin optimisation and reserves PCSK9 review for ACE ASCVD/FH thresholds", () => {
   const elements = {
     currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
