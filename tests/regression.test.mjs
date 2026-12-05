@@ -1544,8 +1544,12 @@ test("rosuvastatin 40 mg renal / Asian warning appears only when the 40 mg optio
   assert.equal(noCrCl20.elements.rosuRenalBox.innerHTML, "", "do not keep the >20 mg / Asian warning visible for 20 mg");
   const noCrCl40 = run(null, null, "40 mg once daily (only if CrCl ≥60 mL/min)");
   assert.match(noCrCl40.elements.rosuRenalBox.innerHTML, /Rosuvastatin 40 mg — renal \/ Asian review required/);
+  const eligible20 = run(60, "ge60", "20 mg once daily");
+  assert.equal(eligible20.elements.rosuRenalBox.innerHTML, "");
+  assert.match(eligible20.elements.treatmentDoseStatus.textContent, /selected rosuvastatin dose is 20 mg\/day or less/);
   const eligible40 = run(60, "ge60", "40 mg once daily");
   assert.match(eligible40.elements.rosuRenalBox.innerHTML, /maintain routinely up to 20 mg\/day/);
+  assert.match(eligible40.elements.treatmentDoseStatus.textContent, /40 mg selected with CrCl ≥60 mL\/min/);
   const contraindicated = run(29.9, "lt30");
   assert.deepEqual(contraindicated.doseOptions, [""]);
   assert.match(contraindicated.elements.rosuRenalBox.innerHTML, /contraindicated/i);
