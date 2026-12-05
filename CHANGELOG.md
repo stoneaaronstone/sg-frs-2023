@@ -1,9 +1,8 @@
 ## Unreleased
 
-- Keep equivalent-intensity statin alternatives available when the current statin is already at its dose ceiling; ezetimibe remains the preferred next oral step when LDL-C is above target and ezetimibe is not yet used. Explicitly surface rosuvastatin as an option for clinician consideration in patients taking high-intensity atorvastatin.
-
-## Unreleased
-
+- Prevent treated-patient statin dose reduction from being presented as optimisation. For high-intensity atorvastatin / rosuvastatin switching, preserve the corresponding dose pair (atorvastatin 40 mg ↔ rosuvastatin 20 mg; atorvastatin 80 mg ↔ rosuvastatin 40 mg); same-statin choices cannot fall below the recorded dose.
+- Show the rosuvastatin >20 mg / Asian-patient renal caution only when the 40 mg option is selected; require confirmed CrCl ≥60 mL/min and specialist-led individualisation for that choice. Keep the separate CrCl <30 mL/min contraindication visible.
+- Keep an equivalent-intensity alternative statin available at the current statin ceiling; ezetimibe remains the preferred next oral step when LDL-C is above target and ezetimibe is not yet used.
 - Separate patient age and biological sex into a clearly labelled **Patient demographics** card before the existing high-risk conditions section; add a direct workflow navigation link. Clinical calculations and input IDs are unchanged.
 
 # Changelog
