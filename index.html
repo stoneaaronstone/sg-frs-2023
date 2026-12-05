@@ -2231,8 +2231,8 @@
       return {
         bandLabel: "Not Entered",
         boxClass: "pending",
-        shortNote: "CrCl not entered: renal safety check pending (do not assume normal CrCl).",
-        html: "<strong>Rosuvastatin renal / Asian dosing:</strong> CrCl not entered. Renal dose check is pending; do not assume normal renal function. ACE Table 1 lists rosuvastatin 20–40 mg as high-intensity; for Asian patients start at 5 mg/day and use up to 20 mg/day as routine maintenance. Doses >20 mg require caution and specialist-led individualisation. CrCl <30 mL/min is contraindicated; CrCl <60 mL/min do not use doses >20 mg/day."
+        shortNote: "CrCl not entered: dose options remain available; no renal impairment has been entered.",
+        html: "<strong>Rosuvastatin renal guidance (CrCl not entered):</strong> Dose options remain available for clinician selection. For this decision-support shortlist, no renal impairment has been entered; renal function has not been independently verified. If known or suspected renal impairment is present, assess renal function and apply the relevant product / ACE restrictions: CrCl &lt;30 mL/min is contraindicated and CrCl 30–59 mL/min has a maximum dose of 20 mg/day. ACE Table 1 lists 20–40 mg as high-intensity. For Asian patients, start at 5 mg/day and routine maintenance is up to 20 mg/day; doses above 20 mg require individualised caution.
       };
     }
     if (!Number.isFinite(crcl) || crcl <= 0) {
@@ -2636,14 +2636,14 @@
     const dialysisDependent = document.getElementById("ckdDialysis")?.checked === true;
     // A stored CrCl must not trigger non-dialysis renal thresholds once dialysis-dependent status is selected.
     const crclValid = !dialysisDependent && Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
-    const renalAssessmentRequired = Boolean(!dialysisDependent && !crclValid && (drug === "rosuvastatin" || (state.excl?.ckd && ["pitavastatin", "lovastatin", "pravastatin"].includes(drug))));
+    const renalAssessmentRequired = Boolean(!dialysisDependent && !crclValid && state.excl?.ckd && ["pitavastatin", "lovastatin", "pravastatin"].includes(drug));
     const crclExact = state.crclExact || decimalToFraction(String(state.crcl));
     const pitavaBelow15 = crclValid && compareFractionToInteger(crclExact, 15) < 0;
     const pitavaAtOrBelow60 = crclValid && compareFractionToInteger(crclExact, 60) <= 0;
     const pitavaOutsideAceRange = pitava && pitavaBelow15;
     const pitavaRenalDoseBand = pitava && !pitavaBelow15 && pitavaAtOrBelow60;
     // The shared calculator is placed contextually by updateCrclContext().
-    doseCard.hidden = !drug || pitavaOutsideAceRange || (rosu && !crclValid && !dialysisDependent);
+    doseCard.hidden = !drug || pitavaOutsideAceRange;
 
     let doses = drug ? (STATIN_DOSE_OPTIONS[currentStatinIntensity]?.[drug] || []) : [];
     if (pitava) doses = pitavastatinDoseOptionsForCrCl(crclValid ? state.crcl : null, crclValid ? crclExact : null);
@@ -2659,10 +2659,6 @@
       doses = [];
     } else if (rosu && crclValid && state.crclBand === "30to59") {
       doses = doses.filter((dose) => Number.parseFloat(dose) <= 20);
-    } else if (rosu && !crclValid && !dialysisDependent) {
-      doses = doses.map((dose) => Number.parseFloat(dose) > 20
-        ? "40 mg once daily (only if CrCl ≥60 mL/min)"
-        : dose);
     }
     // In a treated patient, never offer a lower dose of the same statin.
     // For high-intensity switching, retain only the corresponding dose:
@@ -2716,15 +2712,13 @@
       }
     } else if (rosu) {
       if (!crclValid) {
-        renalHtml = "<strong>Rosuvastatin — renal assessment required before dose selection:</strong> Enter or calculate Cockcroft–Gault CrCl first. Dose options will appear only after a valid CrCl is available. CrCl &lt;30 mL/min: contraindicated; CrCl 30–59 mL/min: maximum 20 mg/day; CrCl ≥60 mL/min: 40 mg/day may be considered subject to the Asian-patient caution where applicable.";
+        renalHtml = "<strong>Rosuvastatin — CrCl not entered:</strong> Dose options remain available. No renal impairment has been entered, so the shortlist is shown without applying a renal cap. If the patient has known or suspected renal impairment, enter CrCl to apply the relevant restriction (CrCl &lt;30 mL/min: contraindicated; CrCl 30–59 mL/min: maximum 20 mg/day).";
       } else if (state.crclBand === "lt30") {
         renalClass = "danger";
         renalHtml = "<strong>Contraindication:</strong> CrCl &lt;30 mL/min — ACE Supplement 1 lists rosuvastatin as contraindicated. No rosuvastatin dose options are offered when this CrCl is entered. Select an alternative only after checking its renal dosing and current Singapore product information; seek specialist / pharmacy advice where appropriate.";
       } else if (!rosuvastatin40Selected) {
         renalClass = "pending";
         renalHtml = "<strong>Rosuvastatin renal assessment:</strong> CrCl ≥60 mL/min. The renal restriction does not cap the dose at 20 mg/day; 20 mg and 40 mg are available when supported by the treatment-intensity pathway. For Asian patients, the additional 40 mg caution appears only if 40 mg is selected.";
-      } else if (!crclValid) {
-        renalHtml = "<strong>Rosuvastatin 40 mg — renal / Asian review required:</strong> CrCl has not been entered or validated. Confirm CrCl ≥60 mL/min before considering 40 mg; CrCl 30–59 mL/min limits the dose to 20 mg/day and CrCl &lt;30 mL/min is a contraindication. For Asian patients, ACE advises an initial dose of 5 mg/day and routine maintenance up to 20 mg/day; 40 mg requires caution and specialist-led individualisation.";
       } else if (state.crclBand === "30to59") {
         renalClass = "warn";
         renalHtml = "<strong>Rosuvastatin 40 mg is not eligible:</strong> CrCl 30–59 mL/min — ACE Supplement 1 advises not to use doses above 20 mg/day.";
@@ -2873,7 +2867,7 @@
     else if (lova && crclValid && state.crclBand === "lt30") { doseStatus.textContent = "Caution: ACE advises caution with lovastatin doses above 20 mg/day when CrCl is below 30 mL/min. This is a caution, not a stated contraindication."; dosePill.textContent = "Caution applies"; }
     else if (pitavaRenalDoseBand) { doseStatus.textContent = "CrCl 15–60 mL/min: initial 1 mg daily; maximum 2 mg daily. The 4 mg dose is not offered."; dosePill.textContent = "Renal cap applies"; }
     else if (prava) { doseStatus.textContent = "ACE Supplement 1 Table 2 lists pravastatin 10–40 mg once daily. In moderate-to-severe renal impairment, use 10 mg once daily initially; no numeric CrCl threshold is specified. Assess renal impairment clinically."; dosePill.textContent = "Starting dose review"; }
-    else if (rosu && rosuvastatin40Selected) { doseStatus.textContent = "CrCl ≥60 mL/min confirmed: 40 mg meets the renal eligibility threshold. Review the Asian-patient high-dose caution immediately below before finalising."; dosePill.textContent = "Review caution below"; }
+    else if (rosu && rosuvastatin40Selected) { doseStatus.textContent = "CrCl ≥60 mL/min confirmed. Review the Asian-patient high-dose caution immediately below where applicable."; dosePill.textContent = "Review caution below"; }
     else if (rosu) { doseStatus.textContent = "CrCl ≥60 mL/min confirmed. The selected rosuvastatin dose is 20 mg/day or less; no >20 mg Asian-dose caution applies."; dosePill.textContent = "CrCl check complete"; }
     else { doseStatus.textContent = "Dose shortlist reflects recommendation intensity. Review the agent-specific renal guidance above, product information and other patient factors."; dosePill.textContent = "Clinician review"; }
 
