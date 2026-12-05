@@ -17,13 +17,13 @@ This document describes what the automated suite exercises and what remains outs
 | FH state transitions | Negative assessment invalidation when source inputs change; possible / probable / definite DLCN results route to FH treatment while assessment is pending; targets appear only for active FH pathway; confirmed diagnosis is not silently cleared |
 | FH disclosure workflow | High Risk confirmed-FH selection does not auto-expand DLCN; FH target-risk panel remains independently available; severe LDL-C still auto-expands DLCN when FH is not confirmed; explicit manual disclosure remains available |
 | MOH GAC | Current and historical LDL-C thresholds, report verification, referral documentation and subsidy caveats |
-| LDL-C treatment | Target precedence, treatment status, current versus historical LDL-C, statin intensity and ezetimibe prompts; final patient-specific medication summary, untreated-FH starting option, selected-regimen refresh, and no lower-dose recommendation when already on a higher dose |
-| Renal / medication safety | Cockcroft–Gault arithmetic, exact decimal CrCl boundaries, pitavastatin limits, rosuvastatin limits, dialysis handling, fenofibrate limits and selected interactions |
+| LDL-C treatment | Target precedence, treatment status, current versus historical LDL-C, statin intensity and ezetimibe prompts; medication plan before clinical guidance, no lower-intensity alternatives, statin titration before ezetimibe, and pathway-specific PCSK9 / inclisiran escalation |
+| Renal / medication safety | Cockcroft–Gault arithmetic, CrCl-card relocation and auto-expansion on renal-sensitive statin switches, exact decimal CrCl boundaries, pitavastatin limits, rosuvastatin limits, dialysis handling, fenofibrate limits and selected interactions |
 | Triglycerides | >4.5 and ≥10 mmol/L boundaries, previous pancreatitis, secondary-cause review, fasting-status wording and Healthier SG referral prompts |
 | UI / accessibility | Duplicate IDs, broken label / ARIA references, unnamed buttons, missing image alt text, conditional visibility and focus behaviour |
 | Privacy / PWA | Share actions use the public app URL, no patient-input analytics events are configured, manifest / service-worker metadata and cache-version assertions |
 
-The suite includes pure-function tests, source-to-markup assertions, state-transition tests and DOM stubs. It is not a real-browser clinical simulation. The confirmed-FH disclosure regression tests exercise the state resolver and DOM structure; they do not replace a browser check of the exact checkbox interaction.
+The suite includes pure-function tests, source-to-markup assertions, state-transition tests and DOM stubs. It is not a real-browser clinical simulation. The CrCl-context DOM stub verifies that switching between renal-sensitive statins reopens an unassessed calculator and that a manual collapse is preserved for an unchanged selection; manual browser verification remains required. The confirmed-FH disclosure regression tests exercise the state resolver and DOM structure; they do not replace a browser check of the exact checkbox interaction.
 
 ## 2. Renal boundary test strategy
 
