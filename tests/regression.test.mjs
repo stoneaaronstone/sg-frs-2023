@@ -2892,7 +2892,7 @@ test("pitavastatin optimisation honours exact CrCl values when Number rounding c
   const justAbove60At4 = evaluate(60, "60.000000000000001", 4);
   assert.doesNotMatch(justAbove60At4.ldlDecisionOutput.innerHTML, /dose exceeds the ACE renal maximum/i);
   const exactly60At4 = evaluate(60, "60", 4);
-  assert.match(exactly60At4.ldlDecisionOutput.innerHTML, /exceeds the ACE renal dose maximum/i);
+  assert.match(exactly60At4.ldlDecisionOutput.innerHTML, /dose exceeds the ACE renal maximum/i);
 });
 
 test("pitavastatin optimisation requires verified CrCl before any titration", () => {
