@@ -91,7 +91,7 @@ test("FH pathway explains specialist referral, GAC genetic-testing criteria and 
 });
  
 test("FH genetic testing does not replace clinical diagnosis or exclude FH when negative", () => {
-  assert.match(html, /A negative genetic panel does not exclude clinical FH/);
+  assert.match(html, /A negative genetic panel likewise does not exclude clinical FH/);
   assert.match(html, /A VUS does not confirm FH/);
   assert.match(html, /Do not score a variant of uncertain significance \(VUS\)/);
   assert.match(html, /genetic confirmation is not required/);
