@@ -1360,7 +1360,7 @@ test("rosuvastatin 40 mg is ACE-listed; renal cautions do not hide dose options"
   functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
   assert.match(elements.treatmentStrategyOutput.innerHTML, /adding ezetimibe 10 mg once daily/i);
   assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /increase rosuvastatin to 40 mg/i);
-  assert.ok(inlineScript.includes('rosuvastatin:["20 mg once daily","40 mg once daily"]'));
+  assert.ok(inlineScript.includes('rosuvastatin:["20 mg once daily","40 mg once daily (high-intensity)"]'));
   assert.ok(inlineScript.includes('CrCl 30–59 mL/min — ACE Supplement 1 advises not to use doses above 20 mg/day'));
   assert.ok(inlineScript.includes('No rosuvastatin dose options are offered'));
   assert.ok(inlineScript.includes('safetyCeiling = 40'));
@@ -1565,7 +1565,7 @@ test("rosuvastatin 40 mg renal / Asian warning appears only when the 40 mg optio
   const capped = run(30, "30to59");
   assert.deepEqual(capped.doseOptions, ["", "20 mg once daily"]);
   assert.equal(capped.doseValue, "");
-  assert.equal(capped.elements.rosuRenalBox.innerHTML, "");
+  assert.match(capped.elements.rosuRenalBox.innerHTML, /CrCl 30–59 mL\/min[\s\S]*maximum dose of 20 mg\/day/);
 });
 
 test("dialysis-dependent statin dose review does not apply non-dialysis CrCl bands", () => {
