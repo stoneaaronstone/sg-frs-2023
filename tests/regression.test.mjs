@@ -303,8 +303,8 @@ test("v1.9.1 polish prevents premature LDL targets and keeps the shared CrCl too
   assert.match(html, /id="rxPathwayLabel">Singapore guideline pathway: pending assessment<\/div>/);
   assert.doesNotMatch(html, /Ideal LDL-C Target: &lt; 3\.4 mmol\/L/);
   assert.doesNotMatch(html, /auto-synced from Step 0|Complete Step 0 age|Select in Step 0/);
-  assert.match(html, /Age \(auto-synced from Step 1\)/);
-  assert.match(html, /Sex \(auto-synced from Step 1\)/);
+  assert.match(html, /Age \(auto-synced from Patient demographics\)/);
+  assert.match(html, /Sex \(auto-synced from Patient demographics\)/);
   const crclContext = extractFunction("updateCrclContext");
   assert.match(crclContext, /const context = dialysisDependent \? "" : statinNeedsCrcl \? "statin" : tgNeedsCrcl \? "tg" : ""/);
   assert.match(crclContext, /context === "statin" \? document\.getElementById\("crclHostStatin"\)/);
@@ -3195,9 +3195,20 @@ test("service-worker cache fallback timer is cancelled when superseded or resolv
   assert.match(inlineScript, /if \(swStatusFallbackTimer\) \{\s*clearTimeout\(swStatusFallbackTimer\);\s*swStatusFallbackTimer = null;\s*\}\s*lastShellMeta = data/);
 });
 
-test("Cockcroft-Gault validation refers to the visible Step 1 demographics section", () => {
-  assert.match(inlineScript, /Select biological sex in Step 1\./);
-  assert.doesNotMatch(inlineScript, /Select biological sex in Step 0\./);
+test("patient age and biological sex are presented separately from high-risk conditions", () => {
+  const demographicsStart = html.indexOf('id="patientDemographicsCard"');
+  const highRiskStart = html.indexOf('id="screeningCard"');
+  assert.ok(demographicsStart >= 0 && demographicsStart < highRiskStart,
+    "patient demographics must appear before the high-risk conditions card");
+  const demographicsEnd = html.indexOf("</section>", demographicsStart);
+  const demographicsMarkup = html.slice(demographicsStart, demographicsEnd);
+  const highRiskMarkup = html.slice(highRiskStart, html.indexOf("</section>", highRiskStart));
+  assert.match(demographicsMarkup, /id="sharedCurrentAge"/);
+  assert.match(demographicsMarkup, /id="sexGroup"/);
+  assert.match(demographicsMarkup, /Age and biological sex/);
+  assert.doesNotMatch(highRiskMarkup, /id="sharedCurrentAge"|id="sexGroup"/);
+  assert.match(html, /href="#patientDemographicsCard">Patient details/);
+  assert.match(inlineScript, /Select biological sex in the Patient demographics section/);
 });
 
 
