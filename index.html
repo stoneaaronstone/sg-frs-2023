@@ -2546,7 +2546,7 @@
     const dialysisDependent = document.getElementById("ckdDialysis")?.checked === true;
     // A stored CrCl must not trigger non-dialysis renal thresholds once dialysis-dependent status is selected.
     const crclValid = !dialysisDependent && Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
-    const renalAssessmentRequired = Boolean(state.excl?.ckd && !dialysisDependent && !crclValid && ["rosuvastatin", "pitavastatin", "lovastatin"].includes(drug));
+    const renalAssessmentRequired = Boolean(state.excl?.ckd && !dialysisDependent && !crclValid && ["rosuvastatin", "pitavastatin", "lovastatin", "pravastatin"].includes(drug));
     const crclExact = state.crclExact || decimalToFraction(String(state.crcl));
     const pitavaBelow15 = crclValid && compareFractionToInteger(crclExact, 15) < 0;
     const pitavaAtOrBelow60 = crclValid && compareFractionToInteger(crclExact, 60) <= 0;
@@ -3289,14 +3289,16 @@
     }
     const knownCkd = typeof state !== "undefined" && Boolean(state.excl?.ckd);
     const renalDoseReviewRequired = renalAssessmentMissing && (
-      (knownCkd && ["rosuvastatin", "lovastatin"].includes(statin)) ||
+      (knownCkd && ["rosuvastatin", "lovastatin", "pravastatin"].includes(statin)) ||
       (statin === "rosuvastatin" && currentDose > 20) ||
       (statin === "lovastatin" && currentDose > 20)
     );
     if (renalDoseReviewRequired) {
       const renalMessage = statin === "rosuvastatin"
         ? "Rosuvastatin is contraindicated at CrCl <30 mL/min and is limited to 20 mg/day at CrCl 30–59 mL/min; doses above 20 mg/day require CrCl ≥60 mL/min."
-        : "Lovastatin requires caution with doses above 20 mg/day when CrCl is <30 mL/min.";
+        : statin === "lovastatin"
+          ? "Lovastatin requires caution with doses above 20 mg/day when CrCl is <30 mL/min."
+          : "ACE Supplement 1 recommends an initial pravastatin dose of 10 mg/day in moderate-to-severe renal impairment; verify renal severity and the exact product before titration.";
       const heading = knownCkd ? "Known CKD with renal function not assessed:" : "Renal eligibility for the current dose is not established:";
       decisionOutput.innerHTML = "<strong>" + heading + "</strong> " + renalMessage + " Do not use the automatic dose-optimisation pathway until the required renal assessment and exact product information have been reviewed.";
       strategy.innerHTML = "<strong>Next step:</strong> Verify Cockcroft–Gault CrCl or the renal metric specified by the exact product information. This tool does not infer eGFR from CrCl. If renal function cannot be confirmed, consider a suitable alternative with no corresponding renal dose restriction after clinical review.";
