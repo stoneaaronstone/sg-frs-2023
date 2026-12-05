@@ -1658,7 +1658,7 @@
     <div class="rx-heading" id="rxHeadline">Complete Required Risk Inputs</div>
     <div class="rx-target" id="rxTarget">No LDL-C target displayed until the required assessment is complete.</div>
     <div class="field-note pathway-tag" id="rxPathwayLabel">Singapore guideline pathway: pending assessment</div>
-    <div class="next-action-highlight" id="rxActionHighlight" role="status" aria-live="polite" hidden></div>
+    
     <div class="clinical-recommendation-details" id="clinicalRecommendationTop" hidden></div>
 
   </section>
@@ -1769,6 +1769,7 @@
   <div class="renal-box pending" id="selectedTreatmentSummary" hidden aria-live="polite"><strong>Recommended treatment option:</strong> <span id="selectedTreatmentSummaryText"></span></div>
   </section>
   <div class="clinical-recommendation-details" id="clinicalRecommendationBottom" hidden></div>
+  <div class="next-action-highlight" id="rxActionHighlight" role="status" aria-live="polite" hidden></div>
   </section>
 
 
@@ -3149,20 +3150,34 @@
   function updatePrimaryMedicationActionHighlight(pathway) {
     const box = document.getElementById("rxActionHighlight");
     if (!box) return;
+    box.dataset.pathway = pathway || "";
     const decisionCard = document.getElementById("ldlDecisionCard");
-    const optionsCard = document.getElementById("treatmentOptionsCard");
     const decision = document.getElementById("ldlDecisionOutput");
     const strategy = document.getElementById("treatmentStrategyOutput");
-    let source = "";
-    if (strategy?.innerHTML.trim()) source = strategy.innerHTML;
-    else if (decisionCard && !decisionCard.hidden && decision?.innerHTML.trim()) source = decision.innerHTML;
-    else if (["FH", "Possible / suspected FH"].includes(pathway)) {
-      source = "<strong>Recommended treatment approach:</strong> ACE Recommendation 4 supports high-intensity or maximally tolerated statin therapy for FH, with ezetimibe added if needed to achieve the agreed LDL-C goal.";
-    } else if (pathway === "ASCVD") {
-      source = "<strong>Recommended treatment approach:</strong> ACE Recommendation 4 supports intensive lipid lowering with a high-intensity or maximally tolerated statin and ezetimibe as needed.";
+    const selectedDrug = document.getElementById("treatmentMedication")?.value || "";
+    const selectedDose = document.getElementById("treatmentDose")?.value || "";
+    let source = strategy?.innerHTML.trim() || "";
+    const fhPathway = ["FH", "Possible / suspected FH"].includes(pathway);
+    const untreated = ldlTreatmentStatus === "untreated";
+
+    // Give an actionable default for untreated FH rather than repeating generic
+    // guideline prose. A clinician's explicit drug + dose selection takes priority.
+    if (untreated && fhPathway && source.includes("Offer or initiate the statin intensity specified")) {
+      const selectedRegimen = selectedDrug && selectedDose
+        ? "Use the selected regimen: <strong>" + selectedDrug.replace(/</g, "&lt;").replace(/>/g, "&gt;") + " " + selectedDose.replace(/</g, "&lt;").replace(/>/g, "&gt;") + "</strong> once daily, if appropriate after renal, interaction, contraindication and tolerability checks."
+        : "A practical initial high-intensity option is <strong>atorvastatin 40 mg once daily</strong>, if appropriate after reviewing contraindications, interactions and tolerability.";
+      source = "<strong>Recommended treatment:</strong> " + selectedRegimen + " Reassess LDL-C response and adherence. If LDL-C remains above the patient's individualised target despite a maximally tolerated statin, consider <strong>adding ezetimibe 10 mg once daily</strong>.";
+    } else if (source) {
+      // The treatment-decision engine already accounts for the current agent,
+      // dose, ezetimibe use, treatment trial and renal / interaction constraints.
+      // Preserve that patient-specific next step; never replace it with a generic
+      // lower-dose statin suggestion.
+    } else if (decisionCard && !decisionCard.hidden && decision?.innerHTML.trim()) {
+      source = decision.innerHTML;
     }
+
     if (!source) { box.hidden = true; box.innerHTML = ""; return; }
-    box.innerHTML = '<span class="action-eyebrow">Key medication action</span>' + source;
+    box.innerHTML = '<span class="action-eyebrow">Recommended medication plan</span>' + source;
     box.hidden = false;
   }
 
