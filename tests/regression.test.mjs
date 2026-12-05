@@ -1311,7 +1311,7 @@ test("pitavastatin dose options remain available without CrCl and apply the ACE 
   }
   const unassessed = run(null, null);
   assert.equal(unassessed.elements.treatmentDoseCard.hidden, false);
-  assert.deepEqual(unassessed.doseOptions, ["", "1 mg once daily", "2 mg once daily", "4 mg once daily"]);
+  assert.deepEqual(unassessed.doseOptions, ["", "1 mg once daily", "2 mg once daily", "4 mg once daily (only if CrCl >60 mL/min)"]);
   assert.match(unassessed.elements.rosuRenalBox.innerHTML, /renal safety has not been assessed/i);
   assert.match(unassessed.elements.treatmentDoseStatus.textContent, /CrCl not entered.*renal safety has not been assessed/i);
   const renalBand = run(59.9, "30to59");
@@ -1636,7 +1636,7 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
 test("pitavastatin dose options follow the ACE CrCl 15–60 mL/min band inclusively", () => {
   const { functions } = loadFunctions(["decimalToFraction", "compareFractionToInteger", "pitavastatinDoseOptionsForCrCl"]);
   const options = (value) => JSON.stringify(functions.pitavastatinDoseOptionsForCrCl(value));
-  assert.equal(options(null), JSON.stringify(["1 mg once daily", "2 mg once daily", "4 mg once daily"]));
+  assert.equal(options(null), JSON.stringify(["1 mg once daily", "2 mg once daily", "4 mg once daily (only if CrCl >60 mL/min)"]));
   assert.equal(options(14.999), "[]");
   assert.equal(options(15), JSON.stringify(["1 mg once daily", "2 mg once daily"]));
   assert.equal(options(29.999), JSON.stringify(["1 mg once daily", "2 mg once daily"]));
@@ -2892,6 +2892,26 @@ test("pitavastatin optimisation honours exact CrCl values when Number rounding c
   assert.doesNotMatch(justAbove60At4.ldlDecisionOutput.innerHTML, /exceeds the ACE renal dose maximum/i);
   const exactly60At4 = evaluate(60, "60", 4);
   assert.match(exactly60At4.ldlDecisionOutput.innerHTML, /exceeds the ACE renal dose maximum/i);
+});
+
+test("pitavastatin optimisation requires verified CrCl before any titration", () => {
+  const elements = {
+    currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true },
+    ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    currentStatin: { value: "pitavastatin" }, currentStatinDose: { value: "2 mg" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+    currentTherapyPrompt: { textContent: "" }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
+    state: { crcl: null, crclBand: null, crclExact: null },
+    document: { getElementById: id => elements[id], querySelectorAll: () => [] }
+  });
+  functions.updateLdlTreatmentDecision(3.0, 2.6, "CKD", false, "Moderate intensity");
+  assert.match(elements.ldlDecisionOutput.innerHTML, /Verify CrCl before pitavastatin titration/);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /Verify Cockcroft–Gault CrCl/);
+  assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /increase pitavastatin from 2 mg to 4 mg/i);
 });
 
 test("out-of-range LDL-C values do not trigger the FH assessment workflow", () => {
