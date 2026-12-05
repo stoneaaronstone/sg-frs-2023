@@ -1311,6 +1311,48 @@ test("pitavastatin haemodialysis options follow the current Singapore Livalo pro
   assert.match(elements.rosuRenalBox.innerHTML, /Current pitavastatin regimen \(4 mg\): review urgently/);
 });
 
+test("known CKD without valid CrCl disables rosuvastatin dose selection", () => {
+  let doseOptions = [];
+  const doseSelect = {
+    value: "40 mg once daily",
+    disabled: false,
+    get options() { return doseOptions; },
+    set innerHTML(markup) {
+      doseOptions = [...markup.matchAll(/<option value="([^"]*)"/g)].map(match => ({ value: match[1] }));
+    }
+  };
+  const elements = {
+    treatmentMedication: { value: "rosuvastatin", options: [{ value: "" }, { value: "rosuvastatin" }] },
+    treatmentDose: doseSelect,
+    treatmentMedicationWrap: { hidden: false }, crclCard: { hidden: false },
+    treatmentDoseCard: { hidden: false }, medicationSafetyCard: { hidden: false },
+    treatmentChoiceNote: { textContent: "" }, treatmentIntensityPill: { textContent: "" },
+    rosuRenalBox: { className: "", innerHTML: "", hidden: false },
+    currentStatin: { value: "atorvastatin" }, currentStatinDose: { value: "20 mg" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+    treatmentDoseStatus: { textContent: "" }, treatmentDosePill: { textContent: "" },
+    interactionStatin: { value: "" }, interactionResults: { textContent: "" },
+    ckdDialysis: { checked: false }
+  };
+  const globals = {
+    state: { crcl: null, crclBand: null, crclExact: null, excl: { ckd: true } },
+    currentStatinIntensity: "high",
+    STATIN_DOSE_OPTIONS: { high: { rosuvastatin: ["20 mg once daily", "40 mg once daily"] } },
+    STATIN_LABELS: { rosuvastatin: "Rosuvastatin", atorvastatin: "Atorvastatin" },
+    document: { getElementById: id => elements[id], querySelectorAll: () => [] },
+    getStatinInteractionDoseRule: () => ({ blocked: false, maxDoseMg: null, notes: [] }),
+    renderStatinInteractionCheck: () => {},
+    updateSelectedTreatmentSummary: () => {},
+    updateCrclContext: () => {},
+    pitavastatinDoseOptionsForCrCl: () => []
+  };
+  const { functions } = loadFunctions(["updateTreatmentControls"], globals);
+  functions.updateTreatmentControls();
+  assert.equal(doseSelect.disabled, true);
+  assert.match(elements.treatmentDoseStatus.textContent, /CKD is selected and CrCl is missing or invalid/);
+  assert.equal(elements.treatmentDosePill.textContent, "Renal review required");
+});
+
 test("current pitavastatin regimen safety uses exact CrCl fractions at 60 mL/min", () => {
   function run(exactRaw) {
     const elements = {
@@ -2977,6 +3019,34 @@ test("pitavastatin optimisation honours exact CrCl values when Number rounding c
   assert.doesNotMatch(justAbove60At4.ldlDecisionOutput.innerHTML, /dose exceeds the ACE renal maximum/i);
   const exactly60At4 = evaluate(60, "60", 4);
   assert.match(exactly60At4.ldlDecisionOutput.innerHTML, /dose exceeds the ACE renal maximum/i);
+});
+
+test("known CKD blocks rosuvastatin and lovastatin optimisation until renal function is verified", () => {
+  function evaluate(statin, crcl) {
+    const elements = {
+      currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true },
+      ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+      treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+      currentStatin: { value: statin }, currentStatinDose: { value: statin === "rosuvastatin" ? "10 mg" : "20 mg" },
+      currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+      currentTherapyPrompt: { textContent: "" }
+    };
+    const clinicalState = { crcl, crclBand: null, crclExact: null, excl: { ckd: true } };
+    const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+      ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
+      state: clinicalState,
+      document: { getElementById: id => elements[id], querySelectorAll: () => [] }
+    });
+    functions.updateLdlTreatmentDecision(3.0, 2.6, "CKD", false, "Moderate intensity");
+    return elements;
+  }
+  for (const statin of ["rosuvastatin", "lovastatin"]) {
+    const missing = evaluate(statin, null);
+    assert.match(missing.ldlDecisionOutput.innerHTML, /Known CKD with renal function not assessed/);
+    assert.match(missing.treatmentStrategyOutput.innerHTML, /Verify Cockcroft–Gault CrCl/);
+    const invalid = evaluate(statin, NaN);
+    assert.match(invalid.ldlDecisionOutput.innerHTML, /Known CKD with renal function not assessed/);
+  }
 });
 
 test("pitavastatin optimisation requires verified CrCl before any titration", () => {
