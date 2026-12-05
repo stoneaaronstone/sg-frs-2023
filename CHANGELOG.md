@@ -8,7 +8,7 @@ User-visible changes to SG-FRS-2023. Clinical source mapping is maintained in [S
 
 ### Clinical safety and workflow
 - Apply exact decimal CrCl boundaries consistently to pitavastatin dose selection and current-regimen checks.
-- Require verified CrCl before automatic pitavastatin titration; distinguish missing, invalid and dialysis-dependent renal context.
+- Require verified CrCl before automatic pitavastatin titration; hold renal-dependent statin dose selection / optimisation in known CKD when renal function is unverified, and distinguish missing, invalid and dialysis-dependent context.
 - Apply rosuvastatin renal limits explicitly: doses above 20 mg/day require confirmed CrCl ≥60 mL/min; lower renal bands and the <30 mL/min contraindication are stated.
 - Use the current Singapore Livalo product information for haemodialysis review; do not apply non-dialysis CrCl bands automatically in dialysis.
 - Allow FH / DLCN assessment and documented historical LDL-C entry when a current LDL-C result is unavailable.
