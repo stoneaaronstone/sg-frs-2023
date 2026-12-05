@@ -49,7 +49,7 @@ The review used the method retained for the main application: identify the curre
 - Pitavastatin CrCl boundaries use exact decimal fractions consistently; no automatic titration occurs when CrCl is missing or invalid.
 - Rosuvastatin doses above 20 mg/day are conditional on confirmed CrCl ≥60 mL/min. An unverified current dose above 20 mg/day pauses automatic optimisation.
 - Known CKD with missing / invalid CrCl holds dose selection for pitavastatin, rosuvastatin, lovastatin and pravastatin; automatic optimisation is also held for rosuvastatin, lovastatin and pravastatin.
-- Dialysis-dependent pitavastatin uses the current Singapore Livalo haemodialysis product information rather than the non-dialysis ACE CrCl table.
+- Pitavastatin review reconciles ACE's CrCl 15–60 mL/min table with the current Singapore Livalo product information's separate GFR 30–59 / 15–29 and haemodialysis dose (1 mg/day initially; maximum 2 mg/day).
 - TG guidance now records fasting-status context and the distinct ACE and Healthier SG referral thresholds.
 - CKD wording clarifies that CKD is a clinical diagnosis based on persistent kidney abnormalities or other markers, not one isolated result.
 
