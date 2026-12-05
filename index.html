@@ -1370,11 +1370,11 @@
           <label class="chk-item"><input type="radio" name="ascvdSubtype" id="ascvdOther" value="other" /><span><strong>Other established ASCVD</strong> — stable IHD, ischaemic stroke/TIA, PAD, AAA, post-CABG or post-PCI without prior ACS (target &lt;1.8 mmol/L)</span></label>
         </div>
       </div>
-      <input type="checkbox" id="exclFh" hidden aria-hidden="true" tabindex="-1" />
+      <label class="chk-item"><input type="checkbox" id="exclFh" /><span>Clinician-confirmed familial hypercholesterolaemia (FH)</span></label>
       <label class="chk-item"><input type="checkbox" id="exclDm" /><span>Diabetes Mellitus (DM)</span></label>
       <label class="chk-item"><input type="checkbox" id="exclCkd" /><span>CKD (eGFR &lt;60 mL/min/1.73m&sup2; and/or ACR &ge;3 mg/mmol, sustained &ge;3 months)</span></label>
     </div>
-    <div class="helper-note">Select CKD when there is a clinician-established diagnosis or evidence of kidney abnormality (e.g. eGFR &lt;60 mL/min/1.73m&sup2; and/or ACR &ge;3 mg/mmol) sustained for &ge;3 months. Other persistent markers of kidney damage may also establish CKD; do not diagnose CKD from a single isolated result.</div>
+    <div class="helper-note">Select FH only when a clinician has diagnosed familial hypercholesterolaemia; genetic confirmation is not required. The FH/DLCN assessment below supports diagnosis but does not establish it by score alone. Select CKD when there is a clinician-established diagnosis or evidence of kidney abnormality (e.g. eGFR &lt;60 mL/min/1.73m&sup2; and/or ACR &ge;3 mg/mmol) sustained for &ge;3 months. Other persistent markers of kidney damage may also establish CKD; do not diagnose CKD from a single isolated result.</div>
     <div class="exclusion-alert" id="exclusionAlert"></div>
     <div class="exclusion-alert" id="fhReviewAlert" role="status"></div>
     <div class="fh-grid" style="margin-top:10px;">
@@ -4244,7 +4244,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   bindSeg("smokeGroup", "smoker");
   bindSeg("bpTxGroup", "bpTx");
 
-  ["exclAscvd", "exclDm", "exclCkd"].forEach((id) => {
+  ["exclAscvd", "exclFh", "exclDm", "exclCkd"].forEach((id) => {
     document.getElementById(id).addEventListener("change", (e) => {
       const map = { exclAscvd: "ascvd", exclFh: "fh", exclDm: "dm", exclCkd: "ckd" };
       if (id === "exclCkd" && document.getElementById("ckdDialysis").checked && !e.target.checked) {
@@ -4260,6 +4260,10 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
         document.getElementById("ascvdOther").checked = false;
       }
       state.excl[map[id]] = e.target.checked;
+      if (id === "exclFh") {
+        // Keep the visible high-risk flag and detailed clinical assessment as one diagnosis state.
+        document.getElementById("fhAssessmentStatus").value = e.target.checked ? "diagnosed" : "pending";
+      }
       render();
     });
   });
