@@ -1201,8 +1201,8 @@ test("recommended medication plan is promoted above treatment options and clinic
   const optionsCard = html.indexOf('id="treatmentOptionsCard"');
   const safetyCard = html.indexOf('id="medicationSafetyCard"');
   const clinicalGuidance = html.indexOf('id="clinicalRecommendationBottom"');
-  assert.ok(decisionCard < finalSummary && finalSummary < optionsCard, "medication plan follows LDL response and precedes treatment options");
-  assert.ok(finalSummary < safetyCard && finalSummary < clinicalGuidance, "recommended medication plan must precede detailed safety and clinical guidance");
+  assert.ok(decisionCard < optionsCard && optionsCard < safetyCard && safetyCard < finalSummary && finalSummary < clinicalGuidance,
+    "medication plan follows treatment and safety review and precedes clinical guidance");
   assert.match(html, /class="next-action-highlight"[^>]*id="rxActionHighlight"/);
 });
 
@@ -1278,7 +1278,7 @@ test("v1.9 treatment workflow suggests statin optimisation and reserves PCSK9 re
   functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
   assert.equal(elements.treatmentOptionsCard.hidden, false);
   assert.match(elements.treatmentStrategyOutput.innerHTML, /atorvastatin from 40 mg to 80 mg/i);
-  assert.match(elements.treatmentStrategyOutput.innerHTML, /equivalent-intensity alternative statin may also be selected/i);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /same-intensity alternative statin is also a valid option/i);
   assert.match(html, /Alternative statin \(same or higher intensity\)/);
 
   elements.currentStatinDose.value = "80 mg";
@@ -2015,7 +2015,7 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
   assert.match(inlineScript, /state\.crclBand === "30to59"[\s\S]*?Number\.parseFloat\(dose\) <= 20/);
   assert.doesNotMatch(inlineScript, /if \(lova\) doses = doses\.filter/);
   assert.match(inlineScript, /lovastatin: 80/);
-  assert.match(inlineScript, /const statinNeedsCrcl = \[drug, current\]\.some\(statin =>/);
+  assert.match(inlineScript, /const statinNeedsCrcl = renalRelevantStatins\.has\(drug\) \|\| renalRelevantStatins\.has\(current\)/g);
   assert.match(inlineScript, /\["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"\]/);
   assert.match(inlineScript, /const pitavaBelow15 = crclValid && compareFractionToInteger\(crclExact, 15\) < 0[\s\S]*?const pitavaOutsideAceRange = pitava && pitavaBelow15/);
 });
