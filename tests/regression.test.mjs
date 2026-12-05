@@ -1960,15 +1960,16 @@ test("confirmed FH bypasses diagnostic screening while severe untreated, treated
   assert.match(inlineScript, /if \(severeSources\.length && !clinicallyDiagnosedFH\)/);
 });
 
-test("FH disclosure preserves manual open and closed choices while automatic mode follows LDL triggers", () => {
+test("FH disclosure separates confirmed-FH management from DLCN diagnostic expansion", () => {
   const { functions } = loadFunctions(["resolveFhExpanded"]);
   assert.equal(functions.resolveFhExpanded(false, false, null), false);
-  assert.equal(functions.resolveFhExpanded(true, false, null), true);
-  assert.equal(functions.resolveFhExpanded(false, true, null), true);
+  assert.equal(functions.resolveFhExpanded(true, false, null), true, "suspected FH triggers automatic DLCN disclosure");
+  assert.equal(functions.resolveFhExpanded(false, true, null), false, "confirmed FH does not automatically open DLCN");
+  assert.equal(functions.resolveFhExpanded(true, true, null), false, "severe LDL does not reopen DLCN after FH is confirmed");
+  assert.equal(functions.resolveFhExpanded(false, true, true), true, "clinician can explicitly open DLCN despite confirmed FH");
   assert.equal(functions.resolveFhExpanded(false, false, true), true, "manual open persists after trigger resolves");
   assert.equal(functions.resolveFhExpanded(true, false, false), false, "manual close is respected while auto-trigger remains");
-  assert.equal(functions.resolveFhExpanded(true, true, null), true);
-  assert.equal(functions.resolveFhExpanded(false, true, false), true, "confirmed FH overrides a previous manual collapse so required risk fields remain visible");
+  assert.equal(functions.resolveFhExpanded(true, true, false), false, "manual close remains respected after FH confirmation");
 });
 
 
@@ -3085,11 +3086,16 @@ test("unused severe-LDL locals are absent from renderUnsafe", () => {
 });
 
 
-test("clinician-confirmed FH keeps its parent card visible so the nested risk assessment is not hidden", () => {
+test("confirmed-FH target assessment is structurally independent of DLCN disclosure", () => {
   assert.match(inlineScript, /const clinicianConfirmedFH = Boolean\(\s*state\.excl\.fh \|\|\s*document\.getElementById\("fhAssessmentStatus"\)\?\.value === "diagnosed"\s*\);\s*fhExpanded = resolveFhExpanded\(autoTriggered, clinicianConfirmedFH, fhManualOverride\);/);
   assert.match(inlineScript, /const fhOutcomeForTargets = document\.getElementById\("fhAssessmentStatus"\)\?\.value \|\| "pending";\s*const clinicianConfirmedFH = Boolean\(state\.excl\.fh \|\| fhOutcomeForTargets === "diagnosed"\);\s*const fhScreenTriggered = Boolean\(clinicianConfirmedFH \|\| currentUntreatedSevere/);
-  assert.match(html, /<div class="fh-panel fh-risk-assessment" id="fhRiskAssessment">/);
+  const dlcnBodyStart = html.indexOf('id="fhAssessmentBody"');
+  const targetPanelStart = html.indexOf('id="fhRiskAssessment"');
+  const bodyClose = html.indexOf('</div>', html.indexOf('id="fhAssessmentStatus"'));
+  assert.ok(dlcnBodyStart < bodyClose && bodyClose < targetPanelStart, "FH target assessment must be outside the collapsible DLCN body");
   assert.match(inlineScript, /setSectionInteractiveHidden\(fhRiskAssessment, !fhPathwayActive \|\| ageMakesAdditionalRiskAssessmentUnnecessary\);/);
+  assert.match(inlineScript, /fhManualOverride = e\.target\.checked \? false : null/);
+  assert.match(inlineScript, /fhManualOverride = status === "diagnosed" \? true : null/);
 });
 
 test("new FH clinical triggers override an earlier manual collapse", () => {
