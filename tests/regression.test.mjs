@@ -1321,7 +1321,7 @@ test("pitavastatin dose options remain available without CrCl and apply the ACE 
   assert.match(belowBand.elements.treatmentDoseStatus.textContent, /below the ACE pitavastatin dosing band/i);
 });
 
-test("pitavastatin optimisation continues without CrCl while stating that renal adjustment is unassessed", () => {
+test("pitavastatin optimisation pauses until CrCl is verified", () => {
   const elements = {
     currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true },
     ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
@@ -1336,8 +1336,9 @@ test("pitavastatin optimisation continues without CrCl while stating that renal 
     document: { getElementById: id => elements[id] }
   });
   functions.updateLdlTreatmentDecision(2.1, 1.8, "CKD", false, "Moderate intensity");
-  assert.match(elements.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 1 mg to 2 mg/i);
-  assert.match(elements.ldlDecisionOutput.innerHTML, /CrCl has not been entered, so renal-dose adjustment has not been assessed/i);
+  assert.match(elements.ldlDecisionOutput.innerHTML, /Verify CrCl before pitavastatin titration/i);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /Verify Cockcroft–Gault CrCl/i);
+  assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 1 mg to 2 mg/i);
 });
 
 test("high-intensity intolerance does not block moderate-intensity optimisation in intermediate risk", () => {
