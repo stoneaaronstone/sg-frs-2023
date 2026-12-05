@@ -2980,7 +2980,8 @@
     const fhJump = document.getElementById("workflowFhJump");
     if (fhJump) fhJump.hidden = !fhScreenTriggered;
     const dlcnSuggestsFH = Boolean(possibleOrHigherFH);
-    const fhPathwayActive = Boolean(!state.excl.ascvd && (state.excl.fh || possibleOrHigherFH));
+    const fhOutcomeForTargets = document.getElementById("fhAssessmentStatus")?.value || "pending";
+    const fhPathwayActive = Boolean(!state.excl.ascvd && (state.excl.fh || (possibleOrHigherFH && fhOutcomeForTargets !== "not-diagnosed")));
     const fhRiskAssessment = document.getElementById("fhRiskAssessment");
     // Show target modifiers for a DLCN possible-or-higher result as well as clinician-confirmed FH.
     // This supports guideline-based treatment while assessment is pending; it does not confirm FH.
