@@ -3031,6 +3031,7 @@
     let result = "<strong>HIGH PRIORITY — PANCREATITIS RISK:</strong> TG &gt;4.5 mmol/L. After addressing reversible secondary causes and lifestyle factors, ACE advises considering a fibrate to reduce pancreatitis risk.";
     if (tg >= 10) {
       result += "<br><br><strong>Severe hypertriglyceridaemia (≥10 mmol/L):</strong> Specialist assessment is generally warranted. Do not use this tool to select or delay urgent management.";
+      if (tg > 10) result += " The Healthier SG Lipid Disorders protocol also recommends considering endocrinology referral when TG is >10 mmol/L.";
       output.innerHTML = result;
       return;
     }
