@@ -3149,7 +3149,7 @@
     const decision = document.getElementById("ldlDecisionOutput");
     const strategy = document.getElementById("treatmentStrategyOutput");
     let source = "";
-    if (optionsCard && !optionsCard.hidden && strategy?.innerHTML.trim()) source = strategy.innerHTML;
+    if (strategy?.innerHTML.trim()) source = strategy.innerHTML;
     else if (decisionCard && !decisionCard.hidden && decision?.innerHTML.trim()) source = decision.innerHTML;
     else if (["FH", "Possible / suspected FH"].includes(pathway)) {
       source = "<strong>Recommended treatment approach:</strong> ACE Recommendation 4 supports high-intensity or maximally tolerated statin therapy for FH, with ezetimibe added if needed to achieve the agreed LDL-C goal.";
@@ -3170,6 +3170,7 @@
     const strategy = document.getElementById("treatmentStrategyOutput");
     const validLdl = ldl !== null && Number.isFinite(ldl) && ldl >= 0.2 && ldl <= 20;
     const targetValid = targetMmol !== null && Number.isFinite(targetMmol);
+    strategy.innerHTML = "";
     decisionCard.hidden = true;
     therapyCard.hidden = ldlTreatmentStatus !== "treated";
     optionsCard.hidden = true;
@@ -3477,7 +3478,7 @@
       return;
     }
 
-    const pcsk9Eligible = (pathway === "ASCVD" && ldl >= 1.8) || (pathway === "FH" && ldl >= 2.6);
+    const pcsk9Eligible = (pathway === "ASCVD" && ldl >= 1.8) || (["FH", "Possible / suspected FH"].includes(pathway) && ldl >= 2.6);
     strategy.innerHTML = pcsk9Eligible
       ? "<strong>Specialist escalation:</strong> LDL-C remains above the ACE consideration threshold despite the recorded statin plus ezetimibe. Consider shared-care / lipid specialist review for suitability of a PCSK9 monoclonal antibody or inclisiran, taking clinical need, adherence, tolerability, cost and patient preference into account."
       : "<strong>Specialist review:</strong> LDL-C remains above target despite the recorded statin plus ezetimibe. Review adherence, secondary causes, statin tolerance and the accuracy of the recorded regimen. Consider specialist advice for further options; ACE's specific PCSK9 / inclisiran thresholds are defined for ASCVD and FH, not all risk groups.";
