@@ -1367,7 +1367,7 @@
       <label class="chk-item"><input type="checkbox" id="exclDm" /><span>Diabetes Mellitus (DM)</span></label>
       <label class="chk-item"><input type="checkbox" id="exclCkd" /><span>CKD (eGFR &lt;60 mL/min/1.73m&sup2; and/or ACR &ge;3 mg/mmol, sustained &ge;3 months)</span></label>
     </div>
-    <div class="helper-note">Enter CKD when renal abnormality (eGFR &lt;60 mL/min/1.73m&sup2; and/or ACR &ge;3 mg/mmol) is sustained for &ge;3 months rather than a single isolated reading.</div>
+    <div class="helper-note">Select CKD when there is a clinician-established diagnosis or evidence of kidney abnormality (e.g. eGFR &lt;60 mL/min/1.73m&sup2; and/or ACR &ge;3 mg/mmol) sustained for &ge;3 months. Other persistent markers of kidney damage may also establish CKD; do not diagnose CKD from a single isolated result.</div>
     <div class="exclusion-alert" id="exclusionAlert"></div>
     <div class="exclusion-alert" id="fhReviewAlert" role="status"></div>
     <div class="fh-grid" style="margin-top:10px;">
@@ -3794,7 +3794,7 @@
         treatmentPill = "Individualise (dialysis)";
         headline = "Dialysis-Dependent CKD: Individualise Lipid Therapy";
       } else {
-        bullets.push("<strong>ACE Recommendation 5:</strong> For non-dialysis-dependent CKD, use moderate-intensity statin ± ezetimibe; titrate cautiously, especially if eGFR <30 mL/min/1.73m².");
+        bullets.push("<strong>Non-dialysis CKD:</strong> Use moderate-intensity statin ± ezetimibe as appropriate. Start at a low dose and titrate cautiously, especially in advanced CKD; monitor renal function and creatine kinase when clinically indicated. Apply drug-specific CrCl limits rather than assuming all statins share the same renal profile.");
       }
     } else if (isFhAssessmentPending()) {
       pathway = "FH assessment pending";
