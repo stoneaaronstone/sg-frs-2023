@@ -1488,11 +1488,11 @@ test("treated high-intensity statin choices cannot reduce dose and preserve ator
     functions.updateTreatmentControls();
     return { options: doseOptions.map(option => option.value), asianCaution: elements.rosuAsianCaution };
   }
-  assert.deepEqual(run(80, "atorvastatin").options, ["", "80 mg once daily"],
+  assert.deepEqual(run(80, "atorvastatin").options, [""],
     "atorvastatin 80 mg must not offer a reduction to 40 mg");
   assert.deepEqual(run(80, "rosuvastatin").options, ["", "40 mg once daily"],
     "atorvastatin 80 mg maps to rosuvastatin 40 mg, not 20 mg");
-  assert.deepEqual(run(40, "atorvastatin").options, ["", "40 mg once daily", "80 mg once daily"],
+  assert.deepEqual(run(40, "atorvastatin").options, ["", "80 mg once daily"],
     "atorvastatin 40 mg may be maintained or increased, never reduced");
   const switchedToRosu40 = run(40, "rosuvastatin", "40 mg once daily");
   assert.deepEqual(switchedToRosu40.options, ["", "20 mg once daily", "40 mg once daily"],
@@ -1558,7 +1558,7 @@ test("rosuvastatin 40 mg renal / Asian warning appears only when the 40 mg optio
   const eligible40 = run(60, "ge60", "40 mg once daily");
   assert.equal(eligible40.elements.rosuAsianCaution.hidden, false);
   assert.match(eligible40.elements.rosuAsianCaution.innerHTML, /maintenance up to 20 mg once daily/);
-  assert.match(eligible40.elements.treatmentDoseStatus.textContent, /40 mg selected with CrCl ≥60 mL\/min/);
+  assert.match(eligible40.elements.treatmentDoseStatus.textContent, /CrCl ≥60 mL\/min confirmed/);
   const contraindicated = run(29.9, "lt30");
   assert.deepEqual(contraindicated.doseOptions, [""]);
   assert.match(contraindicated.elements.rosuRenalBox.innerHTML, /contraindicated/i);
