@@ -770,7 +770,7 @@ test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () =
   assert.ok(conditions.every((index) => index >= 0));
   assert.deepEqual([...conditions].sort((a, b) => a - b), conditions);
   assert.match(inlineScript, /function isSgFrsNotApplicable[\s\S]*?state\.excl\.ascvd \|\| confirmedFH \|\| fhAssessmentPending \|\| state\.excl\.dm \|\| state\.excl\.ckd/);
-  assert.match(inlineScript, /const isFH = Boolean\(state\.excl\.fh \|\| \(possibleOrHigherFH && fhAssessmentStatus !== "not-diagnosed"\)\)/);
+  assert.match(inlineScript, /const isFH = Boolean\(state\.excl\.fh \|\| \(possibleOrHigherFH && fhStatusForRouting !== "not-diagnosed"\)\)/);
   assert.match(inlineScript, /setSectionInteractiveHidden\(fhRiskAssessment, !fhPathwayActive\)/);
   assert.match(inlineScript, /pathway = fhAssessmentPending \? "Possible \/ suspected FH" : "FH"/);
   assert.match(inlineScript, /FH review: \$\{dlcn\.category\}/);
@@ -912,7 +912,7 @@ test("v1.9 places LDL-C before FH screening and SG-FRS, with treatment response 
   assert.match(html, /id="fhUntreatedLdl"/);
   assert.match(html, /id="ldlTreatmentStatus"/);
   assert.match(inlineScript, /const fhPathwayActive = Boolean\(!state\.excl\.ascvd && \(state\.excl\.fh \|\| possibleOrHigherFH\)\)/);
-  assert.match(inlineScript, /const isFH = Boolean\(state\.excl\.fh\)/);
+  assert.match(inlineScript, /const isFH = Boolean\(state\.excl\.fh \|\| \(possibleOrHigherFH && fhStatusForRouting !== "not-diagnosed"\)\)/);
   assert.match(html, /id="fhAssessmentStatus"[\s\S]*?FH diagnosed clinically[\s\S]*?FH not diagnosed after clinical assessment/);
   assert.match(html, /declining or deferring treatment alone does not rule out FH/);
   assert.match(inlineScript, /MOH Healthier SG advises offering treatment to patients with possible, probable or definite FH/);
