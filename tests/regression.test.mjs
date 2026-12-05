@@ -3021,7 +3021,7 @@ test("pitavastatin optimisation honours exact CrCl values when Number rounding c
   assert.match(exactly60At4.ldlDecisionOutput.innerHTML, /dose exceeds the ACE renal maximum/i);
 });
 
-test("known CKD blocks rosuvastatin and lovastatin optimisation until renal function is verified", () => {
+test("known CKD blocks renal-dependent statin optimisation until renal function is verified", () => {
   function evaluate(statin, crcl, ckd = true, currentDose = null) {
     const elements = {
       currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true },
@@ -3040,10 +3040,11 @@ test("known CKD blocks rosuvastatin and lovastatin optimisation until renal func
     functions.updateLdlTreatmentDecision(3.0, 2.6, "CKD", false, "Moderate intensity");
     return elements;
   }
-  for (const statin of ["rosuvastatin", "lovastatin"]) {
+  for (const statin of ["rosuvastatin", "lovastatin", "pravastatin"]) {
     const missing = evaluate(statin, null);
     assert.match(missing.ldlDecisionOutput.innerHTML, /Known CKD with renal function not assessed/);
     assert.match(missing.treatmentStrategyOutput.innerHTML, /Verify Cockcroft–Gault CrCl/);
+    if (statin === "pravastatin") assert.match(missing.ldlDecisionOutput.innerHTML, /initial pravastatin dose of 10 mg\/day/);
     const invalid = evaluate(statin, NaN);
     assert.match(invalid.ldlDecisionOutput.innerHTML, /Known CKD with renal function not assessed/);
   }
