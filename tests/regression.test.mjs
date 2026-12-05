@@ -1515,6 +1515,7 @@ test("rosuvastatin 40 mg renal / Asian warning appears only when the 40 mg optio
       treatmentDoseCard: { hidden: false }, medicationSafetyCard: { hidden: false },
       treatmentChoiceNote: { textContent: "" }, treatmentIntensityPill: { textContent: "" },
       rosuRenalBox: { className: "", innerHTML: "", hidden: false },
+      rosuAsianCaution: { innerHTML: "", hidden: true },
       currentStatin: { value: "none" }, currentStatinDose: { value: "" },
       currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
       treatmentDoseStatus: { textContent: "" }, treatmentDosePill: { textContent: "" },
@@ -1541,14 +1542,17 @@ test("rosuvastatin 40 mg renal / Asian warning appears only when the 40 mg optio
   }
   const noCrCl20 = run(null, null, "20 mg once daily");
   assert.deepEqual(noCrCl20.doseOptions, ["", "20 mg once daily", "40 mg once daily (only if CrCl ≥60 mL/min)"]);
-  assert.equal(noCrCl20.elements.rosuRenalBox.innerHTML, "", "do not keep the >20 mg / Asian warning visible for 20 mg");
+  assert.equal(noCrCl20.elements.rosuAsianCaution.hidden, true, "do not show the Asian >20 mg caution for 20 mg");
   const noCrCl40 = run(null, null, "40 mg once daily (only if CrCl ≥60 mL/min)");
-  assert.match(noCrCl40.elements.rosuRenalBox.innerHTML, /Rosuvastatin 40 mg — renal \/ Asian review required/);
+  assert.equal(noCrCl40.elements.rosuAsianCaution.hidden, false, "Asian warning must display for proposed 40 mg even when CrCl is missing");
+  assert.match(noCrCl40.elements.rosuAsianCaution.innerHTML, /Asian-patient high-dose caution/);
+  assert.match(noCrCl40.elements.rosuAsianCaution.innerHTML, /renal eligibility is unverified/i);
   const eligible20 = run(60, "ge60", "20 mg once daily");
-  assert.equal(eligible20.elements.rosuRenalBox.innerHTML, "");
+  assert.equal(eligible20.elements.rosuAsianCaution.hidden, true);
   assert.match(eligible20.elements.treatmentDoseStatus.textContent, /selected rosuvastatin dose is 20 mg\/day or less/);
   const eligible40 = run(60, "ge60", "40 mg once daily");
-  assert.match(eligible40.elements.rosuRenalBox.innerHTML, /maintain routinely up to 20 mg\/day/);
+  assert.equal(eligible40.elements.rosuAsianCaution.hidden, false);
+  assert.match(eligible40.elements.rosuAsianCaution.innerHTML, /maintenance up to 20 mg once daily/);
   assert.match(eligible40.elements.treatmentDoseStatus.textContent, /40 mg selected with CrCl ≥60 mL\/min/);
   const contraindicated = run(29.9, "lt30");
   assert.deepEqual(contraindicated.doseOptions, [""]);
@@ -3270,9 +3274,10 @@ test("patient age and biological sex are presented separately from high-risk con
   const highRiskMarkup = html.slice(highRiskStart, html.indexOf("</section>", highRiskStart));
   assert.match(demographicsMarkup, /id="sharedCurrentAge"/);
   assert.match(demographicsMarkup, /id="sexGroup"/);
+  assert.match(demographicsMarkup, /id="ethnicityGroup"/);
   assert.match(demographicsMarkup, /Age and biological sex/);
   assert.match(html, /\.demographics-card \{ border-left: 4px solid var\(--accent\); \}/, "the demographics card must have a distinct visual marker");
-  assert.doesNotMatch(highRiskMarkup, /id="sharedCurrentAge"|id="sexGroup"/);
+  assert.doesNotMatch(highRiskMarkup, /id="sharedCurrentAge"|id="sexGroup"|id="ethnicityGroup"/);
   assert.match(html, /href="#patientDemographicsCard">Patient details/);
   assert.match(inlineScript, /Select biological sex in the Patient demographics section/);
 });
