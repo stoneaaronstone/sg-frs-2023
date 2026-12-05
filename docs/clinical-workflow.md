@@ -120,7 +120,7 @@ The treatment optimiser can prompt review of statin intensity, adherence, tolera
 
 The renal calculator estimates Cockcroft–Gault creatinine clearance for drug-dose review. It is not eGFR and must not be used to diagnose or stage CKD. CKD selection is a clinician-entered condition supported by persistent eGFR <60 mL/min/1.73m², ACR ≥3 mg/mmol or other persistent markers of kidney damage for at least 3 months.
 
-Weight selection in Cockcroft–Gault requires clinical judgement, particularly in obesity, oedema, amputation or unusual body composition. The equation has limitations; use the renal metric specified by the current local guideline and product insert.
+Weight selection in Cockcroft–Gault requires clinical judgement, particularly in obesity, oedema, amputation or unusual body composition. The National Kidney Foundation now advocates transitioning away from Cockcroft–Gault toward race-agnostic eGFR for adult medication-related decisions. This application retains CrCl only where the Singapore ACE table explicitly uses it; exact product information may instead specify GFR / eGFR. Use the renal metric specified by the current local guideline and exact product insert.
 
 ### Drug-specific prompts
 
