@@ -1156,7 +1156,7 @@ test("key medication action is promoted into the prominent recommendation card, 
   });
   functions.updatePrimaryMedicationActionHighlight("Possible / suspected FH");
   assert.equal(elements.rxActionHighlight.hidden, false);
-  assert.match(elements.rxActionHighlight.innerHTML, /Key medication action/);
+  assert.match(elements.rxActionHighlight.innerHTML, /Recommended medication plan/);
   assert.match(elements.rxActionHighlight.innerHTML, /PCSK9 monoclonal antibody or inclisiran/);
 });
 
