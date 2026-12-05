@@ -88,7 +88,7 @@ The application asks the clinician to confirm that the historical report is avai
 
 ### Subsidy and subthreshold results
 
-GAC subsidy is subject to current MOH-approved referral-source and once-per-lifetime criteria. Confirm the current approved site and referral pathway before referral.
+GAC subsidy is subject to current MOH-approved clinical-pathway and site criteria; proband testing is subsidised once per lifetime and cascade testing once per variant. Confirm the current approved site and referral pathway before referral.
 
 LDL-C >4.9 but <5.5 mmol/L does not meet the GAC threshold. If clinical suspicion remains, consider referral to a relevant specialist outside GAC. Do not describe a patient as GAC-eligible based on the >4.9 mmol/L severe-LDL pathway alone.
 
