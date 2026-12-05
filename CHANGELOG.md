@@ -1,3 +1,7 @@
+## Unreleased
+
+- Separate patient age and biological sex into a clearly labelled **Patient demographics** card before the existing high-risk conditions section; add a direct workflow navigation link. Clinical calculations and input IDs are unchanged.
+
 # Changelog
 
 User-visible changes to SG-FRS-2023. Clinical source mapping is maintained in [SOURCES.md](./SOURCES.md); test evidence is in [docs/validation.md](./docs/validation.md).
