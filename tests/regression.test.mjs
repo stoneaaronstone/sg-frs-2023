@@ -113,7 +113,7 @@ test("ACE FH target resolver covers exact age and additional-risk boundaries wit
     assert.equal(functions.resolveAceFhTarget(age, risk, complete).target, target,
       `FH target age=${age || "missing"}, additionalRisk=${risk}, complete=${complete}`);
   }
-  assert.match(functions.resolveAceFhTarget("40", false, false).note, /risk-factor confirmation needed/i);
+  assert.match(functions.resolveAceFhTarget("40", false, false).note, /provisional FH target/i);
   assert.match(functions.resolveAceFhTarget("", false, true).note, /current age is not confirmed/i);
   assert.match(functions.resolveAceFhTarget("17", false, true).note, /invalid age input/i);
 });
