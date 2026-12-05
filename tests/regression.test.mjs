@@ -1442,9 +1442,63 @@ test("CrCl calculator relocates and opens when a renal-sensitive statin is selec
   assert.equal(panelOpen, true, "switching renal-sensitive statins reopens CrCl when unassessed");
 });
 
-test("rosuvastatin dose selector removes doses above 20 and all options at contraindicated CrCl", () => {
-  function run(crcl, band) {
-    let doseValue = "40 mg once daily";
+
+test("treated high-intensity statin choices cannot reduce dose and preserve atorvastatin / rosuvastatin dose equivalence", () => {
+  function run(currentDose, selectedDrug) {
+    let doseValue = "";
+    let doseOptions = ["", ...(selectedDrug === "atorvastatin" ? ["40 mg once daily", "80 mg once daily"] : ["20 mg once daily", "40 mg once daily"])].map(value => ({ value }));
+    const doseSelect = {
+      get value() { return doseValue; },
+      set value(value) { doseValue = value; },
+      get options() { return doseOptions; },
+      set innerHTML(markup) {
+        doseOptions = [...markup.matchAll(/<option value="([^"]*)"/g)].map(match => ({ value: match[1] }));
+      }
+    };
+    const elements = {
+      treatmentMedication: { value: selectedDrug, options: [{ value: "" }, { value: selectedDrug }] },
+      treatmentDose: doseSelect,
+      treatmentMedicationWrap: { hidden: false }, crclCard: { hidden: false },
+      treatmentDoseCard: { hidden: false }, medicationSafetyCard: { hidden: false },
+      treatmentChoiceNote: { textContent: "" }, treatmentIntensityPill: { textContent: "" },
+      rosuRenalBox: { className: "", innerHTML: "", hidden: false },
+      currentStatin: { value: "atorvastatin" }, currentStatinDose: { value: currentDose + " mg" },
+      currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+      treatmentDoseStatus: { textContent: "" }, treatmentDosePill: { textContent: "" },
+      interactionStatin: { value: "" }, interactionResults: { textContent: "" }
+    };
+    const globals = {
+      state: { crcl: null, crclBand: null, ethnicity: "Chinese" },
+      ldlTreatmentStatus: "treated",
+      currentStatinIntensity: "high",
+      STATIN_DOSE_OPTIONS: { high: {
+        atorvastatin: ["40 mg once daily", "80 mg once daily"],
+        rosuvastatin: ["20 mg once daily", "40 mg once daily"]
+      } },
+      STATIN_LABELS: { atorvastatin: "Atorvastatin", rosuvastatin: "Rosuvastatin" },
+      document: { getElementById: id => elements[id], querySelectorAll: () => [] },
+      getStatinInteractionDoseRule: () => ({ blocked: false, maxDoseMg: null, notes: [] }),
+      renderStatinInteractionCheck: () => {},
+      updateSelectedTreatmentSummary: () => {},
+      updateCrclContext: () => {},
+      pitavastatinDoseOptionsForCrCl: () => []
+    };
+    const { functions } = loadFunctions(["decimalToFraction", "compareFractionToInteger", "updateTreatmentControls"], globals);
+    functions.updateTreatmentControls();
+    return doseOptions.map(option => option.value);
+  }
+  assert.deepEqual(run(80, "atorvastatin"), ["", "80 mg once daily"],
+    "atorvastatin 80 mg must not offer a reduction to 40 mg");
+  assert.deepEqual(run(80, "rosuvastatin"), ["", "40 mg once daily (only if CrCl ≥60 mL/min)"],
+    "atorvastatin 80 mg maps to rosuvastatin 40 mg, not 20 mg");
+  assert.deepEqual(run(40, "atorvastatin"), ["", "40 mg once daily", "80 mg once daily"],
+    "atorvastatin 40 mg may be maintained or increased, never reduced");
+  assert.deepEqual(run(40, "rosuvastatin"), ["", "20 mg once daily"],
+    "atorvastatin 40 mg maps to rosuvastatin 20 mg");
+});
+test("rosuvastatin 40 mg renal / Asian warning appears only when the 40 mg option is selected", () => {
+  function run(crcl, band, selectedDose = "") {
+    let doseValue = selectedDose;
     let doseOptions = ["", "20 mg once daily", "40 mg once daily"].map(value => ({ value }));
     const doseSelect = {
       get value() { return doseValue; },
@@ -1485,16 +1539,20 @@ test("rosuvastatin dose selector removes doses above 20 and all options at contr
     functions.updateTreatmentControls();
     return { elements, doseOptions: doseOptions.map(option => option.value), doseValue };
   }
-  const noCrCl = run(null, null);
-  assert.deepEqual(noCrCl.doseOptions, ["", "20 mg once daily", "40 mg once daily (only if CrCl ≥60 mL/min)"]);
-  assert.match(noCrCl.elements.rosuRenalBox.innerHTML, /Doses above 20 mg\/day should only be considered when CrCl is confirmed ≥60 mL\/min/);
+  const noCrCl20 = run(null, null, "20 mg once daily");
+  assert.deepEqual(noCrCl20.doseOptions, ["", "20 mg once daily", "40 mg once daily (only if CrCl ≥60 mL/min)"]);
+  assert.equal(noCrCl20.elements.rosuRenalBox.innerHTML, "", "do not keep the >20 mg / Asian warning visible for 20 mg");
+  const noCrCl40 = run(null, null, "40 mg once daily (only if CrCl ≥60 mL/min)");
+  assert.match(noCrCl40.elements.rosuRenalBox.innerHTML, /Rosuvastatin 40 mg — renal \/ Asian review required/);
+  const eligible40 = run(60, "ge60", "40 mg once daily");
+  assert.match(eligible40.elements.rosuRenalBox.innerHTML, /routine maintenance up to 20 mg\/day/);
   const contraindicated = run(29.9, "lt30");
   assert.deepEqual(contraindicated.doseOptions, [""]);
   assert.match(contraindicated.elements.rosuRenalBox.innerHTML, /contraindicated/i);
   const capped = run(30, "30to59");
   assert.deepEqual(capped.doseOptions, ["", "20 mg once daily"]);
   assert.equal(capped.doseValue, "");
-  assert.match(capped.elements.treatmentDoseStatus.textContent, /doses above 20 mg\/day are removed/);
+  assert.equal(capped.elements.rosuRenalBox.innerHTML, "");
 });
 
 test("dialysis-dependent statin dose review does not apply non-dialysis CrCl bands", () => {
