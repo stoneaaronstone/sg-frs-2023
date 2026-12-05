@@ -3163,9 +3163,12 @@
     // Give an actionable default for untreated FH rather than repeating generic
     // guideline prose. A clinician's explicit drug + dose selection takes priority.
     if (untreated && fhPathway && source.includes("Offer or initiate the statin intensity specified")) {
+      const selectedLabel = (typeof STATIN_LABELS !== "undefined" && STATIN_LABELS[selectedDrug]) || selectedDrug;
       const selectedRegimen = selectedDrug && selectedDose
-        ? "Use the selected regimen: <strong>" + selectedDrug.replace(/</g, "&lt;").replace(/>/g, "&gt;") + " " + selectedDose.replace(/</g, "&lt;").replace(/>/g, "&gt;") + "</strong> once daily, if appropriate after renal, interaction, contraindication and tolerability checks."
-        : "A practical initial high-intensity option is <strong>atorvastatin 40 mg once daily</strong>, if appropriate after reviewing contraindications, interactions and tolerability.";
+        ? "Use the selected regimen: <strong>" + selectedLabel + " " + selectedDose.replace(/</g, "&lt;").replace(/>/g, "&gt;") + "</strong>, if appropriate after renal, interaction, contraindication and tolerability checks."
+        : selectedDrug
+          ? "The clinician has selected <strong>" + selectedLabel + "</strong>. Complete dose selection and the linked renal / interaction checks before confirming the exact regimen."
+          : "A practical initial high-intensity option is <strong>atorvastatin 40 mg once daily</strong>, if appropriate after reviewing contraindications, interactions and tolerability.";
       source = "<strong>Recommended treatment:</strong> " + selectedRegimen + " Reassess LDL-C response and adherence. If LDL-C remains above the patient's individualised target despite a maximally tolerated statin, consider <strong>adding ezetimibe 10 mg once daily</strong>.";
     } else if (source) {
       // The treatment-decision engine already accounts for the current agent,
@@ -4312,8 +4315,13 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     updateTreatmentControls();
     // Re-evaluate contextual CrCl visibility immediately after the selected agent changes.
     updateCrclContext();
+    updatePrimaryMedicationActionHighlight(document.getElementById("rxActionHighlight")?.dataset.pathway || "");
   });
-  document.getElementById("treatmentDose").addEventListener("change", () => { updateTreatmentControls(); updateSelectedTreatmentSummary(); });
+  document.getElementById("treatmentDose").addEventListener("change", () => {
+    updateTreatmentControls();
+    updateSelectedTreatmentSummary();
+    updatePrimaryMedicationActionHighlight(document.getElementById("rxActionHighlight")?.dataset.pathway || "");
+  });
   document.querySelectorAll("#interactionMedicines input").forEach((input) => input.addEventListener("change", () => {
     document.getElementById("treatmentDose").value = "";
     renderUnsafe();
