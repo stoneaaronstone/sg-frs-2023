@@ -1206,6 +1206,20 @@ test("v1.9 treatment workflow suggests statin optimisation and reserves PCSK9 re
   functions.updateLdlTreatmentDecision(1.9, 1.4, "ASCVD", false, "Maximally tolerated");
   assert.equal(elements.treatmentOptionsCard.hidden, true);
   assert.match(elements.treatmentStrategyOutput.innerHTML, /PCSK9 monoclonal antibody or inclisiran/i);
+  assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /atorvastatin 40 mg/i);
+  const highlight = { hidden: true, innerHTML: "", dataset: {} };
+  const { functions: summaryFunctions } = loadFunctions(["updatePrimaryMedicationActionHighlight"], {
+    ldlTreatmentStatus: "treated",
+    document: { getElementById: id => ({
+      rxActionHighlight: highlight,
+      ldlDecisionCard: elements.ldlDecisionCard,
+      ldlDecisionOutput: elements.ldlDecisionOutput,
+      treatmentStrategyOutput: elements.treatmentStrategyOutput
+    })[id] }
+  });
+  summaryFunctions.updatePrimaryMedicationActionHighlight("ASCVD");
+  assert.match(highlight.innerHTML, /PCSK9 monoclonal antibody or inclisiran/i);
+  assert.doesNotMatch(highlight.innerHTML, /atorvastatin 40 mg/i);
 });
 
 test("v1.9 requires high-intensity statin optimisation before PCSK9 escalation in ASCVD", () => {
