@@ -2667,7 +2667,7 @@
     // For high-intensity switching, retain only the corresponding dose:
     // atorvastatin 40 ↔ rosuvastatin 20 mg; atorvastatin 80 ↔ rosuvastatin 40 mg.
     const currentDoseMgForChoice = Number.parseFloat(document.getElementById("currentStatinDose")?.value || "");
-    if (ldlTreatmentStatus === "treated" && hasCurrentRegimenStatin && Number.isFinite(currentDoseMgForChoice)) {
+    if (typeof ldlTreatmentStatus !== "undefined" && ldlTreatmentStatus === "treated" && hasCurrentRegimenStatin && Number.isFinite(currentDoseMgForChoice)) {
       if (drug === currentRegimenStatin) {
         doses = doses.filter((dose) => Number.parseFloat(dose) >= currentDoseMgForChoice);
       } else if (currentStatinIntensity === "high" &&
