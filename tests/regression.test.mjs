@@ -773,7 +773,7 @@ test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () =
   assert.match(inlineScript, /const isFH = Boolean\(state\.excl\.fh \|\| \(possibleOrHigherFH && fhAssessmentStatus !== "not-diagnosed"\)\)/);
   assert.match(inlineScript, /setSectionInteractiveHidden\(fhRiskAssessment, !fhPathwayActive\)/);
   assert.match(inlineScript, /pathway = fhAssessmentPending \? "Possible \/ suspected FH" : "FH"/);
-  assert.match(inlineScript, /FH review: \\$\{dlcn\.category\}/);
+  assert.match(inlineScript, /FH review: \$\{dlcn\.category\}/);
   assert.match(inlineScript, /FH assessment pathway:[\s\S]*?This score does not itself confirm FH/);
   assert.match(inlineScript, /function updatePrimaryMedicationActionHighlight/);
   assert.match(html, /id="rxActionHighlight"/);
