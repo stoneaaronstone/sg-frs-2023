@@ -1183,6 +1183,49 @@ test("rosuvastatin dose selector removes doses above 20 and all options at contr
   assert.match(capped.elements.treatmentDoseStatus.textContent, /doses above 20 mg\/day are removed/);
 });
 
+test("dialysis-dependent statin dose review does not apply non-dialysis CrCl bands", () => {
+  let doseOptions = ["", "20 mg once daily", "40 mg once daily"].map(value => ({ value }));
+  const doseSelect = {
+    value: "40 mg once daily",
+    get options() { return doseOptions; },
+    set innerHTML(markup) {
+      doseOptions = [...markup.matchAll(/<option value="([^"]*)"/g)].map(match => ({ value: match[1] }));
+    }
+  };
+  const elements = {
+    treatmentMedication: { value: "rosuvastatin", options: [{ value: "" }, { value: "rosuvastatin" }] },
+    treatmentDose: doseSelect,
+    treatmentMedicationWrap: { hidden: false }, crclCard: { hidden: false },
+    treatmentDoseCard: { hidden: false }, medicationSafetyCard: { hidden: false },
+    treatmentChoiceNote: { textContent: "" }, treatmentIntensityPill: { textContent: "" },
+    rosuRenalBox: { className: "", innerHTML: "", hidden: false },
+    currentStatin: { value: "none" }, currentStatinDose: { value: "" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+    treatmentDoseStatus: { textContent: "" }, treatmentDosePill: { textContent: "" },
+    interactionStatin: { value: "" }, interactionResults: { textContent: "" },
+    ckdDialysis: { checked: true }
+  };
+  const globals = {
+    state: { crcl: 12, crclBand: "lt30", ethnicity: "Chinese", excl: { ckd: true } },
+    currentStatinIntensity: "high",
+    STATIN_DOSE_OPTIONS: { high: { rosuvastatin: ["20 mg once daily", "40 mg once daily"] } },
+    STATIN_LABELS: { rosuvastatin: "Rosuvastatin" },
+    document: { getElementById: id => elements[id], querySelectorAll: () => [] },
+    getStatinInteractionDoseRule: () => ({ blocked: false, maxDoseMg: null, notes: [] }),
+    renderStatinInteractionCheck: () => {},
+    updateSelectedTreatmentSummary: () => {},
+    updateCrclContext: () => {},
+    pitavastatinDoseOptionsForCrCl: () => []
+  };
+  const { functions } = loadFunctions(["updateTreatmentControls"], globals);
+  functions.updateTreatmentControls();
+  assert.deepEqual(doseOptions.map(option => option.value), ["", "20 mg once daily", "40 mg once daily"]);
+  assert.match(elements.rosuRenalBox.innerHTML, /Dialysis-dependent CKD/);
+  assert.match(elements.rosuRenalBox.innerHTML, /Do not apply the non-dialysis Cockcroft–Gault CrCl dose bands/);
+  assert.match(elements.treatmentDoseStatus.textContent, /Individualise statin choice and dose/);
+  assert.equal(elements.treatmentDosePill.textContent, "Individualise (dialysis)");
+});
+
 test("pitavastatin dose options remain available without CrCl and apply the ACE renal band when known", () => {
   function run(crcl, band) {
     let doseValue = "4 mg once daily";
