@@ -2414,6 +2414,114 @@
     }
   }
 
+  function recommendedStatinIntensity(treatmentPill, pathway) {
+    if (pathway === "Incomplete" || /dialysis/i.test(treatmentPill)) return "none";
+    if (/maximally tolerated|high-intensity/i.test(treatmentPill)) return "high";
+    if (/moderate|at least moderate|risk-benefit discussion/i.test(treatmentPill)) return "moderate";
+    return "none";
+  }
+  const STATIN_LABELS = { atorvastatin:"Atorvastatin", rosuvastatin:"Rosuvastatin", pitavastatin:"Pitavastatin", pravastatin:"Pravastatin", simvastatin:"Simvastatin", lovastatin:"Lovastatin" };
+  const STATIN_DOSE_OPTIONS = {
+    high: { atorvastatin:["40 mg once daily","80 mg once daily"], rosuvastatin:["20 mg once daily","40 mg once daily (high-intensity)"] },
+    moderate: {
+      atorvastatin:["10 mg once daily","20 mg once daily"], rosuvastatin:["5 mg once daily","10 mg once daily"],
+      pitavastatin:["1 mg once daily","2 mg once daily","4 mg once daily"], pravastatin:["40 mg once daily"],
+      simvastatin:["20 mg once daily","40 mg once daily"], lovastatin:["40 mg once daily with evening meal","80 mg once daily with evening meal"]
+    }
+  };
+  function getPitavastatinCrclBand(crcl, exactCrcl = null) {
+    if (crcl === null || crcl === undefined || crcl === "") return "unassessed";
+    if (!Number.isFinite(crcl) || crcl <= 0) return "invalid";
+    const exact = exactCrcl || decimalToFraction(String(crcl));
+    if (!exact) return "invalid";
+    if (compareFractionToInteger(exact, 15) < 0) return "lt15";
+    if (compareFractionToInteger(exact, 60) <= 0) return "15to60";
+    return "gt60";
+  }
+
+  function pitavastatinDoseOptionsForCrCl(crcl, exactCrcl = null) {
+    const band = getPitavastatinCrclBand(crcl, exactCrcl);
+    if (band === "unassessed") return ["1 mg once daily","2 mg once daily","4 mg once daily (only if CrCl >60 mL/min)"];
+    if (band === "invalid" || band === "lt15") return [];
+    if (band === "15to60") return ["1 mg once daily","2 mg once daily"];
+    return ["1 mg once daily","2 mg once daily","4 mg once daily"];
+  }
+
+  function updateCrclContext() {
+    const card = document.getElementById("crclCard");
+    const tgRaw = document.getElementById("tgInput")?.value?.trim() || "";
+    const tg = tgRaw === "" ? null : Number(tgRaw);
+    const tgStartFibrate = document.getElementById("tgStartFibrate")?.checked === true;
+    const tgSecondaryReviewed = document.getElementById("tgSecondaryReviewed")?.checked === true;
+    const tgNeedsCrcl = Number.isFinite(tg) && tg > 4.5 && tg < 10 && tgStartFibrate && tgSecondaryReviewed;
+    const drug = document.getElementById("treatmentMedication")?.value || "";
+    const current = document.getElementById("currentStatin")?.value || "";
+    const dialysisDependent = document.getElementById("ckdDialysis")?.checked === true;
+    // Either the current regimen OR the proposed alternative must reveal the shared calculator.
+    // Dialysis remains a separate pathway and suppresses non-dialysis CrCl prompts.
+    const renalRelevantStatins = new Set(["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"]);
+    const statinNeedsCrcl = renalRelevantStatins.has(drug) || renalRelevantStatins.has(current);
+    // Dialysis is a separate clinical pathway: do not prompt for Cockcroft–Gault CrCl to apply non-dialysis statin thresholds.
+    // The TG/fibrate workflow is also suppressed here; dialysis-specific prescribing requires specialist review.
+    const context = dialysisDependent ? "" : statinNeedsCrcl ? "statin" : tgNeedsCrcl ? "tg" : "";
+    const host = context === "statin" ? document.getElementById("crclHostStatin")
+      : context === "tg" ? document.getElementById("crclHostTg") : null;
+    if (!context || !host) {
+      const defaultHost = document.getElementById("crclHostTg");
+      if (defaultHost && card.parentElement !== defaultHost) defaultHost.appendChild(card);
+      card.hidden = true;
+      card.dataset.context = "";
+      card.dataset.contextKey = "";
+      card.dataset.hasValid = String(Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null);
+      document.getElementById("crclPanel").classList.remove("open");
+      return;
+    }
+    if (card.parentElement !== host) {
+      // Preserve focus and selection when moving the shared CrCl input between pathway hosts.
+      const active = card.contains(document.activeElement) ? document.activeElement : null;
+      const activeId = active?.id || "";
+      const selectionStart = typeof active?.selectionStart === "number" ? active.selectionStart : null;
+      const selectionEnd = typeof active?.selectionEnd === "number" ? active.selectionEnd : null;
+      host.appendChild(card);
+      if (active && activeId) {
+        const restored = document.getElementById(activeId);
+        restored?.focus({ preventScroll: true });
+        if (selectionStart !== null && typeof restored?.setSelectionRange === "function") {
+          try { restored.setSelectionRange(selectionStart, selectionEnd); } catch (_) { /* number inputs may not support selection ranges */ }
+        }
+      }
+    }
+    card.hidden = false;
+    const valid = Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
+    // Track the selected renal-sensitive agent as well as the broad context.
+    // Switching from one statin to another must reopen CrCl when no valid result
+    // exists, even though the card remains in the same statin host.
+    const contextKey = context === "statin" ? [drug, current].join("|") : context;
+    const previousContext = card.dataset.context || "";
+    const previousContextKey = card.dataset.contextKey || "";
+    const previousValid = card.dataset.hasValid === "true";
+    if (previousContext !== context || previousContextKey !== contextKey || previousValid !== valid) {
+      document.getElementById("crclPanel").classList.toggle("open", !valid && drug !== "rosuvastatin");
+    }
+    card.hidden = false;
+    card.dataset.context = context;
+    card.dataset.contextKey = contextKey;
+    card.dataset.hasValid = String(valid);
+    document.getElementById("toggleCrclCalcBtn").textContent = valid
+      ? "View / update Cockcroft–Gault CrCl" : "Calculate Cockcroft–Gault CrCl";
+  }
+
+  function getRecordedStatinIntensity(statin, doseText) {
+    const dose = Number.parseFloat(doseText);
+    if (!statin || !Number.isFinite(dose) || dose <= 0) return "none";
+    if ((statin === "atorvastatin" && dose >= 40) || (statin === "rosuvastatin" && dose >= 20)) return "high";
+    const moderateThresholds = {
+      atorvastatin: 10, rosuvastatin: 5, pitavastatin: 2,
+      pravastatin: 40, simvastatin: 20, lovastatin: 40
+    };
+    return dose >= (moderateThresholds[statin] || Infinity) ? "moderate" : "none";
+  }
+
   function updateTreatmentControls(treatmentPill, pathway) {
     // Only a full calculator render may refresh the recommendation and rebuild
     // the statin shortlist. User selection events update downstream controls only.
