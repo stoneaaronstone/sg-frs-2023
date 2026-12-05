@@ -3201,7 +3201,7 @@
 
     decisionCard.hidden = false;
     decisionPill.textContent = ldl === targetMmol ? "At target threshold" : "Above target";
-    const statinRecommended = ["ASCVD", "FH", "DM", "CKD", "SG-FRS >20%", "SG-FRS 10–20%", "LDL-C >4.9"].includes(pathway);
+    const statinRecommended = ["ASCVD", "FH", "Possible / suspected FH", "DM", "CKD", "SG-FRS >20%", "SG-FRS 10–20%", "LDL-C >4.9"].includes(pathway);
     const statinDiscussion = pathway === "SG-FRS 5–<10%" && treatmentPill === "Risk-benefit discussion";
     const lifestyleLed = pathway === "SG-FRS <5%" || (pathway === "SG-FRS 5–<10%" && !statinDiscussion);
 
