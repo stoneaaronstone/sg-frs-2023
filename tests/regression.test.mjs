@@ -118,6 +118,16 @@ test("ACE FH target resolver covers exact age and additional-risk boundaries wit
   assert.match(functions.resolveAceFhTarget("17", false, true).note, /invalid age input/i);
 });
 
+test("FH additional-risk fields are hidden when age over 40 independently determines the intensive target", () => {
+  const disclosure = extractFunction("updateProgressiveDisclosure");
+  assert.match(disclosure, /Number\.isInteger\(exactCurrentAge\) && exactCurrentAge > 40/);
+  assert.match(disclosure, /setSectionInteractiveHidden\(fhRiskAssessment, !fhPathwayActive \|\| ageMakesAdditionalRiskAssessmentUnnecessary\)/);
+  const { functions } = loadFunctions(["resolveAceFhTarget"]);
+  assert.equal(functions.resolveAceFhTarget("41", false, false).target, 1.8);
+  assert.equal(functions.resolveAceFhTarget("40", false, false).target, null);
+  assert.equal(functions.resolveAceFhTarget("40", false, true).target, 2.6);
+});
+
 test("MOH GAC LDL-C threshold is inclusive at 5.5 mmol/L and historical results require verification", () => {
   function run(value, status = "untreated", verified = false, historical = false) {
     const alert = { innerHTML: "", classList: { add() {}, remove() {} } };
