@@ -2552,7 +2552,8 @@
       // Never offer a lower-intensity alternative than the patient's recorded
       // regimen. A documented high-intensity intolerance is the exception.
       currentStatinIntensity = pathwayIntensity === "none" ? "none"
-        : recordedIntensity === "high" && !highIntensityNotTolerated ? "high"
+        : highIntensityNotTolerated && pathwayIntensity === "high" ? "moderate"
+        : recordedIntensity === "high" ? "high"
         : pathwayIntensity;
     }
 
