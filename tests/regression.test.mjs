@@ -1279,7 +1279,7 @@ test("v1.9 treatment workflow suggests statin optimisation and reserves PCSK9 re
   assert.equal(elements.treatmentOptionsCard.hidden, false);
   assert.match(elements.treatmentStrategyOutput.innerHTML, /atorvastatin from 40 mg to 80 mg/i);
   assert.match(elements.treatmentStrategyOutput.innerHTML, /same-intensity alternative statin is also a valid option/i);
-  assert.match(html, /Alternative statin \(same or higher intensity\)/);
+  assert.match(html, /Equivalent-intensity alternative \(or higher if pathway requires\)/);
 
   elements.currentStatinDose.value = "80 mg";
   functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
@@ -2116,7 +2116,7 @@ test("FH disclosure separates confirmed-FH management from DLCN diagnostic expan
 
 
 test("CrCl remains available for patients already taking rosuvastatin and checks the current dose", () => {
-  assert.match(inlineScript, /const statinNeedsCrcl = \[drug, current\]\.some\(statin =>/);
+  assert.match(inlineScript, /const statinNeedsCrcl = renalRelevantStatins\.has\(drug\) \|\| renalRelevantStatins\.has\(current\)/);
   assert.match(inlineScript, /\["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"\]/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(inlineScript, /Current rosuvastatin regimen/);
