@@ -1470,7 +1470,7 @@ test("pitavastatin optimisation pauses until CrCl is verified", () => {
     document: { getElementById: id => elements[id] }
   });
   functions.updateLdlTreatmentDecision(2.1, 1.8, "CKD", false, "Moderate intensity");
-  assert.match(elements.ldlDecisionOutput.innerHTML, /Verify CrCl before pitavastatin titration/i);
+  assert.match(elements.ldlDecisionOutput.innerHTML, /Verify renal function before pitavastatin titration/i);
   assert.match(elements.treatmentStrategyOutput.innerHTML, /Verify Cockcroft–Gault CrCl/i);
   assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 1 mg to 2 mg/i);
 });
@@ -3076,7 +3076,7 @@ test("pitavastatin optimisation requires verified CrCl before any titration", ()
     document: { getElementById: id => elements[id], querySelectorAll: () => [] }
   });
   functions.updateLdlTreatmentDecision(3.0, 2.6, "CKD", false, "Moderate intensity");
-  assert.match(elements.ldlDecisionOutput.innerHTML, /Verify CrCl before pitavastatin titration/);
+  assert.match(elements.ldlDecisionOutput.innerHTML, /Verify renal function before pitavastatin titration/);
   assert.match(elements.treatmentStrategyOutput.innerHTML, /Verify Cockcroft–Gault CrCl/);
   assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /increase pitavastatin from 2 mg to 4 mg/i);
   clinicalState.crcl = NaN;
@@ -3085,7 +3085,7 @@ test("pitavastatin optimisation requires verified CrCl before any titration", ()
   elements.ldlDecisionOutput.innerHTML = "";
   elements.treatmentStrategyOutput.innerHTML = "";
   functions.updateLdlTreatmentDecision(3.0, 2.6, "CKD", false, "Moderate intensity");
-  assert.match(elements.ldlDecisionOutput.innerHTML, /Verify CrCl before pitavastatin titration/);
+  assert.match(elements.ldlDecisionOutput.innerHTML, /Verify renal function before pitavastatin titration/);
 });
 
 test("historical LDL-C and FH assessment remain accessible when current LDL-C is unavailable", () => {
