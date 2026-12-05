@@ -3800,6 +3800,9 @@
     // while clinical assessment remains pending. A clinician-recorded exclusion returns to non-FH care.
     const fhStatusForRouting = document.getElementById("fhAssessmentStatus")?.value || "pending";
     const isFH = Boolean(state.excl.fh || (possibleOrHigherFH && fhStatusForRouting !== "not-diagnosed"));
+    // Resolve this before the FH pathway branch below; referencing a later const
+    // declaration here causes a temporal-dead-zone error for confirmed FH.
+    const fhAssessmentPending = isFhAssessmentPending(possibleOrHigherFH);
     if (possibleOrHigherFH && !state.excl.fh && fhStatusForRouting !== "not-diagnosed") {
       exclPill.textContent = `FH review: ${dlcn.category}`;
       exclAlert.classList.add("show");
@@ -3965,7 +3968,6 @@
     document.getElementById("rxTarget").textContent = targetLabel;
     document.getElementById("rxPathwayLabel").textContent = `Singapore guideline pathway: ${pathway}`;
 
-    const fhAssessmentPending = isFhAssessmentPending(possibleOrHigherFH);
     const scoreNotApplicable = isSgFrsNotApplicable(possibleOrHigherFH);
     if (scoreNotApplicable) {
       document.getElementById("summarySubLabel").textContent = fhAssessmentPending
@@ -4302,6 +4304,16 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   bindSeg("smokeGroup", "smoker");
   bindSeg("bpTxGroup", "bpTx");
 
+  // Preserve the clinician's visual position when a pathway selection hides
+  // large sections elsewhere in the workflow.
+  function renderPreservingViewport(anchor) {
+    const beforeTop = anchor?.isConnected ? anchor.getBoundingClientRect().top : null;
+    render();
+    if (beforeTop === null || !anchor?.isConnected) return;
+    const delta = anchor.getBoundingClientRect().top - beforeTop;
+    if (Math.abs(delta) > 1) window.scrollBy({ top: delta, left: 0, behavior: "instant" });
+  }
+
   ["exclAscvd", "exclFh", "exclDm", "exclCkd"].forEach((id) => {
     document.getElementById(id).addEventListener("change", (e) => {
       const map = { exclAscvd: "ascvd", exclFh: "fh", exclDm: "dm", exclCkd: "ckd" };
@@ -4331,7 +4343,8 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
         // Keep the visible high-risk flag and detailed clinical assessment as one diagnosis state.
         document.getElementById("fhAssessmentStatus").value = e.target.checked ? "diagnosed" : "pending";
       }
-      render();
+      const anchor = e.target.closest(".chk-item") || e.target;
+      renderPreservingViewport(anchor);
     });
   });
 
@@ -4359,7 +4372,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     if (fhExclusionControl) fhExclusionControl.checked = state.excl.fh;
     // If FH assessment is resolved as not diagnosed, restore the exact-age SG-FRS band.
     syncSgFrsAgeBandFromCurrentAge();
-    render();
+    renderPreservingViewport(event.target.closest(".card") || event.target);
   });
 
   document.getElementById("fhToggleBtn").addEventListener("click", () => {
