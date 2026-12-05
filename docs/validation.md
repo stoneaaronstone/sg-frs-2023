@@ -17,8 +17,8 @@ This document describes what the automated suite exercises and what remains outs
 | FH state transitions | Negative assessment invalidation when source inputs change; possible / probable / definite DLCN results route to FH treatment while assessment is pending; targets appear only for active FH pathway; confirmed diagnosis is not silently cleared |
 | FH disclosure workflow | High Risk confirmed-FH selection does not auto-expand DLCN; FH target-risk panel remains independently available; severe LDL-C still auto-expands DLCN when FH is not confirmed; explicit manual disclosure remains available |
 | MOH GAC | Current and historical LDL-C thresholds, report verification, referral documentation and subsidy caveats |
-| LDL-C treatment | Target precedence, treatment status, current versus historical LDL-C, statin intensity and ezetimibe prompts; medication plan before clinical guidance, no lower-intensity alternatives, statin titration before ezetimibe, and pathway-specific PCSK9 / inclisiran escalation |
-| Renal / medication safety | Cockcroft–Gault arithmetic, CrCl-card relocation and auto-expansion on renal-sensitive statin switches, exact decimal CrCl boundaries, pitavastatin limits, rosuvastatin limits, dialysis handling, fenofibrate limits and selected interactions |
+| LDL-C treatment | Target precedence, treatment status, current versus historical LDL-C, statin intensity and ezetimibe prompts; prominent medication-plan placement before treatment options and clinical guidance; same-statin titration or equivalent-/higher-intensity alternative options for above-target treated patients; no lower-intensity substitutions; ezetimibe at the applicable statin ceiling; pathway-specific PCSK9 / inclisiran escalation |
+| Renal / medication safety | Cockcroft–Gault arithmetic, CrCl-card relocation and auto-expansion when renal-sensitive current or proposed statins are selected, including rosuvastatin, exact decimal CrCl boundaries, pitavastatin limits, rosuvastatin limits, dialysis handling, fenofibrate limits and selected interactions |
 | Triglycerides | >4.5 and ≥10 mmol/L boundaries, previous pancreatitis, secondary-cause review, fasting-status wording and Healthier SG referral prompts |
 | UI / accessibility | Duplicate IDs, broken label / ARIA references, unnamed buttons, missing image alt text, conditional visibility and focus behaviour |
 | Privacy / PWA | Share actions use the public app URL, no patient-input analytics events are configured, manifest / service-worker metadata and cache-version assertions |
@@ -80,3 +80,6 @@ The project does not claim:
 - Complete drug-interaction coverage or a guarantee of defect-free operation.
 
 Automated verification is necessary but insufficient for clinical deployment. Use current primary sources, exact product information and professional judgement for every patient.
+
+
+The 5 December 2026 candidate run exercised 197 tests with 197 passing and 0 failing. The latest additions explicitly cover medication-plan position, equivalent-intensity alternative statin availability, and Cockcroft–Gault calculator visibility when rosuvastatin is recorded as the current statin. These remain automated DOM / source tests, not a substitute for manual browser verification.
