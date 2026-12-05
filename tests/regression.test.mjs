@@ -2743,6 +2743,43 @@ test("pitavastatin renal boundaries use exact CrCl fractions in dose selection a
   assert.match(inlineScript, /getPitavastatinCrclBand\(renalCrcl, state\.crclExact\)/);
 });
 
+test("pitavastatin optimisation honours exact CrCl values when Number rounding crosses 15 and 60", () => {
+  function evaluate(crcl, exactRaw, dose) {
+    const elements = {
+      currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true },
+      ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+      treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+      currentStatin: { value: "pitavastatin" }, currentStatinDose: { value: dose + " mg" },
+      currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+      currentTherapyPrompt: { textContent: "" }
+    };
+    const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+      ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
+      state: {
+        crcl,
+        crclBand: crcl < 30 ? "lt30" : crcl < 60 ? "30to59" : "ge60",
+        crclExact: functionsFraction(exactRaw)
+      },
+      document: { getElementById: id => elements[id], querySelectorAll: () => [] }
+    });
+    functions.updateLdlTreatmentDecision(3.0, 2.6, "CKD", false, "Moderate intensity");
+    return elements;
+  }
+  function functionsFraction(raw) {
+    const { functions } = loadFunctions(["decimalToFraction"]);
+    return functions.decimalToFraction(raw);
+  }
+
+  const justBelow15 = evaluate(15, "14.9999999999999999", 1);
+  assert.match(justBelow15.ldlDecisionOutput.innerHTML, /CrCl below 15 mL\/min is outside the ACE Supplement 1 dosing band/i);
+
+  const exactly60 = evaluate(60, "60", 2);
+  assert.doesNotMatch(exactly60.treatmentStrategyOutput.innerHTML, /increase pitavastatin from 2 mg to 4 mg/i);
+
+  const justAbove60 = evaluate(60, "60.000000000000001", 2);
+  assert.match(justAbove60.treatmentStrategyOutput.innerHTML, /increase pitavastatin from 2 mg to 4 mg/i);
+});
+
 test("negative FH assessment is invalidated when the assessment data changes", () => {
   const status = { value: "not-diagnosed" };
   const { functions } = loadFunctions(["invalidateNegativeFhAssessment"], {
