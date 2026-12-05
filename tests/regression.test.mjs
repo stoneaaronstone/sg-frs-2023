@@ -1545,7 +1545,7 @@ test("rosuvastatin 40 mg renal / Asian warning appears only when the 40 mg optio
   const noCrCl40 = run(null, null, "40 mg once daily (only if CrCl ≥60 mL/min)");
   assert.match(noCrCl40.elements.rosuRenalBox.innerHTML, /Rosuvastatin 40 mg — renal \/ Asian review required/);
   const eligible40 = run(60, "ge60", "40 mg once daily");
-  assert.match(eligible40.elements.rosuRenalBox.innerHTML, /routine maintenance up to 20 mg\/day/);
+  assert.match(eligible40.elements.rosuRenalBox.innerHTML, /maintain routinely up to 20 mg\/day/);
   const contraindicated = run(29.9, "lt30");
   assert.deepEqual(contraindicated.doseOptions, [""]);
   assert.match(contraindicated.elements.rosuRenalBox.innerHTML, /contraindicated/i);
@@ -2683,7 +2683,7 @@ test("rosuvastatin remains available without CrCl but enforces known renal contr
   assert.doesNotMatch(inlineScript, /renalBlocked/);
   assert.match(inlineScript, /if \(rosu\) \{\s*if \(state\.crclBand === "lt30"\)[\s\S]*?else if \(!rosuvastatin40Selected\)[\s\S]*?else if \(!crclValid\)[\s\S]*?Rosuvastatin 40 mg — renal \/ Asian review required/);
   assert.match(inlineScript, /CrCl &lt;30 mL\/min — ACE Supplement 1 lists rosuvastatin as contraindicated[\s\S]*?No rosuvastatin dose options are offered/);
-  assert.match(inlineScript, /CrCl 30–59 mL\/min — ACE Supplement 1 advises not to use rosuvastatin doses above 20 mg\/day/);
+  assert.match(inlineScript, /CrCl 30–59 mL\/min — ACE Supplement 1 advises not to use doses above 20 mg\/day/);
   assert.match(inlineScript, /state\.crclBand === "30to59"[\s\S]*?Number\.parseFloat\(dose\) <= 20/);
   assert.doesNotMatch(inlineScript, /Renal assessment needed:<\/strong> Enter or calculate CrCl before assessing rosuvastatin dose optimisation/);
 });
