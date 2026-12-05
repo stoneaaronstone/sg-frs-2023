@@ -13,6 +13,7 @@ v1.9.4 is a clinical-safety and workflow-maintenance release. It tightens renal-
 - A DLCN possible / probable / definite result activates the ACE-guided FH treatment pathway while clinical assessment is pending; the score does not automatically diagnose FH. The app pauses SG-FRS and exposes the applicable Singapore FH target assessment.
 - FH LDL-C target prompts are attributed to the Singapore Lipid CPG / AMS-ACE ACG Figure 1: consider <1.8 mmol/L for age >40 or additional CV risk factors, and <2.6 mmol/L for age ≤40 without additional risk factors. ACE Recommendation 4 supplies the intensive-treatment recommendation.
 - The recommendation card now promotes the immediate medication action (statin optimisation, ezetimibe add-on, or PCSK9 / specialist consideration) in a prominent callout.
+- The patient-specific medication plan appears before clinical guidance and safety notes. For treated patients, the app prioritises increasing the current statin when appropriate, avoids lower-intensity alternatives, moves to ezetimibe at the maximally tolerated statin ceiling, and retains pathway-specific PCSK9 / inclisiran specialist thresholds.
 - FH / DLCN assessment can be opened when current LDL-C is missing, allowing a clinician to record historical LDL-C and other DLCN domains.
 - Historical LDL-C is separated into two uses: MOH GAC documentation and DLCN scoring. DLCN LDL points require confirmation that the result was measured untreated.
 - A VUS does not confirm FH. A negative genetic panel does not exclude a clinical FH diagnosis.
@@ -24,6 +25,7 @@ v1.9.4 is a clinical-safety and workflow-maintenance release. It tightens renal-
 - Pitavastatin CrCl comparisons use exact decimal fractions at 15 and 60 mL/min across dose selection, current-regimen review and treatment optimisation.
 - Missing or invalid CrCl blocks automatic pitavastatin titration. A 4 mg option is explicitly conditional on CrCl >60 mL/min.
 - Rosuvastatin doses above 20 mg/day are conditional on confirmed CrCl ≥60 mL/min. CrCl 30–59 mL/min has a 20 mg/day maximum; CrCl <30 mL/min is contraindicated.
+- Switching between renal-sensitive statins reopens the shared Cockcroft–Gault calculator when CrCl has not been assessed; a manual collapse is preserved when the selected agent is unchanged.
 - In known CKD, renal-dependent pitavastatin, rosuvastatin, lovastatin and pravastatin dose selection is held until renal function is verified; rosuvastatin / lovastatin / pravastatin optimisation is also held. Optimisation is also paused when a current rosuvastatin or lovastatin dose >20 mg/day has unverified CrCl, even if CKD has not been selected.
 - Dialysis-dependent patients are not assigned non-dialysis CrCl bands. The current Singapore Livalo product information is shown separately for GFR 30–59, GFR 15–29 and haemodialysis (1 mg/day initially; maximum 2 mg/day); CrCl is not treated as GFR / eGFR.
 - Current-regimen capture includes simvastatin 5 mg.
