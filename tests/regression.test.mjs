@@ -1951,11 +1951,11 @@ test("current untreated LDL-C feeds DLCN when no historical untreated result is 
 
 test("confirmed FH bypasses diagnostic screening while severe untreated, treated or historical LDL-C expands unconfirmed FH review", () => {
   assert.ok(inlineScript.includes("function syncFhExpandedState()"));
-  assert.ok(inlineScript.includes("fhExpanded = resolveFhExpanded(autoTriggered, state.excl.fh, fhManualOverride)"));
+  assert.ok(inlineScript.includes('fhExpanded = resolveFhExpanded(autoTriggered, clinicianConfirmedFH, fhManualOverride)'));
   assert.ok(inlineScript.includes("function renderUnsafe()"));
   assert.ok(inlineScript.includes("syncFhExpandedState();"));
   assert.ok(inlineScript.includes("fhManualOverride = !fhExpanded"));
-  assert.ok(inlineScript.includes("fhScreenTriggered = Boolean(!state.excl.fh && (currentUntreatedSevere || currentTreatedSevere || historicalUntreatedSevere || possibleOrHigherFH || fhManualOverride === true))"));
+  assert.ok(inlineScript.includes("fhScreenTriggered = Boolean(clinicianConfirmedFH || currentUntreatedSevere || currentTreatedSevere || historicalUntreatedSevere || possibleOrHigherFH || fhManualOverride === true)"));
   assert.ok(inlineScript.includes("setSectionInteractiveHidden(fhCard, !fhScreenTriggered)"));
   assert.match(inlineScript, /if \(severeSources\.length && !clinicallyDiagnosedFH\)/);
 });
