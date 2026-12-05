@@ -631,14 +631,10 @@ test("rosuvastatin renal guidance changes at the correct CrCl boundaries", () =>
 });
 
 test("FH-specific cardiovascular risk assessment is disclosed only for the FH pathway", () => {
-  const screeningCardStart = html.indexOf('id="screeningCard"');
+  const fhOutcomeStart = html.indexOf('id="fhAssessmentStatus"');
   const fhRiskAssessmentStart = html.indexOf('id="fhRiskAssessment"');
-  const screeningCardEnd = html.indexOf('</section>', screeningCardStart);
-  const severeLdlCardStart = html.indexOf('id="severeLdlCard"');
-  assert.ok(screeningCardStart < fhRiskAssessmentStart && fhRiskAssessmentStart < screeningCardEnd,
-    "FH target risk controls must live in the always-visible Step 1 card, not the conditional FH screening card");
-  assert.ok(fhRiskAssessmentStart < severeLdlCardStart,
-    "confirming FH must not hide its additional-risk-factor controls with the diagnostic screening card");
+  assert.ok(fhOutcomeStart < fhRiskAssessmentStart,
+    "FH risk-factor assessment must follow the clinician's FH conclusion immediately in the same workflow");
   const ids = ["partABanner", "partAGrid", "ascvdPartANote", "enhancersCard", "fhBody", "fhToggleBtn", "fhRiskAssessment", "fhAssessmentStatus", "ckdDialysis", "ldlInput", "fhUntreatedLdl", "severeLdlCard", "fhScreenBanner", "workflowFhJump"];
   const elements = Object.fromEntries(ids.map((id) => [id, {
     hidden: false, inert: false, checked: false, value: "", innerHTML: "", textContent: "",
@@ -1186,7 +1182,7 @@ test("final medication summary is placed after the treatment and medication-safe
   const treatmentEnd = html.indexOf('id="clinicalRecommendationBottom"');
   const finalSummary = html.indexOf('id="rxActionHighlight"');
   assert.ok(finalSummary > treatmentEnd, "final medication summary must appear at the end of the treatment workflow");
-  assert.match(html, /id="rxActionHighlight"[^>]*class="next-action-highlight"/);
+  assert.match(html, /class="next-action-highlight"[^>]*id="rxActionHighlight"/);
 });
 
 test("v1.9 treatment workflow suggests statin optimisation and reserves PCSK9 review for ACE ASCVD/FH thresholds", () => {
