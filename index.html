@@ -2813,14 +2813,23 @@
     renalBox.hidden = !renalHtml.trim();
     const asianPatientForRosu = ["Chinese", "Malay", "Indian"].includes(state.ethnicity);
     const asianCaution = document.getElementById("rosuAsianCaution");
-    // The Asian high-dose caution is triggered by the selected 40 mg dose,
-    // not by the presence of a CrCl result. Missing CrCl must not suppress it.
-    const showRosuAsianCaution = rosu && rosuvastatin40Selected && asianPatientForRosu && !dialysisDependent;
+    const currentRegimenDoseMgForAsianCheck = Number.parseFloat(document.getElementById("currentStatinDose")?.value || "");
+    const currentRegimenRosu40 = currentRegimenStatin === "rosuvastatin" &&
+      Number.isFinite(currentRegimenDoseMgForAsianCheck) && currentRegimenDoseMgForAsianCheck > 20;
+    // Apply the Asian high-dose caution to either a proposed 40 mg dose or an
+    // existing rosuvastatin regimen above 20 mg. Do not require CrCl merely to
+    // display the caution; missing CrCl is stated transparently below.
+    const showRosuAsianCaution = ((rosu && rosuvastatin40Selected) || currentRegimenRosu40) &&
+      asianPatientForRosu && !dialysisDependent;
     asianCaution.hidden = !showRosuAsianCaution;
     asianCaution.innerHTML = showRosuAsianCaution
       ? crclValid && state.crclBand === "ge60"
-        ? "<strong>Asian-patient high-dose caution:</strong> CrCl ≥60 mL/min removes the renal restriction, but does not remove the ethnicity-related caution. ACE advises starting rosuvastatin at 5 mg once daily and routine maintenance up to 20 mg once daily. A 40 mg dose is above the usual Asian maintenance dose and should be considered only after individualised benefit–risk assessment, specialist-led review and appropriate renal / adverse-effect monitoring."
-        : "<strong>Asian-patient high-dose caution:</strong> ACE advises starting rosuvastatin at 5 mg once daily and routine maintenance up to 20 mg once daily. A 40 mg dose is above the usual Asian maintenance dose and should be considered only after individualised benefit–risk assessment, specialist-led review and appropriate renal / adverse-effect monitoring. CrCl has not been confirmed; renal eligibility for 40 mg is therefore unverified (CrCl 30–59 mL/min: maximum 20 mg/day; CrCl <30 mL/min: contraindicated)."
+        ? "<strong>Asian-patient high-dose caution:</strong> CrCl ≥60 mL/min removes the renal restriction, but does not remove the ethnicity-related caution. ACE advises starting rosuvastatin at 5 mg once daily and routine maintenance up to 20 mg once daily. A dose above 20 mg/day is above the usual Asian maintenance dose and should be considered only after individualised benefit–risk assessment, specialist-led review and appropriate renal / adverse-effect monitoring."
+        : crclValid && state.crclBand === "30to59"
+          ? "<strong>Asian-patient high-dose / renal warning:</strong> ACE advises routine rosuvastatin maintenance up to 20 mg once daily in Asian patients. In addition, CrCl 30–59 mL/min has a maximum rosuvastatin dose of 20 mg/day; a dose above 20 mg/day exceeds the renal dose limit and requires prompt clinical review."
+          : crclValid && state.crclBand === "lt30"
+            ? "<strong>Rosuvastatin contraindication:</strong> CrCl <30 mL/min. ACE lists rosuvastatin as contraindicated at this level. The Asian-patient maintenance caution is also relevant, but the renal contraindication takes precedence; urgently review the current regimen."
+            : "<strong>Asian-patient high-dose caution:</strong> ACE advises starting rosuvastatin at 5 mg once daily and routine maintenance up to 20 mg once daily. A dose above 20 mg/day is above the usual Asian maintenance dose and should be considered only after individualised benefit–risk assessment, specialist-led review and appropriate renal / adverse-effect monitoring. CrCl has not been confirmed; renal eligibility is unverified (CrCl 30–59 mL/min: maximum 20 mg/day; CrCl <30 mL/min: contraindicated)."
       : "";
 
     doseSelect.disabled = Boolean(drug && (interactionRule.blocked || doses.length === 0 || renalAssessmentRequired));
