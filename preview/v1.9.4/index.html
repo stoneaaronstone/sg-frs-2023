@@ -2352,9 +2352,7 @@
     const selected = Array.from(document.querySelectorAll("#interactionMedicines input:checked")).map((input) => input.value);
     const output = document.getElementById("interactionResults");
     const currentStatin = document.getElementById("currentStatin").value;
-    const currentDose = document.getElementById("currentStatinDose").value;
     const proposedStatin = document.getElementById("treatmentMedication").value;
-    const proposedDose = document.getElementById("treatmentDose").value;
     const candidates = [];
     if (currentStatin && currentStatin !== "none") {
       candidates.push({ statin: currentStatin, label: currentStatin === proposedStatin ? "Current and proposed regimen" : "Current regimen" });
@@ -2366,46 +2364,38 @@
       const linkedStatin = document.getElementById("interactionStatin").value;
       if (linkedStatin) candidates.push({ statin: linkedStatin, label: "Selected statin" });
     }
-    if (!candidates.length) {
-      output.textContent = DEFAULT_INTERACTION_GUIDANCE;
-      return;
-    }
-    output.replaceChildren();
-    if (!selected.length) {
-      output.textContent = "No concomitant medicines selected. This does not mean the regimen is interaction-free; reconcile the complete medication list and use a comprehensive interaction resource.";
-      return;
-    }
 
-    for (const candidate of candidates) {
+    // Display only interactions explicitly listed for the selected statin–medicine
+    // pair in the ACE interaction table. No generic "no entry" or speculative
+    // interaction warnings are shown for unmatched combinations.
+    const matchedCandidates = candidates.map((candidate) => ({
+      ...candidate,
+      matched: ACE_STATIN_INTERACTIONS.filter((item) =>
+        selected.includes(item.medicine) && (item.statins.includes("all") || item.statins.includes(candidate.statin))
+      )
+    })).filter((candidate) => candidate.matched.length > 0);
+
+    output.replaceChildren();
+    output.hidden = matchedCandidates.length === 0;
+    if (!matchedCandidates.length) return;
+
+    for (const candidate of matchedCandidates) {
       const statin = candidate.statin;
       const section = document.createElement("div");
       const heading = document.createElement("strong");
       heading.textContent = candidate.label + ": " + (STATIN_LABELS[statin] || statin);
       section.append(heading);
 
-      const matched = ACE_STATIN_INTERACTIONS.filter((item) =>
-        selected.includes(item.medicine) && (item.statins.includes("all") || item.statins.includes(statin))
-      );
-      const unmatched = selected.filter((medicine) =>
-        !ACE_STATIN_INTERACTIONS.some((item) => item.medicine === medicine && (item.statins.includes("all") || item.statins.includes(statin)))
-      );
-      if (matched.length) {
-        const list = document.createElement("ul");
-        matched.forEach((item) => {
-          const li = document.createElement("li");
-          const label = document.createElement("strong");
-          label.className = item.level === "avoid" ? "med-alert-danger" : "med-alert";
-          label.textContent = item.medicine.replace(/-/g, " ") + ": ";
-          li.append(label, document.createTextNode(item.note));
-          list.append(li);
-        });
-        section.append(list);
-      }
-      if (unmatched.length) {
-        const note = document.createElement("p");
-        note.textContent = "No specific entry for this statin–medicine pair in the selected ACE table: " + unmatched.map((value) => value.replace(/-/g, " ")).join(", ") + ". This is not confirmation that no interaction exists.";
-        section.append(note);
-      }
+      const list = document.createElement("ul");
+      candidate.matched.forEach((item) => {
+        const li = document.createElement("li");
+        const label = document.createElement("strong");
+        label.className = item.level === "avoid" ? "med-alert-danger" : "med-alert";
+        label.textContent = item.medicine.replace(/-/g, " ") + ": ";
+        li.append(label, document.createTextNode(item.note));
+        list.append(li);
+      });
+      section.append(list);
 
       const doseRule = getStatinInteractionDoseRule(statin, selected);
       if (doseRule.blocked) {
@@ -2413,144 +2403,15 @@
         alert.className = "med-alert-danger";
         alert.textContent = "DO NOT PROCEED: this statin has an avoid / stop interaction with a selected concomitant medicine. Choose an alternative or resolve the interaction and verify current product information.";
         section.append(alert);
-      } else {
-        if (selected.includes("gemfibrozil") && statin !== "rosuvastatin") {
-          const alert = document.createElement("p");
-          alert.className = "med-alert-danger";
-          alert.textContent = "HIGH-RISK INTERACTION — avoid combining gemfibrozil with this statin where possible; consider fenofibrate or an alternative lipid-lowering strategy. Dose options remain visible for clinical review only and this is not an endorsement to co-prescribe. If an exceptional combination is considered, verify current Singapore product information and arrange appropriate monitoring.";
-          section.append(alert);
-        }
+      } else if (selected.includes("gemfibrozil") && statin !== "rosuvastatin") {
+        const alert = document.createElement("p");
+        alert.className = "med-alert-danger";
+        alert.textContent = "HIGH-RISK INTERACTION — avoid combining gemfibrozil with this statin where possible; consider fenofibrate or an alternative lipid-lowering strategy. Dose options remain visible for clinical review only and this is not an endorsement to co-prescribe. If an exceptional combination is considered, verify current Singapore product information and arrange appropriate monitoring.";
+        section.append(alert);
       }
-      if (!doseRule.blocked && doseRule.maxDoseMg !== null) {
-        const doseCandidates = [];
-        if (currentStatin === statin && currentDose) doseCandidates.push(["Current regimen", currentDose]);
-        if (proposedStatin === statin && proposedDose) doseCandidates.push(["Proposed regimen", proposedDose]);
-        const excessive = doseCandidates.filter(([, dose]) => {
-          const match = dose.match(/^([0-9]+(?:\.[0-9]+)?)/);
-          return match && Number(match[1]) > doseRule.maxDoseMg;
-        });
-        if (excessive.length) {
-          const alert = document.createElement("p");
-          alert.className = "med-alert-danger";
-          alert.textContent = "DOSE LIMIT EXCEEDED: " + excessive.map(([label, dose]) => label + " " + dose).join("; ") + " exceeds the interaction-related maximum of " + doseRule.maxDoseMg + " mg/day. Reduce the dose or select an alternative statin / interacting medicine.";
-          section.append(alert);
-        } else {
-          const limit = document.createElement("p");
-          limit.className = "med-alert-danger";
-          limit.textContent = "Dose cap: do not exceed " + doseRule.maxDoseMg + " mg/day with the selected concomitant medicine(s).";
-          section.append(limit);
-        }
-      }
+      section.append(document.createElement("hr"));
       output.append(section);
     }
-  }
-
-  function recommendedStatinIntensity(treatmentPill, pathway) {
-    if (pathway === "Incomplete" || /dialysis/i.test(treatmentPill)) return "none";
-    if (/maximally tolerated|high-intensity/i.test(treatmentPill)) return "high";
-    if (/moderate|at least moderate|risk-benefit discussion/i.test(treatmentPill)) return "moderate";
-    return "none";
-  }
-  const STATIN_LABELS = { atorvastatin:"Atorvastatin", rosuvastatin:"Rosuvastatin", pitavastatin:"Pitavastatin", pravastatin:"Pravastatin", simvastatin:"Simvastatin", lovastatin:"Lovastatin" };
-  const STATIN_DOSE_OPTIONS = {
-    high: { atorvastatin:["40 mg once daily","80 mg once daily"], rosuvastatin:["20 mg once daily","40 mg once daily (high-intensity)"] },
-    moderate: {
-      atorvastatin:["10 mg once daily","20 mg once daily"], rosuvastatin:["5 mg once daily","10 mg once daily"],
-      pitavastatin:["1 mg once daily","2 mg once daily","4 mg once daily"], pravastatin:["40 mg once daily"],
-      simvastatin:["20 mg once daily","40 mg once daily"], lovastatin:["40 mg once daily with evening meal","80 mg once daily with evening meal"]
-    }
-  };
-  function getPitavastatinCrclBand(crcl, exactCrcl = null) {
-    if (crcl === null || crcl === undefined || crcl === "") return "unassessed";
-    if (!Number.isFinite(crcl) || crcl <= 0) return "invalid";
-    const exact = exactCrcl || decimalToFraction(String(crcl));
-    if (!exact) return "invalid";
-    if (compareFractionToInteger(exact, 15) < 0) return "lt15";
-    if (compareFractionToInteger(exact, 60) <= 0) return "15to60";
-    return "gt60";
-  }
-
-  function pitavastatinDoseOptionsForCrCl(crcl, exactCrcl = null) {
-    const band = getPitavastatinCrclBand(crcl, exactCrcl);
-    if (band === "unassessed") return ["1 mg once daily","2 mg once daily","4 mg once daily (only if CrCl >60 mL/min)"];
-    if (band === "invalid" || band === "lt15") return [];
-    if (band === "15to60") return ["1 mg once daily","2 mg once daily"];
-    return ["1 mg once daily","2 mg once daily","4 mg once daily"];
-  }
-
-  function updateCrclContext() {
-    const card = document.getElementById("crclCard");
-    const tgRaw = document.getElementById("tgInput")?.value?.trim() || "";
-    const tg = tgRaw === "" ? null : Number(tgRaw);
-    const tgStartFibrate = document.getElementById("tgStartFibrate")?.checked === true;
-    const tgSecondaryReviewed = document.getElementById("tgSecondaryReviewed")?.checked === true;
-    const tgNeedsCrcl = Number.isFinite(tg) && tg > 4.5 && tg < 10 && tgStartFibrate && tgSecondaryReviewed;
-    const drug = document.getElementById("treatmentMedication")?.value || "";
-    const current = document.getElementById("currentStatin")?.value || "";
-    const dialysisDependent = document.getElementById("ckdDialysis")?.checked === true;
-    // Either the current regimen OR the proposed alternative must reveal the shared calculator.
-    // Dialysis remains a separate pathway and suppresses non-dialysis CrCl prompts.
-    const renalRelevantStatins = new Set(["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"]);
-    const statinNeedsCrcl = renalRelevantStatins.has(drug) || renalRelevantStatins.has(current);
-    // Dialysis is a separate clinical pathway: do not prompt for Cockcroft–Gault CrCl to apply non-dialysis statin thresholds.
-    // The TG/fibrate workflow is also suppressed here; dialysis-specific prescribing requires specialist review.
-    const context = dialysisDependent ? "" : statinNeedsCrcl ? "statin" : tgNeedsCrcl ? "tg" : "";
-    const host = context === "statin" ? document.getElementById("crclHostStatin")
-      : context === "tg" ? document.getElementById("crclHostTg") : null;
-    if (!context || !host) {
-      const defaultHost = document.getElementById("crclHostTg");
-      if (defaultHost && card.parentElement !== defaultHost) defaultHost.appendChild(card);
-      card.hidden = true;
-      card.dataset.context = "";
-      card.dataset.contextKey = "";
-      card.dataset.hasValid = String(Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null);
-      document.getElementById("crclPanel").classList.remove("open");
-      return;
-    }
-    if (card.parentElement !== host) {
-      // Preserve focus and selection when moving the shared CrCl input between pathway hosts.
-      const active = card.contains(document.activeElement) ? document.activeElement : null;
-      const activeId = active?.id || "";
-      const selectionStart = typeof active?.selectionStart === "number" ? active.selectionStart : null;
-      const selectionEnd = typeof active?.selectionEnd === "number" ? active.selectionEnd : null;
-      host.appendChild(card);
-      if (active && activeId) {
-        const restored = document.getElementById(activeId);
-        restored?.focus({ preventScroll: true });
-        if (selectionStart !== null && typeof restored?.setSelectionRange === "function") {
-          try { restored.setSelectionRange(selectionStart, selectionEnd); } catch (_) { /* number inputs may not support selection ranges */ }
-        }
-      }
-    }
-    card.hidden = false;
-    const valid = Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
-    // Track the selected renal-sensitive agent as well as the broad context.
-    // Switching from one statin to another must reopen CrCl when no valid result
-    // exists, even though the card remains in the same statin host.
-    const contextKey = context === "statin" ? [drug, current].join("|") : context;
-    const previousContext = card.dataset.context || "";
-    const previousContextKey = card.dataset.contextKey || "";
-    const previousValid = card.dataset.hasValid === "true";
-    if (previousContext !== context || previousContextKey !== contextKey || previousValid !== valid) {
-      document.getElementById("crclPanel").classList.toggle("open", !valid && drug !== "rosuvastatin");
-    }
-    card.hidden = false;
-    card.dataset.context = context;
-    card.dataset.contextKey = contextKey;
-    card.dataset.hasValid = String(valid);
-    document.getElementById("toggleCrclCalcBtn").textContent = valid
-      ? "View / update Cockcroft–Gault CrCl" : "Calculate Cockcroft–Gault CrCl";
-  }
-
-  function getRecordedStatinIntensity(statin, doseText) {
-    const dose = Number.parseFloat(doseText);
-    if (!statin || !Number.isFinite(dose) || dose <= 0) return "none";
-    if ((statin === "atorvastatin" && dose >= 40) || (statin === "rosuvastatin" && dose >= 20)) return "high";
-    const moderateThresholds = {
-      atorvastatin: 10, rosuvastatin: 5, pitavastatin: 2,
-      pravastatin: 40, simvastatin: 20, lovastatin: 40
-    };
-    return dose >= (moderateThresholds[statin] || Infinity) ? "moderate" : "none";
   }
 
   function updateTreatmentControls(treatmentPill, pathway) {
