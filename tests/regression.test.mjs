@@ -913,7 +913,7 @@ test("v1.9 places LDL-C before FH screening and SG-FRS, with treatment response 
   assert.ok(screening < ldl && ldl < fh && fh < sgFrs && sgFrs < target && target < currentTherapy);
   assert.match(html, /id="fhUntreatedLdl"/);
   assert.match(html, /id="ldlTreatmentStatus"/);
-  assert.match(inlineScript, /const fhPathwayActive = Boolean\(!state\.excl\.ascvd && \(state\.excl\.fh \|\| possibleOrHigherFH\)\)/);
+  assert.match(inlineScript, /const fhPathwayActive = Boolean\(!state\.excl\.ascvd && \(state\.excl\.fh \|\| \(possibleOrHigherFH && fhOutcomeForTargets !== "not-diagnosed"\)\)\)/);
   assert.match(inlineScript, /const isFH = Boolean\(state\.excl\.fh \|\| \(possibleOrHigherFH && fhStatusForRouting !== "not-diagnosed"\)\)/);
   assert.match(html, /id="fhAssessmentStatus"[\s\S]*?FH diagnosed clinically[\s\S]*?FH not diagnosed after clinical assessment/);
   assert.match(html, /declining or deferring treatment alone does not rule out FH/);
