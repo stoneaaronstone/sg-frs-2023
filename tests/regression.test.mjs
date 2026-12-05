@@ -1267,6 +1267,50 @@ test("dialysis-dependent statin dose review does not apply non-dialysis CrCl ban
   assert.equal(elements.treatmentDosePill.textContent, "Individualise (dialysis)");
 });
 
+test("pitavastatin haemodialysis options follow the current Singapore Livalo product information", () => {
+  let doseOptions = [];
+  const doseSelect = {
+    value: "4 mg once daily",
+    get options() { return doseOptions; },
+    set innerHTML(markup) {
+      doseOptions = [...markup.matchAll(/<option value="([^"]*)"/g)].map(match => ({ value: match[1] }));
+    }
+  };
+  const elements = {
+    treatmentMedication: { value: "pitavastatin", options: [{ value: "" }, { value: "pitavastatin" }] },
+    treatmentDose: doseSelect,
+    treatmentMedicationWrap: { hidden: false }, crclCard: { hidden: false },
+    treatmentDoseCard: { hidden: false }, medicationSafetyCard: { hidden: false },
+    treatmentChoiceNote: { textContent: "" }, treatmentIntensityPill: { textContent: "" },
+    rosuRenalBox: { className: "", innerHTML: "", hidden: false },
+    currentStatin: { value: "pitavastatin" }, currentStatinDose: { value: "4 mg" },
+    currentStatinDoseWrap: { hidden: false },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+    treatmentDoseStatus: { textContent: "" }, treatmentDosePill: { textContent: "" },
+    interactionStatin: { value: "" }, interactionResults: { textContent: "" },
+    ckdDialysis: { checked: true }
+  };
+  const globals = {
+    state: { crcl: 12, crclBand: "lt30", crclExact: { numerator: 12n, denominator: 1n }, ethnicity: "Chinese", excl: { ckd: true } },
+    currentStatinIntensity: "moderate",
+    STATIN_DOSE_OPTIONS: { moderate: { pitavastatin: ["1 mg once daily", "2 mg once daily", "4 mg once daily"] } },
+    STATIN_LABELS: { pitavastatin: "Pitavastatin" },
+    document: { getElementById: id => elements[id], querySelectorAll: () => [] },
+    getStatinInteractionDoseRule: () => ({ blocked: false, maxDoseMg: null, notes: [] }),
+    renderStatinInteractionCheck: () => {},
+    updateSelectedTreatmentSummary: () => {},
+    updateCrclContext: () => {},
+    pitavastatinDoseOptionsForCrCl: () => ["1 mg once daily", "2 mg once daily", "4 mg once daily"]
+  };
+  const { functions } = loadFunctions(["updateTreatmentControls"], globals);
+  functions.updateTreatmentControls();
+  assert.deepEqual(doseOptions.map(option => option.value), ["", "1 mg once daily", "2 mg once daily"]);
+  assert.match(elements.rosuRenalBox.innerHTML, /Livalo product information specifies a 1 mg\/day starting dose and 2 mg\/day maximum/);
+  assert.match(elements.treatmentDoseStatus.textContent, /maximum of 2 mg\/day in haemodialysis/);
+  assert.equal(elements.treatmentDosePill.textContent, "Product-specific renal limit");
+  assert.match(elements.rosuRenalBox.innerHTML, /Current pitavastatin regimen \(4 mg\): review urgently/);
+});
+
 test("current pitavastatin regimen safety uses exact CrCl fractions at 60 mL/min", () => {
   function run(exactRaw) {
     const elements = {
