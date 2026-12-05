@@ -1769,8 +1769,8 @@
   </div>
   <div class="renal-box pending" id="selectedTreatmentSummary" hidden aria-live="polite"><strong>Recommended treatment option:</strong> <span id="selectedTreatmentSummaryText"></span></div>
   </section>
-  <div class="clinical-recommendation-details" id="clinicalRecommendationBottom" hidden></div>
   <div class="next-action-highlight" id="rxActionHighlight" role="status" aria-live="polite" hidden></div>
+  <div class="clinical-recommendation-details" id="clinicalRecommendationBottom" hidden></div>
   </section>
 
 
@@ -2486,6 +2486,7 @@
       if (defaultHost && card.parentElement !== defaultHost) defaultHost.appendChild(card);
       card.hidden = true;
       card.dataset.context = "";
+      card.dataset.contextKey = "";
       card.dataset.hasValid = String(Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null);
       document.getElementById("crclPanel").classList.remove("open");
       return;
@@ -2507,22 +2508,53 @@
     }
     card.hidden = false;
     const valid = Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
+    // Track the selected renal-sensitive agent as well as the broad context.
+    // Switching from one statin to another must reopen CrCl when no valid result
+    // exists, even though the card remains in the same statin host.
+    const contextKey = context === "statin" ? [drug, current].join("|") : context;
     const previousContext = card.dataset.context || "";
+    const previousContextKey = card.dataset.contextKey || "";
     const previousValid = card.dataset.hasValid === "true";
-    if (previousContext !== context || previousValid !== valid) {
+    if (previousContext !== context || previousContextKey !== contextKey || previousValid !== valid) {
       document.getElementById("crclPanel").classList.toggle("open", !valid);
     }
+    card.hidden = false;
     card.dataset.context = context;
+    card.dataset.contextKey = contextKey;
     card.dataset.hasValid = String(valid);
     document.getElementById("toggleCrclCalcBtn").textContent = valid
       ? "View / update Cockcroft–Gault CrCl" : "Calculate Cockcroft–Gault CrCl";
+  }
+
+  function getRecordedStatinIntensity(statin, doseText) {
+    const dose = Number.parseFloat(doseText);
+    if (!statin || !Number.isFinite(dose) || dose <= 0) return "none";
+    if ((statin === "atorvastatin" && dose >= 40) || (statin === "rosuvastatin" && dose >= 20)) return "high";
+    const moderateThresholds = {
+      atorvastatin: 10, rosuvastatin: 5, pitavastatin: 2,
+      pravastatin: 40, simvastatin: 20, lovastatin: 40
+    };
+    return dose >= (moderateThresholds[statin] || Infinity) ? "moderate" : "none";
   }
 
   function updateTreatmentControls(treatmentPill, pathway) {
     // Only a full calculator render may refresh the recommendation and rebuild
     // the statin shortlist. User selection events update downstream controls only.
     const refreshRecommendation = treatmentPill !== undefined;
-    if (refreshRecommendation) currentStatinIntensity = recommendedStatinIntensity(treatmentPill, pathway);
+    if (refreshRecommendation) {
+      const pathwayIntensity = recommendedStatinIntensity(treatmentPill, pathway);
+      const currentStatin = document.getElementById("currentStatin")?.value || "";
+      const currentDose = document.getElementById("currentStatinDose")?.value || "";
+      const recordedIntensity = ldlTreatmentStatus === "treated"
+        ? getRecordedStatinIntensity(currentStatin, currentDose)
+        : "none";
+      const highIntensityNotTolerated = document.getElementById("currentHighIntensityNotTolerated")?.checked === true;
+      // Never offer a lower-intensity alternative than the patient's recorded
+      // regimen. A documented high-intensity intolerance is the exception.
+      currentStatinIntensity = pathwayIntensity === "none" ? "none"
+        : recordedIntensity === "high" && !highIntensityNotTolerated ? "high"
+        : pathwayIntensity;
+    }
 
     const medSelect = document.getElementById("treatmentMedication");
     const doseSelect = document.getElementById("treatmentDose");
@@ -3506,10 +3538,14 @@
     if (!ezetimibe) {
       strategy.innerHTML = "<strong>Suggested next step:</strong> The recorded statin is already at the app's usual dose ceiling. Consider adding ezetimibe 10 mg once daily if appropriate, then reassess LDL-C response." + simvastatinEzetimibeCaution;
       optionsCard.hidden = false;
+      const alternativeWrap = document.getElementById("treatmentMedicationWrap");
+      if (alternativeWrap) alternativeWrap.hidden = true;
       decisionOutput.innerHTML = "<strong>LDL-C remains above target on a high / maximum recorded statin dose.</strong> Check adherence and tolerability, then consider ezetimibe as the next oral step." + simvastatinEzetimibeCaution;
       return;
     }
 
+    const alternativeWrap = document.getElementById("treatmentMedicationWrap");
+    if (alternativeWrap) alternativeWrap.hidden = true;
     const pcsk9Eligible = (pathway === "ASCVD" && ldl >= 1.8) || (["FH", "Possible / suspected FH"].includes(pathway) && ldl >= 2.6);
     strategy.innerHTML = pcsk9Eligible
       ? "<strong>Specialist escalation:</strong> LDL-C remains above the ACE consideration threshold despite the recorded statin plus ezetimibe. Consider shared-care / lipid specialist review for suitability of a PCSK9 monoclonal antibody or inclisiran, taking clinical need, adherence, tolerability, cost and patient preference into account."
