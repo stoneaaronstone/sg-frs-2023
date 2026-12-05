@@ -2903,7 +2903,7 @@ test("Cockcroft-Gault weight and SCr edits invalidate applied CrCl only on commi
 test("dialysis toggle removes only the CKD exclusion it automatically added", () => {
   assert.match(inlineScript, /let dialysisAutoSetCkd = false/);
   assert.match(inlineScript, /dialysisAutoSetCkd = !ckdControl\.checked/);
-  assert.match(inlineScript, /else if \(dialysisAutoSetCkd\) \{\s*ckdControl\.checked = false;\s*state\.excl\.ckd = false;\s*dialysisAutoSetCkd = false;/);
+  assert.match(inlineScript, /else if \(dialysisAutoSetCkd\) \{\s*ckdControl\.checked = false;\s*state\.excl\.ckd = false;\s*document\.getElementById\("fhRiskCkd"\)\.value = "";\s*dialysisAutoSetCkd = false;/);
   assert.match(inlineScript, /dialysisAutoSetCkd = false;[\s\S]*?resetBtn/);
 });
 
