@@ -1222,6 +1222,7 @@ test("dialysis-dependent statin dose review does not apply non-dialysis CrCl ban
   assert.deepEqual(doseOptions.map(option => option.value), ["", "20 mg once daily", "40 mg once daily"]);
   assert.match(elements.rosuRenalBox.innerHTML, /Dialysis-dependent CKD/);
   assert.match(elements.rosuRenalBox.innerHTML, /Do not apply the non-dialysis Cockcroft–Gault CrCl dose bands/);
+  assert.match(elements.rosuRenalBox.innerHTML, /routine maintenance up to 20 mg\/day/);
   assert.match(elements.treatmentDoseStatus.textContent, /Individualise statin choice and dose/);
   assert.equal(elements.treatmentDosePill.textContent, "Individualise (dialysis)");
 });
