@@ -664,6 +664,8 @@ test("FH-specific cardiovascular risk assessment is disclosed only for the FH pa
   assert.equal(elements.enhancersCard.hidden, true, "Box A is not presented as part of general-population SG-FRS while FH remains unresolved");
   assert.equal(functions.isSgFrsNotApplicable(true), true, "DLCN possible/probable/definite FH pauses SG-FRS pending clinician assessment");
   elements.fhAssessmentStatus.value = "not-diagnosed";
+  functions.updateProgressiveDisclosure(true);
+  assert.equal(elements.fhRiskAssessment.hidden, true, "hide FH target modifiers after clinician records FH not diagnosed");
   assert.equal(functions.isSgFrsNotApplicable(true), false, "SG-FRS can resume only after clinician records FH not diagnosed");
   elements.fhAssessmentStatus.value = "pending";
 
