@@ -2824,8 +2824,9 @@
     // recorded current regimen. CrCl is not a prerequisite for displaying it.
     const showRosuAsianCaution = (proposedRosu40 || currentRegimenRosu40) &&
       asianPatientForRosu && !dialysisDependent;
-    asianCaution.hidden = !showRosuAsianCaution;
-    asianCaution.innerHTML = showRosuAsianCaution
+    if (asianCaution) {
+      asianCaution.hidden = !showRosuAsianCaution;
+      asianCaution.innerHTML = showRosuAsianCaution
       ? crclValid && state.crclBand === "ge60"
         ? "<strong>Asian-patient high-dose caution:</strong> CrCl ≥60 mL/min removes the renal restriction, but does not remove the ethnicity-related caution. ACE advises starting rosuvastatin at 5 mg once daily and routine maintenance up to 20 mg once daily. A dose above 20 mg/day is above the usual Asian maintenance dose and should be considered only after individualised benefit–risk assessment, specialist-led review and appropriate renal / adverse-effect monitoring."
         : crclValid && state.crclBand === "30to59"
@@ -2833,7 +2834,8 @@
           : crclValid && state.crclBand === "lt30"
             ? "<strong>Rosuvastatin contraindication:</strong> CrCl <30 mL/min. ACE lists rosuvastatin as contraindicated at this level. The Asian-patient maintenance caution is also relevant, but the renal contraindication takes precedence; urgently review the current regimen."
             : "<strong>Asian-patient high-dose caution:</strong> ACE advises starting rosuvastatin at 5 mg once daily and routine maintenance up to 20 mg once daily. A dose above 20 mg/day is above the usual Asian maintenance dose and should be considered only after individualised benefit–risk assessment, specialist-led review and appropriate renal / adverse-effect monitoring. CrCl has not been confirmed; renal eligibility is unverified (CrCl 30–59 mL/min: maximum 20 mg/day; CrCl <30 mL/min: contraindicated)."
-      : "";
+        : "";
+    }
 
     doseSelect.disabled = Boolean(drug && (interactionRule.blocked || doses.length === 0 || renalAssessmentRequired));
     const doseStatus = document.getElementById("treatmentDoseStatus");
