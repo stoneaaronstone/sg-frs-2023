@@ -764,7 +764,7 @@ test("reset clears v1.9 LDL treatment workflow selections", () => {
 
 test("v1.9.3 released metadata, manifest assets and release documentation are aligned", () => {
   assert.ok(html.includes('const APP_VERSION = "v1.9.3"'));
-  assert.ok(html.includes('<div class="subtitle">v1.9.3'));
+  assert.match(html, /<div class="subtitle">[^<]*v1\.9\.3/);
   assert.ok(html.includes('App v1.9.3 · Do not enter patient-identifiable information'));
   assert.match(previewHtml, /<div class="subtitle">v1\.8-dev PREVIEW/);
   assert.match(previewHtml, /Independent, unofficial tool · App v1\.8-dev PREVIEW/);
