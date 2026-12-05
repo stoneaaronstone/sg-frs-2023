@@ -72,6 +72,6 @@ node --test tests/*.test.mjs
 
 The GitHub Actions regression workflow runs on pushes and pull requests. The GitHub Pages deployment workflow runs on pushes to `main`, and reruns the regression suite before publishing.
 
-## Licence and source rights
+## Source rights
 
-See [LICENSE](./LICENSE). The presence of publicly accessible clinical guidelines, score sheets or product information does not grant permission to reproduce or redistribute their protected content. Source-derived data and text must be reviewed for applicable licensing before commercial reuse.
+The repository does not declare a blanket licence for third-party clinical guidelines, score sheets or product information. Public accessibility does not grant permission to reproduce or redistribute protected material. Confirm applicable rights before commercial reuse.
