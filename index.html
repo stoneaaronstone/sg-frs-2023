@@ -2674,16 +2674,17 @@
           if (Number.isFinite(currentDoseMg) && currentDoseMg > 20) renalClass = "warn";
         }
       } else if (currentRegimenStatin === "pitavastatin") {
+        const currentPitavastatinBand = getPitavastatinCrclBand(state.crcl, state.crclExact);
         if (!crclValid) {
           currentRegimenSafety = "<strong>Current pitavastatin regimen:</strong> CrCl has not been entered (optional), so renal-dose adjustment has not been assessed. ACE Supplement 1 specifies 1 mg/day initially and a 2 mg/day maximum at CrCl 15–60 mL/min; verify renal function if known or clinically indicated.";
           renalClass = "pending";
-        } else if (state.crcl < 15) {
+        } else if (currentPitavastatinBand === "lt15") {
           currentRegimenSafety = "<strong>Current pitavastatin regimen:</strong> CrCl &lt;15 mL/min is outside the ACE Supplement 1 dosing band. Verify current product information and seek clinical/pharmacy advice.";
           renalClass = "danger";
-        } else if (state.crcl <= 60 && Number.isFinite(currentDoseMg) && currentDoseMg > 2) {
+        } else if (currentPitavastatinBand === "15to60" && Number.isFinite(currentDoseMg) && currentDoseMg > 2) {
           currentRegimenSafety = "<strong>Current pitavastatin regimen (" + currentDoseText + "): exceeds the ACE renal dose maximum.</strong> At CrCl 15–60 mL/min, start 1 mg/day and do not exceed 2 mg/day.";
           renalClass = "danger";
-        } else if (state.crcl <= 60) {
+        } else if (currentPitavastatinBand === "15to60") {
           currentRegimenSafety = "<strong>Current pitavastatin regimen:</strong> At CrCl 15–60 mL/min, start 1 mg/day; maximum 2 mg/day.";
           renalClass = "warn";
         } else {
@@ -3189,6 +3190,7 @@
     const highIntensityNotTolerated = document.getElementById("currentHighIntensityNotTolerated").checked;
     const renalBand = typeof state !== "undefined" ? state.crclBand : null;
     const renalCrcl = typeof state !== "undefined" ? state.crcl : null;
+    const pitavastatinRenalBand = statin === "pitavastatin" ? getPitavastatinCrclBand(renalCrcl, state.crclExact) : "unassessed";
     let maxDose = maxima[statin];
     let safetyCeiling = maxDose;
     if (statin === "rosuvastatin") {
@@ -3211,7 +3213,6 @@
       }
     }
     if (statin === "pitavastatin") {
-      const pitavastatinRenalBand = getPitavastatinCrclBand(renalCrcl, state.crclExact);
       if (pitavastatinRenalBand === "lt15") {
         decisionOutput.innerHTML = "<strong>Pitavastatin dose review required:</strong> CrCl below 15 mL/min is outside the ACE Supplement 1 dosing band (15–60 mL/min). No automatic titration is suggested.";
         return;
@@ -3243,7 +3244,7 @@
       optionsCard.hidden = false;
       return;
     }
-    if (statin === "pitavastatin" && Number.isFinite(renalCrcl) && renalCrcl >= 15 && renalCrcl <= 60 && currentDose > 2) {
+    if (statin === "pitavastatin" && pitavastatinRenalBand === "15to60" && currentDose > 2) {
       decisionOutput.innerHTML = "<strong>Pitavastatin dose exceeds the ACE renal maximum.</strong> At CrCl 15–60 mL/min, ACE Supplement 1 specifies an initial dose of 1 mg/day and a maximum of 2 mg/day. Review and correct the recorded 4 mg regimen before further titration.";
       strategy.innerHTML = "<strong>Safety review required:</strong> Do not automatically continue or escalate pitavastatin above 2 mg/day at this CrCl. Review the current regimen and consider an appropriate alternative or add-on therapy after correction.";
       optionsCard.hidden = false;
