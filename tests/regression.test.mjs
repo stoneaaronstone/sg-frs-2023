@@ -2839,7 +2839,7 @@ test("pitavastatin renal boundaries use exact CrCl fractions in dose selection a
   assert.equal(band(60, functions.decimalToFraction("60")), "15to60");
   assert.equal(band(60, functions.decimalToFraction("60.000000000000001")), "gt60");
   assert.deepEqual(Array.from(doses(null)), [
-    "1 mg once daily", "2 mg once daily", "4 mg once daily"
+    "1 mg once daily", "2 mg once daily", "4 mg once daily (only if CrCl >60 mL/min)"
   ]);
   assert.deepEqual(Array.from(doses(15, functions.decimalToFraction("14.9999999999999999"))), []);
   assert.deepEqual(Array.from(doses(15, functions.decimalToFraction("15"))), [
@@ -2851,7 +2851,7 @@ test("pitavastatin renal boundaries use exact CrCl fractions in dose selection a
   assert.deepEqual(Array.from(doses(60, functions.decimalToFraction("60.000000000000001"))), [
     "1 mg once daily", "2 mg once daily", "4 mg once daily"
   ]);
-  assert.match(inlineScript, /getPitavastatinCrclBand\(renalCrcl, state\.crclExact\)/);
+  assert.match(inlineScript, /getPitavastatinCrclBand\(renalCrcl, typeof state !== "undefined" \? state\.crclExact : null\)/);
 });
 
 test("pitavastatin optimisation honours exact CrCl values when Number rounding crosses 15 and 60", () => {
@@ -2890,7 +2890,7 @@ test("pitavastatin optimisation honours exact CrCl values when Number rounding c
   const justAbove60 = evaluate(60, "60.000000000000001", 2);
   assert.match(justAbove60.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 2 mg to 4 mg/i);
   const justAbove60At4 = evaluate(60, "60.000000000000001", 4);
-  assert.doesNotMatch(justAbove60At4.ldlDecisionOutput.innerHTML, /exceeds the ACE renal dose maximum/i);
+  assert.doesNotMatch(justAbove60At4.ldlDecisionOutput.innerHTML, /dose exceeds the ACE renal maximum/i);
   const exactly60At4 = evaluate(60, "60", 4);
   assert.match(exactly60At4.ldlDecisionOutput.innerHTML, /exceeds the ACE renal dose maximum/i);
 });
