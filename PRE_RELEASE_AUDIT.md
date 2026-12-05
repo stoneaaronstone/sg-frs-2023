@@ -4,15 +4,15 @@
 **Candidate version:** v1.9.4  
 **Assessment date:** 5 December 2026  
 **Candidate branch:** `fix/clinical-routing-and-renal-boundaries`  
-**Candidate commit:** `4762e1631335400fbdfb6080c27850bc8083c732`  
+**Candidate commit:** `4b616eaa36c362ec5f2152d0f3106d044fddd3d5`  
 **Pull request:** [#5](https://github.com/stoneaaronstone/sg-frs-2023/pull/5)  
 **Release status:** candidate; not yet merged, tagged or published.
 
 ## 1. Executive disposition
 
-The v1.9.4 candidate has completed a project-maintainer source-to-implementation review across the clinical pathways listed below. Identified implementation and documentation gaps were corrected, and the complete automated regression suite passed **185/185 tests** on the exact candidate commit.
+The v1.9.4 candidate has completed a project-maintainer source-to-implementation review across the clinical pathways listed below. Identified implementation and documentation gaps were corrected, and the complete automated regression suite passed **186/186 tests** on the exact candidate commit.
 
-- **Regression workflow:** [run 47499576148](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47499576148) — Node.js 24, 185 passed, 0 failed.
+- **Regression workflow:** [run 47503393062](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47503393062) — Node.js 24, 186 passed, 0 failed.
 - **Source register:** [SOURCES.md](./SOURCES.md), reviewed 5 December 2026.
 - **Clinical specification:** [docs/clinical-workflow.md](./docs/clinical-workflow.md).
 - **Validation scope:** [docs/validation.md](./docs/validation.md).
@@ -55,9 +55,9 @@ The review used the method retained for the main application: identify the curre
 
 ## 4. Automated test evidence
 
-**Exact candidate SHA:** `4762e1631335400fbdfb6080c27850bc8083c732`
+**Exact candidate SHA:** `4b616eaa36c362ec5f2152d0f3106d044fddd3d5`
 
-**Workflow:** [47499576148](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47499576148)
+**Workflow:** [47503393062](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47503393062)
 
 | Metric | Result |
 |---|---:|
