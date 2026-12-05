@@ -143,6 +143,25 @@ test("MOH GAC LDL-C threshold is inclusive at 5.5 mmol/L and historical results 
   assert.match(run(5.5, "treated"), /Genomic Assessment Centre \(GAC\) LDL-C threshold reached/);
   assert.match(run(5.5, "treated", false, true), /Historical GAC result needs verification/);
   assert.match(run(5.5, "treated", true, true), /Genomic Assessment Centre \(GAC\) LDL-C threshold reached/);
+  const assessmentMessage = (status) => {
+    const alert = { innerHTML: "", classList: { add() {}, remove() {} } };
+    const elements = {
+      ldlFhAlert: alert, fhUntreatedLdl: { value: "" },
+      fhHistoricalUntreated: { checked: false }, fhHistoricalGacVerified: { checked: false },
+      ldlInput: { value: "5.0" }, fhAssessmentStatus: { value: status },
+      exclFh: { checked: false }
+    };
+    const { functions } = loadFunctions(["formatClinicalNumber", "updateLdlFhAlert"], {
+      ldlTreatmentStatus: "untreated", document: { getElementById: id => elements[id] }
+    });
+    functions.updateLdlFhAlert(5.0);
+    return alert.innerHTML;
+  };
+  assert.match(assessmentMessage("pending"), /assess for FH using DLCN or Simon Broome criteria/);
+  assert.match(assessmentMessage("not-diagnosed"), /FH has been assessed and was not diagnosed/);
+  assert.match(assessmentMessage("not-diagnosed"), /Review for secondary causes/);
+  assert.doesNotMatch(assessmentMessage("not-diagnosed"), /assess for FH using DLCN or Simon Broome criteria/);
+  assert.equal(assessmentMessage("diagnosed"), "");
 });
 
 test("TG pathway distinguishes fasting thresholds and conditional Healthier SG referral", () => {
