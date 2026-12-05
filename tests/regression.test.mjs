@@ -2602,6 +2602,19 @@ test("current-regimen optimiser respects ACE interaction caps, avoid advice and 
 });
 
 
+test("current regimen capture includes low-dose simvastatin from the Singapore registered range", () => {
+  const elements = {
+    currentStatin: { value: "simvastatin" },
+    currentStatinDoseWrap: { hidden: true },
+    currentStatinDose: { innerHTML: "", value: "" }
+  };
+  const { functions } = loadFunctions(["updateCurrentStatinDoseOptions"], {
+    document: { getElementById: id => elements[id] }
+  });
+  functions.updateCurrentStatinDoseOptions();
+  assert.match(elements.currentStatinDose.innerHTML, /<option value="5 mg">5 mg<\/option>/);
+});
+
 test("pravastatin 80 mg is recordable only with an explicit out-of-range warning", () => {
   const elements = {
     currentStatin: { value: "pravastatin" },
