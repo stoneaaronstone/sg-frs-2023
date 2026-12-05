@@ -1206,6 +1206,7 @@ test("v1.9 treatment workflow suggests statin optimisation and reserves PCSK9 re
   const elements = {
     currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
     treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    treatmentMedicationWrap: { hidden: false },
     currentStatin: { value: "atorvastatin" }, currentStatinDose: { value: "40 mg" },
     currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false }, currentTherapyPrompt: { textContent: "" }
   };
@@ -1298,8 +1299,8 @@ test("rosuvastatin 40 mg is ACE-listed; renal cautions do not hide dose options"
 
 test("CrCl calculator relocates and opens when a renal-sensitive statin is selected, including statin-to-statin switches", () => {
   const card = { hidden: true, dataset: {}, parentElement: null, contains: () => false };
-  const statinHost = { appendChild(node) { node.parentElement = this; } };
-  const tgHost = { appendChild(node) { node.parentElement = this; } };
+  const statinHost = { appendChild(node) { node.dataset.host = "statin"; node.parentElement = this; } };
+  const tgHost = { appendChild(node) { node.dataset.host = "tg"; node.parentElement = this; } };
   card.parentElement = tgHost;
   let panelOpen = false;
   const panel = { classList: {
@@ -1318,7 +1319,7 @@ test("CrCl calculator relocates and opens when a renal-sensitive statin is selec
   };
   const { functions } = loadFunctions(["updateCrclContext"], globals);
   functions.updateCrclContext();
-  assert.equal(card.parentElement, statinHost);
+  assert.equal(card.dataset.host, "statin");
   assert.equal(card.hidden, false);
   assert.equal(panelOpen, true, "first renal-sensitive statin selection opens the calculator");
   // A clinician may collapse the panel without it reopening on an unrelated render.
