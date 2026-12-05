@@ -17,7 +17,7 @@ This document describes what the automated suite exercises and what remains outs
 | FH state transitions | Negative assessment invalidation when source inputs change; possible / probable / definite DLCN results route to FH treatment while assessment is pending; targets appear only for active FH pathway; confirmed diagnosis is not silently cleared |
 | FH disclosure workflow | High Risk confirmed-FH selection does not auto-expand DLCN; FH target-risk panel remains independently available; severe LDL-C still auto-expands DLCN when FH is not confirmed; explicit manual disclosure remains available |
 | MOH GAC | Current and historical LDL-C thresholds, report verification, referral documentation and subsidy caveats |
-| LDL-C treatment | Target precedence, treatment status, current versus historical LDL-C, statin intensity and ezetimibe prompts; prominent medication-plan placement before treatment options and clinical guidance; same-statin titration or equivalent-/higher-intensity alternative options for above-target treated patients; no lower-intensity substitutions; ezetimibe at the applicable statin ceiling; pathway-specific PCSK9 / inclisiran escalation |
+| LDL-C treatment | Target precedence, treatment status, current versus historical LDL-C, statin intensity and ezetimibe prompts; prominent medication-plan placement before treatment options and clinical guidance; same-statin dose-floor enforcement; matched atorvastatin 40 mg / rosuvastatin 20 mg and atorvastatin 80 mg / rosuvastatin 40 mg alternatives; ezetimibe at the applicable statin ceiling; pathway-specific PCSK9 / inclisiran escalation |
 | Renal / medication safety | Cockcroft–Gault arithmetic, CrCl-card relocation and auto-expansion when renal-sensitive current or proposed statins are selected, including rosuvastatin, exact decimal CrCl boundaries, pitavastatin limits, rosuvastatin limits, dialysis handling, fenofibrate limits and selected interactions |
 | Triglycerides | >4.5 and ≥10 mmol/L boundaries, previous pancreatitis, secondary-cause review, fasting-status wording and Healthier SG referral prompts |
 | UI / accessibility | Duplicate IDs, broken label / ARIA references, unnamed buttons, missing image alt text, conditional visibility and focus behaviour |
@@ -36,7 +36,7 @@ For pitavastatin, the tests cover:
 - Missing and invalid CrCl: automatic titration is blocked.
 - Dialysis-dependent CKD: non-dialysis bands are not applied; the current Singapore Livalo haemodialysis limit is tested separately.
 
-Rosuvastatin tests cover CrCl <30, 30–59 and ≥60 mL/min, including the conditional availability of doses above 20 mg/day when CrCl is not available.
+Rosuvastatin tests cover CrCl <30, 30–59 and ≥60 mL/min, the 40 mg requirement for confirmed CrCl ≥60, matched high-intensity dose pairs, and visibility of the Asian-patient / renal warning only when 40 mg is selected.
 
 ## 3. Clinical source review
 
@@ -67,7 +67,7 @@ Record device model, OS, browser, date and commit SHA when these checks are perf
 
 ## 5. Release evidence
 
-The latest passing regression run for candidate commit `e567e0edffa032cf6ba76654c6cb870160d5f57c` is [GitHub Actions run 47503582210](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47503582210): 186 passed, 0 failed. The release audit records the candidate SHA, pull request and remaining deployment / manual-verification gates. A release is not considered published until the tag, GitHub Release and deployed commit are verified against the same SHA.
+The latest passing regression run for code commit `9e702a3e5a9244ac7cd8ba0228f67b9b7599bd70` is [GitHub Actions run 47535300968](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47535300968): 202 passed, 0 failed. The release audit records the candidate SHA, pull request and remaining deployment / manual-verification gates. A release is not considered published until the tag, GitHub Release and deployed commit are verified against the same SHA.
 
 ## 6. Explicit limitations
 
