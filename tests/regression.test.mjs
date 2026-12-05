@@ -770,7 +770,12 @@ test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () =
   assert.ok(conditions.every((index) => index >= 0));
   assert.deepEqual([...conditions].sort((a, b) => a - b), conditions);
   assert.match(inlineScript, /function isSgFrsNotApplicable[\s\S]*?state\.excl\.ascvd \|\| confirmedFH \|\| fhAssessmentPending \|\| state\.excl\.dm \|\| state\.excl\.ckd/);
-  assert.match(inlineScript, /const isFH = Boolean\(state\.excl\.fh\)/);
+  assert.match(inlineScript, /const isFH = Boolean\(state\.excl\.fh \|\| \(possibleOrHigherFH && fhAssessmentStatus !== "not-diagnosed"\)\)/);
+  assert.match(inlineScript, /setSectionInteractiveHidden\(fhRiskAssessment, !fhPathwayActive\)/);
+  assert.match(inlineScript, /pathway = fhAssessmentPending \? "Possible \/ suspected FH" : "FH"/);
+  assert.match(inlineScript, /function updatePrimaryMedicationActionHighlight/);
+  assert.match(html, /id="rxActionHighlight"/);
+  assert.match(html, /\.next-action-highlight/);
   assert.match(inlineScript, /MOH Healthier SG advises offering treatment to patients with possible, probable or definite FH/);
   assert.match(html, /genetic confirmation is not required/);
   const ascvdBranch = renderSource.slice(renderSource.indexOf("if (state.excl.ascvd)"), renderSource.indexOf("} else if (isFH)"));
@@ -830,6 +835,8 @@ test("FH and severe-LDL thresholds remain explicitly represented", () => {
   assert.match(inlineScript, /currentGac = currentValid && ldl >= 5\.5/);
   assert.match(inlineScript, /historicalGac = historicalGacCandidate && gacHistoricalVerified/);
   assert.match(inlineScript, /function resolveAceFhTarget[\s\S]*?age !== null && age > 40/);
+  assert.match(inlineScript, /Singapore FH target to consider: < 1\.8 mmol\/L/);
+  assert.match(inlineScript, /Singapore FH target to consider: < 2\.6 mmol\/L/);
 });
 
 test("reset clears FH risk-assessment controls and clinician confirmation", () => {
