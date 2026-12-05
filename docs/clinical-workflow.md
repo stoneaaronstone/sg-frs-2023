@@ -176,3 +176,6 @@ The application implements selected interaction prompts from ACE Supplement 1. I
 - No independent clinician sign-off, formal HSA classification determination, penetration-test certification or accessibility-conformance certification is claimed.
 - Automated tests cover encoded rules and selected synthetic cases; they cannot prove safety for every patient or eliminate all defects.
 - Recheck the primary source and exact product information whenever guidance or product registrations change.
+
+
+For an above-target treated patient with room for statin optimisation, the app presents dose escalation of the current statin and an equivalent- or higher-intensity alternative statin as valid clinician-selected options. It does not offer a lower-intensity substitution as escalation. Once the current statin is at the applicable dose ceiling, the pathway moves to ezetimibe if not already used, then specialist review / PCSK9 or inclisiran consideration only where the relevant ACE pathway thresholds apply.
