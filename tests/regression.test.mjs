@@ -1937,13 +1937,13 @@ test("statin interaction guidance is advisory and never gates dose selection", (
   assert.match(inlineScript, /#interactionMedicines input[\s\S]*?updateTreatmentControls\(\)/);
 });
 
-test("CrCl demographics are synced from Step 1 and missing sex cannot silently default to male", () => {
+test("CrCl demographics are synced from Patient demographics and missing sex cannot silently default to male", () => {
   assert.match(html, /id="cgAge"[^>]*readonly/);
   assert.match(html, /id="cgSex" disabled/);
   assert.match(html, /id="sexGroup"/);
   assert.ok(html.indexOf('id="sexGroup"') < html.indexOf('id="partABanner"'), "sex remains available when SG-FRS is hidden");
   assert.match(inlineScript, /function syncCgDemographics\(\)[\s\S]*?cgAge"[\s\S]*?cgSex"[\s\S]*?state\.sex/);
-  assert.match(inlineScript, /Select biological sex in Step 1/);
+  assert.match(inlineScript, /Select biological sex in the Patient demographics section/);
   assert.doesNotMatch(html, /Calculate &amp; apply CrCl/);
   assert.match(html, /CrCl is calculated and applied automatically/);
   assert.match(html, /Manual override: enter a verified CrCl from an external source/);
