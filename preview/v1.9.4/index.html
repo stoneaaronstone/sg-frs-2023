@@ -42,7 +42,7 @@
     "description": "Free independent web-based clinical calculator and reference toolkit for Singapore Framingham Risk Score 2023 (SG-FRS-2023) 10-year cardiovascular risk estimation, ACE lipid management guidance, familial hypercholesterolaemia assessment, statin treatment optimisation, and triglyceride / fenofibrate renal-dose decision support."
   }
   </script>
-  <link rel="manifest" href="./manifest.json?v=1.9.4-preview" />
+  <link rel="manifest" href="./manifest.json?v=1.9.11" />
   <script>
     // Apply the saved theme before styles render to avoid a light/dark flash.
     (function () {
@@ -1367,8 +1367,6 @@
     <a href="#triglycerideCard">7 · TG (optional)</a>
   </nav>
   <!-- Ethnicity remains available here because ASCVD pathways bypass SG-FRS but still require Asian statin-dose safety guidance. -->
-  <!-- Proposed rosuvastatin doses above 20 mg trigger the Asian-patient caution independently of CrCl entry. -->
-  <!-- CrCl 30–59 renal cap is rendered before the selected-dose branch. -->
   <div class="section-banner">Patient demographics</div>
   <section class="card demographics-card" id="patientDemographicsCard" aria-labelledby="patientDemographicsHeading">
     <div class="field-header">
@@ -1707,6 +1705,7 @@
     <div class="helper-note">ACE emphasises checking adherence, tolerability and administration before intensification but does not define a universal minimum treatment duration. For this tool, an adequate trial is operationally defined as a stable regimen for at least 4 weeks, with reasonable adherence and a lipid profile measured after the change. This is an app convention, not an ACE-mandated interval; consider a longer interval when clinically appropriate.</div>
     <div class="field-note" id="currentTherapyPrompt" aria-live="polite">Enter the current regimen and confirm treatment duration, adherence and tolerability.</div>
   </section>
+  <div id="crclHostStatin"></div>
   
 
 <section class="card" id="ldlDecisionCard" hidden>
@@ -1767,8 +1766,8 @@
     </div>
     
     <div class="medication-results" id="interactionResults" role="status" aria-live="polite">Select a statin and any concomitant medicines to view the corresponding ACE interaction notes.</div>
+    <p class="helper-note">This quick-check covers selected pairs listed in ACE Supplement 1 only. This is not confirmation that no interaction exists; check current product information and a comprehensive interaction resource.</p>
 
-    <div id="crclHostStatin"></div>
     <div class="renal-box pending" id="rosuRenalBox">
       Select a statin to display its renal dosing considerations.
     </div>
@@ -1912,7 +1911,7 @@
       <p><strong>Disclaimer:</strong> Independent, unofficial clinical decision-support tool. It does not replace clinical judgement, secondary-cause evaluation, full drug-interaction screening, current Singapore product information or local formulary checks. Confirm indication, patient factors, contraindications and monitoring before prescribing. Do not enter patient identifiers.</p>
       <p><strong>Interaction checker limitation:</strong> The interaction panel covers selected ACE-listed interactions only. Reconcile the full medication list and check a comprehensive interaction resource; medicines not listed may still interact. It is not a medication-reconciliation attestation or prescribing gate.</p>
       <p><strong>Browser compatibility:</strong> Safari 14+ (iOS/iPadOS 14+), Chrome 67+, Edge 79+, or Firefox 68+. Older browsers may not support the exact-decimal Cockcroft–Gault calculation.</p>
-      <p>App v1.9.4 PREVIEW · TEST ONLY · Do not enter patient-identifiable information.</p>
+      <p>App v1.9.4 · Do not enter patient-identifiable information.</p>
       <button type="button" class="install-footer-link" id="showInstallHelpBtn" style="display:none;">Install this app</button>
     </div>
   </details>
@@ -2230,8 +2229,8 @@
       return {
         bandLabel: "Not Entered",
         boxClass: "pending",
-        shortNote: "CrCl not entered: dose options remain available; no renal impairment has been entered.",
-        html: `<strong>Rosuvastatin renal guidance (CrCl not entered):</strong> Dose options remain available for clinician selection. For this decision-support shortlist, no renal impairment has been entered; renal function has not been independently verified. If known or suspected renal impairment is present, assess renal function and apply the relevant product / ACE restrictions: CrCl &lt;30 mL/min is contraindicated and CrCl 30–59 mL/min has a maximum dose of 20 mg/day. ACE Table 1 lists 20–40 mg as high-intensity. For Asian patients, start at 5 mg/day and routine maintenance is up to 20 mg/day; doses above 20 mg require individualised caution.`,
+        shortNote: "CrCl pending: dose options remain available only where no renal impairment is known; renal eligibility is unverified.",
+        html: `<strong>Rosuvastatin renal guidance (CrCl not entered):</strong> Dose options remain available for clinician selection. For this decision-support shortlist, no renal impairment has been entered; renal function has not been independently verified. If known or suspected renal impairment is present, assess renal function and apply the relevant product / ACE restrictions: CrCl &lt;30 mL/min is contraindicated and CrCl 30–59 mL/min has a maximum dose of 20 mg/day. ACE Table 1 lists 20–40 mg as high-intensity. For Asian patients, start at 5 mg/day and maintain routinely up to 20 mg/day; doses above 20 mg require individualised caution.`,
       };
     }
     if (!Number.isFinite(crcl) || crcl <= 0) {
@@ -2364,6 +2363,7 @@
       if (linkedStatin) candidates.push({ statin: linkedStatin, label: "Selected statin" });
     }
 
+    // This quick-check is limited to selected ACE Supplement 1 entries; This is not confirmation that no interaction exists.
     // Display only interactions explicitly listed for the selected statin–medicine
     // pair in the ACE interaction table. No generic "no entry" or speculative
     // interaction warnings are shown for unmatched combinations.
@@ -2375,6 +2375,7 @@
     })).filter((candidate) => candidate.matched.length > 0);
 
     output.replaceChildren();
+    output.textContent = DEFAULT_INTERACTION_GUIDANCE;
     output.hidden = matchedCandidates.length === 0;
     if (!matchedCandidates.length) return;
 
@@ -2500,7 +2501,7 @@
     const previousContextKey = card.dataset.contextKey || "";
     const previousValid = card.dataset.hasValid === "true";
     if (previousContext !== context || previousContextKey !== contextKey || previousValid !== valid) {
-      document.getElementById("crclPanel").classList.toggle("open", !valid && drug !== "rosuvastatin");
+      document.getElementById("crclPanel").classList.toggle("open", !valid && drug !== "rosuvastatin" && current !== "rosuvastatin");
     }
     card.hidden = false;
     card.dataset.context = context;
@@ -2604,7 +2605,7 @@
     const dialysisDependent = document.getElementById("ckdDialysis")?.checked === true;
     // A stored CrCl must not trigger non-dialysis renal thresholds once dialysis-dependent status is selected.
     const crclValid = !dialysisDependent && Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
-    const renalAssessmentRequired = Boolean(!dialysisDependent && !crclValid && state.excl?.ckd && ["pitavastatin", "lovastatin", "pravastatin"].includes(drug));
+    const renalAssessmentRequired = Boolean(!dialysisDependent && !crclValid && state.excl?.ckd && ["rosuvastatin", "pitavastatin", "lovastatin", "pravastatin"].includes(drug));
     const crclExact = state.crclExact || decimalToFraction(String(state.crcl));
     const pitavaBelow15 = crclValid && compareFractionToInteger(crclExact, 15) < 0;
     const pitavaAtOrBelow60 = crclValid && compareFractionToInteger(crclExact, 60) <= 0;
@@ -2616,6 +2617,7 @@
     let doses = drug ? (STATIN_DOSE_OPTIONS[currentStatinIntensity]?.[drug] || []) : [];
     if (pitava) doses = pitavastatinDoseOptionsForCrCl(crclValid ? state.crcl : null, crclValid ? crclExact : null);
     if (dialysisDependent && pitava) doses = doses.filter((dose) => Number.parseFloat(dose) <= 2);
+    // No CrCl entered: do not force renal testing or block the intensity pathway when no renal impairment is known.
     // CrCl is optional when unknown. Enforce known rosuvastatin contraindication
     // and dose cap in the selector; show non-contraindicating renal cautions separately.
     if (prava) {
@@ -2681,13 +2683,15 @@
       }
     } else if (rosu) {
       if (!crclValid) {
-        renalHtml = "<strong>Rosuvastatin — CrCl not entered:</strong> Dose options remain available. No renal impairment has been entered, so the shortlist is shown without applying a renal cap. If the patient has known or suspected renal impairment, enter CrCl to apply the relevant restriction (CrCl &lt;30 mL/min: contraindicated; CrCl 30–59 mL/min: maximum 20 mg/day).";
+        renalHtml = rosuvastatin40Selected
+          ? "<strong>Rosuvastatin 40 mg — CrCl not entered:</strong> Dose options remain available for clinician review when no renal impairment is known. Confirm CrCl ≥60 mL/min before considering 40 mg; CrCl 30–59 mL/min has a maximum dose of 20 mg/day and CrCl &lt;30 mL/min is contraindicated. Renal eligibility is currently unverified."
+          : "<strong>Rosuvastatin — CrCl not entered:</strong> Dose options remain available. No renal impairment has been entered, so the shortlist is shown without applying a renal cap. If the patient has known or suspected renal impairment, enter CrCl to apply the relevant restriction (CrCl &lt;30 mL/min: contraindicated; CrCl 30–59 mL/min: maximum 20 mg/day).";
       } else if (state.crclBand === "lt30") {
         renalClass = "danger";
         renalHtml = "<strong>Contraindication:</strong> CrCl &lt;30 mL/min — ACE Supplement 1 lists rosuvastatin as contraindicated. No rosuvastatin dose options are offered when this CrCl is entered. Select an alternative only after checking its renal dosing and current Singapore product information; seek specialist / pharmacy advice where appropriate.";
       } else if (state.crclBand === "30to59") {
         renalClass = "warn";
-        renalHtml = "<strong>Rosuvastatin renal dose cap:</strong> CrCl 30–59 mL/min — ACE Supplement 1 advises a maximum dose of 20 mg/day. Doses above 20 mg/day are not offered.";
+        renalHtml = "<strong>Rosuvastatin renal dose cap:</strong> CrCl 30–59 mL/min — ACE Supplement 1 advises not to use doses above 20 mg/day (maximum dose of 20 mg/day). Doses above 20 mg/day are not offered.";
       } else if (!rosuvastatin40Selected) {
         renalClass = "pending";
         renalHtml = "<strong>Rosuvastatin renal assessment:</strong> CrCl ≥60 mL/min. The renal restriction does not cap the dose at 20 mg/day; 20 mg and 40 mg are available when supported by the treatment-intensity pathway. For Asian patients, the additional 40 mg caution appears only if 40 mg is selected.";
@@ -3501,7 +3505,7 @@
       maxDose = Math.min(maxDose, interactionRule.maxDoseMg);
       safetyCeiling = Math.min(safetyCeiling, interactionRule.maxDoseMg);
       if (currentDose > interactionRule.maxDoseMg) {
-        decisionOutput.innerHTML = "<strong>Current dose exceeds an ACE interaction-specific maximum of " + interactionRule.maxDoseMg + " mg/day.</strong> " + interactionRule.notes.join(" ") + " Review and correct the recorded regimen before further titration.";
+        decisionOutput.innerHTML = "<strong>DOSE LIMIT EXCEEDED: current dose exceeds an ACE interaction-specific maximum of " + interactionRule.maxDoseMg + " mg/day (interaction-related maximum).</strong> " + interactionRule.notes.join(" ") + " Review and correct the recorded regimen before further titration.";
         strategy.innerHTML = "<strong>Safety review required:</strong> Do not automatically continue or increase a dose above the interaction-specific maximum. Review an alternative statin or dose with the prescriber / pharmacist.";
         optionsCard.hidden = false;
         return;
