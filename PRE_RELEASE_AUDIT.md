@@ -134,3 +134,14 @@ The formal v1.9.4 release/tag evidence above remains unchanged. Subsequent docum
 A preliminary source-level WCAG 2.2 review and initial clinical hazard register are now recorded in [docs/accessibility-audit.md](./docs/accessibility-audit.md) and [docs/clinical-hazard-analysis.md](./docs/clinical-hazard-analysis.md). These are work products for further verification, not WCAG conformance, independent clinical validation or ISO 14971 certification.
 
 **Still outstanding:** independent clinician/pharmacist review, desktop and mobile user acceptance on real devices, screen-reader/keyboard testing, complete WCAG 2.2 AA assessment, real-device PWA/offline testing, independent security testing and formal HSA classification review.
+
+
+## Candidate accessibility verification — not yet deployed
+
+Candidate PR #12 (`test/wcag-axe-playwright`) adds a skip link, global focus-visible styling, semantic level-two workflow headings, an endpoint-note contrast correction and automated axe-core scans. Candidate commit `80b1bebdea82fdb60fbf51b765a71c5ee32dc175` passed [workflow 47629148384](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47629148384):
+
+- Node.js regression suite: 227 passed, 0 failed, 0 skipped.
+- Chromium browser smoke test: passed.
+- axe-core WCAG 2.0/2.1/2.2 A/AA tags: zero violations in the initial application, TG fibrate decision and Share dialog scenarios.
+
+The initial axe run identified a serious endpoint-note contrast ratio of 4.34:1; the candidate correction raised the tested light-theme pair to approximately 4.95:1. The candidate is not part of deployed `main` until reviewed and merged. This is automated evidence for three tested states, not WCAG conformance. Keyboard-only, screen-reader, zoom/reflow, full dark-theme and real-device checks remain outstanding.
