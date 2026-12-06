@@ -108,7 +108,7 @@ test("Rosuvastatin renal guidance module loads before the app and is precached f
   assert.ok(html.indexOf('src="./src/rosuvastatin-renal.js"') < html.indexOf("function evaluateRosuvastatinRenal("));
   assert.match(rosuvastatinRenalModule, /root\.RosuvastatinRenalGuidance = Object\.freeze/);
   assert.ok(sw.includes('"./src/rosuvastatin-renal.js"'));
-  assert.match(sw, /STATIC_ASSET_URLS[\\s\\S]*?rosuvastatin-renal\\.js/);
+  assert.ok(sw.indexOf('const STATIC_ASSET_URLS') < sw.indexOf('"./src/rosuvastatin-renal.js"', sw.indexOf('const STATIC_ASSET_URLS')));
 });
 
 test("DLCN scoring module loads before the app and is precached for offline use", () => {
@@ -2332,7 +2332,7 @@ test("CrCl remains available for patients already taking rosuvastatin and checks
   assert.match(inlineScript, /Current pitavastatin regimen/);
   assert.match(inlineScript, /Current lovastatin regimen/);
   assert.match(inlineScript, /CrCl is &lt;30 mL\/min/);
-  assert.match(inlineScript, /CrCl 30–59 mL\/min, do not exceed 20 mg\/day/);
+  assert.match(rosuvastatinRenalModule, /CrCl 30–59 mL\/min, do not exceed 20 mg\/day/);
 });
 
 test("recommendations and medication safety are presented in one progressive workflow panel", () => {
@@ -2814,8 +2814,8 @@ test("hidden interaction select does not reserve an empty desktop grid column; r
 test("rosuvastatin dose selector remains available when CrCl is unassessed", () => {
   assert.match(inlineScript, /CrCl not entered: dose options remain available without applying renal restrictions/);
   assert.match(inlineScript, /doseSelect\.disabled = Boolean\(drug && \(interactionRule\.blocked \|\| doses\.length === 0\)\)/);
-  assert.match(inlineScript, /CrCl 30–59 mL\/min has a maximum dose of 20 mg\/day/);
-  assert.match(inlineScript, /CrCl &lt;30 mL\/min is contraindicated/);
+  assert.match(rosuvastatinRenalModule, /CrCl 30–59 mL\/min has a maximum dose of 20 mg\/day/);
+  assert.match(rosuvastatinRenalModule, /CrCl &lt;30 mL\/min is contraindicated/);
 });
 
 test("proposed rosuvastatin retains unassessed options and enforces known renal contraindication and dose cap", () => {
@@ -2824,8 +2824,8 @@ test("proposed rosuvastatin retains unassessed options and enforces known renal 
   assert.match(inlineScript, /if \(rosu && crclValid && state\.crclBand === "lt30"\)/);
   assert.match(inlineScript, /else if \(rosu && crclValid && state\.crclBand === "30to59"\)/);
   assert.match(inlineScript, /CrCl not entered: dose options remain available without applying renal restrictions/);
-  assert.match(inlineScript, /CrCl &lt;30 mL\/min — ACE Supplement 1 lists rosuvastatin as contraindicated[\s\S]*?No rosuvastatin dose options are offered/);
-  assert.match(inlineScript, /CrCl 30–59 mL\/min — ACE Supplement 1 advises not to use doses above 20 mg\/day/);
+  assert.match(rosuvastatinRenalModule, /CrCl &lt;30 mL\/min — ACE Supplement 1 lists rosuvastatin as contraindicated[\s\S]*?No rosuvastatin dose options are offered/);
+  assert.match(rosuvastatinRenalModule, /CrCl 30–59 mL\/min — ACE Supplement 1 advises not to use doses above 20 mg\/day/);
   assert.match(inlineScript, /state\.crclBand === "30to59"[\s\S]*?Number\.parseFloat\(dose\) <= 20/);
   assert.doesNotMatch(inlineScript, /Renal assessment needed:<\/strong> Enter or calculate CrCl before assessing rosuvastatin dose optimisation/);
 });
