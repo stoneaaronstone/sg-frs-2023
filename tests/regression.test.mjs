@@ -2691,6 +2691,12 @@ test("hidden interaction select does not reserve an empty desktop grid column; r
 });
 
 
+test("rosuvastatin 40 mg without CrCl remains selectable but explicitly requires renal confirmation", () => {
+  assert.match(inlineScript, /Rosuvastatin 40 mg — CrCl not entered:[\s\S]*?Confirm CrCl ≥60 mL\/min before considering 40 mg/);
+  assert.match(inlineScript, /CrCl 30–59 mL\/min has a maximum dose of 20 mg\/day/);
+  assert.match(inlineScript, /CrCl &lt;30 mL\/min is contraindicated/);
+});
+
 test("rosuvastatin remains available without CrCl but enforces known renal contraindication and dose cap", () => {
   assert.match(inlineScript, /const pitavaBelow15 = crclValid && compareFractionToInteger\(crclExact, 15\) < 0[\s\S]*?const pitavaOutsideAceRange = pitava && pitavaBelow15/);
   assert.doesNotMatch(inlineScript, /renalBlocked/);
