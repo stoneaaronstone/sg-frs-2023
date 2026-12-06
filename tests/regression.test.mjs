@@ -898,7 +898,8 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.ok(readme.includes('**Deployment status:** GitHub Pages deployment succeeded'));
   assert.ok(readme.includes('[![Regression tests]'));
   assert.ok(readme.includes('[![GitHub Pages deployment]'));
-  assert.ok(readme.includes('workflow [47623208859]') || readme.includes('47623208859'));
+  assert.ok(readme.includes('47627086699'), 'README must reference the latest verified Pages deployment');
+  assert.ok(readme.includes('47627086683'), 'README must reference the latest verified regression workflow');
   assert.ok(feedbackForm.includes('Latest deployed application: v1.9.4'));
   assert.ok(feedbackForm.includes('value: "v1.9.4"'));
   assert.ok(!feedbackForm.includes('v1.9.3'));
