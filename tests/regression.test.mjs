@@ -2524,7 +2524,7 @@ test("CrCl calculator is embedded contextually in the statin or TG component, ne
   const host = html.indexOf('id="crclHostTg"', tg);
   const crcl = html.indexOf('id="crclCard"', host);
   assert.ok(tg >= 0 && host > tg && crcl > host);
-  assert.match(html, /id="crclHostStatin"/);
+  assert.match(html, /id="crclHostCurrentStatin"/);
   assert.doesNotMatch(html, /<section class="card crcl-card"/);
   assert.doesNotMatch(html, /href="#crclCard"/);
   assert.match(inlineScript, /function updateCrclContext\(\)/);
@@ -2740,12 +2740,12 @@ test("rosuvastatin remains available without CrCl but enforces known renal contr
 
 test("current rosuvastatin regimen exposes CrCl and flags doses above 20 mg when renal status is unknown", () => {
   const currentCard = html.indexOf('id="currentTherapyCard"');
-  const crclHost = html.indexOf('id="crclHostStatin"');
+  const crclHost = html.indexOf('id="crclHostCurrentStatin"');
   const decisionCard = html.indexOf('id="ldlDecisionCard"');
   const optionsCard = html.indexOf('id="treatmentOptionsCard"');
   const safetyCard = html.indexOf('id="medicationSafetyCard"');
   assert.ok(currentCard < crclHost && crclHost < decisionCard, "CrCl host must be available beside the current regimen, not nested in a conditionally hidden card");
-  assert.ok(optionsCard < safetyCard && !html.slice(optionsCard, safetyCard).includes('id="crclHostStatin"'));
+  assert.ok(optionsCard < safetyCard && !html.slice(optionsCard, safetyCard).includes('id="crclHostCurrentStatin"'));
   assert.match(inlineScript, /const current = document\.getElementById\("currentStatin"\)\?\.value \|\| ""/);
   assert.match(inlineScript, /const context = dialysisDependent \? "" : statinNeedsCrcl \? "statin" : tgNeedsCrcl \? "tg" : ""/);
   assert.match(inlineScript, /Current rosuvastatin regimen \(" \+ doseLabel \+ "\): renal eligibility is unverified/);
@@ -2756,7 +2756,7 @@ test("current rosuvastatin regimen exposes CrCl and flags doses above 20 mg when
 test("Step 6 statin renal context takes priority for the shared CrCl card; TG context remains available otherwise", () => {
   assert.match(inlineScript, /const context = dialysisDependent \? "" : statinNeedsCrcl \? "statin" : tgNeedsCrcl \? "tg" : ""/);
   assert.match(inlineScript, /tg > 4\.5 && tg < 10 && tgStartFibrate && tgSecondaryReviewed/);
-  assert.ok(html.indexOf('id="crclHostStatin"') < html.indexOf('id="crclHostTg"'));
+  assert.ok(html.indexOf('id="crclHostCurrentStatin"') < html.indexOf('id="crclHostTg"'));
   assert.match(inlineScript, /const host = context === "statin" \? document\.getElementById\("crclHostStatin"\)/);
   assert.match(html, /id="tgStartFibrate"/);
 });
