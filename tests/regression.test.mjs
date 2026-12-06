@@ -89,6 +89,14 @@ function loadScoreData() {
   return context.SGFRSCalculator.data;
 }
 
+test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
+  assert.match(calculatorModule, /root\\.SGFRSCalculator = Object\\.freeze/);
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v41"'));
+  assert.ok(sw.includes('"./index.html", "./src/sg-frs-calculator.js"'));
+  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./manifest.json'));
+});
+
 test("FH pathway explains specialist referral, GAC genetic-testing criteria and cascade testing", () => {
   assert.match(html, /Clinical suspicion:[\s\S]*DLCN/);
   assert.match(html, /Singapore Citizen \/ PR[\s\S]*≥5\.5 mmol\/L/);
