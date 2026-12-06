@@ -31,7 +31,7 @@ No real-world incident-rate or probability dataset is available. Therefore this 
 
 ## 3. Risk-control verification evidence
 
-The current main baseline has automated regression evidence (266 Node tests passed, zero failed), a successful Chromium browser smoke test, and a nine-scenario axe-core scan with zero reported violations in those scenarios. These are bounded engineering checks, not clinical validation or evidence of acceptable residual risk. Those tests provide evidence for selected encoded rules and states; they do not establish clinical validity, real-world probability, usability effectiveness or acceptable residual risk.
+The current main baseline has automated regression evidence (266 Node tests passed, zero failed), a successful Chromium browser smoke test, and a nine-scenario axe-core scan with zero reported violations in those scenarios. These are bounded engineering checks, not clinical validation or evidence of acceptable residual risk. They do not establish clinical validity, real-world probability, usability effectiveness or acceptable residual risk.
 
 The source-to-rule register is maintained in [SOURCES.md](../SOURCES.md). The validation record is maintained in [validation.md](./validation.md). The manual clinician and usability protocol is in [clinical-review-and-usability-plan.md](./clinical-review-and-usability-plan.md).
 
