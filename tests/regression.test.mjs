@@ -1742,7 +1742,7 @@ test("known CKD without valid CrCl keeps rosuvastatin options available with a c
   const { functions } = loadFunctions(["updateTreatmentControls"], globals);
   functions.updateTreatmentControls();
   assert.equal(doseSelect.disabled, false);
-  assert.match(elements.treatmentDoseStatus.textContent, /dose options are shown on the assumption that no renal impairment is known/i);
+  assert.match(elements.treatmentDoseStatus.textContent, /dose options remain available without applying renal restrictions/i);
   assert.equal(elements.treatmentDosePill.textContent, "Renal function not entered");
 });
 
@@ -1831,7 +1831,7 @@ test("proposed pitavastatin keeps options when CrCl is unassessed and applies kn
   assert.equal(unassessed.elements.treatmentDoseCard.hidden, false);
   assert.deepEqual(unassessed.doseOptions, ["", "1 mg once daily", "2 mg once daily", "4 mg once daily (only if CrCl >60 mL/min)"], "unassessed CrCl must not gate clinician dose selection");
   assert.equal(unassessed.elements.treatmentDose.disabled, false);
-  assert.match(unassessed.elements.treatmentDoseStatus.textContent, /CrCl not entered: dose options are shown on the assumption that no renal impairment is known/i);
+  assert.match(unassessed.elements.treatmentDoseStatus.textContent, /CrCl not entered: dose options remain available without applying renal restrictions/i);
   assert.equal(unassessed.elements.treatmentDosePill.textContent, "Renal function not entered");
   const renalBand = run(59.9, "30to59");
   assert.deepEqual(renalBand.doseOptions, ["", "1 mg once daily", "2 mg once daily"]);
@@ -2709,7 +2709,7 @@ test("rosuvastatin dose options require verified CrCl and enforce renal boundari
   assert.match(inlineScript, /const pitavaBelow15 = crclValid && compareFractionToInteger\(crclExact, 15\) < 0[\s\S]*?const pitavaOutsideAceRange = pitava && pitavaBelow15/);
   assert.match(inlineScript, /doseCard\.hidden = !drug \|\| pitavaOutsideAceRange/);
   assert.doesNotMatch(inlineScript, /rosu && crclValid && state\.crclBand === "lt30"[^;]*doseCard\.hidden/);
-  assert.match(inlineScript, /CrCl not entered: dose options are shown on the assumption that no renal impairment is known/);
+  assert.match(inlineScript, /CrCl not entered: dose options remain available without applying renal restrictions/);
   assert.match(inlineScript, /No rosuvastatin dose options are offered/);
   assert.match(inlineScript, /CrCl is a clinical safety prompt, not a treatment gate/);
   assert.doesNotMatch(inlineScript, /renalAssessmentRequired/);
@@ -2734,7 +2734,7 @@ test("hidden interaction select does not reserve an empty desktop grid column; r
 
 
 test("rosuvastatin dose selector remains available when CrCl is unassessed", () => {
-  assert.match(inlineScript, /CrCl not entered: dose options are shown on the assumption that no renal impairment is known/);
+  assert.match(inlineScript, /CrCl not entered: dose options remain available without applying renal restrictions/);
   assert.match(inlineScript, /doseSelect\.disabled = Boolean\(drug && \(interactionRule\.blocked \|\| doses\.length === 0\)\)/);
   assert.match(inlineScript, /CrCl 30–59 mL\/min has a maximum dose of 20 mg\/day/);
   assert.match(inlineScript, /CrCl &lt;30 mL\/min is contraindicated/);
@@ -2745,7 +2745,7 @@ test("proposed rosuvastatin retains unassessed options and enforces known renal 
   assert.doesNotMatch(inlineScript, /renalBlocked/);
   assert.match(inlineScript, /if \(rosu && crclValid && state\.crclBand === "lt30"\)/);
   assert.match(inlineScript, /else if \(rosu && crclValid && state\.crclBand === "30to59"\)/);
-  assert.match(inlineScript, /CrCl not entered: dose options are shown on the assumption that no renal impairment is known/);
+  assert.match(inlineScript, /CrCl not entered: dose options remain available without applying renal restrictions/);
   assert.match(inlineScript, /CrCl &lt;30 mL\/min — ACE Supplement 1 lists rosuvastatin as contraindicated[\s\S]*?No rosuvastatin dose options are offered/);
   assert.match(inlineScript, /CrCl 30–59 mL\/min — ACE Supplement 1 advises not to use doses above 20 mg\/day/);
   assert.match(inlineScript, /state\.crclBand === "30to59"[\s\S]*?Number\.parseFloat\(dose\) <= 20/);
@@ -3705,7 +3705,7 @@ test("renal-relevant statin options are not gated by unassessed CrCl and markup 
 
 
 test("renal guidance distinguishes unassessed renal function from established impairment", () => {
-  assert.match(inlineScript, /Dose options are shown on the assumption that no renal impairment is known/);
+  assert.match(inlineScript, /dose options remain available without applying renal restrictions/);
   assert.ok(inlineScript.includes('CrCl 30'));
   assert.ok(inlineScript.includes('rosuvastatin as contraindicated'));
   assert.ok(inlineScript.includes('ACE Supplement 1 advises caution'));
