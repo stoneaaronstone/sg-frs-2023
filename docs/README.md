@@ -18,9 +18,9 @@ Use this index to find the authoritative project, clinical and engineering docum
 
 - [Architecture](./architecture.md) — static application structure, state flow, PWA caching and deployment.
 - [Validation](./validation.md) — automated coverage, test execution and manual-verification limits.
-- [Preliminary WCAG 2.2 audit](./accessibility-audit.md) — source-level findings, priorities and manual acceptance plan.
-- [Clinical hazard analysis](./clinical-hazard-analysis.md) — initial hazard register and risk-control work.
-- [Clinical review and usability plan](./clinical-review-and-usability-plan.md) — independent clinical review and real-device acceptance protocol.
+- [WCAG 2.2 accessibility review](./accessibility-audit.md) — source-level findings, automated scan evidence and outstanding manual test protocol.
+- [Clinical hazard analysis](./clinical-hazard-analysis.md) — preliminary hazard register, risk controls and future adoption / monitoring requirements.
+- [Deferred clinical review and usability plan](./clinical-review-and-usability-plan.md) — future independent review, adoption feedback and structured usability protocol.
 - [Modularisation plan](./modularisation-plan.md) — staged refactor sequence and parity requirements.
 - [Privacy and security](./privacy-security.md) — data flows, third-party services, storage and security boundaries.
 - [Release process](./release-process.md) — versioning, branch controls, CI, deployment and publication.
