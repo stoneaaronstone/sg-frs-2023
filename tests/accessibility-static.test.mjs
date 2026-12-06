@@ -41,3 +41,10 @@ test("validation errors are programmatically associated with their fields", () =
 test("dark-theme low-risk badge uses a contrast-safe foreground/background pair", () => {
   assert.match(html, /html\[data-theme="dark"\][\s\S]*?--low:\s*#047857;/);
 });
+
+test("shared age validation is visible and programmatically associated", () => {
+  assert.match(html, /id="sharedCurrentAge"[^>]*aria-describedby="sharedAgeError"/);
+  assert.match(html, /id="sharedAgeError" role="status" aria-live="polite" aria-atomic="true"/);
+  assert.match(html, /function updateSharedAgeValidation\(\)/);
+  assert.match(html, /updateSharedAgeValidation\(\);\s*syncCgDemographics\(\)/);
+});
