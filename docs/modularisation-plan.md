@@ -1,7 +1,7 @@
 # Application modularisation plan
 
 **Current baseline:** v1.9.4 static single-page application  
-**Status:** PRs #17–#27 are merged. PR #28 extracts the pure theme appearance resolver into `src/theme-appearance.js`; DOM updates, persistence and system-preference event handling remain in the application layer.
+**Status:** PRs #17–#28 are merged. PR #28 extracts the pure theme appearance resolver into `src/theme-appearance.js`; DOM updates, persistence and system-preference event handling remain in the application layer. The next bounded extraction is the pure clinical-number display formatter; numeric validation and clinical thresholds remain in their existing owners.
 
 ## 1. Why modularise
 
@@ -80,7 +80,8 @@ The exact split should follow real dependency boundaries found during extraction
 - [ ] Move LDL pathway precedence and remaining TG / renal rules into domain modules.
 - [x] Extract only pure TG numeric classification (empty, invalid, normal, elevated, high and severe); keep treatment routing, secondary-cause checks, pancreatitis history, dialysis handling, CrCl decisions and recommendation wording in the application layer (PR #25, merged).
 - [x] Extract pure FH disclosure expansion-state resolver into `src/fh-disclosure-state.js`; preserve manual clinician override precedence and automatic expansion behaviour (PR #26, merged).
-- [ ] Extract pure system/light/dark appearance resolution into `src/theme-appearance.js`; retain theme DOM updates, local-storage handling and media-query listeners in the app (PR #28, in progress).
+- [x] Extract pure system/light/dark appearance resolution into `src/theme-appearance.js`; retain theme DOM updates, local-storage handling and media-query listeners in the app (PR #28, merged).
+- [ ] Extract the pure finite-number display formatter into `src/clinical-number-formatting.js`; retain input validation, clinical thresholds and surrounding recommendation wording in the app.
 - Keep presentation strings and DOM mutation out of clinical decision functions.
 - Return structured decision objects with explicit status, recommendation, rationale, caveat and source key.
 - Preserve exact decimal comparison and missing-data behaviour.
@@ -119,4 +120,4 @@ The exact split should follow real dependency boundaries found during extraction
 - The architecture document and source register accurately describe the new structure.
 - Independent review of high-risk clinical modules is complete before claiming improved clinical assurance.
 
-The first recommended extraction is the static SG-FRS data table and pure scoring functions. Do not attempt a wholesale rewrite.
+The initial SG-FRS scoring extraction is complete. Continue with small, independently testable helpers; do not attempt a wholesale rewrite.
