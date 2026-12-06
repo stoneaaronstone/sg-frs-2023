@@ -83,7 +83,17 @@ The v1.9.4 release evidence above remains historical and is not rewritten. After
 
 These follow-up commits changed documentation and issue-form handling; they did not change the v1.9.4 application calculation code. The deployed application source remains commit `251c8451de376c368d57f6896c9c8b5386d0a591`. The 224-test result is repository regression evidence, not an independent clinical validation result.
 
-## 6. Post-deployment manual verification status
+## 6. Accessibility candidate verification
+
+Candidate PR #12 adds three static accessibility assertions and a pinned axe-core Playwright scan. On candidate commit `80b1bebdea82fdb60fbf51b765a71c5ee32dc175`, workflow [47629148384](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47629148384) succeeded:
+
+- Node.js regression suite: 227 passed, 0 failed, 0 skipped.
+- Chromium browser smoke test: passed.
+- axe-core WCAG 2.0/2.1/2.2 A/AA scan: zero violations in the initial application, TG fibrate decision and Share dialog scenarios.
+
+The first scan exposed one serious 4.34:1 contrast issue in the endpoint note, which was corrected in the candidate. These scans are automated checks of three states only. They do not replace keyboard-only, screen-reader, zoom/reflow, dark-theme state-by-state or real-device testing. The candidate changes are not part of deployed `main` until reviewed and merged.
+
+## 7. Post-deployment manual verification status
 
 The post-merge automated Chromium smoke test passed and the Pages deployment workflow succeeded. A fresh, recorded manual acceptance matrix has **not** been completed for the deployed application. Verify and record:
 
@@ -98,7 +108,7 @@ The post-merge automated Chromium smoke test passed and the Pages deployment wor
 
 Record device model, OS, browser, date and commit SHA. Do not infer device coverage from a passing automated workflow. v1.9.4 was formally published on 6 December 2026: [tag](https://github.com/stoneaaronstone/sg-frs-2023/tree/v1.9.4), [GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.4). The full manual desktop/mobile/PWA acceptance matrix remains outstanding. A preliminary source-level WCAG 2.2 review and hazard register are now documented in [accessibility-audit.md](./accessibility-audit.md) and [clinical-hazard-analysis.md](./clinical-hazard-analysis.md); neither is a conformance certification or completed clinical risk-management file.
 
-## 7. Explicit limitations
+## 8. Explicit limitations
 
 The project does not claim:
 - Exhaustive testing of every possible patient combination or clinical context.
