@@ -20,6 +20,12 @@ async function exercisePage(path, isPreview) {
       `${path}: initial render must not show the calculation-error banner`);
 
     if (!isPreview) {
+      await page.locator("#sharedCurrentAge").fill("17");
+      assert.equal(await page.locator("#sharedCurrentAge").getAttribute("aria-invalid"), "true",
+        `${path}: out-of-range shared age must be exposed programmatically`);
+      await page.locator("#sharedCurrentAge").fill("40");
+      assert.equal(await page.locator("#sharedCurrentAge").getAttribute("aria-invalid"), null,
+        `${path}: corrected shared age must clear aria-invalid`);
       await page.locator("#ldlInput").fill("0.1");
       assert.equal(await page.locator("#ldlInput").getAttribute("aria-invalid"), "true",
         `${path}: invalid LDL-C must be exposed programmatically`);
