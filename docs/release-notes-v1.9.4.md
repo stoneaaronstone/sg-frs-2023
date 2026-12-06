@@ -43,6 +43,7 @@ v1.9.4 is a clinical-safety and workflow-maintenance release. It tightens renal-
 - Responsive clinical sections and existing full-width TG / LDL-C layouts are retained.
 - PWA cache version is incremented to v40 to ensure clients can receive the updated application.
 - Preview service-worker cache version is incremented independently; its offline shell now precaches the manifest and all linked icon assets using matching request URLs, including the maskable icon.
+- When both current and proposed statins are renal-relevant, a read-only current-regimen CrCl summary remains below the existing dose while the single patient CrCl calculator appears before the proposed dose selector.
 - The privacy notice now explains that the QR service receives only the public application URL, not calculator values or patient summaries.
 
 ## Verification
