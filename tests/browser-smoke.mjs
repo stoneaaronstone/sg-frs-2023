@@ -163,6 +163,63 @@ async function exerciseClinicalPathwayPrecedence() {
   }
 }
 
+async function exerciseBoxAEnhancerInteraction() {
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+
+  try {
+    await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "load" });
+    await page.waitForFunction(() => document.getElementById("riskOutput")?.textContent.trim() === "Incomplete");
+
+    // Male, Chinese, age 50–54, TC >=7.3, HDL <1.0, non-smoker,
+    // untreated SBP <120 gives a reproducible 5% SG-FRS result.
+    await page.locator('#sexGroup [data-val="male"]').click();
+    await page.locator('#ethnicityGroup [data-val="Chinese"]').click();
+    await page.locator("#sharedCurrentAge").fill("52");
+    await page.locator("#tcSelect").selectOption("4");
+    await page.locator("#hdlSelect").selectOption("3");
+    await page.locator('#smokeGroup [data-val="non-smoker"]').click();
+    await page.locator("#sbpSelect").selectOption("0");
+    await page.locator('#bpTxGroup [data-val="untreated"]').click();
+
+    await page.waitForFunction(() =>
+      document.getElementById("riskOutput")?.textContent.trim() === "5%" &&
+      document.getElementById("rxPathwayLabel")?.textContent.includes("SG-FRS 5–<10%")
+    );
+    assert.equal(await page.locator("#rxIntensityPill").innerText(), "Lifestyle + review",
+      "borderline 5% pathway without enhancers should remain lifestyle-led");
+    const baselineRisk = await page.locator("#riskOutput").innerText();
+    const enhancer = page.locator(".enh-chk").first();
+
+    await enhancer.check();
+    await page.waitForFunction(() =>
+      document.getElementById("rxIntensityPill")?.textContent.trim() === "Risk-benefit discussion"
+    );
+    assert.match(await page.locator("#rxHeadline").innerText(), /Discuss Statin with Risk Enhancers/i,
+      "selecting a Box A enhancer should update the borderline recommendation headline");
+    assert.equal(await page.locator("#enhancerCountPill").innerText(), "1 Selected");
+    assert.equal(await page.locator("#riskOutput").innerText(), baselineRisk,
+      "selecting an enhancer must not alter the numerical SG-FRS risk");
+
+    await enhancer.uncheck();
+    await page.waitForFunction(() =>
+      document.getElementById("rxIntensityPill")?.textContent.trim() === "Lifestyle + review"
+    );
+    assert.match(await page.locator("#rxHeadline").innerText(), /Lifestyle and Risk Review/i,
+      "clearing the last Box A enhancer should restore the lifestyle-led recommendation");
+    assert.equal(await page.locator("#enhancerCountPill").innerText(), "0 Selected");
+    assert.equal(await page.locator("#riskOutput").innerText(), baselineRisk,
+      "clearing enhancers must leave the numerical SG-FRS risk unchanged");
+
+    assert.equal(await page.locator("#calculationErrorBanner").count(), 0,
+      "Box A selection and deselection must not trigger a calculation-error banner");
+    assert.deepEqual(pageErrors, [], "Box A interaction must not throw uncaught JavaScript errors");
+  } finally {
+    await page.close();
+  }
+}
+
 async function exerciseTriglycerideCrclDisclosure() {
   const page = await context.newPage();
   const pageErrors = [];
@@ -204,6 +261,7 @@ try {
   await exercisePage("/index.html", false);
   await exercisePage("/preview/v1.9.4/index.html", true);
   await exerciseClinicalPathwayPrecedence();
+  await exerciseBoxAEnhancerInteraction();
   await exerciseTriglycerideCrclDisclosure();
 } finally {
   await context.close();
