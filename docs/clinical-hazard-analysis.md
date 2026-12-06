@@ -3,12 +3,12 @@
 **Application:** SG-FRS-2023 Clinical Calculator  
 **Review date:** 6 December 2026  
 **PR #30 reviewed application evidence baseline:** `db5d8ee108b4cf36fb1d3385931be474de5384ee`  
-**Current main commit (after PR #37):** `edfbf4be0a70699e74d01343b88c470b2b60490b`  
+**Current main commit (after PR #37):** `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa`  
 **Status:** Initial engineering-led hazard register for independent clinical review; **not a completed ISO 14971 risk-management file**.
 
 ## Current repository context
 
-The documentation-only PR #32 updated README evidence references and did not alter application code or clinical pathways. Post-merge regression, Chromium smoke, nine-scenario axe scan and Pages deployment passed for current `main` commit `27cbf8dd2bfe0f9cf3aeea73c1286c72d8d5f299` (regression [47642447394](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47642447394); deployment [47642447355](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47642447355)). This does not constitute clinical review or acceptance testing.
+PR #35 reconciled the post-release handover documentation; it did not alter application code or clinical pathways. The current `main` commit is `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa`. Its post-merge regression, Chromium smoke, nine-scenario axe scan and Pages deployment all passed (regression [47646438950](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438950); deployment [47646438887](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438887)). This does not constitute clinical review or acceptance testing.
 
 ## 1. Purpose and boundaries
 
