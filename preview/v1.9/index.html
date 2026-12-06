@@ -2223,7 +2223,7 @@
     }
 
     renalBox.className = "renal-box " + renalClass;
-    renalBox.innerHTML = renalHtml;
+    renderClinicalMessageAsText(renalBox, renalHtml);
     renalBox.hidden = !drug && !hasCurrentRegimenStatin;
 
     doseSelect.disabled = Boolean(drug && (interactionRule.blocked || doses.length === 0));
