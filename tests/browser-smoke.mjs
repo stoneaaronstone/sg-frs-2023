@@ -346,7 +346,7 @@ async function exerciseRosuvastatinCrClLiveRevalidation() {
     const initialDoses = await page.locator("#treatmentDose option").evaluateAll((options) =>
       options.map((option) => ({ value: option.value, label: option.textContent.trim() }))
     );
-    const dose40 = initialDoses.find((option) => /^40(?:\\.0)?\\s*mg/i.test(option.label));
+    const dose40 = initialDoses.find((option) => /^40(?:\.0)?\s*mg/i.test(option.label));
     assert.ok(dose40, "40 mg rosuvastatin should remain provisionally selectable when CrCl is unknown");
     assert.equal(await page.locator("#treatmentDose").isDisabled(), false,
       "unknown CrCl must not gatekeep the clinician's rosuvastatin dose selection");
