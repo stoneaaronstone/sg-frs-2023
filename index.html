@@ -2363,7 +2363,8 @@
       if (linkedStatin) candidates.push({ statin: linkedStatin, label: "Selected statin" });
     }
 
-    // This quick-check is limited to selected ACE Supplement 1 entries; this is not confirmation that no interaction exists.\n    // Display only interactions explicitly listed for the selected statin–medicine
+    // This quick-check is limited to selected ACE Supplement 1 entries; this is not confirmation that no interaction exists.
+    // Display only interactions explicitly listed for the selected statin–medicine
     // pair in the ACE interaction table. No generic "no entry" or speculative
     // interaction warnings are shown for unmatched combinations.
     const matchedCandidates = candidates.map((candidate) => ({
@@ -2616,7 +2617,8 @@
     let doses = drug ? (STATIN_DOSE_OPTIONS[currentStatinIntensity]?.[drug] || []) : [];
     if (pitava) doses = pitavastatinDoseOptionsForCrCl(crclValid ? state.crcl : null, crclValid ? crclExact : null);
     if (dialysisDependent && pitava) doses = doses.filter((dose) => Number.parseFloat(dose) <= 2);
-    // No CrCl entered: do not force renal testing or block the intensity pathway when no renal impairment is known.\n    // CrCl is optional when unknown. Enforce known rosuvastatin contraindication
+    // No CrCl entered: do not force renal testing or block the intensity pathway when no renal impairment is known.
+    // CrCl is optional when unknown. Enforce known rosuvastatin contraindication
     // and dose cap in the selector; show non-contraindicating renal cautions separately.
     if (prava) {
       doses = ["10 mg once daily (renal-impairment starting dose)","40 mg once daily (moderate-intensity dose; not the renal starting dose)"];
@@ -2687,7 +2689,7 @@
         renalHtml = "<strong>Contraindication:</strong> CrCl &lt;30 mL/min — ACE Supplement 1 lists rosuvastatin as contraindicated. No rosuvastatin dose options are offered when this CrCl is entered. Select an alternative only after checking its renal dosing and current Singapore product information; seek specialist / pharmacy advice where appropriate.";
       } else if (state.crclBand === "30to59") {
         renalClass = "warn";
-        renalHtml = "<strong>Rosuvastatin renal dose cap:</strong> CrCl 30–59 mL/min — ACE Supplement 1 advises not to use doses above 20 mg/day (maximum dose 20 mg/day). Doses above 20 mg/day are not offered.";
+        renalHtml = "<strong>Rosuvastatin renal dose cap:</strong> CrCl 30–59 mL/min — ACE Supplement 1 advises not to use doses above 20 mg/day (maximum dose of 20 mg/day). Doses above 20 mg/day are not offered.";
       } else if (!rosuvastatin40Selected) {
         renalClass = "pending";
         renalHtml = "<strong>Rosuvastatin renal assessment:</strong> CrCl ≥60 mL/min. The renal restriction does not cap the dose at 20 mg/day; 20 mg and 40 mg are available when supported by the treatment-intensity pathway. For Asian patients, the additional 40 mg caution appears only if 40 mg is selected.";
