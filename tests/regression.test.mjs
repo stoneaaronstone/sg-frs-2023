@@ -1831,7 +1831,7 @@ test("proposed pitavastatin keeps options when CrCl is unassessed and applies kn
   }
   const unassessed = run(null, null);
   assert.equal(unassessed.elements.treatmentDoseCard.hidden, false);
-  assert.deepEqual(unassessed.doseOptions, ["", "1 mg once daily", "2 mg once daily", "4 mg once daily (only if CrCl >60 mL/min)"], "unassessed CrCl must not gate clinician dose selection");
+  assert.deepEqual(unassessed.doseOptions, ["", "1 mg once daily", "2 mg once daily", "4 mg once daily (renal status unassessed; verify before prescribing)"], "unassessed CrCl must not gate clinician dose selection");
   assert.equal(unassessed.elements.treatmentDose.disabled, false);
   assert.match(unassessed.elements.treatmentDoseStatus.textContent, /CrCl not entered: dose options remain available without applying renal restrictions/i);
   assert.equal(unassessed.elements.treatmentDosePill.textContent, "Renal function not entered");
@@ -1939,7 +1939,7 @@ test("pitavastatin CrCl 15–29 mL/min remains within the ACE 15–60 renal dosi
   }
   const belowBand = evaluate(14.999);
   assert.doesNotMatch(belowBand.ldlDecisionOutput.innerHTML, /dose review required/);
-  assert.match(belowBand.treatmentStrategyOutput.innerHTML, /increase pitavastatin from 1 mg to 2 mg/i);
+  assert.match(belowBand.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 1 mg to 2 mg/i);
   assert.match(belowBand.ldlDecisionOutput.innerHTML, /CrCl below 15 mL\/min is outside the ACE Supplement 1 dosing band/);
 });
 
@@ -2159,7 +2159,7 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
 test("pitavastatin dose options follow the ACE CrCl 15–60 mL/min band inclusively", () => {
   const { functions } = loadFunctions(["decimalToFraction", "compareFractionToInteger", "pitavastatinDoseOptionsForCrCl"]);
   const options = (value) => JSON.stringify(functions.pitavastatinDoseOptionsForCrCl(value));
-  assert.equal(options(null), JSON.stringify(["1 mg once daily", "2 mg once daily", "4 mg once daily (only if CrCl >60 mL/min)"]));
+  assert.equal(options(null), JSON.stringify(["1 mg once daily", "2 mg once daily", "4 mg once daily (renal status unassessed; verify before prescribing)"]));
   assert.equal(options(14.999), JSON.stringify(["1 mg once daily", "2 mg once daily", "4 mg once daily (CrCl below ACE band; verify GFR / product information)"]));
   assert.equal(options(15), JSON.stringify(["1 mg once daily", "2 mg once daily"]));
   assert.equal(options(29.999), JSON.stringify(["1 mg once daily", "2 mg once daily"]));
@@ -3465,7 +3465,7 @@ test("pitavastatin renal boundaries use exact CrCl fractions in dose selection a
   assert.equal(band(60, functions.decimalToFraction("60")), "15to60");
   assert.equal(band(60, functions.decimalToFraction("60.000000000000001")), "gt60");
   assert.deepEqual(Array.from(doses(null)), [
-    "1 mg once daily", "2 mg once daily", "4 mg once daily (only if CrCl >60 mL/min)"
+    "1 mg once daily", "2 mg once daily", "4 mg once daily (renal status unassessed; verify before prescribing)"
   ]);
   assert.deepEqual(Array.from(doses(15, functions.decimalToFraction("14.9999999999999999"))), []);
   assert.deepEqual(Array.from(doses(15, functions.decimalToFraction("15"))), [
@@ -3512,7 +3512,7 @@ test("pitavastatin optimisation honours exact CrCl values when Number rounding c
   assert.match(justBelow15.ldlDecisionOutput.innerHTML, /shown at clinician discretion without applying a CrCl-based dose cap/i);
 
   const exactly60 = evaluate(60, "60", 2);
-  assert.doesNotMatch(exactly60.treatmentStrategyOutput.innerHTML, /increase pitavastatin from 2 mg to 4 mg/i);
+  assert.doesNotMatch(exactly60.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 2 mg to 4 mg/i);
 
   const justAbove60 = evaluate(60, "60.000000000000001", 2);
   assert.match(justAbove60.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 2 mg to 4 mg/i);
