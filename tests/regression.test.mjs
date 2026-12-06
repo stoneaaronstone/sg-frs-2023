@@ -817,11 +817,11 @@ test("dialysis status is treated as CKD for pathway routing and FH/DM risk asses
   const start = inlineScript.indexOf("function renderUnsafe()");
   const end = inlineScript.indexOf("function render()", start);
   const renderSource = inlineScript.slice(start, end);
-  assert.match(renderSource, /const dialysisDependent = Boolean\(document\.getElementById\("ckdDialysis"\)\?\.checked\)/);
-  assert.match(renderSource, /const ckdPathway = Boolean\(state\.excl\.ckd \|\| dialysisDependent\)/);
   const exclusionStart = inlineScript.indexOf("function renderExclusionStatus(");
   const exclusionEnd = inlineScript.indexOf("function renderUnsafe()", exclusionStart);
   const exclusionSource = inlineScript.slice(exclusionStart, exclusionEnd);
+  assert.match(exclusionSource, /const dialysisDependent = Boolean\(document\.getElementById\("ckdDialysis"\)\?\.checked\)/);
+  assert.match(exclusionSource, /const ckdPathway = Boolean\(state\.excl\.ckd \|\| dialysisDependent\)/);
   assert.match(exclusionSource, /if \(ckdPathway\) activeExcls\.push\("CKD"\)/);
   assert.match(renderSource, /else if \(ckdPathway\)/);
   assert.match(renderSource, /const dmComplicated = document\.getElementById\("dmAdditionalRisk"\)\.checked \|\| ckdPathway/);
