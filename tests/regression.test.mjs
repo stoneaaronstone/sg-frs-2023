@@ -2608,14 +2608,14 @@ test("historical LDL-C field displays inline validation only for a non-empty inv
   assert.match(html, /class="error-text" id="fhUntreatedLdlError"/);
   const errorClasses = new Set();
   const fields = {
-    fhUntreatedLdl: { value: "20.1", setAttribute() {}, removeAttribute() {} },
+    fhUntreatedLdl: { value: "20.1", getAttribute() { return null; }, setAttribute() {}, removeAttribute() {} },
     fhHistoricalUntreated: { checked: false },
     fhFamily: { value: "" }, fhClinical: { value: "" }, fhPhysical: { value: "" },
     fhGenetic: { checked: false },
     fhUntreatedLdlError: { classList: { toggle: (name, on) => on ? errorClasses.add(name) : errorClasses.delete(name) } },
     fhScoreResult: { textContent: "" }, fhScorePill: { textContent: "" }
   };
-  const { functions } = loadFunctions(["syncAriaInvalid", "calculateDLCN", "updateDLCNDisplay"], {
+  const { functions } = loadFunctions(["syncAriaInvalid", "syncErrorDescription", "calculateDLCN", "updateDLCNDisplay"], {
     document: { getElementById: id => fields[id] }, ldlTreatmentStatus: "treated"
   });
   functions.updateDLCNDisplay();
@@ -3967,11 +3967,11 @@ test("renal guidance distinguishes unassessed renal function from established im
 test("dialysis-state transitions invalidate previously entered CrCl", () => {
   const state = { crcl: 48.5, crclBand: "30to59", crclSource: "manual", crclExact: "97/2" };
   const fields = {
-    crclInput: { value: "48.5", setAttribute() {}, removeAttribute() {} },
+    crclInput: { value: "48.5", getAttribute() { return null; }, setAttribute() {}, removeAttribute() {} },
     crclError: { classList: { remove() {} } },
     crclStaleNotice: { hidden: true }
   };
-  const { functions } = loadFunctions(["syncAriaInvalid", "invalidateCrclForDialysisTransition"], {
+  const { functions } = loadFunctions(["syncAriaInvalid", "syncErrorDescription", "invalidateCrclForDialysisTransition"], {
     state,
     document: { getElementById: (id) => fields[id] || null }
   });
@@ -4177,4 +4177,21 @@ test("syncAriaInvalid adds and removes the programmatic invalid state", () => {
   assert.equal(attributes.has("aria-invalid"), false);
   functions.syncAriaInvalid(null, true);
   assert.equal(attributes.has("aria-invalid"), false);
+});
+
+
+test("syncErrorDescription adds and removes only the requested description ID", () => {
+  const attributes = new Map([["aria-describedby", "existingHelp"]]);
+  const element = {
+    getAttribute: name => attributes.get(name) ?? null,
+    setAttribute: (name, value) => attributes.set(name, value),
+    removeAttribute: name => attributes.delete(name)
+  };
+  const { functions } = loadFunctions(["syncErrorDescription"]);
+  functions.syncErrorDescription(element, "validationError", true);
+  assert.equal(attributes.get("aria-describedby"), "existingHelp validationError");
+  functions.syncErrorDescription(element, "validationError", false);
+  assert.equal(attributes.get("aria-describedby"), "existingHelp");
+  functions.syncErrorDescription(element, "existingHelp", false);
+  assert.equal(attributes.has("aria-describedby"), false);
 });
