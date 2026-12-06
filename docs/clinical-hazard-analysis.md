@@ -2,7 +2,7 @@
 
 **Application:** SG-FRS-2023 Clinical Calculator  
 **Review date:** 6 December 2026  
-**Reviewed baseline:** main `8b59d52dba93b026d8d9d20bc2f3318e1eb8d8aa`  
+**Current engineering evidence baseline:** main `db5d8ee108b4cf36fb1d3385931be474de5384ee`  
 **Status:** Initial engineering-led hazard register for independent clinical review; **not a completed ISO 14971 risk-management file**.
 
 ## 1. Purpose and boundaries
@@ -31,7 +31,7 @@ No real-world incident-rate or probability dataset is available. Therefore this 
 
 ## 3. Risk-control verification evidence
 
-The current main baseline has automated regression evidence (224 Node tests passed, zero failed) and a successful Chromium browser smoke test. Those tests provide evidence for selected encoded rules and states; they do not establish clinical validity, real-world probability, usability effectiveness or acceptable residual risk.
+The current main baseline has automated regression evidence (266 Node tests passed, zero failed), a successful Chromium browser smoke test, and a nine-scenario axe-core scan with zero reported violations in those scenarios. These are bounded engineering checks, not clinical validation or evidence of acceptable residual risk. Those tests provide evidence for selected encoded rules and states; they do not establish clinical validity, real-world probability, usability effectiveness or acceptable residual risk.
 
 The source-to-rule register is maintained in [SOURCES.md](../SOURCES.md). The validation record is maintained in [validation.md](./validation.md). The manual clinician and usability protocol is in [clinical-review-and-usability-plan.md](./clinical-review-and-usability-plan.md).
 
@@ -48,3 +48,10 @@ The source-to-rule register is maintained in [SOURCES.md](../SOURCES.md). The va
 ## 5. Governance statement
 
 This is a preliminary hazard-identification exercise. It is not an ISO 14971-compliant risk-management report, does not establish regulatory classification, and does not certify that the application is safe for independent clinical use. An appropriate clinical governance owner must review and approve the risk controls before any institutional deployment decision.
+
+
+## 6. Post-merge engineering controls and remaining hazards
+
+PR #30 (merged at main commit `db5d8ee108b4cf36fb1d3385931be474de5384ee`) improves programmatic validation-error associations, invalid-state announcements and selected dark-theme contrast states. Its automated evidence is recorded in [validation.md](./validation.md) and [accessibility-audit.md](./accessibility-audit.md).
+
+These changes reduce selected interface risks but do not close the usability/accessibility hazards in this register. In particular, live-region usefulness, keyboard focus order, dialog focus management, zoom/reflow, actual assistive-technology behaviour and installed-PWA update behaviour still require manual testing. Independent clinician and pharmacist review, source-derived independent case review, formal structured desktop/mobile acceptance and post-adoption incident/near-miss monitoring remain outstanding. No residual risk is declared acceptable by this engineering update.
