@@ -17,7 +17,7 @@ This document describes what the automated suite exercises and what remains outs
 | FH state transitions | Negative assessment invalidation when source inputs change; possible / probable / definite DLCN results route to FH treatment while assessment is pending; targets appear only for active FH pathway; confirmed diagnosis is not silently cleared |
 | FH disclosure workflow | High Risk confirmed-FH selection does not auto-expand DLCN; FH target-risk panel remains independently available; severe LDL-C still auto-expands DLCN when FH is not confirmed; explicit manual disclosure remains available |
 | MOH GAC | Current and historical LDL-C thresholds, report verification, referral documentation and subsidy caveats |
-| LDL-C treatment | Target precedence, treatment status, current versus historical LDL-C, statin intensity and ezetimibe prompts; prominent medication-plan placement before treatment options and clinical guidance; same-statin dose-floor enforcement; matched atorvastatin 40 mg / rosuvastatin 20 mg and atorvastatin 80 mg / rosuvastatin 40 mg alternatives; ezetimibe at the applicable statin ceiling; pathway-specific PCSK9 / inclisiran escalation |
+| LDL-C treatment | Target precedence, treatment status, current versus historical LDL-C, statin intensity and ezetimibe prompts; prominent medication-plan placement before treatment options and clinical guidance; same-statin dose-floor enforcement; rosuvastatin 20-to-40 mg escalation where clinically appropriate; matched atorvastatin 40 mg / rosuvastatin 20 mg and atorvastatin 80 mg / rosuvastatin 40 mg alternatives; ezetimibe at the applicable statin ceiling; pathway-specific PCSK9 / inclisiran escalation |
 | Renal / medication safety | Cockcroft–Gault arithmetic, CrCl-card relocation and auto-expansion when renal-sensitive current or proposed statins are selected, including rosuvastatin, exact decimal CrCl boundaries, pitavastatin limits, rosuvastatin limits, dialysis handling, fenofibrate limits and selected interactions |
 | Triglycerides | >4.5 and ≥10 mmol/L boundaries, previous pancreatitis, secondary-cause review, fasting-status wording and Healthier SG referral prompts |
 | UI / accessibility | Duplicate IDs, broken label / ARIA references, unnamed buttons, missing image alt text, conditional visibility and focus behaviour |
@@ -67,7 +67,7 @@ Record device model, OS, browser, date and commit SHA when these checks are perf
 
 ## 5. Release evidence
 
-The latest passing regression run for code commit `32e3969c90703038f6619a6afa9471d482e5bac4` is [GitHub Actions run 47600443665](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47600443665): 210 passed, 0 failed, 0 skipped on Node.js 24. This is automated regression evidence only; browser/device testing and independent clinician sign-off remain separate release gates.
+The latest passing regression run for code commit `1532bb7a4b6a2489d5c972b4d89d52402260c4d2` is [GitHub Actions run 47600888607](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47600888607): 210 passed, 0 failed, 0 skipped on Node.js 24. This is automated regression evidence only; browser/device testing and independent clinician sign-off remain separate release gates.
 
 ## 6. Explicit limitations
 
@@ -82,4 +82,4 @@ The project does not claim:
 Automated verification is necessary but insufficient for clinical deployment. Use current primary sources, exact product information and professional judgement for every patient.
 
 
-The current candidate regression run on 6 December 2026 exercises 209 tests with 209 passing, 0 failing and 0 skipped. The suite includes explicit tests that unassessed CrCl does not gate rosuvastatin or pitavastatin options or pitavastatin optimisation, while known renal bands remain enforced. These remain automated DOM / source tests, not a substitute for manual browser verification.
+The current candidate regression run on 6 December 2026 exercises 210 tests with 210 passing, 0 failing and 0 skipped. The suite includes explicit tests that unassessed CrCl does not gate rosuvastatin or pitavastatin options or pitavastatin optimisation, while known renal bands remain enforced. These remain automated DOM / source tests, not a substitute for manual browser verification.
