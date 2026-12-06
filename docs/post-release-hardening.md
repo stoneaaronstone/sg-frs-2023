@@ -2,7 +2,7 @@
 
 **Application release:** v1.9.4 (published 6 December 2026; release tag unchanged)  
 **Exact PR #30 reviewed application commit:** `db5d8ee108b4cf36fb1d3385931be474de5384ee`  
-**Current main commit (after PR #35 documentation reconciliation):** `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa`  
+**Current main commit (after PR #39 in-app feedback footer):** `1a020197fe622016fd904f3c704ca177225014e2`  
 **Merged PR:** [#30 — accessibility validation and contrast remediation](https://github.com/stoneaaronstone/sg-frs-2023/pull/30)
 
 ## What changed
@@ -31,7 +31,7 @@ The deployment workflow reran regression tests before publishing. This is eviden
 
 ## Subsequent post-release changes and current-main verification
 
-The exact PR #30 accessibility remediation evidence above remains tied to application commit `db5d8ee108b4cf36fb1d3385931be474de5384ee`. PRs #31–#35 updated documentation only. PR #36 changed the Share dialog QR implementation to inline SVG without changing clinical logic; PR #37 changed only the Pages deployment workflow. Current `main` is `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa`. Its post-merge Node regression, Chromium smoke test and nine-scenario axe scan passed in [workflow 47646438950](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438950). GitHub Pages deployment succeeded from the same commit in [workflow 47646438887](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438887).
+The exact PR #30 accessibility remediation evidence above remains tied to application commit `db5d8ee108b4cf36fb1d3385931be474de5384ee`. PRs #31–#35 updated documentation only. PR #36 changed the Share dialog QR implementation to inline SVG without changing clinical logic; PR #37 changed only the Pages deployment workflow. Current `main` is `1a020197fe622016fd904f3c704ca177225014e2`. PR #39 added an accessible in-app footer linking to the structured feedback form and source repository, with synthetic-data-only privacy guidance; it bumped the service-worker cache to v53 and added regression/browser-smoke coverage. No clinical calculations, thresholds, treatment pathways or recommendations changed. The post-merge Node regression, Chromium smoke test and nine-scenario axe scan passed in [workflow 47647366257](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47647366257). GitHub Pages deployment succeeded from the same commit in [workflow 47647366300](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47647366300).
 
 ## Remaining work — not completed
 
@@ -58,3 +58,8 @@ See [validation](./validation.md), [accessibility audit](./accessibility-audit.m
 ## PR #36–#37 post-release evidence update
 
 PR #36 replaced the remote QR-image request with a locally rendered inline SVG encoding only the public application URL. Regression and Chromium smoke coverage checks that the QR SVG is present and that no third-party QR-provider request is made. The privacy notice now reflects this implementation. PR #37 resolved duplicate Pages artifact selection by using a unique `github-pages-${run_id}-${run_attempt}` artifact name and configuring deployment to consume that exact artifact. Post-merge Pages deployment [47645685580](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47645685580) succeeded on main commit `edfbf4be0a70699e74d01343b88c470b2b60490b`; artifact `github-pages-47645685580-1` was confirmed. Regression workflow [47645685557](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47645685557) completed successfully: 266 Node tests, Chromium smoke and the nine-scenario axe scan passed. No clinical logic changed. This remains automated evidence only.
+
+
+## PR #39 — in-app feedback footer and final deployment evidence
+
+PR #39 adds a visible footer with the structured clinical feedback form and repository links. The notice directs users to submit synthetic examples only and not to include patient-identifiable or confidential information. Footer links remain available in the static app shell; submitting feedback requires network access. The service-worker cache is v53. Node regression (266 tests), Chromium smoke and the nine-scenario axe scan passed in [workflow 47647366257](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47647366257). GitHub Pages deployment [47647366300](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47647366300) succeeded from exact main commit `1a020197fe622016fd904f3c704ca177225014e2`. This is automated engineering evidence, not manual accessibility, clinical or device acceptance.
