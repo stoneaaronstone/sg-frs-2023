@@ -2793,7 +2793,7 @@ test("TG fenofibrate pathway applies ACE statin precautions without importing th
   const tgStart = inlineScript.indexOf("function updateTriglycerideDecision()");
   const tgEnd = inlineScript.indexOf("function updateCurrentStatinDoseOptions", tgStart);
   const tgSource = inlineScript.slice(tgStart, tgEnd);
-  assert.match(tgSource, /ACE guidance:[\\s\\S]*?fenofibrate is preferred over gemfibrozil/i);
+  assert.match(tgSource, /ACE guidance:[\s\S]*?fenofibrate is preferred over gemfibrozil/i);
   assert.match(tgSource, /consider reducing or stopping it if clinically appropriate/i);
   assert.match(tgSource, /exact product-specific prescribing information for the fenofibrate dose/i);
   assert.match(tgSource, /If the statin is rosuvastatin, the ACE interaction table specifies a maximum rosuvastatin dose of 10 mg daily/i);
