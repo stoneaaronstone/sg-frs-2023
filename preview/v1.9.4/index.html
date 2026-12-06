@@ -2638,13 +2638,24 @@
     if (typeof ldlTreatmentStatus !== "undefined" && ldlTreatmentStatus === "treated" && hasCurrentRegimenStatin && Number.isFinite(currentDoseMgForChoice)) {
       if (drug === currentRegimenStatin) {
         doses = doses.filter((dose) => Number.parseFloat(dose) > currentDoseMgForChoice);
-      } else if (currentStatinIntensity === "high" &&
-        ((currentRegimenStatin === "atorvastatin" && drug === "rosuvastatin") ||
-         (currentRegimenStatin === "rosuvastatin" && drug === "atorvastatin"))) {
-        const equivalentDose = currentRegimenStatin === "atorvastatin"
-          ? (currentDoseMgForChoice >= 80 ? 40 : 20)
-          : (currentDoseMgForChoice >= 40 ? 80 : 40);
-        doses = doses.filter((dose) => Number.parseFloat(dose) >= equivalentDose);
+      } else {
+        // Switching statins must preserve at least the recorded intensity tier for
+        // every agent, not only the atorvastatin/rosuvastatin high-intensity pair.
+        // Moderate-intensity alternatives remain available across the full listed
+        // moderate-intensity formulary; high-intensity switching uses matched doses.
+        const tierRank = { none: 0, moderate: 1, high: 2 };
+        const currentTier = getRecordedStatinIntensity(currentRegimenStatin, currentDoseMgForChoice);
+        doses = doses.filter((dose) =>
+          tierRank[getRecordedStatinIntensity(drug, dose)] >= tierRank[currentTier]
+        );
+        if (currentStatinIntensity === "high" &&
+          ((currentRegimenStatin === "atorvastatin" && drug === "rosuvastatin") ||
+           (currentRegimenStatin === "rosuvastatin" && drug === "atorvastatin"))) {
+          const equivalentDose = currentRegimenStatin === "atorvastatin"
+            ? (currentDoseMgForChoice >= 80 ? 40 : 20)
+            : (currentDoseMgForChoice >= 40 ? 80 : 40);
+          doses = doses.filter((dose) => Number.parseFloat(dose) >= equivalentDose);
+        }
       }
     }
     if (interactionRule.blocked) {
