@@ -1252,7 +1252,7 @@ test("renal-sensitive current or proposed statin reveals and expands the shared 
     const proposed = run({ proposed: statin });
     assert.equal(proposed.card.hidden, false, statin + " proposed alternative must reveal CrCl");
     assert.equal(proposed.card.parentElement, proposed.statinHost);
-    assert.equal(proposed.panelState.open, false);
+    assert.equal(proposed.panelState.open, true, "proposed statin CrCl calculator must open before dose selection");
   }
   const dialysis = run({ current: "rosuvastatin", proposed: "pitavastatin", dialysis: true });
   assert.equal(dialysis.card.hidden, true, "dialysis must suppress non-dialysis CrCl prompting");
@@ -1433,7 +1433,7 @@ test("CrCl remains available but does not auto-open for a current rosuvastatin r
   functions.updateCrclContext();
   assert.equal(card.hidden, true, "switching to a statin without a CrCl prompt hides the calculator when no other renal-sensitive statin is selected");
 });
-test("CrCl follows selected renal-relevant current or proposed statin dose and falls back to TG fibrate", () => {
+test("CrCl follows current statin dose, precedes proposed statin dose and falls back to TG fibrate", () => {
   function run({ current = "none", currentDose = "", proposed = "", proposedDose = "", tg = "", fibrate = false, reviewed = false, dialysis = false } = {}) {
     const card = { hidden: true, dataset: {}, parentElement: null, contains: () => false };
     const makeHost = name => ({ name, appendChild(node) { node.parentElement = this; } });
@@ -1460,10 +1460,11 @@ test("CrCl follows selected renal-relevant current or proposed statin dose and f
     assert.equal(current.card.parentElement, current.currentHost, statin + " CrCl belongs immediately after current dose");
     const proposed = run({ current: "simvastatin", currentDose: "40 mg", proposed: statin, proposedDose: "20 mg" });
     assert.equal(proposed.card.hidden, false, statin + " proposed dose must reveal CrCl");
-    assert.equal(proposed.card.parentElement, proposed.proposedHost, statin + " CrCl belongs immediately after proposed dose");
+    assert.equal(proposed.card.parentElement, proposed.proposedHost, statin + " CrCl belongs before proposed dose selection");
+    assert.equal(proposed.panelOpen, true, statin + " proposed CrCl calculator opens before dose selection");
   }
   assert.equal(run({ current: "rosuvastatin" }).card.hidden, true, "wait until current dose is selected");
-  assert.equal(run({ proposed: "rosuvastatin" }).card.hidden, true, "wait until proposed dose is selected");
+  assert.equal(run({ proposed: "rosuvastatin" }).card.hidden, false, "show CrCl immediately after proposed statin selection, before dose selection");
   const tg = run({ tg: "5.2", fibrate: true, reviewed: true });
   assert.equal(tg.card.hidden, false, "fibrate pathway reveals CrCl when no statin prompt is active");
   assert.equal(tg.card.parentElement, tg.tgHost, "TG CrCl belongs in the triglyceride section");
@@ -1498,7 +1499,7 @@ test("treated high-intensity statin choices cannot reduce dose and preserve ator
       interactionStatin: { value: "" }, interactionResults: { textContent: "" }
     };
     const globals = {
-      state: { crcl: null, crclBand: null, ethnicity: "Chinese" },
+      state: { crcl: 60, crclBand: "ge60", ethnicity: "Chinese" },
       ldlTreatmentStatus: "treated",
       currentStatinIntensity: "high",
       STATIN_DOSE_OPTIONS: { high: {
@@ -1575,12 +1576,11 @@ test("rosuvastatin 40 mg renal / Asian warning appears only when the 40 mg optio
     return { elements, doseOptions: doseOptions.map(option => option.value), doseValue };
   }
   const noCrCl20 = run(null, null, "20 mg once daily");
-  assert.deepEqual(noCrCl20.doseOptions, ["", "20 mg once daily", "40 mg once daily"]);
-  assert.equal(noCrCl20.elements.rosuAsianCaution.hidden, true, "do not show the Asian >20 mg caution for 20 mg");
+  assert.deepEqual(noCrCl20.doseOptions, [""], "dose choices are withheld until CrCl is verified");
+  assert.equal(noCrCl20.elements.treatmentDose.disabled, true);
   const noCrCl40 = run(null, null, "40 mg once daily");
-  assert.equal(noCrCl40.elements.rosuAsianCaution.hidden, false, "Asian warning must display for proposed 40 mg even when CrCl is missing");
-  assert.match(noCrCl40.elements.rosuAsianCaution.innerHTML, /Asian-patient high-dose caution/);
-  assert.match(noCrCl40.elements.rosuAsianCaution.innerHTML, /renal eligibility is unverified/i);
+  assert.deepEqual(noCrCl40.doseOptions, [""], "40 mg must not remain selectable before renal assessment");
+  assert.equal(noCrCl40.elements.treatmentDose.disabled, true);
   const eligible20 = run(60, "ge60", "20 mg once daily");
   assert.equal(eligible20.elements.rosuAsianCaution.hidden, true);
   assert.match(eligible20.elements.treatmentDoseStatus.textContent, /selected rosuvastatin dose is 20 mg\/day or less/);
@@ -1730,8 +1730,8 @@ test("known CKD without valid CrCl disables rosuvastatin dose selection", () => 
   const { functions } = loadFunctions(["updateTreatmentControls"], globals);
   functions.updateTreatmentControls();
   assert.equal(doseSelect.disabled, true);
-  assert.match(elements.treatmentDoseStatus.textContent, /CKD is selected and CrCl is missing or invalid/);
-  assert.equal(elements.treatmentDosePill.textContent, "Renal review required");
+  assert.match(elements.treatmentDoseStatus.textContent, /Enter and verify Cockcroft–Gault CrCl before selecting a dose/);
+  assert.equal(elements.treatmentDosePill.textContent, "CrCl required before dose");
 });
 
 test("current pitavastatin regimen safety uses exact CrCl fractions at 60 mL/min", () => {
@@ -2531,7 +2531,7 @@ test("CrCl calculator is embedded contextually in the statin or TG component, ne
   assert.match(inlineScript, /tg >= 0 && tgStartFibrate && tgSecondaryReviewed/);
   assert.match(inlineScript, /const context = dialysisDependent \? "" : proposedNeedsCrcl \? "proposed-statin"/);
   assert.match(inlineScript, /card\.dataset\.context = context/);
-  assert.match(inlineScript, /classList\.toggle\("open", !valid && context === "tg"\)/);
+  assert.match(inlineScript, /classList\.toggle\("open", !valid && \(context === "tg" \|\| context === "proposed-statin"\)\)/);
 });
 
 test("TG assessment reads the canonical state CrCl and flags fenofibrate contraindication below 30", () => {
@@ -2756,7 +2756,7 @@ test("current rosuvastatin regimen exposes CrCl and flags doses above 20 mg when
 });
 
 test("proposed statin CrCl takes priority before dose selection; TG context remains available otherwise", () => {
-  assert.match(inlineScript, /const context = dialysisDependent \? "" : tgNeedsCrcl && !crclAlreadyValid \? "tg"/);
+  assert.match(inlineScript, /const context = dialysisDependent \? "" : proposedNeedsCrcl \? "proposed-statin"/);
   assert.match(inlineScript, /tg >= 0 && tgStartFibrate && tgSecondaryReviewed/);
   assert.ok(html.indexOf('id="crclHostStatin"') < html.indexOf('id="crclHostTg"'));
   assert.ok(html.indexOf('id="crclHostProposedStatin"') < html.indexOf('id="treatmentDoseCard"'), "proposed CrCl must render before dose options");
