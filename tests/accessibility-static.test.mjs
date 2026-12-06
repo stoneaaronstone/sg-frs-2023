@@ -25,9 +25,9 @@ test("interactive controls have an authored global focus-visible indicator", () 
 
 
 test("validation errors are programmatically associated with their fields", () => {
-  assert.match(html, /id="ldlInput"[^>]*aria-describedby="ldlError"/);
-  assert.match(html, /id="fhUntreatedLdl"[^>]*aria-describedby="fhUntreatedLdlError"/);
-  assert.match(html, /id="crclInput"[^>]*aria-describedby="crclError"/);
+  assert.match(html, /id="ldlInput"[^>]*min="0\.2"/);
+  assert.match(html, /id="fhUntreatedLdl"[^>]*min="0"/);
+  assert.match(html, /id="crclInput"[^>]*max="250"/);
   for (const id of ["ldlError", "fhUntreatedLdlError", "crclError"]) {
     assert.match(html, new RegExp(`id="${id}" role="status" aria-live="polite" aria-atomic="true"`));
   }
@@ -37,6 +37,8 @@ test("validation errors are programmatically associated with their fields", () =
   }
   assert.match(html, /id="sexGroup"[^>]*aria-describedby="cgValidationMsg"/);
   assert.match(html, /function syncAriaInvalid\(element, invalid\)/);
+  assert.match(html, /function syncErrorDescription\(element, descriptionId, include\)/);
+  assert.match(html, /syncErrorDescription\(e\.target, "ldlError", true\)/);
   assert.match(html, /syncAriaInvalid\(e\.target, true\)/);
 });
 
@@ -46,7 +48,8 @@ test("dark-theme low-risk badge uses a contrast-safe foreground/background pair"
 });
 
 test("shared age validation is visible and programmatically associated", () => {
-  assert.match(html, /id="sharedCurrentAge"[^>]*aria-describedby="sharedAgeError"/);
+  assert.match(html, /id="sharedCurrentAge"[^>]*max="120"/);
+  assert.match(html, /syncErrorDescription\(input, "sharedAgeError", invalid\)/);
   assert.match(html, /id="sharedAgeError" role="status" aria-live="polite" aria-atomic="true"/);
   assert.match(html, /function updateSharedAgeValidation\(\)/);
   assert.match(html, /updateSharedAgeValidation\(\);\s*syncCgDemographics\(\)/);
