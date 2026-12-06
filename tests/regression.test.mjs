@@ -819,7 +819,10 @@ test("dialysis status is treated as CKD for pathway routing and FH/DM risk asses
   const renderSource = inlineScript.slice(start, end);
   assert.match(renderSource, /const dialysisDependent = Boolean\(document\.getElementById\("ckdDialysis"\)\?\.checked\)/);
   assert.match(renderSource, /const ckdPathway = Boolean\(state\.excl\.ckd \|\| dialysisDependent\)/);
-  assert.match(renderSource, /if \(ckdPathway\) activeExcls\.push\("CKD"\)/);
+  const exclusionStart = inlineScript.indexOf("function renderExclusionStatus(");
+  const exclusionEnd = inlineScript.indexOf("function renderUnsafe()", exclusionStart);
+  const exclusionSource = inlineScript.slice(exclusionStart, exclusionEnd);
+  assert.match(exclusionSource, /if \(ckdPathway\) activeExcls\.push\("CKD"\)/);
   assert.match(renderSource, /else if \(ckdPathway\)/);
   assert.match(renderSource, /const dmComplicated = document\.getElementById\("dmAdditionalRisk"\)\.checked \|\| ckdPathway/);
   assert.match(renderSource, /const hasAdditionalRisk = dmPresent \|\| ckdPresent \|\| fhSmoking === "yes"/);
@@ -3774,12 +3777,12 @@ test("pending possible-or-higher DLCN FH is reflected in the exclusion status wi
     exclusionAlert: { innerHTML: "", textContent: "", classList: { add() {}, remove() {} } },
     ascvdSubtypePrompt: { hidden: true }
   };
-  const { functions } = loadFunctions(["renderUnsafe"], {
+  const { functions } = loadFunctions(["renderExclusionStatus"], {
     state: { excl: { ascvd: false, fh: false, dm: false, ckd: false } },
     document: { getElementById: id => elements[id] || null },
     deriveDlcNTriggeredFH: () => true
   });
-  functions.renderUnsafe();
+  functions.renderExclusionStatus(true);
   assert.equal(elements.exclStatusPill.textContent, "Flagged: FH assessment pending");
   assert.match(elements.exclusionAlert.innerHTML, /FH assessment pending/);
   assert.doesNotMatch(elements.exclusionAlert.innerHTML, /diagnosed FH/i);
@@ -3789,7 +3792,7 @@ test("pending possible-or-higher DLCN FH is reflected in the exclusion status wi
   assert.equal(elements.exclStatusPill.textContent, "Primary Prev. Eligible");
 
   elements.fhAssessmentStatus.value = "diagnosed";
-  functions.renderUnsafe();
+  functions.renderExclusionStatus(false);
   assert.equal(elements.exclStatusPill.textContent, "Flagged: FH");
 });
 

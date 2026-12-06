@@ -3889,14 +3889,13 @@
     return { scoreReady, model, stratum, agePts, tcPts, hdlPts, smokePts, sbpPts, totalPts, riskStr, numericRisk, tierText, tierClass };
   }
 
-  function renderUnsafe() {
-    const fhCandidateFlag = deriveDlcNTriggeredFH();
+  function renderExclusionStatus(possibleOrHigherFH) {
     const activeExcls = [];
     const dialysisDependent = Boolean(document.getElementById("ckdDialysis")?.checked);
     const ckdPathway = Boolean(state.excl.ckd || dialysisDependent);
     const fhStatus = document.getElementById("fhAssessmentStatus")?.value || "pending";
     const clinicianConfirmedFH = Boolean(state.excl.fh || fhStatus === "diagnosed");
-    const fhAssessmentPending = !clinicianConfirmedFH && fhStatus === "pending" && fhCandidateFlag;
+    const fhAssessmentPending = !clinicianConfirmedFH && fhStatus === "pending" && possibleOrHigherFH;
     if (state.excl.ascvd) activeExcls.push("ASCVD");
     if (clinicianConfirmedFH) activeExcls.push("FH");
     else if (fhAssessmentPending) activeExcls.push("FH assessment pending");
@@ -3916,7 +3915,13 @@
       exclAlert.classList.remove("show");
       exclAlert.textContent = "";
     }
+  }
 
+  function renderUnsafe() {
+    const fhCandidateFlag = deriveDlcNTriggeredFH();
+    renderExclusionStatus(fhCandidateFlag);
+    const exclPill = document.getElementById("exclStatusPill");
+    const exclAlert = document.getElementById("exclusionAlert");
     const { scoreReady, model, stratum, agePts, tcPts, hdlPts, smokePts, sbpPts, totalPts, riskStr, numericRisk, tierText, tierClass } = calculateSgFrsAssessment(state, SG_FRS_2023_DATA);
 
     // Do not display default/partial SG-FRS point contributions before the full score is valid.
@@ -3943,7 +3948,7 @@
     updateLdlFhAlert(ldl);
     const dlcn = updateDLCNDisplay();
     syncFhExpandedState();
-    const possibleOrHigherFH = deriveDlcNTriggeredFH();
+    const possibleOrHigherFH = fhCandidateFlag;
     // Healthier SG advises offering ACE-guided treatment for possible, probable and definite FH.
     // A DLCN category does not itself confirm the diagnosis, but activates FH-oriented treatment
     // while clinical assessment remains pending. A clinician-recorded exclusion returns to non-FH care.
