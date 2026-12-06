@@ -2788,6 +2788,20 @@ test("TG assessment reads the canonical state CrCl and flags fenofibrate contrai
   assert.match(tgSource, /Fenofibrate contraindicated: CrCl &lt;30 mL\/min/);
 });
 
+
+test("TG fenofibrate pathway applies ACE statin precautions without importing the older AMS dose ceiling", () => {
+  const tgStart = inlineScript.indexOf("function updateTriglycerideDecision()");
+  const tgEnd = inlineScript.indexOf("function updateCurrentStatinDoseOptions", tgStart);
+  const tgSource = inlineScript.slice(tgStart, tgEnd);
+  assert.match(tgSource, /ACE guidance:[\\s\\S]*?fenofibrate is preferred over gemfibrozil/i);
+  assert.match(tgSource, /consider reducing or stopping it if clinically appropriate/i);
+  assert.match(tgSource, /exact product-specific prescribing information for the fenofibrate dose/i);
+  assert.match(tgSource, /If the statin is rosuvastatin, the ACE interaction table specifies a maximum rosuvastatin dose of 10 mg daily/i);
+  assert.doesNotMatch(tgSource, /maximum fenofibrate dose of 200 mg/i);
+  assert.equal(StatinInteractionGuidance.getStatinInteractionDoseRule("rosuvastatin", ["fenofibrate"]).maxDoseMg, 10);
+  assert.equal(StatinInteractionGuidance.getStatinInteractionDoseRule("atorvastatin", ["fenofibrate"]).maxDoseMg, null);
+});
+
 test("selected medication and dose produce a concise treatment summary", () => {
   assert.match(html, /id="selectedTreatmentSummary" hidden/);
   assert.match(html, /Recommended treatment option:/);
