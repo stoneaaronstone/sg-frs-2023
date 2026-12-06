@@ -185,6 +185,8 @@ async function exerciseDlcNFhRoutingInteraction() {
     await page.locator('#ldlTreatmentStatusGroup [data-val="untreated"]').click();
 
     await page.locator("#openFhAssessmentBtn").click();
+    await page.locator("#fhUntreatedLdl").fill("4.8");
+    await page.locator("#fhHistoricalUntreated").check();
     await page.locator("#fhFamily").selectOption("2");
     await page.waitForFunction(() =>
       document.getElementById("fhScorePill")?.textContent.includes("Possible") &&
