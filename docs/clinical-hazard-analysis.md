@@ -2,7 +2,7 @@
 
 **Application:** SG-FRS-2023 Clinical Calculator  
 **Review date:** 6 December 2026  
-**Reviewed baseline:** main `8b59d52dba93b026d8d9d20bc2f3318e1eb8d8aa`  
+**Reviewed baseline:** main `b795cab017f85ddb22be11759963228919834a0c`  
 **Status:** Initial engineering-led hazard register for independent clinical review; **not a completed ISO 14971 risk-management file**.
 
 ## 1. Purpose and boundaries
@@ -45,6 +45,23 @@ The source-to-rule register is maintained in [SOURCES.md](../SOURCES.md). The va
 - Review of all risk controls after any clinical logic or UI change.
 - Record reviewer, date, decision, evidence, unresolved hazards and rationale for any residual-risk acceptance.
 
-## 5. Governance statement
+## 5. Adoption, use and post-deployment safety monitoring
 
-This is a preliminary hazard-identification exercise. It is not an ISO 14971-compliant risk-management report, does not establish regulatory classification, and does not certify that the application is safe for independent clinical use. An appropriate clinical governance owner must review and approve the risk controls before any institutional deployment decision.
+The present hazard register is an initial engineering-led identification exercise. The owner has reported exploratory use on Android, iPadOS and Windows, but the exact device/browser versions, test cases and tested commits were not recorded. This is useful feedback only; it is not exhaustive testing, formal usability validation or evidence that defects have been ruled out.
+
+Before describing the application as properly clinically reviewed, validated or established for routine use, the project needs a defined period of supervised/appropriate real-world adoption and use, with governance approval. At minimum, that future phase should:
+
+- Define the intended user group, setting, workflow and permitted use before deployment.
+- Record version/commit, deployment date, user role (without patient identifiers), use context and feedback channel.
+- Capture near misses, incorrect or confusing outputs, workarounds, overrides, stale-cache incidents, accessibility barriers and software defects.
+- Use synthetic or appropriately de-identified information in public reports; never put patient-identifiable data in GitHub issues.
+- Triage each report for clinical impact, severity, reproducibility, affected versions and whether immediate withdrawal/notice is needed.
+- Review accumulated use data and feedback with independent clinical/pharmacy and governance stakeholders; update the hazard register and controls.
+- Re-test risk controls after each safety-related change and maintain a traceable versioned record.
+- Define who can approve deployment, pause use, communicate a safety notice and authorise resumption.
+
+Do not claim that adoption alone proves safety. It provides post-deployment evidence to complement, not replace, source verification, independent review, usability testing and formal governance.
+
+## 6. Governance statement
+
+This remains a preliminary hazard-identification exercise. It is not an ISO 14971-compliant risk-management report, does not establish regulatory classification, and does not certify that the application is safe for independent clinical use. An appropriate clinical governance owner must review and approve the risk controls before any institutional deployment decision.
