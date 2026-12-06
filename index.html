@@ -4787,6 +4787,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       state.crclSource = "manual";
       state.crclExact = decimalToFraction(raw);
       err.classList.remove("show");
+      syncAriaInvalid(e.target, false);
     }
     render();
   });
@@ -4889,6 +4890,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     if (crclStaleNotice) crclStaleNotice.hidden = true;
     document.getElementById("sharedCurrentAge").value = "";
     document.getElementById("fhUntreatedLdl").value = "";
+    ["ldlInput", "fhUntreatedLdl", "crclInput", "cgAge", "cgSex", "cgWeight", "cgScr", "sharedCurrentAge"].forEach((id) => syncAriaInvalid(document.getElementById(id), false));
     ["fhFamily", "fhClinical", "fhPhysical"].forEach((id) => { document.getElementById(id).value = ""; });
     document.getElementById("cgAge").value = "";
     document.getElementById("cgSex").value = "";
