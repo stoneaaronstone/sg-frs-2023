@@ -2,9 +2,13 @@
 
 **Target:** WCAG 2.2 Level AA  
 **Review date:** 6 December 2026  
-**Reviewed repository commit:** `db5d8ee108b4cf36fb1d3385931be474de5384ee`  
+**Exact application commit reviewed for PR #30:** `db5d8ee108b4cf36fb1d3385931be474de5384ee`  
 **Application release:** v1.9.4; subsequent accessibility hardening is documented separately and does not change clinical decision logic  
 **Status:** Preliminary source-level review; **not a conformance audit or certification**.
+
+## Current repository context
+
+The current documentation/main commit after PR #32 is `27cbf8dd2bfe0f9cf3aeea73c1286c72d8d5f299`. PR #32 changed README evidence links only; the accessibility remediation and nine-scenario axe evidence described here remain scoped to the exact PR #30 application commit above. The post-PR #32 regression, Chromium and axe workflow passed in [47642447394](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47642447394).
 
 ## 1. Scope and method
 
@@ -71,7 +75,7 @@ The current implementation contains useful accessibility foundations, and automa
 
 The following is the current post-merge evidence and supersedes the earlier candidate-only description of the validation-error and contrast work above.
 
-**Exact reviewed main commit:** `db5d8ee108b4cf36fb1d3385931be474de5384ee`  
+**Exact reviewed PR #30 application commit:** `db5d8ee108b4cf36fb1d3385931be474de5384ee`  
 **Merged change:** [PR #30](https://github.com/stoneaaronstone/sg-frs-2023/pull/30)  
 **Regression workflow:** [47641573308](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573308) — successful.  
 **Chromium / axe job:** successful; nine scenarios scanned with zero axe violations in each: initial application, LDL-C validation error, dark-theme initial application, four dark-theme risk badges, triglyceride/fibrate decision and Share dialog.
