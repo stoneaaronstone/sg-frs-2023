@@ -1,7 +1,7 @@
 # Clinical sources and traceability
 
 **Application:** SG-FRS-2023 Clinical Calculator  
-**Candidate release:** v1.9.4  
+**Deployed application:** v1.9.4  
 **Source review date:** 6 December 2026  
 **Repository:** https://github.com/stoneaaronstone/sg-frs-2023  
 **Live application:** https://stoneaaronstone.github.io/sg-frs-2023/

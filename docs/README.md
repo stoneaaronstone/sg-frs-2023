@@ -1,6 +1,6 @@
 # Documentation
 
-Use this index to find the authoritative project, clinical and engineering documents. The current candidate is **v1.9.4**.
+Use this index to find the authoritative project, clinical and engineering documents. The current deployed application is **v1.9.4**. GitHub Pages deployment succeeded on 6 December 2026; see the [release audit](../PRE_RELEASE_AUDIT.md) for remaining manual acceptance and formal publication steps.
 
 ## Start here
 
@@ -11,7 +11,7 @@ Use this index to find the authoritative project, clinical and engineering docum
 ## Clinical and product documentation
 
 - [Clinical workflow](./clinical-workflow.md) — pathway precedence, FH/DLCN, GAC, LDL-C, renal and triglyceride decision rules.
-- [Release notes v1.9.4](./release-notes-v1.9.4.md) — user-facing summary of the current release candidate.
+- [Release notes v1.9.4](./release-notes-v1.9.4.md) — user-facing summary of the deployed v1.9.4 application.
 - [Release notes v1.9.3](./release-notes-v1.9.3.md) — previous stable release.
 
 ## Engineering and governance

@@ -1,7 +1,8 @@
 # SG-FRS-2023 v1.9.4 release notes
 
-**Date:** 5 December 2026  
-**Release status:** candidate; final tag and deployment evidence are recorded in the release audit.
+**Date:** 6 December 2026  
+**Application status:** merged into `main` and deployed to GitHub Pages.  
+**Formal publication:** the `v1.9.4` Git tag and GitHub Release have not yet been created; see the [release audit](../PRE_RELEASE_AUDIT.md).
 
 ## Summary
 
@@ -57,7 +58,7 @@ The full automated regression suite and exact GitHub Actions run are recorded in
 - This is clinical decision support, not a diagnosis, prescription or substitute for clinician judgement.
 - No independent clinician sign-off or formal HSA classification determination is claimed.
 - Automated tests do not prove that every patient scenario is safe or that the software is defect-free.
-- A complete browser / device / offline-PWA acceptance matrix has not been newly documented for this exact candidate.
+- A complete browser / device / offline-PWA acceptance matrix has not yet been documented for the deployed v1.9.4 application.
 - The application does not provide a comprehensive drug-interaction database, penetration-test certification or accessibility-conformance certification.
 
 Always verify the current ACE guideline, MOH / Healthier SG protocol and exact Singapore-registered product information before clinical use.
