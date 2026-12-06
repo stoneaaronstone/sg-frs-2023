@@ -2694,7 +2694,9 @@ test("hidden interaction select does not reserve an empty desktop grid column; r
 test("rosuvastatin remains available without CrCl but enforces known renal contraindication and dose cap", () => {
   assert.match(inlineScript, /const pitavaBelow15 = crclValid && compareFractionToInteger\(crclExact, 15\) < 0[\s\S]*?const pitavaOutsideAceRange = pitava && pitavaBelow15/);
   assert.doesNotMatch(inlineScript, /renalBlocked/);
-  assert.match(inlineScript, /if \(rosu && crclValid && state\.crclBand === "lt30"\)/);\n  assert.match(inlineScript, /else if \(rosu && crclValid && state\.crclBand === "30to59"\)/);\n  assert.match(inlineScript, /CrCl not entered: dose options are shown on the assumption that no renal impairment is known/);
+  assert.match(inlineScript, /if \(rosu && crclValid && state\.crclBand === "lt30"\)/);
+  assert.match(inlineScript, /else if \(rosu && crclValid && state\.crclBand === "30to59"\)/);
+  assert.match(inlineScript, /CrCl not entered: dose options are shown on the assumption that no renal impairment is known/);
   assert.match(inlineScript, /CrCl &lt;30 mL\/min — ACE Supplement 1 lists rosuvastatin as contraindicated[\s\S]*?No rosuvastatin dose options are offered/);
   assert.match(inlineScript, /CrCl 30–59 mL\/min — ACE Supplement 1 advises not to use doses above 20 mg\/day/);
   assert.match(inlineScript, /state\.crclBand === "30to59"[\s\S]*?Number\.parseFloat\(dose\) <= 20/);
