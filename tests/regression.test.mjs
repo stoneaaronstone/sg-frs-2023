@@ -31,6 +31,7 @@ const rosuvastatinRenalModule = readFileSync(path.join(root, "src/rosuvastatin-r
 const cockcroftGaultModule = readFileSync(path.join(root, "src/cockcroft-gault.js"), "utf8");
 const statinInteractionModule = readFileSync(path.join(root, "src/statin-interactions.js"), "utf8");
 const statinIntensityModule = readFileSync(path.join(root, "src/statin-intensity.js"), "utf8");
+const aceLipidTargetsModule = readFileSync(path.join(root, "src/ace-lipid-targets.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -93,7 +94,9 @@ function loadFunctions(names, globals = {}) {
   vm.runInContext(statinInteractionModule, statinInteractionContext);
   const statinIntensityContext = vm.createContext({});
   vm.runInContext(statinIntensityModule, statinIntensityContext);
-  const context = vm.createContext({ DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
+  const aceLipidTargetsContext = vm.createContext({});
+  vm.runInContext(aceLipidTargetsModule, aceLipidTargetsContext);
+  const context = vm.createContext({ ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
   const declarations = ordered.map(extractFunction).join("\n");
   const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
@@ -169,6 +172,12 @@ test("DLCN scoring module loads before the app and is precached for offline use"
   assert.ok(sw.includes('"./src/dlcn.js"'));
 });
 
+test("ACE lipid target module loads before the app and is precached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/ace-lipid-targets.js"') < html.indexOf("function getAcePrimaryPreventionTarget"));
+  assert.match(aceLipidTargetsModule, /root.ACELipidTargets = Object.freeze/);
+  assert.ok(sw.includes('"./src/ace-lipid-targets.js"'));
+});
+
 test("Statin intensity rules module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/statin-intensity.js"') < html.indexOf("function recommendedStatinIntensity"));
   assert.match(statinIntensityModule, /root.StatinIntensityRules = Object.freeze/);
@@ -178,9 +187,9 @@ test("Statin intensity rules module loads before the app and is precached for of
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v47"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v48"'));
   assert.ok(sw.includes('"./index.html", "./src/sg-frs-calculator.js"'));
-  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./manifest.json'));
+  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./manifest.json'));
 });
 
 test("FH pathway explains specialist referral, GAC genetic-testing criteria and cascade testing", () => {
