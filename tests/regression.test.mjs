@@ -269,9 +269,9 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v49"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v50"'));
   assert.ok(sw.includes('"./index.html", "./src/sg-frs-calculator.js"'));
-  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/fh-disclosure-state.js", "./manifest.json'));
+  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/fh-disclosure-state.js", "./src/theme-appearance.js", "./manifest.json'));
 });
 
 test("FH pathway explains specialist referral, GAC genetic-testing criteria and cascade testing", () => {
@@ -1109,8 +1109,8 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.match(sources, /Source review date:\*\* 6 December 2026/);
   assert.ok(privacyHtml.includes('api.qrserver.com'));
   assert.ok(sw.includes('Application version: v1.9.4'));
-  assert.ok(sw.includes('Service worker version: v47'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v49"'));
+  assert.ok(sw.includes('Service worker version: v48'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v50"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -3117,17 +3117,31 @@ test("confirmed FH with current LDL-C 5.0 mmol/L does not show an empty FH alert
 });
 
 
-test("theme defaults to system appearance and supports explicit light and dark overrides", () => {
-  const { functions } = loadFunctions(["resolveThemeAppearance"]);
-  assert.equal(functions.resolveThemeAppearance("system", true), "dark");
-  assert.equal(functions.resolveThemeAppearance("system", false), "light");
-  assert.equal(functions.resolveThemeAppearance("light", true), "light");
-  assert.equal(functions.resolveThemeAppearance("dark", false), "dark");
-  assert.match(html, /localStorage\.getItem\("sgfrs_theme_preference"\)/);
+test("theme appearance module loads before the anti-flash bootstrap and is precached", () => {
+  const module = readFileSync(path.join(root, "src/theme-appearance.js"), "utf8");
+  assert.ok(html.indexOf('src="./src/theme-appearance.js"') < html.indexOf("// Apply the saved theme before styles render"));
+  assert.ok(module.includes("root.ThemeAppearance = Object.freeze"));
+  assert.ok(sw.includes('"./src/theme-appearance.js"'));
+  assert.ok(sw.indexOf("const STATIC_ASSET_URLS") < sw.indexOf('"./src/theme-appearance.js"', sw.indexOf("const STATIC_ASSET_URLS")));
+});
+
+test("theme appearance resolver preserves system, light and dark selection", () => {
+  const module = readFileSync(path.join(root, "src/theme-appearance.js"), "utf8");
+  const context = vm.createContext({});
+  vm.runInContext(module, context);
+  const resolve = context.ThemeAppearance.resolveThemeAppearance;
+  assert.equal(resolve("system", true), "dark");
+  assert.equal(resolve("system", false), "light");
+  assert.equal(resolve("light", true), "light");
+  assert.equal(resolve("light", false), "light");
+  assert.equal(resolve("dark", true), "dark");
+  assert.equal(resolve("dark", false), "dark");
+  assert.equal(resolve("unexpected", true), "unexpected");
+  assert.ok(html.includes('localStorage.getItem("sgfrs_theme_preference")'));
   assert.match(html, /prefers-color-scheme: dark/);
   assert.match(html, /id="themeToggleBtn"/);
-  assert.match(html, /localStorage\.setItem\("sgfrs_theme_preference", mode\)/);
-  assert.match(html, /media\.addEventListener\("change", onSystemChange\)/);
+  assert.ok(html.includes('localStorage.setItem("sgfrs_theme_preference", mode)'));
+  assert.ok(html.includes('media.addEventListener("change", onSystemChange)'));
 });
 
 
@@ -3247,7 +3261,7 @@ test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\) \|\| fhExpanded\)/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.4"/);
-  assert.match(sw, /sg-frs-2023-v49/);
+  assert.match(sw, /sg-frs-2023-v50/);
 });
 
 
@@ -3276,7 +3290,7 @@ test("v1.9.4 does not display default SG-FRS component points before the full sc
   assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
   assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
   assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
-  assert.match(sw, /sg-frs-2023-v49/);
+  assert.match(sw, /sg-frs-2023-v50/);
 });
 
 
@@ -3294,7 +3308,7 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.11");
   assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.11");
   assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.11");
-  assert.match(sw, /sg-frs-2023-v49/);
+  assert.match(sw, /sg-frs-2023-v50/);
   assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
   assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
 });
