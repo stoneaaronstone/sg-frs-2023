@@ -2805,6 +2805,20 @@ test("CrCl calculator is embedded contextually in the statin or TG component, ne
   assert.match(inlineScript, /toggleCrclCalcBtn"\)\.addEventListener\("click", \(\) => \{[\s\S]*?panel\.classList\.toggle\("open"\)/);
 });
 
+test("TG secondary-cause checklist documents ACE Recommendation 8 factors and resets", () => {
+  const tgStart = html.indexOf('id="tgSecondaryCauseChecklist"');
+  const tgEnd = html.indexOf('</fieldset>', tgStart);
+  const checklist = html.slice(tgStart, tgEnd);
+  for (const factor of ["Diet high in saturated fat", "Overweight or obesity", "Poorly controlled diabetes", "Alcohol intake", "TG-raising medicines", "Hypothyroidism"]) {
+    assert.ok(checklist.includes(factor), "Missing TG secondary factor: " + factor);
+  }
+  assert.match(inlineScript, /TG secondary factors reviewed:.*tg-secondary-cause:checked/);
+  const resetStart = inlineScript.indexOf('document.getElementById("resetBtn").addEventListener("click"');
+  const resetEnd = inlineScript.indexOf('document.getElementById("copyBtn").addEventListener("click"', resetStart);
+  assert.match(inlineScript.slice(resetStart, resetEnd), /querySelectorAll\("\.tg-secondary-cause"\)\.forEach/);
+  assert.match(html, /tick those assessed; leave unticked if not assessed/);
+});
+
 test("TG assessment reads the canonical state CrCl and flags fenofibrate contraindication below 30", () => {
   assert.match(inlineScript, /const crcl = state\.crcl;\s*const crclBand = state\.crclBand;/);
   const tgStart = inlineScript.indexOf("function updateTriglycerideDecision()");
