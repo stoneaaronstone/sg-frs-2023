@@ -91,7 +91,7 @@ function loadScoreData() {
 
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
-  assert.match(calculatorModule, /root\\.SGFRSCalculator = Object\\.freeze/);
+  assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
   assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v41"'));
   assert.ok(sw.includes('"./index.html", "./src/sg-frs-calculator.js"'));
   assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./manifest.json'));
@@ -933,7 +933,7 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.match(sources, /Source review date:\*\* 6 December 2026/);
   assert.ok(privacyHtml.includes('api.qrserver.com'));
   assert.ok(sw.includes('Application version: v1.9.4'));
-  assert.ok(sw.includes('Service worker version: v40'));
+  assert.ok(sw.includes('Service worker version: v41'));
   assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v41"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
