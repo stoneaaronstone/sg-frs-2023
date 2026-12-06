@@ -2832,7 +2832,17 @@ test("TG secondary-cause checklist documents ACE Recommendation 8 factors and re
   const resetStart = inlineScript.indexOf('document.getElementById("resetBtn").addEventListener("click"');
   const resetEnd = inlineScript.indexOf('document.getElementById("copyBtn").addEventListener("click"', resetStart);
   assert.match(inlineScript.slice(resetStart, resetEnd), /querySelectorAll\("\.tg-secondary-cause"\)\.forEach/);
-  assert.match(html, /tick those assessed; leave unticked if not assessed/);
+  assert.ok(html.includes('<details class="tg-secondary-details">'));
+  assert.ok(html.includes('<summary>Review secondary causes <span class="tg-secondary-hint">Optional documentation</span></summary>'));
+  assert.doesNotMatch(html.slice(html.indexOf('<details class="tg-secondary-details">'), html.indexOf('</details>', html.indexOf('<details class="tg-secondary-details">'))), /<details[^>]*open/);
+  for (const value of [
+    "Diet high in saturated fat, simple sugars or excess calories",
+    "Overweight or obesity",
+    "Poorly controlled diabetes / glycaemia",
+    "Alcohol intake",
+    "TG-raising medicines (e.g. thiazides or beta-blockers)",
+    "Hypothyroidism"
+  ]) assert.ok(checklist.includes('value="' + value + '"'), "Clinical documentation value changed: " + value);
 });
 
 test("TG assessment reads the canonical state CrCl and flags fenofibrate contraindication below 30", () => {
