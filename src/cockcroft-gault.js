@@ -3,7 +3,7 @@
 
   function decimalToFraction(raw) {
     const text = String(raw ?? "").trim();
-    const match = text.match(/^([+-]?)(\\d+)(?:\\.(\\d*))?(?:[eE]([+-]?\\d+))?$/);
+    const match = text.match(/^([+-]?)(\d+)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/);
     if (!match) return null;
     const sign = match[1] === "-" ? -1n : 1n;
     const whole = match[2];
