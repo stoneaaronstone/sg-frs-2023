@@ -1870,11 +1870,19 @@
       <span class="pt-pill">ACE Recommendation 8</span>
     </div>
     <p class="field-note">This is a separate pathway from LDL-C treatment. Enter the measured triglyceride level (mmol/L). ACE recommends addressing lifestyle and secondary causes; consider a fibrate when TG is &gt;4.5 mmol/L to reduce pancreatitis risk. Fibrates are not routinely added solely to reduce cardiovascular risk in patients already optimised on statins.</p>
-    <div class="helper-note">Confirm fasting status when interpreting severe-TG / pancreatitis thresholds; the Healthier SG protocol refers to fasting TG. If TG remains &gt;4.5 mmol/L despite dietary changes and maximum tolerated drug therapy, consider endocrinology referral. ACE describes TG ≥10 mmol/L as generally warranting specialist assessment; the MOH Healthier SG referral threshold is &gt;10 mmol/L.</div>
+    <div class="helper-note">Record whether the sample was fasting. MOH permits non-fasting lipid profiles for initial screening and does not change thresholds, but advises a fasting repeat when result validity is uncertain — particularly with TG ≥4.5 mmol/L or before pharmacotherapy. ACE describes TG ≥10 mmol/L as generally warranting specialist assessment; the MOH Healthier SG referral threshold is &gt;10 mmol/L.</div>
     <div class="grid-2">
       <div>
         <label class="mini-lbl" for="tgInput">Triglycerides (mmol/L)</label>
         <input type="number" id="tgInput" min="0" max="100" step="any" placeholder="e.g. 5.2" />
+      </div>
+      <div>
+        <label class="mini-lbl" for="tgFastingStatus">Sample status</label>
+        <select id="tgFastingStatus">
+          <option value="unknown" selected>Not recorded</option>
+          <option value="fasting">Fasting</option>
+          <option value="non-fasting">Non-fasting</option>
+        </select>
       </div>
     </div>
     
@@ -2944,6 +2952,7 @@
     const crclBand = state.crclBand;
     const secondaryReviewed = document.getElementById("tgSecondaryReviewed").checked;
     const priorPancreatitis = document.getElementById("tgPriorPancreatitis").checked;
+    const fastingStatus = document.getElementById("tgFastingStatus")?.value || "unknown";
     const onStatin = document.getElementById("tgOnStatin").checked;
     const startFibrate = document.getElementById("tgStartFibrate");
     const fibrateChoice = document.getElementById("tgFibrateChoice");
@@ -2972,6 +2981,11 @@
     }
     output.classList?.add("tg-high-risk");
     let result = "<strong>HIGH PRIORITY — PANCREATITIS RISK:</strong> TG &gt;4.5 mmol/L. After addressing reversible secondary causes and lifestyle factors, ACE advises considering a fibrate to reduce pancreatitis risk.";
+    if (fastingStatus === "non-fasting") {
+      result += "<br><br><strong>Non-fasting sample:</strong> MOH permits non-fasting lipid profiles for initial screening and does not change thresholds. If the TG result's validity is uncertain, consider a fasting repeat, particularly before pharmacotherapy. Do not delay urgent assessment for very high TG or concerning symptoms.";
+    } else if (fastingStatus !== "fasting") {
+      result += "<br><br><strong>Fasting status not recorded:</strong> Verify the sample status. If uncertain and the result's validity is in doubt, consider a fasting repeat, particularly before pharmacotherapy. Do not delay urgent assessment for very high TG or concerning symptoms.";
+    }
     if (tgCategory === "severe") {
       result += "<br><br><strong>Severe hypertriglyceridaemia (≥10 mmol/L):</strong> Specialist assessment is generally warranted. Do not use this tool to select or delay urgent management.";
       if (tg > 10) result += " The Healthier SG Lipid Disorders protocol also recommends considering endocrinology referral when TG is >10 mmol/L.";
@@ -4093,7 +4107,7 @@
       `Renal safety: ${renal.shortNote}`,
       `FH / GAC alert:
 ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
-      `Triglycerides: ${document.getElementById("tgInput").value.trim() || "Not entered"} mmol/L | CrCl: ${state.crcl !== null && Number.isFinite(state.crcl) ? formatCrclDisplay(state.crcl, state.crclBand) : "Not entered"}`,
+      `Triglycerides: ${document.getElementById("tgInput").value.trim() || "Not entered"} mmol/L | Sample: ${{ fasting: "Fasting", "non-fasting": "Non-fasting", unknown: "Not recorded" }[document.getElementById("tgFastingStatus").value] || "Not recorded"} | CrCl: ${state.crcl !== null && Number.isFinite(state.crcl) ? formatCrclDisplay(state.crcl, state.crclBand) : "Not entered"}`,
       `TG / fenofibrate assessment: ${htmlToPlainText(document.getElementById("tgDecisionOutput").innerHTML) || "Not assessed"}`,
       "--- Clinical pathway notes and safety warnings ---",
       bullets.map(htmlToPlainText).filter(Boolean).map((line) => `- ${line}`).join("\n") || "- None"
@@ -4525,6 +4539,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
 
   document.getElementById("tgInput").addEventListener("input", render);
   document.getElementById("tgInput").addEventListener("change", render);
+  document.getElementById("tgFastingStatus").addEventListener("change", render);
   ["tgSecondaryReviewed", "tgStartFibrate", "tgPriorPancreatitis", "tgOnStatin"].forEach((id) => {
     document.getElementById(id).addEventListener("change", render);
   });
@@ -4608,6 +4623,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     ["sexGroup", "ethnicityGroup", "smokeGroup", "bpTxGroup"].forEach((id) => document.querySelectorAll(`#${id} .seg-btn`).forEach((b) => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); }));
     document.getElementById("ldlInput").value = "";
     document.getElementById("tgInput").value = "";
+    document.getElementById("tgFastingStatus").value = "unknown";
     ["tgSecondaryReviewed", "tgStartFibrate", "tgPriorPancreatitis", "tgOnStatin"].forEach((id) => { document.getElementById(id).checked = false; });
     document.getElementById("currentStatin").value = "";
     document.getElementById("currentStatinDose").innerHTML = '<option value="">Select dose…</option>';
