@@ -85,17 +85,17 @@ These follow-up commits changed documentation and issue-form handling; they did 
 
 ## 6. Accessibility candidate verification
 
-Candidate PR #12 adds three static accessibility assertions and a pinned axe-core Playwright scan. On candidate commit `80b1bebdea82fdb60fbf51b765a71c5ee32dc175`, workflow [47629148384](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47629148384) succeeded:
+Merged PR #12 adds three static accessibility assertions and a pinned axe-core Playwright scan. On candidate commit `80b1bebdea82fdb60fbf51b765a71c5ee32dc175`, workflow [47629148384](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47629148384) succeeded:
 
 - Node.js regression suite: 227 passed, 0 failed, 0 skipped.
 - Chromium browser smoke test: passed.
 - axe-core WCAG 2.0/2.1/2.2 A/AA scan: zero violations in the initial application, TG fibrate decision and Share dialog scenarios.
 
-The first scan exposed one serious 4.34:1 contrast issue in the endpoint note, which was corrected in the candidate. These scans are automated checks of three states only. They do not replace keyboard-only, screen-reader, zoom/reflow, dark-theme state-by-state or real-device testing. The candidate changes are not part of deployed `main` until reviewed and merged.
+The first scan exposed one serious 4.34:1 contrast issue in the endpoint note, which was corrected in the candidate. These scans are automated checks of three states only. They do not replace keyboard-only, screen-reader, zoom/reflow, dark-theme state-by-state or real-device testing. PR #12 has since merged into `main`; its automated scan remains limited to the three scenarios listed above and does not complete the manual audit.
 
 ## 7. Post-deployment manual verification status
 
-The post-merge automated Chromium smoke test passed and the Pages deployment workflow succeeded. A fresh, recorded manual acceptance matrix has **not** been completed for the deployed application. Verify and record:
+The post-merge automated Chromium smoke test passed and the Pages deployment workflow succeeded. A fresh, recorded manual acceptance matrix has **not** been completed for the deployed application. The project owner has reported exploratory use on Android, iPadOS and Windows; exact device/browser versions, test cases and tested commit were not recorded, so this is not a reproducible acceptance record and does not rule out defects. Verify and record:
 
 - Desktop and mobile load, refresh, responsive layout and 200% zoom.
 - Core SG-FRS calculation and incomplete-input handling.
@@ -125,3 +125,8 @@ The project does not claim:
 - Complete drug-interaction coverage or a guarantee of defect-free operation.
 
 Automated verification is necessary but insufficient for clinical deployment. Use current primary sources, exact product information and professional judgement for every patient.
+
+
+## 10. Current main follow-up — PR #14
+
+PR #14 (`b795cab017f85ddb22be11759963228919834a0c`) keeps the Cockcroft–Gault calculator collapsed by default and preserves manual expansion. The merged main revision is now `b795cab017f85ddb22be11759963228919834a0c`. Post-merge GitHub Pages deployment workflow [47631461463](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47631461463) succeeded. Do not infer regression-suite success from the deployment result; check the dedicated test workflow for the same SHA before recording it as passed.
