@@ -3651,5 +3651,8 @@ test("proposed renal-relevant statin doses are withheld until CrCl is valid and 
   assert.match(inlineScript, /const renalAssessmentRequired = Boolean\(!dialysisDependent && !crclValid && renalRelevantProposedStatin\)/);
   assert.match(inlineScript, /if \(renalAssessmentRequired\) doses = \[\]/);
   assert.match(inlineScript, /doseSelect\.disabled = Boolean\(drug && \(interactionRule\.blocked \|\| doses\.length === 0 \|\| renalAssessmentRequired\)\)/);
-  assert.doesNotMatch(html, /\\\\n\\s*<div id="crclHost/);
+  assert.doesNotMatch(html, /<\\/div>\\\\n\\s*<div id="crclHost/);
+  assert.doesNotMatch(html, /<\\/div>\\\\n\\s*<div class="renal-box warn" id="rosuAsianCaution"/);
+  assert.match(html, /id="currentStatinDoseWrap"[\\s\\S]{0,220}id="crclHostStatin"/);
+  assert.match(html, /id="crclHostProposedStatin"[\\s\\S]{0,180}id="treatmentDoseCard"/);
 });
