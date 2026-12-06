@@ -15,11 +15,11 @@
  * - Other navigations and non-allowlisted GET requests remain network-only.
  */
 
-const CACHE_NAME = "sg-frs-2023-v50";
+const CACHE_NAME = "sg-frs-2023-v51";
 const APP_ROOT = new URL("./", self.registration.scope).toString();
 const APP_INDEX = new URL("./index.html", self.registration.scope).toString();
 const APP_META = new URL("./.app-shell-meta", self.registration.scope).toString();
-const APP_SHELL = ["./index.html", "./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/fh-disclosure-state.js", "./src/theme-appearance.js", "./manifest.json?v=1.9.11", "./favicon.ico?v=1.9.11", "./favicon-48.png?v=1.9.11", "./apple-touch-icon.png?v=1.9.11", "./icon-192.png?v=1.9.11", "./icon-512.png?v=1.9.11", "./icon-maskable-512.png?v=1.9.11", "./social-preview.png?v=1.9.11", "./favicon.svg?v=1.9.11", "./icon.svg?v=1.9.11", "./icon-maskable.svg?v=1.9.11"];
+const APP_SHELL = ["./index.html", "./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/fh-disclosure-state.js", "./src/theme-appearance.js", "./src/clinical-number-formatting.js", "./manifest.json?v=1.9.11", "./favicon.ico?v=1.9.11", "./favicon-48.png?v=1.9.11", "./apple-touch-icon.png?v=1.9.11", "./icon-192.png?v=1.9.11", "./icon-512.png?v=1.9.11", "./icon-maskable-512.png?v=1.9.11", "./social-preview.png?v=1.9.11", "./favicon.svg?v=1.9.11", "./icon.svg?v=1.9.11", "./icon-maskable.svg?v=1.9.11"];
 const STATIC_ASSET_URLS = new Set(
   ["./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/fh-disclosure-state.js", "./src/theme-appearance.js", "./manifest.json?v=1.9.11", "./favicon.ico?v=1.9.11", "./favicon-48.png?v=1.9.11", "./apple-touch-icon.png?v=1.9.11", "./icon-192.png?v=1.9.11", "./icon-512.png?v=1.9.11", "./icon-maskable-512.png?v=1.9.11", "./social-preview.png?v=1.9.11", "./favicon.svg?v=1.9.11", "./icon.svg?v=1.9.11", "./icon-maskable.svg?v=1.9.11"].map(path => new URL(path, self.registration.scope).toString())
 );
