@@ -1,7 +1,7 @@
 # Application modularisation plan
 
 **Current baseline:** v1.9.4 static single-page application  
-**Status:** PRs #17–#21 (SG-FRS scoring, DLCN scoring, pitavastatin renal rules, rosuvastatin renal guidance and Cockcroft–Gault calculation) are merged to `main`. Statin interaction guidance extraction is in progress; no clinical decision rules are intentionally changing.
+**Status:** PRs #17–#22 (SG-FRS scoring, DLCN scoring, pitavastatin and rosuvastatin renal guidance, Cockcroft–Gault calculation and statin interaction guidance) are merged to `main`. Statin intensity guidance extraction is in progress; no clinical decision rules are intentionally changing.
 
 ## 1. Why modularise
 
@@ -73,7 +73,8 @@ The exact split should follow real dependency boundaries found during extraction
 - [x] Extract pure pitavastatin CrCl band and dose-option helpers into `src/pitavastatin-renal.js`; preserve exact decimal comparisons and leave CrCl non-gating (PR #19, merged; cache v43).
 - [x] Extract rosuvastatin renal guidance into `src/rosuvastatin-renal.js`; preserve `<30` contraindication, 30–59 maximum 20 mg/day, ≥60 guidance, Asian dosing text and unassessed-CrCl behaviour (PR #20, merged; cache v44).
 - [x] Extract exact-decimal Cockcroft–Gault arithmetic and renal-band calculation into `src/cockcroft-gault.js`; keep DOM validation, messaging, state updates and manual override in the app layer (PR #21, merged).
-- [ ] Extract the 31-entry ACE statin interaction table and pure statin–medicine interaction matching / dose-limit helper into `src/statin-interactions.js`; keep DOM collection and rendering in the app layer (current PR).
+- [x] Extract the 31-entry ACE statin interaction table and pure statin–medicine interaction matching / dose-limit helper into `src/statin-interactions.js` and `src/statin-intensity.js`; keep DOM collection and rendering in the app layer (PR #22, merged).
+- [ ] Extract pathway-to-intensity classification, recorded statin dose-intensity thresholds and equivalent-intensity switch filtering into `src/statin-intensity.js`; keep UI selection and DOM updates in the app layer (current PR).
 - [ ] Move LDL pathway precedence, TG and renal rules into domain modules.
 - Keep presentation strings and DOM mutation out of clinical decision functions.
 - Return structured decision objects with explicit status, recommendation, rationale, caveat and source key.
