@@ -302,6 +302,19 @@
       border-radius: 10px;
     }
     .helper-note { font-size: 0.75rem; color: var(--muted); margin-top: 8px; line-height: 1.42; }
+    .section-banner { margin: 0; }
+    .skip-link {
+      position: fixed; top: 8px; left: 8px; z-index: 1000;
+      transform: translateY(-160%); padding: 10px 14px;
+      border: 2px solid var(--accent); border-radius: 8px;
+      background: #fff; color: #0f172a; font-weight: 700;
+      text-decoration: none;
+    }
+    .skip-link:focus { transform: translateY(0); }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
     /* The endpoint note sits on the page background, not a white card. */
     #sgFrsEndpointNote { color: #5f6b7a; }
     html[data-theme="dark"] #sgFrsEndpointNote { color: #9aabc0; }
@@ -933,6 +946,7 @@
       --ok-border: #16a34a;
     }
     html[data-theme="dark"] body { background: var(--bg); color: var(--text); }
+    html[data-theme="dark"] .skip-link { background: #111c2e; color: #e5edf7; }
     html[data-theme="dark"] header { background: #0b1220; border-bottom: 1px solid #26364b; }
     html[data-theme="dark"] .subtitle,
     html[data-theme="dark"] .risk-label { color: #a7b7cb; }
@@ -1326,6 +1340,8 @@
 </head>
 <body>
 
+<a class="skip-link" href="#mainContent">Skip to main content</a>
+
 <header>
   <div class="header-top">
     <div>
@@ -1355,7 +1371,7 @@
   </div>
 </header>
 
-<main>
+<main id="mainContent" tabindex="-1">
   <p class="intro-note" style="margin:0;">Independent clinical calculator and reference toolkit supporting SG-FRS-2023 10-year coronary artery disease (CAD) risk estimation, ACE lipid management guidance, familial hypercholesterolaemia (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance calculation, and statin-specific renal dosing guidance.</p>
   <p class="helper-note" id="sgFrsEndpointNote" style="margin:6px 0 0;">SG-FRS estimates 10-year myocardial infarction and coronary death risk; it does not include ischaemic stroke. Assess stroke-specific risk factors separately.</p>
   <nav class="workflow-nav" aria-label="Jump to clinical workflow section">
@@ -1369,7 +1385,7 @@
     <a href="#triglycerideCard">7 · TG (optional)</a>
   </nav>
   <!-- Ethnicity remains available here because ASCVD pathways bypass SG-FRS but still require Asian statin-dose safety guidance. -->
-  <div class="section-banner">Patient demographics</div>
+  <h2 class="section-banner">Patient demographics</h2>
   <section class="card demographics-card" id="patientDemographicsCard" aria-labelledby="patientDemographicsHeading">
     <div class="field-header">
       <span class="field-title" id="patientDemographicsHeading">Age, biological sex and ethnicity</span>
@@ -1399,7 +1415,7 @@
     </div>
   </section>
 
-<div class="section-banner">Step 1: Existing high-risk conditions (ACE Fig. 1)</div>
+<h2 class="section-banner">Step 1: Existing high-risk conditions (ACE Fig. 1)</h2>
   <section class="card screening-card" id="screeningCard">
     <div class="field-header">
       <span class="field-title">Comorbidities / High-Risk Conditions</span>
@@ -1430,7 +1446,7 @@
 
   </section>
 
-<div class="section-banner">Step 2: Current LDL-C and FH trigger</div>
+<h2 class="section-banner">Step 2: Current LDL-C and FH trigger</h2>
 
   <section class="card ldl-card" id="ldlCard">
     <div class="field-header">
@@ -1467,7 +1483,7 @@
     <div class="helper-note">Use this when FH is clinically suspected or a documented historical LDL-C result is available, even if a current LDL-C result is not.</div>
   </section>
 
-  <div class="section-banner" id="fhScreenBanner">Step 3: FH and severe LDL-C screening (conditional)</div>
+  <h2 class="section-banner" id="fhScreenBanner">Step 3: FH and severe LDL-C screening (conditional)</h2>
   <section class="card fh-assessment-card" id="severeLdlCard">
     <div class="field-header">
       <span class="field-title">FH screening and Dutch Lipid Clinic Network (DLCN) assessment</span>
@@ -1546,7 +1562,7 @@
     </div>
    </section>
 
-  <div class="section-banner" id="partABanner">Step 4: SG-FRS-2023 primary-prevention risk score (ages 20–79)</div>
+  <h2 class="section-banner" id="partABanner">Step 4: SG-FRS-2023 primary-prevention risk score (ages 20–79)</h2>
   <div class="part-a-grid" id="partAGrid">
   <section class="card risk-input-card">
     <div class="field-header">
@@ -1638,7 +1654,7 @@
   </section>
   </div>
 
-  <div class="section-banner" id="enhancersBanner">Step 5: Risk enhancers and LDL-C target recommendation</div>
+  <h2 class="section-banner" id="enhancersBanner">Step 5: Risk enhancers and LDL-C target recommendation</h2>
 
   <section class="card enhancers-card" id="enhancersCard">
     <div class="field-header">
@@ -1657,7 +1673,7 @@
     </div>
   </section>
 
-<div class="section-banner" id="clinicalWorkflowBanner">Step 6: Clinical recommendation and treatment plan</div>
+<h2 class="section-banner" id="clinicalWorkflowBanner">Step 6: Clinical recommendation and treatment plan</h2>
 <section class="card clinical-workflow-panel" id="clinicalWorkflowPanel" hidden aria-label="Clinical recommendation and medication safety">
     <div class="workflow-panel-heading">Clinical recommendation &amp; treatment plan</div>
     <p class="workflow-panel-intro">Review the target, treatment recommendation and medication safety checks below.</p>
@@ -1792,7 +1808,7 @@
   </section>
 
 
-  <div class="section-banner">Step 7: Triglyceride assessment (optional)</div>
+  <h2 class="section-banner">Step 7: Triglyceride assessment (optional)</h2>
   <section class="card" id="triglycerideCard">
     <div class="tg-section-heading">
       <div>
