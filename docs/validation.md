@@ -70,7 +70,7 @@ The exact audited application-code SHA `d908b215c6da273f3f22402b46fd6330f370cee0
 
 The Chromium smoke test specifically exercised initial rendering and CKD / pitavastatin dose selection with CrCl left blank in both the release app and isolated preview; it passed without a calculation-error banner or uncaught page error. Its Playwright context uses `serviceWorkers: "block"`, so it does not test live browser service-worker lifecycle behaviour. The independent final audit separately reports a Node VM multi-cache service-worker test on this SHA: activation removed only older `sg-frs-preview-v1.9.4-*` caches, preserved production and other-preview caches, and offline / HTTP 503 preview root, index and query-string navigations returned only the v1.9.4 preview shell. This VM test is not a real-browser PWA acceptance test. This is focused automated engineering evidence, not a full browser/device acceptance matrix or independent clinical validation.
 
-## 5. Current main repository follow-up verification
+## 5. Historical pre-PR #30 repository follow-up verification
 
 The v1.9.4 release evidence above remains historical and is not rewritten. After documentation and issue-form follow-up changes, the current `main` commit `8b59d52dba93b026d8d9d20bc2f3318e1eb8d8aa` was rechecked on 6 December 2026:
 
@@ -81,11 +81,11 @@ The v1.9.4 release evidence above remains historical and is not rewritten. After
 | Combined regression workflow | [47627086683](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47627086683) — successful |
 | GitHub Pages deployment | [47627086699](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47627086699) — successful |
 
-These follow-up commits changed documentation and issue-form handling; they did not change the v1.9.4 application calculation code. The deployed application source remains commit `251c8451de376c368d57f6896c9c8b5386d0a591`. The 224-test result is repository regression evidence, not an independent clinical validation result.
+This subsection records the earlier pre-PR #30 state for historical context only. It is superseded by section 10, which records the current main commit, 266-test result, expanded accessibility scan and successful deployment after PR #30. The historical 224-test result is not the current regression count.
 
 ## 6. Historical accessibility candidate verification (superseded by PR #30)
 
-Candidate PR #12 adds three static accessibility assertions and a pinned axe-core Playwright scan. On candidate commit `80b1bebdea82fdb60fbf51b765a71c5ee32dc175`, workflow [47629148384](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47629148384) succeeded:
+Merged PR #12 added three static accessibility assertions and a pinned axe-core Playwright scan. This subsection records the original candidate-run evidence; current post-merge evidence is in section 10. On candidate commit `80b1bebdea82fdb60fbf51b765a71c5ee32dc175`, workflow [47629148384](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47629148384) succeeded:
 
 - Node.js regression suite: 227 passed, 0 failed, 0 skipped.
 - Chromium browser smoke test: passed.
