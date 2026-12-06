@@ -28,6 +28,7 @@ const calculatorModule = readFileSync(path.join(root, "src/sg-frs-calculator.js"
 const dlcnModule = readFileSync(path.join(root, "src/dlcn.js"), "utf8");
 const pitavastatinRenalModule = readFileSync(path.join(root, "src/pitavastatin-renal.js"), "utf8");
 const rosuvastatinRenalModule = readFileSync(path.join(root, "src/rosuvastatin-renal.js"), "utf8");
+const cockcroftGaultModule = readFileSync(path.join(root, "src/cockcroft-gault.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -84,7 +85,9 @@ function loadFunctions(names, globals = {}) {
   vm.runInContext(pitavastatinRenalModule, renalContext);
   const rosuvastatinContext = vm.createContext({});
   vm.runInContext(rosuvastatinRenalModule, rosuvastatinContext);
-  const context = vm.createContext({ DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, ...globals });
+  const cockcroftGaultContext = vm.createContext({});
+  vm.runInContext(cockcroftGaultModule, cockcroftGaultContext);
+  const context = vm.createContext({ DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ...globals });
   const declarations = ordered.map(extractFunction).join("\n");
   const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
@@ -97,6 +100,31 @@ function loadScoreData() {
   assert.ok(context.SGFRSCalculator, "SG-FRS calculator module must expose its API");
   return context.SGFRSCalculator.data;
 }
+
+test("Cockcroft–Gault calculation module loads before the app and is precached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/cockcroft-gault.js"') < html.indexOf("function calculateCockcroftGault("));
+  assert.match(cockcroftGaultModule, /root\\.CockcroftGaultCalculator = Object\\.freeze/);
+  assert.ok(sw.includes('"./src/cockcroft-gault.js"'));
+  assert.ok(sw.indexOf('const STATIC_ASSET_URLS') < sw.indexOf('"./src/cockcroft-gault.js"', sw.indexOf('const STATIC_ASSET_URLS')));
+});
+
+test("Cockcroft–Gault pure module preserves exact rational calculation and renal bands", () => {
+  const context = vm.createContext({});
+  vm.runInContext(cockcroftGaultModule, context);
+  const cg = context.CockcroftGaultCalculator;
+  const male = cg.calculateCockcroftGault({ age: 40, sex: "male", weight: "72.00", serumCreatinine: "1.00", unit: "mgdl" });
+  assert.ok(Math.abs(male.crcl - 100) < 1e-10);
+  assert.equal(cg.crclBandFromFraction(male.exactCrcl), "ge60");
+  const female = cg.calculateCockcroftGault({ age: 40, sex: "female", weight: "72", serumCreatinine: "1", unit: "mgdl" });
+  assert.ok(Math.abs(female.crcl - 85) < 1e-10);
+  const si = cg.calculateCockcroftGault({ age: 40, sex: "male", weight: "72", serumCreatinine: "88.4", unit: "umol" });
+  assert.ok(Math.abs(si.crcl - 100) < 1e-10);
+  assert.equal(cg.crclBandFromDecimal("29.9999999999999999"), "lt30");
+  assert.equal(cg.crclBandFromDecimal("30"), "30to59");
+  assert.equal(cg.crclBandFromDecimal("59.9999999999999999"), "30to59");
+  assert.equal(cg.crclBandFromDecimal("60"), "ge60");
+  assert.equal(cg.calculateCockcroftGault({ age: 17, sex: "male", weight: "72", serumCreatinine: "1", unit: "mgdl" }), null);
+});
 
 test("Pitavastatin renal rules module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/pitavastatin-renal.js"') < html.indexOf("function getPitavastatinCrclBand("));
