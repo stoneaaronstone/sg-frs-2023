@@ -1247,11 +1247,11 @@ test("renal-sensitive current or proposed statin reveals and expands the shared 
     const current = run({ current: statin });
     assert.equal(current.card.hidden, false, statin + " current regimen must reveal CrCl");
     assert.equal(current.card.parentElement, current.statinHost);
-    assert.equal(current.panelState.open, true, statin + " should expand CrCl when no value is entered");
+    assert.equal(current.panelState.open, statin !== "rosuvastatin", statin + " follows its renal-prompt policy when CrCl is missing");
     const proposed = run({ proposed: statin });
     assert.equal(proposed.card.hidden, false, statin + " proposed alternative must reveal CrCl");
     assert.equal(proposed.card.parentElement, proposed.statinHost);
-    assert.equal(proposed.panelState.open, true);
+    assert.equal(proposed.panelState.open, statin !== "rosuvastatin");
   }
   const dialysis = run({ current: "rosuvastatin", proposed: "pitavastatin", dialysis: true });
   assert.equal(dialysis.card.hidden, true, "dialysis must suppress non-dialysis CrCl prompting");
@@ -1430,7 +1430,7 @@ test("CrCl calculator relocates and opens when a renal-sensitive statin is selec
   functions.updateCrclContext();
   assert.equal(card.dataset.host, "statin");
   assert.equal(card.hidden, false);
-  assert.equal(panelOpen, true, "selecting rosuvastatin opens the calculator");
+  assert.equal(panelOpen, false, "selecting rosuvastatin reveals CrCl without forcing the calculator open");
   assert.equal(elements.toggleCrclCalcBtn.textContent, "Calculate Cockcroft–Gault CrCl");
   // A clinician may collapse the panel without it reopening on an unrelated render.
   panelOpen = false;
@@ -1439,7 +1439,7 @@ test("CrCl calculator relocates and opens when a renal-sensitive statin is selec
   // Switching between renal-sensitive statins reopens CrCl if no valid result exists.
   elements.treatmentMedication.value = "pitavastatin";
   functions.updateCrclContext();
-  assert.equal(panelOpen, true, "switching renal-sensitive statins reopens CrCl when unassessed");
+  assert.equal(panelOpen, true, "switching to pitavastatin reopens CrCl when unassessed");
 });
 
 
@@ -2502,7 +2502,7 @@ test("CrCl calculator is embedded contextually in the statin or TG component, ne
   assert.match(inlineScript, /tg > 4\.5 && tg < 10 && tgStartFibrate && tgSecondaryReviewed/);
   assert.match(inlineScript, /const context = dialysisDependent \? "" : statinNeedsCrcl \? "statin" : tgNeedsCrcl \? "tg" : ""/);
   assert.match(inlineScript, /card\.dataset\.context = context/);
-  assert.match(inlineScript, /classList\.toggle\("open", !valid\)/);
+  assert.match(inlineScript, /classList\.toggle\("open", !valid && drug !== "rosuvastatin"\)/);
 });
 
 test("TG assessment reads the canonical state CrCl and flags fenofibrate contraindication below 30", () => {
@@ -2694,7 +2694,7 @@ test("hidden interaction select does not reserve an empty desktop grid column; r
 test("rosuvastatin remains available without CrCl but enforces known renal contraindication and dose cap", () => {
   assert.match(inlineScript, /const pitavaBelow15 = crclValid && compareFractionToInteger\(crclExact, 15\) < 0[\s\S]*?const pitavaOutsideAceRange = pitava && pitavaBelow15/);
   assert.doesNotMatch(inlineScript, /renalBlocked/);
-  assert.match(inlineScript, /if \(rosu\) \{\s*if \(state\.crclBand === "lt30"\)[\s\S]*?else if \(!rosuvastatin40Selected\)[\s\S]*?else if \(!crclValid\)[\s\S]*?Rosuvastatin 40 mg — renal \/ Asian review required/);
+  assert.match(inlineScript, /if \(rosu && crclValid && state\.crclBand === "lt30"\)/);\n  assert.match(inlineScript, /else if \(rosu && crclValid && state\.crclBand === "30to59"\)/);\n  assert.match(inlineScript, /CrCl not entered: dose options are shown on the assumption that no renal impairment is known/);
   assert.match(inlineScript, /CrCl &lt;30 mL\/min — ACE Supplement 1 lists rosuvastatin as contraindicated[\s\S]*?No rosuvastatin dose options are offered/);
   assert.match(inlineScript, /CrCl 30–59 mL\/min — ACE Supplement 1 advises not to use doses above 20 mg\/day/);
   assert.match(inlineScript, /state\.crclBand === "30to59"[\s\S]*?Number\.parseFloat\(dose\) <= 20/);
