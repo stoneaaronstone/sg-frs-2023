@@ -267,11 +267,17 @@ test("fenofibrate renal guidance respects CrCl 30 and 60 boundaries without a Cr
     functions.updateTriglycerideDecision();
     return elements.tgDecisionOutput.innerHTML;
   };
-  assert.match(evaluate(null), /CrCl is optional and does not block this pathway/);
+  const noCrCl = evaluate(null);
+  assert.match(noCrCl, /CrCl is optional and does not block this pathway/);
+  assert.match(noCrCl, /Fenofibrate 100 mg capsule/);
+  assert.match(noCrCl, /Trolate 100 mg/);
   assert.match(evaluate(29.999), /Fenofibrate contraindicated/);
   assert.match(evaluate(30), /100 mg standard capsule/);
   assert.match(evaluate(59.999), /100 mg standard capsule/);
-  assert.match(evaluate(60), /CrCl ≥60 mL\/min/);
+  const normalRenal = evaluate(60);
+  assert.match(normalRenal, /CrCl ≥60 mL\/min/);
+  assert.match(normalRenal, /Fenofibrate 100 mg capsule/);
+  assert.match(normalRenal, /Trolate 100 mg/);
   // The TG pathway must use state, not a potentially stale or edited DOM value.
   context.state.crcl = 29;
   context.state.crclBand = "lt30";
