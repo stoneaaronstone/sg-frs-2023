@@ -14,12 +14,12 @@ The candidate has undergone a renewed project-maintainer source-to-implementatio
 
 The latest candidate branch head passed both the Node.js regression suite and the focused Chromium browser smoke test:
 
-- **Workflow:** [47611717705](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47611717705)
-- **Verification commit:** `ab199aefce2bb63aabee14673d45c24be0545dd5` (application code unchanged from the audited code commit above)
+- **Workflow:** [47611916046](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47611916046)
+- **Verification commit:** `b82d6c892d7ea182d209a714731f21d7d04eb340` (application code unchanged from the audited code commit above)
 - **Node.js 24 regression job:** 214 passed, 0 failed, 0 skipped
-- **Chromium browser job:** passed on Ubuntu 24.04 using Playwright 1.56.1
+- **Chromium browser job:** passed for both the release app and isolated preview on Ubuntu 24.04 using Playwright 1.56.1
 
-The verification includes reference-table and calculation coverage for 24,000 encoded SG-FRS input combinations, clinical pathway and state-transition tests, renal boundary tests, UI/DOM assertions, PWA/privacy checks, and a focused Chromium smoke test of initial rendering plus the CKD / unassessed-CrCl pitavastatin dose-selection path.
+The verification includes reference-table and calculation coverage for 24,000 encoded SG-FRS input combinations, clinical pathway and state-transition tests, renal boundary tests, UI/DOM assertions, PWA/privacy checks, and a focused Chromium smoke test of both the release app and isolated preview: initial rendering, CKD routing, and pitavastatin dose selection with CrCl unassessed.
 
 **Disposition: not yet approved for public release.** Automated regression and focused Chromium smoke tests are green, but a full manual desktop/mobile/PWA acceptance pass has not been recorded. The project has no independent clinician sign-off recorded. Do not describe this as independent clinical validation, regulatory approval or a guarantee that the application is defect-free.
 
@@ -98,7 +98,7 @@ Record device model, OS, browser, date and exact commit SHA. A candidate preview
 - [x] Clinical code and user-facing CrCl policy reconciled: missing / invalid CrCl is not a treatment gate.
 - [x] Render-scope defects fixed and regression coverage added.
 - [x] Automated regression workflow passed: 214/214 on the candidate application code.
-- [x] Focused Chromium smoke test passed on verification commit `ab199aefce2bb63aabee14673d45c24be0545dd5`.
+- [x] Focused Chromium smoke test passed on verification commit `b82d6c892d7ea182d209a714731f21d7d04eb340`.
 - [x] Changelog, release notes and source register present in the candidate branch.
 - [ ] Full manual desktop/mobile/PWA acceptance test recorded for the release candidate.
 - [ ] Pull request review / approval and merge controls satisfied.

@@ -65,7 +65,7 @@ The exact candidate SHA `ea68bf509671bdeeaf9a1b52b72ab15d1d73df47` passed [GitHu
 | Failed | 0 |
 | Skipped | 0 |
 
-The Chromium smoke test specifically exercised initial rendering and CKD / pitavastatin dose selection with CrCl left blank; it passed without a calculation-error banner or uncaught page error. This is focused automated engineering evidence, not a full browser/device acceptance matrix or independent clinical validation.
+The Chromium smoke test specifically exercised initial rendering and CKD / pitavastatin dose selection with CrCl left blank in both the release app and isolated preview; it passed without a calculation-error banner or uncaught page error. This is focused automated engineering evidence, not a full browser/device acceptance matrix or independent clinical validation.
 
 ## 5. Manual verification status
 
