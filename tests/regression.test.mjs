@@ -32,6 +32,7 @@ const cockcroftGaultModule = readFileSync(path.join(root, "src/cockcroft-gault.j
 const statinInteractionModule = readFileSync(path.join(root, "src/statin-interactions.js"), "utf8");
 const statinIntensityModule = readFileSync(path.join(root, "src/statin-intensity.js"), "utf8");
 const aceLipidTargetsModule = readFileSync(path.join(root, "src/ace-lipid-targets.js"), "utf8");
+const triglycerideAssessmentModule = readFileSync(path.join(root, "src/triglyceride-assessment.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -176,6 +177,33 @@ test("ACE lipid target module loads before the app and is precached for offline 
   assert.ok(html.indexOf('src="./src/ace-lipid-targets.js"') < html.indexOf("function getAcePrimaryPreventionTarget"));
   assert.match(aceLipidTargetsModule, /root.ACELipidTargets = Object.freeze/);
   assert.ok(sw.includes('"./src/ace-lipid-targets.js"'));
+});
+
+test("Triglyceride classification module loads before the app and is precached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/triglyceride-assessment.js"') < html.indexOf("function updateTriglycerideDecision"));
+  assert.match(triglycerideAssessmentModule, /root\.TriglycerideAssessment = Object\.freeze/);
+  assert.ok(sw.includes('"./src/triglyceride-assessment.js"'));
+  assert.equal((sw.match(/"\.\/src\/triglyceride-assessment\.js"/g) || []).length, 2);
+});
+
+test("Triglyceride classification preserves exact input and clinical threshold boundaries", () => {
+  const context = vm.createContext({});
+  vm.runInContext(triglycerideAssessmentModule, context);
+  const classify = context.TriglycerideAssessment.classifyTriglycerideValue;
+  assert.equal(classify(null), "empty");
+  assert.equal(classify(undefined), "empty");
+  assert.equal(classify(Number.NaN), "invalid");
+  assert.equal(classify(-0.01), "invalid");
+  assert.equal(classify(0), "normal");
+  assert.equal(classify(1.7), "normal");
+  assert.equal(classify(1.700001), "elevated");
+  assert.equal(classify(4.5), "elevated");
+  assert.equal(classify(4.500001), "high");
+  assert.equal(classify(9.999999), "high");
+  assert.equal(classify(10), "severe");
+  assert.equal(classify(100), "severe");
+  assert.equal(classify(100.000001), "invalid");
+  assert.equal(classify("4.6"), "invalid");
 });
 
 test("Statin intensity rules module loads before the app and is precached for offline use", () => {
