@@ -1283,7 +1283,7 @@ test("moderate-intensity switches preserve intensity across all listed statins",
 
 test("cross-statin alternatives preserve at least the recorded intensity tier for every statin", () => {
   assert.match(inlineScript, /const tierRank = \{ none: 0, moderate: 1, high: 2 \}/);
-  assert.match(inlineScript, /tierRank\[getRecordedStatinIntensity\(drug, dose\)\] >= tierRank\[currentTier\]/);
+  assert.match(inlineScript, /tierRank\[getRecordedStatinIntensity\(proposedStatin, dose\)\] >= tierRank\[currentTier\]/));
   assert.match(inlineScript, /atorvastatin 40 → rosuvastatin 20 or 40 mg/);
   assert.match(inlineScript, /atorvastatin 80 → rosuvastatin 40 mg/);
   assert.match(inlineScript, /const equivalentDose = currentRegimenStatin === "atorvastatin"/);
@@ -1512,7 +1512,7 @@ test("treated high-intensity statin choices cannot reduce dose and preserve ator
       updateCrclContext: () => {},
       pitavastatinDoseOptionsForCrCl: () => []
     };
-    const { functions } = loadFunctions(["decimalToFraction", "compareFractionToInteger", "updateTreatmentControls"], globals);
+    const { functions } = loadFunctions(["decimalToFraction", "compareFractionToInteger", "getRecordedStatinIntensity", "filterStatinSwitchOptions", "updateTreatmentControls"], globals);
     functions.updateTreatmentControls();
     return { options: doseOptions.map(option => option.value), asianCaution: elements.rosuAsianCaution };
   }
