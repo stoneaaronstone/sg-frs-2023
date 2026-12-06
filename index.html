@@ -2707,9 +2707,7 @@
       }
     } else if (rosu) {
       if (!crclValid) {
-        renalHtml = rosuvastatin40Selected
-          ? "<strong>Rosuvastatin 40 mg — CrCl not entered:</strong> Dose options remain available for clinician review when no renal impairment is known. Confirm CrCl ≥60 mL/min before considering 40 mg; CrCl 30–59 mL/min has a maximum dose of 20 mg/day and CrCl &lt;30 mL/min is contraindicated. Renal eligibility is currently unverified."
-          : "<strong>Rosuvastatin — CrCl not entered:</strong> Dose options remain available. No renal impairment has been entered, so the shortlist is shown without applying a renal cap. If the patient has known or suspected renal impairment, enter CrCl to apply the relevant restriction (CrCl &lt;30 mL/min: contraindicated; CrCl 30–59 mL/min: maximum 20 mg/day).";
+        renalHtml = "<strong>Rosuvastatin — CrCl not entered:</strong> Enter and verify Cockcroft–Gault CrCl before selecting a dose. Dose options remain unavailable until renal eligibility is assessed. CrCl 30–59 mL/min has a maximum dose of 20 mg/day; CrCl &lt;30 mL/min is contraindicated.";
       } else if (state.crclBand === "lt30") {
         renalClass = "danger";
         renalHtml = "<strong>Contraindication:</strong> CrCl &lt;30 mL/min — ACE Supplement 1 lists rosuvastatin as contraindicated. No rosuvastatin dose options are offered when this CrCl is entered. Select an alternative only after checking its renal dosing and current Singapore product information; seek specialist / pharmacy advice where appropriate.";
@@ -2727,7 +2725,7 @@
       }
     } else if (pitava) {
       if (!crclValid) {
-        renalHtml = "<strong>Pitavastatin (CrCl not entered):</strong> Dose options remain available according to the recommended intensity; renal safety has not been assessed. ACE Supplement 1 uses CrCl 15–60 mL/min (start 1 mg once daily; maximum 2 mg). The current Singapore Livalo product information separately uses GFR: start 1 mg and maximum 2 mg at GFR 30–59 or 15–29 mL/min/1.73m² and in ESRD on haemodialysis. Do not infer eGFR from CrCl; verify the metric and exact product before finalising the dose.";
+        renalHtml = "<strong>Pitavastatin (CrCl not entered):</strong> Dose options remain unavailable until CrCl is verified. ACE Supplement 1 uses CrCl 15–60 mL/min (start 1 mg once daily; maximum 2 mg). The current Singapore Livalo product information separately uses GFR: start 1 mg and maximum 2 mg at GFR 30–59 or 15–29 mL/min/1.73m² and in ESRD on haemodialysis. Do not infer eGFR from CrCl; verify the metric and exact product before finalising the dose.";
       } else if (pitavaRenalDoseBand) {
         renalClass = "warn";
         renalHtml = "<strong>Pitavastatin renal dose applied:</strong> CrCl 15–60 mL/min — ACE Supplement 1 specifies 1 mg once daily initially; maximum 2 mg once daily. The 4 mg option is removed. The current Singapore Livalo product information separately uses GFR 30–59 and 15–29 mL/min/1.73m² for the same 1 mg starting / 2 mg maximum dose. CrCl and eGFR are not interchangeable; verify the product-specific renal metric.";
@@ -2740,14 +2738,14 @@
       }
     } else if (prava) {
       renalClass = "pending";
-      renalHtml = "<strong>Pravastatin:</strong> ACE Supplement 1 Table 2 lists 10–40 mg once daily. In moderate-to-severe renal impairment, the initial dose is 10 mg once daily; no numeric CrCl threshold is specified. Assess renal impairment clinically. The 10 mg option is the renal starting dose, not a moderate-intensity dose.";
+      renalHtml = "<strong>Pravastatin:</strong> ACE Supplement 1 Table 2 lists 10–40 mg once daily. In moderate-to-severe renal impairment, the initial dose is 10 mg once daily; no numeric CrCl threshold is specified. This application requires CrCl before proposed-dose selection as a workflow safety check, not as an ACE-defined numeric pravastatin dose limit. The 10 mg option is the renal starting dose, not a moderate-intensity dose.";
     } else if (lova) {
       renalClass = crclValid && state.crclBand === "lt30" ? "warn" : "pending";
       renalHtml = crclValid && state.crclBand === "lt30"
         ? "<strong>Lovastatin caution:</strong> CrCl &lt;30 mL/min — ACE Supplement 1 advises caution with doses &gt;20 mg/day. The moderate-intensity doses shown exceed 20 mg; consider an alternative or verify product information before proceeding."
         : crclValid
           ? "<strong>Lovastatin:</strong> CrCl is not below 30 mL/min. ACE Supplement 1 renal caution applies to doses &gt;20 mg/day when CrCl is &lt;30 mL/min; reassess if renal function changes."
-          : "<strong>Lovastatin:</strong> If CrCl is &lt;30 mL/min, ACE Supplement 1 advises caution with doses &gt;20 mg/day. Enter or calculate CrCl to check this precaution.";
+          : "<strong>Lovastatin:</strong> If CrCl is &lt;30 mL/min, ACE Supplement 1 advises caution with doses &gt;20 mg/day. Enter and verify CrCl before selecting a proposed dose; this preselection gate does not imply that ACE defines a numeric lovastatin dose cap.";
     } else if (drug === "atorvastatin") {
       renalClass = "";
       renalHtml = "<strong>Atorvastatin:</strong> ACE Supplement 1 states that renal dose adjustment is not required. In advanced CKD, titrate cautiously and monitor for adverse effects.";

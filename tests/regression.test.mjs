@@ -3656,3 +3656,13 @@ test("proposed renal-relevant statin doses are withheld until CrCl is valid and 
   assert.ok(html.indexOf('id="currentStatinDoseWrap"') < html.indexOf('id="crclHostStatin"'), "current CrCl host follows current statin dose wrap");
   assert.ok(html.indexOf('id="crclHostProposedStatin"') < html.indexOf('id="treatmentDoseCard"'), "proposed CrCl host precedes treatment dose card");
 });
+
+test("proposed renal-statin guidance agrees with the CrCl-first dose gate", () => {
+  assert.match(inlineScript, /const renalAssessmentRequired = Boolean\(!dialysisDependent && !crclValid && renalRelevantProposedStatin\)/);
+  assert.match(inlineScript, /if \(renalAssessmentRequired\) doses = \[\]/);
+  assert.match(inlineScript, /Dose options remain unavailable until renal eligibility is assessed/);
+  assert.match(inlineScript, /Dose options remain unavailable until CrCl is verified/);
+  assert.match(inlineScript, /This application requires CrCl before proposed-dose selection as a workflow safety check/);
+  assert.doesNotMatch(inlineScript, /Rosuvastatin 40 mg — CrCl not entered:<\/strong> Dose options remain available/);
+  assert.doesNotMatch(inlineScript, /Pitavastatin \(CrCl not entered\):<\/strong> Dose options remain available/);
+});
