@@ -4162,3 +4162,19 @@ test("v1.9.4 preview is noindex and its service worker only cleans preview cache
   assert.match(preview194Sw, /async function getCachedShell\(request, cache\)\s*\{\s*\/\/[\s\S]*?return await cache\.match\(request, \{ ignoreSearch: true \}\)/, "preview shell fallback searches only its own cache");
   assert.doesNotMatch(preview194Sw, /caches\.match\(request/, "preview shell fallback must not search origin-wide CacheStorage");
 });
+
+
+test("syncAriaInvalid adds and removes the programmatic invalid state", () => {
+  const attributes = new Map();
+  const element = {
+    setAttribute: (name, value) => attributes.set(name, value),
+    removeAttribute: name => attributes.delete(name)
+  };
+  const { functions } = loadFunctions(["syncAriaInvalid"]);
+  functions.syncAriaInvalid(element, true);
+  assert.equal(attributes.get("aria-invalid"), "true");
+  functions.syncAriaInvalid(element, false);
+  assert.equal(attributes.has("aria-invalid"), false);
+  functions.syncAriaInvalid(null, true);
+  assert.equal(attributes.has("aria-invalid"), false);
+});
