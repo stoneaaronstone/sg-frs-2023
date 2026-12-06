@@ -240,6 +240,30 @@ test("Statin intensity rules module loads before the app and is precached for of
   assert.ok(sw.includes('"./src/statin-intensity.js"'));
 });
 
+test("SG-FRS age-band helper is exposed by the existing calculator module", () => {
+  assert.match(calculatorModule, /getSgFrsAgeBandIndex/);
+  const context = vm.createContext({});
+  vm.runInContext(calculatorModule, context);
+  const getBand = context.SGFRSCalculator.getSgFrsAgeBandIndex;
+  assert.equal(getBand(19), null);
+  assert.equal(getBand(20), 0);
+  assert.equal(getBand(34), 0);
+  assert.equal(getBand(35), 1);
+  assert.equal(getBand(39), 1);
+  assert.equal(getBand(40), 2);
+  assert.equal(getBand(44), 2);
+  assert.equal(getBand(45), 3);
+  assert.equal(getBand(74), 8);
+  assert.equal(getBand(75), 9);
+  assert.equal(getBand(79), 9);
+  assert.equal(getBand(80), null);
+  assert.equal(getBand("35"), 1);
+  assert.equal(getBand("35.5"), null);
+  assert.equal(getBand(""), null);
+  assert.equal(getBand(null), 0);
+  assert.equal(getBand("not-an-age"), null);
+});
+
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
