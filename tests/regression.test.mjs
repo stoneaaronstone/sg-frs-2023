@@ -1576,11 +1576,11 @@ test("rosuvastatin 40 mg renal / Asian warning appears only when the 40 mg optio
     return { elements, doseOptions: doseOptions.map(option => option.value), doseValue };
   }
   const noCrCl20 = run(null, null, "20 mg once daily");
-  assert.deepEqual(noCrCl20.doseOptions, [""], "dose choices are withheld until CrCl is verified");
-  assert.equal(noCrCl20.elements.treatmentDose.disabled, true);
+  assert.deepEqual(noCrCl20.doseOptions, ["", "20 mg once daily", "40 mg once daily"], "unassessed CrCl must not gate dose choices");
+  assert.equal(noCrCl20.elements.treatmentDose.disabled, false);
   const noCrCl40 = run(null, null, "40 mg once daily");
-  assert.deepEqual(noCrCl40.doseOptions, [""], "40 mg must not remain selectable before renal assessment");
-  assert.equal(noCrCl40.elements.treatmentDose.disabled, true);
+  assert.deepEqual(noCrCl40.doseOptions, ["", "20 mg once daily", "40 mg once daily"], "40 mg remains available with the renal caveat when CrCl is unassessed");
+  assert.equal(noCrCl40.elements.treatmentDose.disabled, false);
   const eligible20 = run(60, "ge60", "20 mg once daily");
   assert.equal(eligible20.elements.rosuAsianCaution.hidden, true);
   assert.match(eligible20.elements.treatmentDoseStatus.textContent, /selected rosuvastatin dose is 20 mg\/day or less/);
@@ -1648,7 +1648,7 @@ test("pitavastatin guidance distinguishes ACE CrCl bands from Livalo GFR dosing"
   assert.match(inlineScript, /ACE Supplement 1 uses CrCl 15–60 mL\/min/);
   assert.match(inlineScript, /current Singapore Livalo product information separately uses GFR 30–59 and 15–29 mL\/min\/1\.73m²/);
   assert.match(inlineScript, /Do not infer eGFR from CrCl/);
-  assert.match(inlineScript, /current Singapore Livalo product information separately uses GFR 30–59 and 15–29 mL\/min\/1\.73m² and ESRD on haemodialysis \(1 mg\/day initially; maximum 2 mg\/day\)/);
+  assert.match(inlineScript, /current Singapore Livalo product information specifies a 1 mg\/day starting dose and 2 mg\/day maximum in ESRD receiving haemodialysis/);
 });
 
 test("pitavastatin haemodialysis options follow the current Singapore Livalo product information", () => {
@@ -1846,9 +1846,9 @@ test("pitavastatin optimisation proceeds with a caveat when CrCl is unassessed",
     document: { getElementById: id => elements[id] }
   });
   functions.updateLdlTreatmentDecision(2.1, 1.8, "CKD", false, "Moderate intensity");
-  assert.match(elements.ldlDecisionOutput.innerHTML, /Verify renal function before pitavastatin titration/i);
-  assert.match(elements.treatmentStrategyOutput.innerHTML, /Verify the renal metric specified by the exact product information/);
-  assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 1 mg to 2 mg/i);
+  assert.doesNotMatch(elements.ldlDecisionOutput.innerHTML, /Verify renal function before pitavastatin titration/i);
+  assert.match(elements.ldlDecisionOutput.innerHTML, /CrCl has not been entered, so renal-dose adjustment has not been assessed/);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 1 mg to 2 mg/i);
 });
 
 test("high-intensity intolerance does not block moderate-intensity optimisation in intermediate risk", () => {
@@ -3525,7 +3525,7 @@ test("pitavastatin optimisation requires verified CrCl before any titration", ()
   functions.updateLdlTreatmentDecision(3.0, 2.6, "CKD", false, "Moderate intensity");
   assert.doesNotMatch(elements.ldlDecisionOutput.innerHTML, /Verify renal function before pitavastatin titration/);
   assert.match(elements.ldlDecisionOutput.innerHTML, /CrCl has not been entered, so renal-dose adjustment has not been assessed/);
-  assert.match(elements.treatmentStrategyOutput.innerHTML, /increase pitavastatin from 2 mg to 4 mg/i);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 2 mg to 4 mg/i);
   clinicalState.crcl = NaN;
   clinicalState.crclBand = null;
   clinicalState.crclExact = null;
