@@ -2763,8 +2763,9 @@ test("current rosuvastatin regimen exposes CrCl and flags doses above 20 mg when
   assert.match(inlineScript, /const current = document\.getElementById\("currentStatin"\)\?\.value \|\| ""/);
   assert.match(inlineScript, /const context = dialysisDependent \? "" : proposedNeedsCrcl \? "proposed-statin"/);
   assert.match(inlineScript, /Current rosuvastatin regimen \(" \+ doseLabel \+ "\): renal eligibility is unverified/);
-  assert.match(inlineScript, /Confirm CrCl ≥60 mL\/min before continuing a dose above 20 mg\/day/);
-  assert.match(inlineScript, /Known CKD with current rosuvastatin:[\s\S]*?Verify renal function because CrCl &lt;30 mL\/min is a contraindication/);
+  assert.match(inlineScript, /current dose remains displayed for clinician review without applying a renal restriction/);
+  assert.match(inlineScript, /Known CKD with current rosuvastatin:[\s\S]*?Dose options remain available at clinician discretion/);
+  assert.doesNotMatch(inlineScript, /Confirm CrCl ≥60 mL\/min before continuing a dose above 20 mg\/day/);
 });
 
 test("proposed statin CrCl takes priority before dose selection; TG context remains available otherwise", () => {

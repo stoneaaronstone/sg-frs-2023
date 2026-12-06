@@ -2773,10 +2773,10 @@
         const asianPatient = ["Chinese", "Malay", "Indian"].includes(state.ethnicity);
         if (!crclValid) {
           if (currentDoseAbove20) {
-            currentRegimenSafety = "<strong>Current rosuvastatin regimen (" + doseLabel + "): renal eligibility is unverified.</strong> Confirm CrCl ≥60 mL/min before continuing a dose above 20 mg/day. CrCl 30–59 mL/min has a 20 mg/day maximum and CrCl &lt;30 mL/min is contraindicated. For Asian patients, doses above 20 mg/day require caution and specialist-led individualisation.";
+            currentRegimenSafety = "<strong>Current rosuvastatin regimen (" + doseLabel + "): renal eligibility is unverified.</strong> The current dose remains displayed for clinician review without applying a renal restriction because CrCl has not been supplied. Verify renal function where possible; CrCl 30–59 mL/min has a 20 mg/day maximum and CrCl &lt;30 mL/min is contraindicated. For Asian patients, doses above 20 mg/day require caution and specialist-led individualisation.";
             renalClass = asianPatient ? "warn" : "pending";
           } else if (state.excl?.ckd) {
-            currentRegimenSafety = "<strong>Known CKD with current rosuvastatin:</strong> CrCl has not been entered or validated. Verify renal function because CrCl &lt;30 mL/min is a contraindication.";
+            currentRegimenSafety = "<strong>Known CKD with current rosuvastatin:</strong> CrCl has not been entered or validated, so no numeric renal band is applied to this display. Dose options remain available at clinician discretion with a caveat; verify renal function where possible because CrCl 30–59 mL/min has a 20 mg/day maximum and CrCl &lt;30 mL/min is contraindicated.";
             renalClass = "pending";
           }
         } else if (state.crclBand === "lt30") {
@@ -2798,7 +2798,7 @@
       } else if (currentRegimenStatin === "pitavastatin") {
         const currentPitavastatinBand = getPitavastatinCrclBand(state.crcl, state.crclExact);
         if (!crclValid) {
-          currentRegimenSafety = "<strong>Current pitavastatin regimen:</strong> CrCl has not been entered, so renal-dose eligibility has not been assessed. Verify CrCl before changing the dose. At CrCl 15–60 mL/min, start 1 mg/day and do not exceed 2 mg/day; below 15 mL/min, the dose is outside the ACE Supplement 1 band. A 4 mg dose should not be assumed appropriate unless CrCl is confirmed above 60 mL/min.";
+          currentRegimenSafety = "<strong>Current pitavastatin regimen:</strong> CrCl has not been entered, so renal-dose eligibility has not been assessed. The usual dose options remain available at clinician discretion without applying a renal restriction; verify renal function where possible before prescribing. At CrCl 15–60 mL/min, start 1 mg/day and do not exceed 2 mg/day; below 15 mL/min, the dose is outside the ACE Supplement 1 band. A 4 mg dose should only be used when CrCl is confirmed above 60 mL/min.";
           renalClass = "pending";
         } else if (currentPitavastatinBand === "lt15") {
           currentRegimenSafety = "<strong>Current pitavastatin regimen:</strong> CrCl &lt;15 mL/min is outside the ACE Supplement 1 dosing band. Verify current product information and seek clinical/pharmacy advice.";
@@ -2815,7 +2815,7 @@
         }
       } else if (currentRegimenStatin === "lovastatin") {
         if (!crclValid) {
-          currentRegimenSafety = "<strong>Current lovastatin regimen:</strong> Enter or calculate CrCl to assess the ACE caution for doses &gt;20 mg/day when CrCl is &lt;30 mL/min.";
+          currentRegimenSafety = "<strong>Current lovastatin regimen:</strong> CrCl has not been entered, so dose options remain available without applying renal restrictions, at clinician discretion. Verify renal function where impairment is known or suspected; ACE advises caution with doses &gt;20 mg/day when CrCl is &lt;30 mL/min.";
           renalClass = "pending";
         } else if (state.crclBand === "lt30" && Number.isFinite(currentDoseMg) && currentDoseMg > 20) {
           currentRegimenSafety = "<strong>Current lovastatin regimen (" + currentDoseText + "): caution.</strong> ACE advises caution with doses above 20 mg/day when CrCl is &lt;30 mL/min.";
