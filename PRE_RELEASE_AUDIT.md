@@ -12,16 +12,16 @@
 
 The candidate has undergone a renewed project-maintainer source-to-implementation review and static code audit. Two render-scope defects were corrected in the current candidate: CKD/dialysis routing variables are now declared in `renderUnsafe()`, and the exclusion flags used in the copied clinical summary are returned from `renderExclusionStatus()` and captured by the caller.
 
-The exact candidate commit above passed the GitHub Actions regression workflow:
+The latest candidate branch head passed both the Node.js regression suite and the focused Chromium browser smoke test:
 
-- **Workflow:** [47610912568](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47610912568)
-- **Runtime:** Node.js 24
-- **Result:** 214 passed, 0 failed, 0 skipped
-- **Workflow job:** Node.js regression suite — successful
+- **Workflow:** [47611717705](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47611717705)
+- **Verification commit:** `ab199aefce2bb63aabee14673d45c24be0545dd5` (application code unchanged from the audited code commit above)
+- **Node.js 24 regression job:** 214 passed, 0 failed, 0 skipped
+- **Chromium browser job:** passed on Ubuntu 24.04 using Playwright 1.56.1
 
-The suite includes reference-table and calculation coverage for 24,000 encoded SG-FRS input combinations, clinical pathway and state-transition tests, renal boundary tests, UI/DOM assertions and PWA/privacy checks.
+The verification includes reference-table and calculation coverage for 24,000 encoded SG-FRS input combinations, clinical pathway and state-transition tests, renal boundary tests, UI/DOM assertions, PWA/privacy checks, and a focused Chromium smoke test of initial rendering plus the CKD / unassessed-CrCl pitavastatin dose-selection path.
 
-**Disposition: not yet approved for public release.** The automated suite is green, but this exact candidate has not had a fresh real-browser/manual acceptance pass. The project has no independent clinician sign-off recorded. Do not describe this as independent clinical validation, regulatory approval or a guarantee that the application is defect-free.
+**Disposition: not yet approved for public release.** Automated regression and focused Chromium smoke tests are green, but a full manual desktop/mobile/PWA acceptance pass has not been recorded. The project has no independent clinician sign-off recorded. Do not describe this as independent clinical validation, regulatory approval or a guarantee that the application is defect-free.
 
 ## 2. Clinical source and implementation review
 
@@ -66,11 +66,11 @@ The review used the source hierarchy in [SOURCES.md](./SOURCES.md): current Sing
 | Failed | 0 |
 | Skipped | 0 |
 
-The workflow runs `node --test tests/*.test.mjs`. It verifies the tested source logic and DOM stubs; it is not a real-browser clinical simulation. A green run does not establish correctness for every possible patient or clinical context.
+The workflow runs `node --test tests/*.test.mjs` and a focused Playwright / Chromium smoke test. Most clinical coverage remains pure-function, source-assertion and DOM-stub testing; the browser smoke test exercises only initial render and one CKD / missing-CrCl treatment-selection path. A green run does not establish correctness for every possible patient or clinical context.
 
 ## 5. Manual verification and remaining release gates
 
-A fresh, recorded browser/device smoke test has **not** been completed for this exact candidate SHA. Before public release, verify and record:
+The exact candidate branch head passed an automated Chromium smoke test in CI. A full manual desktop/mobile/PWA acceptance pass has **not** been completed. Before public release, verify and record:
 
 - Desktop and mobile load, refresh, narrow-screen layout and 200% zoom.
 - Core SG-FRS calculation and incomplete-input handling.
@@ -97,9 +97,10 @@ Record device model, OS, browser, date and exact commit SHA. A candidate preview
 - [x] Current ACE / MOH source register reviewed for the candidate scope.
 - [x] Clinical code and user-facing CrCl policy reconciled: missing / invalid CrCl is not a treatment gate.
 - [x] Render-scope defects fixed and regression coverage added.
-- [x] Automated regression workflow passed: 214/214 on the exact candidate SHA.
+- [x] Automated regression workflow passed: 214/214 on the candidate application code.
+- [x] Focused Chromium smoke test passed on verification commit `ab199aefce2bb63aabee14673d45c24be0545dd5`.
 - [x] Changelog, release notes and source register present in the candidate branch.
-- [ ] Fresh manual browser/device smoke test recorded for this exact SHA.
+- [ ] Full manual desktop/mobile/PWA acceptance test recorded for the release candidate.
 - [ ] Pull request review / approval and merge controls satisfied.
 - [ ] GitHub Pages deployment succeeds on the merged `main` SHA.
 - [ ] `v1.9.4` tag and GitHub Release point to the deployed commit.

@@ -23,8 +23,9 @@ Passing tests establish consistency for encoded rules and tested cases. They do 
 | UI / accessibility | Duplicate IDs, broken label / ARIA references, unnamed buttons, missing image alt text, conditional visibility and focus behaviour |
 | Privacy / PWA | Public-app share URL, no patient-input analytics events, manifest / service-worker metadata and cache-version assertions |
 | Render regression | `renderUnsafe()` declares its own CKD/dialysis routing state; exclusion flags are returned to the copied clinical summary caller |
+| Browser smoke | Headless Chromium loads the app, checks the initial render, enters the CKD pathway and verifies pitavastatin dose options remain enabled with CrCl blank and a visible renal caveat |
 
-The suite includes pure-function tests, source-to-markup assertions, state-transition tests and DOM stubs. It is **not** a real-browser clinical simulation. In particular, CrCl-context relocation, FH disclosure and the render error boundary are tested with DOM stubs / source assertions; manual browser verification remains required.
+The suite includes pure-function tests, source-to-markup assertions, state-transition tests and DOM stubs, plus a focused Playwright / Chromium smoke test. It is **not** a comprehensive real-browser clinical simulation. CrCl-context relocation, FH disclosure and most pathway combinations are still tested with DOM stubs / source assertions; manual browser/device verification remains required.
 
 ## 2. Renal boundary and CrCl policy
 
@@ -64,11 +65,11 @@ The exact candidate SHA `ea68bf509671bdeeaf9a1b52b72ab15d1d73df47` passed [GitHu
 | Failed | 0 |
 | Skipped | 0 |
 
-This is automated engineering evidence only. It does not establish a real-browser run or independent clinical validation.
+The Chromium smoke test specifically exercised initial rendering and CKD / pitavastatin dose selection with CrCl left blank; it passed without a calculation-error banner or uncaught page error. This is focused automated engineering evidence, not a full browser/device acceptance matrix or independent clinical validation.
 
 ## 5. Manual verification status
 
-A fresh, recorded manual acceptance matrix has **not** been completed for the exact candidate SHA. Before publication, verify:
+A focused automated Chromium smoke test has passed, but a fresh, recorded manual acceptance matrix has **not** been completed for the exact candidate. Before publication, verify:
 
 - Desktop and mobile load, refresh, responsive layout and 200% zoom.
 - Core SG-FRS calculation and incomplete-input handling.
