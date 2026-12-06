@@ -23,7 +23,8 @@ const feedbackForm = readFileSync(path.join(root, ".github/ISSUE_TEMPLATE/clinic
 const changelog = readFileSync(path.join(root, "CHANGELOG.md"), "utf8");
 const sources = readFileSync(path.join(root, "SOURCES.md"), "utf8");
 const inlineScript = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
-  .find((match) => match[2].includes("const SG_FRS_2023_DATA"))?.[2];
+  .find((match) => match[2].includes("function renderUnsafe"))?.[2];
+const calculatorModule = readFileSync(path.join(root, "src/sg-frs-calculator.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -51,10 +52,11 @@ function findBalancedBlock(source, openIndex) {
 }
 
 function extractFunction(name) {
-  const start = inlineScript.indexOf("function " + name + "(");
+  const source = name === "calculateSgFrsAssessment" ? calculatorModule : inlineScript;
+  const start = source.indexOf("function " + name + "(");
   assert.notEqual(start, -1, "function " + name + " must exist in application source");
-  const open = inlineScript.indexOf("{", start);
-  return inlineScript.slice(start, findBalancedBlock(inlineScript, open));
+  const open = source.indexOf("{", start);
+  return source.slice(start, findBalancedBlock(source, open));
 }
 
 function loadFunctions(names, globals = {}) {
@@ -81,12 +83,10 @@ function loadFunctions(names, globals = {}) {
 }
 
 function loadScoreData() {
-  const marker = "const SG_FRS_2023_DATA =";
-  const markerIndex = inlineScript.indexOf(marker);
-  assert.notEqual(markerIndex, -1, "SG-FRS data object must exist");
-  const open = inlineScript.indexOf("{", markerIndex);
-  const end = findBalancedBlock(inlineScript, open);
-  return vm.runInNewContext("(" + inlineScript.slice(open, end) + ")");
+  const context = vm.createContext({});
+  vm.runInContext(calculatorModule, context);
+  assert.ok(context.SGFRSCalculator, "SG-FRS calculator module must expose its API");
+  return context.SGFRSCalculator.data;
 }
 
 test("FH pathway explains specialist referral, GAC genetic-testing criteria and cascade testing", () => {
