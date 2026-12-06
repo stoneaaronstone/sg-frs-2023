@@ -2843,7 +2843,7 @@
     }
 
     renalBox.className = "renal-box " + renalClass;
-    renalBox.innerHTML = renalHtml;
+    renderClinicalMessageAsText(renalBox, renalHtml);
     renalBox.hidden = !renalHtml.trim();
     // Read ethnicity from the live control as well as state. This keeps the
     // safety prompt synchronized during rapid pathway / statin changes and
@@ -3298,7 +3298,7 @@
     }
 
     if (!source) { box.hidden = true; box.innerHTML = ""; return; }
-    box.innerHTML = '<span class="action-eyebrow">Recommended medication plan</span>' + source;
+    renderClinicalMessageAsText(box, "Recommended medication plan\n" + source);
     box.hidden = false;
   }
 
@@ -3549,7 +3549,7 @@
       maxDose = Math.min(maxDose, interactionRule.maxDoseMg);
       safetyCeiling = Math.min(safetyCeiling, interactionRule.maxDoseMg);
       if (currentDose > interactionRule.maxDoseMg) {
-        decisionOutput.innerHTML = "<strong>DOSE LIMIT EXCEEDED: current dose exceeds an ACE interaction-specific maximum of " + interactionRule.maxDoseMg + " mg/day (interaction-related maximum).</strong> " + interactionRule.notes.join(" ") + " Review and correct the recorded regimen before further titration.";
+        renderClinicalMessageAsText(decisionOutput, "<strong>DOSE LIMIT EXCEEDED: current dose exceeds an ACE interaction-specific maximum of " + interactionRule.maxDoseMg + " mg/day (interaction-related maximum).</strong> " + interactionRule.notes.join(" ") + " Review and correct the recorded regimen before further titration.");
         strategy.innerHTML = "<strong>Safety review required:</strong> Do not automatically continue or increase a dose above the interaction-specific maximum. Review an alternative statin or dose with the prescriber / pharmacist.";
         optionsCard.hidden = false;
         return;
@@ -3565,11 +3565,11 @@
       const wouldExceedConsideration = considerationCeiling === null || currentDose > considerationCeiling || proposedDose > considerationCeiling;
       if (wouldExceedConsideration) {
         const avoidAdvice = /avoid/i.test(interactionCautionNote);
-        decisionOutput.innerHTML = avoidAdvice
+        renderClinicalMessageAsText(decisionOutput, avoidAdvice
           ? "<strong>ACE interaction warning:</strong> " + interactionCautionNote + " ACE advises avoiding this combination where possible. Automatic titration is paused pending clinician review; the selector remains available for clinician review only, not as an endorsement to co-prescribe."
           : "<strong>ACE interaction caution:</strong> " + interactionCautionNote + (considerationCeiling !== null
             ? " Automatic escalation above " + considerationCeiling + " mg/day is withheld. This is a consideration, not a formal dose cap or contraindication."
-            : " Automatic escalation is paused pending clinician review. This is not a hard dose cap or software contraindication.");
+            : " Automatic escalation is paused pending clinician review. This is not a hard dose cap or software contraindication."));
         strategy.innerHTML = "<strong>Suggested next step:</strong> Review the selected interaction, myopathy risk and patient-specific benefit–risk before increasing this statin. Consider an alternative statin or add-on therapy as appropriate; dose options remain available for clinician review.";
         optionsCard.hidden = false;
         return;
@@ -3743,7 +3743,7 @@
     const treatedNote = treatedWithoutBaseline
       ? `<br><strong>On-treatment LDL-C caveat:</strong> The current treated LDL-C is not scored as untreated LDL-C. Without a documented pre-treatment result, the DLCN score may underestimate the untreated phenotype and is incomplete. A very high treated LDL-C still triggers FH/secondary-cause assessment because the result may change clinical management.`
       : "";
-    result.innerHTML = `<strong>${categoryLabel}: ${d.total} — ${d.category} FH.</strong><br>Family history ${familyLabel} + personal history ${clinicalLabel} + physical signs ${physicalLabel} + untreated LDL-C ${d.ldlPoints} + genetic result ${document.getElementById("fhGenetic").checked ? 8 : 0} points.${incompleteNote}${mismatchNote}${treatedNote}`;
+    renderClinicalMessageAsText(result, `${categoryLabel}: ${d.total} — ${d.category} FH.\nFamily history ${familyLabel} + personal history ${clinicalLabel} + physical signs ${physicalLabel} + untreated LDL-C ${d.ldlPoints} + genetic result ${document.getElementById("fhGenetic").checked ? 8 : 0} points.${incompleteNote}${mismatchNote}${treatedNote}`);
     pill.textContent = d.complete ? `${d.total} points: ${d.category}` : (d.assessed && d.total === 0 ? "Assessment started · 0 points" : `Incomplete · minimum ${d.total} points`);
     return d;
   }
@@ -3888,6 +3888,22 @@
       document.getElementById("cgCalcOutput").textContent = `Calculated CrCl: ${formatCrclDisplay(crcl, lastCalculatedCrclBand)} · manual verified CrCl override remains active`;
     }
     return crcl;
+  }
+
+  function renderClinicalMessageAsText(target, markup) {
+    if (!target) return;
+    const text = String(markup ?? "")
+      .replaceAll("<strong>", "")
+      .replaceAll("</strong>", "")
+      .replaceAll("<br><br>", "\n\n")
+      .replaceAll("<br />", "\n")
+      .replaceAll("<br/>", "\n")
+      .replaceAll("<br>", "\n")
+      .replaceAll("&lt;", "<")
+      .replaceAll("&gt;", ">")
+      .replaceAll("&amp;", "&");
+    target.textContent = text;
+    if (target.style) target.style.whiteSpace = "pre-line";
   }
 
   function htmlToPlainText(html) {

@@ -2223,7 +2223,7 @@
     }
 
     renalBox.className = "renal-box " + renalClass;
-    renalBox.innerHTML = renalHtml;
+    renderClinicalMessageAsText(renalBox, renalHtml);
     renalBox.hidden = !drug && !hasCurrentRegimenStatin;
 
     doseSelect.disabled = Boolean(drug && (interactionRule.blocked || doses.length === 0));
@@ -2869,7 +2869,7 @@
     const treatedNote = treatedWithoutBaseline
       ? `<br><strong>On-treatment LDL-C caveat:</strong> The current treated LDL-C is not scored as untreated LDL-C. Without a documented pre-treatment result, the DLCN score may underestimate the untreated phenotype and is incomplete. A very high treated LDL-C still triggers FH/secondary-cause assessment because the result may change clinical management.`
       : "";
-    result.innerHTML = `<strong>${categoryLabel}: ${d.total} — ${d.category} FH.</strong><br>Family history ${familyLabel} + personal history ${clinicalLabel} + physical signs ${physicalLabel} + untreated LDL-C ${d.ldlPoints} + genetic result ${document.getElementById("fhGenetic").checked ? 8 : 0} points.${incompleteNote}${mismatchNote}${treatedNote}`;
+    renderClinicalMessageAsText(result, `<strong>${categoryLabel}: ${d.total} — ${d.category} FH.</strong><br>Family history ${familyLabel} + personal history ${clinicalLabel} + physical signs ${physicalLabel} + untreated LDL-C ${d.ldlPoints} + genetic result ${document.getElementById("fhGenetic").checked ? 8 : 0} points.${incompleteNote}${mismatchNote}${treatedNote}` );
     pill.textContent = d.complete ? `${d.total} points: ${d.category}` : `Incomplete · minimum ${d.total} points`;
     return d;
   }
@@ -3013,6 +3013,22 @@
       document.getElementById("cgCalcOutput").textContent = `Calculated CrCl: ${formatCrclDisplay(crcl, lastCalculatedCrclBand)} · manual verified CrCl override remains active`;
     }
     return crcl;
+  }
+
+  function renderClinicalMessageAsText(target, markup) {
+    if (!target) return;
+    const text = String(markup ?? "")
+      .replaceAll("<strong>", "")
+      .replaceAll("</strong>", "")
+      .replaceAll("<br><br>", "\n\n")
+      .replaceAll("<br />", "\n")
+      .replaceAll("<br/>", "\n")
+      .replaceAll("<br>", "\n")
+      .replaceAll("&lt;", "<")
+      .replaceAll("&gt;", ">")
+      .replaceAll("&amp;", "&");
+    target.textContent = text;
+    if (target.style) target.style.whiteSpace = "pre-line";
   }
 
   function htmlToPlainText(html) {
