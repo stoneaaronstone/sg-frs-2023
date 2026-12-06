@@ -335,6 +335,13 @@ async function exerciseRosuvastatinCrClLiveRevalidation() {
     await page.locator("#ldlInput").fill("3.0");
     await page.locator('#ldlTreatmentStatusGroup [data-val="untreated"]').click();
     await page.locator("#exclAscvd").check();
+    // An ASCVD flag without a classified subtype must not expose a statin shortlist.
+    assert.equal(await page.locator("#treatmentMedicationWrap").isVisible(), false,
+      "ASCVD without a selected subtype must withhold the statin shortlist");
+    assert.equal(await page.locator("#treatmentMedication option").evaluateAll(
+      (options) => options.some((option) => option.value === "rosuvastatin")
+    ), false, "rosuvastatin must not be offered before the ASCVD subtype is classified");
+
     // The app intentionally withholds an ASCVD statin shortlist until its
     // subtype is classified; choose other established ASCVD for this scenario.
     await page.locator("#ascvdOther").check();
