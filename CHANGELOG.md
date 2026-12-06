@@ -22,6 +22,8 @@ User-visible changes to SG-FRS-2023. Clinical source mapping is maintained in [S
 - Do not use missing or invalid CrCl as a treatment gate. Keep usual renal-sensitive statin dose options and optimisation recommendations available at clinician discretion with explicit caveats; enforce known agent-specific renal restrictions and keep dialysis-specific handling separate.
 - Correct the v1.9.4 preview service-worker manifest URL and precache all preview icon assets, including the maskable icon, under a separate preview cache version.
 - Keep the current-regimen CrCl context visible below the existing dose when the proposed statin also requires renal assessment, while sharing one patient CrCl input with the proposed pathway.
+- Show pending possible-or-higher DLCN FH in the Step 0 exclusion status as an FH assessment pending, not as a clinician-confirmed diagnosis.
+- Apply the shared field-title typography to the BP treatment-status label for consistency with the systolic BP field.
 - Apply known rosuvastatin renal limits explicitly: CrCl 30–59 mL/min maximum 20 mg/day and CrCl <30 mL/min contraindication. When CrCl is unassessed, retain the usual dose options with an explicit caveat; consider 20-to-40 mg escalation where clinically appropriate, with Asian-patient caution and specialist-led individualisation for doses above 20 mg/day.
 - Reconcile ACE's CrCl-based pitavastatin band with the current Singapore Livalo product information's separate GFR 30–59 / 15–29 and haemodialysis dose (1 mg/day initially; maximum 2 mg/day); do not infer GFR / eGFR from CrCl.
 - Allow FH / DLCN assessment and documented historical LDL-C entry when a current LDL-C result is unavailable.

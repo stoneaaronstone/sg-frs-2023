@@ -44,6 +44,8 @@ v1.9.4 is a clinical-safety and workflow-maintenance release. It tightens renal-
 - PWA cache version is incremented to v40 to ensure clients can receive the updated application.
 - Preview service-worker cache version is incremented independently; its offline shell now precaches the manifest and all linked icon assets using matching request URLs, including the maskable icon.
 - When both current and proposed statins are renal-relevant, a read-only current-regimen CrCl summary remains below the existing dose while the single patient CrCl calculator appears before the proposed dose selector.
+- Pending possible-or-higher DLCN FH is now reflected in the exclusion status pill as an assessment pending; it is not labelled as a confirmed FH diagnosis.
+- BP treatment-status text now uses the same field-title typography as the systolic BP label.
 - The privacy notice now explains that the QR service receives only the public application URL, not calculator values or patient summaries.
 
 ## Verification

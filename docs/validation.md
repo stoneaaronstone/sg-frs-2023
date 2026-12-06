@@ -23,7 +23,7 @@ This document describes what the automated suite exercises and what remains outs
 | UI / accessibility | Duplicate IDs, broken label / ARIA references, unnamed buttons, missing image alt text, conditional visibility and focus behaviour |
 | Privacy / PWA | Share actions use the public app URL, no patient-input analytics events are configured, manifest / service-worker metadata and cache-version assertions |
 
-The suite includes pure-function tests, source-to-markup assertions, state-transition tests and DOM stubs. It is not a real-browser clinical simulation. The CrCl-context DOM stub verifies that switching between renal-sensitive statins reopens an unassessed calculator, that the current-regimen CrCl summary remains below the existing dose when a proposed renal statin is also selected, and that a manual collapse is preserved for an unchanged selection; manual browser verification remains required. The confirmed-FH disclosure regression tests exercise the state resolver and DOM structure; they do not replace a browser check of the exact checkbox interaction.
+The suite includes pure-function tests, source-to-markup assertions, state-transition tests and DOM stubs. It is not a real-browser clinical simulation. The CrCl-context DOM stub verifies that switching between renal-sensitive statins reopens an unassessed calculator, that the current-regimen CrCl summary remains below the existing dose when a proposed renal statin is also selected, that a manual collapse is preserved for an unchanged selection, and that pending possible-or-higher DLCN FH is reflected in the exclusion pill without diagnosing FH; manual browser verification remains required. The confirmed-FH disclosure regression tests exercise the state resolver and DOM structure; they do not replace a browser check of the exact checkbox interaction.
 
 ## 2. Renal boundary test strategy
 
@@ -67,7 +67,7 @@ Record device model, OS, browser, date and commit SHA when these checks are perf
 
 ## 5. Release evidence
 
-The latest passing regression run for code commit `2e583d3009e1b44c82998077a41034a1a1906552` is [GitHub Actions run 47602338498](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47602338498): 210 passed, 0 failed, 0 skipped on Node.js 24. This is automated regression evidence only; browser/device testing and independent clinician sign-off remain separate release gates.
+The latest passing regression run for code commit `9c081262e7c0b58350b517543abd1f9943090d18` is [GitHub Actions run 47603205833](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47603205833): 212 passed, 0 failed, 0 skipped on Node.js 24. This is automated regression evidence only; browser/device testing and independent clinician sign-off remain separate release gates.
 
 ## 6. Explicit limitations
 
