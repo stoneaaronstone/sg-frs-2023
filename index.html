@@ -3381,7 +3381,7 @@
         : "<strong>Risk-based treatment option:</strong> The Step 2 pathway supports the displayed statin intensity. LDL-C is assessed separately against the target below; being at or below target does not erase the risk-based treatment recommendation.";
     }
     if (dialysisDependent) {
-      if (ldlTreatmentStatus === "treated") clearSupersededTreatmentProposal();
+      clearSupersededTreatmentProposal();
       decisionCard.hidden = false;
       decisionPill.textContent = "Individualise";
       decisionOutput.innerHTML = "<strong>Dialysis-dependent CKD:</strong> Do not use the usual LDL-C target as an automatic initiation or intensification trigger. Individualise continuation or initiation with renal / cardiovascular specialist input.";
