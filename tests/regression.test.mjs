@@ -471,6 +471,10 @@ test("fenofibrate renal guidance respects CrCl 30 and 60 boundaries without a Cr
   const noCrCl = evaluate(null);
   assert.match(noCrCl, /CrCl is optional and does not block this pathway/);
   assert.match(noCrCl, /Product-specific contraindication check before prescribing/);
+  assert.match(noCrCl, /Fenofibrate monitoring/);
+  assert.match(noCrCl, /periodic monitoring of serum transaminases/);
+  assert.match(noCrCl, /renal-function monitoring in patients at risk of renal impairment/);
+  assert.doesNotMatch(noCrCl, /signs and symptoms of myopathy/);
   assert.match(noCrCl, /For Trolate 100 mg specifically/);
   assert.match(noCrCl, /pregnancy or lactation/);
   assert.match(noCrCl, /acute pancreatitis due to severe hypertriglyceridaemia/);
@@ -483,6 +487,13 @@ test("fenofibrate renal guidance respects CrCl 30 and 60 boundaries without a Cr
   assert.match(normalRenal, /CrCl ≥60 mL\/min/);
   assert.match(normalRenal, /Fenofibrate 100 mg capsule/);
   assert.match(normalRenal, /Trolate 100 mg/);
+  assert.match(normalRenal, /periodic monitoring of serum transaminases/);
+  assert.match(normalRenal, /renal-function monitoring in patients at risk of renal impairment/);
+  elements.tgOnStatin.checked = true;
+  const withStatin = evaluate(60);
+  assert.match(withStatin, /signs and symptoms of myopathy/);
+  assert.match(withStatin, /liver-function monitoring for the combination/);
+  assert.doesNotMatch(withStatin, /Monitor for signs and symptoms of myopathy;.*Monitor for signs and symptoms of myopathy/);
   // The TG pathway must use state, not a potentially stale or edited DOM value.
   context.state.crcl = 29;
   context.state.crclBand = "lt30";
