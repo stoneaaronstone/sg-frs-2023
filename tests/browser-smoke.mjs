@@ -21,15 +21,23 @@ async function exercisePage(path, isPreview) {
 
     if (!isPreview) {
       await page.locator("#sharedCurrentAge").fill("17");
+      assert.equal(await page.locator("#sharedCurrentAge").getAttribute("aria-describedby"), "sharedAgeError",
+        `${path}: shared age error description must be attached only while invalid`);
       assert.equal(await page.locator("#sharedCurrentAge").getAttribute("aria-invalid"), "true",
         `${path}: out-of-range shared age must be exposed programmatically`);
       await page.locator("#sharedCurrentAge").fill("40");
+      assert.equal(await page.locator("#sharedCurrentAge").getAttribute("aria-describedby"), null,
+        `${path}: shared age error description must be removed when corrected`);
       assert.equal(await page.locator("#sharedCurrentAge").getAttribute("aria-invalid"), null,
         `${path}: corrected shared age must clear aria-invalid`);
       await page.locator("#ldlInput").fill("0.1");
+      assert.equal(await page.locator("#ldlInput").getAttribute("aria-describedby"), "ldlError",
+        `${path}: LDL-C error description must be attached only while invalid`);
       assert.equal(await page.locator("#ldlInput").getAttribute("aria-invalid"), "true",
         `${path}: invalid LDL-C must be exposed programmatically`);
       await page.locator("#ldlInput").fill("3.0");
+      assert.equal(await page.locator("#ldlInput").getAttribute("aria-describedby"), null,
+        `${path}: LDL-C error description must be removed when corrected`);
       assert.equal(await page.locator("#ldlInput").getAttribute("aria-invalid"), null,
         `${path}: corrected LDL-C must clear aria-invalid`);
     }
