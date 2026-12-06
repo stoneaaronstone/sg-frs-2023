@@ -1,7 +1,7 @@
 # Validation strategy and evidence
 
 **Applies to:** SG-FRS-2023 v1.9.4  
-**Candidate SHA audited:** `ea68bf509671bdeeaf9a1b52b72ab15d1d73df47`  
+**Candidate SHA audited:** `d908b215c6da273f3f22402b46fd6330f370cee0`  
 **Automated runtime:** Node.js 24  
 **Test command:** `node --test tests/*.test.mjs`
 
@@ -21,7 +21,7 @@ Passing tests establish consistency for encoded rules and tested cases. They do 
 | Renal / medication safety | Cockcroft–Gault arithmetic, CrCl context relocation, exact decimal boundaries, pitavastatin and rosuvastatin limits, missing / invalid CrCl behaviour, dialysis handling, fenofibrate limits and selected interactions |
 | Triglycerides | >4.5 and ≥10 mmol/L boundaries, previous pancreatitis, secondary-cause review, fasting-status wording and Healthier SG referral prompts |
 | UI / accessibility | Duplicate IDs, broken label / ARIA references, unnamed buttons, missing image alt text, conditional visibility and focus behaviour |
-| Privacy / PWA | Public-app share URL, no patient-input analytics events, manifest / service-worker metadata and cache-version assertions |
+| Privacy / PWA | Public-app share URL, no patient-input analytics events, manifest / service-worker metadata, cache-version assertions and preview-only cache isolation |
 | Render regression | `renderUnsafe()` declares its own CKD/dialysis routing state; exclusion flags are returned to the copied clinical summary caller |
 | Browser smoke | Headless Chromium loads the app, checks the initial render, enters the CKD pathway and verifies pitavastatin dose options remain enabled with CrCl blank and a visible renal caveat |
 
@@ -55,17 +55,17 @@ The primary lipid guideline is ACE Clinical Guidance v1.1 (amended 26 June 2025)
 
 ## 4. Current automated evidence
 
-The exact candidate SHA `ea68bf509671bdeeaf9a1b52b72ab15d1d73df47` passed [GitHub Actions run 47610912568](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47610912568):
+The exact candidate SHA `d908b215c6da273f3f22402b46fd6330f370cee0` passed [GitHub Actions run 47620127529](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47620127529):
 
 | Metric | Result |
 |---|---:|
 | Runtime | Node.js 24 |
-| Tests | 214 |
-| Passed | 214 |
+| Tests | 223 |
+| Passed | 223 |
 | Failed | 0 |
 | Skipped | 0 |
 
-The Chromium smoke test specifically exercised initial rendering and CKD / pitavastatin dose selection with CrCl left blank in both the release app and isolated preview; it passed without a calculation-error banner or uncaught page error. This is focused automated engineering evidence, not a full browser/device acceptance matrix or independent clinical validation.
+The Chromium smoke test specifically exercised initial rendering and CKD / pitavastatin dose selection with CrCl left blank in both the release app and isolated preview; it passed without a calculation-error banner or uncaught page error. Its Playwright context uses `serviceWorkers: "block"`, so it does not test live browser service-worker lifecycle behaviour. The independent final audit separately reports a Node VM multi-cache service-worker test on this SHA: activation removed only older `sg-frs-preview-v1.9.4-*` caches, preserved production and other-preview caches, and offline / HTTP 503 preview root, index and query-string navigations returned only the v1.9.4 preview shell. This VM test is not a real-browser PWA acceptance test. This is focused automated engineering evidence, not a full browser/device acceptance matrix or independent clinical validation.
 
 ## 5. Manual verification status
 
