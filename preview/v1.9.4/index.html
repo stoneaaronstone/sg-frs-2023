@@ -2521,6 +2521,13 @@
     };
     return dose >= (moderateThresholds[statin] || Infinity) ? "moderate" : "none";
   }
+  function filterStatinSwitchOptions(currentStatin, currentDose, proposedStatin, doses) {
+    const tierRank = { none: 0, moderate: 1, high: 2 };
+    const currentTier = getRecordedStatinIntensity(currentStatin, currentDose);
+    return doses.filter((dose) =>
+      tierRank[getRecordedStatinIntensity(proposedStatin, dose)] >= tierRank[currentTier]
+    );
+  }
 
   function updateTreatmentControls(treatmentPill, pathway) {
     // Only a full calculator render may refresh the recommendation and rebuild
@@ -2643,11 +2650,7 @@
         // every agent, not only the atorvastatin/rosuvastatin high-intensity pair.
         // Moderate-intensity alternatives remain available across the full listed
         // moderate-intensity formulary; high-intensity switching uses matched doses.
-        const tierRank = { none: 0, moderate: 1, high: 2 };
-        const currentTier = getRecordedStatinIntensity(currentRegimenStatin, currentDoseMgForChoice);
-        doses = doses.filter((dose) =>
-          tierRank[getRecordedStatinIntensity(drug, dose)] >= tierRank[currentTier]
-        );
+        doses = filterStatinSwitchOptions(currentRegimenStatin, currentDoseMgForChoice, drug, doses);
         if (currentStatinIntensity === "high" &&
           ((currentRegimenStatin === "atorvastatin" && drug === "rosuvastatin") ||
            (currentRegimenStatin === "rosuvastatin" && drug === "atorvastatin"))) {
