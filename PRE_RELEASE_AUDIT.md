@@ -4,7 +4,7 @@
 **Candidate version:** v1.9.4  
 **Assessment date:** 6 December 2026  
 **Candidate branch:** `fix/clinical-routing-and-renal-boundaries`  
-**Candidate code commit audited:** `ea68bf509671bdeeaf9a1b52b72ab15d1d73df47`  
+**Candidate code commit audited:** `d908b215c6da273f3f22402b46fd6330f370cee0`  
 **Pull request:** [#5](https://github.com/stoneaaronstone/sg-frs-2023/pull/5)  
 **Release status:** candidate only; not merged, tagged or deployed.
 
@@ -14,9 +14,9 @@ The candidate has undergone a renewed project-maintainer source-to-implementatio
 
 The latest candidate branch head passed both the Node.js regression suite and the focused Chromium browser smoke test:
 
-- **Workflow:** [47611916046](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47611916046)
-- **Verification commit:** `b82d6c892d7ea182d209a714731f21d7d04eb340` (application code unchanged from the audited code commit above)
-- **Node.js 24 regression job:** 214 passed, 0 failed, 0 skipped
+- **Workflow:** [47620127529](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47620127529)
+- **Verification commit:** `d908b215c6da273f3f22402b46fd6330f370cee0` (includes the scoped preview-cache fallback fix and its regression assertions)
+- **Node.js 24 regression job:** 223 passed, 0 failed, 0 skipped
 - **Chromium browser job:** passed for both the release app and isolated preview on Ubuntu 24.04 using Playwright 1.56.1
 
 The verification includes reference-table and calculation coverage for 24,000 encoded SG-FRS input combinations, clinical pathway and state-transition tests, renal boundary tests, UI/DOM assertions, PWA/privacy checks, and a focused Chromium smoke test of both the release app and isolated preview: initial rendering, CKD routing, and pitavastatin dose selection with CrCl unassessed.
@@ -52,21 +52,23 @@ The review used the source hierarchy in [SOURCES.md](./SOURCES.md): current Sing
 - Harmonised BP treatment-status typography with the systolic BP field.
 - Preserved the non-gatekeeper CrCl policy in dose selection and optimisation logic, with known numeric renal restrictions still enforced.
 - Updated the preview snapshot and isolated preview PWA cache from production.
+- Scoped preview shell fallback to its own cache; preview activation removes only older v1.9.4 preview caches and preserves production / other-preview caches.
+- Added regression assertions for preview cache isolation.
 
 ## 4. Automated verification evidence
 
-**Exact code SHA:** `ea68bf509671bdeeaf9a1b52b72ab15d1d73df47`  
-**GitHub Actions run:** [47610912568](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47610912568)
+**Exact code SHA:** `d908b215c6da273f3f22402b46fd6330f370cee0`  
+**GitHub Actions run:** [47620127529](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47620127529)
 
 | Metric | Result |
 |---|---:|
 | Runtime | Node.js 24 |
-| Tests | 214 |
-| Passed | 214 |
+| Tests | 223 |
+| Passed | 223 |
 | Failed | 0 |
 | Skipped | 0 |
 
-The workflow runs `node --test tests/*.test.mjs` and a focused Playwright / Chromium smoke test. Most clinical coverage remains pure-function, source-assertion and DOM-stub testing; the browser smoke test exercises only initial render and one CKD / missing-CrCl treatment-selection path. A green run does not establish correctness for every possible patient or clinical context.
+The workflow runs `node --test tests/*.test.mjs` and a focused Playwright / Chromium smoke test. Most clinical coverage remains pure-function, source-assertion and DOM-stub testing; the browser smoke test exercises only initial render and one CKD / missing-CrCl treatment-selection path. The CI browser context blocks service workers, so that job does not verify live browser service-worker lifecycle behaviour. The independent final audit separately reports a Node VM multi-cache service-worker test on this exact SHA covering activation cleanup and offline / HTTP 503 shell fallback across preview root, index and query-string navigations. This VM test is not a full real-browser PWA acceptance test. A green run does not establish correctness for every possible patient or clinical context.
 
 ## 5. Manual verification and remaining release gates
 
@@ -97,8 +99,8 @@ Record device model, OS, browser, date and exact commit SHA. A candidate preview
 - [x] Current ACE / MOH source register reviewed for the candidate scope.
 - [x] Clinical code and user-facing CrCl policy reconciled: missing / invalid CrCl is not a treatment gate.
 - [x] Render-scope defects fixed and regression coverage added.
-- [x] Automated regression workflow passed: 214/214 on the candidate application code.
-- [x] Focused Chromium smoke test passed on verification commit `b82d6c892d7ea182d209a714731f21d7d04eb340`.
+- [x] Automated regression workflow passed: 223/223 on the candidate application code.
+- [x] Focused Chromium smoke test passed on the exact audited candidate commit `d908b215c6da273f3f22402b46fd6330f370cee0`.
 - [x] Changelog, release notes and source register present in the candidate branch.
 - [ ] Full manual desktop/mobile/PWA acceptance test recorded for the release candidate.
 - [ ] Pull request review / approval and merge controls satisfied.
