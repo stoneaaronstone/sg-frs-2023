@@ -27,6 +27,7 @@ const inlineScript = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi
 const calculatorModule = readFileSync(path.join(root, "src/sg-frs-calculator.js"), "utf8");
 const dlcnModule = readFileSync(path.join(root, "src/dlcn.js"), "utf8");
 const pitavastatinRenalModule = readFileSync(path.join(root, "src/pitavastatin-renal.js"), "utf8");
+const rosuvastatinRenalModule = readFileSync(path.join(root, "src/rosuvastatin-renal.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -81,7 +82,9 @@ function loadFunctions(names, globals = {}) {
   vm.runInContext(dlcnModule, dlcnContext);
   const renalContext = vm.createContext({});
   vm.runInContext(pitavastatinRenalModule, renalContext);
-  const context = vm.createContext({ DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, ...globals });
+  const rosuvastatinContext = vm.createContext({});
+  vm.runInContext(rosuvastatinRenalModule, rosuvastatinContext);
+  const context = vm.createContext({ DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, ...globals });
   const declarations = ordered.map(extractFunction).join("\n");
   const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
@@ -99,6 +102,12 @@ test("Pitavastatin renal rules module loads before the app and is precached for 
   assert.ok(html.indexOf('src="./src/pitavastatin-renal.js"') < html.indexOf("function getPitavastatinCrclBand("));
   assert.match(pitavastatinRenalModule, /root\.PitavastatinRenalRules = Object\.freeze/);
   assert.ok(sw.includes('"./src/pitavastatin-renal.js"'));
+});
+
+test("Rosuvastatin renal guidance module loads before the app and is precached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/rosuvastatin-renal.js"') < html.indexOf("function evaluateRosuvastatinRenal("));
+  assert.match(rosuvastatinRenalModule, /root\.RosuvastatinRenalGuidance = Object\.freeze/);
+  assert.ok(sw.includes('"./src/rosuvastatin-renal.js"'));
 });
 
 test("DLCN scoring module loads before the app and is precached for offline use", () => {
@@ -663,8 +672,7 @@ test("Cockcroft-Gault renal bands classify exact 30 and 60 boundaries correctly"
 });
 
 test("rosuvastatin renal guidance changes at the correct CrCl boundaries", () => {
-  const formatCrclDisplay = (value) => Number(value).toFixed(3) + " mL/min";
-  const { functions } = loadFunctions(["evaluateRosuvastatinRenal"], { formatCrclDisplay });
+  const { functions } = loadFunctions(["evaluateRosuvastatinRenal"]);
   assert.match(functions.evaluateRosuvastatinRenal(null).shortNote, /pending/i);
   assert.match(functions.evaluateRosuvastatinRenal(29.999, "lt30").shortNote, /CONTRAINDICATED/i);
   assert.match(functions.evaluateRosuvastatinRenal(30, "30to59").shortNote, /MAX 20 mg\/day/i);
