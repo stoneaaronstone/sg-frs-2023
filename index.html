@@ -1771,12 +1771,13 @@
     <div class="renal-box pending" id="rosuRenalBox">
       Select a statin to display its renal dosing considerations.
     </div>
+  <div id="crclHostProposedStatin"></div>
   <div class="dose-inline" id="treatmentDoseCard" hidden>
     <div class="field-header"><span class="field-title">Dose selection</span><span class="pt-pill" id="treatmentDosePill">Awaiting selection</span></div>
     <label class="mini-lbl" for="treatmentDose">Dose / frequency</label>
     <select id="treatmentDose"><option value="">Select dose…</option></select>
     <div class="helper-note" id="treatmentDoseStatus" aria-live="polite">Select a statin to view dose options.</div>
-  </div>\n  <div id="crclHostProposedStatin"></div>\n  <div class="renal-box warn" id="rosuAsianCaution" hidden role="status" aria-live="polite"></div>
+  </div>\n  <div class="renal-box warn" id="rosuAsianCaution" hidden role="status" aria-live="polite"></div>
   <div class="renal-box pending" id="selectedTreatmentSummary" hidden aria-live="polite"><strong>Recommended treatment option:</strong> <span id="selectedTreatmentSummaryText"></span></div>
   </section>
   
@@ -2459,14 +2460,16 @@
     const currentDose = document.getElementById("currentStatinDose")?.value || "";
     const dialysisDependent = document.getElementById("ckdDialysis")?.checked === true;
     const renalRelevantStatins = new Set(["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"]);
-    // Show CrCl only once a renal-relevant regimen and its dose have both been selected.
+    // For a proposed renal-relevant statin, CrCl must be entered BEFORE dose selection.
+    // Existing regimens retain the requested placement immediately below their selected dose.
     const currentNeedsCrcl = renalRelevantStatins.has(current) && Boolean(currentDose);
-    const proposedNeedsCrcl = renalRelevantStatins.has(drug) && Boolean(proposedDose);
+    const proposedNeedsCrcl = renalRelevantStatins.has(drug);
     const crclAlreadyValid = Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
     const statinNeedsCrcl = renalRelevantStatins.has(drug) || renalRelevantStatins.has(current);
-    // If the clinician reaches fibrate initiation without a CrCl result, relocate the shared calculator into TG.
-    const context = dialysisDependent ? "" : tgNeedsCrcl && !crclAlreadyValid ? "tg"
-      : proposedNeedsCrcl ? "proposed-statin" : currentNeedsCrcl ? "current-statin" : tgNeedsCrcl ? "tg" : "";
+    // Proposed statin assessment takes priority; TG is the fallback when no statin assessment is active.
+    const context = dialysisDependent ? "" : proposedNeedsCrcl ? "proposed-statin"
+      : currentNeedsCrcl ? "current-statin"
+      : tgNeedsCrcl ? "tg" : "";
     const hostId = context === "proposed-statin" ? "crclHostProposedStatin"
       : context === "current-statin" ? "crclHostStatin"
       : context === "tg" ? "crclHostTg" : "";
@@ -2504,7 +2507,7 @@
     if (previousContext !== context || previousContextKey !== contextKey || previousValid !== valid) {
       // Statin CrCl appears inline without forcing open the calculator panel.
       // The TG/fibrate prompt opens the calculator because renal assessment is required before fibrate selection.
-      document.getElementById("crclPanel").classList.toggle("open", !valid && context === "tg");
+      document.getElementById("crclPanel").classList.toggle("open", !valid && (context === "tg" || context === "proposed-statin"));
     }
     card.dataset.context = context;
     card.dataset.contextKey = contextKey;
@@ -2614,7 +2617,9 @@
     const dialysisDependent = document.getElementById("ckdDialysis")?.checked === true;
     // A stored CrCl must not trigger non-dialysis renal thresholds once dialysis-dependent status is selected.
     const crclValid = !dialysisDependent && Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
-    const renalAssessmentRequired = Boolean(!dialysisDependent && !crclValid && state.excl?.ckd && ["rosuvastatin", "pitavastatin", "lovastatin", "pravastatin"].includes(drug));
+    const renalRelevantProposedStatin = ["rosuvastatin", "pitavastatin", "lovastatin", "pravastatin"].includes(drug);
+    // A proposed renal-relevant statin cannot expose dose choices until CrCl is verified.
+    const renalAssessmentRequired = Boolean(!dialysisDependent && !crclValid && renalRelevantProposedStatin);
     const crclExact = state.crclExact || decimalToFraction(String(state.crcl));
     const pitavaBelow15 = crclValid && compareFractionToInteger(crclExact, 15) < 0;
     const pitavaAtOrBelow60 = crclValid && compareFractionToInteger(crclExact, 60) <= 0;
@@ -2671,6 +2676,7 @@
         return match && Number(match[1]) <= interactionRule.maxDoseMg;
       });
     }
+    if (renalAssessmentRequired) doses = [];
     const doseMarkup = '<option value="">Select dose…</option>' + doses.map(v=>'<option value="'+v+'">'+v+'</option>').join("");
     const existingDoseValues = Array.from(doseSelect.options).map(option => option.value);
     if (existingDoseValues.join("|") !== (["", ...doses]).join("|")) {
@@ -2865,7 +2871,7 @@
     const dosePill = document.getElementById("treatmentDosePill");
     if (!drug) { doseStatus.textContent = "Select a statin to view dose options."; dosePill.textContent = "Awaiting selection"; }
     else if (dialysisDependent) { doseStatus.textContent = pitava ? "Dialysis-dependent CKD: ACE renal table excludes dialysis. Current Singapore Livalo product information specifies 1 mg/day initially and a maximum of 2 mg/day in haemodialysis; verify the exact product and individualise with specialist input." : "Dialysis-dependent CKD: non-dialysis CrCl dose bands are not applied. Individualise statin choice and dose with renal / cardiovascular specialist input and current product information."; dosePill.textContent = pitava ? "Product-specific renal limit" : "Individualise (dialysis)"; }
-    else if (renalAssessmentRequired) { doseStatus.textContent = "CKD is selected and CrCl is missing or invalid. Verify renal function and the exact product-specific renal metric before selecting or changing this statin. This tool does not infer eGFR from CrCl."; dosePill.textContent = "Renal review required"; }
+    else if (renalAssessmentRequired) { doseStatus.textContent = "Enter and verify Cockcroft–Gault CrCl before selecting a dose for this renal-relevant statin. Dose options remain unavailable until renal eligibility has been assessed."; dosePill.textContent = "CrCl required before dose"; }
     else if (pitava && !crclValid) { doseStatus.textContent = "CrCl not entered. Verify renal function before titrating pitavastatin; 4 mg is appropriate only when CrCl is confirmed above 60 mL/min. At CrCl 15–60 mL/min, maximum 2 mg/day; below 15 mL/min, seek product-specific / specialist advice."; dosePill.textContent = "Renal check required"; }
     else if (rosu && !crclValid) { doseStatus.textContent = "CrCl not entered: dose options are shown on the assumption that no renal impairment is known. If renal impairment is known or suspected, enter CrCl to apply renal restrictions."; dosePill.textContent = "Renal function not entered"; }
     else if (rosu && state.crclBand === "lt30") { doseStatus.textContent = "Contraindicated: ACE Supplement 1 lists rosuvastatin as contraindicated at CrCl below 30 mL/min. No dose options are offered."; dosePill.textContent = "Contraindicated"; }
