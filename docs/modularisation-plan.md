@@ -1,7 +1,7 @@
 # Application modularisation plan
 
 **Current baseline:** v1.9.4 static single-page application  
-**Status:** PRs #17–#24 (SG-FRS scoring, DLCN scoring, pitavastatin and rosuvastatin renal guidance, Cockcroft–Gault calculation, statin interaction and intensity guidance, and ACE lipid target helpers) are merged / in progress as tracked below; no clinical decision rules are intentionally changing.
+**Status:** PRs #17–#24 are merged. PR #25 extracts only pure triglyceride value classification; treatment routing and renal guidance remain in the application layer. No clinical decision rules are intentionally changing.
 
 ## 1. Why modularise
 
@@ -75,8 +75,9 @@ The exact split should follow real dependency boundaries found during extraction
 - [x] Extract exact-decimal Cockcroft–Gault arithmetic and renal-band calculation into `src/cockcroft-gault.js`; keep DOM validation, messaging, state updates and manual override in the app layer (PR #21, merged).
 - [x] Extract the 31-entry ACE statin interaction table and pure statin–medicine interaction matching / dose-limit helper into `src/statin-interactions.js` (PR #22, merged).
 - [x] Extract pathway-to-intensity classification, recorded statin dose-intensity thresholds and equivalent-intensity switch filtering into `src/statin-intensity.js` (PR #23, merged).
-- [ ] Extract pure ACE primary-prevention and FH LDL-C target resolvers into `src/ace-lipid-targets.js`; keep pathway selection, DOM inputs and rendering in the app layer (current PR).
-- [ ] Move LDL pathway precedence, TG and renal rules into domain modules.
+- [x] Extract pure ACE primary-prevention and FH LDL-C target resolvers into `src/ace-lipid-targets.js`; keep pathway selection, DOM inputs and rendering in the app layer (PR #24, merged).
+- [ ] Move LDL pathway precedence and remaining TG / renal rules into domain modules.
+- [ ] Extract only pure TG numeric classification (empty, invalid, normal, elevated, high and severe); keep treatment routing, secondary-cause checks, pancreatitis history, dialysis handling, CrCl decisions and recommendation wording in the application layer (PR #25, in progress).
 - Keep presentation strings and DOM mutation out of clinical decision functions.
 - Return structured decision objects with explicit status, recommendation, rationale, caveat and source key.
 - Preserve exact decimal comparison and missing-data behaviour.
