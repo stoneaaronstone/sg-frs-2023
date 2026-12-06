@@ -2,8 +2,13 @@
 
 **Application:** SG-FRS-2023 Clinical Calculator  
 **Review date:** 6 December 2026  
-**Current engineering evidence baseline:** main `db5d8ee108b4cf36fb1d3385931be474de5384ee`  
+**PR #30 reviewed application evidence baseline:** `db5d8ee108b4cf36fb1d3385931be474de5384ee`  
+**Current documentation/main commit (after PR #32):** `27cbf8dd2bfe0f9cf3aeea73c1286c72d8d5f299`  
 **Status:** Initial engineering-led hazard register for independent clinical review; **not a completed ISO 14971 risk-management file**.
+
+## Current repository context
+
+The documentation-only PR #32 updated README evidence references and did not alter application code or clinical pathways. Post-merge regression, Chromium smoke, nine-scenario axe scan and Pages deployment passed for current `main` commit `27cbf8dd2bfe0f9cf3aeea73c1286c72d8d5f299` (regression [47642447394](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47642447394); deployment [47642447355](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47642447355)). This does not constitute clinical review or acceptance testing.
 
 ## 1. Purpose and boundaries
 
@@ -31,7 +36,7 @@ No real-world incident-rate or probability dataset is available. Therefore this 
 
 ## 3. Risk-control verification evidence
 
-The current main baseline has automated regression evidence (266 Node tests passed, zero failed), a successful Chromium browser smoke test, and a nine-scenario axe-core scan with zero reported violations in those scenarios. These are bounded engineering checks, not clinical validation or evidence of acceptable residual risk. They do not establish clinical validity, real-world probability, usability effectiveness or acceptable residual risk.
+The PR #30 reviewed application baseline has automated regression evidence (266 Node tests passed, zero failed), a successful Chromium browser smoke test, and a nine-scenario axe-core scan with zero reported violations in those scenarios. These are bounded engineering checks, not clinical validation or evidence of acceptable residual risk. They do not establish clinical validity, real-world probability, usability effectiveness or acceptable residual risk.
 
 The source-to-rule register is maintained in [SOURCES.md](../SOURCES.md). The validation record is maintained in [validation.md](./validation.md). The manual clinician and usability protocol is in [clinical-review-and-usability-plan.md](./clinical-review-and-usability-plan.md).
 
