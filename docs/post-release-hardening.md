@@ -2,7 +2,7 @@
 
 **Application release:** v1.9.4 (published 6 December 2026; release tag unchanged)  
 **Exact PR #30 reviewed application commit:** `db5d8ee108b4cf36fb1d3385931be474de5384ee`  
-**Current main commit (after PR #37):** `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa`  
+**Current main commit (after PR #35 documentation reconciliation):** `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa`  
 **Merged PR:** [#30 — accessibility validation and contrast remediation](https://github.com/stoneaaronstone/sg-frs-2023/pull/30)
 
 ## What changed
