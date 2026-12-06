@@ -3967,11 +3967,11 @@ test("renal guidance distinguishes unassessed renal function from established im
 test("dialysis-state transitions invalidate previously entered CrCl", () => {
   const state = { crcl: 48.5, crclBand: "30to59", crclSource: "manual", crclExact: "97/2" };
   const fields = {
-    crclInput: { value: "48.5" },
+    crclInput: { value: "48.5", setAttribute() {}, removeAttribute() {} },
     crclError: { classList: { remove() {} } },
     crclStaleNotice: { hidden: true }
   };
-  const { functions } = loadFunctions(["invalidateCrclForDialysisTransition"], {
+  const { functions } = loadFunctions(["syncAriaInvalid", "invalidateCrclForDialysisTransition"], {
     state,
     document: { getElementById: (id) => fields[id] || null }
   });
