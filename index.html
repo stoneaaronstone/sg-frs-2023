@@ -1339,6 +1339,53 @@
         min-height: 15px;
       }
     }
+  
+    .app-footer {
+      width: min(580px, calc(100% - 28px));
+      margin: 18px auto 28px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      text-align: center;
+    }
+    .app-footer-title {
+      margin: 0 0 8px;
+      color: var(--primary);
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .02em;
+    }
+    .app-footer-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+    }
+    .app-footer a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 5px 2px;
+      color: var(--accent);
+      font-size: .78rem;
+      font-weight: 700;
+      text-underline-offset: 3px;
+    }
+    .app-footer a:hover { color: #1d4ed8; }
+    .app-footer-note {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: .68rem;
+      line-height: 1.45;
+    }
+    html[data-theme="dark"] .app-footer {
+      border-color: #334155;
+      background: #111c2e;
+    }
+
   </style>
 </head>
 <body>
@@ -1943,6 +1990,16 @@
     </div>
   </details>
   </main>
+
+
+<footer class="app-footer" aria-label="Project links and feedback">
+  <p class="app-footer-title">SG-FRS-2023 · Project links</p>
+  <nav class="app-footer-links" aria-label="Feedback and source links">
+    <a href="https://github.com/stoneaaronstone/sg-frs-2023/issues/new?template=clinical_feedback.yml" target="_blank" rel="noopener noreferrer" aria-label="Send clinical feedback or report a bug (opens in a new tab)">Send feedback / report an issue</a>
+    <a href="https://github.com/stoneaaronstone/sg-frs-2023" target="_blank" rel="noopener noreferrer" aria-label="View the SG-FRS-2023 source repository (opens in a new tab)">Source repository</a>
+  </nav>
+  <p class="app-footer-note">Feedback is public. Use synthetic examples only; never include patient-identifiable information, medical records or confidential clinical details.</p>
+</footer>
 
 <dialog class="share-modal" id="shareModal" aria-labelledby="shareModalTitle">
   <div class="share-modal-inner">

@@ -48,6 +48,19 @@ async function exercisePage(path, isPreview) {
     }
 
     if (!isPreview) {
+      const feedbackLink = page.locator('.app-footer a[href*="/issues/new?template=clinical_feedback.yml"]');
+      const repositoryLink = page.locator('.app-footer a[href="https://github.com/stoneaaronstone/sg-frs-2023"]');
+      assert.equal(await feedbackLink.isVisible(), true, "feedback form link should be visible in the app footer");
+      assert.equal(await repositoryLink.isVisible(), true, "source repository link should be visible in the app footer");
+      for (const link of [feedbackLink, repositoryLink]) {
+        assert.equal(await link.getAttribute("target"), "_blank", "external footer links should open separately");
+        assert.equal(await link.getAttribute("rel"), "noopener noreferrer", "external footer links should be isolated from the app window");
+      }
+      assert.match(await page.locator(".app-footer").innerText(), /synthetic examples only/i,
+        "footer should remind users to submit synthetic examples only");
+    }
+
+    if (!isPreview) {
       const qrRequests = [];
       page.on("request", (request) => {
         if (/api\.qrserver\.com/i.test(request.url())) qrRequests.push(request.url());
