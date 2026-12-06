@@ -3304,6 +3304,12 @@
     box.hidden = false;
   }
 
+  function selectedOptionSummary(id) {
+    const select = document.getElementById(id);
+    if (!select || !select.value) return "Not selected";
+    return select.selectedOptions?.[0]?.textContent || "Not selected";
+  }
+
   function clearSupersededTreatmentProposal() {
     // A prior proposed regimen must not survive when the active LDL-C pathway
     // no longer recommends escalation or a selectable alternative.
@@ -3375,6 +3381,7 @@
         : "<strong>Risk-based treatment option:</strong> The Step 2 pathway supports the displayed statin intensity. LDL-C is assessed separately against the target below; being at or below target does not erase the risk-based treatment recommendation.";
     }
     if (dialysisDependent) {
+      if (ldlTreatmentStatus === "treated") clearSupersededTreatmentProposal();
       decisionCard.hidden = false;
       decisionPill.textContent = "Individualise";
       decisionOutput.innerHTML = "<strong>Dialysis-dependent CKD:</strong> Do not use the usual LDL-C target as an automatic initiation or intensification trigger. Individualise continuation or initiation with renal / cardiovascular specialist input.";
@@ -4314,8 +4321,8 @@
       `Guidance: ${headline} — ${targetLabel}`,
       `Clinician-entered FH flag: ${state.excl.fh ? "Yes" : "No"} | DLCN-derived FH flag: ${possibleOrHigherFH ? `Yes (${dlcn.total}, ${dlcn.category})` : "No"}`,
       `DLCN: ${dlcn.assessed && dlcn.validUntreated ? `${dlcn.total} (${dlcn.category})${dlcn.complete ? "" : " — minimum known score; incomplete assessment"}` : "Not assessed / invalid input"}`,
-      `Selected statin: ${document.getElementById("treatmentMedication").selectedOptions[0]?.textContent || "Not selected"}`,
-      `Selected dose: ${document.getElementById("treatmentDose").selectedOptions[0]?.textContent || "Not selected"}`,
+      `Selected statin: ${selectedOptionSummary("treatmentMedication")}`,
+      `Selected dose: ${selectedOptionSummary("treatmentDose")}`,
       `Renal safety: ${renal.shortNote}`,
       `FH / GAC alert:
 ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,

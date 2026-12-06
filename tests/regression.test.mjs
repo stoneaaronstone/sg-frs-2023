@@ -62,6 +62,7 @@ function loadFunctions(names, globals = {}) {
     pitavastatinDoseOptionsForCrCl: ["decimalToFraction", "compareFractionToInteger", "getPitavastatinCrclBand"],
     updateTreatmentControls: ["decimalToFraction", "compareFractionToInteger", "getPitavastatinCrclBand", "getRecordedStatinIntensity"],
     clearSupersededTreatmentProposal: [],
+    selectedOptionSummary: [],
     updateLdlTreatmentDecision: ["decimalToFraction", "compareFractionToInteger", "getPitavastatinCrclBand", "clearSupersededTreatmentProposal"]
   };
   const ordered = [];
@@ -3819,6 +3820,54 @@ test("BP range and treatment-status labels share unbold secondary typography", (
 });
 test("BP assessment card spans the full desktop risk-input grid", () => {
   assert.match(html, /\.part-a-grid > \.bp-card \{\s*grid-column: 1 \/ -1;/);
+});
+
+test("dialysis transition clears a previously selected treated-patient proposal", () => {
+  const elements = {
+    ldlDecisionCard: { hidden: true },
+    ldlDecisionOutput: { innerHTML: "" },
+    ldlDecisionPill: { textContent: "" },
+    currentTherapyCard: { hidden: false },
+    treatmentOptionsCard: { hidden: false },
+    treatmentStrategyOutput: { innerHTML: "stale strategy" },
+    treatmentMedication: { value: "rosuvastatin" },
+    treatmentDose: { value: "40" },
+    treatmentDoseCard: { hidden: false },
+    rosuAsianCaution: { hidden: false, innerHTML: "stale Asian caution" },
+    selectedTreatmentSummary: { hidden: false },
+    selectedTreatmentSummaryText: { textContent: "Rosuvastatin 40 mg once daily (high-intensity)" }
+  };
+  let controlsRefreshed = 0;
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+    ldlTreatmentStatus: "treated",
+    document: { getElementById: id => elements[id] || null },
+    updateTreatmentControls: () => { controlsRefreshed += 1; }
+  });
+  functions.updateLdlTreatmentDecision(2.5, 1.8, "ASCVD", true, "Maximally tolerated");
+  assert.equal(elements.treatmentOptionsCard.hidden, true);
+  assert.equal(elements.treatmentMedication.value, "");
+  assert.equal(elements.treatmentDose.value, "");
+  assert.equal(elements.treatmentDoseCard.hidden, true);
+  assert.equal(elements.rosuAsianCaution.hidden, true);
+  assert.equal(elements.rosuAsianCaution.innerHTML, "");
+  assert.equal(elements.selectedTreatmentSummary.hidden, true);
+  assert.equal(elements.selectedTreatmentSummaryText.textContent, "");
+  assert.equal(elements.ldlDecisionPill.textContent, "Individualise");
+  assert.match(elements.ldlDecisionOutput.innerHTML, /Dialysis-dependent CKD/);
+  assert.equal(controlsRefreshed, 1, "current-regimen safety controls are refreshed after proposal clearing");
+});
+
+test("copied treatment summary reports cleared select controls as Not selected", () => {
+  const medication = { value: "", selectedOptions: [{ textContent: "Select statin…" }] };
+  const dose = { value: "", selectedOptions: [{ textContent: "Select dose…" }] };
+  const { functions } = loadFunctions(["selectedOptionSummary"], {
+    document: { getElementById: id => id === "treatmentMedication" ? medication : dose }
+  });
+  assert.equal(functions.selectedOptionSummary("treatmentMedication"), "Not selected");
+  assert.equal(functions.selectedOptionSummary("treatmentDose"), "Not selected");
+  medication.value = "rosuvastatin";
+  medication.selectedOptions = [{ textContent: "Rosuvastatin" }];
+  assert.equal(functions.selectedOptionSummary("treatmentMedication"), "Rosuvastatin");
 });
 
 test("superseded proposed statin and dose are cleared when the LDL pathway no longer supports escalation", () => {
