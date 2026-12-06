@@ -3687,3 +3687,11 @@ test("dialysis-state transitions invalidate previously entered CrCl", () => {
   assert.equal(fields.crclStaleNotice.hidden, false);
   assert.match(inlineScript, /if \(id === "ckdDialysis"\) \{\s*invalidateCrclForDialysisTransition\(\)/);
 });
+
+test("Asian rosuvastatin doses above 20 mg retain the caution during dialysis", () => {
+  assert.match(inlineScript, /const showRosuAsianCaution = \(proposedRosu40 \|\| currentRegimenRosu40\) &&\s*asianPatientForRosu;/);
+  assert.match(inlineScript, /asianCaution\.innerHTML = showRosuAsianCaution\s*\? dialysisDependent\s*\?/);
+  assert.match(inlineScript, /Asian-patient high-dose caution in dialysis/);
+  assert.match(inlineScript, /currentRegimenRosu40/);
+  assert.doesNotMatch(inlineScript, /showRosuAsianCaution = \(proposedRosu40 \|\| currentRegimenRosu40\) &&\s*asianPatientForRosu && !dialysisDependent/);
+});
