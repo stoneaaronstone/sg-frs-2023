@@ -59,7 +59,7 @@ async function exercisePage(path, isPreview) {
     assert.equal(await page.locator("#shareQrCode").isVisible(), true,
       "Embedded QR code should be visible without a network request");
     assert.deepEqual(qrRequests, [], "Share dialog must not request a third-party QR service");
-    await page.locator("#shareDoneBtn").click();
+    await page.locator("#shareModalClose").click();
 
     // Exercise the CKD pathway, which enters renderUnsafe's CKD routing branch.
     await page.locator("#exclCkd").check();
