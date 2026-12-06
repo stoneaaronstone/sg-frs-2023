@@ -7,11 +7,11 @@
 **Application version:** v1.9.4  
 **Platform:** static, installable web application  
 **Intended setting:** Singapore primary care  
-**Deployment status:** GitHub Pages deployment succeeded on 6 December 2026.  
-**Current main commit:** `db5d8ee108b4cf36fb1d3385931be474de5384ee` (PR #30 accessibility remediation)  
+**Deployment status:** GitHub Pages deployment succeeded from current `main` on 6 December 2026.  
+**Current main commit:** `065e6f62b84af1ecfdc4e4d1fd4b7e1e329497e1` (PR #31 post-release evidence reconciliation)  
 **Application release:** v1.9.4 remains the published application version; subsequent post-release hardening commits are tracked separately from the release tag.  
-**Latest regression workflow:** [47641573308](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573308) — 266 tests passed; Node.js and Chromium jobs succeeded, including the expanded nine-scenario axe scan.  
-**Latest Pages deployment:** [47641573327](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573327) — succeeded from the current `main` commit.  
+**Latest regression workflow:** [47642020479](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47642020479) — 266 tests passed; Node.js and Chromium jobs succeeded, including the expanded nine-scenario axe scan.  
+**Latest Pages deployment:** [47642020654](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47642020654) — succeeded on retry from the current `main` commit.  
 **Official publication:** [v1.9.4 Git tag](https://github.com/stoneaaronstone/sg-frs-2023/tree/v1.9.4) and [GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.4) published on 6 December 2026. The release audit documents the remaining manual desktop/mobile/PWA acceptance checks.
 
 A browser-based clinical decision-support tool for Singapore cardiovascular risk assessment and lipid-management workflows. It combines the 2023 Singapore-modified Framingham Risk Score (SG-FRS-2023) with selected ACE / MOH pathways for LDL-C management, familial hypercholesterolaemia (FH), renal dose review and hypertriglyceridaemia.
