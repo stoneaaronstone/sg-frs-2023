@@ -1265,6 +1265,18 @@ test("treated-patient escalation keeps dose optimisation primary while allowing 
   assert.match(inlineScript, /const allowed = currentStatinIntensity === "high"/);
 });
 
+test("cross-statin alternatives preserve at least the recorded intensity tier for every statin", () => {
+  assert.match(inlineScript, /const tierRank = \{ none: 0, moderate: 1, high: 2 \}/);
+  assert.match(inlineScript, /tierRank\[getRecordedStatinIntensity\(drug, dose\)\] >= tierRank\[currentTier\]/);
+  assert.match(inlineScript, /atorvastatin 40 → rosuvastatin 20 or 40 mg/);
+  assert.match(inlineScript, /atorvastatin 80 → rosuvastatin 40 mg/);
+  assert.match(inlineScript, /const equivalentDose = currentRegimenStatin === "atorvastatin"/);
+  assert.match(inlineScript, /adding ezetimibe 10 mg once daily as the preferred next oral step/i);
+  for (const statin of ["pitavastatin", "pravastatin", "simvastatin", "lovastatin"]) {
+    assert.match(inlineScript, new RegExp(statin + ":\\["));
+  }
+});
+
 test("v1.9.4 feature preview is isolated, noindex and contains the current treatment and CrCl fixes", () => {
   assert.match(preview194Html, /const APP_VERSION = "v1\.9\.4 PREVIEW"/);
   assert.match(preview194Html, /<meta name="robots" content="noindex, nofollow"/);
