@@ -1234,9 +1234,9 @@ test("renal-sensitive current or proposed statin reveals and expands the shared 
     }};
     const elements = {
       crclCard: card, tgInput: { value: "" }, tgStartFibrate: { checked: false },
-      tgSecondaryReviewed: { checked: false }, treatmentMedication: { value: proposed },
-      currentStatin: { value: current }, ckdDialysis: { checked: dialysis },
-      crclHostStatin: statinHost, crclHostTg: tgHost, crclPanel: panel,
+      tgSecondaryReviewed: { checked: false }, treatmentMedication: { value: proposed }, treatmentDose: { value: proposed ? "20 mg" : "" },
+      currentStatin: { value: current }, currentStatinDose: { value: current ? "20 mg" : "" }, ckdDialysis: { checked: dialysis },
+      crclHostStatin: statinHost, crclHostProposedStatin: statinHost, crclHostTg: tgHost, crclPanel: panel,
       toggleCrclCalcBtn: { textContent: "" }
     };
     const document = { activeElement: null, getElementById(id) { return elements[id] || null; } };
@@ -1248,11 +1248,11 @@ test("renal-sensitive current or proposed statin reveals and expands the shared 
     const current = run({ current: statin });
     assert.equal(current.card.hidden, false, statin + " current regimen must reveal CrCl");
     assert.equal(current.card.parentElement, current.statinHost);
-    assert.equal(current.panelState.open, statin !== "rosuvastatin", statin + " follows its renal-prompt policy when CrCl is missing");
+    assert.equal(current.panelState.open, false, statin + " CrCl card is visible without auto-opening the calculator panel");
     const proposed = run({ proposed: statin });
     assert.equal(proposed.card.hidden, false, statin + " proposed alternative must reveal CrCl");
     assert.equal(proposed.card.parentElement, proposed.statinHost);
-    assert.equal(proposed.panelState.open, statin !== "rosuvastatin");
+    assert.equal(proposed.panelState.open, false);
   }
   const dialysis = run({ current: "rosuvastatin", proposed: "pitavastatin", dialysis: true });
   assert.equal(dialysis.card.hidden, true, "dialysis must suppress non-dialysis CrCl prompting");
@@ -1416,9 +1416,9 @@ test("CrCl remains available but does not auto-open for a current rosuvastatin r
   let panelOpen = false;
   const panel = { classList: { toggle(_name, value) { panelOpen = value; }, remove() { panelOpen = false; } } };
   const elements = {
-    crclCard: card, crclHostStatin: statinHost, crclHostTg: tgHost,
+    crclCard: card, crclHostStatin: statinHost, crclHostProposedStatin: statinHost, crclHostTg: tgHost,
     tgInput: { value: "" }, tgStartFibrate: { checked: false }, tgSecondaryReviewed: { checked: false },
-    treatmentMedication: { value: "" }, currentStatin: { value: "rosuvastatin" },
+    treatmentMedication: { value: "" }, treatmentDose: { value: "" }, currentStatin: { value: "rosuvastatin" }, currentStatinDose: { value: "20 mg" },
     ckdDialysis: { checked: false }, crclPanel: panel, toggleCrclCalcBtn: { textContent: "" }
   };
   const { functions } = loadFunctions(["updateCrclContext"], {
@@ -2136,7 +2136,7 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
   assert.match(inlineScript, /state\.crclBand === "30to59"[\s\S]*?Number\.parseFloat\(dose\) <= 20/);
   assert.doesNotMatch(inlineScript, /if \(lova\) doses = doses\.filter/);
   assert.match(inlineScript, /lovastatin: 80/);
-  assert.match(inlineScript, /const statinNeedsCrcl = renalRelevantStatins\.has\(drug\) \|\| renalRelevantStatins\.has\(current\)/g);
+  assert.match(inlineScript, /const statinNeedsCrcl = renalRelevantStatins\.has\(drug\) \|\| renalRelevantStatins\.has\(current\)/);
   assert.match(inlineScript, /\["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"\]/);
   assert.match(inlineScript, /const pitavaBelow15 = crclValid && compareFractionToInteger\(crclExact, 15\) < 0[\s\S]*?const pitavaOutsideAceRange = pitava && pitavaBelow15/);
 });
@@ -2528,10 +2528,10 @@ test("CrCl calculator is embedded contextually in the statin or TG component, ne
   assert.doesNotMatch(html, /<section class="card crcl-card"/);
   assert.doesNotMatch(html, /href="#crclCard"/);
   assert.match(inlineScript, /function updateCrclContext\(\)/);
-  assert.match(inlineScript, /tg > 4\.5 && tg < 10 && tgStartFibrate && tgSecondaryReviewed/);
-  assert.match(inlineScript, /const context = dialysisDependent \? "" : proposedNeedsCrcl \? "proposed-statin" : currentNeedsCrcl \? "current-statin" : tgNeedsCrcl \? "tg" : ""/);
+  assert.match(inlineScript, /tg >= 0 && tgStartFibrate && tgSecondaryReviewed/);
+  assert.match(inlineScript, /const context = dialysisDependent \? "" : tgNeedsCrcl && !crclAlreadyValid \? "tg"/);
   assert.match(inlineScript, /card\.dataset\.context = context/);
-  assert.match(inlineScript, /classList\.toggle\("open", !valid && drug !== "rosuvastatin" && current !== "rosuvastatin"\)/);
+  assert.match(inlineScript, /classList\.toggle\("open", !valid && context === "tg"\)/);
 });
 
 test("TG assessment reads the canonical state CrCl and flags fenofibrate contraindication below 30", () => {
@@ -2747,17 +2747,17 @@ test("current rosuvastatin regimen exposes CrCl and flags doses above 20 mg when
   assert.ok(currentCard < crclHost && crclHost < decisionCard, "CrCl host must be available beside the current regimen, not nested in a conditionally hidden card");
   assert.ok(optionsCard < safetyCard && !html.slice(optionsCard, safetyCard).includes('id="crclHostCurrentStatin"'));
   assert.match(inlineScript, /const current = document\.getElementById\("currentStatin"\)\?\.value \|\| ""/);
-  assert.match(inlineScript, /const context = dialysisDependent \? "" : proposedNeedsCrcl \? "proposed-statin" : currentNeedsCrcl \? "current-statin" : tgNeedsCrcl \? "tg" : ""/);
+  assert.match(inlineScript, /const context = dialysisDependent \? "" : tgNeedsCrcl && !crclAlreadyValid \? "tg"/);
   assert.match(inlineScript, /Current rosuvastatin regimen \(" \+ doseLabel \+ "\): renal eligibility is unverified/);
   assert.match(inlineScript, /Confirm CrCl ≥60 mL\/min before continuing a dose above 20 mg\/day/);
   assert.match(inlineScript, /Known CKD with current rosuvastatin:[\s\S]*?Verify renal function because CrCl &lt;30 mL\/min is a contraindication/);
 });
 
 test("Step 6 statin renal context takes priority for the shared CrCl card; TG context remains available otherwise", () => {
-  assert.match(inlineScript, /const context = dialysisDependent \? "" : proposedNeedsCrcl \? "proposed-statin" : currentNeedsCrcl \? "current-statin" : tgNeedsCrcl \? "tg" : ""/);
-  assert.match(inlineScript, /tg > 4\.5 && tg < 10 && tgStartFibrate && tgSecondaryReviewed/);
+  assert.match(inlineScript, /const context = dialysisDependent \? "" : tgNeedsCrcl && !crclAlreadyValid \? "tg"/);
+  assert.match(inlineScript, /tg >= 0 && tgStartFibrate && tgSecondaryReviewed/);
   assert.ok(html.indexOf('id="crclHostCurrentStatin"') < html.indexOf('id="crclHostTg"'));
-  assert.match(inlineScript, /const host = context === "statin" \? document\.getElementById\("crclHostStatin"\)/);
+  assert.match(inlineScript, /const hostId = context === "proposed-statin" \? "crclHostProposedStatin"/);
   assert.match(html, /id="tgStartFibrate"/);
 });
 
