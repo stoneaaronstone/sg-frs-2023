@@ -319,6 +319,68 @@ async function exerciseTriglycerideCrclDisclosure() {
   }
 }
 
+
+async function exerciseRosuvastatinCrClLiveRevalidation() {
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+
+  try {
+    await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "load" });
+    await page.waitForFunction(() => document.getElementById("riskOutput")?.textContent.trim() === "Incomplete");
+
+    // ASCVD activates the high-intensity shortlist. Asian ethnicity is retained
+    // for the separate rosuvastatin >20 mg caution.
+    await page.locator("#ethnicityGroup [data-val=\"Chinese\"]").click();
+    await page.locator("#exclAscvd").check();
+    await page.waitForFunction(() => {
+      const medication = document.getElementById("treatmentMedication");
+      return Boolean(medication && !document.getElementById("treatmentOptionsCard")?.hidden &&
+        Array.from(medication.options).some((option) => option.value === "rosuvastatin"));
+    });
+
+    await page.locator("#treatmentMedication").selectOption("rosuvastatin");
+    const initialDoses = await page.locator("#treatmentDose option").evaluateAll((options) =>
+      options.map((option) => ({ value: option.value, label: option.textContent.trim() }))
+    );
+    const dose40 = initialDoses.find((option) => /^40(?:\\.0)?\\s*mg/i.test(option.label));
+    assert.ok(dose40, "40 mg rosuvastatin should remain provisionally selectable when CrCl is unknown");
+    assert.equal(await page.locator("#treatmentDose").isDisabled(), false,
+      "unknown CrCl must not gatekeep the clinician's rosuvastatin dose selection");
+
+    await page.locator("#treatmentDose").selectOption(dose40.value);
+    assert.equal(await page.locator("#rosuAsianCaution").isVisible(), true,
+      "selecting rosuvastatin 40 mg in an Asian patient must display the high-dose caution even before CrCl is entered");
+    assert.match(await page.locator("#rosuAsianCaution").innerText(), /CrCl has not been confirmed|renal eligibility is unverified/i);
+
+    // A CrCl in the 30–59 band removes doses above 20 mg and clears the
+    // previously selected 40 mg rather than retaining a now-invalid proposal.
+    await page.locator("#crclInput").fill("45");
+    await page.waitForFunction(() => {
+      const dose = document.getElementById("treatmentDose");
+      return dose && dose.value === "" &&
+        Array.from(dose.options).every((option) => !option.value || Number.parseFloat(option.value) <= 20);
+    });
+    assert.match(await page.locator("#treatmentDoseStatus").innerText(), /maximum of 20 mg|doses above 20 mg/i);
+
+    // CrCl below 30 is a contraindication: no dose remains selectable.
+    await page.locator("#crclInput").fill("15");
+    await page.waitForFunction(() => {
+      const dose = document.getElementById("treatmentDose");
+      return dose && dose.disabled && dose.value === "" &&
+        Array.from(dose.options).filter((option) => option.value).length === 0;
+    });
+    assert.match(await page.locator("#treatmentDoseStatus").innerText(), /contraindicated/i);
+    assert.match(await page.locator("#treatmentDoseStatus").innerText(), /below 30/i);
+
+    assert.equal(await page.locator("#calculationErrorBanner").count(), 0,
+      "rosuvastatin CrCl transitions must not trigger a calculation-error banner");
+    assert.deepEqual(pageErrors, [], "rosuvastatin CrCl transitions must not throw uncaught JavaScript errors");
+  } finally {
+    await page.close();
+  }
+}
+
 try {
   await exercisePage("/index.html", false);
   await exercisePage("/preview/v1.9.4/index.html", true);
@@ -326,6 +388,7 @@ try {
   await exerciseDlcNFhRoutingInteraction();
   await exerciseBoxAEnhancerInteraction();
   await exerciseTriglycerideCrclDisclosure();
+  await exerciseRosuvastatinCrClLiveRevalidation();
 } finally {
   await context.close();
   await browser.close();
