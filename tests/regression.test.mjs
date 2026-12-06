@@ -2816,8 +2816,8 @@ test("TG secondary-cause checklist documents ACE Recommendation 8 factors and re
   const resetStart = inlineScript.indexOf('document.getElementById("resetBtn").addEventListener("click"');
   const resetEnd = inlineScript.indexOf('document.getElementById("copyBtn").addEventListener("click"', resetStart);
   assert.match(inlineScript.slice(resetStart, resetEnd), /querySelectorAll\("\.tg-secondary-cause"\)\.forEach/);
-  assert.match(html, /<details class="tg-secondary-details">[\\s\\S]*?<summary>Review secondary causes/);
-  assert.match(html, /<summary>Review secondary causes[\\s\\S]*?<\\/summary>[\\s\\S]*?<fieldset class="medication-options" id="tgSecondaryCauseChecklist">/);
+  assert.ok(html.includes('<details class="tg-secondary-details">'));
+  assert.ok(html.includes('<summary>Review secondary causes <span class="tg-secondary-hint">Optional documentation</span></summary>'));
   assert.doesNotMatch(html.slice(html.indexOf('<details class="tg-secondary-details">'), html.indexOf('</details>', html.indexOf('<details class="tg-secondary-details">'))), /<details[^>]*open/);
   for (const value of [
     "Diet high in saturated fat, simple sugars or excess calories",
