@@ -19,6 +19,13 @@ async function exercisePage(path, isPreview) {
     assert.equal(await page.locator("#calculationErrorBanner").count(), 0,
       `${path}: initial render must not show the calculation-error banner`);
 
+    await page.locator("#ldlInput").fill("0.1");
+    assert.equal(await page.locator("#ldlInput").getAttribute("aria-invalid"), "true",
+      `${path}: invalid LDL-C must be exposed programmatically`);
+    await page.locator("#ldlInput").fill("3.0");
+    assert.equal(await page.locator("#ldlInput").getAttribute("aria-invalid"), null,
+      `${path}: corrected LDL-C must clear aria-invalid`);
+
     if (isPreview) {
       const robots = await page.locator('meta[name="robots"]').getAttribute("content");
       assert.match(robots || "", /noindex/i, "preview must remain excluded from search indexing");
