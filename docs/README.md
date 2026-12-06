@@ -18,7 +18,7 @@ Use this index to find the authoritative project, clinical and engineering docum
 
 - [Architecture](./architecture.md) — static application structure, state flow, PWA caching and deployment.
 - [Validation](./validation.md) — automated coverage, test execution and manual-verification limits.
-- [Post-release hardening evidence](./post-release-hardening.md) — PR #30 accessibility remediation, exact post-merge CI/deployment evidence and remaining manual work.
+- [Post-release hardening evidence](./post-release-hardening.md) — PR #30 accessibility remediation, PRs #36–#39 post-release changes, exact current-main CI/deployment evidence and remaining manual work.
 - [Preliminary WCAG 2.2 audit](./accessibility-audit.md) — source-level findings, priorities and manual acceptance plan.
 - [Clinical hazard analysis](./clinical-hazard-analysis.md) — initial hazard register and risk-control work.
 - [Clinical review and usability plan](./clinical-review-and-usability-plan.md) — independent clinical review and real-device acceptance protocol.
