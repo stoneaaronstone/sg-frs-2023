@@ -1964,6 +1964,7 @@
 <script src="./src/dlcn.js"></script>
 <script src="./src/pitavastatin-renal.js"></script>
 <script src="./src/rosuvastatin-renal.js"></script>
+<script src="./src/cockcroft-gault.js"></script>
 <script>
   const SG_FRS_2023_DATA = window.SGFRSCalculator.data;
   const calculateSgFrsAssessment = window.SGFRSCalculator.calculateSgFrsAssessment;
@@ -2111,42 +2112,11 @@
 
   const DEFAULT_INTERACTION_GUIDANCE = "Select a current or proposed statin and any concomitant medicines to view the corresponding ACE interaction notes.";
 
-  function decimalToFraction(raw) {
-    const text = String(raw ?? "").trim();
-    const match = text.match(/^([+-]?)(\d+)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/);
-    if (!match) return null;
-    const sign = match[1] === "-" ? -1n : 1n;
-    const whole = match[2];
-    const decimal = match[3] || "";
-    const exponent = Number(match[4] || 0);
-    if (!Number.isSafeInteger(exponent) || Math.abs(exponent) > 100) return null;
-    let numerator = BigInt(whole + decimal) * sign;
-    let denominator = 10n ** BigInt(decimal.length);
-    if (exponent > 0) numerator *= 10n ** BigInt(exponent);
-    if (exponent < 0) denominator *= 10n ** BigInt(-exponent);
-    return { n: numerator, d: denominator };
-  }
-
-  function compareFractionToInteger(fraction, integer) {
-    if (!fraction || fraction.d <= 0n) return null;
-    const rhs = BigInt(integer) * fraction.d;
-    return fraction.n < rhs ? -1 : fraction.n > rhs ? 1 : 0;
-  }
-
-  function crclBandFromFraction(fraction) {
-    if (!fraction || fraction.n <= 0n || fraction.d <= 0n) return null;
-    if (compareFractionToInteger(fraction, 30) < 0) return "lt30";
-    if (compareFractionToInteger(fraction, 60) < 0) return "30to59";
-    return "ge60";
-  }
-
-  function crclBandFromDecimal(raw) {
-    return crclBandFromFraction(decimalToFraction(raw));
-  }
-
-  function fractionToNumber(fraction) {
-    return fraction ? Number(fraction.n) / Number(fraction.d) : NaN;
-  }
+  function decimalToFraction(...args) { return CockcroftGaultCalculator.decimalToFraction(...args); }
+  function compareFractionToInteger(...args) { return CockcroftGaultCalculator.compareFractionToInteger(...args); }
+  function crclBandFromFraction(...args) { return CockcroftGaultCalculator.crclBandFromFraction(...args); }
+  function crclBandFromDecimal(...args) { return CockcroftGaultCalculator.crclBandFromDecimal(...args); }
+  function fractionToNumber(...args) { return CockcroftGaultCalculator.fractionToNumber(...args); }
 
   function formatCrclDisplay(crcl, exactBand = null) {
     return RosuvastatinRenalGuidance.formatCrclDisplay(crcl, exactBand);
@@ -3715,24 +3685,20 @@
     }
 
     if (errEl) { errEl.textContent = ""; errEl.classList.remove("show"); }
-    const weightFraction = decimalToFraction(weightRaw);
-    const scrFraction = decimalToFraction(scrText);
-    if (!weightFraction || !scrFraction) {
+    const calculation = CockcroftGaultCalculator.calculateCockcroftGault({
+      age,
+      sex,
+      weight: weightRaw,
+      serumCreatinine: scrText,
+      unit
+    });
+    if (!calculation) {
       lastCalculatedCrclBand = null;
       document.getElementById("cgCalcOutput").textContent = "Calculated CrCl: — (check inputs)";
       return null;
     }
-
-    const factorNumerator = sex === "female" ? 85n : 1n;
-    const factorDenominator = sex === "female" ? 100n : 1n;
-    const conversionNumerator = unit === "umol" ? 884n : 1n;
-    const conversionDenominator = unit === "umol" ? 10n : 1n;
-    const exactCrcl = {
-      n: BigInt(140 - age) * weightFraction.n * conversionNumerator * scrFraction.d * factorNumerator,
-      d: weightFraction.d * conversionDenominator * 72n * scrFraction.n * factorDenominator
-    };
-    const crcl = fractionToNumber(exactCrcl);
-    lastCalculatedCrclBand = crclBandFromFraction(exactCrcl);
+    const { crcl, exactCrcl } = calculation;
+    lastCalculatedCrclBand = calculation.band;
     if (!Number.isFinite(crcl) || crcl <= 0 || !lastCalculatedCrclBand) {
       lastCalculatedCrclBand = null;
       document.getElementById("cgCalcOutput").textContent = "Calculated CrCl: — (check inputs)";

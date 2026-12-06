@@ -28,6 +28,7 @@ const calculatorModule = readFileSync(path.join(root, "src/sg-frs-calculator.js"
 const dlcnModule = readFileSync(path.join(root, "src/dlcn.js"), "utf8");
 const pitavastatinRenalModule = readFileSync(path.join(root, "src/pitavastatin-renal.js"), "utf8");
 const rosuvastatinRenalModule = readFileSync(path.join(root, "src/rosuvastatin-renal.js"), "utf8");
+const cockcroftGaultModule = readFileSync(path.join(root, "src/cockcroft-gault.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -84,7 +85,9 @@ function loadFunctions(names, globals = {}) {
   vm.runInContext(pitavastatinRenalModule, renalContext);
   const rosuvastatinContext = vm.createContext({});
   vm.runInContext(rosuvastatinRenalModule, rosuvastatinContext);
-  const context = vm.createContext({ DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, ...globals });
+  const cockcroftGaultContext = vm.createContext({});
+  vm.runInContext(cockcroftGaultModule, cockcroftGaultContext);
+  const context = vm.createContext({ DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ...globals });
   const declarations = ordered.map(extractFunction).join("\n");
   const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
@@ -97,6 +100,31 @@ function loadScoreData() {
   assert.ok(context.SGFRSCalculator, "SG-FRS calculator module must expose its API");
   return context.SGFRSCalculator.data;
 }
+
+test("Cockcroft–Gault calculation module loads before the app and is precached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/cockcroft-gault.js"') < html.indexOf("function calculateCockcroftGault("));
+  assert.match(cockcroftGaultModule, /root\.CockcroftGaultCalculator = Object\.freeze/);
+  assert.ok(sw.includes('"./src/cockcroft-gault.js"'));
+  assert.ok(sw.indexOf('const STATIC_ASSET_URLS') < sw.indexOf('"./src/cockcroft-gault.js"', sw.indexOf('const STATIC_ASSET_URLS')));
+});
+
+test("Cockcroft–Gault pure module preserves exact rational calculation and renal bands", () => {
+  const context = vm.createContext({});
+  vm.runInContext(cockcroftGaultModule, context);
+  const cg = context.CockcroftGaultCalculator;
+  const male = cg.calculateCockcroftGault({ age: 40, sex: "male", weight: "72.00", serumCreatinine: "1.00", unit: "mgdl" });
+  assert.ok(Math.abs(male.crcl - 100) < 1e-10);
+  assert.equal(cg.crclBandFromFraction(male.exactCrcl), "ge60");
+  const female = cg.calculateCockcroftGault({ age: 40, sex: "female", weight: "72", serumCreatinine: "1", unit: "mgdl" });
+  assert.ok(Math.abs(female.crcl - 85) < 1e-10);
+  const si = cg.calculateCockcroftGault({ age: 40, sex: "male", weight: "72", serumCreatinine: "88.4", unit: "umol" });
+  assert.ok(Math.abs(si.crcl - 100) < 1e-10);
+  assert.equal(cg.crclBandFromDecimal("29.9999999999999999"), "lt30");
+  assert.equal(cg.crclBandFromDecimal("30"), "30to59");
+  assert.equal(cg.crclBandFromDecimal("59.9999999999999999"), "30to59");
+  assert.equal(cg.crclBandFromDecimal("60"), "ge60");
+  assert.equal(cg.calculateCockcroftGault({ age: 17, sex: "male", weight: "72", serumCreatinine: "1", unit: "mgdl" }), null);
+});
 
 test("Pitavastatin renal rules module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/pitavastatin-renal.js"') < html.indexOf("function getPitavastatinCrclBand("));
@@ -120,9 +148,9 @@ test("DLCN scoring module loads before the app and is precached for offline use"
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v44"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v45"'));
   assert.ok(sw.includes('"./index.html", "./src/sg-frs-calculator.js"'));
-  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./manifest.json'));
+  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./manifest.json'));
 });
 
 test("FH pathway explains specialist referral, GAC genetic-testing criteria and cascade testing", () => {
@@ -960,8 +988,8 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.match(sources, /Source review date:\*\* 6 December 2026/);
   assert.ok(privacyHtml.includes('api.qrserver.com'));
   assert.ok(sw.includes('Application version: v1.9.4'));
-  assert.ok(sw.includes('Service worker version: v44'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v44"'));
+  assert.ok(sw.includes('Service worker version: v45'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v45"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -3118,7 +3146,7 @@ test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\) \|\| fhExpanded\)/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.4"/);
-  assert.match(sw, /sg-frs-2023-v44/);
+  assert.match(sw, /sg-frs-2023-v45/);
 });
 
 
@@ -3147,7 +3175,7 @@ test("v1.9.4 does not display default SG-FRS component points before the full sc
   assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
   assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
   assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
-  assert.match(sw, /sg-frs-2023-v44/);
+  assert.match(sw, /sg-frs-2023-v45/);
 });
 
 
@@ -3165,7 +3193,7 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.11");
   assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.11");
   assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.11");
-  assert.match(sw, /sg-frs-2023-v44/);
+  assert.match(sw, /sg-frs-2023-v45/);
   assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
   assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
 });
