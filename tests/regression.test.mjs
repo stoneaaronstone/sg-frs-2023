@@ -306,13 +306,13 @@ test("v1.9.1 polish prevents premature LDL targets and keeps the shared CrCl too
   assert.match(html, /Age \(auto-synced from Patient demographics\)/);
   assert.match(html, /Sex \(auto-synced from Patient demographics\)/);
   const crclContext = extractFunction("updateCrclContext");
-  assert.match(crclContext, /const context = dialysisDependent \? "" : statinNeedsCrcl \? "statin" : tgNeedsCrcl \? "tg" : ""/);
-  assert.match(crclContext, /context === "statin" \? document\.getElementById\("crclHostStatin"\)/);
+  assert.match(crclContext, /context === "proposed-statin" \? "crclHostProposedStatin"/);
+  assert.match(crclContext, /context === "current-statin" \? "crclHostCurrentStatin"/);
   assert.match(crclContext, /card\.contains\(document\.activeElement\)/);
   assert.match(crclContext, /host\.appendChild\(card\)/);
   assert.match(crclContext, /restored\?\.focus\(\{ preventScroll: true \}\)/);
   assert.equal((html.match(/id="crclCard"/g) || []).length, 1, "only one shared CrCl calculator may exist");
-  assert.match(html, /id="crclHostStatin"/);
+  assert.match(html, /id="crclHostCurrentStatin"/);\n  assert.match(html, /id="crclHostProposedStatin"/);
 });
 
 test("application and service-worker JavaScript parse", () => {
@@ -1432,44 +1432,44 @@ test("CrCl remains available but does not auto-open for a current rosuvastatin r
   functions.updateCrclContext();
   assert.equal(card.hidden, true, "switching to a statin without a CrCl prompt hides the calculator when no other renal-sensitive statin is selected");
 });
-test("CrCl calculator relocates and opens when a renal-sensitive statin is selected, including statin-to-statin switches", () => {
-  const card = { hidden: true, dataset: {}, parentElement: null, contains: () => false };
-  const statinHost = { appendChild(node) { node.dataset.host = "statin"; node.parentElement = this; } };
-  const tgHost = { appendChild(node) { node.dataset.host = "tg"; node.parentElement = this; } };
-  let panelOpen = false;
-  const panel = { classList: {
-    toggle(_name, value) { panelOpen = value; },
-    remove() { panelOpen = false; }
-  }};
-  const elements = {
-    crclCard: card, crclHostStatin: statinHost, crclHostTg: tgHost,
-    tgInput: { value: "" }, tgStartFibrate: { checked: false }, tgSecondaryReviewed: { checked: false },
-    treatmentMedication: { value: "atorvastatin" }, currentStatin: { value: "" },
-    ckdDialysis: { checked: false }, crclPanel: panel, toggleCrclCalcBtn: { textContent: "" }
-  };
-  const globals = {
-    state: { crcl: null, crclBand: null },
-    document: { getElementById: id => elements[id], activeElement: null }
-  };
-  const { functions } = loadFunctions(["updateCrclContext"], globals);
-  functions.updateCrclContext();
-  assert.equal(card.hidden, true, "atorvastatin alone does not require the shared CrCl calculator");
-  elements.treatmentMedication.value = "rosuvastatin";
-  functions.updateCrclContext();
-  assert.equal(card.dataset.host, "statin");
-  assert.equal(card.hidden, false);
-  assert.equal(panelOpen, false, "selecting rosuvastatin reveals CrCl without forcing the calculator open");
-  assert.equal(elements.toggleCrclCalcBtn.textContent, "Calculate Cockcroft–Gault CrCl");
-  // A clinician may collapse the panel without it reopening on an unrelated render.
-  panelOpen = false;
-  functions.updateCrclContext();
-  assert.equal(panelOpen, false);
-  // Switching between renal-sensitive statins reopens CrCl if no valid result exists.
-  elements.treatmentMedication.value = "pitavastatin";
-  functions.updateCrclContext();
-  assert.equal(panelOpen, true, "switching to pitavastatin reopens CrCl when unassessed");
+test("CrCl follows selected renal-relevant current or proposed statin dose and falls back to TG fibrate", () => {
+  function run({ current = "none", currentDose = "", proposed = "", proposedDose = "", tg = "", fibrate = false, reviewed = false, dialysis = false } = {}) {
+    const card = { hidden: true, dataset: {}, parentElement: null, contains: () => false };
+    const makeHost = name => ({ name, appendChild(node) { node.parentElement = this; } });
+    const currentHost = makeHost("current"), proposedHost = makeHost("proposed"), tgHost = makeHost("tg");
+    let panelOpen = false;
+    const panel = { classList: { toggle(_name, value) { panelOpen = value; }, remove() { panelOpen = false; } } };
+    const elements = {
+      crclCard: card, crclHostCurrentStatin: currentHost, crclHostProposedStatin: proposedHost, crclHostTg: tgHost,
+      tgInput: { value: tg }, tgStartFibrate: { checked: fibrate }, tgSecondaryReviewed: { checked: reviewed },
+      treatmentMedication: { value: proposed }, treatmentDose: { value: proposedDose },
+      currentStatin: { value: current }, currentStatinDose: { value: currentDose },
+      ckdDialysis: { checked: dialysis }, crclPanel: panel, toggleCrclCalcBtn: { textContent: "" }
+    };
+    const { functions } = loadFunctions(["updateCrclContext"], {
+      state: { crcl: null, crclBand: null },
+      document: { activeElement: null, getElementById: id => elements[id] || null }
+    });
+    functions.updateCrclContext();
+    return { card, currentHost, proposedHost, tgHost, panelOpen };
+  }
+  for (const statin of ["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"]) {
+    const current = run({ current: statin, currentDose: "20 mg" });
+    assert.equal(current.card.hidden, false, statin + " current dose must reveal CrCl");
+    assert.equal(current.card.parentElement, current.currentHost, statin + " CrCl belongs immediately after current dose");
+    const proposed = run({ current: "simvastatin", currentDose: "40 mg", proposed: statin, proposedDose: "20 mg" });
+    assert.equal(proposed.card.hidden, false, statin + " proposed dose must reveal CrCl");
+    assert.equal(proposed.card.parentElement, proposed.proposedHost, statin + " CrCl belongs immediately after proposed dose");
+  }
+  assert.equal(run({ current: "rosuvastatin" }).card.hidden, true, "wait until current dose is selected");
+  assert.equal(run({ proposed: "rosuvastatin" }).card.hidden, true, "wait until proposed dose is selected");
+  const tg = run({ tg: "5.2", fibrate: true, reviewed: true });
+  assert.equal(tg.card.hidden, false, "fibrate pathway reveals CrCl when no statin prompt is active");
+  assert.equal(tg.card.parentElement, tg.tgHost, "TG CrCl belongs in the triglyceride section");
+  assert.equal(tg.panelOpen, true, "TG/fibrate pathway opens the calculator when renal assessment is required");
+  assert.equal(run({ current: "rosuvastatin", currentDose: "20 mg", dialysis: true }).card.hidden, true,
+    "dialysis suppresses non-dialysis CrCl prompts");
 });
-
 
 test("treated high-intensity statin choices cannot reduce dose and preserve atorvastatin / rosuvastatin dose equivalence", () => {
   function run(currentDose, selectedDrug, selectedDose = "") {
