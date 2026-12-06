@@ -206,6 +206,17 @@ async function exerciseDlcNFhRoutingInteraction() {
     assert.equal(await page.locator("#fhReviewAlert").innerText(), "",
       "recording FH not diagnosed after clinical review should clear the pending alert");
 
+    // A negative assessment applies only to the data reviewed. Changing a DLCN
+    // input must invalidate that outcome and restore the pending FH assessment.
+    await page.locator("#fhUntreatedLdl").fill("5.0");
+    await page.waitForFunction(() =>
+      document.getElementById("fhAssessmentStatus")?.value === "pending" &&
+      document.getElementById("riskOutput")?.textContent.trim() === "Paused" &&
+      document.getElementById("fhReviewAlert")?.textContent.includes("DLCN suggests")
+    );
+    assert.match(await page.locator("#rxPathwayLabel").innerText(), /Possible \/ suspected FH/,
+      "changing untreated LDL-C after a negative assessment must restore suspected-FH routing");
+
     // Clinician-confirmed FH is an independent route and must suppress SG-FRS.
     await page.locator("#exclFh").check();
     await page.waitForFunction(() =>
