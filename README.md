@@ -8,10 +8,10 @@
 **Platform:** static, installable web application  
 **Intended setting:** Singapore primary care  
 **Deployment status:** GitHub Pages deployment succeeded on 6 December 2026.  
-**Current main commit:** `8b59d52dba93b026d8d9d20bc2f3318e1eb8d8aa` (documentation/issue-form follow-up)  
-**Application code commit:** `251c8451de376c368d57f6896c9c8b5386d0a591` (v1.9.4 application source)  
-**Latest regression workflow:** [47627086683](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47627086683) — 224 tests passed; Node.js and Chromium jobs succeeded.  
-**Latest Pages deployment:** [47627086699](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47627086699) — succeeded.  
+**Current main commit:** `db5d8ee108b4cf36fb1d3385931be474de5384ee` (PR #30 accessibility remediation)  
+**Application release:** v1.9.4 remains the published application version; subsequent post-release hardening commits are tracked separately from the release tag.  
+**Latest regression workflow:** [47641573308](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573308) — 266 tests passed; Node.js and Chromium jobs succeeded, including the expanded nine-scenario axe scan.  
+**Latest Pages deployment:** [47641573327](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573327) — succeeded from the current `main` commit.  
 **Official publication:** [v1.9.4 Git tag](https://github.com/stoneaaronstone/sg-frs-2023/tree/v1.9.4) and [GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.4) published on 6 December 2026. The release audit documents the remaining manual desktop/mobile/PWA acceptance checks.
 
 A browser-based clinical decision-support tool for Singapore cardiovascular risk assessment and lipid-management workflows. It combines the 2023 Singapore-modified Framingham Risk Score (SG-FRS-2023) with selected ACE / MOH pathways for LDL-C management, familial hypercholesterolaemia (FH), renal dose review and hypertriglyceridaemia.
@@ -78,6 +78,7 @@ The issue tracker is not for urgent patient-care questions, patient-specific tre
 | [Clinical workflow](./docs/clinical-workflow.md) | Pathway precedence, thresholds, renal rules and clinical limits |
 | [Architecture](./docs/architecture.md) | Application structure, state, PWA and deployment |
 | [Validation](./docs/validation.md) | Automated test coverage and manual-verification limits |
+| [Post-release hardening evidence](./docs/post-release-hardening.md) | PR #30 accessibility remediation, exact post-merge CI/deployment evidence and remaining manual work |
 | [Preliminary WCAG 2.2 audit](./docs/accessibility-audit.md) | Source-level accessibility findings and outstanding manual checks |
 | [Clinical hazard analysis](./docs/clinical-hazard-analysis.md) | Preliminary hazards, controls and open clinical-safety work |
 | [Clinical review and usability plan](./docs/clinical-review-and-usability-plan.md) | Independent review and real-device user-testing protocol |

@@ -1,10 +1,10 @@
 # Validation strategy and evidence
 
 **Applies to:** SG-FRS-2023 v1.9.4  
-**Audited application-code SHA:** `d908b215c6da273f3f22402b46fd6330f370cee0`  
-**Deployed `main` SHA:** `251c8451de376c368d57f6896c9c8b5386d0a591`  
-**Post-merge regression / Chromium workflow:** [47623208561](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47623208561) — successful  
-**GitHub Pages deployment:** [47623208859](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47623208859) — successful  
+**Published application release:** v1.9.4 (release tag remains unchanged)  
+**Current reviewed `main` SHA:** `db5d8ee108b4cf36fb1d3385931be474de5384ee`  
+**Current post-merge regression / Chromium workflow:** [47641573308](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573308) — successful; 266 Node tests passed and Chromium/axe passed  
+**Current GitHub Pages deployment:** [47641573327](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573327) — successful  
 **Automated runtime:** Node.js 24  
 **Test command:** `node --test tests/*.test.mjs`
 
@@ -70,7 +70,7 @@ The exact audited application-code SHA `d908b215c6da273f3f22402b46fd6330f370cee0
 
 The Chromium smoke test specifically exercised initial rendering and CKD / pitavastatin dose selection with CrCl left blank in both the release app and isolated preview; it passed without a calculation-error banner or uncaught page error. Its Playwright context uses `serviceWorkers: "block"`, so it does not test live browser service-worker lifecycle behaviour. The independent final audit separately reports a Node VM multi-cache service-worker test on this SHA: activation removed only older `sg-frs-preview-v1.9.4-*` caches, preserved production and other-preview caches, and offline / HTTP 503 preview root, index and query-string navigations returned only the v1.9.4 preview shell. This VM test is not a real-browser PWA acceptance test. This is focused automated engineering evidence, not a full browser/device acceptance matrix or independent clinical validation.
 
-## 5. Current main repository follow-up verification
+## 5. Historical pre-PR #30 repository follow-up verification
 
 The v1.9.4 release evidence above remains historical and is not rewritten. After documentation and issue-form follow-up changes, the current `main` commit `8b59d52dba93b026d8d9d20bc2f3318e1eb8d8aa` was rechecked on 6 December 2026:
 
@@ -81,11 +81,11 @@ The v1.9.4 release evidence above remains historical and is not rewritten. After
 | Combined regression workflow | [47627086683](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47627086683) — successful |
 | GitHub Pages deployment | [47627086699](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47627086699) — successful |
 
-These follow-up commits changed documentation and issue-form handling; they did not change the v1.9.4 application calculation code. The deployed application source remains commit `251c8451de376c368d57f6896c9c8b5386d0a591`. The 224-test result is repository regression evidence, not an independent clinical validation result.
+This subsection records the earlier pre-PR #30 state for historical context only. It is superseded by section 10, which records the current main commit, 266-test result, expanded accessibility scan and successful deployment after PR #30. The historical 224-test result is not the current regression count.
 
-## 6. Accessibility candidate verification
+## 6. Historical accessibility candidate verification (superseded by PR #30)
 
-Candidate PR #12 adds three static accessibility assertions and a pinned axe-core Playwright scan. On candidate commit `80b1bebdea82fdb60fbf51b765a71c5ee32dc175`, workflow [47629148384](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47629148384) succeeded:
+Merged PR #12 added three static accessibility assertions and a pinned axe-core Playwright scan. This subsection records the original candidate-run evidence; current post-merge evidence is in section 10. On candidate commit `80b1bebdea82fdb60fbf51b765a71c5ee32dc175`, workflow [47629148384](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47629148384) succeeded:
 
 - Node.js regression suite: 227 passed, 0 failed, 0 skipped.
 - Chromium browser smoke test: passed.
@@ -125,3 +125,19 @@ The project does not claim:
 - Complete drug-interaction coverage or a guarantee of defect-free operation.
 
 Automated verification is necessary but insufficient for clinical deployment. Use current primary sources, exact product information and professional judgement for every patient.
+
+
+## 10. Current post-release verification — PR #30
+
+This section is the authoritative current evidence for the merged accessibility remediation and supersedes the older candidate-only statements in section 6.
+
+- **Exact main commit:** `db5d8ee108b4cf36fb1d3385931be474de5384ee`.
+- **Merged PR:** [#30 — accessibility validation and contrast remediation](https://github.com/stoneaaronstone/sg-frs-2023/pull/30).
+- **Regression workflow:** [47641573308](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573308), completed successfully. Node.js 24 reported **266 tests, 266 passed, 0 failed, 0 skipped**.
+- **Chromium browser smoke:** passed.
+- **axe-core WCAG 2.2 automated scan:** passed across nine scenarios (initial app, LDL-C validation error, dark-theme initial app, four dark-theme risk badges, TG/fibrate decision and Share dialog); zero violations were reported in each scanned scenario.
+- **GitHub Pages deployment:** [47641573327](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573327), completed successfully. The deployment workflow also reran the regression suite before publishing.
+
+PR #30 changes accessibility semantics and presentation only. No clinical thresholds, score calculations, renal boundaries, treatment routing, dose selection or recommendation wording changed.
+
+The nine axe scenarios are a finite automated sample, not a complete audit of every state. Keyboard-only, screen-reader, zoom/reflow, focus management and real-device acceptance remain manual work. The project does not claim WCAG conformance, independent clinical sign-off, formal desktop/mobile acceptance or defect-free operation.

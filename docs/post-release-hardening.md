@@ -1,0 +1,50 @@
+# Post-release hardening evidence
+
+**Application release:** v1.9.4 (published 6 December 2026; release tag unchanged)  
+**Current main commit:** `db5d8ee108b4cf36fb1d3385931be474de5384ee`  
+**Merged PR:** [#30 — accessibility validation and contrast remediation](https://github.com/stoneaaronstone/sg-frs-2023/pull/30)
+
+## What changed
+
+PR #30 is a post-release engineering hardening change. It does not create a new application release and does not change clinical thresholds, scoring, renal boundaries, treatment routing, dose selection or recommendation wording.
+
+- Associates LDL-C, historical LDL-C, manual CrCl and Cockcroft–Gault validation messages with the relevant controls.
+- Attaches error descriptions only while the relevant input is invalid and synchronises `aria-invalid` as values change, reset or are invalidated by a dialysis transition.
+- Adds a visible and programmatically associated shared-age validation message.
+- Improves selected dark-theme contrast states and removes a toast opacity transition that caused a transient contrast failure.
+- Extends Chromium assertions for invalid-to-valid state transitions and expands axe-core scanning to nine representative scenarios.
+
+## Exact verification evidence
+
+| Check | Result |
+|---|---|
+| Main commit | `db5d8ee108b4cf36fb1d3385931be474de5384ee` |
+| Node regression | [Workflow 47641573308](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573308): 266 passed, 0 failed, 0 skipped |
+| Chromium browser smoke | Passed in workflow 47641573308 |
+| axe-core scan | Passed; zero reported violations in each of nine scenarios |
+| GitHub Pages deployment | [Workflow 47641573327](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573327): succeeded |
+
+The nine axe scenarios are: initial application; LDL-C validation error; dark-theme initial application; dark-theme low, borderline, intermediate and high risk badges; triglyceride/fibrate decision; and Share dialog.
+
+The deployment workflow reran regression tests before publishing. This is evidence that the workflow completed successfully for the exact main commit; it is not a guarantee that every browser/device has loaded the deployment or that all runtime conditions are defect-free.
+
+## Remaining work — not completed
+
+The following must remain visibly open until evidence is collected:
+
+- Independent clinician review of clinical pathways and source-derived synthetic cases.
+- Independent pharmacist review of formulation-specific and renal medication guidance.
+- Manual keyboard-only testing, including focus order, visible focus, focus restoration and dialog behaviour.
+- Screen-reader testing of labels, validation feedback, live-region announcement quality and dynamic state changes.
+- 320 CSS-pixel reflow, 200% text resize and 400% zoom checks.
+- Real-device desktop/mobile acceptance with recorded device, OS, browser, versions, test cases, date and commit.
+- Installed-PWA offline launch, reconnection and service-worker update acceptance.
+- Post-adoption monitoring of feedback, defects, workarounds, near misses and incidents, with appropriate review and escalation.
+
+The project owner previously reported exploratory use on Android, iPadOS and Windows. Device models, OS/browser versions, exact scenarios and tested commit were not recorded. This is informal user-reported feedback only, not formal structured acceptance or proof of compatibility.
+
+## Claims and limitations
+
+The nine-scenario axe scan and automated tests do **not** establish WCAG 2.2 AA conformance. This document does not claim independent clinical validation, pharmacist sign-off, regulatory approval, formal HSA classification, completed risk management, formal desktop/mobile acceptance or defect-free operation. The application remains decision support; clinicians must verify current Singapore guidance and exact product information.
+
+See [validation](./validation.md), [accessibility audit](./accessibility-audit.md), [clinical hazard analysis](./clinical-hazard-analysis.md) and [clinical review/usability plan](./clinical-review-and-usability-plan.md) for the underlying evidence and outstanding protocols.
