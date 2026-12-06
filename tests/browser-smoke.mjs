@@ -3,61 +3,75 @@ import { chromium } from "playwright";
 
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ serviceWorkers: "block" });
-const page = await context.newPage();
-const pageErrors = [];
 
-page.on("pageerror", (error) => pageErrors.push(error.message));
+async function exercisePage(path, isPreview) {
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+
+  try {
+    await page.goto(`http://127.0.0.1:4173${path}`, { waitUntil: "load" });
+    await page.waitForFunction(() => {
+      const risk = document.getElementById("riskOutput");
+      return Boolean(risk && risk.textContent.trim() === "Incomplete");
+    });
+
+    assert.equal(await page.locator("#calculationErrorBanner").count(), 0,
+      `${path}: initial render must not show the calculation-error banner`);
+
+    if (isPreview) {
+      const robots = await page.locator('meta[name="robots"]').getAttribute("content");
+      assert.match(robots || "", /noindex/i, "preview must remain excluded from search indexing");
+    }
+
+    // Exercise the CKD pathway, which enters renderUnsafe's CKD routing branch.
+    await page.locator("#exclCkd").check();
+    await page.locator("#ldlInput").fill("3.0");
+    await page.locator('#ldlTreatmentStatusGroup [data-val="untreated"]').click();
+
+    await page.waitForFunction(() => {
+      const wrap = document.getElementById("treatmentMedicationWrap");
+      return Boolean(wrap && !wrap.hidden);
+    });
+
+    const medicationOptions = await page.locator("#treatmentMedication option").evaluateAll(
+      (options) => options.map((option) => ({ value: option.value, text: option.textContent.trim() }))
+    );
+    assert.ok(medicationOptions.some((option) => option.value === "pitavastatin"),
+      `${path}: CKD pathway should offer pitavastatin as an option`);
+
+    // CrCl is deliberately left blank: dose selection must remain available.
+    await page.locator("#treatmentMedication").selectOption("pitavastatin");
+    await page.waitForFunction(() => {
+      const card = document.getElementById("treatmentDoseCard");
+      const dose = document.getElementById("treatmentDose");
+      return Boolean(card && !card.hidden && dose && dose.options.length > 1);
+    });
+
+    assert.equal(await page.locator("#treatmentDose").isDisabled(), false,
+      `${path}: unassessed CrCl must not disable the pitavastatin dose selector`);
+
+    const doseOptions = await page.locator("#treatmentDose option").evaluateAll(
+      (options) => options.map((option) => option.textContent.trim())
+    );
+    assert.ok(doseOptions.some((label) => /4 mg/i.test(label)),
+      `${path}: provisional 4 mg pitavastatin option should remain available when CrCl is unassessed`);
+
+    const renalStatus = await page.locator("#treatmentDoseStatus").innerText();
+    assert.match(renalStatus, /CrCl not entered/i);
+    assert.match(renalStatus, /renal eligibility is unverified|verify/i);
+
+    assert.equal(await page.locator("#calculationErrorBanner").count(), 0,
+      `${path}: CKD and medication selection must not trigger a calculation-error banner`);
+    assert.deepEqual(pageErrors, [], `${path}: page must not throw uncaught JavaScript errors`);
+  } finally {
+    await page.close();
+  }
+}
 
 try {
-  await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "load" });
-  await page.waitForFunction(() => {
-    const risk = document.getElementById("riskOutput");
-    return Boolean(risk && risk.textContent.trim() === "Incomplete");
-  });
-
-  assert.equal(await page.locator("#calculationErrorBanner").count(), 0,
-    "initial render must not show the calculation-error banner");
-
-  // Exercise the CKD pathway, which enters renderUnsafe's CKD routing branch.
-  await page.locator("#exclCkd").check();
-  await page.locator("#ldlInput").fill("3.0");
-  await page.locator('#ldlTreatmentStatusGroup [data-val="untreated"]').click();
-
-  await page.waitForFunction(() => {
-    const wrap = document.getElementById("treatmentMedicationWrap");
-    return Boolean(wrap && !wrap.hidden);
-  });
-
-  const medicationOptions = await page.locator("#treatmentMedication option").evaluateAll(
-    (options) => options.map((option) => ({ value: option.value, text: option.textContent.trim() }))
-  );
-  assert.ok(medicationOptions.some((option) => option.value === "pitavastatin"),
-    "CKD pathway should offer pitavastatin as an option");
-
-  // CrCl is deliberately left blank: dose selection must remain available.
-  await page.locator("#treatmentMedication").selectOption("pitavastatin");
-  await page.waitForFunction(() => {
-    const card = document.getElementById("treatmentDoseCard");
-    const dose = document.getElementById("treatmentDose");
-    return Boolean(card && !card.hidden && dose && dose.options.length > 1);
-  });
-
-  assert.equal(await page.locator("#treatmentDose").isDisabled(), false,
-    "unassessed CrCl must not disable the pitavastatin dose selector");
-
-  const doseOptions = await page.locator("#treatmentDose option").evaluateAll(
-    (options) => options.map((option) => option.textContent.trim())
-  );
-  assert.ok(doseOptions.some((label) => /4 mg/i.test(label)),
-    "the provisional 4 mg pitavastatin option should remain available when CrCl is unassessed");
-
-  const renalStatus = await page.locator("#treatmentDoseStatus").innerText();
-  assert.match(renalStatus, /CrCl not entered/i);
-  assert.match(renalStatus, /renal eligibility is unverified|verify/i);
-
-  assert.equal(await page.locator("#calculationErrorBanner").count(), 0,
-    "CKD and medication interactions must not trigger a calculation-error banner");
-  assert.deepEqual(pageErrors, [], "the page must not throw uncaught JavaScript errors");
+  await exercisePage("/index.html", false);
+  await exercisePage("/preview/v1.9.4/index.html", true);
 } finally {
   await context.close();
   await browser.close();
