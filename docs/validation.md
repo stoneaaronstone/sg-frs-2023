@@ -3,7 +3,7 @@
 **Applies to:** SG-FRS-2023 v1.9.4  
 **Published application release:** v1.9.4 (release tag remains unchanged)  
 **Exact PR #30 reviewed application commit:** `db5d8ee108b4cf36fb1d3385931be474de5384ee`  
-**Current main commit (after PR #37):** `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa`  
+**Current main commit (after PR #35 documentation reconciliation):** `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa`  
 **PR #30 application verification:** [47641573308](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573308) — successful; 266 Node tests passed and Chromium/axe passed  
 **PR #30 application deployment:** [47641573327](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573327) — successful  
 **Automated runtime:** Node.js 24  
@@ -13,7 +13,7 @@ Passing tests establish consistency for encoded rules and tested cases. They do 
 
 ## Current-main verification after PR #35
 
-The documentation-only PR #32 is merged at `27cbf8dd2bfe0f9cf3aeea73c1286c72d8d5f299`. Its post-merge regression workflow [47642447394](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47642447394) passed (266 Node tests, Chromium smoke test and nine-scenario axe scan). GitHub Pages deployment [47642447355](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47642447355) also succeeded from that commit. These checks validate the current documentation/main tree and deployment; the detailed PR #30 application review evidence below remains scoped to its exact reviewed application commit.
+PR #35 is merged at `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa`. The post-merge regression workflow [47646438950](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438950) passed (266 Node tests, Chromium smoke test and nine-scenario axe scan). GitHub Pages deployment [47646438887](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438887) also succeeded from the same commit. These checks validate the current documentation/main tree and deployment; the detailed PR #30 application review evidence below remains scoped to its exact reviewed application commit.
 
 ## 1. Automated coverage
 
@@ -136,9 +136,9 @@ Automated verification is necessary but insufficient for clinical deployment. Us
 
 This section is the authoritative current evidence for the merged accessibility remediation and supersedes the older candidate-only statements in section 6.
 
-- **Exact main commit:** `db5d8ee108b4cf36fb1d3385931be474de5384ee`.
+- **Exact reviewed application commit:** `db5d8ee108b4cf36fb1d3385931be474de5384ee`.
 - **Merged PR:** [#30 — accessibility validation and contrast remediation](https://github.com/stoneaaronstone/sg-frs-2023/pull/30).
-- **Regression workflow:** [47646438950](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438950), completed successfully on `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa`. Node.js 24 reported **266 tests, 266 passed, 0 failed, 0 skipped**.
+- **PR #30 regression workflow:** [47641573308](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573308), completed successfully on the PR #30 application commit. Node.js 24 reported **266 tests, 266 passed, 0 failed, 0 skipped**.
 - **Chromium browser smoke:** passed.
 - **axe-core WCAG 2.2 automated scan:** passed across nine scenarios (initial app, LDL-C validation error, dark-theme initial app, four dark-theme risk badges, TG/fibrate decision and Share dialog); zero violations were reported in each scanned scenario.
 - **GitHub Pages deployment:** [47646438887](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438887), completed successfully from the same commit. The deployment workflow also reran the regression suite before publishing.
