@@ -1,10 +1,10 @@
 # Validation strategy and evidence
 
 **Applies to:** SG-FRS-2023 v1.9.4  
-**Audited application-code SHA:** `d908b215c6da273f3f22402b46fd6330f370cee0`  
-**Deployed `main` SHA:** `251c8451de376c368d57f6896c9c8b5386d0a591`  
-**Post-merge regression / Chromium workflow:** [47623208561](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47623208561) — successful  
-**GitHub Pages deployment:** [47623208859](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47623208859) — successful  
+**Published application release:** v1.9.4 (release tag remains unchanged)  
+**Current reviewed `main` SHA:** `db5d8ee108b4cf36fb1d3385931be474de5384ee`  
+**Current post-merge regression / Chromium workflow:** [47641573308](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573308) — successful; 266 Node tests passed and Chromium/axe passed  
+**Current GitHub Pages deployment:** [47641573327](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573327) — successful  
 **Automated runtime:** Node.js 24  
 **Test command:** `node --test tests/*.test.mjs`
 
@@ -83,7 +83,7 @@ The v1.9.4 release evidence above remains historical and is not rewritten. After
 
 These follow-up commits changed documentation and issue-form handling; they did not change the v1.9.4 application calculation code. The deployed application source remains commit `251c8451de376c368d57f6896c9c8b5386d0a591`. The 224-test result is repository regression evidence, not an independent clinical validation result.
 
-## 6. Accessibility candidate verification
+## 6. Historical accessibility candidate verification (superseded by PR #30)
 
 Candidate PR #12 adds three static accessibility assertions and a pinned axe-core Playwright scan. On candidate commit `80b1bebdea82fdb60fbf51b765a71c5ee32dc175`, workflow [47629148384](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47629148384) succeeded:
 
@@ -125,3 +125,19 @@ The project does not claim:
 - Complete drug-interaction coverage or a guarantee of defect-free operation.
 
 Automated verification is necessary but insufficient for clinical deployment. Use current primary sources, exact product information and professional judgement for every patient.
+
+
+## 10. Current post-release verification — PR #30
+
+This section is the authoritative current evidence for the merged accessibility remediation and supersedes the older candidate-only statements in section 6.
+
+- **Exact main commit:** `db5d8ee108b4cf36fb1d3385931be474de5384ee`.
+- **Merged PR:** [#30 — accessibility validation and contrast remediation](https://github.com/stoneaaronstone/sg-frs-2023/pull/30).
+- **Regression workflow:** [47641573308](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573308), completed successfully. Node.js 24 reported **266 tests, 266 passed, 0 failed, 0 skipped**.
+- **Chromium browser smoke:** passed.
+- **axe-core WCAG 2.2 automated scan:** passed across nine scenarios (initial app, LDL-C validation error, dark-theme initial app, four dark-theme risk badges, TG/fibrate decision and Share dialog); zero violations were reported in each scanned scenario.
+- **GitHub Pages deployment:** [47641573327](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573327), completed successfully. The deployment workflow also reran the regression suite before publishing.
+
+PR #30 changes accessibility semantics and presentation only. No clinical thresholds, score calculations, renal boundaries, treatment routing, dose selection or recommendation wording changed.
+
+The nine axe scenarios are a finite automated sample, not a complete audit of every state. Keyboard-only, screen-reader, zoom/reflow, focus management and real-device acceptance remain manual work. The project does not claim WCAG conformance, independent clinical sign-off, formal desktop/mobile acceptance or defect-free operation.
