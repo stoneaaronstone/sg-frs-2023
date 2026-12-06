@@ -367,8 +367,9 @@ test("MOH GAC LDL-C threshold is inclusive at 5.5 mmol/L and historical results 
   assert.equal(assessmentMessage("diagnosed"), "");
 });
 
-test("TG pathway distinguishes fasting thresholds and conditional Healthier SG referral", () => {
-  assert.match(html, /Confirm fasting status when interpreting severe-TG \/ pancreatitis thresholds/);
+test("TG pathway records fasting status and distinguishes conditional referral thresholds", () => {
+  assert.match(html, /id="tgFastingStatus"/);
+  assert.match(html, /MOH permits non-fasting lipid profiles for initial screening and does not change thresholds/);
   assert.match(html, /ACE describes TG ≥10 mmol\/L as generally warranting specialist assessment; the MOH Healthier SG referral threshold is &gt;10 mmol\/L/);
 
   const elements = {
@@ -376,6 +377,7 @@ test("TG pathway distinguishes fasting thresholds and conditional Healthier SG r
     tgInput: { value: "6" },
     tgSecondaryReviewed: { checked: true },
     tgPriorPancreatitis: { checked: false },
+    tgFastingStatus: { value: "unknown" },
     tgOnStatin: { checked: false },
     tgStartFibrate: { checked: false },
     tgFibrateChoice: { hidden: false },
@@ -387,10 +389,23 @@ test("TG pathway distinguishes fasting thresholds and conditional Healthier SG r
   });
   functions.updateTriglycerideDecision();
   assert.match(elements.tgDecisionOutput.innerHTML, /consider endocrinology referral under the current Healthier SG Lipid Disorders protocol/i);
+  assert.match(elements.tgDecisionOutput.innerHTML, /Fasting status not recorded/);
 
+  elements.tgFastingStatus.value = "non-fasting";
+  elements.tgInput.value = "6";
+  functions.updateTriglycerideDecision();
+  assert.match(elements.tgDecisionOutput.innerHTML, /Non-fasting sample/);
+  assert.match(elements.tgDecisionOutput.innerHTML, /consider a fasting repeat/);
+
+  elements.tgFastingStatus.value = "fasting";
+  functions.updateTriglycerideDecision();
+  assert.doesNotMatch(elements.tgDecisionOutput.innerHTML, /Fasting status not recorded|Non-fasting sample/);
+
+  elements.tgFastingStatus.value = "unknown";
   elements.tgInput.value = "10";
   functions.updateTriglycerideDecision();
   assert.match(elements.tgDecisionOutput.innerHTML, /Specialist assessment is generally warranted/);
+  assert.match(elements.tgDecisionOutput.innerHTML, /Fasting status not recorded/);
   assert.doesNotMatch(elements.tgDecisionOutput.innerHTML, /Healthier SG Lipid Disorders protocol also recommends considering endocrinology referral/);
 
   elements.tgInput.value = "10.1";
