@@ -3776,9 +3776,10 @@ test("pending possible-or-higher DLCN FH is reflected in the exclusion status wi
   };
   const { functions } = loadFunctions(["renderUnsafe"], {
     state: { excl: { ascvd: false, fh: false, dm: false, ckd: false } },
-    document: { getElementById: id => elements[id] || null }
+    document: { getElementById: id => elements[id] || null },
+    deriveDlcNTriggeredFH: () => true
   });
-  functions.renderUnsafe(true);
+  functions.renderUnsafe();
   assert.equal(elements.exclStatusPill.textContent, "Flagged: FH assessment pending");
   assert.match(elements.exclusionAlert.innerHTML, /FH assessment pending/);
   assert.doesNotMatch(elements.exclusionAlert.innerHTML, /diagnosed FH/i);
@@ -3788,7 +3789,7 @@ test("pending possible-or-higher DLCN FH is reflected in the exclusion status wi
   assert.equal(elements.exclStatusPill.textContent, "Primary Prev. Eligible");
 
   elements.fhAssessmentStatus.value = "diagnosed";
-  functions.renderUnsafe(false);
+  functions.renderUnsafe();
   assert.equal(elements.exclStatusPill.textContent, "Flagged: FH");
 });
 
