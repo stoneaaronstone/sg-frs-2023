@@ -108,7 +108,13 @@ The post-merge automated Chromium smoke test passed and the Pages deployment wor
 
 Record device model, OS, browser, date and commit SHA. Do not infer device coverage from a passing automated workflow. v1.9.4 was formally published on 6 December 2026: [tag](https://github.com/stoneaaronstone/sg-frs-2023/tree/v1.9.4), [GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.4). The full manual desktop/mobile/PWA acceptance matrix remains outstanding. A preliminary source-level WCAG 2.2 review and hazard register are now documented in [accessibility-audit.md](./accessibility-audit.md) and [clinical-hazard-analysis.md](./clinical-hazard-analysis.md); neither is a conformance certification or completed clinical risk-management file.
 
-## 8. Explicit limitations
+## 8. User-reported exploratory PWA checks
+
+On 6 December 2026, the project owner reported manually opening and using the PWA on **Android, Windows and iPadOS**, with no issues noticed during that exploratory use. Exact device models, OS versions, browser versions, test cases and tested commit were not recorded, so this is qualitative user feedback rather than a reproducible acceptance test record.
+
+This is useful early real-world feedback, but it is **not exhaustive testing** and does not establish that all workflows work on those platforms, that every browser behaves identically, or that the application is free of defects. It does not replace the structured manual acceptance matrix below, keyboard and screen-reader testing, independent clinician review, or testing after the candidate changes are merged and deployed.
+
+## 9. Explicit limitations
 
 The project does not claim:
 - Exhaustive testing of every possible patient combination or clinical context.
