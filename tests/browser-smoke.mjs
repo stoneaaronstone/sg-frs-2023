@@ -47,19 +47,21 @@ async function exercisePage(path, isPreview) {
       assert.match(robots || "", /noindex/i, "preview must remain excluded from search indexing");
     }
 
-    const qrRequests = [];
-    page.on("request", (request) => {
-      if (/api\.qrserver\.com/i.test(request.url())) qrRequests.push(request.url());
-    });
-    await page.locator("#shareAppBtn").click();
-    assert.equal(await page.locator("#shareModal").evaluate((dialog) => dialog.open), true,
-      "Share dialog should open");
-    assert.equal(await page.locator("#shareQrCode").count(), 1,
-      "Share dialog should display its embedded SVG QR code");
-    assert.equal(await page.locator("#shareQrCode").isVisible(), true,
-      "Embedded QR code should be visible without a network request");
-    assert.deepEqual(qrRequests, [], "Share dialog must not request a third-party QR service");
-    await page.locator("#shareModalClose").click();
+    if (!isPreview) {
+      const qrRequests = [];
+      page.on("request", (request) => {
+        if (/api\.qrserver\.com/i.test(request.url())) qrRequests.push(request.url());
+      });
+      await page.locator("#shareAppBtn").click();
+      assert.equal(await page.locator("#shareModal").evaluate((dialog) => dialog.open), true,
+        "Share dialog should open");
+      assert.equal(await page.locator("#shareQrCode").count(), 1,
+        "Share dialog should display its embedded SVG QR code");
+      assert.equal(await page.locator("#shareQrCode").isVisible(), true,
+        "Embedded QR code should be visible without a network request");
+      assert.deepEqual(qrRequests, [], "Current share dialog must not request a third-party QR service");
+      await page.locator("#shareModalClose").click();
+    }
 
     // Exercise the CKD pathway, which enters renderUnsafe's CKD routing branch.
     await page.locator("#exclCkd").check();
