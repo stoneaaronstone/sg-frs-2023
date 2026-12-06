@@ -67,7 +67,10 @@ async function notifyClients(message) {
 }
 
 async function getCachedShell(request, cache) {
-  return await caches.match(request, { ignoreSearch: true })
+  // Restrict fallback lookup to this preview worker's own cache. CacheStorage
+  // is origin-wide, so caches.match() could otherwise serve the production
+  // app shell (or another preview) for a failed preview navigation.
+  return await cache.match(request, { ignoreSearch: true })
     || await cache.match(APP_ROOT)
     || await cache.match(APP_INDEX);
 }
