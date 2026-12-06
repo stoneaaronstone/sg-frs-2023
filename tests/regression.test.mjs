@@ -29,6 +29,7 @@ const dlcnModule = readFileSync(path.join(root, "src/dlcn.js"), "utf8");
 const pitavastatinRenalModule = readFileSync(path.join(root, "src/pitavastatin-renal.js"), "utf8");
 const rosuvastatinRenalModule = readFileSync(path.join(root, "src/rosuvastatin-renal.js"), "utf8");
 const cockcroftGaultModule = readFileSync(path.join(root, "src/cockcroft-gault.js"), "utf8");
+const statinInteractionModule = readFileSync(path.join(root, "src/statin-interactions.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -87,7 +88,9 @@ function loadFunctions(names, globals = {}) {
   vm.runInContext(rosuvastatinRenalModule, rosuvastatinContext);
   const cockcroftGaultContext = vm.createContext({});
   vm.runInContext(cockcroftGaultModule, cockcroftGaultContext);
-  const context = vm.createContext({ DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ...globals });
+  const statinInteractionContext = vm.createContext({});
+  vm.runInContext(statinInteractionModule, statinInteractionContext);
+  const context = vm.createContext({ DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, ...globals });
   const declarations = ordered.map(extractFunction).join("\n");
   const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
@@ -100,6 +103,24 @@ function loadScoreData() {
   assert.ok(context.SGFRSCalculator, "SG-FRS calculator module must expose its API");
   return context.SGFRSCalculator.data;
 }
+
+test("Statin interaction guidance module loads before the app and is precached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/statin-interactions.js"') < html.indexOf("function getStatinInteractionDoseRule("));
+  assert.match(statinInteractionModule, /root\.StatinInteractionGuidance = Object\.freeze/);
+  assert.ok(sw.includes('"./src/statin-interactions.js"'));
+  assert.ok(sw.indexOf('const STATIC_ASSET_URLS') < sw.indexOf('"./src/statin-interactions.js"', sw.indexOf('const STATIC_ASSET_URLS')));
+});
+
+test("Statin interaction module preserves all ACE entries and matching semantics", () => {
+  const context = vm.createContext({});
+  vm.runInContext(statinInteractionModule, context);
+  const api = context.StatinInteractionGuidance;
+  assert.equal(api.interactions.length, 31);
+  const matched = JSON.parse(JSON.stringify(api.getApplicableInteractions("rosuvastatin", ["fenofibrate", "colchicine", "clarithromycin"])));
+  assert.deepEqual(matched.map(item => item.medicine), ["colchicine", "fenofibrate"]);
+  assert.equal(api.getApplicableInteractions("atorvastatin", ["nirmatrelvir-ritonavir"]).length, 0);
+  assert.equal(api.getApplicableInteractions("simvastatin", ["nirmatrelvir-ritonavir"]).length, 1);
+});
 
 test("Cockcroft–Gault calculation module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/cockcroft-gault.js"') < html.indexOf("function calculateCockcroftGault("));
@@ -148,9 +169,9 @@ test("DLCN scoring module loads before the app and is precached for offline use"
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v45"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v46"'));
   assert.ok(sw.includes('"./index.html", "./src/sg-frs-calculator.js"'));
-  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./manifest.json'));
+  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./manifest.json'));
 });
 
 test("FH pathway explains specialist referral, GAC genetic-testing criteria and cascade testing", () => {
@@ -988,8 +1009,8 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.match(sources, /Source review date:\*\* 6 December 2026/);
   assert.ok(privacyHtml.includes('api.qrserver.com'));
   assert.ok(sw.includes('Application version: v1.9.4'));
-  assert.ok(sw.includes('Service worker version: v45'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v45"'));
+  assert.ok(sw.includes('Service worker version: v46'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v46"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -1105,15 +1126,14 @@ test("statin interaction quick-check is explicitly limited to selected ACE Suppl
   assert.match(html, /id="medicationSafetyCard"/);
   assert.match(html, /id="interactionStatin"/);
   assert.match(html, /id="interactionMedicines"/);
-  assert.match(inlineScript, /const ACE_STATIN_INTERACTIONS = \[/);
-  assert.match(inlineScript, /medicine: "gemfibrozil", statins: \["all"\]/);
-  assert.match(inlineScript, /medicine: "nirmatrelvir-ritonavir", statins: \["simvastatin"\]/);
-  const interactionStart = inlineScript.indexOf("const ACE_STATIN_INTERACTIONS = [");
-  const interactionEnd = inlineScript.indexOf("\n  ];", interactionStart);
-  const interactionBlock = inlineScript.slice(interactionStart, interactionEnd);
-  assert.equal(interactionBlock.split("{ medicine:").length - 1, 31, "all 31 ACE Supplement 1 Table 3 pairs are represented");
-  assert.ok(inlineScript.includes('medicine: "erythromycin", statins: ["atorvastatin"]'));
-  assert.ok(inlineScript.includes('medicine: "fluconazole", statins: ["atorvastatin"]'));
+  assert.match(html, /src="\.\/src\/statin-interactions\.js"/);
+  assert.match(statinInteractionModule, /medicine: "gemfibrozil", statins: \["all"\]/);
+  assert.match(statinInteractionModule, /medicine: "nirmatrelvir-ritonavir", statins: \["simvastatin"\]/);
+  assert.equal((statinInteractionModule.match(/\{ medicine:/g) || []).length, 31, "all 31 ACE Supplement 1 Table 3 pairs are represented");
+  assert.ok(statinInteractionModule.includes('medicine: "erythromycin", statins: ["atorvastatin"]'));
+  assert.ok(statinInteractionModule.includes('medicine: "fluconazole", statins: ["atorvastatin"]'));
+  assert.match(statinInteractionModule, /root\.StatinInteractionGuidance = Object\.freeze/);
+  assert.ok(sw.includes('"./src/statin-interactions.js"'));
   assert.match(inlineScript, /function renderStatinInteractionCheck\(\)/);
   assert.match(inlineScript, /This is not confirmation that no interaction exists/);
   assert.match(html, /not a comprehensive interaction checker/i);
@@ -2104,30 +2124,11 @@ test("dose change handler does not pass the browser event as a new recommendatio
 });
 
 test("statin interaction rules cap or block unsafe dose options", () => {
-  const objectValue = (name) => {
-    const marker = "const " + name + " =";
-    const start = inlineScript.indexOf(marker);
-    assert.notEqual(start, -1, name + " must exist");
-    const open = inlineScript.indexOf("{", start);
-    const end = findBalancedBlock(inlineScript, open);
-    return vm.runInNewContext("(" + inlineScript.slice(open, end) + ")");
-  };
-  const arrayValue = (name) => {
-    const marker = "const " + name + " = new Set(";
-    const start = inlineScript.indexOf(marker);
-    assert.notEqual(start, -1, name + " must exist");
-    const open = inlineScript.indexOf("[", start);
-    const end = findBalancedBlock(inlineScript, open);
-    return new Set(vm.runInNewContext("(" + inlineScript.slice(open, end) + ")"));
-  };
-  const { functions } = loadFunctions(["getStatinInteractionDoseRule"], {
-    ACE_STATIN_DOSE_RULES: objectValue("ACE_STATIN_DOSE_RULES"),
-    ACE_STATIN_AVOID_PAIRS: arrayValue("ACE_STATIN_AVOID_PAIRS")
-  });
+  const { functions } = loadFunctions(["getStatinInteractionDoseRule"]);
   assert.equal(functions.getStatinInteractionDoseRule("simvastatin", ["amlodipine"]).maxDoseMg, 20);
   assert.equal(functions.getStatinInteractionDoseRule("lovastatin", ["amlodipine"]).blocked, false);
   assert.equal(functions.getStatinInteractionDoseRule("lovastatin", ["amlodipine"]).maxDoseMg, null);
-  assert.ok(inlineScript.includes("consider limiting lovastatin to 20 mg daily"));
+  assert.ok(statinInteractionModule.includes("consider limiting lovastatin to 20 mg daily"));
   assert.equal(functions.getStatinInteractionDoseRule("simvastatin", ["diltiazem"]).maxDoseMg, 10);
   assert.equal(functions.getStatinInteractionDoseRule("simvastatin", ["nirmatrelvir-ritonavir"]).blocked, true);
   assert.equal(functions.getStatinInteractionDoseRule("lovastatin", ["clarithromycin"]).blocked, true);
@@ -3146,7 +3147,7 @@ test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\) \|\| fhExpanded\)/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.4"/);
-  assert.match(sw, /sg-frs-2023-v45/);
+  assert.match(sw, /sg-frs-2023-v46/);
 });
 
 
@@ -3175,7 +3176,7 @@ test("v1.9.4 does not display default SG-FRS component points before the full sc
   assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
   assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
   assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
-  assert.match(sw, /sg-frs-2023-v45/);
+  assert.match(sw, /sg-frs-2023-v46/);
 });
 
 
@@ -3193,7 +3194,7 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.11");
   assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.11");
   assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.11");
-  assert.match(sw, /sg-frs-2023-v45/);
+  assert.match(sw, /sg-frs-2023-v46/);
   assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
   assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
 });
