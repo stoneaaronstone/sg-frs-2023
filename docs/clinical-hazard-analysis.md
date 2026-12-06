@@ -3,7 +3,7 @@
 **Application:** SG-FRS-2023 Clinical Calculator  
 **Review date:** 6 December 2026  
 **PR #30 reviewed application evidence baseline:** `db5d8ee108b4cf36fb1d3385931be474de5384ee`  
-**Current main commit (after PR #37):** `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa`  
+**Current main commit (after PR #35 documentation reconciliation):** `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa`  
 **Status:** Initial engineering-led hazard register for independent clinical review; **not a completed ISO 14971 risk-management file**.
 
 ## Current repository context
