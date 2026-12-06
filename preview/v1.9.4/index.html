@@ -3918,6 +3918,10 @@
   }
 
   function renderUnsafe() {
+    // CKD/dialysis routing state must be local to this render pass.
+    // renderExclusionStatus has a separate scope; its variables are not shared.
+    const dialysisDependent = Boolean(document.getElementById("ckdDialysis")?.checked);
+    const ckdPathway = Boolean(state.excl.ckd || dialysisDependent);
     const fhCandidateFlag = deriveDlcNTriggeredFH();
     renderExclusionStatus(fhCandidateFlag);
     const exclPill = document.getElementById("exclStatusPill");
