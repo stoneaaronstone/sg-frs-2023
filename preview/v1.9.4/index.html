@@ -392,7 +392,7 @@
     .crcl-inline { margin:10px 0; padding:10px 11px; border:1px solid #cbd5e1; border-radius:10px; background:#f8fafc; }
     #crclCard .field-header { margin-bottom:7px; }
     #crclCard > #crclInput { width:100%; }
-    #crclHostCurrentStatin:empty, #crclHostProposedStatin:empty, #crclHostTg:empty { display:none; }
+    #crclHostStatin:empty, #crclHostProposedStatin:empty, #crclHostTg:empty { display:none; }
 
     .renal-box {
       margin-top: 10px;
@@ -1692,7 +1692,7 @@
     <div id="currentStatinDoseWrap" hidden style="margin-top:9px;">
       <label class="mini-lbl" for="currentStatinDose">Current daily dose</label>
       <select id="currentStatinDose"><option value="">Select dose…</option></select>
-    </div>\n    <div id="crclHostCurrentStatin"></div>
+    </div>\n    <div id="crclHostStatin"></div>
     <label class="chk-item" style="margin-top:10px;"><input type="checkbox" id="currentEzetimibe" /><span>Currently taking ezetimibe 10 mg once daily</span></label>
     <label class="chk-item" style="margin-top:8px;"><input type="checkbox" id="currentHighIntensityNotTolerated" /><span>High-intensity statin not tolerated / contraindicated (clinically assessed)</span></label>
     <div class="field-header" style="margin-top:12px;">
@@ -2452,7 +2452,7 @@
     const tg = tgRaw === "" ? null : Number(tgRaw);
     const tgStartFibrate = document.getElementById("tgStartFibrate")?.checked === true;
     const tgSecondaryReviewed = document.getElementById("tgSecondaryReviewed")?.checked === true;
-    const tgNeedsCrcl = Number.isFinite(tg) && tg > 4.5 && tg < 10 && tgStartFibrate && tgSecondaryReviewed;
+    const tgNeedsCrcl = Number.isFinite(tg) && tg >= 0 && tgStartFibrate && tgSecondaryReviewed;
     const drug = document.getElementById("treatmentMedication")?.value || "";
     const proposedDose = document.getElementById("treatmentDose")?.value || "";
     const current = document.getElementById("currentStatin")?.value || "";
@@ -2462,10 +2462,13 @@
     // Show CrCl only once a renal-relevant regimen and its dose have both been selected.
     const currentNeedsCrcl = renalRelevantStatins.has(current) && Boolean(currentDose);
     const proposedNeedsCrcl = renalRelevantStatins.has(drug) && Boolean(proposedDose);
-    const context = dialysisDependent ? "" : proposedNeedsCrcl ? "proposed-statin"
-      : currentNeedsCrcl ? "current-statin" : tgNeedsCrcl ? "tg" : "";
+    const crclAlreadyValid = Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
+    const statinNeedsCrcl = renalRelevantStatins.has(drug) || renalRelevantStatins.has(current);
+    // If the clinician reaches fibrate initiation without a CrCl result, relocate the shared calculator into TG.
+    const context = dialysisDependent ? "" : tgNeedsCrcl && !crclAlreadyValid ? "tg"
+      : proposedNeedsCrcl ? "proposed-statin" : currentNeedsCrcl ? "current-statin" : tgNeedsCrcl ? "tg" : "";
     const hostId = context === "proposed-statin" ? "crclHostProposedStatin"
-      : context === "current-statin" ? "crclHostCurrentStatin"
+      : context === "current-statin" ? "crclHostStatin"
       : context === "tg" ? "crclHostTg" : "";
     const host = hostId ? document.getElementById(hostId) : null;
     if (!context || !host) {
