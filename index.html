@@ -43,6 +43,7 @@
   }
   </script>
   <link rel="manifest" href="./manifest.json?v=1.9.11" />
+  <script src="./src/theme-appearance.js"></script>
   <script>
     // Apply the saved theme before styles render to avoid a light/dark flash.
     (function () {
@@ -52,7 +53,7 @@
         if (saved === "light" || saved === "dark") preference = saved;
       } catch (_) {}
       const systemDark = !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
-      const resolved = preference === "system" ? (systemDark ? "dark" : "light") : preference;
+      const resolved = window.ThemeAppearance.resolveThemeAppearance(preference, systemDark);
       document.documentElement.dataset.themeMode = preference;
       document.documentElement.dataset.theme = resolved;
       const themeMeta = document.querySelector('meta[name="theme-color"]');
@@ -1993,10 +1994,6 @@
 
   const APP_VERSION = "v1.9.4";
 
-  function resolveThemeAppearance(mode, systemPrefersDark) {
-    return mode === "system" ? (systemPrefersDark ? "dark" : "light") : mode;
-  }
-
   (function initialiseThemeControl() {
     const root = document.documentElement;
     const button = document.getElementById("themeToggleBtn");
@@ -2008,7 +2005,7 @@
 
     function applyTheme(nextMode, save) {
       mode = modes.includes(nextMode) ? nextMode : "system";
-      const resolved = resolveThemeAppearance(mode, !!(media && media.matches));
+      const resolved = ThemeAppearance.resolveThemeAppearance(mode, !!(media && media.matches));
       root.dataset.themeMode = mode;
       root.dataset.theme = resolved;
       if (meta) meta.setAttribute("content", resolved === "dark" ? "#0b1220" : "#0f172a");
