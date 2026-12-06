@@ -1909,7 +1909,7 @@ permalink: /preview/v1.8/index.html
     const mismatchNote = ldlOnlyMismatch
       ? `<br><strong>Important clinical interpretation:</strong> The formal DLCN total is in the ${d.category.toLowerCase()} FH range, but all points arise from untreated LDL-C alone. The app deliberately does not auto-label this as established FH. Exclude secondary causes, verify the pre-treatment result and assess family history / clinical signs. Do not overlook the probable-FH score; seek clinical or specialist confirmation and use the FH pathway if FH is confirmed.`
       : "";
-    renderClinicalMessageAsText(result, `<strong>DLCN score: ${d.total} — ${d.category} FH.</strong><br>Family history ${document.getElementById("fhFamily").value} + personal history ${document.getElementById("fhClinical").value} + physical signs ${document.getElementById("fhPhysical").value} + untreated LDL-C ${d.ldlPoints} + genetic result ${document.getElementById("fhGenetic").checked ? 8 : 0} points.${mismatchNote}` );
+    renderClinicalMessageAsText(result, `<strong>DLCN score: ${d.total} — ${d.category} FH.</strong><br>Family history ${document.getElementById("fhFamily").value} + personal history ${document.getElementById("fhClinical").value} + physical signs ${document.getElementById("fhPhysical").value} + untreated LDL-C ${d.ldlPoints} + genetic result ${document.getElementById("fhGenetic").checked ? 8 : 0} points.${mismatchNote}`);
     pill.textContent = `${d.total} points: ${d.category}`;
     return d;
   }
@@ -2018,7 +2018,7 @@ permalink: /preview/v1.8/index.html
     return crcl;
   }
 
-function renderClinicalMessageAsText(target, markup) {
+  function renderClinicalMessageAsText(target, markup) {
     if (!target) return;
     const text = String(markup ?? "")
       .replaceAll("<strong>", "")
@@ -2034,7 +2034,7 @@ function renderClinicalMessageAsText(target, markup) {
     if (target.style) target.style.whiteSpace = "pre-line";
   }
 
-    function htmlToPlainText(html) {
+  function htmlToPlainText(html) {
     const node = document.createElement("div");
     node.innerHTML = (html || "").replace(/<br\s*\/?\s*>/gi, "<br>\n");
     return (node.innerText || node.textContent || "")
