@@ -1926,11 +1926,11 @@ test("rosuvastatin 40 mg renal / Asian warning appears only when the 40 mg optio
   assert.match(eligible40.elements.treatmentDoseStatus.textContent, /CrCl ≥60 mL\/min confirmed/);
   const contraindicated = run(29.9, "lt30");
   assert.deepEqual(contraindicated.doseOptions, [""]);
-  assert.match(contraindicated.elements.rosuRenalBox.innerHTML, /contraindicated/i);
+  assert.match(contraindicated.elements.rosuRenalBox.textContent, /contraindicated/i);
   const capped = run(30, "30to59");
   assert.deepEqual(capped.doseOptions, ["", "20 mg once daily"]);
   assert.equal(capped.doseValue, "");
-  assert.match(capped.elements.rosuRenalBox.innerHTML, /CrCl 30–59 mL\/min[\s\S]*maximum dose of 20 mg\/day/);
+  assert.match(capped.elements.rosuRenalBox.textContent, /CrCl 30–59 mL\/min[\s\S]*maximum dose of 20 mg\/day/);
 });
 
 test("dialysis-dependent statin dose review does not apply non-dialysis CrCl bands", () => {
@@ -1971,8 +1971,8 @@ test("dialysis-dependent statin dose review does not apply non-dialysis CrCl ban
   const { functions } = loadFunctions(["updateTreatmentControls"], globals);
   functions.updateTreatmentControls();
   assert.deepEqual(doseOptions.map(option => option.value), ["", "20 mg once daily", "40 mg once daily"]);
-  assert.match(elements.rosuRenalBox.innerHTML, /Dialysis-dependent CKD/);
-  assert.match(elements.rosuRenalBox.innerHTML, /Do not apply the non-dialysis Cockcroft–Gault CrCl dose bands/);
+  assert.match(elements.rosuRenalBox.textContent, /Dialysis-dependent CKD/);
+  assert.match(elements.rosuRenalBox.textContent, /Do not apply the non-dialysis Cockcroft–Gault CrCl dose bands/);
   assert.equal(elements.rosuAsianCaution.hidden, false);
   assert.match(elements.rosuAsianCaution.innerHTML, /routine maintenance up to 20 mg once daily/);
   assert.match(elements.rosuAsianCaution.innerHTML, /Dialysis is excluded from ACE's non-dialysis CrCl dose table/);
@@ -2025,10 +2025,10 @@ test("pitavastatin haemodialysis options follow the current Singapore Livalo pro
   const { functions } = loadFunctions(["updateTreatmentControls"], globals);
   functions.updateTreatmentControls();
   assert.deepEqual(doseOptions.map(option => option.value), ["", "1 mg once daily", "2 mg once daily"]);
-  assert.match(elements.rosuRenalBox.innerHTML, /Livalo product information specifies a 1 mg\/day starting dose and 2 mg\/day maximum/);
+  assert.match(elements.rosuRenalBox.textContent, /Livalo product information specifies a 1 mg\/day starting dose and 2 mg\/day maximum/);
   assert.match(elements.treatmentDoseStatus.textContent, /maximum of 2 mg\/day in haemodialysis/);
   assert.equal(elements.treatmentDosePill.textContent, "Product-specific renal limit");
-  assert.match(elements.rosuRenalBox.innerHTML, /Current pitavastatin regimen \(4 mg\): review urgently/);
+  assert.match(elements.rosuRenalBox.textContent, /Current pitavastatin regimen \(4 mg\): review urgently/);
 });
 
 test("known CKD without valid CrCl keeps rosuvastatin options available with a caveat", () => {
@@ -2104,7 +2104,7 @@ test("current pitavastatin regimen safety uses exact CrCl fractions at 60 mL/min
     };
     const { functions } = loadFunctions(["updateTreatmentControls"], globals);
     functions.updateTreatmentControls();
-    return elements.rosuRenalBox.innerHTML;
+    return elements.rosuRenalBox.textContent;
   }
   assert.match(run("60.000000000000001"), /CrCl is &gt;60 mL\/min/);
   assert.doesNotMatch(run("60.000000000000001"), /exceeds the ACE renal dose maximum/);
@@ -2435,8 +2435,8 @@ test("simvastatin with ezetimibe displays the ACE eGFR conditional caution witho
     updateCrclContext: () => {}
   });
   functions.updateTreatmentControls();
-  assert.match(elements.rosuRenalBox.innerHTML, /eGFR &lt;60.*ezetimibe.*&gt;20 mg\/day/i);
-  assert.match(elements.rosuRenalBox.innerHTML, /do not infer it from Cockcroft–Gault CrCl/i);
+  assert.match(elements.rosuRenalBox.textContent, /eGFR &lt;60.*ezetimibe.*&gt;20 mg\/day/i);
+  assert.match(elements.rosuRenalBox.textContent, /do not infer it from Cockcroft–Gault CrCl/i);
   assert.equal(elements.treatmentDose.disabled, false);
   assert.deepEqual(elements.treatmentDose.options.map(option => option.value), ["", "20 mg once daily", "40 mg once daily"]);
 });
