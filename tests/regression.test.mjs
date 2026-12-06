@@ -1613,6 +1613,7 @@ test("dialysis-dependent statin dose review does not apply non-dialysis CrCl ban
     treatmentDoseCard: { hidden: false }, medicationSafetyCard: { hidden: false },
     treatmentChoiceNote: { textContent: "" }, treatmentIntensityPill: { textContent: "" },
     rosuRenalBox: { className: "", innerHTML: "", hidden: false },
+    rosuAsianCaution: { hidden: true, innerHTML: "" },
     currentStatin: { value: "none" }, currentStatinDose: { value: "" },
     currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
     treatmentDoseStatus: { textContent: "" }, treatmentDosePill: { textContent: "" },
@@ -1636,7 +1637,9 @@ test("dialysis-dependent statin dose review does not apply non-dialysis CrCl ban
   assert.deepEqual(doseOptions.map(option => option.value), ["", "20 mg once daily", "40 mg once daily"]);
   assert.match(elements.rosuRenalBox.innerHTML, /Dialysis-dependent CKD/);
   assert.match(elements.rosuRenalBox.innerHTML, /Do not apply the non-dialysis Cockcroft–Gault CrCl dose bands/);
-  assert.match(elements.rosuRenalBox.innerHTML, /routine maintenance up to 20 mg\/day/);
+  assert.equal(elements.rosuAsianCaution.hidden, false);
+  assert.match(elements.rosuAsianCaution.innerHTML, /routine maintenance up to 20 mg\/day/);
+  assert.match(elements.rosuAsianCaution.innerHTML, /Dialysis is excluded from ACE's non-dialysis CrCl dose table/);
   assert.match(elements.treatmentDoseStatus.textContent, /Individualise statin choice and dose/);
   assert.equal(elements.treatmentDosePill.textContent, "Individualise (dialysis)");
 });
