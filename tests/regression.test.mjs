@@ -3788,7 +3788,7 @@ test("pending possible-or-higher DLCN FH is reflected in the exclusion status wi
   assert.doesNotMatch(elements.exclusionAlert.innerHTML, /diagnosed FH/i);
 
   elements.fhAssessmentStatus.value = "not-diagnosed";
-  functions.renderUnsafe(true);
+  functions.renderExclusionStatus(true);
   assert.equal(elements.exclStatusPill.textContent, "Primary Prev. Eligible");
 
   elements.fhAssessmentStatus.value = "diagnosed";
