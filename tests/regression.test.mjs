@@ -2508,7 +2508,7 @@ test("FH lower-intensity target does not require routine subclinical atheroscler
   assert.match(html, /id="fhRiskDm"[\s\S]*?Unknown \/ not assessed[\s\S]*?No — confirmed absent[\s\S]*?Yes — present/);
   assert.match(html, /id="fhRiskCkd"[\s\S]*?Unknown \/ not assessed[\s\S]*?No — confirmed absent[\s\S]*?Yes — present/);
   assert.doesNotMatch(inlineScript, /riskFactorAssessmentComplete =[^;]*fhSubclinicalAtherosclerosis !== ""/);
-  assert.match(inlineScript, /Subclinical atherosclerosis investigation is not required routinely/);
+  assert.match(aceLipidTargetsModule, /Subclinical atherosclerosis investigation is not required routinely/);
   assert.match(sources, /A minimum known DLCN score ≥3 triggers clinical assessment, not an automatic diagnosis/);
 });
 
