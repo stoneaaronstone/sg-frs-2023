@@ -1259,7 +1259,7 @@ test("renal-sensitive current or proposed statin reveals the shared CrCl card wi
       tgSecondaryReviewed: { checked: false }, treatmentMedication: { value: proposed }, treatmentDose: { value: proposed ? "20 mg" : "" },
       currentStatin: { value: current }, currentStatinDose: { value: current ? "20 mg" : "" }, ckdDialysis: { checked: dialysis },
       crclHostStatin: statinHost, crclHostProposedStatin: statinHost, crclHostTg: tgHost, crclPanel: panel,
-      toggleCrclCalcBtn: { textContent: "" }
+      toggleCrclCalcBtn: { textContent: "", setAttribute() {} }
     };
     const document = { activeElement: null, getElementById(id) { return elements[id] || null; } };
     const { functions } = loadFunctions(["updateCrclContext"], { state: { crcl: null, crclBand: null }, document });
@@ -1450,7 +1450,7 @@ test("CrCl remains available but does not auto-open for a current rosuvastatin r
     crclCard: card, crclHostStatin: statinHost, crclHostProposedStatin: statinHost, crclHostTg: tgHost,
     tgInput: { value: "" }, tgStartFibrate: { checked: false }, tgSecondaryReviewed: { checked: false },
     treatmentMedication: { value: "" }, treatmentDose: { value: "" }, currentStatin: { value: "rosuvastatin" }, currentStatinDose: { value: "20 mg" },
-    ckdDialysis: { checked: false }, crclPanel: panel, toggleCrclCalcBtn: { textContent: "" }
+    ckdDialysis: { checked: false }, crclPanel: panel, toggleCrclCalcBtn: { textContent: "", setAttribute() {} }
   };
   const { functions } = loadFunctions(["updateCrclContext"], {
     state: { crcl: null, crclBand: null },
@@ -1478,7 +1478,7 @@ test("CrCl follows current statin dose, precedes proposed statin dose and falls 
       tgInput: { value: tg }, tgStartFibrate: { checked: fibrate }, tgSecondaryReviewed: { checked: reviewed },
       treatmentMedication: { value: proposed }, treatmentDose: { value: proposedDose },
       currentStatin: { value: current }, currentStatinDose: { value: currentDose },
-      ckdDialysis: { checked: dialysis }, crclPanel: panel, toggleCrclCalcBtn: { textContent: "" }
+      ckdDialysis: { checked: dialysis }, crclPanel: panel, toggleCrclCalcBtn: { textContent: "", setAttribute() {} }
     };
     const { functions } = loadFunctions(["updateCrclContext"], {
       state: { crcl, crclBand },
