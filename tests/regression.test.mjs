@@ -3766,3 +3766,28 @@ test("Asian rosuvastatin doses above 20 mg retain the caution during dialysis", 
   assert.match(inlineScript, /currentRegimenRosu40/);
   assert.doesNotMatch(inlineScript, /showRosuAsianCaution = \(proposedRosu40 \|\| currentRegimenRosu40\) &&\s*asianPatientForRosu && !dialysisDependent/);
 });
+test("pending possible-or-higher DLCN FH is reflected in the exclusion status without diagnosing FH", () => {
+  const elements = {
+    ckdDialysis: { checked: false },
+    fhAssessmentStatus: { value: "pending" },
+    exclStatusPill: { textContent: "" },
+    exclusionAlert: { innerHTML: "", textContent: "", classList: { add() {}, remove() {} } },
+    ascvdSubtypePrompt: { hidden: true }
+  };
+  const { functions } = loadFunctions(["renderUnsafe"], {
+    state: { excl: { ascvd: false, fh: false, dm: false, ckd: false } },
+    document: { getElementById: id => elements[id] || null }
+  });
+  functions.renderUnsafe(true);
+  assert.equal(elements.exclStatusPill.textContent, "Flagged: FH assessment pending");
+  assert.match(elements.exclusionAlert.innerHTML, /FH assessment pending/);
+  assert.doesNotMatch(elements.exclusionAlert.innerHTML, /diagnosed FH/i);
+
+  elements.fhAssessmentStatus.value = "not-diagnosed";
+  functions.renderUnsafe(true);
+  assert.equal(elements.exclStatusPill.textContent, "Primary Prev. Eligible");
+
+  elements.fhAssessmentStatus.value = "diagnosed";
+  functions.renderUnsafe(false);
+  assert.equal(elements.exclStatusPill.textContent, "Flagged: FH");
+});

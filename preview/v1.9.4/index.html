@@ -3899,12 +3899,16 @@
     return { scoreReady, model, stratum, agePts, tcPts, hdlPts, smokePts, sbpPts, totalPts, riskStr, numericRisk, tierText, tierClass };
   }
 
-  function renderUnsafe() {
+  function renderUnsafe(possibleOrHigherFH = deriveDlcNTriggeredFH()) {
     const activeExcls = [];
     const dialysisDependent = Boolean(document.getElementById("ckdDialysis")?.checked);
     const ckdPathway = Boolean(state.excl.ckd || dialysisDependent);
+    const fhStatus = document.getElementById("fhAssessmentStatus")?.value || "pending";
+    const clinicianConfirmedFH = Boolean(state.excl.fh || fhStatus === "diagnosed");
+    const fhAssessmentPending = !clinicianConfirmedFH && fhStatus === "pending" && possibleOrHigherFH;
     if (state.excl.ascvd) activeExcls.push("ASCVD");
-    if (state.excl.fh) activeExcls.push("FH");
+    if (clinicianConfirmedFH) activeExcls.push("FH");
+    else if (fhAssessmentPending) activeExcls.push("FH assessment pending");
     if (state.excl.dm) activeExcls.push("DM");
     if (ckdPathway) activeExcls.push("CKD");
 
