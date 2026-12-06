@@ -1265,6 +1265,22 @@ test("treated-patient escalation keeps dose optimisation primary while allowing 
   assert.match(inlineScript, /const allowed = currentStatinIntensity === "high"/);
 });
 
+test("moderate-intensity switches preserve intensity across all listed statins", () => {
+  const { functions } = loadFunctions(["getRecordedStatinIntensity", "filterStatinSwitchOptions"], {});
+  const cases = [
+    ["atorvastatin", "20 mg", "rosuvastatin", ["5 mg", "10 mg"], ["10 mg"]],
+    ["rosuvastatin", "10 mg", "atorvastatin", ["10 mg", "20 mg"], ["10 mg", "20 mg"]],
+    ["pitavastatin", "2 mg", "simvastatin", ["10 mg", "20 mg", "40 mg"], ["20 mg", "40 mg"]],
+    ["pravastatin", "40 mg", "lovastatin", ["20 mg", "40 mg", "80 mg"], ["40 mg", "80 mg"]],
+    ["simvastatin", "40 mg", "pitavastatin", ["1 mg", "2 mg", "4 mg"], ["2 mg", "4 mg"]],
+    ["lovastatin", "80 mg", "pravastatin", ["10 mg", "40 mg"], ["40 mg"]]
+  ];
+  for (const [current, currentDose, proposed, options, expected] of cases) {
+    assert.deepEqual(functions.filterStatinSwitchOptions(current, currentDose, proposed, options), expected,
+      current + " " + currentDose + " → " + proposed + " must not downgrade intensity");
+  }
+});
+
 test("cross-statin alternatives preserve at least the recorded intensity tier for every statin", () => {
   assert.match(inlineScript, /const tierRank = \{ none: 0, moderate: 1, high: 2 \}/);
   assert.match(inlineScript, /tierRank\[getRecordedStatinIntensity\(drug, dose\)\] >= tierRank\[currentTier\]/);
