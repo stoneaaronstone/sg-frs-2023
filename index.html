@@ -2990,6 +2990,7 @@
     }
     output.classList?.add("tg-high-risk");
     let result = "<strong>HIGH PRIORITY — PANCREATITIS RISK:</strong> TG &gt;4.5 mmol/L. After addressing reversible secondary causes and lifestyle factors, ACE advises considering a fibrate to reduce pancreatitis risk.";
+    const fenofibrateMonitoring = "<br><br><strong>Fenofibrate monitoring:</strong> Confirm baseline hepatic status and renal function. Monitor liver transaminases and renal function during treatment according to the exact product information, clinical status and local protocol; no universal testing interval is specified here. Advise the patient to report unexplained muscle pain, tenderness, weakness or dark urine; assess CK if symptoms or clinical concern arise. Under the Healthier SG protocol, stop / review the statin or fibrate if symptomatic or if transaminases exceed 3 times the upper limit of normal; stop the medication if CK exceeds 3 times the upper limit of normal or about 800 IU/L, whichever is lower.";
     if (fastingStatus === "non-fasting") {
       result += "<br><br><strong>Non-fasting sample:</strong> MOH permits non-fasting lipid profiles for initial screening and does not change thresholds. If the TG result's validity is uncertain, consider a fasting repeat, particularly before pharmacotherapy. Do not delay urgent assessment for very high TG or concerning symptoms.";
     } else if (fastingStatus !== "fasting") {
@@ -3023,6 +3024,7 @@
       result += "<br><br><strong>Renal function not assessed in this tool:</strong> CrCl is optional and does not block this pathway. Fenofibrate formulation and dose must be checked against current renal function, the exact Singapore product information and local formulary before prescribing. If renal impairment is known or suspected, assess renal function first.";
       result += "<br><br><strong>Standard capsule option:</strong> Fenofibrate 100 mg capsule (e.g. Trolate / Trolip) is a commonly available Singapore formulation. For Trolate 100 mg, the Singapore product information lists an initial dose of 100 mg three times daily with meals or 300 mg/day as a single dose. Follow the exact brand product information and institutional formulary; do not assume all 100 mg capsules share the same regimen. CrCl remains unassessed here, so check renal function before prescribing if impairment is known or suspected.";
       result += "<br><br><strong>Other formulations (not dose-equivalent):</strong> ACE Supplement 1 also lists a 145 mg nanoparticle tablet once daily or micronised 160 mg tablet once daily with food. Verify the exact product information; do not assume renal suitability when CrCl is unknown.";
+      result += fenofibrateMonitoring;
       if (onStatin) result += "<br><br><strong>Concomitant statin — ACE guidance:</strong> If a fibrate is required with a statin, fenofibrate is preferred over gemfibrozil because it has a lower risk of severe myopathy from drug interactions. Monitor for muscle symptoms and liver function; review the need for fenofibrate and consider reducing or stopping it if clinically appropriate. ACE advises using the exact product-specific prescribing information for the fenofibrate dose. If the statin is rosuvastatin, the ACE interaction table specifies a maximum rosuvastatin dose of 10 mg daily. Check the selected statin and dose before prescribing.";
       output.innerHTML = result;
       return;
@@ -3041,6 +3043,7 @@
     } else {
       result += "<br><br><strong>CrCl ≥60 mL/min — standard capsule option:</strong> Fenofibrate 100 mg capsule (e.g. Trolate / Trolip) is a commonly available Singapore formulation. For Trolate 100 mg, the Singapore product information lists an initial dose of 100 mg three times daily with meals or 300 mg/day as a single dose. Follow the exact brand product information and institutional formulary; other 100 mg products may have different instructions. ACE Supplement 1 also lists 145 mg nanoparticle tablet once daily or micronised 160 mg tablet once daily with food. These formulations are not dose-equivalent.";
     }
+    result += fenofibrateMonitoring;
     if (onStatin) {
       result += "<br><br><strong>Concomitant statin — ACE guidance:</strong> If a fibrate is required with a statin, fenofibrate is preferred over gemfibrozil because it has a lower risk of severe myopathy from drug interactions. Monitor for muscle symptoms and liver function; review the need for fenofibrate and consider reducing or stopping it if clinically appropriate. ACE advises using the exact product-specific prescribing information for the fenofibrate dose. If the statin is rosuvastatin, the ACE interaction table specifies a maximum rosuvastatin dose of 10 mg daily. Check the selected statin and dose before prescribing.";
     }
