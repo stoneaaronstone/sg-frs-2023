@@ -13,7 +13,7 @@ Passing tests establish consistency for encoded rules and tested cases. They do 
 
 ## Historical current-main verification after PR #35
 
-PR #35 is merged at `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa`. The post-merge regression workflow [47646438950](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438950) passed (266 Node tests, Chromium smoke test and nine-scenario axe scan). GitHub Pages deployment [47646438887](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438887) also succeeded from the same commit. These checks validate the current documentation/main tree and deployment; the detailed PR #30 application review evidence below remains scoped to its exact reviewed application commit.
+PR #35 is merged at `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa`. The post-merge regression workflow [47646438950](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438950) passed (266 Node tests, Chromium smoke test and nine-scenario axe scan). GitHub Pages deployment [47646438887](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438887) also succeeded from the same commit. These checks validated the main tree and deployment at that historical point; the detailed PR #30 application review evidence below remains scoped to its exact reviewed application commit.
 
 ## 1. Automated coverage
 
