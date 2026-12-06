@@ -153,7 +153,7 @@ The nine axe scenarios are a finite automated sample, not a complete audit of ev
 PR #36 added inline SVG QR rendering and automated checks that the SVG is present and no third-party QR-provider request is made. PR #37 changed only `.github/workflows/deploy.yml` to assign a unique Pages artifact name per workflow run and attempt, then deploy that exact artifact. The PR #37 deployment [47645685580](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47645685580) used artifact `github-pages-47645685580-1`. The workflow completed successfully: 266 Node regression tests passed, Chromium smoke passed, and the nine-scenario axe scan passed. This is automated evidence only; it does not establish clinical validation or manual accessibility acceptance. Neither change modifies clinical calculations or treatment pathways.
 
 
-## Latest post-merge verification after PR #35
+## Historical post-merge verification after PR #35
 
 The documentation-only PR #35 was merged at `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa`. The current-main regression workflow [47646438950](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438950) completed successfully: 266 Node regression tests passed, Chromium browser smoke passed, and the nine-scenario axe-core scan passed with zero reported violations in those scenarios. GitHub Pages deployment [47646438887](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438887) also succeeded from the same commit. PR #35 changed documentation only; these checks do not constitute independent clinical review or manual accessibility/device acceptance.
 
