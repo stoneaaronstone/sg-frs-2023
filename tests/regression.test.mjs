@@ -1194,7 +1194,7 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.match(sources, /\*\*Deployed application:\*\* v1\.9\.4/);
   assert.match(sources, /Source review date:\*\* 6 December 2026/);
   assert.ok(privacyHtml.includes('inline QR code embedded in the app'));
-  assert.ok(!privacyHtml.includes('api.qrserver.com'));
+  assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v1.9.4'));
   assert.ok(sw.includes('Service worker version: v53'));
   assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v53"'));
