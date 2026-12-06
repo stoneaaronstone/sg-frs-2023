@@ -584,9 +584,7 @@ test("ACE Box A enhancers affect borderline treatment discussion but never alter
   const assessment = extractFunction("calculateSgFrsAssessment");
   assert.doesNotMatch(assessment, /enhancer|Box A/i, "risk enhancers must not be inputs to or modifiers of the numerical SG-FRS calculation");
 
-  const renderStart = inlineScript.indexOf("function render()");
-  assert.notEqual(renderStart, -1, "main render function must exist");
-  const renderBlock = inlineScript.slice(renderStart, findBalancedBlock(inlineScript, inlineScript.indexOf("{", renderStart)));
+  const renderBlock = extractFunction("renderUnsafe");
   assert.match(renderBlock, /const hasEnh = state\.enhancers\.length > 0/);
   assert.match(renderBlock, /treatmentPill = hasEnh \? "Risk-benefit discussion" : "Lifestyle \+ review"/);
   assert.match(renderBlock, /ACE Recommendation 7:[\s\S]*?if Box A risk enhancers are present/i);
