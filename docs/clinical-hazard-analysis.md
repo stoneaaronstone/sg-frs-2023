@@ -3,12 +3,12 @@
 **Application:** SG-FRS-2023 Clinical Calculator  
 **Review date:** 6 December 2026  
 **PR #30 reviewed application evidence baseline:** `db5d8ee108b4cf36fb1d3385931be474de5384ee`  
-**Current main commit (after PR #35 documentation reconciliation):** `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa`  
+**Current main commit (after PR #39 in-app feedback footer):** `1a020197fe622016fd904f3c704ca177225014e2`  
 **Status:** Initial engineering-led hazard register for independent clinical review; **not a completed ISO 14971 risk-management file**.
 
 ## Current repository context
 
-PR #35 reconciled the post-release handover documentation; it did not alter application code or clinical pathways. The current `main` commit is `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa`. Its post-merge regression, Chromium smoke, nine-scenario axe scan and Pages deployment all passed (regression [47646438950](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438950); deployment [47646438887](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438887)). This does not constitute clinical review or acceptance testing.
+PR #35 reconciled the post-release handover documentation; it did not alter application code or clinical pathways. The current `main` commit is `1a020197fe622016fd904f3c704ca177225014e2`. Its post-merge Node regression (266 tests), Chromium smoke, nine-scenario axe scan and Pages deployment all passed (regression [47647366257](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47647366257); deployment [47647366300](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47647366300)). PR #39 adds an in-app feedback route with synthetic-data-only guidance; this is a reporting control, not a substitute for private incident/security channels or clinical governance. These automated checks do not constitute clinical review or manual acceptance testing.
 
 ## 1. Purpose and boundaries
 
@@ -65,3 +65,8 @@ These changes reduce selected interface risks but do not close the usability/acc
 ## 7. Post-release QR and deployment controls (PR #36–#37)
 
 PR #36 removes the remote QR-image dependency by rendering a QR code inline as SVG; it encodes only the public app URL and automated assertions check that no third-party QR-provider request is made. This reduces reliance on an external image service for the Share feature but does not eliminate all third-party network activity elsewhere in the application. PR #37 gives each Pages artifact a unique run/attempt name and deploys that exact artifact; the successful post-merge deployment is recorded in workflow 47645685580. These are privacy/availability engineering controls, not evidence of clinical safety or acceptable residual risk. Manual Share-dialog accessibility and PWA/offline update testing remain outstanding.
+
+
+## 8. Feedback-channel confidentiality control (PR #39)
+
+The application footer links to a public structured feedback form and explicitly instructs users to submit synthetic examples only and never include patient-identifiable or confidential information. Residual hazard remains: a user may still submit sensitive information to a public issue. The feedback template repeats the warning, but this does not prevent disclosure; maintainers must promptly handle any inadvertent sensitive submission under the repository's incident/privacy process. Do not use the public issue tracker for patient-specific advice or sensitive security reports.
