@@ -2583,7 +2583,9 @@ test("CrCl calculator is embedded contextually in the statin or TG component, ne
   assert.match(inlineScript, /tg >= 0 && tgStartFibrate && tgSecondaryReviewed/);
   assert.match(inlineScript, /const context = dialysisDependent \? "" : proposedNeedsCrcl \? "proposed-statin"/);
   assert.match(inlineScript, /card\.dataset\.context = context/);
-  assert.match(inlineScript, /classList\.toggle\("open", !valid && \(context === "tg" \|\| context === "proposed-statin"\)\)/);
+  assert.match(inlineScript, /crclPanel"\)\.classList\.remove\("open"\)/);
+  assert.match(inlineScript, /calculatorButton\.setAttribute\("aria-expanded", String\(document\.getElementById\("crclPanel"\)\.classList\.contains\("open"\)\)\)/);
+  assert.match(inlineScript, /toggleCrclCalcBtn"\)\.addEventListener\("click", \(\) => \{[\s\S]*?panel\.classList\.toggle\("open"\)/);
 });
 
 test("TG assessment reads the canonical state CrCl and flags fenofibrate contraindication below 30", () => {
