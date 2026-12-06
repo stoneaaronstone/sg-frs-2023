@@ -159,7 +159,7 @@ The TG workflow is separate from LDL-C target selection.
 - **Persistent >4.5 mmol/L despite dietary changes and maximum tolerated drug therapy:** consider endocrinology referral under the Healthier SG protocol.
 - **Previous pancreatitis:** recurrence risk may remain important at more modest TG levels; individualise and consider specialist input.
 
-The Healthier SG protocol refers to fasting TG for severe levels. Confirm fasting status and consider a fasting repeat when a result's validity is uncertain. The application distinguishes ACE's inclusive ≥10 mmol/L specialist-assessment threshold from the strictly >10 mmol/L MOH / Healthier SG referral threshold.
+The [Healthier SG Lipid Disorders Care Protocol](https://www.primarycarepages.sg/healthier-sg/care-protocols/chronic/lipid-disorders) refers to fasting TG for severe levels. Confirm fasting status and consider a fasting repeat when a result's validity is uncertain. The application distinguishes ACE's inclusive ≥10 mmol/L specialist-assessment threshold from the strictly >10 mmol/L MOH / Healthier SG referral threshold.
 
 ## 9. Selected interactions
 
