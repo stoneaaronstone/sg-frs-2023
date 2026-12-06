@@ -84,6 +84,8 @@ function loadFunctions(names, globals = {}) {
     ordered.push(name);
   };
   names.forEach(add);
+  const calculatorContext = vm.createContext({});
+  vm.runInContext(calculatorModule, calculatorContext);
   const dlcnContext = vm.createContext({});
   vm.runInContext(dlcnModule, dlcnContext);
   const renalContext = vm.createContext({});
@@ -102,7 +104,7 @@ function loadFunctions(names, globals = {}) {
   vm.runInContext(triglycerideAssessmentModule, triglycerideAssessmentContext);
   const fhDisclosureStateContext = vm.createContext({});
   vm.runInContext(fhDisclosureStateModule, fhDisclosureStateContext);
-  const context = vm.createContext({ FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
+  const context = vm.createContext({ SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
   const declarations = ordered.map(extractFunction).join("\n");
   const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
@@ -238,6 +240,30 @@ test("Statin intensity rules module loads before the app and is precached for of
   assert.ok(html.indexOf('src="./src/statin-intensity.js"') < html.indexOf("function recommendedStatinIntensity"));
   assert.match(statinIntensityModule, /root.StatinIntensityRules = Object.freeze/);
   assert.ok(sw.includes('"./src/statin-intensity.js"'));
+});
+
+test("SG-FRS age-band helper is exposed by the existing calculator module", () => {
+  assert.match(calculatorModule, /getSgFrsAgeBandIndex/);
+  const context = vm.createContext({});
+  vm.runInContext(calculatorModule, context);
+  const getBand = context.SGFRSCalculator.getSgFrsAgeBandIndex;
+  assert.equal(getBand(19), null);
+  assert.equal(getBand(20), 0);
+  assert.equal(getBand(34), 0);
+  assert.equal(getBand(35), 1);
+  assert.equal(getBand(39), 1);
+  assert.equal(getBand(40), 2);
+  assert.equal(getBand(44), 2);
+  assert.equal(getBand(45), 3);
+  assert.equal(getBand(74), 8);
+  assert.equal(getBand(75), 9);
+  assert.equal(getBand(79), 9);
+  assert.equal(getBand(80), null);
+  assert.equal(getBand("35"), 1);
+  assert.equal(getBand("35.5"), null);
+  assert.equal(getBand(""), null);
+  assert.equal(getBand(null), null);
+  assert.equal(getBand("not-an-age"), null);
 });
 
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {

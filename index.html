@@ -2746,11 +2746,8 @@
     return ACELipidTargets.getAcePrimaryPreventionTarget(risk);
   }
 
-  function getSgFrsAgeBandIndex(age) {
-    const exactAge = Number(age);
-    if (!Number.isInteger(exactAge) || exactAge < 20 || exactAge > 79) return null;
-    if (exactAge <= 34) return 0;
-    return Math.floor((exactAge - 35) / 5) + 1;
+  function getSgFrsAgeBandIndex(...args) {
+    return SGFRSCalculator.getSgFrsAgeBandIndex(...args);
   }
 
   function syncSgFrsAgeBandFromCurrentAge() {

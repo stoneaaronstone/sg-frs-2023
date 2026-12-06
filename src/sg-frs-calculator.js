@@ -99,6 +99,13 @@
     }
   };
 
+  function getSgFrsAgeBandIndex(age) {
+    const exactAge = Number(age);
+    if (!Number.isInteger(exactAge) || exactAge < 20 || exactAge > 79) return null;
+    if (exactAge <= 34) return 0;
+    return Math.floor((exactAge - 35) / 5) + 1;
+  }
+
   function calculateSgFrsAssessment(inputState, scoreData) {
     const scoreReady = Boolean(inputState.sex && inputState.ethnicity && Number.isInteger(inputState.ageIdx) && Number.isInteger(inputState.tcIdx) && Number.isInteger(inputState.hdlIdx) && inputState.smoker && inputState.bpTx && Number.isInteger(inputState.sbpIdx));
     const model = scoreReady ? scoreData[inputState.sex] : null;
@@ -130,5 +137,5 @@
     return { scoreReady, model, stratum, agePts, tcPts, hdlPts, smokePts, sbpPts, totalPts, riskStr, numericRisk, tierText, tierClass };
   }
 
-  root.SGFRSCalculator = Object.freeze({ data: SG_FRS_2023_DATA, calculateSgFrsAssessment });
+  root.SGFRSCalculator = Object.freeze({ data: SG_FRS_2023_DATA, calculateSgFrsAssessment, getSgFrsAgeBandIndex });
 })(typeof globalThis !== "undefined" ? globalThis : window);
