@@ -1,0 +1,32 @@
+{
+  "name": "SG-FRS-2023 Cardiovascular Risk Calculator — v1.9.4 Preview",
+  "short_name": "SG-FRS v1.9.4 Preview",
+  "description": "Development preview only. For workflow testing; not validated for clinical use. Independently verify all decisions against current guidelines and local protocols.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../../icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "../../icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "./",
+  "scope": "./"
+}

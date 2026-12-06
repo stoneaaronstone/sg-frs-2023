@@ -1,160 +1,111 @@
-# v1.9.3 release audit and verification record
+# v1.9.4 pre-release audit
 
-**Project:** SG-FRS-2023 Clinical Calculator  
-**Released version:** v1.9.3  
-**Assessment date:** 3 December 2026 (Singapore time)  
-**Latest published release:** v1.9.3  
-**Release commit:** `366af659951cccec2370cf2ebb21f08adb92686a`; regression run [47100988669](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47100988669) passed and Pages deployment run [47100988583](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47100988583) succeeded on this exact commit. Published stable tag: `v1.9.3`.  
-**Purpose:** provide a traceable engineering and clinical-source verification record. This is not an independent clinical endorsement, regulatory determination or guarantee of defect-free software.
+**Application:** SG-FRS-2023 Clinical Calculator  
+**Candidate version:** v1.9.4  
+**Assessment date:** 6 December 2026  
+**Candidate branch:** `fix/clinical-routing-and-renal-boundaries`  
+**Candidate code commit audited:** `d908b215c6da273f3f22402b46fd6330f370cee0`  
+**Pull request:** [#5](https://github.com/stoneaaronstone/sg-frs-2023/pull/5)  
+**Release status:** candidate only; not merged, tagged or deployed.
 
 ## 1. Executive disposition
 
-**Status: v1.9.3 PUBLISHED — verification evidence and limitations recorded**
+The candidate has undergone a renewed project-maintainer source-to-implementation review and static code audit. Two render-scope defects were corrected in the current candidate: CKD/dialysis routing variables are now declared in `renderUnsafe()`, and the exclusion flags used in the copied clinical summary are returned from `renderExclusionStatus()` and captured by the caller.
 
-The v1.9 development cycle has undergone extensive source-to-implementation analysis, calculation checks, rule-level comparison against Singapore clinical guidance, synthetic patient-scenario testing, boundary testing and iterative regression testing. Expected outputs for the scenarios exercised were consistent with the reference results derived from the applicable official guidance. The latest applicable ACE/MOH guideline materials were reviewed and re-verified during this review cycle; source versions and dates are recorded in the source register.
+The latest candidate branch head passed both the Node.js regression suite and the focused Chromium browser smoke test:
 
-The application has also been tested on Android and iOS devices. No blocking issues were identified during the reported device testing. Device/browser combinations can behave differently, and testing cannot rule out undiscovered or device-specific defects.
+- **Workflow:** [47620127529](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47620127529)
+- **Verification commit:** `d908b215c6da273f3f22402b46fd6330f370cee0` (includes the scoped preview-cache fallback fix and its regression assertions)
+- **Node.js 24 regression job:** 223 passed, 0 failed, 0 skipped
+- **Chromium browser job:** passed for both the release app and isolated preview on Ubuntu 24.04 using Playwright 1.56.1
 
-No independent clinician sign-off is recorded. This limitation is explicit and does not erase the substantial engineering and source-comparison work already performed. It means the project must not describe the candidate as independently clinically validated.
+The verification includes reference-table and calculation coverage for 24,000 encoded SG-FRS input combinations, clinical pathway and state-transition tests, renal boundary tests, UI/DOM assertions, PWA/privacy checks, and a focused Chromium smoke test of both the release app and isolated preview: initial rendering, CKD routing, and pitavastatin dose selection with CrCl unassessed.
 
-The stable GitHub Release and tag **v1.9.3** are now published. The tag `v1.9.3` resolves to release commit `366af659951cccec2370cf2ebb21f08adb92686a`, which is also the `main` head recorded at publication. Regression workflow [47100988669](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47100988669) and Pages deployment workflow [47100988583](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47100988583) both completed successfully on that exact commit. The release is published; deployment and formal release remain distinct controls, and both are evidenced here.
+**Disposition: not yet approved for public release.** Automated regression and focused Chromium smoke tests are green, but a full manual desktop/mobile/PWA acceptance pass has not been recorded. The project has no independent clinician sign-off recorded. Do not describe this as independent clinical validation, regulatory approval or a guarantee that the application is defect-free.
 
-## 2. Evidence-backed verification summary
+## 2. Clinical source and implementation review
 
-| Area | Recorded evidence | Assessment |
-|---|---|---|
-| Singapore clinical-source analysis | Dated source-to-code verification log in [SOURCES.md](./SOURCES.md), including ACE ACG v1.1, ACE Supplement 1, SG-FRS-2023 score sheets, MOH FH programme materials, DLCN criteria, Singapore product information and Cockcroft–Gault references | Substantial rule-level comparison is documented; recheck source currency at the final release SHA |
-| Calculation and rule implementation | Source register identifies SG-FRS point tables, ethnicity/sex mappings, DLCN group scoring, LDL-C thresholds/targets, CrCl calculation and medicine-specific prompts | Reviewed rules are documented; this does not establish correctness for every conceivable input or clinical context |
-| Synthetic-case and regression testing | Project-authored tests cover enumerated SG-FRS tables, all 24,000 encoded patient-input combinations, pathways, boundary values, incomplete states and state transitions; latest merged-main baseline is 141 passed, 0 failed | Strong automated evidence for the encoded/tested domain; not exhaustive testing of every conceivable clinical context or unrepresented input |
-| CI | [Latest merged-main regression run 47100451214](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47100451214) | 141 tests passed, 0 failed on documentation-updated `main` commit `8afb6b84`. |
-| Pages deployment and artifact | [Merged-main deployment run 47100451039](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47100451039); artifact SHA-256 `8878b2fb5aec0ff600e250df8c225d015d08bbd35a44b409b2deec806ee2e702` | Build and deployment succeeded. The downloaded artifact was inspected: expected favicon/Apple/PWA/maskable/social PNGs were present at 48, 180, 192, 512, 512 and 1200×630 sizes; manifest points to revision `1.9.11`; service-worker cache is `v39`. This verifies the build artifact, not every browser/launcher cache. |
-| Android and iOS | Application tested on Android and iOS devices | No blocking issues identified during the reported testing; testing does not exclude undiscovered or device-specific defects |
-| Independent clinical review | No signed independent review record supplied | Not completed / not claimed |
-| Formal release | Stable GitHub Release/tag `v1.9.3`, targeting `366af659951cccec2370cf2ebb21f08adb92686a` | Published; [release page](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.3) |
+The review used the source hierarchy in [SOURCES.md](./SOURCES.md): current Singapore ACE / MOH / Healthier SG guidance first, then current Singapore registered product information for agent- and formulation-specific details. The primary lipid guideline is ACE Clinical Guidance v1.1 (published 15 December 2023; amended 26 June 2025). The current ACE page and the MOH National FH Genetic Testing Programme criteria were rechecked on 6 December 2026.
 
-The clinical/application code candidate is commit `f7620d0d7cc4e9e0ffed30e7275ae4fe48e69d3b`. The documentation-updated main commit `8afb6b84dd5532dadfa585db8affee71f458099e` passed regression and Pages deployment; the public release-notes file is being added as a further documentation-only change and its own workflows must pass before tagging. The generated artifact inspection recorded above applies to the earlier inspected artifact; the latest deployment confirms the build/deployment path, but does not by itself repeat the artifact-level inspection or prove every device, browser cache or social-preview crawler will refresh identically.
-
-## 3. Clinical-source verification basis
-
-The source register records source-to-code comparisons and implementation checks across the following domains:
-
-- **SG-FRS-2023:** supported Chinese, Malay and Indian male/female score tables, point allocations, age mapping and risk-band calculations.
-- **ACE lipid management:** risk-stratified LDL-C targets, condition precedence, intensive lipid-lowering pathways, statin/ezetimibe optimisation and selected statin interaction entries.
-- **Familial hypercholesterolaemia:** DLCN scoring domains, group-based scoring, category boundaries, untreated LDL-C handling, incomplete-domain safeguards and clinician-confirmed FH routing.
-- **MOH FH genetic-testing programme:** current and historical LDL-C threshold evidence, objective documentation and separation of programme eligibility from DLCN scoring.
-- **Renal calculations and medicine prompts:** Cockcroft–Gault formula/unit conversion, CrCl bands and selected statin/fenofibrate product-specific cautions.
-- **Triglycerides:** secondary-cause/lifestyle prompts, pancreatitis-risk thresholds and formulation-specific fenofibrate renal considerations.
-
-The latest applicable ACE/MOH guideline materials were reviewed and re-verified during this review cycle. The official ACE repository lists the lipid-management ACG as version 1.1, amended 26 June 2025; its web page records a later page update on 4 August 2026. See the [ACE guideline page](https://www.ace-hta.gov.sg/healthcare-professionals/acg/lipids-title-test/) and [versioned PDF](https://www.ace-hta.gov.sg/healthcare-professionals/ace-repository-for-clinical-guidelines/lipid-management-focus-on-cardiovascular-risk/). The source register records the dated MOH and Singapore product-information references used in the implementation checks.
-
-**Interpretation:** the project has performed extensive documented analysis and comparison of encoded calculations and clinical rules against the latest applicable official/local source material reviewed during this cycle. The synthetic scenarios exercised produced results consistent with the expected source-derived results. This is a project verification claim, not a claim of independent clinician sign-off, exhaustive testing of every conceivable patient combination, or a guarantee of defect-free operation.
-
-## 4. Synthetic-case coverage and test strategy
-
-The test strategy uses deterministic calculations, enumerated reference tables, representative synthetic patient profiles, boundary-value tests, invalid/missing-input tests, and workflow/state-transition assertions. Covered domains include:
-
-| Domain | Representative coverage |
+| Domain | Current candidate disposition |
 |---|---|
-| SG-FRS | Supported ethnicity/sex tables, age mapping, point totals, risk bands and boundary inputs |
-| Pathway precedence | Established ASCVD, FH/severe LDL-C, diabetes, CKD and primary-prevention routing |
-| FH/DLCN | Scoring groups, category thresholds, untreated LDL-C, incomplete domains, clinician-confirmed FH and genetic-result distinctions |
-| MOH GAC evidence | Current versus historical LDL-C, treatment status and objective-report verification |
-| LDL-C treatment | Risk-based targets, treated/untreated status, target attainment, treatment optimisation and intolerance-related safeguards |
-| Renal/medication safety | Cockcroft–Gault arithmetic, unit conversion, renal bands, selected interactions and formulation-specific prompts |
-| Triglycerides | Threshold boundaries, secondary causes, referral prompts and fenofibrate renal/formulation logic |
-| UI/workflow | Incomplete states, reset, navigation, pathway switching, stale values and conditional disclosure |
-| PWA | Manifest/static-asset assertions, service-worker cache metadata and deployment build checks |
+| SG-FRS-2023 | Encoded Chinese, Malay and Indian male/female score tables, age strata, point totals and risk bands are checked against the NUS technical report and ACE score sheets. The suite exercises 24,000 encoded input combinations. The endpoint is myocardial infarction and coronary death, not total ASCVD or ischaemic stroke. |
+| Risk-pathway precedence | ASCVD, FH, DM and CKD take precedence over general-population SG-FRS. Multiple conditions follow the highest-risk pathway. Dialysis is routed as CKD but handled separately for treatment decisions. |
+| FH / DLCN | Possible, probable or definite DLCN results can activate FH-oriented treatment routing while clinical assessment remains pending; a score does not itself diagnose FH. Confirmed FH and suspected FH disclosure are separate. Incomplete DLCN domains are not scored as negative; VUS does not establish FH and a negative panel does not exclude clinical FH. |
+| MOH GAC | GAC eligibility is distinct from DLCN untreated-LDL scoring. The current MOH threshold is LDL-C ≥5.5 mmol/L for eligible Singapore Citizens / PRs, with documented historical results accepted when supported by an objective report. Proband and cascade subsidy conditions are described separately. |
+| LDL-C and treatment | ASCVD, FH, DM, CKD and SG-FRS target / intensity pathways are separated from LDL-C target attainment. Risk-based treatment is not erased merely because LDL-C is at or below a displayed target. Treated-patient optimisation does not present a same-statin dose reduction as intensification. |
+| Statin switching and add-on therapy | Same-statin dose floors and matched high-intensity atorvastatin / rosuvastatin alternatives are enforced. Ezetimibe remains the preferred next oral step when indicated and not already used; PCSK9 / inclisiran consideration is limited to applicable pathway thresholds. |
+| CrCl policy | **CrCl is a safety prompt, not a treatment gate.** Missing or invalid CrCl does not disable the usual statin dose options or the clinician-selected optimisation pathway. The UI states that renal eligibility is unverified and advises checking CrCl / product-specific restrictions if impairment is known or suspected. This applies even when CKD is recorded. |
+| Known renal restrictions | Valid known renal values still trigger agent-specific rules: rosuvastatin CrCl <30 mL/min is contraindicated; CrCl 30–59 mL/min caps the dose at 20 mg/day. Pitavastatin CrCl 15–60 mL/min has an ACE initial dose of 1 mg/day and maximum 2 mg/day; CrCl <15 is outside that ACE band, not an automatic ACE contraindication. Lovastatin >20 mg/day at CrCl <30 is a caution, not a hard cap. Pravastatin renal starting-dose guidance is shown separately. |
+| Pitavastatin product distinction | ACE uses CrCl 15–60 mL/min; Singapore Livalo product information uses GFR categories and a separate haemodialysis limit. The app must not infer GFR / eGFR from CrCl. Product-specific confirmation remains necessary. |
+| Rosuvastatin Asian-patient caution | The >20 mg/day caution is retained for Asian patients when a dose above 20 mg is selected or recorded. Missing CrCl does not hide the caution or remove the dose option; renal eligibility remains explicitly unverified. |
+| Dialysis | Non-dialysis CrCl bands are not applied to dialysis patients. Product-specific dialysis dosing and individualised specialist review are kept separate. |
+| Fenofibrate / triglycerides | Formulations are not treated as interchangeable. ACE CrCl 30–59 and <30 boundaries, dialysis/product contraindications, fasting context, secondary causes and distinct ACE versus Healthier SG referral thresholds are represented. |
+| Interactions | The quick-check covers selected ACE Supplement 1 interactions only; it is not a comprehensive interaction checker. Dose caps / avoid rules are distinguished from advisory cautions. |
+| Privacy / PWA | Clinical calculations remain client-side. Analytics are not configured to receive patient inputs. Production and preview service-worker caches are separate; production cache is v40 and preview cache is independently versioned. |
 
-This is broad, structured coverage of the defined requirements and meaningful edge cases. It is not mathematically possible to infer exhaustive testing of every combination of age, sex, ethnicity, comorbidity, medication, laboratory value, missing field and user action from the current test record. The phrase **“all possible patient combinations tested”** must therefore not be used.
+## 3. Defects corrected in the current candidate
 
-## 5. Device and browser testing record
+- Fixed the `ckdPathway` / `dialysisDependent` scope error in `renderUnsafe()`.
+- Fixed the `activeExcls` scope error by returning the derived flags from `renderExclusionStatus()` and capturing them in `renderUnsafe()`.
+- Added regression assertions for both render-scope defects.
+- Harmonised BP treatment-status typography with the systolic BP field.
+- Preserved the non-gatekeeper CrCl policy in dose selection and optimisation logic, with known numeric renal restrictions still enforced.
+- Updated the preview snapshot and isolated preview PWA cache from production.
+- Scoped preview shell fallback to its own cache; preview activation removes only older v1.9.4 preview caches and preserves production / other-preview caches.
+- Added regression assertions for preview cache isolation.
 
-The application was tested on Android and iOS devices, with no blocking issues identified during the reported testing. This is recorded as device testing completed by the project maintainer. It does not establish compatibility with every device/browser combination and does not exclude undiscovered or device-specific defects.
+## 4. Automated verification evidence
 
-For a more reproducible qualification record, retain the following for each platform when available:
-- Device model and hardware generation.
-- OS version and browser version.
-- Test date and candidate SHA/URL.
-- Fresh install and existing-install update behaviour.
-- Launcher icon, browser favicon/tab overview and share-preview checks.
-- Online load, offline launch, reconnection and service-worker update.
-- Theme, responsive layout, navigation and input behaviour.
+**Exact code SHA:** `d908b215c6da273f3f22402b46fd6330f370cee0`  
+**GitHub Actions run:** [47620127529](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47620127529)
 
-The current audit does not independently observe the devices or contain those detailed logs. Browser, launcher and social-preview caches can behave differently across versions and providers.
+| Metric | Result |
+|---|---:|
+| Runtime | Node.js 24 |
+| Tests | 223 |
+| Passed | 223 |
+| Failed | 0 |
+| Skipped | 0 |
 
-## 6. Release-gate disposition
+The workflow runs `node --test tests/*.test.mjs` and a focused Playwright / Chromium smoke test. Most clinical coverage remains pure-function, source-assertion and DOM-stub testing; the browser smoke test exercises only initial render and one CKD / missing-CrCl treatment-selection path. The CI browser context blocks service workers, so that job does not verify live browser service-worker lifecycle behaviour. The independent final audit separately reports a Node VM multi-cache service-worker test on this exact SHA covering activation cleanup and offline / HTTP 503 shell fallback across preview root, index and query-string navigations. This VM test is not a full real-browser PWA acceptance test. A green run does not establish correctness for every possible patient or clinical context.
 
-### Clinical and source control
-- [x] Reconcile the final v1.9.3 clinical changes against the cited ACE/MOH source sections and update the source register.
-- [x] Recheck the applicable ACE/MOH guideline pages, Supplement 1 renal-dose table and relevant Singapore product-information references during this review cycle.
-- [x] Resolve the identified statin renal-dose, simvastatin–ezetimibe caution, dialysis-routing and SG-FRS endpoint discrepancies.
-- [x] Disclose that independent clinician sign-off has not been obtained; no independent clinical validation claim is made.
+## 5. Manual verification and remaining release gates
 
-### Software and device control
-- [x] Run regression and deployment workflows on the merged candidate SHA; both completed successfully.
-- [x] Confirm automated reference-table coverage, including 24,000 encoded SG-FRS patient-input combinations and the 141-test regression suite.
-- [x] Record maintainer-reported Android/iOS testing with no blocking issues; detailed device/browser matrix remains unavailable.
-- [x] Review the relevant clinical, PWA and deployment changes from v1.8.0 through the candidate; historical audit evidence is retained in this register.
-- [x] Inspect the generated Pages artifact: expected raster assets, dimensions, manifest revision and service-worker cache v39 were verified.
-- [x] Review the deployed source tree and build output for patient-identifiable data or debug/test artifacts; no patient records or test fixtures are shipped in the Pages artifact. This is not a formal secret-scanning or penetration-test certification.
+The exact candidate branch head passed an automated Chromium smoke test in CI. A full manual desktop/mobile/PWA acceptance pass has **not** been completed. Before public release, verify and record:
 
-### Governance and publication
-- [x] Reconcile README, changelog, source register, privacy notice and release notes with the published v1.9.3 state and its limitations.
-- [x] Maintainer has explicitly authorised proceeding to publication once the stated verification criteria pass.
-- [ ] Independent clinician sign-off remains unavailable; do not claim it. It is not represented as completed or substituted by software tests.
-- [ ] No formal HSA classification determination, legal opinion, penetration test, accessibility conformance audit or third-party licensing opinion is claimed. Obtain qualified review if required by the intended commercial/distribution model.
-- [x] Create and verify the stable `v1.9.3` tag and GitHub Release against the final main-branch commit.
-- [ ] Perform and record a post-release smoke test; retain rollback instructions.
+- Desktop and mobile load, refresh, narrow-screen layout and 200% zoom.
+- Core SG-FRS calculation and incomplete-input handling.
+- Confirmed FH, suspected/pending FH, DLCN and historical LDL-C / GAC workflow.
+- Current and proposed statin selection, missing-CrCl behaviour, known renal boundaries and dialysis behaviour.
+- TG fasting-status, secondary-cause and fenofibrate renal prompts.
+- Reset, theme, keyboard/focus behaviour, print, copy, share and QR.
+- PWA install, offline launch, reconnection and service-worker update.
 
-## 7. Risk and limitation register
+Record device model, OS, browser, date and exact commit SHA. A candidate preview URL and automated DOM tests are not substitutes for this check.
 
-- Passing automated tests do not prove absence of defects or clinical harm.
-- Source-to-code verification does not replace clinical judgement or independent clinician review.
-- The selected statin interaction entries are not a comprehensive interaction database.
-- Cockcroft–Gault weight selection and clinical interpretation remain clinician responsibilities.
-- Product formulations are not interchangeable; check the exact Singapore product information.
-- No formal HSA classification determination, legal opinion, third-party dataset licence, penetration test, accessibility conformance audit or external security assessment is recorded.
-- GitHub Pages deployment is independent of formal GitHub Release publication.
+## 6. Governance and limitations
 
-## 8. Final decision
+- No independent clinician sign-off is recorded.
+- No HSA classification determination, regulatory approval or legal opinion is claimed.
+- No penetration test, external security certification or formal accessibility-conformance audit is claimed.
+- Selected interaction prompts are not a comprehensive drug-interaction database.
+- Cockcroft–Gault CrCl is not interchangeable with eGFR; product-specific renal metrics remain the prescriber's responsibility.
+- The app is decision support, not a diagnostic service, prescribing system or patient record.
+- Public availability of source material does not itself establish redistribution or commercial-use rights.
 
-**Decision: v1.9.3 PUBLISHED. The verification evidence and limitations below remain applicable.**
+## 7. Release gate
 
-The candidate has undergone extensive documented clinical-source analysis, calculation checks, structured synthetic-case and boundary testing, and iterative automated regression testing. The latest applicable ACE/MOH guideline materials were reviewed and re-verified during this review cycle. The application was tested on Android and iOS devices, with no blocking issues identified during that testing. These are meaningful verification activities and should be described accurately and confidently.
+- [x] Current ACE / MOH source register reviewed for the candidate scope.
+- [x] Clinical code and user-facing CrCl policy reconciled: missing / invalid CrCl is not a treatment gate.
+- [x] Render-scope defects fixed and regression coverage added.
+- [x] Automated regression workflow passed: 223/223 on the candidate application code.
+- [x] Focused Chromium smoke test passed on the exact audited candidate commit `d908b215c6da273f3f22402b46fd6330f370cee0`.
+- [x] Changelog, release notes and source register present in the candidate branch.
+- [ ] Full manual desktop/mobile/PWA acceptance test recorded for the release candidate.
+- [ ] Pull request review / approval and merge controls satisfied.
+- [ ] GitHub Pages deployment succeeds on the merged `main` SHA.
+- [ ] `v1.9.4` tag and GitHub Release point to the deployed commit.
+- [ ] Post-release smoke test recorded.
 
-The evidence does **not** justify claims of exhaustive testing of every possible patient combination, independent clinical sign-off, or a guarantee that the application is bug-free. The absence of independent clinician sign-off must be disclosed plainly.
-
-The latest published stable release is **v1.9.3**. The tag points to `366af659951cccec2370cf2ebb21f08adb92686a`; both regression and Pages deployment workflows passed on that exact commit. Independent clinician sign-off, regulatory determination, formal penetration testing and accessibility conformance review are not claimed. The candidate must not be described as bug-free or independently clinically validated.
-
----
-
-## Post-release engineering addendum — 3 December 2026
-
-**Scope:** FH assessment workflow and documentation synchronisation on deployed `main`; this addendum does not revise the historical v1.9.3 release evidence above.
-
-### Implemented workflow controls
-
-- The FH assessment UI now records an explicit clinical outcome: pending, FH diagnosed clinically, or FH not diagnosed after clinical assessment.
-- A minimum known DLCN score ≥3 triggers an FH assessment prompt and pauses general-population SG-FRS while the clinician outcome remains pending.
-- A clinician-recorded FH diagnosis activates the FH pathway without requiring genetic confirmation.
-- A clinician-recorded negative assessment permits SG-FRS to resume only when no other exclusion applies.
-- A change to relevant DLCN inputs invalidates a previous negative assessment and requires reassessment.
-- Treatment refusal or deferral is not treated as evidence that FH is absent.
-- Specialist input is framed as a clinical consideration where necessary; no mandatory SOC referral threshold is inferred from DLCN alone.
-
-### Governing current primary-care protocol
-
-The [Healthier SG Lipid Disorders care protocol](https://www.primarycarepages.sg/healthier-sg/care-protocols/chronic/lipid-disorders) states that patients with possible, probable or definite FH should be offered treatment in accordance with the 2023 ACE Lipids Clinical Guidelines and that general-population CAD risk-estimation tools should not be used in FH. It advises considering specialist input/referral where necessary, including complex FH. The application workflow is designed to preserve the distinction between a score-based suspicion prompt and a clinician's diagnosis.
-
-### Current automated evidence
-
-- FH workflow implementation commit: `ce28b97b6145446a3a9e47281a2e867b2cbe0329`.
-- Regression workflow [47127966044](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47127966044): **144/144 passed**.
-- Pages deployment workflow [47127966368](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47127966368): **succeeded** on the same commit.
-
-These results confirm the automated regression suite and GitHub Pages deployment for this SHA. They do not establish independent clinical validation, external security review, regulatory approval or fresh device-by-device acceptance. No independent clinician sign-off is recorded.
-
-### Release and configuration status
-
-The latest published GitHub Release remains **v1.9.3**, tag target `366af659951cccec2370cf2ebb21f08adb92686a`. The post-release FH changes are deployed from `main` and have not been assigned a new release tag. The displayed app version remains v1.9.3 and therefore does not uniquely identify this post-release commit; use the commit SHA and workflow links when recording technical feedback.
-
+**Release decision:** keep v1.9.4 as a release candidate until the manual smoke test and repository merge controls are satisfied. Production `main`, the stable tag and the live Pages deployment remain unchanged.
