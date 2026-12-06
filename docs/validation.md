@@ -67,7 +67,7 @@ Record device model, OS, browser, date and commit SHA when these checks are perf
 
 ## 5. Release evidence
 
-The latest passing regression run for code commit `1532bb7a4b6a2489d5c972b4d89d52402260c4d2` is [GitHub Actions run 47600888607](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47600888607): 210 passed, 0 failed, 0 skipped on Node.js 24. This is automated regression evidence only; browser/device testing and independent clinician sign-off remain separate release gates.
+The latest passing regression run for code commit `ba01627b3d81a79b89722ac627eb3f8ee6985309` is [GitHub Actions run 47602107173](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47602107173): 210 passed, 0 failed, 0 skipped on Node.js 24. This is automated regression evidence only; browser/device testing and independent clinician sign-off remain separate release gates.
 
 ## 6. Explicit limitations
 
