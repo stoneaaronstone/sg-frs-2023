@@ -108,6 +108,7 @@ test("Rosuvastatin renal guidance module loads before the app and is precached f
   assert.ok(html.indexOf('src="./src/rosuvastatin-renal.js"') < html.indexOf("function evaluateRosuvastatinRenal("));
   assert.match(rosuvastatinRenalModule, /root\.RosuvastatinRenalGuidance = Object\.freeze/);
   assert.ok(sw.includes('"./src/rosuvastatin-renal.js"'));
+  assert.match(sw, /STATIC_ASSET_URLS[\\s\\S]*?rosuvastatin-renal\\.js/);
 });
 
 test("DLCN scoring module loads before the app and is precached for offline use", () => {
