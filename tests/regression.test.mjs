@@ -22,8 +22,37 @@ const readme = readFileSync(path.join(root, "README.md"), "utf8");
 const feedbackForm = readFileSync(path.join(root, ".github/ISSUE_TEMPLATE/clinical_feedback.yml"), "utf8");
 const changelog = readFileSync(path.join(root, "CHANGELOG.md"), "utf8");
 const sources = readFileSync(path.join(root, "SOURCES.md"), "utf8");
-const inlineScript = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
-  .find((match) => match[2].includes("function renderUnsafe"))?.[2];
+function extractInlineScripts(source) {
+  const scripts = [];
+  const searchable = source.toLowerCase();
+  let cursor = 0;
+
+  while (cursor < source.length) {
+    const openingTag = searchable.indexOf("<script", cursor);
+    if (openingTag === -1) break;
+
+    const boundary = searchable[openingTag + 7];
+    if (boundary !== ">" && boundary !== undefined && !/\s/.test(boundary)) {
+      cursor = openingTag + 7;
+      continue;
+    }
+
+    const openingEnd = searchable.indexOf(">", openingTag + 7);
+    if (openingEnd === -1) break;
+    const closingTag = searchable.indexOf("</script", openingEnd + 1);
+    if (closingTag === -1) break;
+    const closingEnd = searchable.indexOf(">", closingTag + 8);
+    if (closingEnd === -1) break;
+
+    scripts.push(source.slice(openingEnd + 1, closingTag));
+    cursor = closingEnd + 1;
+  }
+
+  return scripts;
+}
+
+const inlineScript = extractInlineScripts(html)
+  .find((script) => script.includes("function renderUnsafe"));
 const calculatorModule = readFileSync(path.join(root, "src/sg-frs-calculator.js"), "utf8");
 const dlcnModule = readFileSync(path.join(root, "src/dlcn.js"), "utf8");
 const pitavastatinRenalModule = readFileSync(path.join(root, "src/pitavastatin-renal.js"), "utf8");
@@ -3317,8 +3346,8 @@ test("clinical number formatting preserves finite-number and invalid-value displ
 
 // Preview deployment regression coverage
 test("v1.9 preview literal getElementById references resolve to preview DOM elements", () => {
-  const previewScript = [...preview19Html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
-    .find(match => match[2].includes("const SG_FRS_2023_DATA"))?.[2];
+  const previewScript = extractInlineScripts(preview19Html)
+    .find((script) => script.includes("const SG_FRS_2023_DATA"));
   assert.ok(previewScript, "v1.9 preview application script must exist");
   const pageIds = new Set([...preview19Html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]));
   const referencedIds = new Set([...previewScript.matchAll(/getElementById\(["']([^"']+)["']\)/g)].map(match => match[1]));
@@ -3366,8 +3395,8 @@ test("workflow jump navigation accounts for the live sticky-header height", () =
 
 
 test("v1.9 preview keeps CrCl available for existing rosuvastatin and checks its current dose", () => {
-  const previewScript = [...preview19Html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
-    .find(match => match[2].includes("const SG_FRS_2023_DATA"))?.[2];
+  const previewScript = extractInlineScripts(preview19Html)
+    .find((script) => script.includes("const SG_FRS_2023_DATA"));
   assert.ok(previewScript, "v1.9 preview application script must exist");
   assert.match(previewScript, /const interactionDrug = drug \|\| \(hasCurrentRegimenStatin \? currentRegimenStatin : ""\)/);
   assert.match(previewScript, /renalBox\.hidden = !drug && !hasCurrentRegimenStatin/);
@@ -3383,8 +3412,8 @@ test("v1.9 preview groups recommendations and medication safety in one progressi
   assert.match(preview19Html, /id="clinicalWorkflowPanel" hidden aria-label="Clinical recommendation and medication safety"/);
   assert.match(preview19Html, /workflow-panel-heading">Clinical recommendation &amp; treatment plan/);
   assert.match(preview19Html, /<a href="#clinicalWorkflowPanel" id="workflowPlanJump">6 · Plan &amp; safety<\/a>/);
-  const previewScript = [...preview19Html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
-    .find(match => match[2].includes("const SG_FRS_2023_DATA"))?.[2];
+  const previewScript = extractInlineScripts(preview19Html)
+    .find((script) => script.includes("const SG_FRS_2023_DATA"));
   assert.match(previewScript, /function updateClinicalWorkflowPanelVisibility\(\)/);
   assert.match(previewScript, /panel\.hidden = !hasVisibleSection/);
 });
@@ -3411,8 +3440,8 @@ test("v1.9 preview places detailed clinical recommendations after medication and
   assert.doesNotMatch(preview19Html, /id="rxBullets"/);
   assert.match(preview19Html, /OPTIONAL · SEPARATE COMPONENT[\s\S]*?<h2>Triglyceride assessment<\/h2>/);
   assert.match(preview19Html, /7 · TG \(optional\)/);
-  const previewScript = [...preview19Html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
-    .find(match => match[2].includes("const SG_FRS_2023_DATA"))?.[2];
+  const previewScript = extractInlineScripts(preview19Html)
+    .find((script) => script.includes("const SG_FRS_2023_DATA"));
   assert.match(previewScript, /const recommendationReady = Boolean\(state\.excl\.ascvd \|\| isFH \|\| state\.excl\.dm/);
   assert.match(previewScript, /topRecommendations\.hidden = true/);
   assert.match(previewScript, /bottomRecommendations\.hidden = !recommendationReady/);
