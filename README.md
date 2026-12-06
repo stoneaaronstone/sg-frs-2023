@@ -11,7 +11,7 @@
 **Deployed commit:** `251c8451de376c368d57f6896c9c8b5386d0a591`  
 **Deployment workflow:** [47623208859](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47623208859)  
 **Post-merge regression workflow:** [47623208561](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47623208561)  
-**Publication note:** the v1.9.4 Git tag and GitHub Release have not yet been created. See the [release audit](./PRE_RELEASE_AUDIT.md) for remaining manual acceptance checks.
+**Official publication:** [v1.9.4 Git tag](https://github.com/stoneaaronstone/sg-frs-2023/tree/v1.9.4) and [GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.4) published on 6 December 2026. The release audit documents the remaining manual desktop/mobile/PWA acceptance checks.
 
 A browser-based clinical decision-support tool for Singapore cardiovascular risk assessment and lipid-management workflows. It combines the 2023 Singapore-modified Framingham Risk Score (SG-FRS-2023) with selected ACE / MOH pathways for LDL-C management, familial hypercholesterolaemia (FH), renal dose review and hypertriglyceridaemia.
 
