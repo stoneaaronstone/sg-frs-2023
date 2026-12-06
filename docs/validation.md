@@ -3,7 +3,7 @@
 **Applies to:** SG-FRS-2023 v1.9.4  
 **Published application release:** v1.9.4 (release tag remains unchanged)  
 **Exact PR #30 reviewed application commit:** `db5d8ee108b4cf36fb1d3385931be474de5384ee`  
-**Current documentation/main commit (after PR #32):** `27cbf8dd2bfe0f9cf3aeea73c1286c72d8d5f299`  
+**Current main commit (after PR #37):** `edfbf4be0a70699e74d01343b88c470b2b60490b`  
 **PR #30 application verification:** [47641573308](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573308) — successful; 266 Node tests passed and Chromium/axe passed  
 **PR #30 application deployment:** [47641573327](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573327) — successful  
 **Automated runtime:** Node.js 24  
@@ -146,3 +146,8 @@ This section is the authoritative current evidence for the merged accessibility 
 PR #30 changes accessibility semantics and presentation only. No clinical thresholds, score calculations, renal boundaries, treatment routing, dose selection or recommendation wording changed.
 
 The nine axe scenarios are a finite automated sample, not a complete audit of every state. Keyboard-only, screen-reader, zoom/reflow, focus management and real-device acceptance remain manual work. The project does not claim WCAG conformance, independent clinical sign-off, formal desktop/mobile acceptance or defect-free operation.
+
+
+## PR #36–#37 change-specific verification
+
+PR #36 added inline SVG QR rendering and automated checks that the SVG is present and no third-party QR-provider request is made. PR #37 changed only `.github/workflows/deploy.yml` to assign a unique Pages artifact name per workflow run and attempt, then deploy that exact artifact. The successful deployment [47645685580](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47645685580) used artifact `github-pages-47645685580-1`. The workflow completed successfully: 266 Node regression tests passed, Chromium smoke passed, and the nine-scenario axe scan passed. This is automated evidence only; it does not establish clinical validation or manual accessibility acceptance. Neither change modifies clinical calculations or treatment pathways.
