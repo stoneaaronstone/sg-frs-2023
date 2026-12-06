@@ -491,6 +491,48 @@ test("fenofibrate renal guidance respects CrCl 30 and 60 boundaries without a Cr
   assert.match(elements.tgDecisionOutput.innerHTML, /Fenofibrate contraindicated/);
 });
 
+test("fenofibrate initiation output surfaces monitoring for monotherapy and statin combination without inventing an interval", () => {
+  const elements = {
+    tgInput: { value: "5" }, crclInput: { value: "" },
+    tgSecondaryReviewed: { checked: true }, tgStartFibrate: { checked: true },
+    tgFibrateChoice: { hidden: false }, tgPriorPancreatitis: { checked: false },
+    tgOnStatin: { checked: false },
+    tgDecisionOutput: { innerHTML: "", classList: { add() {}, remove() {} } },
+    ckdDialysis: { checked: false }
+  };
+  const { functions, context } = loadFunctions(["updateTriglycerideDecision"], {
+    document: { getElementById: id => elements[id] },
+    state: { crcl: null, crclBand: null }
+  });
+  const evaluate = (crcl, band, onStatin) => {
+    context.state.crcl = crcl;
+    context.state.crclBand = band;
+    elements.tgOnStatin.checked = onStatin;
+    functions.updateTriglycerideDecision();
+    return elements.tgDecisionOutput.innerHTML;
+  };
+  const monotherapy = evaluate(null, null, false);
+  assert.match(monotherapy, /Fenofibrate monitoring/);
+  assert.match(monotherapy, /baseline hepatic status and renal function/);
+  assert.match(monotherapy, /Monitor liver transaminases and renal function/);
+  assert.match(monotherapy, /no universal testing interval is specified/);
+  assert.match(monotherapy, /assess CK if symptoms or clinical concern arise/);
+  assert.match(monotherapy, /transaminases exceed 3 times the upper limit of normal/);
+  assert.match(monotherapy, /CK exceeds 3 times the upper limit of normal or about 800 IU\/L/);
+  assert.doesNotMatch(monotherapy, /Concomitant statin — ACE guidance/);
+
+  const combination = evaluate(60, "ge60", true);
+  assert.match(combination, /Fenofibrate monitoring/);
+  assert.match(combination, /Concomitant statin — ACE guidance/);
+  assert.match(combination, /maximum rosuvastatin dose of 10 mg daily/);
+  assert.equal((combination.match(/Fenofibrate monitoring/g) || []).length, 1);
+
+  const renalImpairment = evaluate(45, "30to59", false);
+  assert.match(renalImpairment, /100 mg standard capsule/);
+  assert.match(renalImpairment, /Fenofibrate monitoring/);
+  assert.doesNotMatch(evaluate(29, "lt30", false), /Fenofibrate monitoring/);
+});
+
 test("LDL target comparison treats exact equality as not meeting a strict below-target goal", () => {
   const decision = extractFunction("updateLdlTreatmentDecision");
   assert.match(decision, /const aboveTarget = targetValid && ldl >= targetMmol/);
