@@ -122,7 +122,7 @@ test("SG-FRS scoring module loads before the app and is precached for offline us
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
   assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v44"'));
   assert.ok(sw.includes('"./index.html", "./src/sg-frs-calculator.js"'));
-  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./manifest.json'));
+  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./manifest.json'));
 });
 
 test("FH pathway explains specialist referral, GAC genetic-testing criteria and cascade testing", () => {
@@ -2332,7 +2332,7 @@ test("CrCl remains available for patients already taking rosuvastatin and checks
   assert.match(inlineScript, /Current pitavastatin regimen/);
   assert.match(inlineScript, /Current lovastatin regimen/);
   assert.match(inlineScript, /CrCl is &lt;30 mL\/min/);
-  assert.match(rosuvastatinRenalModule, /CrCl 30–59 mL\/min, do not exceed 20 mg\/day/);
+  assert.match(inlineScript, /CrCl 30–59 mL\/min, do not exceed 20 mg\/day/);
 });
 
 test("recommendations and medication safety are presented in one progressive workflow panel", () => {
@@ -2824,8 +2824,8 @@ test("proposed rosuvastatin retains unassessed options and enforces known renal 
   assert.match(inlineScript, /if \(rosu && crclValid && state\.crclBand === "lt30"\)/);
   assert.match(inlineScript, /else if \(rosu && crclValid && state\.crclBand === "30to59"\)/);
   assert.match(inlineScript, /CrCl not entered: dose options remain available without applying renal restrictions/);
-  assert.match(rosuvastatinRenalModule, /CrCl &lt;30 mL\/min — ACE Supplement 1 lists rosuvastatin as contraindicated[\s\S]*?No rosuvastatin dose options are offered/);
-  assert.match(rosuvastatinRenalModule, /CrCl 30–59 mL\/min — ACE Supplement 1 advises not to use doses above 20 mg\/day/);
+  assert.match(inlineScript, /CrCl &lt;30 mL\/min — ACE Supplement 1 lists rosuvastatin as contraindicated[\s\S]*?No rosuvastatin dose options are offered/);
+  assert.match(inlineScript, /CrCl 30–59 mL\/min — ACE Supplement 1 advises not to use doses above 20 mg\/day/);
   assert.match(inlineScript, /state\.crclBand === "30to59"[\s\S]*?Number\.parseFloat\(dose\) <= 20/);
   assert.doesNotMatch(inlineScript, /Renal assessment needed:<\/strong> Enter or calculate CrCl before assessing rosuvastatin dose optimisation/);
 });
