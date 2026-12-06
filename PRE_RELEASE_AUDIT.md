@@ -3,14 +3,14 @@
 **Application:** SG-FRS-2023 Clinical Calculator  
 **Deployed application version:** v1.9.4  
 **Assessment date:** 6 December 2026  
-**Candidate branch:** `fix/clinical-routing-and-renal-boundaries`  
+**Development branch (pre-merge):** `fix/clinical-routing-and-renal-boundaries`  
 **Candidate code commit audited:** `d908b215c6da273f3f22402b46fd6330f370cee0`  
 **Pull request:** [#5](https://github.com/stoneaaronstone/sg-frs-2023/pull/5)  
 **Release status:** merged into `main` and deployed to GitHub Pages on 6 December 2026. The `v1.9.4` Git tag and GitHub Release have not yet been created.
 
 ## 1. Executive disposition
 
-The v1.9.4 application code underwent a renewed project-maintainer source-to-implementation review and static code audit before merge. The exact audited code commit is recorded below; subsequent changes before merge were documentation-only. Two render-scope defects were corrected in the current candidate: CKD/dialysis routing variables are now declared in `renderUnsafe()`, and the exclusion flags used in the copied clinical summary are returned from `renderExclusionStatus()` and captured by the caller.
+The v1.9.4 application code underwent a renewed project-maintainer source-to-implementation review and static code audit before merge. The exact audited code commit is recorded below; subsequent changes before merge were documentation-only. Two render-scope defects were corrected in the v1.9.4 application code: CKD/dialysis routing variables are now declared in `renderUnsafe()`, and the exclusion flags used in the copied clinical summary are returned from `renderExclusionStatus()` and captured by the caller.
 
 The exact audited application-code commit passed both the Node.js regression suite and the focused Chromium browser smoke test:
 
@@ -27,7 +27,7 @@ The verification includes reference-table and calculation coverage for 24,000 en
 
 The review used the source hierarchy in [SOURCES.md](./SOURCES.md): current Singapore ACE / MOH / Healthier SG guidance first, then current Singapore registered product information for agent- and formulation-specific details. The primary lipid guideline is ACE Clinical Guidance v1.1 (published 15 December 2023; amended 26 June 2025). The current ACE page and the MOH National FH Genetic Testing Programme criteria were rechecked on 6 December 2026.
 
-| Domain | Current candidate disposition |
+| Domain | v1.9.4 application disposition |
 |---|---|
 | SG-FRS-2023 | Encoded Chinese, Malay and Indian male/female score tables, age strata, point totals and risk bands are checked against the NUS technical report and ACE score sheets. The suite exercises 24,000 encoded input combinations. The endpoint is myocardial infarction and coronary death, not total ASCVD or ischaemic stroke. |
 | Risk-pathway precedence | ASCVD, FH, DM and CKD take precedence over general-population SG-FRS. Multiple conditions follow the highest-risk pathway. Dialysis is routed as CKD but handled separately for treatment decisions. |
@@ -44,7 +44,7 @@ The review used the source hierarchy in [SOURCES.md](./SOURCES.md): current Sing
 | Interactions | The quick-check covers selected ACE Supplement 1 interactions only; it is not a comprehensive interaction checker. Dose caps / avoid rules are distinguished from advisory cautions. |
 | Privacy / PWA | Clinical calculations remain client-side. Analytics are not configured to receive patient inputs. Production and preview service-worker caches are separate; production cache is v40 and preview cache is independently versioned. |
 
-## 3. Defects corrected in the current candidate
+## 3. Defects corrected in v1.9.4
 
 - Fixed the `ckdPathway` / `dialysisDependent` scope error in `renderUnsafe()`.
 - Fixed the `activeExcls` scope error by returning the derived flags from `renderExclusionStatus()` and capturing them in `renderUnsafe()`.
@@ -110,8 +110,8 @@ Record device model, OS, browser, date and exact commit SHA. The feature preview
 - [x] Current ACE / MOH source register reviewed for the v1.9.4 scope.
 - [x] Clinical code and user-facing CrCl policy reconciled: missing / invalid CrCl is not a treatment gate.
 - [x] Render-scope defects fixed and regression coverage added.
-- [x] Automated regression workflow passed: 223/223 on the candidate application code.
-- [x] Focused Chromium smoke test passed on the exact audited candidate commit `d908b215c6da273f3f22402b46fd6330f370cee0`.
+- [x] Automated regression workflow passed: 223/223 on the audited application code.
+- [x] Focused Chromium smoke test passed on the exact audited application-code commit `d908b215c6da273f3f22402b46fd6330f370cee0`.
 - [x] Changelog, release notes and source register present in `main`.
 - [ ] Full manual desktop/mobile/PWA acceptance test recorded for deployed v1.9.4.
 - [x] Pull request #5 merged into `main`.
