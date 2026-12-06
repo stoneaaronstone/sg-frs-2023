@@ -3015,7 +3015,7 @@
     return crcl;
   }
 
-function renderClinicalMessageAsText(target, markup) {
+  function renderClinicalMessageAsText(target, markup) {
     if (!target) return;
     const text = String(markup ?? "")
       .replaceAll("<strong>", "")
@@ -3031,7 +3031,7 @@ function renderClinicalMessageAsText(target, markup) {
     if (target.style) target.style.whiteSpace = "pre-line";
   }
 
-    function htmlToPlainText(html) {
+  function htmlToPlainText(html) {
     const node = document.createElement("div");
     node.innerHTML = (html || "").replace(/<br\s*\/?\s*>/gi, "<br>\n");
     return (node.innerText || node.textContent || "")
