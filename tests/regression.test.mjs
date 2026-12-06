@@ -74,6 +74,7 @@ function loadFunctions(names, globals = {}) {
     getPitavastatinCrclBand: [],
     pitavastatinDoseOptionsForCrCl: [],
     updateTreatmentControls: ["decimalToFraction", "compareFractionToInteger", "getPitavastatinCrclBand", "getRecordedStatinIntensity"],
+    updatePrimaryMedicationActionHighlight: ["renderClinicalMessageAsText"],
     clearSupersededTreatmentProposal: [],
     selectedOptionSummary: [],
     updateLdlTreatmentDecision: ["decimalToFraction", "compareFractionToInteger", "getPitavastatinCrclBand", "clearSupersededTreatmentProposal"]
@@ -1450,9 +1451,20 @@ test("moderate-intensity ACE pathways do not automatically escalate atorvastatin
   assert.doesNotMatch(rosuvastatin, /increase rosuvastatin from 10 mg to 20 mg/i);
 });
 
+test("dynamic clinical messages are rendered as text, not reparsed as HTML", () => {
+  const target = { textContent: "", style: {} };
+  const { functions } = loadFunctions(["renderClinicalMessageAsText"]);
+  functions.renderClinicalMessageAsText(target, "<strong>FH:</strong><br><img src=x onerror=alert(1)> &lt;script&gt;alert(1)&lt;/script&gt;");
+  assert.equal(target.textContent, "FH:\n<img src=x onerror=alert(1)> <script>alert(1)</script>");
+  assert.equal(target.style.whiteSpace, "pre-line");
+  assert.match(inlineScript, /renderClinicalMessageAsText\(renalBox, renalHtml\)/);
+  assert.match(inlineScript, /renderClinicalMessageAsText\(result,/);
+  assert.match(inlineScript, /renderClinicalMessageAsText\(box, "Recommended medication plan/);
+});
+
 test("key medication action is promoted into the prominent recommendation card, including hidden PCSK9 escalation details", () => {
   const elements = {
-    rxActionHighlight: { hidden: true, innerHTML: "", dataset: {} },
+    rxActionHighlight: { hidden: true, innerHTML: "", textContent: "", dataset: {} },
     ldlDecisionCard: { hidden: false },
     treatmentOptionsCard: { hidden: true },
     ldlDecisionOutput: { innerHTML: "<strong>LDL-C remains above target.</strong>" },
@@ -1464,8 +1476,8 @@ test("key medication action is promoted into the prominent recommendation card, 
   });
   functions.updatePrimaryMedicationActionHighlight("Possible / suspected FH");
   assert.equal(elements.rxActionHighlight.hidden, false);
-  assert.match(elements.rxActionHighlight.innerHTML, /Recommended medication plan/);
-  assert.match(elements.rxActionHighlight.innerHTML, /PCSK9 monoclonal antibody or inclisiran/);
+  assert.match(elements.rxActionHighlight.textContent, /Recommended medication plan/);
+  assert.match(elements.rxActionHighlight.textContent, /PCSK9 monoclonal antibody or inclisiran/);
 });
 
 test("final FH medication summary gives an actionable untreated option and follows a selected regimen", () => {
@@ -1481,12 +1493,12 @@ test("final FH medication summary gives an actionable untreated option and follo
     document: { getElementById: id => elements[id] }
   });
   functions.updatePrimaryMedicationActionHighlight("Possible / suspected FH");
-  assert.match(elements.rxActionHighlight.innerHTML, /atorvastatin 40 mg once daily/i);
-  assert.match(elements.rxActionHighlight.innerHTML, /ezetimibe 10 mg once daily/i);
+  assert.match(elements.rxActionHighlight.textContent, /atorvastatin 40 mg once daily/i);
+  assert.match(elements.rxActionHighlight.textContent, /ezetimibe 10 mg once daily/i);
   elements.treatmentMedication.value = "rosuvastatin";
   functions.updatePrimaryMedicationActionHighlight("Possible / suspected FH");
-  assert.match(elements.rxActionHighlight.innerHTML, /selected <strong>rosuvastatin/i);
-  assert.doesNotMatch(elements.rxActionHighlight.innerHTML, /atorvastatin 40 mg once daily/i);
+  assert.match(elements.rxActionHighlight.textContent, /selected rosuvastatin/i);
+  assert.doesNotMatch(elements.rxActionHighlight.textContent, /atorvastatin 40 mg once daily/i);
 });
 
 test("recommended medication plan is promoted above treatment options and clinical guidance", () => {
@@ -1649,7 +1661,7 @@ test("v1.9 treatment workflow suggests statin optimisation and reserves PCSK9 re
   assert.equal(elements.treatmentMedicationWrap.hidden, true);
   assert.match(elements.treatmentStrategyOutput.innerHTML, /PCSK9 monoclonal antibody or inclisiran/i);
   assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /atorvastatin 40 mg/i);
-  const highlight = { hidden: true, innerHTML: "", dataset: {} };
+  const highlight = { hidden: true, innerHTML: "", textContent: "", dataset: {} };
   const { functions: summaryFunctions } = loadFunctions(["updatePrimaryMedicationActionHighlight"], {
     ldlTreatmentStatus: "treated",
     document: { getElementById: id => ({
@@ -1660,8 +1672,8 @@ test("v1.9 treatment workflow suggests statin optimisation and reserves PCSK9 re
     })[id] }
   });
   summaryFunctions.updatePrimaryMedicationActionHighlight("ASCVD");
-  assert.match(highlight.innerHTML, /PCSK9 monoclonal antibody or inclisiran/i);
-  assert.doesNotMatch(highlight.innerHTML, /atorvastatin 40 mg/i);
+  assert.match(highlight.textContent, /PCSK9 monoclonal antibody or inclisiran/i);
+  assert.doesNotMatch(highlight.textContent, /atorvastatin 40 mg/i);
 });
 
 test("v1.9 requires high-intensity statin optimisation before PCSK9 escalation in ASCVD", () => {
