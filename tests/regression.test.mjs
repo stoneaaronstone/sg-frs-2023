@@ -260,7 +260,7 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
   assert.equal(getBand("35"), 1);
   assert.equal(getBand("35.5"), null);
   assert.equal(getBand(""), null);
-  assert.equal(getBand(null), 0);
+  assert.equal(getBand(null), null);
   assert.equal(getBand("not-an-age"), null);
 });
 
