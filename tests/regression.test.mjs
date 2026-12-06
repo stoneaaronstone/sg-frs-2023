@@ -30,6 +30,7 @@ const pitavastatinRenalModule = readFileSync(path.join(root, "src/pitavastatin-r
 const rosuvastatinRenalModule = readFileSync(path.join(root, "src/rosuvastatin-renal.js"), "utf8");
 const cockcroftGaultModule = readFileSync(path.join(root, "src/cockcroft-gault.js"), "utf8");
 const statinInteractionModule = readFileSync(path.join(root, "src/statin-interactions.js"), "utf8");
+const statinIntensityModule = readFileSync(path.join(root, "src/statin-intensity.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -90,7 +91,9 @@ function loadFunctions(names, globals = {}) {
   vm.runInContext(cockcroftGaultModule, cockcroftGaultContext);
   const statinInteractionContext = vm.createContext({});
   vm.runInContext(statinInteractionModule, statinInteractionContext);
-  const context = vm.createContext({ DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, ...globals });
+  const statinIntensityContext = vm.createContext({});
+  vm.runInContext(statinIntensityModule, statinIntensityContext);
+  const context = vm.createContext({ DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
   const declarations = ordered.map(extractFunction).join("\n");
   const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
@@ -166,12 +169,18 @@ test("DLCN scoring module loads before the app and is precached for offline use"
   assert.ok(sw.includes('"./src/dlcn.js"'));
 });
 
+test("Statin intensity rules module loads before the app and is precached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/statin-intensity.js"') < html.indexOf("function recommendedStatinIntensity"));
+  assert.match(statinIntensityModule, /root.StatinIntensityRules = Object.freeze/);
+  assert.ok(sw.includes('"./src/statin-intensity.js"'));
+});
+
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v46"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v47"'));
   assert.ok(sw.includes('"./index.html", "./src/sg-frs-calculator.js"'));
-  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./manifest.json'));
+  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./manifest.json'));
 });
 
 test("FH pathway explains specialist referral, GAC genetic-testing criteria and cascade testing", () => {
@@ -1009,8 +1018,8 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.match(sources, /Source review date:\*\* 6 December 2026/);
   assert.ok(privacyHtml.includes('api.qrserver.com'));
   assert.ok(sw.includes('Application version: v1.9.4'));
-  assert.ok(sw.includes('Service worker version: v46'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v46"'));
+  assert.ok(sw.includes('Service worker version: v47'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v47"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -1235,8 +1244,8 @@ test("recorded high-intensity statin is never replaced by a lower-intensity shor
   assert.equal(functions.getRecordedStatinIntensity("rosuvastatin", "10 mg"), "moderate");
   assert.equal(functions.getRecordedStatinIntensity("simvastatin", "40 mg"), "moderate");
   assert.equal(functions.getRecordedStatinIntensity("pitavastatin", "1 mg"), "none");
-  assert.match(inlineScript, /highIntensityNotTolerated && pathwayIntensity === "high" \? "moderate"/);
-  assert.match(inlineScript, /recordedIntensity === "high" \? "high"/);
+  assert.match(statinIntensityModule, /if \(highIntensityNotTolerated && pathwayIntensity === "high"\) return "moderate"/);
+  assert.match(statinIntensityModule, /if \(recordedIntensity === "high"\) return "high"/);
 });
 
 test("moderate-intensity ACE pathways do not automatically escalate atorvastatin or rosuvastatin to high intensity", () => {
@@ -1388,8 +1397,8 @@ test("moderate-intensity switches preserve intensity across all listed statins",
 });
 
 test("cross-statin alternatives preserve at least the recorded intensity tier for every statin", () => {
-  assert.match(inlineScript, /const tierRank = \{ none: 0, moderate: 1, high: 2 \}/);
-  assert.match(inlineScript, /tierRank\[getRecordedStatinIntensity\(proposedStatin, dose\)\] >= tierRank\[currentTier\]/);
+  assert.match(statinIntensityModule, /const TIER_RANK = Object.freeze\(\{ none: 0, moderate: 1, high: 2 \}\)/);
+  assert.match(statinIntensityModule, /TIER_RANK\[getRecordedStatinIntensity\(proposedStatin, dose\)\] >= TIER_RANK\[currentTier\]/);
   assert.match(inlineScript, /atorvastatin 40 → rosuvastatin 20 or 40 mg/);
   assert.match(inlineScript, /atorvastatin 80 → rosuvastatin 40 mg/);
   assert.match(inlineScript, /const equivalentDose = currentRegimenStatin === "atorvastatin"/);
@@ -3147,7 +3156,7 @@ test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\) \|\| fhExpanded\)/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.4"/);
-  assert.match(sw, /sg-frs-2023-v46/);
+  assert.match(sw, /sg-frs-2023-v47/);
 });
 
 
@@ -3176,7 +3185,7 @@ test("v1.9.4 does not display default SG-FRS component points before the full sc
   assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
   assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
   assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
-  assert.match(sw, /sg-frs-2023-v46/);
+  assert.match(sw, /sg-frs-2023-v47/);
 });
 
 
@@ -3194,7 +3203,7 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.11");
   assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.11");
   assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.11");
-  assert.match(sw, /sg-frs-2023-v46/);
+  assert.match(sw, /sg-frs-2023-v47/);
   assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
   assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
 });
