@@ -2504,7 +2504,7 @@ test("FH lower-intensity target does not require routine subclinical atheroscler
   assert.match(inlineScript, /if \(e\.target\.value === "yes"\) \{\s*condition\.checked = true;\s*state\.excl\[stateKey\] = true;/);
   assert.match(inlineScript, /document\.getElementById\("fhRiskCkd"\)\.value = "yes";/);
   assert.match(inlineScript, /Unknown is neither positive nor negative/);
-  assert.match(inlineScript, /If all additional risk factors are confirmed absent/);
+  assert.match(aceLipidTargetsModule, /If all additional risk factors are confirmed absent/);
   assert.match(html, /id="fhRiskDm"[\s\S]*?Unknown \/ not assessed[\s\S]*?No — confirmed absent[\s\S]*?Yes — present/);
   assert.match(html, /id="fhRiskCkd"[\s\S]*?Unknown \/ not assessed[\s\S]*?No — confirmed absent[\s\S]*?Yes — present/);
   assert.doesNotMatch(inlineScript, /riskFactorAssessmentComplete =[^;]*fhSubclinicalAtherosclerosis !== ""/);
