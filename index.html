@@ -3401,7 +3401,7 @@
 
   function syncErrorDescription(element, descriptionId, include) {
     if (!element) return;
-    const existing = (element.getAttribute?.("aria-describedby") || "").split(/\\s+/).filter((id) => id && id !== descriptionId);
+    const existing = (element.getAttribute?.("aria-describedby") || "").split(/\s+/).filter((id) => id && id !== descriptionId);
     if (include) existing.push(descriptionId);
     if (existing.length) element.setAttribute("aria-describedby", existing.join(" "));
     else element.removeAttribute("aria-describedby");
