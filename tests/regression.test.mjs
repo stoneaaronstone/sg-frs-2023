@@ -1125,7 +1125,7 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.ok(!privacyHtml.includes('api.qrserver.com'));
   assert.ok(sw.includes('Application version: v1.9.4'));
   assert.ok(sw.includes('Service worker version: v52'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v51"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v52"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -3298,7 +3298,7 @@ test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\) \|\| fhExpanded\)/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.4"/);
-  assert.match(sw, /sg-frs-2023-v51/);
+  assert.match(sw, /sg-frs-2023-v52/);
 });
 
 
@@ -3327,7 +3327,7 @@ test("v1.9.4 does not display default SG-FRS component points before the full sc
   assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
   assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
   assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
-  assert.match(sw, /sg-frs-2023-v51/);
+  assert.match(sw, /sg-frs-2023-v52/);
 });
 
 
@@ -3345,7 +3345,7 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.11");
   assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.11");
   assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.11");
-  assert.match(sw, /sg-frs-2023-v51/);
+  assert.match(sw, /sg-frs-2023-v52/);
   assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
   assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
 });
@@ -3539,14 +3539,17 @@ test("pravastatin 80 mg is recordable only with an explicit out-of-range warning
 });
 
 
-test("share modal exposes a public-app QR code and native/copy sharing without patient data", () => {
+test("share modal exposes an embedded offline SVG QR code and native/copy sharing without patient data", () => {
   assert.match(html, /id="shareAppBtn"/);
   assert.match(html, /<dialog class="share-modal" id="shareModal"/);
-  assert.match(html, /id="shareQrImage" alt="QR code linking to the SG-FRS-2023 clinical calculator"/);
-  assert.match(html, /api\.qrserver\.com\/v1\/create-qr-code/);
+  assert.match(html, /<svg[^>]*id="shareQrCode"[^>]*role="img"/);
+  assert.match(html, /aria-label="QR code linking to the SG-FRS-2023 clinical calculator"/);
+  assert.doesNotMatch(html, /shareQrImage|shareQrError|api\.qrserver\.com/);
+  assert.match(html, /const appUrl = "https:\/\/stoneaaronstone\.github\.io\/sg-frs-2023\//);
   assert.match(html, /navigator\.share\(\{ title: "SG-FRS-2023 Clinical Calculator"/);
   assert.match(html, /navigator\.clipboard\.writeText\(appUrl\)/);
   assert.match(html, /contains only this public app URL/);
+  assert.match(html, /QR code is embedded in the app and works offline/);
 });
 
 
