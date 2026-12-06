@@ -3865,6 +3865,16 @@ test("ASCVD, FH and DM dialysis transitions clear stale proposals for treated an
   }
 });
 
+test("release preview mirrors unconditional dialysis proposal cleanup", () => {
+  for (const source of [html, preview194Html]) {
+    const start = source.indexOf("function updateLdlTreatmentDecision");
+    const dialysis = source.indexOf("if (dialysisDependent) {", start);
+    assert.notEqual(start, -1);
+    assert.notEqual(dialysis, -1);
+    assert.match(source.slice(dialysis, dialysis + 180), /if \(dialysisDependent\) \{\s*clearSupersededTreatmentProposal\(\);/);
+  }
+});
+
 test("copied treatment summary reports cleared select controls as Not selected", () => {
   const medication = { value: "", selectedOptions: [{ textContent: "Select statin…" }] };
   const dose = { value: "", selectedOptions: [{ textContent: "Select dose…" }] };
