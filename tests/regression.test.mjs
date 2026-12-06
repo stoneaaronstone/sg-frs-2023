@@ -103,7 +103,7 @@ function loadScoreData() {
 
 test("Cockcroft–Gault calculation module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/cockcroft-gault.js"') < html.indexOf("function calculateCockcroftGault("));
-  assert.match(cockcroftGaultModule, /root\\.CockcroftGaultCalculator = Object\\.freeze/);
+  assert.match(cockcroftGaultModule, /root\.CockcroftGaultCalculator = Object\.freeze/);
   assert.ok(sw.includes('"./src/cockcroft-gault.js"'));
   assert.ok(sw.indexOf('const STATIC_ASSET_URLS') < sw.indexOf('"./src/cockcroft-gault.js"', sw.indexOf('const STATIC_ASSET_URLS')));
 });
