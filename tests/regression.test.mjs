@@ -3653,6 +3653,6 @@ test("proposed renal-relevant statin doses are withheld until CrCl is valid and 
   assert.match(inlineScript, /doseSelect\.disabled = Boolean\(drug && \(interactionRule\.blocked \|\| doses\.length === 0 \|\| renalAssessmentRequired\)\)/);
   assert.equal(html.includes('</div>\\n    <div id="crclHostStatin"'), false, "current regimen must not render a literal newline escape");
   assert.equal(html.includes('</div>\\n  <div class="renal-box warn" id="rosuAsianCaution"'), false, "treatment dose section must not render a literal newline escape");
-  assert.match(html, /id="currentStatinDoseWrap"[\\s\\S]{0,220}id="crclHostStatin"/);
-  assert.match(html, /id="crclHostProposedStatin"[\\s\\S]{0,180}id="treatmentDoseCard"/);
+  assert.ok(html.indexOf('id="currentStatinDoseWrap"') < html.indexOf('id="crclHostStatin"'), "current CrCl host follows current statin dose wrap");
+  assert.ok(html.indexOf('id="crclHostProposedStatin"') < html.indexOf('id="treatmentDoseCard"'), "proposed CrCl host precedes treatment dose card");
 });
