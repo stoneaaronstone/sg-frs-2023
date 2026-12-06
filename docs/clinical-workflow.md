@@ -133,7 +133,7 @@ Weight selection in Cockcroft–Gault requires clinical judgement, particularly 
 
 | Medicine | Application rule |
 |---|---|
-| Pitavastatin | At CrCl 15–60 mL/min: start 1 mg/day; maximum 2 mg/day. CrCl <15 is outside the ACE Supplement 1 band. CrCl >60 has no ACE renal reduction. Exact decimal comparisons are used at 15 and 60. Missing or invalid CrCl does not gate options or optimisation; 4 mg remains explicitly conditional on CrCl >60, with a renal-verification caveat. |
+| Pitavastatin | At CrCl 15–60 mL/min: start 1 mg/day; maximum 2 mg/day. CrCl <15 is outside the ACE Supplement 1 band. CrCl >60 has no ACE renal reduction. Exact decimal comparisons are used at 15 and 60. Missing or invalid CrCl does not gate options or optimisation; 4 mg remains available provisionally at clinician discretion with a renal-verification caveat. At CrCl 15–60 mL/min, the ACE maximum is 2 mg/day. CrCl below 15 mL/min is outside the ACE band, not a stated contraindication; verify product-specific GFR guidance and do not infer eGFR from CrCl. |
 | Rosuvastatin | When known, CrCl 30–59: maximum 20 mg/day; CrCl <30: contraindicated. When CrCl is missing or invalid, retain dose options at clinician discretion with an explicit renal-verification caveat. For Asian patients, initial 5 mg/day and routine maintenance up to 20 mg/day; >20 mg requires caution and specialist-led individualisation. |
 | Lovastatin | CrCl <30: use caution with doses >20 mg/day. This is not represented as an absolute contraindication. |
 | Pravastatin | ACE Supplement 1 specifies an initial 10 mg/day in moderate-to-severe renal impairment. Verify the exact product and clinical context. |
