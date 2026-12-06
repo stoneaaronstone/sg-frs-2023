@@ -2725,7 +2725,7 @@ test("ezetimibe monotherapy is distinct from no lipid-lowering therapy and follo
   assert.match(branch, /Current therapy is recorded as no lipid-lowering medication/);
 });
 
-test("rosuvastatin dose options require verified CrCl and enforce renal boundaries", () => {
+test("rosuvastatin dose options remain available when CrCl is unassessed and enforce known renal boundaries", () => {
   assert.match(inlineScript, /ACE Table 1 lists rosuvastatin 20–40 mg daily as high-intensity/);
   assert.match(inlineScript, /maintain routinely up to 20 mg/);
   assert.match(inlineScript, /doses above 20 mg require caution and specialist-led individualisation/);
@@ -3577,7 +3577,7 @@ test("known CKD with unassessed CrCl does not block clinician-selected statin op
   assert.doesNotMatch(unverifiedHighDose.ldlDecisionOutput.innerHTML, /Renal eligibility for the current dose is not established/);
   assert.ok(unverifiedHighDose.treatmentStrategyOutput.innerHTML.length > 0);
 });
-test("pitavastatin optimisation requires verified CrCl before any titration", () => {
+test("pitavastatin optimisation remains available when CrCl is unassessed, with a caveat", () => {
   const elements = {
     currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true },
     ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },

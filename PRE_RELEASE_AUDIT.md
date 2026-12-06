@@ -1,115 +1,108 @@
-# v1.9.4 release audit
+# v1.9.4 pre-release audit
 
 **Application:** SG-FRS-2023 Clinical Calculator  
 **Candidate version:** v1.9.4  
-**Assessment date:** 5 December 2026  
+**Assessment date:** 6 December 2026  
 **Candidate branch:** `fix/clinical-routing-and-renal-boundaries`  
-**Candidate code commit:** `d793008c510971ec630aa4e88c9ebb89b673975f`  
+**Candidate code commit audited:** `ea68bf509671bdeeaf9a1b52b72ab15d1d73df47`  
 **Pull request:** [#5](https://github.com/stoneaaronstone/sg-frs-2023/pull/5)  
-**Release status:** candidate; not yet merged, tagged or published.
+**Release status:** candidate only; not merged, tagged or deployed.
 
 ## 1. Executive disposition
 
-The v1.9.4 candidate has completed a project-maintainer source-to-implementation review across the clinical pathways listed below. Identified implementation and documentation gaps were corrected, and the complete automated regression suite passed **202/202 tests** on code commit `d793008c510971ec630aa4e88c9ebb89b673975f`, including same-statin dose-floor enforcement, matched atorvastatin / rosuvastatin high-intensity dose pairs, conditional rosuvastatin 40 mg Asian / renal review, and the existing clinical workflow coverage.
+The candidate has undergone a renewed project-maintainer source-to-implementation review and static code audit. Two render-scope defects were corrected in the current candidate: CKD/dialysis routing variables are now declared in `renderUnsafe()`, and the exclusion flags used in the copied clinical summary are returned from `renderExclusionStatus()` and captured by the caller.
 
-- **Regression workflow:** [run 47535671608](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47535671608) — Node.js 24, 202 passed, 0 failed on code commit `d793008c510971ec630aa4e88c9ebb89b673975f`.
-- **Source register:** [SOURCES.md](./SOURCES.md), reviewed 5 December 2026.
-- **Clinical specification:** [docs/clinical-workflow.md](./docs/clinical-workflow.md).
-- **Validation scope:** [docs/validation.md](./docs/validation.md).
+The exact candidate commit above passed the GitHub Actions regression workflow:
 
-This is engineering verification and source-to-code review by the project maintainer. It is **not independent clinician sign-off**, exhaustive validation of every clinical scenario, regulatory approval or a guarantee that the application is defect-free.
+- **Workflow:** [47610912568](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47610912568)
+- **Runtime:** Node.js 24
+- **Result:** 214 passed, 0 failed, 0 skipped
+- **Workflow job:** Node.js regression suite — successful
 
-The candidate has not been deployed to `main`. GitHub Pages deployment, the official Git tag and the GitHub Release remain pending.
+The suite includes reference-table and calculation coverage for 24,000 encoded SG-FRS input combinations, clinical pathway and state-transition tests, renal boundary tests, UI/DOM assertions and PWA/privacy checks.
 
-## 2. Clinical verification scope
+**Disposition: not yet approved for public release.** The automated suite is green, but this exact candidate has not had a fresh real-browser/manual acceptance pass. The project has no independent clinician sign-off recorded. Do not describe this as independent clinical validation, regulatory approval or a guarantee that the application is defect-free.
 
-The review used the method retained for the main application: identify the current primary source, record its version/date, map each implemented rule to the source, compare code and user-facing wording, then test exact thresholds, missing values and pathway transitions.
+## 2. Clinical source and implementation review
 
-| Domain | Verification performed | Candidate disposition |
-|---|---|---|
-| SG-FRS-2023 | Compared encoded Chinese, Malay and Indian male/female point tables, age strata, point totals and risk bands with the NUS technical report and ACE score sheets. The suite exercises 24,000 encoded input combinations. | Automated reference-table and calculation tests pass. |
-| Pathway precedence | Reviewed ASCVD, DLCN possible / probable / definite FH pending clinical assessment, clinician-confirmed / excluded FH, diabetes, CKD, severe LDL-C and primary-prevention routing. | Possible / probable / definite DLCN results now activate ACE-guided FH treatment and the Singapore FH target framework while clinical assessment remains pending; SG-FRS remains paused and diagnosis remains clinician-recorded. |
-| LDL-C treatment | Checked ACS / ASCVD, FH, diabetes, CKD and primary-prevention target boundaries; treated LDL-C >4.9 mmol/L; statin intensity and ezetimibe prompts. | Treated severe LDL-C routes to review; targets remain clinician prompts, not automatic prescriptions. |
-| Medication action visibility | Checked that the current next step is promoted from the detailed treatment logic into the main recommendation card, including statin optimisation, ezetimibe and PCSK9 / specialist escalation. | Prominent action callout is placed after treatment options and detailed interaction / renal checks, immediately before clinical guidance and safety notes. For above-target treated patients, current-statin titration is the primary suggested step; same-statin dose reductions are excluded, and matched-dose high-intensity alternatives remain available at the recorded dose ceiling. Ezetimibe remains the preferred next oral step when not already used, followed by pathway-specific specialist escalation. |
-| FH / DLCN | Checked group scoring, untreated LDL-C, highest-item rules, pathogenic variants, VUS, negative genetic panels, incomplete domains and clinician outcomes. Added pending-FH treatment routing and age / additional-risk target prompts with separate ACE and Singapore CPG attribution. | A minimum known score ≥3 prompts assessment; diagnosis remains clinician-recorded. Negative genetic testing does not exclude clinical FH; VUS does not confirm it. |
-| MOH GAC | Checked SC / PR criteria, LDL-C ≥5.5 mmol/L current or documented historically, report availability, referral value/date, current-treatment-status wording and subsidy caveats. | GAC eligibility is separate from DLCN's untreated-LDL scoring. Proband once-per-lifetime and cascade once-per-variant subsidy rules are distinguished. |
-| Pitavastatin | Checked CrCl immediately below, at and above 15 and 60 mL/min across dose selection, current-regimen safety and treatment optimisation. | Exact decimal comparisons; missing / invalid CrCl blocks automatic titration. |
-| Rosuvastatin | Checked CrCl <30, 30–59 and ≥60 mL/min, Asian dose caution, current high-dose review and missing renal data. | <30 contraindication; 30–59 maximum 20 mg/day; 40 mg requires confirmed CrCl ≥60 and triggers the Asian-patient / specialist caution only when selected. No persistent >20 mg warning for a selected dose ≤20 mg. |
-| Other statins / CKD | Checked lovastatin caution >20 mg/day at CrCl <30, pravastatin initial 10 mg/day in moderate-to-severe renal impairment, and the simvastatin / ezetimibe eGFR caveat. | Known CKD with missing / invalid CrCl holds renal-dependent dose selection and optimisation. CrCl is not treated as eGFR. |
-| Dialysis | Compared ACE Supplement 1's dialysis exclusion with current Singapore product information. | Non-dialysis CrCl bands are not applied. Livalo haemodialysis dose is shown separately (1 mg/day initially; maximum 2 mg/day); fenofibrate dialysis contraindication is retained. |
-| Fenofibrate | Checked CrCl 30 and 60 boundaries, formulation distinction, <30 contraindication and dialysis handling. | Product-specific prompts retained; formulations are not treated as interchangeable. |
-| Triglycerides | Checked >4.5, ≥10 and >10 mmol/L, prior pancreatitis, secondary-cause review, fasting-status wording and Healthier SG referral conditions. | ACE ≥10 specialist assessment is distinguished from MOH / Healthier SG >10 referral; persistent >4.5 despite diet and maximum tolerated therapy prompts endocrinology referral consideration. |
-| Privacy / PWA | Reviewed local-only clinical processing, QR URL payload, Cloudflare analytics disclosure, app-shell caching and service-worker version. | Privacy notice updated; app version v1.9.4 and cache v40 aligned. |
+The review used the source hierarchy in [SOURCES.md](./SOURCES.md): current Singapore ACE / MOH / Healthier SG guidance first, then current Singapore registered product information for agent- and formulation-specific details. The primary lipid guideline is ACE Clinical Guidance v1.1 (published 15 December 2023; amended 26 June 2025). The current ACE page and the MOH National FH Genetic Testing Programme criteria were rechecked on 6 December 2026.
 
-## 3. Key corrections in this release
+| Domain | Current candidate disposition |
+|---|---|
+| SG-FRS-2023 | Encoded Chinese, Malay and Indian male/female score tables, age strata, point totals and risk bands are checked against the NUS technical report and ACE score sheets. The suite exercises 24,000 encoded input combinations. The endpoint is myocardial infarction and coronary death, not total ASCVD or ischaemic stroke. |
+| Risk-pathway precedence | ASCVD, FH, DM and CKD take precedence over general-population SG-FRS. Multiple conditions follow the highest-risk pathway. Dialysis is routed as CKD but handled separately for treatment decisions. |
+| FH / DLCN | Possible, probable or definite DLCN results can activate FH-oriented treatment routing while clinical assessment remains pending; a score does not itself diagnose FH. Confirmed FH and suspected FH disclosure are separate. Incomplete DLCN domains are not scored as negative; VUS does not establish FH and a negative panel does not exclude clinical FH. |
+| MOH GAC | GAC eligibility is distinct from DLCN untreated-LDL scoring. The current MOH threshold is LDL-C ≥5.5 mmol/L for eligible Singapore Citizens / PRs, with documented historical results accepted when supported by an objective report. Proband and cascade subsidy conditions are described separately. |
+| LDL-C and treatment | ASCVD, FH, DM, CKD and SG-FRS target / intensity pathways are separated from LDL-C target attainment. Risk-based treatment is not erased merely because LDL-C is at or below a displayed target. Treated-patient optimisation does not present a same-statin dose reduction as intensification. |
+| Statin switching and add-on therapy | Same-statin dose floors and matched high-intensity atorvastatin / rosuvastatin alternatives are enforced. Ezetimibe remains the preferred next oral step when indicated and not already used; PCSK9 / inclisiran consideration is limited to applicable pathway thresholds. |
+| CrCl policy | **CrCl is a safety prompt, not a treatment gate.** Missing or invalid CrCl does not disable the usual statin dose options or the clinician-selected optimisation pathway. The UI states that renal eligibility is unverified and advises checking CrCl / product-specific restrictions if impairment is known or suspected. This applies even when CKD is recorded. |
+| Known renal restrictions | Valid known renal values still trigger agent-specific rules: rosuvastatin CrCl <30 mL/min is contraindicated; CrCl 30–59 mL/min caps the dose at 20 mg/day. Pitavastatin CrCl 15–60 mL/min has an ACE initial dose of 1 mg/day and maximum 2 mg/day; CrCl <15 is outside that ACE band, not an automatic ACE contraindication. Lovastatin >20 mg/day at CrCl <30 is a caution, not a hard cap. Pravastatin renal starting-dose guidance is shown separately. |
+| Pitavastatin product distinction | ACE uses CrCl 15–60 mL/min; Singapore Livalo product information uses GFR categories and a separate haemodialysis limit. The app must not infer GFR / eGFR from CrCl. Product-specific confirmation remains necessary. |
+| Rosuvastatin Asian-patient caution | The >20 mg/day caution is retained for Asian patients when a dose above 20 mg is selected or recorded. Missing CrCl does not hide the caution or remove the dose option; renal eligibility remains explicitly unverified. |
+| Dialysis | Non-dialysis CrCl bands are not applied to dialysis patients. Product-specific dialysis dosing and individualised specialist review are kept separate. |
+| Fenofibrate / triglycerides | Formulations are not treated as interchangeable. ACE CrCl 30–59 and <30 boundaries, dialysis/product contraindications, fasting context, secondary causes and distinct ACE versus Healthier SG referral thresholds are represented. |
+| Interactions | The quick-check covers selected ACE Supplement 1 interactions only; it is not a comprehensive interaction checker. Dose caps / avoid rules are distinguished from advisory cautions. |
+| Privacy / PWA | Clinical calculations remain client-side. Analytics are not configured to receive patient inputs. Production and preview service-worker caches are separate; production cache is v40 and preview cache is independently versioned. |
 
-- Historical LDL-C can be entered for FH / GAC assessment even when current LDL-C is unavailable. The manual FH / DLCN entry path is visible from the LDL workflow.
-- Confirmed-FH workflow: the High Risk FH checkbox activates FH management without automatically expanding DLCN. The FH additional-risk / target panel now sits outside the collapsible diagnostic body; severe LDL-C still triggers DLCN when FH is not confirmed, and explicit manual opening remains available.
-- Medication workflow: patient-specific medication plan precedes clinical guidance / safety notes; treated-patient optimisation never offers a lower dose of the same statin. Atorvastatin 40 mg ↔ rosuvastatin 20 mg and atorvastatin 80 mg ↔ rosuvastatin 40 mg are the matched high-intensity alternatives; the same statin cannot be selected below its recorded dose. Ezetimibe remains the preferred next oral step at the ceiling while the equivalent-dose alternative remains available for clinician choice.
-- CrCl interface: switching between renal-sensitive statins reopens the shared calculator when no valid CrCl is available; a manual collapse is retained for an unchanged statin selection. Automated DOM-stub coverage is not a substitute for manual browser verification.
-- Historical LDL-C is not automatically treated as untreated for DLCN. The GAC report-verification and DLCN untreated-status controls remain separate.
-- MOH GAC wording no longer conflates the patient's current treatment status with the treatment status at the time of a historical blood test.
-- Proband genetic-testing subsidy (once per lifetime) is distinguished from cascade-testing subsidy (once per variant).
-- Pitavastatin CrCl boundaries use exact decimal fractions consistently; no automatic titration occurs when CrCl is missing or invalid.
-- Rosuvastatin 40 mg is selectable only with confirmed CrCl ≥60 mL/min; the Asian-patient / renal caution is shown only when 40 mg is selected. The CrCl <30 mL/min contraindication remains applicable at any rosuvastatin dose. An unverified current dose above 20 mg/day pauses automatic optimisation.
-- Known CKD with missing / invalid CrCl holds dose selection for pitavastatin, rosuvastatin, lovastatin and pravastatin; automatic optimisation is also held for rosuvastatin, lovastatin and pravastatin.
-- Pitavastatin review reconciles ACE's CrCl 15–60 mL/min table with the current Singapore Livalo product information's separate GFR 30–59 / 15–29 and haemodialysis dose (1 mg/day initially; maximum 2 mg/day). The documentation and UI explicitly state that CrCl must not be substituted for GFR / eGFR.
-- TG guidance now records fasting-status context and the distinct ACE and Healthier SG referral thresholds.
-- CKD wording clarifies that CKD is a clinical diagnosis based on persistent kidney abnormalities or other markers, not one isolated result.
+## 3. Defects corrected in the current candidate
 
-## 4. Automated test evidence
+- Fixed the `ckdPathway` / `dialysisDependent` scope error in `renderUnsafe()`.
+- Fixed the `activeExcls` scope error by returning the derived flags from `renderExclusionStatus()` and capturing them in `renderUnsafe()`.
+- Added regression assertions for both render-scope defects.
+- Harmonised BP treatment-status typography with the systolic BP field.
+- Preserved the non-gatekeeper CrCl policy in dose selection and optimisation logic, with known numeric renal restrictions still enforced.
+- Updated the preview snapshot and isolated preview PWA cache from production.
 
-**Exact code SHA tested:** `d793008c510971ec630aa4e88c9ebb89b673975f`
+## 4. Automated verification evidence
 
-**Workflow:** [47535671608](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47535671608)
+**Exact code SHA:** `ea68bf509671bdeeaf9a1b52b72ab15d1d73df47`  
+**GitHub Actions run:** [47610912568](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47610912568)
 
 | Metric | Result |
 |---|---:|
 | Runtime | Node.js 24 |
-| Tests | 202 |
-| Passed | 202 |
+| Tests | 214 |
+| Passed | 214 |
 | Failed | 0 |
-| Cancelled | 0 |
+| Skipped | 0 |
 
-The suite includes 24,000 encoded SG-FRS input combinations, source-derived score-table assertions, clinical pathway and state-transition tests, exact CrCl boundary tests, GAC / FH workflow tests, TG boundary tests, DOM / ARIA checks and PWA / privacy assertions.
+The workflow runs `node --test tests/*.test.mjs`. It verifies the tested source logic and DOM stubs; it is not a real-browser clinical simulation. A green run does not establish correctness for every possible patient or clinical context.
 
-A passing suite verifies only the encoded and tested domain. It does not establish that every possible patient combination or clinical context has been tested.
+## 5. Manual verification and remaining release gates
 
-## 5. Manual verification status
+A fresh, recorded browser/device smoke test has **not** been completed for this exact candidate SHA. Before public release, verify and record:
 
-The maintainer previously checked the compact mobile header on a phone. The complete desktop / mobile / PWA acceptance matrix has **not** been freshly recorded for this exact candidate SHA.
-
-Before public release, perform and record a smoke test on the exact candidate:
-- Desktop and phone: load, refresh, narrow-screen layout and 200% zoom.
-- Manual FH assessment button when current LDL-C is blank; historical LDL-C entry and report verification.
-- TG fasting-status helper and conditional referral note.
-- Core SG-FRS, FH, LDL treatment, CrCl and fenofibrate pathways.
-- Keyboard navigation, focus behaviour, reset, theme, print, copy, native share and QR.
+- Desktop and mobile load, refresh, narrow-screen layout and 200% zoom.
+- Core SG-FRS calculation and incomplete-input handling.
+- Confirmed FH, suspected/pending FH, DLCN and historical LDL-C / GAC workflow.
+- Current and proposed statin selection, missing-CrCl behaviour, known renal boundaries and dialysis behaviour.
+- TG fasting-status, secondary-cause and fenofibrate renal prompts.
+- Reset, theme, keyboard/focus behaviour, print, copy, share and QR.
 - PWA install, offline launch, reconnection and service-worker update.
 
-Record device model, OS, browser, test date and candidate SHA. A preview link is not proof of a production deployment.
+Record device model, OS, browser, date and exact commit SHA. A candidate preview URL and automated DOM tests are not substitutes for this check.
 
-## 6. Governance and residual limitations
+## 6. Governance and limitations
 
-- No independent clinician sign-off is recorded. The review must not be described as independent clinical validation.
-- No formal HSA classification determination, regulatory approval or legal opinion is claimed.
+- No independent clinician sign-off is recorded.
+- No HSA classification determination, regulatory approval or legal opinion is claimed.
 - No penetration test, external security certification or formal accessibility-conformance audit is claimed.
-- The selected statin interaction prompts are not a comprehensive interaction database.
-- Cockcroft–Gault CrCl has limitations and is not interchangeable with eGFR. Weight selection and the renal metric required by a specific product remain clinical responsibilities.
-- The app is not a diagnostic service, prescribing system, patient record or substitute for clinical judgement.
-- Public availability of source material does not establish redistribution or commercial-use rights.
+- Selected interaction prompts are not a comprehensive drug-interaction database.
+- Cockcroft–Gault CrCl is not interchangeable with eGFR; product-specific renal metrics remain the prescriber's responsibility.
+- The app is decision support, not a diagnostic service, prescribing system or patient record.
+- Public availability of source material does not itself establish redistribution or commercial-use rights.
 
 ## 7. Release gate
 
-- [x] Source register reviewed and updated.
-- [x] Clinical code and user-facing thresholds reconciled for the reviewed scope.
-- [x] Boundary, missing-input and workflow regression tests added / updated.
-- [x] Automated regression suite passed: 186/186 on the exact candidate SHA.
-- [x] README, changelog, clinical specification, privacy notice and release notes updated.
-- [ ] Manual candidate smoke test recorded for the latest FH / TG UI changes.
-- [ ] Pull request approved and merged to `main` under repository protection rules.
+- [x] Current ACE / MOH source register reviewed for the candidate scope.
+- [x] Clinical code and user-facing CrCl policy reconciled: missing / invalid CrCl is not a treatment gate.
+- [x] Render-scope defects fixed and regression coverage added.
+- [x] Automated regression workflow passed: 214/214 on the exact candidate SHA.
+- [x] Changelog, release notes and source register present in the candidate branch.
+- [ ] Fresh manual browser/device smoke test recorded for this exact SHA.
+- [ ] Pull request review / approval and merge controls satisfied.
 - [ ] GitHub Pages deployment succeeds on the merged `main` SHA.
-- [ ] Official `v1.9.4` tag and GitHub Release point to the deployed commit.
+- [ ] `v1.9.4` tag and GitHub Release point to the deployed commit.
 - [ ] Post-release smoke test recorded.
 
-**Release decision:** engineering and project-maintainer source-to-code verification are complete for the reviewed scope. Keep the candidate on its feature branch until the manual smoke test and repository merge controls are satisfied. Do not claim independent clinical sign-off or regulatory approval.
+**Release decision:** keep v1.9.4 as a release candidate until the manual smoke test and repository merge controls are satisfied. Production `main`, the stable tag and the live Pages deployment remain unchanged.
