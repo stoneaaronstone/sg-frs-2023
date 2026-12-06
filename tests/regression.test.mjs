@@ -3938,4 +3938,6 @@ test("v1.9.4 preview is noindex and its service worker only cleans preview cache
   assert.match(preview194Sw, /CACHE_NAME = "sg-frs-preview-v1\.9\.4-/);
   assert.ok(preview194Sw.includes('key.startsWith("sg-frs-preview-v1.9.4-") && key !== CACHE_NAME'), "preview activation only evicts older v1.9.4 preview caches");
   assert.ok(!preview194Sw.includes('key.startsWith("sg-frs-2023-")'), "preview activation must never evict production caches");
+  assert.match(preview194Sw, /async function getCachedShell\(request, cache\)\s*\{\s*\/\/[\s\S]*?return await cache\.match\(request, \{ ignoreSearch: true \}\)/, "preview shell fallback searches only its own cache");
+  assert.doesNotMatch(preview194Sw, /caches\.match\(request/, "preview shell fallback must not search origin-wide CacheStorage");
 });
