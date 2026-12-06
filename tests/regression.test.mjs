@@ -31,6 +31,7 @@ const rosuvastatinRenalModule = readFileSync(path.join(root, "src/rosuvastatin-r
 const cockcroftGaultModule = readFileSync(path.join(root, "src/cockcroft-gault.js"), "utf8");
 const statinInteractionModule = readFileSync(path.join(root, "src/statin-interactions.js"), "utf8");
 const statinIntensityModule = readFileSync(path.join(root, "src/statin-intensity.js"), "utf8");
+const aceLipidTargetsModule = readFileSync(path.join(root, "src/ace-lipid-targets.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -93,7 +94,9 @@ function loadFunctions(names, globals = {}) {
   vm.runInContext(statinInteractionModule, statinInteractionContext);
   const statinIntensityContext = vm.createContext({});
   vm.runInContext(statinIntensityModule, statinIntensityContext);
-  const context = vm.createContext({ DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
+  const aceLipidTargetsContext = vm.createContext({});
+  vm.runInContext(aceLipidTargetsModule, aceLipidTargetsContext);
+  const context = vm.createContext({ ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
   const declarations = ordered.map(extractFunction).join("\n");
   const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
@@ -169,6 +172,12 @@ test("DLCN scoring module loads before the app and is precached for offline use"
   assert.ok(sw.includes('"./src/dlcn.js"'));
 });
 
+test("ACE lipid target module loads before the app and is precached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/ace-lipid-targets.js"') < html.indexOf("function getAcePrimaryPreventionTarget"));
+  assert.match(aceLipidTargetsModule, /root.ACELipidTargets = Object.freeze/);
+  assert.ok(sw.includes('"./src/ace-lipid-targets.js"'));
+});
+
 test("Statin intensity rules module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/statin-intensity.js"') < html.indexOf("function recommendedStatinIntensity"));
   assert.match(statinIntensityModule, /root.StatinIntensityRules = Object.freeze/);
@@ -178,9 +187,9 @@ test("Statin intensity rules module loads before the app and is precached for of
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v47"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v48"'));
   assert.ok(sw.includes('"./index.html", "./src/sg-frs-calculator.js"'));
-  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./manifest.json'));
+  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./manifest.json'));
 });
 
 test("FH pathway explains specialist referral, GAC genetic-testing criteria and cascade testing", () => {
@@ -959,9 +968,9 @@ test("FH and severe-LDL thresholds remain explicitly represented", () => {
   assert.match(inlineScript, /untreatedLdlForRouting > 4\.9/);
   assert.match(inlineScript, /currentGac = currentValid && ldl >= 5\.5/);
   assert.match(inlineScript, /historicalGac = historicalGacCandidate && gacHistoricalVerified/);
-  assert.match(inlineScript, /function resolveAceFhTarget[\s\S]*?age !== null && age > 40/);
-  assert.match(inlineScript, /Singapore FH target to consider: < 1\.8 mmol\/L/);
-  assert.match(inlineScript, /Singapore FH target to consider: < 2\.6 mmol\/L/);
+  assert.match(aceLipidTargetsModule, /hasAdditionalRisk \|\| \(age !== null && age > 40\)/);
+  assert.match(aceLipidTargetsModule, /Singapore FH target to consider: < 1\.8 mmol\/L/);
+  assert.match(aceLipidTargetsModule, /Singapore FH target to consider: < 2\.6 mmol\/L/);
 });
 
 test("reset clears FH risk-assessment controls and clinician confirmation", () => {
@@ -1019,7 +1028,7 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.ok(privacyHtml.includes('api.qrserver.com'));
   assert.ok(sw.includes('Application version: v1.9.4'));
   assert.ok(sw.includes('Service worker version: v47'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v47"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v48"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -2495,11 +2504,11 @@ test("FH lower-intensity target does not require routine subclinical atheroscler
   assert.match(inlineScript, /if \(e\.target\.value === "yes"\) \{\s*condition\.checked = true;\s*state\.excl\[stateKey\] = true;/);
   assert.match(inlineScript, /document\.getElementById\("fhRiskCkd"\)\.value = "yes";/);
   assert.match(inlineScript, /Unknown is neither positive nor negative/);
-  assert.match(inlineScript, /If all additional risk factors are confirmed absent/);
+  assert.match(aceLipidTargetsModule, /If all additional risk factors are confirmed absent/);
   assert.match(html, /id="fhRiskDm"[\s\S]*?Unknown \/ not assessed[\s\S]*?No — confirmed absent[\s\S]*?Yes — present/);
   assert.match(html, /id="fhRiskCkd"[\s\S]*?Unknown \/ not assessed[\s\S]*?No — confirmed absent[\s\S]*?Yes — present/);
   assert.doesNotMatch(inlineScript, /riskFactorAssessmentComplete =[^;]*fhSubclinicalAtherosclerosis !== ""/);
-  assert.match(inlineScript, /Subclinical atherosclerosis investigation is not required routinely/);
+  assert.match(aceLipidTargetsModule, /Subclinical atherosclerosis investigation is not required routinely/);
   assert.match(sources, /A minimum known DLCN score ≥3 triggers clinical assessment, not an automatic diagnosis/);
 });
 
@@ -3156,7 +3165,7 @@ test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\) \|\| fhExpanded\)/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.4"/);
-  assert.match(sw, /sg-frs-2023-v47/);
+  assert.match(sw, /sg-frs-2023-v48/);
 });
 
 
@@ -3185,7 +3194,7 @@ test("v1.9.4 does not display default SG-FRS component points before the full sc
   assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
   assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
   assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
-  assert.match(sw, /sg-frs-2023-v47/);
+  assert.match(sw, /sg-frs-2023-v48/);
 });
 
 
@@ -3203,7 +3212,7 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.11");
   assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.11");
   assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.11");
-  assert.match(sw, /sg-frs-2023-v47/);
+  assert.match(sw, /sg-frs-2023-v48/);
   assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
   assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
 });
