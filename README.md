@@ -10,7 +10,7 @@ A browser-based clinical decision-support tool for Singapore cardiovascular risk
 ## Open the application
 
 - **Live application:** https://stoneaaronstone.github.io/sg-frs-2023/
-- **v1.9.4 feature preview (test only):** https://raw.githack.com/stoneaaronstone/sg-frs-2023/3339d3620d6d5d1366b0c011041242afa3f080db/preview/v1.9.4/index.html
+- **v1.9.4 feature preview (test only):** https://raw.githack.com/stoneaaronstone/sg-frs-2023/ecf0e747a5c95204fc2dd7f2d5aa5dce4f0e2d8c/preview/v1.9.4/index.html
 - **Source repository:** https://github.com/stoneaaronstone/sg-frs-2023
 - **Privacy notice:** [privacy.html](./privacy.html)
 

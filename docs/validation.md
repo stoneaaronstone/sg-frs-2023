@@ -36,7 +36,7 @@ For pitavastatin, the tests cover:
 - Missing and invalid CrCl: usual options and treatment-optimisation recommendations remain available at clinician discretion, with a visible renal-verification caveat; they are not treated as confirmed renal eligibility.
 - Dialysis-dependent CKD: non-dialysis bands are not applied; the current Singapore Livalo haemodialysis limit is tested separately.
 
-Rosuvastatin tests cover CrCl <30, 30–59 and ≥60 mL/min, known renal contraindication / dose-cap enforcement, unassessed CrCl remaining non-blocking with a caveat, matched high-intensity dose pairs, and visibility of the Asian-patient / renal warning only when >20 mg is selected.
+Rosuvastatin tests cover CrCl <30, 30–59 and ≥60 mL/min, known renal contraindication / dose-cap enforcement, unassessed CrCl remaining non-blocking with a caveat, 20-to-40 mg intensification when appropriate, Asian-patient caution, and matched high-intensity dose pairs.
 
 ## 3. Clinical source review
 
@@ -67,7 +67,7 @@ Record device model, OS, browser, date and commit SHA when these checks are perf
 
 ## 5. Release evidence
 
-The latest passing regression run for code commit `3339d3620d6d5d1366b0c011041242afa3f080db` is [GitHub Actions run 47599817283](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47599817283): 209 passed, 0 failed, 0 skipped on Node.js 24. This is automated regression evidence only; browser/device testing and independent clinician sign-off remain separate release gates.
+The latest passing regression run for code commit `ecf0e747a5c95204fc2dd7f2d5aa5dce4f0e2d8c` is [GitHub Actions run 47600142033](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47600142033): 210 passed, 0 failed, 0 skipped on Node.js 24. This is automated regression evidence only; browser/device testing and independent clinician sign-off remain separate release gates.
 
 ## 6. Explicit limitations
 
