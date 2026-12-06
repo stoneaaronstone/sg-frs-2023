@@ -21,7 +21,7 @@ The project should now move from code-only housekeeping to independent review, s
 |---|---|
 | Official application release | v1.9.4; release tag unchanged |
 | Current main | `1a020197fe622016fd904f3c704ca177225014e2` |
-| Latest merged PR | [#35 — post-release handover/evidence reconciliation](https://github.com/stoneaaronstone/sg-frs-2023/pull/35) |
+| Latest merged PR | [#39 — accessible in-app feedback footer](https://github.com/stoneaaronstone/sg-frs-2023/pull/39) |
 | Current-main regression workflow | [47647366257](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47647366257) — Node regression, Chromium smoke and nine-scenario axe scan passed |
 | Current-main Pages deployment | [47647366300](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47647366300) — successful from the same commit |
 | PR #39 merge commit | `1a020197fe622016fd904f3c704ca177225014e2` |
