@@ -163,6 +163,68 @@ async function exerciseClinicalPathwayPrecedence() {
   }
 }
 
+async function exerciseDlcNFhRoutingInteraction() {
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+
+  try {
+    await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "load" });
+    await page.waitForFunction(() => document.getElementById("riskOutput")?.textContent.trim() === "Incomplete");
+
+    // Establish a 5% SG-FRS profile with untreated LDL-C 4.8 mmol/L.
+    await page.locator('#sexGroup [data-val="male"]').click();
+    await page.locator('#ethnicityGroup [data-val="Chinese"]').click();
+    await page.locator("#sharedCurrentAge").fill("52");
+    await page.locator("#tcSelect").selectOption("4");
+    await page.locator("#hdlSelect").selectOption("3");
+    await page.locator('#smokeGroup [data-val="non-smoker"]').click();
+    await page.locator("#sbpSelect").selectOption("0");
+    await page.locator('#bpTxGroup [data-val="untreated"]').click();
+    await page.locator("#ldlInput").fill("4.8");
+    await page.locator('#ldlTreatmentStatusGroup [data-val="untreated"]').click();
+
+    await page.locator("#openFhAssessmentBtn").click();
+    await page.locator("#fhUntreatedLdl").fill("4.8");
+    await page.locator("#fhHistoricalUntreated").check();
+    await page.locator("#fhFamily").selectOption("2");
+    await page.waitForFunction(() =>
+      document.getElementById("fhScorePill")?.textContent.includes("minimum 3 points") &&
+      document.getElementById("riskOutput")?.textContent.trim() === "Paused"
+    );
+    assert.match(await page.locator("#rxPathwayLabel").innerText(), /Possible \/ suspected FH/,
+      "DLCN score >=3 with pending assessment should route to possible/suspected FH");
+    assert.match(await page.locator("#fhReviewAlert").innerText(), /DLCN suggests possible FH/i,
+      "pending possible FH must display the clinical assessment reminder");
+
+    // Explicit negative clinical assessment should release the SG-FRS pause.
+    await page.locator("#fhAssessmentStatus").selectOption("not-diagnosed");
+    await page.waitForFunction(() =>
+      document.getElementById("riskOutput")?.textContent.trim() === "5%" &&
+      document.getElementById("rxPathwayLabel")?.textContent.includes("SG-FRS 5–<10%")
+    );
+    assert.equal(await page.locator("#fhReviewAlert").innerText(), "",
+      "recording FH not diagnosed after clinical review should clear the pending alert");
+
+    // Clinician-confirmed FH is an independent route and must suppress SG-FRS.
+    await page.locator("#exclFh").check();
+    await page.waitForFunction(() =>
+      document.getElementById("rxPathwayLabel")?.textContent.includes("FH") &&
+      document.getElementById("riskOutput")?.textContent.trim() === "N/A"
+    );
+    assert.match(await page.locator("#rxHeadline").innerText(), /FH: Intensive Lipid-Lowering Pathway/i,
+      "clinician-confirmed FH should activate the FH treatment pathway");
+    assert.equal(await page.locator("#fhAssessmentStatus").inputValue(), "diagnosed",
+      "checking clinician-confirmed FH should synchronise the assessment outcome");
+
+    assert.equal(await page.locator("#calculationErrorBanner").count(), 0,
+      "FH assessment transitions must not trigger a calculation-error banner");
+    assert.deepEqual(pageErrors, [], "FH assessment transitions must not throw uncaught JavaScript errors");
+  } finally {
+    await page.close();
+  }
+}
+
 async function exerciseBoxAEnhancerInteraction() {
   const page = await context.newPage();
   const pageErrors = [];
@@ -261,6 +323,7 @@ try {
   await exercisePage("/index.html", false);
   await exercisePage("/preview/v1.9.4/index.html", true);
   await exerciseClinicalPathwayPrecedence();
+  await exerciseDlcNFhRoutingInteraction();
   await exerciseBoxAEnhancerInteraction();
   await exerciseTriglycerideCrclDisclosure();
 } finally {
