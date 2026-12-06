@@ -2683,7 +2683,9 @@
       }
     } else if (rosu) {
       if (!crclValid) {
-        renalHtml = "<strong>Rosuvastatin — CrCl not entered:</strong> Dose options remain available. No renal impairment has been entered, so the shortlist is shown without applying a renal cap. If the patient has known or suspected renal impairment, enter CrCl to apply the relevant restriction (CrCl &lt;30 mL/min: contraindicated; CrCl 30–59 mL/min: maximum 20 mg/day).";
+        renalHtml = rosuvastatin40Selected
+          ? "<strong>Rosuvastatin 40 mg — CrCl not entered:</strong> Dose options remain available for clinician review when no renal impairment is known. Confirm CrCl ≥60 mL/min before considering 40 mg; CrCl 30–59 mL/min has a maximum dose of 20 mg/day and CrCl &lt;30 mL/min is contraindicated. Renal eligibility is currently unverified."
+          : "<strong>Rosuvastatin — CrCl not entered:</strong> Dose options remain available. No renal impairment has been entered, so the shortlist is shown without applying a renal cap. If the patient has known or suspected renal impairment, enter CrCl to apply the relevant restriction (CrCl &lt;30 mL/min: contraindicated; CrCl 30–59 mL/min: maximum 20 mg/day).";
       } else if (state.crclBand === "lt30") {
         renalClass = "danger";
         renalHtml = "<strong>Contraindication:</strong> CrCl &lt;30 mL/min — ACE Supplement 1 lists rosuvastatin as contraindicated. No rosuvastatin dose options are offered when this CrCl is entered. Select an alternative only after checking its renal dosing and current Singapore product information; seek specialist / pharmacy advice where appropriate.";
