@@ -32,7 +32,7 @@ function extractInlineScripts(source) {
     if (openingTag === -1) break;
 
     const boundary = searchable[openingTag + 7];
-    if (boundary !== ">" && boundary !== undefined && !/\s/.test(boundary)) {
+    if (boundary !== ">" && boundary !== undefined && boundary !== " " && boundary !== "\\t" && boundary !== "\\n" && boundary !== "\\r" && boundary !== "\\f") {
       cursor = openingTag + 7;
       continue;
     }
