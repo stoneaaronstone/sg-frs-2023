@@ -3819,3 +3819,53 @@ test("BP range and treatment-status labels share unbold secondary typography", (
 test("BP assessment card spans the full desktop risk-input grid", () => {
   assert.match(html, /\.part-a-grid > \.bp-card \{\s*grid-column: 1 \/ -1;/);
 });
+
+test("superseded proposed statin and dose are cleared when the LDL pathway no longer supports escalation", () => {
+  const elements = {
+    treatmentMedication: { value: "rosuvastatin" },
+    treatmentDose: { value: "20 mg once daily" },
+    treatmentDoseCard: { hidden: false },
+    rosuAsianCaution: { hidden: false, innerHTML: "stale Asian dose caution" },
+    selectedTreatmentSummary: { hidden: false },
+    selectedTreatmentSummaryText: { textContent: "Rosuvastatin 20 mg once daily" }
+  };
+  let controlsRefreshed = 0;
+  const { functions } = loadFunctions(["clearSupersededTreatmentProposal"], {
+    document: { getElementById: id => elements[id] || null },
+    updateTreatmentControls: () => { controlsRefreshed += 1; }
+  });
+  functions.clearSupersededTreatmentProposal();
+  assert.equal(elements.treatmentMedication.value, "");
+  assert.equal(elements.treatmentDose.value, "");
+  assert.equal(elements.treatmentDoseCard.hidden, true);
+  assert.equal(elements.rosuAsianCaution.hidden, true);
+  assert.equal(elements.rosuAsianCaution.innerHTML, "");
+  assert.equal(elements.selectedTreatmentSummary.hidden, true);
+  assert.equal(elements.selectedTreatmentSummaryText.textContent, "");
+  assert.equal(controlsRefreshed, 1);
+});
+
+test("stale proposed treatment is cleared on below-target, unassessed-trial and maximised-oral pathways", () => {
+  const decision = extractFunction("updateLdlTreatmentDecision");
+  assert.match(decision, /if \(ldlTreatmentStatus === "treated"\) \{\s*clearSupersededTreatmentProposal\(\)/);
+  assert.match(decision, /if \(duration !== "adequate"\) \{\s*clearSupersededTreatmentProposal\(\)/);
+  assert.match(decision, /optionsCard\.hidden = true;\s*clearSupersededTreatmentProposal\(\);\s*decisionOutput\.innerHTML = pcsk9Eligible/);
+});
+
+test("text-link buttons have authored styling and BP select has one associated label", () => {
+  assert.match(html, /\.text-link \{[\s\S]*?text-decoration: underline/);
+  assert.doesNotMatch(html, /\.untreated-ldl-link/);
+  assert.equal((html.match(/<label[^>]+for="sbpSelect"/g) || []).length, 1);
+});
+
+test("CrCl context surface colours are defined for light and dark themes", () => {
+  assert.match(html, /--surface-2:\s*#f8fafc/);
+  assert.match(html, /html\[data-theme="dark"\][\s\S]*?--surface-2:\s*#172337/);
+});
+
+test("v1.9.4 preview is noindex and uses a preview-scoped service worker cache", () => {
+  assert.match(preview194Html, /<meta name="robots" content="noindex, nofollow"/);
+  assert.match(preview194Html, /<link rel="canonical" href="https:\/\/stoneaaronstone\.github\.io\/sg-frs-2023\/preview\/v1\.9\.4\//);
+  assert.match(preview194Html, /navigator\.serviceWorker\.register\("\.\/sw\.js"\)/);
+  assert.match(preview194Sw, /CACHE_NAME = "sg-frs-preview-v1\.9\.4-/);
+});

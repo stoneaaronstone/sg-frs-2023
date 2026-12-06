@@ -64,6 +64,7 @@
     :root {
       --bg: #f1f5f9;
       --surface: #ffffff;
+      --surface-2: #f8fafc;
       --primary: #0f172a;
       --accent: #2563eb;
       --accent-soft: #eff6ff;
@@ -304,7 +305,7 @@
     .error-text { font-size: 0.75rem; color: var(--high); font-weight: 600; margin-top: 6px; display: none; }
     .error-text.show { display: block; }
 
-    .untreated-ldl-link {
+    .text-link {
       display: inline-block;
       margin-top: 6px;
       padding: 4px 0;
@@ -321,8 +322,8 @@
       cursor: pointer;
       max-width: 100%;
     }
-    .untreated-ldl-link:hover { color: #1d4ed8; }
-    .untreated-ldl-link:focus-visible {
+    .text-link:hover { color: #1d4ed8; }
+    .text-link:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
       border-radius: 4px;
@@ -896,7 +897,7 @@
     .medication-results.tg-high-risk { border:2px solid var(--danger-border); background:var(--danger-bg); color:#7f1d1d; font-weight:600; }
     @media (max-width:640px) { .med-check-grid { grid-template-columns:1fr; } .medication-options { grid-template-columns:1fr; } }
     @media print {
-      .header-actions, .crcl-toggle-btn, .crcl-panel, .fh-toggle-btn, .untreated-ldl-link, #resetBtn, #copyBtn, #printBtn, .install-card, .install-footer-link, .toast { display: none !important; }
+      .header-actions, .crcl-toggle-btn, .crcl-panel, .fh-toggle-btn, .text-link, #resetBtn, #copyBtn, #printBtn, .install-card, .install-footer-link, .toast { display: none !important; }
       header { position: static; display: block; box-shadow: none; break-inside: avoid; }
       main { display: flex; width: auto; max-width: 580px; }
       .summary-card { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
@@ -910,6 +911,7 @@
       color-scheme: dark;
       --bg: #0b1220;
       --surface: #111c2e;
+      --surface-2: #172337;
       --primary: #e2e8f0;
       --accent: #60a5fa;
       --accent-soft: #172b46;
@@ -1607,7 +1609,7 @@
 
   <section class="card risk-input-card bp-card" id="sbpCard">
     <div class="field-header">
-      <label class="field-title" for="sbpSelect">7. Systolic Blood Pressure</label>
+      <span class="field-title">7. Systolic Blood Pressure</span>
       <span class="pt-pill" id="sbpPtsPill">—</span>
     </div>
     <div class="bp-input-layout">
@@ -3302,6 +3304,32 @@
     box.hidden = false;
   }
 
+  function clearSupersededTreatmentProposal() {
+    // A prior proposed regimen must not survive when the active LDL-C pathway
+    // no longer recommends escalation or a selectable alternative.
+    const medication = document.getElementById("treatmentMedication");
+    const dose = document.getElementById("treatmentDose");
+    if (medication) medication.value = "";
+    if (dose) dose.value = "";
+
+    const doseCard = document.getElementById("treatmentDoseCard");
+    if (doseCard) doseCard.hidden = true;
+    const asianCaution = document.getElementById("rosuAsianCaution");
+    if (asianCaution) {
+      asianCaution.hidden = true;
+      asianCaution.innerHTML = "";
+    }
+    const summary = document.getElementById("selectedTreatmentSummary");
+    const summaryText = document.getElementById("selectedTreatmentSummaryText");
+    if (summary) summary.hidden = true;
+    if (summaryText) summaryText.textContent = "";
+
+    // Rebuild the safety panel against the recorded current regimen only. This
+    // preserves current-regimen interaction checks without retaining the stale
+    // proposed statin or dose.
+    updateTreatmentControls();
+  }
+
   function updateLdlTreatmentDecision(ldl, targetMmol, pathway, dialysisDependent, treatmentPill) {
     const decisionCard = document.getElementById("ldlDecisionCard");
     const decisionOutput = document.getElementById("ldlDecisionOutput");
@@ -3328,6 +3356,7 @@
             ? "<strong>Shared decision-making:</strong> The Step 2 pathway supports discussing a moderate-intensity statin. If clinician and patient agree, select an option below. Enter LDL-C separately to assess the treatment target."
             : "<strong>Risk-based treatment option:</strong> The Step 2 pathway supports at least moderate-intensity statin therapy. Select an appropriate option after reviewing contraindications, interactions and patient preferences. Enter LDL-C separately to assess the treatment target.";
       }
+      if (ldlTreatmentStatus === "treated") clearSupersededTreatmentProposal();
       return;
     }
 
@@ -3355,12 +3384,14 @@
       decisionCard.hidden = false;
       decisionPill.textContent = "Target pending";
       decisionOutput.innerHTML = "<strong>Target not yet assigned:</strong> Complete the risk assessment and any FH-specific target assessment before interpreting LDL-C or selecting treatment.";
+      if (ldlTreatmentStatus === "treated") clearSupersededTreatmentProposal();
       return;
     }
     if (!aboveTarget) {
       decisionCard.hidden = false;
       decisionPill.textContent = "Below target";
       if (ldlTreatmentStatus === "treated") {
+        clearSupersededTreatmentProposal();
         decisionOutput.innerHTML = "<strong>LDL-C is below the recommended target.</strong> Continue the current tolerated regimen and reinforce adherence and lifestyle measures. Reassess according to clinical context and after any treatment change.";
       } else {
         decisionOutput.innerHTML = "<strong>LDL-C is below the target.</strong> This result alone does not determine whether pharmacotherapy is indicated. Follow the Step 2 risk-based recommendation: initiate / offer treatment when the pathway recommends it, or use shared decision-making and lifestyle follow-up where treatment is discretionary.";
@@ -3411,6 +3442,7 @@
     const doseText = document.getElementById("currentStatinDose").value;
     const ezetimibe = document.getElementById("currentEzetimibe").checked;
     if (duration !== "adequate") {
+      clearSupersededTreatmentProposal();
       decisionOutput.innerHTML = "<strong>LDL-C is above target, but an adequate treatment trial has not been confirmed.</strong> First verify the prescribed regimen, adherence, administration, tolerability and recent dose changes. Address barriers and repeat the lipid profile after a stable trial before routine escalation, unless the clinical situation warrants earlier specialist-led action.";
       document.getElementById("currentTherapyPrompt").textContent = "Select “Yes — adequate trial” only if the regimen has been stable for at least 4 weeks, adherence is reasonable and the LDL-C measurement was taken after the change. This is an operational app definition, not a minimum interval mandated by ACE.";
       return;
@@ -3632,6 +3664,7 @@
       ? "<strong>Specialist escalation:</strong> LDL-C remains above the ACE consideration threshold despite the recorded statin plus ezetimibe. Consider shared-care / lipid specialist review for suitability of a PCSK9 monoclonal antibody or inclisiran, taking clinical need, adherence, tolerability, cost and patient preference into account."
       : "<strong>Specialist review:</strong> LDL-C remains above target despite the recorded statin plus ezetimibe. Review adherence, secondary causes, statin tolerance and the accuracy of the recorded regimen. Consider specialist advice for further options; ACE's specific PCSK9 / inclisiran thresholds are defined for ASCVD and FH, not all risk groups.";
     optionsCard.hidden = true;
+    clearSupersededTreatmentProposal();
     decisionOutput.innerHTML = pcsk9Eligible
       ? "<strong>LDL-C remains above target despite the recorded maximised oral regimen.</strong> The ACE guideline allows consideration of a PCSK9 monoclonal antibody or inclisiran for selected ASCVD / FH patients at the relevant LDL-C threshold. Arrange shared-care / lipid specialist review to assess suitability, access and clinical need; this is not an automatic prescription."
       : "<strong>LDL-C remains above target despite the recorded maximised oral regimen.</strong> Seek individualised specialist / shared-care lipid clinic advice where clinically appropriate. Do not extrapolate ASCVD / FH PCSK9 thresholds to other risk groups.";
@@ -4063,13 +4096,6 @@
       } else {
         bullets.push("<strong>Non-dialysis CKD:</strong> Use moderate-intensity statin ± ezetimibe as appropriate. Start at a low dose and titrate cautiously, especially in advanced CKD; monitor renal function and creatine kinase when clinically indicated. Apply drug-specific CrCl limits rather than assuming all statins share the same renal profile.");
       }
-    } else if (isFhAssessmentPending()) {
-      pathway = "FH assessment pending";
-      targetMmol = null;
-      targetLabel = "No FH-specific target assigned until the FH assessment outcome is recorded";
-      treatmentPill = "Assessment required";
-      headline = "Complete Clinical FH Assessment";
-      bullets.push("<strong>SG-FRS paused:</strong> Complete clinical FH assessment before using a general-population CAD risk score.");
     } else if (isSevereLdl) {
       pathway = "LDL-C >4.9";
       const highRiskScore = scoreReady && numericRisk > 20;
