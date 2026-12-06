@@ -901,7 +901,7 @@ test("v1.9.4 candidate metadata, manifest assets and documentation are aligned",
   assert.ok(changelog.includes('## v1.9.4 — 5 December 2026'));
   assert.ok(changelog.includes('## v1.9.3 — 3 December 2026'));
   assert.match(sources, /\*\*Candidate release:\*\* v1\.9\.4/);
-  assert.match(sources, /Source review date:\*\* 5 December 2026/);
+  assert.match(sources, /Source review date:\*\* 6 December 2026/);
   assert.ok(privacyHtml.includes('api.qrserver.com'));
   assert.ok(sw.includes('Application version: v1.9.4'));
   assert.ok(sw.includes('Service worker version: v40'));
