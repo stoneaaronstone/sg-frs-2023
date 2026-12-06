@@ -110,7 +110,7 @@ self.addEventListener("activate", (event) => {
     const keys = await caches.keys();
     await Promise.all(
       keys
-        .filter(key => key.startsWith("sg-frs-2023-") && key !== CACHE_NAME)
+        .filter(key => key.startsWith("sg-frs-preview-v1.9.4-") && key !== CACHE_NAME)
         .map(key => caches.delete(key))
     );
     await self.clients.claim();
