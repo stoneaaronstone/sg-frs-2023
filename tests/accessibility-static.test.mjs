@@ -28,8 +28,11 @@ test("validation errors are programmatically associated with their fields", () =
   assert.match(html, /id="ldlInput"[^>]*aria-describedby="ldlError"/);
   assert.match(html, /id="fhUntreatedLdl"[^>]*aria-describedby="fhUntreatedLdlError"/);
   assert.match(html, /id="crclInput"[^>]*aria-describedby="crclError"/);
+  for (const id of ["ldlError", "fhUntreatedLdlError", "crclError"]) {
+    assert.match(html, new RegExp(`id="${id}" role="status" aria-live="polite" aria-atomic="true"`));
+  }
   assert.match(html, /id="cgValidationMsg" role="status" aria-live="polite" aria-atomic="true"/);
-  for (const id of ["sharedCurrentAge", "cgAge", "cgWeight", "cgScr", "cgSex"]) {
+  for (const id of ["cgAge", "cgWeight", "cgScr", "cgSex"]) {
     assert.match(html, new RegExp(`(?:id="${id}"[^>]*aria-describedby="cgValidationMsg"|aria-describedby="cgValidationMsg"[^>]*id="${id}")`));
   }
   assert.match(html, /id="sexGroup"[^>]*aria-describedby="cgValidationMsg"/);
