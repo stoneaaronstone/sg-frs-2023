@@ -576,6 +576,27 @@ test("ACE primary-prevention LDL-C targets follow SG-FRS risk bands at exact bou
   assert.match(inlineScript, /SG-FRS 5–<10%[\s\S]*?targetMmol = getAcePrimaryPreventionTarget\(numericRisk\)/);
 });
 
+test("ACE Box A enhancers affect borderline treatment discussion but never alter the SG-FRS score", () => {
+  const enhancerInputs = [...html.matchAll(/class="chk-item"><input type="checkbox" class="enh-chk" value="([^"]+)"/g)];
+  assert.equal(enhancerInputs.length, 8, "all eight displayed ACE Box A enhancer options are represented");
+  assert.match(inlineScript, /state\.enhancers = Array\.from\(document\.querySelectorAll\("\.enh-chk:checked"\)\)\.map\(\(c\) => c\.value\);[\s\S]*?render\(\);/);
+
+  const assessment = extractFunction("calculateSgFrsAssessment");
+  assert.doesNotMatch(assessment, /enhancer|Box A/i, "risk enhancers must not be inputs to or modifiers of the numerical SG-FRS calculation");
+
+  const renderStart = inlineScript.indexOf("function render()");
+  assert.notEqual(renderStart, -1, "main render function must exist");
+  const renderBlock = inlineScript.slice(renderStart, findBalancedBlock(inlineScript, inlineScript.indexOf("{", renderStart)));
+  assert.match(renderBlock, /const hasEnh = state\.enhancers\.length > 0/);
+  assert.match(renderBlock, /treatmentPill = hasEnh \? "Risk-benefit discussion" : "Lifestyle \+ review"/);
+  assert.match(renderBlock, /ACE Recommendation 7:[\s\S]*?if Box A risk enhancers are present/i);
+
+  const decision = extractFunction("updateLdlTreatmentDecision");
+  assert.match(decision, /const statinDiscussion = pathway === "SG-FRS 5–<10%" && treatmentPill === "Risk-benefit discussion"/);
+  assert.match(decision, /consider a moderate-intensity statin[\s\S]*?not an automatic treatment instruction/i);
+  assert.match(decision, /lifestyleLed = pathway === "SG-FRS <5%" \|\| \(pathway === "SG-FRS 5–<10%" && !statinDiscussion\)/);
+});
+
 test("exact patient age maps to the correct SG-FRS age band", () => {
   const { functions } = loadFunctions(["getSgFrsAgeBandIndex"]);
   const expected = [
