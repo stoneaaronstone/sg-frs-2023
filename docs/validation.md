@@ -141,7 +141,7 @@ This section is the authoritative current evidence for the merged accessibility 
 - **PR #30 regression workflow:** [47641573308](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573308), completed successfully on the PR #30 application commit. Node.js 24 reported **266 tests, 266 passed, 0 failed, 0 skipped**.
 - **Chromium browser smoke:** passed.
 - **axe-core WCAG 2.2 automated scan:** passed across nine scenarios (initial app, LDL-C validation error, dark-theme initial app, four dark-theme risk badges, TG/fibrate decision and Share dialog); zero violations were reported in each scanned scenario.
-- **GitHub Pages deployment:** [47646438887](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438887), completed successfully from the same commit. The deployment workflow also reran the regression suite before publishing.
+- **GitHub Pages deployment:** [47641573327](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573327), completed successfully for the PR #30 application baseline. The deployment workflow also reran the regression suite before publishing.
 
 PR #30 changes accessibility semantics and presentation only. No clinical thresholds, score calculations, renal boundaries, treatment routing, dose selection or recommendation wording changed.
 
