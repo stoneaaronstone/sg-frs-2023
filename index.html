@@ -1394,12 +1394,12 @@
     <p class="helper-note" style="margin:0 0 10px;">Enter these core patient details separately from the high-risk conditions below. They are used by the relevant risk and dosing calculations.</p>
     <div style="margin-top:10px;">
       <label class="mini-lbl" for="sharedCurrentAge">Current patient age (years; used for FH target and SG-FRS age band)</label>
-      <input type="number" id="sharedCurrentAge" min="18" max="120" step="1" placeholder="Enter exact patient age" />
+      <input type="number" id="sharedCurrentAge" min="18" max="120" step="1" placeholder="Enter exact patient age" aria-describedby="cgValidationMsg" />
       <div class="helper-note">Enter the patient’s exact age once. When SG-FRS applies, the matching age band is selected automatically (20–34, then five-year bands through 75–79). Ages outside 20–79 are not assigned an SG-FRS band. Age itself does not contribute points to the DLCN score.</div>
     </div>
     <div style="margin-top:10px;">
       <div class="mini-lbl">Biological sex (also used for Cockcroft–Gault)</div>
-      <div class="seg-group cols-2" id="sexGroup" role="group" aria-label="Biological sex">
+      <div class="seg-group cols-2" id="sexGroup" role="group" aria-label="Biological sex" aria-describedby="cgValidationMsg">
         <button type="button" class="seg-btn" aria-pressed="false" data-val="male">Male</button>
         <button type="button" class="seg-btn" aria-pressed="false" data-val="female">Female</button>
       </div>
@@ -1455,7 +1455,7 @@
     </div>
     <div class="ldl-entry-layout">
       <div>
-        <input type="number" id="ldlInput" min="0.2" max="20" step="any" placeholder="e.g. 3.6 mmol/L" />
+        <input type="number" id="ldlInput" min="0.2" max="20" step="any" placeholder="e.g. 3.6 mmol/L" aria-describedby="ldlError" />
         <div class="error-text" id="ldlError">Enter a valid LDL-C between 0.2 and 20.0 mmol/L.</div>
       </div>
       <div class="helper-note">Enter the patient's current measured LDL-C. Once a valid value is entered, select whether it was measured on lipid-lowering treatment. Historical LDL-C and its verification options are disclosed only when relevant to that selection.</div>
@@ -1471,7 +1471,7 @@
       <div class="helper-note">Choose treated if the current LDL-C was measured while taking lipid-lowering medication. Use a documented untreated baseline for DLCN scoring whenever available.</div>
       <div id="previousUntreatedLdlPanel" class="fh-panel" hidden style="margin-top:10px;">
         <label class="mini-lbl" for="fhUntreatedLdl">Previous / historical LDL-C (mmol/L)</label>
-        <input type="number" id="fhUntreatedLdl" min="0" max="20" step="0.1" placeholder="Enter previous documented result" />
+        <input type="number" id="fhUntreatedLdl" min="0" max="20" step="0.1" placeholder="Enter previous documented result" aria-describedby="fhUntreatedLdlError" />
         <div class="error-text" id="fhUntreatedLdlError">Enter a valid historical LDL-C between 0 and 20 mmol/L, or leave blank.</div>
         <label class="chk-item" style="margin-top:8px;"><input type="checkbox" id="fhHistoricalUntreated" /><span>This previous result was measured before lipid-lowering treatment (use for DLCN scoring)</span></label>
         <label class="chk-item" style="margin-top:8px;"><input type="checkbox" id="fhHistoricalGacVerified" /><span>Historical result verified on an objective medical / laboratory report (MOH GAC)</span></label>
@@ -1838,7 +1838,7 @@
       <label class="field-title" for="crclInput">Cockcroft–Gault creatinine clearance</label>
       <span class="pt-pill" id="crclBandPill">Not Entered</span>
     </div>
-    <input type="number" id="crclInput" max="250" step="any" placeholder="Enter verified CrCl manually if needed" />
+    <input type="number" id="crclInput" max="250" step="any" placeholder="Enter verified CrCl manually if needed" aria-describedby="crclError" />
     <div class="helper-note">Manual override: enter a verified CrCl from an external source if appropriate. A valid Cockcroft–Gault result is applied automatically when age, sex, weight and serum creatinine are available.</div>
     <div class="field-note" id="crclStaleNotice" role="status" hidden>Previous CrCl cleared because age, sex, weight or serum creatinine changed. Re-enter a verified value or recalculate Cockcroft–Gault before using renal-dose guidance.</div>
     <div class="error-text" id="crclError">Enter a valid CrCl between 1 and 250 mL/min, or leave blank until calculated.</div>
@@ -1851,11 +1851,11 @@
       <div class="grid-2">
         <div>
           <label class="mini-lbl" for="cgAge">Age (auto-synced from Patient demographics)</label>
-          <input type="number" id="cgAge" min="18" max="120" placeholder="Complete patient age" readonly />
+          <input type="number" id="cgAge" min="18" max="120" placeholder="Complete patient age" readonly aria-describedby="cgValidationMsg" />
         </div>
         <div>
           <label class="mini-lbl" for="cgSex">Sex (auto-synced from Patient demographics)</label>
-          <select id="cgSex" disabled>
+          <select id="cgSex" disabled aria-describedby="cgValidationMsg">
             <option value="">Select in Patient demographics</option>
             <option value="male">Male (1.00)</option>
             <option value="female">Female (0.85)</option>
@@ -1865,7 +1865,7 @@
       <div class="grid-2">
         <div>
           <label class="mini-lbl" for="cgWeight">Body weight entered (kg, 20–250)</label>
-          <input type="number" id="cgWeight" min="20" max="250" step="0.1" placeholder="kg" />
+          <input type="number" id="cgWeight" min="20" max="250" step="0.1" placeholder="kg" aria-describedby="cgValidationMsg" />
         </div>
         <div>
           <label class="mini-lbl" for="cgHeight">Height (cm; optional BMI check)</label>
@@ -1881,8 +1881,8 @@
       </div>
       <div style="margin-bottom: 10px;">
         <label class="mini-lbl" for="cgScr" id="cgScrLabel">Serum Creatinine (&mu;mol/L)</label>
-        <input type="number" id="cgScr" min="10" max="2000" step="1" placeholder="85" />
-        <div class="error-text" id="cgValidationMsg"></div>
+        <input type="number" id="cgScr" min="10" max="2000" step="1" placeholder="85" aria-describedby="cgValidationMsg" />
+        <div class="error-text" id="cgValidationMsg" role="status" aria-live="polite" aria-atomic="true"></div>
       </div>
       <div class="helper-note" id="cgBmiWarning" style="margin-bottom:8px;">Enter height if you want an obesity/BMI prompt. The calculator does not automatically select actual, ideal or adjusted body weight.</div>
       <div class="helper-note" style="margin-bottom:8px;">Cockcroft–Gault formula: [(140 &minus; Age) &times; entered body weight (kg)] / [72 &times; SCr(mg/dL)] (&times;0.85 if female). The calculator uses the entered weight without automatic adjustment. In obesity, oedema, ascites or fluid overload, confirm the appropriate weight scalar (actual, ideal or adjusted) against local clinical guidance before applying the result.</div>
@@ -3701,6 +3701,12 @@
       : "<strong>LDL-C remains above target despite the recorded maximised oral regimen.</strong> Seek individualised specialist / shared-care lipid clinic advice where clinically appropriate. Do not extrapolate ASCVD / FH PCSK9 thresholds to other risk groups.";
   }
 
+  function syncAriaInvalid(element, invalid) {
+    if (!element) return;
+    if (invalid) element.setAttribute("aria-invalid", "true");
+    else element.removeAttribute("aria-invalid");
+  }
+
   function calculateDLCN() {
     const historicalRaw = document.getElementById("fhUntreatedLdl").value.trim();
     const currentRaw = document.getElementById("ldlInput")?.value.trim() || "";
@@ -3746,6 +3752,7 @@
     const historicalValid = historicalRaw === "" || (Number.isFinite(historicalValue) && historicalValue >= 0 && historicalValue <= 20);
     const historicalError = document.getElementById("fhUntreatedLdlError");
     if (historicalError) historicalError.classList.toggle("show", !historicalValid);
+    syncAriaInvalid(document.getElementById("fhUntreatedLdl"), !historicalValid);
     if (!d.validUntreated) {
       result.textContent = "Invalid untreated LDL-C entry. Enter 0–20 mmol/L or leave blank.";
       pill.textContent = "Invalid DLCN input";
@@ -3843,6 +3850,7 @@
     const hasAnyInput = ageRaw !== "" || weightRaw !== "" || scrText !== "";
     if (!hasAnyInput) {
       if (errEl) { errEl.textContent = ""; errEl.classList.remove("show"); }
+      ["cgAge", "cgWeight", "cgScr", "cgSex", "sharedCurrentAge"].forEach((id) => syncAriaInvalid(document.getElementById(id), false));
       lastCalculatedCrclBand = null;
       document.getElementById("cgCalcOutput").textContent = "Calculated CrCl: — (enter age, weight & SCr)";
       return null;
@@ -3862,6 +3870,15 @@
 
     if (errors.length > 0) {
       if (errEl) { errEl.textContent = errors.join(" "); errEl.classList.add("show"); }
+      const invalidAge = ageRaw !== "" && (!Number.isInteger(age) || age < 18 || age > 120);
+      const invalidWeight = weightRaw !== "" && (!Number.isFinite(weight) || weight < 20 || weight > 250);
+      const invalidSex = sex !== "male" && sex !== "female";
+      const invalidScr = scrText !== "" && (!Number.isFinite(scrRaw) || scrRaw < minScr || scrRaw > maxScr);
+      syncAriaInvalid(document.getElementById("cgAge"), invalidAge);
+      syncAriaInvalid(document.getElementById("sharedCurrentAge"), invalidAge);
+      syncAriaInvalid(document.getElementById("cgWeight"), invalidWeight);
+      syncAriaInvalid(document.getElementById("cgScr"), invalidScr);
+      syncAriaInvalid(document.getElementById("cgSex"), invalidSex);
       lastCalculatedCrclBand = null;
       document.getElementById("cgCalcOutput").textContent = "Calculated CrCl: — (invalid input)";
       return null;
@@ -3871,12 +3888,14 @@
           Number.isFinite(weight) && weight >= 20 && weight <= 250 &&
           Number.isFinite(scrRaw) && scrRaw >= minScr && scrRaw <= maxScr)) {
       if (errEl) { errEl.textContent = ""; errEl.classList.remove("show"); }
+      ["cgAge", "cgWeight", "cgScr", "cgSex", "sharedCurrentAge"].forEach((id) => syncAriaInvalid(document.getElementById(id), false));
       lastCalculatedCrclBand = null;
       document.getElementById("cgCalcOutput").textContent = "Calculated CrCl: — (enter age, weight & SCr)";
       return null;
     }
 
     if (errEl) { errEl.textContent = ""; errEl.classList.remove("show"); }
+    ["cgAge", "cgWeight", "cgScr", "cgSex", "sharedCurrentAge"].forEach((id) => syncAriaInvalid(document.getElementById(id), false));
     const weightFraction = decimalToFraction(weightRaw);
     const scrFraction = decimalToFraction(scrText);
     if (!weightFraction || !scrFraction) {
@@ -3909,6 +3928,7 @@
       if (crclInput) crclInput.value = String(crcl);
       const crclError = document.getElementById("crclError");
       if (crclError) crclError.classList.remove("show");
+      syncAriaInvalid(crclInput, false);
       document.getElementById("cgCalcOutput").textContent = `Calculated CrCl: ${formatCrclDisplay(crcl, lastCalculatedCrclBand)} · automatically applied to renal-dose checks`;
     } else {
       document.getElementById("cgCalcOutput").textContent = `Calculated CrCl: ${formatCrclDisplay(crcl, lastCalculatedCrclBand)} · manual verified CrCl override remains active`;
@@ -4716,6 +4736,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     if (raw === "") {
       state.ldlMmol = null;
       err.classList.remove("show");
+      syncAriaInvalid(e.target, false);
       render();
       return;
     }
@@ -4723,9 +4744,11 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     if (!Number.isFinite(v) || v < 0.2 || v > 20) {
       state.ldlMmol = NaN;
       err.classList.add("show");
+      syncAriaInvalid(e.target, true);
     } else {
       state.ldlMmol = v;
       err.classList.remove("show");
+      syncAriaInvalid(e.target, false);
       if (v > 4.9 && (ldlTreatmentStatus === "untreated" || ldlTreatmentStatus === "treated")) {
         refreshFhDisclosureForClinicalInput();
       }
@@ -4745,6 +4768,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       state.crclSource = null;
       state.crclExact = null;
       err.classList.remove("show");
+      syncAriaInvalid(e.target, false);
       render();
       return;
     }
@@ -4756,6 +4780,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       state.crclSource = null;
       state.crclExact = null;
       err.classList.add("show");
+      syncAriaInvalid(e.target, true);
     } else {
       state.crcl = v;
       state.crclBand = exactBand;
