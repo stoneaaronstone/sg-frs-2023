@@ -2446,8 +2446,9 @@
 
   function pitavastatinDoseOptionsForCrCl(crcl, exactCrcl = null) {
     const band = getPitavastatinCrclBand(crcl, exactCrcl);
-    if (band === "unassessed") return ["1 mg once daily","2 mg once daily","4 mg once daily (only if CrCl >60 mL/min)"];
-    if (band === "invalid" || band === "lt15") return [];
+    if (band === "unassessed") return ["1 mg once daily","2 mg once daily","4 mg once daily (renal status unassessed; verify before prescribing)"];
+    if (band === "invalid") return [];
+    if (band === "lt15") return ["1 mg once daily","2 mg once daily","4 mg once daily (CrCl below ACE band; verify GFR / product information)"];
     if (band === "15to60") return ["1 mg once daily","2 mg once daily"];
     return ["1 mg once daily","2 mg once daily","4 mg once daily"];
   }
@@ -2630,10 +2631,11 @@
     const crclExact = state.crclExact || decimalToFraction(String(state.crcl));
     const pitavaBelow15 = crclValid && compareFractionToInteger(crclExact, 15) < 0;
     const pitavaAtOrBelow60 = crclValid && compareFractionToInteger(crclExact, 60) <= 0;
-    const pitavaOutsideAceRange = pitava && pitavaBelow15;
     const pitavaRenalDoseBand = pitava && !pitavaBelow15 && pitavaAtOrBelow60;
+    // CrCl below 15 is outside the ACE table, not a stated contraindication.
+    // Keep options available at clinician discretion and show a product-specific caveat.
     // The shared calculator is placed contextually by updateCrclContext().
-    doseCard.hidden = !drug || pitavaOutsideAceRange;
+    doseCard.hidden = !drug;
 
     let doses = drug ? (STATIN_DOSE_OPTIONS[currentStatinIntensity]?.[drug] || []) : [];
     if (pitava) doses = pitavastatinDoseOptionsForCrCl(crclValid ? state.crcl : null, crclValid ? crclExact : null);
@@ -2803,8 +2805,8 @@
           currentRegimenSafety = "<strong>Current pitavastatin regimen:</strong> CrCl has not been entered, so renal-dose eligibility has not been assessed. The usual dose options remain available at clinician discretion without applying a renal restriction; verify renal function where possible before prescribing. At CrCl 15–60 mL/min, start 1 mg/day and do not exceed 2 mg/day; below 15 mL/min, the dose is outside the ACE Supplement 1 band. A 4 mg dose should only be used when CrCl is confirmed above 60 mL/min.";
           renalClass = "pending";
         } else if (currentPitavastatinBand === "lt15") {
-          currentRegimenSafety = "<strong>Current pitavastatin regimen:</strong> CrCl &lt;15 mL/min is outside the ACE Supplement 1 dosing band. Verify current product information and seek clinical/pharmacy advice.";
-          renalClass = "danger";
+          currentRegimenSafety = "<strong>Current pitavastatin regimen:</strong> CrCl &lt;15 mL/min is outside the ACE Supplement 1 dosing band, but is not a stated contraindication. No CrCl-based dose cap is inferred; verify the product-specific GFR guidance and exact renal metric before prescribing, with specialist / pharmacy input where appropriate.";
+          renalClass = "warn";
         } else if (currentPitavastatinBand === "15to60" && Number.isFinite(currentDoseMg) && currentDoseMg > 2) {
           currentRegimenSafety = "<strong>Current pitavastatin regimen (" + currentDoseText + "): exceeds the ACE renal dose maximum.</strong> At CrCl 15–60 mL/min, start 1 mg/day and do not exceed 2 mg/day.";
           renalClass = "danger";
@@ -2879,7 +2881,7 @@
     else if (pitava && !crclValid) { doseStatus.textContent = "CrCl not entered: dose options remain available without applying renal restrictions, at clinician discretion. The 4 mg option should only be used if CrCl is confirmed above 60 mL/min; at CrCl 15–60 mL/min, the ACE maximum is 2 mg/day. Verify the product-specific renal metric before prescribing."; dosePill.textContent = "Renal function not entered"; }
     else if ((prava || lova) && !crclValid) { doseStatus.textContent = "CrCl not entered. Dose options remain available without applying renal restrictions, at clinician discretion. If impairment is known or suspected, verify renal function and review the agent-specific caution above."; dosePill.textContent = "Renal function not entered"; }
     else if (rosu && state.crclBand === "lt30") { doseStatus.textContent = "Contraindicated: ACE Supplement 1 lists rosuvastatin as contraindicated at CrCl below 30 mL/min. No dose options are offered."; dosePill.textContent = "Contraindicated"; }
-    else if (pitavaOutsideAceRange) { doseStatus.textContent = "CrCl below 15 mL/min is below the ACE pitavastatin dosing band. Verify current product information; no dose options are offered."; dosePill.textContent = "Review required"; }
+    else if (pitava && crclValid && state.crclBand === "lt15") { doseStatus.textContent = "CrCl below 15 mL/min is outside the ACE 15–60 mL/min dosing band, but is not an ACE-stated contraindication. Usual dose options remain available at clinician discretion; the Singapore product information uses GFR, which must not be inferred from CrCl. Verify product-specific renal guidance and consider specialist input."; dosePill.textContent = "Product-specific review"; }
     else if (interactionRule.blocked) { doseStatus.textContent = "Do not proceed with this statin–medicine combination. Select an alternative statin or resolve the interacting medicine and recheck current product information."; dosePill.textContent = "Interaction block"; }
     else if (interactionRule.maxDoseMg !== null && doses.length === 0) { doseStatus.textContent = "No dose in the recommended shortlist is within the interaction-related maximum of " + interactionRule.maxDoseMg + " mg/day. Select an alternative statin or review the interacting medicine."; dosePill.textContent = "Dose limit — no safe option"; }
     else if (interactionRule.maxDoseMg !== null) { doseStatus.textContent = "Interaction-related dose limit: maximum " + interactionRule.maxDoseMg + " mg/day. " + interactionRule.notes.join(" "); dosePill.textContent = "Interaction dose cap"; }
@@ -3447,16 +3449,13 @@
         // Continue the usual clinician-selected titration pathway. Missing CrCl
         // is surfaced as a caveat in the recommendation, not used as a blocker.
       }
-      if (pitavastatinRenalBand === "lt15") {
-        decisionOutput.innerHTML = "<strong>Pitavastatin dose review required:</strong> CrCl below 15 mL/min is outside the ACE Supplement 1 dosing band (15–60 mL/min). The current Singapore Livalo product information separately uses GFR 15–29 mL/min/1.73m² for a 1 mg starting dose and 2 mg maximum; do not infer eGFR from CrCl. No automatic titration is suggested.";
-        return;
-      }
       if (pitavastatinRenalBand === "15to60") {
         maxDose = 2;
         safetyCeiling = 2;
       }
     }
     const pitavastatinCrclUnassessed = statin === "pitavastatin" && (!Number.isFinite(renalCrcl) || renalCrcl <= 0 || !renalBand);
+    const pitavastatinCrclOutsideAceBand = statin === "pitavastatin" && renalBand === "lt15";
     if (statin === "none") {
       if (ezetimibe) {
         decisionOutput.innerHTML = "<strong>Ezetimibe monotherapy is recorded; this is not the same as no lipid-lowering therapy.</strong> ACE reserves ezetimibe monotherapy for a minority unable to tolerate even the lowest statin dose, after systematic assessment. Confirm the statin history, adherence and tolerability before deciding the next step.";
@@ -3609,7 +3608,7 @@
         if (!renalBand) strategy.innerHTML += " <strong>Renal caveat:</strong> CrCl has not been assessed; this option is shown at clinician discretion without applying a renal restriction. Verify renal function before prescribing where relevant (CrCl 30–59 mL/min: maximum 20 mg/day; CrCl <30 mL/min: contraindicated).";
       }
       optionsCard.hidden = false;
-      decisionOutput.innerHTML = "<strong>LDL-C remains above target despite treatment.</strong> The recorded statin dose is below the app's usual dose ceiling. Check adherence, tolerability, renal / hepatic function and interactions before titration." + (pitavastatinCrclUnassessed ? " CrCl has not been entered, so renal-dose adjustment has not been assessed; ACE Supplement 1 limits pitavastatin to 2 mg/day at CrCl 15–60 mL/min." : "");
+      decisionOutput.innerHTML = "<strong>LDL-C remains above target despite treatment.</strong> The recorded statin dose is below the app's usual dose ceiling. Check adherence, tolerability, renal / hepatic function and interactions before titration." + (pitavastatinCrclUnassessed ? " CrCl has not been entered, so renal-dose adjustment has not been assessed; ACE Supplement 1 limits pitavastatin to 2 mg/day at CrCl 15–60 mL/min." : "") + (pitavastatinCrclOutsideAceBand ? " CrCl below 15 mL/min is outside the ACE Supplement 1 dosing band, but is not stated as a pitavastatin contraindication. This recommendation is shown at clinician discretion without applying a CrCl-based dose cap. The Singapore product information uses GFR 15–29 mL/min/1.73m² and haemodialysis criteria; do not infer eGFR from CrCl. Verify the exact product and renal metric, with specialist / pharmacy input where appropriate." : "");
       return;
     }
     if (!ezetimibe) {

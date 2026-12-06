@@ -1938,8 +1938,9 @@ test("pitavastatin CrCl 15–29 mL/min remains within the ACE 15–60 renal dosi
     assert.doesNotMatch(result.ldlDecisionOutput.innerHTML, /outside the ACE Supplement 1 dosing band/i);
   }
   const belowBand = evaluate(14.999);
+  assert.doesNotMatch(belowBand.ldlDecisionOutput.innerHTML, /dose review required/);
+  assert.match(belowBand.treatmentStrategyOutput.innerHTML, /increase pitavastatin from 1 mg to 2 mg/i);
   assert.match(belowBand.ldlDecisionOutput.innerHTML, /CrCl below 15 mL\/min is outside the ACE Supplement 1 dosing band/);
-  assert.doesNotMatch(belowBand.treatmentStrategyOutput.innerHTML, /increase pitavastatin/i);
 });
 
 test("v1.9 pitavastatin optimisation respects the ACE renal dose ceiling", () => {
@@ -2152,14 +2153,14 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
   assert.match(inlineScript, /lovastatin: 80/);
   assert.match(inlineScript, /const statinNeedsCrcl = renalRelevantStatins\.has\(drug\) \|\| renalRelevantStatins\.has\(current\)/);
   assert.match(inlineScript, /\["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"\]/);
-  assert.match(inlineScript, /const pitavaBelow15 = crclValid && compareFractionToInteger\(crclExact, 15\) < 0[\s\S]*?const pitavaOutsideAceRange = pitava && pitavaBelow15/);
+  assert.match(inlineScript, /const pitavaBelow15 = crclValid && compareFractionToInteger\(crclExact, 15\) < 0[\s\S]*?const pitavaRenalDoseBand = pitava && !pitavaBelow15 && pitavaAtOrBelow60/);
 });
 
 test("pitavastatin dose options follow the ACE CrCl 15–60 mL/min band inclusively", () => {
   const { functions } = loadFunctions(["decimalToFraction", "compareFractionToInteger", "pitavastatinDoseOptionsForCrCl"]);
   const options = (value) => JSON.stringify(functions.pitavastatinDoseOptionsForCrCl(value));
   assert.equal(options(null), JSON.stringify(["1 mg once daily", "2 mg once daily", "4 mg once daily (only if CrCl >60 mL/min)"]));
-  assert.equal(options(14.999), "[]");
+  assert.equal(options(14.999), JSON.stringify(["1 mg once daily", "2 mg once daily", "4 mg once daily (CrCl below ACE band; verify GFR / product information)"]));
   assert.equal(options(15), JSON.stringify(["1 mg once daily", "2 mg once daily"]));
   assert.equal(options(29.999), JSON.stringify(["1 mg once daily", "2 mg once daily"]));
   assert.equal(options(60), JSON.stringify(["1 mg once daily", "2 mg once daily"]));
@@ -2708,8 +2709,8 @@ test("rosuvastatin dose options require verified CrCl and enforce renal boundari
   assert.match(inlineScript, /maintain routinely up to 20 mg/);
   assert.match(inlineScript, /doses above 20 mg require caution and specialist-led individualisation/);
   assert.ok(inlineScript.includes('rosuvastatin:["20 mg once daily","40 mg once daily (high-intensity)'));
-  assert.match(inlineScript, /const pitavaBelow15 = crclValid && compareFractionToInteger\(crclExact, 15\) < 0[\s\S]*?const pitavaOutsideAceRange = pitava && pitavaBelow15/);
-  assert.match(inlineScript, /doseCard\.hidden = !drug \|\| pitavaOutsideAceRange/);
+  assert.match(inlineScript, /const pitavaBelow15 = crclValid && compareFractionToInteger\(crclExact, 15\) < 0[\s\S]*?const pitavaRenalDoseBand = pitava && !pitavaBelow15 && pitavaAtOrBelow60/);
+  assert.match(inlineScript, /doseCard\.hidden = !drug/);
   assert.doesNotMatch(inlineScript, /rosu && crclValid && state\.crclBand === "lt30"[^;]*doseCard\.hidden/);
   assert.match(inlineScript, /CrCl not entered: dose options remain available without applying renal restrictions/);
   assert.match(inlineScript, /No rosuvastatin dose options are offered/);
@@ -2743,7 +2744,7 @@ test("rosuvastatin dose selector remains available when CrCl is unassessed", () 
 });
 
 test("proposed rosuvastatin retains unassessed options and enforces known renal contraindication and dose cap", () => {
-  assert.match(inlineScript, /const pitavaBelow15 = crclValid && compareFractionToInteger\(crclExact, 15\) < 0[\s\S]*?const pitavaOutsideAceRange = pitava && pitavaBelow15/);
+  assert.match(inlineScript, /const pitavaBelow15 = crclValid && compareFractionToInteger\(crclExact, 15\) < 0[\s\S]*?const pitavaRenalDoseBand = pitava && !pitavaBelow15 && pitavaAtOrBelow60/);
   assert.doesNotMatch(inlineScript, /renalBlocked/);
   assert.match(inlineScript, /if \(rosu && crclValid && state\.crclBand === "lt30"\)/);
   assert.match(inlineScript, /else if \(rosu && crclValid && state\.crclBand === "30to59"\)/);
@@ -3508,6 +3509,7 @@ test("pitavastatin optimisation honours exact CrCl values when Number rounding c
 
   const justBelow15 = evaluate(15, "14.9999999999999999", 1);
   assert.match(justBelow15.ldlDecisionOutput.innerHTML, /CrCl below 15 mL\/min is outside the ACE Supplement 1 dosing band/i);
+  assert.match(justBelow15.ldlDecisionOutput.innerHTML, /shown at clinician discretion without applying a CrCl-based dose cap/i);
 
   const exactly60 = evaluate(60, "60", 2);
   assert.doesNotMatch(exactly60.treatmentStrategyOutput.innerHTML, /increase pitavastatin from 2 mg to 4 mg/i);
