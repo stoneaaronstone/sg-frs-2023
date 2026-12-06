@@ -3811,8 +3811,8 @@ test("renderUnsafe receives active exclusion flags for the copied clinical summa
   assert.match(exclusionRenderer, /return activeExcls/);
 });
 
-test("BP treatment status uses the same field-title typography as systolic BP", () => {
-  assert.match(html, /<label class="field-title" for="sbpSelect">7\. Systolic Blood Pressure<\/label>/);
-  assert.match(html, /<div class="field-title" id="bpTreatmentLabel">BP treatment status<\/div>/);
-  assert.doesNotMatch(html, /class="bp-control-label" id="bpTreatmentLabel"/);
+test("systolic BP range prompt uses consistent secondary form-label typography", () => {
+  assert.match(html, /<label class="bp-control-label" for="sbpSelect">Systolic BP range \\(mmHg\\)<\\/label>/);
+  assert.match(html, /\\.bp-control-label \\{ display: block; margin: 0 0 6px; font-size: 0\\.78rem; line-height: 1\\.35; font-weight: 600; color: var\\(--muted\\); \\}/);
+  assert.match(html, /<div class="field-title" id="bpTreatmentLabel">BP treatment status<\\/div>/);
 });
