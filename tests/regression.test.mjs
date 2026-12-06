@@ -34,6 +34,7 @@ const statinIntensityModule = readFileSync(path.join(root, "src/statin-intensity
 const aceLipidTargetsModule = readFileSync(path.join(root, "src/ace-lipid-targets.js"), "utf8");
 const triglycerideAssessmentModule = readFileSync(path.join(root, "src/triglyceride-assessment.js"), "utf8");
 const fhDisclosureStateModule = readFileSync(path.join(root, "src/fh-disclosure-state.js"), "utf8");
+const clinicalNumberFormattingModule = readFileSync(path.join(root, "src/clinical-number-formatting.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -104,7 +105,7 @@ function loadFunctions(names, globals = {}) {
   vm.runInContext(triglycerideAssessmentModule, triglycerideAssessmentContext);
   const fhDisclosureStateContext = vm.createContext({});
   vm.runInContext(fhDisclosureStateModule, fhDisclosureStateContext);
-  const context = vm.createContext({ SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
+  const context = vm.createContext({ SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ClinicalNumberFormatting: (() => { const c = vm.createContext({}); vm.runInContext(clinicalNumberFormattingModule, c); return c.ClinicalNumberFormatting; })(), StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
   const declarations = ordered.map(extractFunction).join("\n");
   const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
@@ -269,9 +270,9 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v50"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v51"'));
   assert.ok(sw.includes('"./index.html", "./src/sg-frs-calculator.js"'));
-  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/fh-disclosure-state.js", "./src/theme-appearance.js", "./manifest.json'));
+  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/fh-disclosure-state.js", "./src/theme-appearance.js", "./src/clinical-number-formatting.js", "./manifest.json'));
 });
 
 test("FH pathway explains specialist referral, GAC genetic-testing criteria and cascade testing", () => {
@@ -1110,7 +1111,7 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.ok(privacyHtml.includes('api.qrserver.com'));
   assert.ok(sw.includes('Application version: v1.9.4'));
   assert.ok(sw.includes('Service worker version: v48'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v50"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v51"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -3145,6 +3146,28 @@ test("theme appearance resolver preserves system, light and dark selection", () 
 });
 
 
+test("clinical number formatting module loads before the app and is precached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/clinical-number-formatting.js"') < html.indexOf("function formatClinicalNumber("));
+  assert.match(clinicalNumberFormattingModule, /root\.ClinicalNumberFormatting = Object\.freeze/);
+  assert.ok(sw.includes('"./src/clinical-number-formatting.js"'));
+  assert.ok(sw.indexOf("const STATIC_ASSET_URLS") < sw.indexOf('"./src/clinical-number-formatting.js"', sw.indexOf("const STATIC_ASSET_URLS")));
+});
+
+test("clinical number formatting preserves finite-number and invalid-value display semantics", () => {
+  const context = vm.createContext({});
+  vm.runInContext(clinicalNumberFormattingModule, context);
+  const format = context.ClinicalNumberFormatting.formatClinicalNumber;
+  assert.equal(format(4.9), "4.9");
+  assert.equal(format(5.0), "5");
+  assert.equal(format(0), "0");
+  assert.equal(format(-2.5), "-2.5");
+  assert.equal(format(Number.NaN), "Invalid");
+  assert.equal(format(Number.POSITIVE_INFINITY), "Invalid");
+  assert.equal(format("4.9"), "Invalid");
+  assert.equal(format(null), "Invalid");
+  assert.match(inlineScript, /return ClinicalNumberFormatting\.formatClinicalNumber\(\.\.\.args\)/);
+});
+
 // Preview deployment regression coverage
 test("v1.9 preview literal getElementById references resolve to preview DOM elements", () => {
   const previewScript = [...preview19Html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
@@ -3261,7 +3284,7 @@ test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\) \|\| fhExpanded\)/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.4"/);
-  assert.match(sw, /sg-frs-2023-v50/);
+  assert.match(sw, /sg-frs-2023-v51/);
 });
 
 
@@ -3290,7 +3313,7 @@ test("v1.9.4 does not display default SG-FRS component points before the full sc
   assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
   assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
   assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
-  assert.match(sw, /sg-frs-2023-v50/);
+  assert.match(sw, /sg-frs-2023-v51/);
 });
 
 
@@ -3308,7 +3331,7 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.11");
   assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.11");
   assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.11");
-  assert.match(sw, /sg-frs-2023-v50/);
+  assert.match(sw, /sg-frs-2023-v51/);
   assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
   assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
 });

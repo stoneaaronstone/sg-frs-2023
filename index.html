@@ -44,6 +44,7 @@
   </script>
   <link rel="manifest" href="./manifest.json?v=1.9.11" />
   <script src="./src/theme-appearance.js"></script>
+  <script src="./src/clinical-number-formatting.js"></script>
   <script>
     // Apply the saved theme before styles render to avoid a light/dark flash.
     (function () {
@@ -2663,9 +2664,8 @@
     updateCrclContext();
   }
 
-  function formatClinicalNumber(value) {
-    if (!Number.isFinite(value)) return "Invalid";
-    return String(Number(value));
+  function formatClinicalNumber(...args) {
+    return ClinicalNumberFormatting.formatClinicalNumber(...args);
   }
 
   function updateLdlFhAlert(ldl) {
