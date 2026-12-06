@@ -150,7 +150,7 @@ test("SG-FRS scoring module loads before the app and is precached for offline us
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
   assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v45"'));
   assert.ok(sw.includes('"./index.html", "./src/sg-frs-calculator.js"'));
-  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./manifest.json'));
+  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./manifest.json'));
 });
 
 test("FH pathway explains specialist referral, GAC genetic-testing criteria and cascade testing", () => {
