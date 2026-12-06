@@ -1969,6 +1969,7 @@
 <script src="./src/statin-intensity.js"></script>
 <script src="./src/ace-lipid-targets.js"></script>
 <script src="./src/triglyceride-assessment.js"></script>
+<script src="./src/fh-disclosure-state.js"></script>
 <script>
   const SG_FRS_2023_DATA = window.SGFRSCalculator.data;
   const calculateSgFrsAssessment = window.SGFRSCalculator.calculateSgFrsAssessment;
@@ -2073,11 +2074,8 @@
 
   const fmtPts = (n) => (n > 0 ? `+${n} pt${n === 1 ? "" : "s"}` : `${n} pt${Math.abs(n) === 1 ? "" : "s"}`);
 
-  function resolveFhExpanded(autoTriggered, independentlyConfirmed, manualOverride) {
-    // Confirmed FH activates management, not diagnostic DLCN disclosure.
-    // An explicit clinician interaction with the disclosure control takes precedence.
-    if (manualOverride !== null) return Boolean(manualOverride);
-    return Boolean(autoTriggered && !independentlyConfirmed);
+  function resolveFhExpanded(...args) {
+    return FhDisclosureState.resolveFhExpanded(...args);
   }
 
   function syncFhExpandedState() {

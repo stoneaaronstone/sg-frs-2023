@@ -33,6 +33,7 @@ const statinInteractionModule = readFileSync(path.join(root, "src/statin-interac
 const statinIntensityModule = readFileSync(path.join(root, "src/statin-intensity.js"), "utf8");
 const aceLipidTargetsModule = readFileSync(path.join(root, "src/ace-lipid-targets.js"), "utf8");
 const triglycerideAssessmentModule = readFileSync(path.join(root, "src/triglyceride-assessment.js"), "utf8");
+const fhDisclosureStateModule = readFileSync(path.join(root, "src/fh-disclosure-state.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -99,7 +100,9 @@ function loadFunctions(names, globals = {}) {
   vm.runInContext(aceLipidTargetsModule, aceLipidTargetsContext);
   const triglycerideAssessmentContext = vm.createContext({});
   vm.runInContext(triglycerideAssessmentModule, triglycerideAssessmentContext);
-  const context = vm.createContext({ ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
+  const fhDisclosureStateContext = vm.createContext({});
+  vm.runInContext(fhDisclosureStateModule, fhDisclosureStateContext);
+  const context = vm.createContext({ FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
   const declarations = ordered.map(extractFunction).join("\n");
   const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
@@ -181,6 +184,29 @@ test("ACE lipid target module loads before the app and is precached for offline 
   assert.ok(sw.includes('"./src/ace-lipid-targets.js"'));
 });
 
+test("FH disclosure state module loads before the app and is precached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/fh-disclosure-state.js"') < html.indexOf("function syncFhExpandedState"));
+  assert.match(fhDisclosureStateModule, /root\.FhDisclosureState = Object\.freeze/);
+  assert.ok(sw.includes('"./src/fh-disclosure-state.js"'));
+  assert.ok(sw.indexOf('const STATIC_ASSET_URLS') < sw.indexOf('"./src/fh-disclosure-state.js"', sw.indexOf('const STATIC_ASSET_URLS')));
+});
+
+test("FH disclosure state preserves clinician override and automatic expansion precedence", () => {
+  const context = vm.createContext({});
+  vm.runInContext(fhDisclosureStateModule, context);
+  const resolve = context.FhDisclosureState.resolveFhExpanded;
+  assert.equal(resolve(false, false, null), false);
+  assert.equal(resolve(true, false, null), true);
+  assert.equal(resolve(true, true, null), false);
+  assert.equal(resolve(false, true, null), false);
+  assert.equal(resolve(true, false, true), true);
+  assert.equal(resolve(false, false, true), true);
+  assert.equal(resolve(true, false, false), false);
+  assert.equal(resolve(false, false, false), false);
+  assert.equal(resolve(true, false, undefined), false);
+  assert.equal(resolve(true, false, 1), true);
+});
+
 test("Triglyceride classification module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/triglyceride-assessment.js"') < html.indexOf("function updateTriglycerideDecision"));
   assert.match(triglycerideAssessmentModule, /root\.TriglycerideAssessment = Object\.freeze/);
@@ -219,7 +245,7 @@ test("SG-FRS scoring module loads before the app and is precached for offline us
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
   assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v49"'));
   assert.ok(sw.includes('"./index.html", "./src/sg-frs-calculator.js"'));
-  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./manifest.json'));
+  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/fh-disclosure-state.js", "./manifest.json'));
 });
 
 test("FH pathway explains specialist referral, GAC genetic-testing criteria and cascade testing", () => {
