@@ -3,14 +3,14 @@
 **Target:** WCAG 2.2 Level AA  
 **Review date:** 6 December 2026  
 **Reviewed repository commit:** `b795cab017f85ddb22be11759963228919834a0c`  
-**Application source:** unchanged from deployed v1.9.4 application code commit `251c8451de376c368d57f6896c9c8b5386d0a591`  
+**Clinical calculation baseline:** v1.9.4 application code commit `251c8451de376c368d57f6896c9c8b5386d0a591`; **current UI/source revision:** `b795cab017f85ddb22be11759963228919834a0c` (includes PR #14 CrCl disclosure changes)  
 **Status:** Updated source-level review and manual test protocol; **not a completed manual audit, conformance assessment or certification**.
 
 ## 1. Scope and method
 
 This review examined the current `index.html` markup and CSS for semantic structure, labels, landmarks, dynamic status messages, keyboard-focus styling, responsive controls, motion preferences and representative colour tokens. It also checked the existing automated tests and Chromium smoke-test scope.
 
-This is not a complete WCAG 2.2 audit. An axe-core Playwright scan has now been added on a candidate branch (PR #12); it covers the initial page, TG fibrate decision and Share dialog. No screen-reader session, full keyboard-only session, colour-vision simulation, browser zoom/reflow test or assistive-technology compatibility test has yet been recorded. Colour calculations below apply only to representative pairs, not every component, state or dark-theme combination.
+This is not a complete WCAG 2.2 audit. The merged axe-core Playwright scan (PR #12) covers the initial page, TG fibrate decision and Share dialog. No screen-reader session, full keyboard-only session, colour-vision simulation, browser zoom/reflow test or assistive-technology compatibility test has yet been recorded. Colour calculations below apply only to representative pairs, not every component, state or dark-theme combination.
 
 ## 2. Positive findings
 
@@ -63,7 +63,7 @@ The current `main` markup was re-inspected after PR #12 and PR #14 merged. This 
 
 ## 6. Acceptance plan
 
-1. Merge and retain the skip link, focus-visible styling, semantic headings and endpoint-note contrast correction after review.
+1. Retain the merged skip link, focus-visible styling, semantic headings and endpoint-note contrast correction; verify their behaviour manually.
 2. Review and resolve all critical/serious axe findings rather than suppressing them without justification.
 3. Review heading hierarchy and validation announcements with a screen reader.
 4. Manually test keyboard-only navigation, focus order, focus visibility, dialog focus management and conditional disclosures.
@@ -86,7 +86,7 @@ The current `main` markup was re-inspected after PR #12 and PR #14 merged. This 
 
 ## 8. Conclusion
 
-The current implementation contains useful accessibility foundations, but the evidence is insufficient to claim WCAG 2.2 AA conformance. A preliminary source review has identified concrete work items. Conformance should only be claimed after automated and manual testing has been completed and documented against the deployed candidate.
+The current implementation contains useful accessibility foundations, but the evidence is insufficient to claim WCAG 2.2 AA conformance. A source-level review has identified concrete work items. Conformance should only be claimed after automated and manual testing has been completed and documented against the deployed revision.
 
 
 **Current source revision:** `b795cab017f85ddb22be11759963228919834a0c` (PR #14 merge). The automated axe result cited above is still the recorded PR #12 run, not a fresh scan of every state in the current revision.
