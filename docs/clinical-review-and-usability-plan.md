@@ -1,8 +1,10 @@
-# Independent clinical review and real-world usability plan
+# Deferred independent clinical review and future adoption / usability plan
 
-**Purpose:** Obtain independent clinical review and practical user feedback before making stronger claims about clinical readiness.
+**Status:** Deferred by project owner; this plan is retained for a future adoption/review phase. Current exploratory checks on Android, iPadOS and Windows are not exhaustive and do not rule out defects. Do not claim formal clinical review, validation or usability acceptance until a defined period of future adoption/use, structured feedback, independent review and governance approval have occurred.
 
 ## 1. What this plan is for
+
+The project owner has chosen to defer independent clinical/pharmacist review and structured real-world desktop/mobile acceptance for now, and to complete engineering, accessibility and documentation work first. The owner's prior exploratory use across Android, iPadOS and Windows may be recorded as informal feedback only; device/browser versions, test scripts and tested commit were not captured. This is not a completed acceptance matrix.
 
 The maintainer's source review and automated tests are not independent clinical validation. The next evidence should come from clinicians and pharmacists who were not responsible for implementing the relevant code, using synthetic scenarios and the deployed candidate build.
 
@@ -88,7 +90,11 @@ Use the repository's [Clinical feedback or bug report issue form](https://github
 
 Never include patient names, NRIC/FIN, dates of birth, medical-record numbers, identifiable screenshots, records, credentials or confidential institutional information. Public GitHub issues are visible to everyone.
 
-## 7. Review record
+## 7. Future adoption and post-deployment monitoring
+
+Before making claims that the application is properly reviewed or validated, establish an intended-use and governance framework, then collect structured feedback during an appropriate future period of adoption/use. Track software version, user role, context of use, feedback, errors, near misses, workarounds, accessibility barriers and clinical concerns. Do not collect patient-identifiable information in public channels. Review the accumulated evidence with independent clinical/pharmacy stakeholders and the responsible governance owner. Adoption is not proof of safety; it is one source of post-deployment evidence.
+
+## 8. Review record
 
 | Field | Record |
 |---|---|
