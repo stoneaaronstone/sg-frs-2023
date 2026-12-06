@@ -2139,7 +2139,7 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
   assert.match(inlineScript, /const pitavaRenalDoseBand = pitava && !pitavaBelow15 && pitavaAtOrBelow60/);
   assert.match(inlineScript, /maximum 2 mg once daily/);
   assert.match(inlineScript, /CrCl 15–60 mL\/min/);
-  assert.match(inlineScript, /CrCl &lt;15 mL\/min is below the ACE Supplement 1 dosing band/);
+  assert.match(inlineScript, /CrCl below 15 mL\/min is outside the ACE 15–60 mL\/min dosing band, but is not a stated contraindication/);
   assert.match(inlineScript, /no numeric CrCl threshold is specified/);
   assert.match(inlineScript, /assess renal impairment clinically/i);
   assert.match(inlineScript, /CrCl is not below 30 mL\/min/);
