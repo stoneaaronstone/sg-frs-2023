@@ -2671,7 +2671,7 @@ test("rosuvastatin intensity options remain available but doses above 20 mg requ
   assert.match(inlineScript, /Confirm CrCl ≥60 mL\/min before considering 40 mg/);
   assert.match(inlineScript, /No rosuvastatin dose options are offered/);
   assert.match(inlineScript, /No CrCl entered: do not force renal testing or block the intensity pathway/);
-  assert.match(inlineScript, /maxima = \{[^}]*rosuvastatin: 20/);
+  assert.match(inlineScript, /const maxima = \{[^}]*rosuvastatin: 20/);
 });
 
 test("workflow navigation and body banners use one linear numbering sequence", () => {
