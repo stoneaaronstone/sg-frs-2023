@@ -40,6 +40,22 @@ try {
 
   await scan(page, "initial application");
 
+  await page.locator("#ldlInput").fill("0.1");
+  await page.locator("#ldlError.show").waitFor({ state: "visible" });
+  assert.equal(await page.locator("#ldlInput").getAttribute("aria-invalid"), "true");
+  await scan(page, "LDL-C validation error");
+  await page.locator("#resetBtn").click();
+  await page.locator("#themeToggleBtn").click();
+  await page.locator("#themeToggleBtn").click();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+  await scan(page, "dark theme initial application");
+  const tierBadge = page.locator("#tierBadge");
+  for (const tier of ["badge-low", "badge-borderline", "badge-intermediate", "badge-high"]) {
+    await tierBadge.evaluate((element, className) => { element.className = `badge ${className}`; }, tier);
+    await scan(page, `dark theme ${tier} contrast`);
+  }
+  await page.locator("#resetBtn").click();
+
   await page.locator("#tgInput").fill("5.2");
   await page.locator("#tgSecondaryReviewed").check();
   await page.locator("#tgFibrateChoice").waitFor({ state: "visible" });

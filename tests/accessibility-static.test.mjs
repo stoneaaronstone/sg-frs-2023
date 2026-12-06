@@ -22,3 +22,46 @@ test("interactive controls have an authored global focus-visible indicator", () 
   assert.match(html, /:where\(a, button, input, select, textarea, summary, \[tabindex\]\):focus-visible\s*\{[\s\S]*?outline:\s*3px solid var\(--accent\)/);
   assert.match(html, /\.skip-link:focus\s*\{\s*transform:\s*translateY\(0\)/);
 });
+
+
+test("validation errors are programmatically associated with their fields", () => {
+  assert.match(html, /id="ldlInput"[^>]*min="0\.2"/);
+  assert.match(html, /id="fhUntreatedLdl"[^>]*min="0"/);
+  assert.match(html, /id="crclInput"[^>]*max="250"/);
+  for (const id of ["ldlError", "fhUntreatedLdlError", "crclError"]) {
+    assert.match(html, new RegExp(`id="${id}" role="status" aria-live="polite" aria-atomic="true"`));
+  }
+  assert.match(html, /id="cgValidationMsg" role="status" aria-live="polite" aria-atomic="true"/);
+  for (const id of ["cgAge", "cgWeight", "cgScr", "cgSex"]) {
+    assert.match(html, new RegExp(`(?:id="${id}"[^>]*aria-describedby="cgValidationMsg"|aria-describedby="cgValidationMsg"[^>]*id="${id}")`));
+  }
+  assert.match(html, /id="sexGroup"[^>]*aria-describedby="cgValidationMsg"/);
+  assert.match(html, /function syncAriaInvalid\(element, invalid\)/);
+  assert.match(html, /function syncErrorDescription\(element, descriptionId, include\)/);
+  assert.match(html, /syncErrorDescription\(e\.target, "ldlError", true\)/);
+  assert.match(html, /syncAriaInvalid\(e\.target, true\)/);
+});
+
+
+test("dark-theme low-risk badge uses a contrast-safe foreground/background pair", () => {
+  assert.match(html, /html\[data-theme="dark"\][\s\S]*?--low:\s*#047857;/);
+});
+
+test("shared age validation is visible and programmatically associated", () => {
+  assert.match(html, /id="sharedCurrentAge"[^>]*max="120"/);
+  assert.match(html, /syncErrorDescription\(input, "sharedAgeError", invalid\)/);
+  assert.match(html, /id="sharedAgeError" role="status" aria-live="polite" aria-atomic="true"/);
+  assert.match(html, /function updateSharedAgeValidation\(\)/);
+  assert.match(html, /updateSharedAgeValidation\(\);\s*syncCgDemographics\(\)/);
+});
+
+
+test("toast motion does not fade text through transient low-contrast states", () => {
+  assert.match(html, /\.toast\s*\{[\s\S]*?transition:\s*transform 0\.25s ease;/);
+  assert.doesNotMatch(html, /\.toast\s*\{[^}]*transition:\s*all/);
+});
+
+
+test("dark-theme share primary button uses a contrast-safe dark foreground", () => {
+  assert.match(html, /html\[data-theme="dark"\] \.share-modal-actions \.share-primary\s*\{\s*color:\s*#071426;/);
+});

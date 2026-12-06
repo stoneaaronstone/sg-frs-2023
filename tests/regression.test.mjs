@@ -768,13 +768,15 @@ test("DLCN LDL-C point thresholds and category boundaries are correct", () => {
 
 test("Cockcroft-Gault calculation matches the published equation and SI conversion", () => {
   const fields = {
-    cgAge: { value: "40" },
-    cgWeight: { value: "72" },
-    cgScr: { value: "1" },
-    cgSex: { value: "male" },
+    cgAge: { value: "40", setAttribute() {}, removeAttribute() {} },
+    cgWeight: { value: "72", setAttribute() {}, removeAttribute() {} },
+    cgScr: { value: "1", setAttribute() {}, removeAttribute() {} },
+    cgSex: { value: "male", setAttribute() {}, removeAttribute() {} },
+    sharedCurrentAge: { value: "40", setAttribute() {}, removeAttribute() {} },
+    sexGroup: { setAttribute() {}, removeAttribute() {} },
     cgUnit: { value: "mgdl" },
     cgValidationMsg: { textContent: "", classList: { add() {}, remove() {} } },
-    cgCalcOutput: { textContent: "" }, crclInput: { value: "" }, crclError: { classList: { add() {}, remove() {} } }
+    cgCalcOutput: { textContent: "" }, crclInput: { value: "", setAttribute() {}, removeAttribute() {} }, crclError: { classList: { add() {}, remove() {} } }
   };
   const globals = {
     state: { crcl: null, crclBand: null, crclSource: null },
@@ -784,7 +786,7 @@ test("Cockcroft-Gault calculation matches the published equation and SI conversi
   };
   const { functions, context } = loadFunctions([
     "decimalToFraction", "compareFractionToInteger", "crclBandFromFraction",
-    "fractionToNumber", "formatCrclDisplay", "calculateCockcroftGault"
+    "fractionToNumber", "formatCrclDisplay", "syncAriaInvalid", "syncErrorDescription", "calculateCockcroftGault"
   ], globals);
 
   const maleMgDl = functions.calculateCockcroftGault();
@@ -2606,14 +2608,14 @@ test("historical LDL-C field displays inline validation only for a non-empty inv
   assert.match(html, /class="error-text" id="fhUntreatedLdlError"/);
   const errorClasses = new Set();
   const fields = {
-    fhUntreatedLdl: { value: "20.1" },
+    fhUntreatedLdl: { value: "20.1", getAttribute() { return null; }, setAttribute() {}, removeAttribute() {} },
     fhHistoricalUntreated: { checked: false },
     fhFamily: { value: "" }, fhClinical: { value: "" }, fhPhysical: { value: "" },
     fhGenetic: { checked: false },
     fhUntreatedLdlError: { classList: { toggle: (name, on) => on ? errorClasses.add(name) : errorClasses.delete(name) } },
     fhScoreResult: { textContent: "" }, fhScorePill: { textContent: "" }
   };
-  const { functions } = loadFunctions(["calculateDLCN", "updateDLCNDisplay"], {
+  const { functions } = loadFunctions(["syncAriaInvalid", "syncErrorDescription", "calculateDLCN", "updateDLCNDisplay"], {
     document: { getElementById: id => fields[id] }, ldlTreatmentStatus: "treated"
   });
   functions.updateDLCNDisplay();
@@ -3965,11 +3967,11 @@ test("renal guidance distinguishes unassessed renal function from established im
 test("dialysis-state transitions invalidate previously entered CrCl", () => {
   const state = { crcl: 48.5, crclBand: "30to59", crclSource: "manual", crclExact: "97/2" };
   const fields = {
-    crclInput: { value: "48.5" },
+    crclInput: { value: "48.5", getAttribute() { return null; }, setAttribute() {}, removeAttribute() {} },
     crclError: { classList: { remove() {} } },
     crclStaleNotice: { hidden: true }
   };
-  const { functions } = loadFunctions(["invalidateCrclForDialysisTransition"], {
+  const { functions } = loadFunctions(["syncAriaInvalid", "syncErrorDescription", "invalidateCrclForDialysisTransition"], {
     state,
     document: { getElementById: (id) => fields[id] || null }
   });
@@ -4159,4 +4161,37 @@ test("v1.9.4 preview is noindex and its service worker only cleans preview cache
   assert.ok(!preview194Sw.includes('key.startsWith("sg-frs-2023-")'), "preview activation must never evict production caches");
   assert.match(preview194Sw, /async function getCachedShell\(request, cache\)\s*\{\s*\/\/[\s\S]*?return await cache\.match\(request, \{ ignoreSearch: true \}\)/, "preview shell fallback searches only its own cache");
   assert.doesNotMatch(preview194Sw, /caches\.match\(request/, "preview shell fallback must not search origin-wide CacheStorage");
+});
+
+
+test("syncAriaInvalid adds and removes the programmatic invalid state", () => {
+  const attributes = new Map();
+  const element = {
+    setAttribute: (name, value) => attributes.set(name, value),
+    removeAttribute: name => attributes.delete(name)
+  };
+  const { functions } = loadFunctions(["syncAriaInvalid"]);
+  functions.syncAriaInvalid(element, true);
+  assert.equal(attributes.get("aria-invalid"), "true");
+  functions.syncAriaInvalid(element, false);
+  assert.equal(attributes.has("aria-invalid"), false);
+  functions.syncAriaInvalid(null, true);
+  assert.equal(attributes.has("aria-invalid"), false);
+});
+
+
+test("syncErrorDescription adds and removes only the requested description ID", () => {
+  const attributes = new Map([["aria-describedby", "existingHelp"]]);
+  const element = {
+    getAttribute: name => attributes.get(name) ?? null,
+    setAttribute: (name, value) => attributes.set(name, value),
+    removeAttribute: name => attributes.delete(name)
+  };
+  const { functions } = loadFunctions(["syncErrorDescription"]);
+  functions.syncErrorDescription(element, "validationError", true);
+  assert.equal(attributes.get("aria-describedby"), "existingHelp validationError");
+  functions.syncErrorDescription(element, "validationError", false);
+  assert.equal(attributes.get("aria-describedby"), "existingHelp");
+  functions.syncErrorDescription(element, "existingHelp", false);
+  assert.equal(attributes.has("aria-describedby"), false);
 });
