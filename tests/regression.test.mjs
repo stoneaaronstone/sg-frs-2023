@@ -312,7 +312,8 @@ test("v1.9.1 polish prevents premature LDL targets and keeps the shared CrCl too
   assert.match(crclContext, /host\.appendChild\(card\)/);
   assert.match(crclContext, /restored\?\.focus\(\{ preventScroll: true \}\)/);
   assert.equal((html.match(/id="crclCard"/g) || []).length, 1, "only one shared CrCl calculator may exist");
-  assert.match(html, /id="crclHostCurrentStatin"/);\n  assert.match(html, /id="crclHostProposedStatin"/);
+  assert.match(html, /id="crclHostCurrentStatin"/);
+  assert.match(html, /id="crclHostProposedStatin"/);
 });
 
 test("application and service-worker JavaScript parse", () => {
