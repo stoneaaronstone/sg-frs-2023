@@ -3812,7 +3812,7 @@ test("renderUnsafe receives active exclusion flags for the copied clinical summa
 });
 
 test("systolic BP range prompt uses consistent secondary form-label typography", () => {
-  assert.match(html, /<label class="bp-control-label" for="sbpSelect">Systolic BP range \\(mmHg\\)<\\/label>/);
-  assert.match(html, /\\.bp-control-label \\{ display: block; margin: 0 0 6px; font-size: 0\\.78rem; line-height: 1\\.35; font-weight: 600; color: var\\(--muted\\); \\}/);
-  assert.match(html, /<div class="field-title" id="bpTreatmentLabel">BP treatment status<\\/div>/);
+  assert.ok(html.includes('<label class="bp-control-label" for="sbpSelect">Systolic BP range (mmHg)</label>'));
+  assert.ok(html.includes('.bp-control-label { display: block; margin: 0 0 6px; font-size: 0.78rem; line-height: 1.35; font-weight: 600; color: var(--muted); }'));
+  assert.ok(html.includes('<div class="field-title" id="bpTreatmentLabel">BP treatment status</div>'));
 });
