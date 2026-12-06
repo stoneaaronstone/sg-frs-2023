@@ -2,7 +2,7 @@
 /*
  * SG-FRS-2023 PWA
  * Application version: v1.9.4
- * Service worker version: v40
+ * Service worker version: v41
  *
  * - Requires the core index.html app shell to precache successfully.
  * - Network-first for app-shell navigation and index.html only.
@@ -10,6 +10,7 @@
  * - Falls back to the cached shell on network errors, timeout, or non-OK HTTP responses.
  * - Persists app-shell provenance and supports an independent connectivity probe.
  * - Distinguishes an HTTP error from failure to reach the app origin.
+ * - The SG-FRS scoring module is precached with the app shell and uses cache-first handling.
  * - Only explicitly allowlisted static assets use cache-first handling.
  * - Other navigations and non-allowlisted GET requests remain network-only.
  */
