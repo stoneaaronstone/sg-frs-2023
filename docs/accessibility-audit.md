@@ -8,7 +8,7 @@
 
 ## Current repository context
 
-The current documentation/main commit after PR #32 is `27cbf8dd2bfe0f9cf3aeea73c1286c72d8d5f299`. PR #32 changed README evidence links only; the accessibility remediation and nine-scenario axe evidence described here remain scoped to the exact PR #30 application commit above. The post-PR #32 regression, Chromium and axe workflow passed in [47642447394](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47642447394).
+Historical evidence note: after documentation-only PR #32, `main` was `27cbf8dd2bfe0f9cf3aeea73c1286c72d8d5f299`; its regression, Chromium and axe workflow [47642447394](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47642447394) passed. That historical scan and the PR #30 remediation evidence above remain scoped to their respective commits; the latest current-main verification is recorded in the post-release handover and validation documents.
 
 ## 1. Scope and method
 
