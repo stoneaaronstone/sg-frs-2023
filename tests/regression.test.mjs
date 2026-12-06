@@ -270,7 +270,7 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v51"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v52"'));
   assert.ok(sw.includes('"./index.html", "./src/sg-frs-calculator.js"'));
   assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/fh-disclosure-state.js", "./src/theme-appearance.js", "./src/clinical-number-formatting.js", "./manifest.json'));
 });
@@ -509,6 +509,17 @@ test("v1.9.1 polish prevents premature LDL targets and keeps the shared CrCl too
   assert.equal((html.match(/id="crclCard"/g) || []).length, 1, "only one shared CrCl calculator may exist");
   assert.match(html, /id="crclHostStatin"/);
   assert.match(html, /id="crclHostProposedStatin"/);
+});
+
+test("share dialog embeds the exact public app QR code without a third-party image request", () => {
+  const shareStart = html.indexOf('id="shareModal"');
+  const shareEnd = html.indexOf("</dialog>", shareStart);
+  const shareMarkup = html.slice(shareStart, shareEnd);
+  assert.match(shareMarkup, /<svg[^>]*id="shareQrCode"[^>]*role="img"/);
+  assert.match(shareMarkup, /aria-label="QR code linking to the SG-FRS-2023 clinical calculator"/);
+  assert.doesNotMatch(shareMarkup, /<img|shareQrImage|shareQrError|api\.qrserver\.com/);
+  assert.match(html, /const appUrl = "https:\/\/stoneaaronstone\.github\.io\/sg-frs-2023\//);
+  assert.match(html, /QR code is embedded in the app and works offline/);
 });
 
 test("application and service-worker JavaScript parse", () => {
@@ -1110,9 +1121,10 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.ok(changelog.includes('## v1.9.3 — 3 December 2026'));
   assert.match(sources, /\*\*Deployed application:\*\* v1\.9\.4/);
   assert.match(sources, /Source review date:\*\* 6 December 2026/);
-  assert.ok(privacyHtml.includes('api.qrserver.com'));
+  assert.ok(privacyHtml.includes('inline QR code embedded in the app'));
+  assert.ok(!privacyHtml.includes('api.qrserver.com'));
   assert.ok(sw.includes('Application version: v1.9.4'));
-  assert.ok(sw.includes('Service worker version: v48'));
+  assert.ok(sw.includes('Service worker version: v52'));
   assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v51"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
