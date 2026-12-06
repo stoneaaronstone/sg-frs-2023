@@ -69,9 +69,47 @@ async function exercisePage(path, isPreview) {
   }
 }
 
+async function exerciseTriglycerideCrclDisclosure() {
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+
+  try {
+    await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "load" });
+    await page.locator("#tgInput").fill("5.2");
+    await page.locator("#tgSecondaryReviewed").check();
+
+    const choice = page.locator("#tgFibrateChoice");
+    await choice.waitFor({ state: "visible" });
+    assert.equal(await page.locator("#crclCard").isVisible(), false,
+      "TG CrCl panel must remain hidden until the clinician selects fibrate initiation");
+
+    await page.locator("#tgStartFibrate").check();
+    await page.waitForFunction(() => {
+      const card = document.getElementById("crclCard");
+      return Boolean(card && !card.hidden && card.parentElement?.id === "crclHostTg");
+    });
+
+    assert.equal(await page.locator("#crclCard").isVisible(), true,
+      "TG CrCl panel must appear after fibrate initiation is selected");
+    assert.equal(await page.locator("#crclCard").evaluate((card) =>
+      Boolean(card.closest("#tgFibrateChoice"))), true,
+      "TG CrCl panel must be positioned directly within the fibrate decision section");
+
+    await page.locator("#tgStartFibrate").uncheck();
+    await page.waitForFunction(() => document.getElementById("crclCard")?.hidden === true);
+    assert.equal(await page.locator("#crclCard").isVisible(), false,
+      "TG CrCl panel must hide again when fibrate initiation is deselected");
+    assert.deepEqual(pageErrors, [], "TG disclosure must not throw uncaught JavaScript errors");
+  } finally {
+    await page.close();
+  }
+}
+
 try {
   await exercisePage("/index.html", false);
   await exercisePage("/preview/v1.9.4/index.html", true);
+  await exerciseTriglycerideCrclDisclosure();
 } finally {
   await context.close();
   await browser.close();
