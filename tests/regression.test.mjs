@@ -104,6 +104,24 @@ function loadScoreData() {
   return context.SGFRSCalculator.data;
 }
 
+test("Statin interaction guidance module loads before the app and is precached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/statin-interactions.js"') < html.indexOf("function getStatinInteractionDoseRule("));
+  assert.match(statinInteractionModule, /root\.StatinInteractionGuidance = Object\.freeze/);
+  assert.ok(sw.includes('"./src/statin-interactions.js"'));
+  assert.ok(sw.indexOf('const STATIC_ASSET_URLS') < sw.indexOf('"./src/statin-interactions.js"', sw.indexOf('const STATIC_ASSET_URLS')));
+});
+
+test("Statin interaction module preserves all ACE entries and matching semantics", () => {
+  const context = vm.createContext({});
+  vm.runInContext(statinInteractionModule, context);
+  const api = context.StatinInteractionGuidance;
+  assert.equal(api.interactions.length, 31);
+  const matched = JSON.parse(JSON.stringify(api.getApplicableInteractions("rosuvastatin", ["fenofibrate", "colchicine", "clarithromycin"])));
+  assert.deepEqual(matched.map(item => item.medicine), ["colchicine", "fenofibrate"]);
+  assert.equal(api.getApplicableInteractions("atorvastatin", ["nirmatrelvir-ritonavir"]).length, 0);
+  assert.equal(api.getApplicableInteractions("simvastatin", ["nirmatrelvir-ritonavir"]).length, 1);
+});
+
 test("Cockcroft–Gault calculation module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/cockcroft-gault.js"') < html.indexOf("function calculateCockcroftGault("));
   assert.match(cockcroftGaultModule, /root\.CockcroftGaultCalculator = Object\.freeze/);
@@ -2110,7 +2128,7 @@ test("statin interaction rules cap or block unsafe dose options", () => {
   assert.equal(functions.getStatinInteractionDoseRule("simvastatin", ["amlodipine"]).maxDoseMg, 20);
   assert.equal(functions.getStatinInteractionDoseRule("lovastatin", ["amlodipine"]).blocked, false);
   assert.equal(functions.getStatinInteractionDoseRule("lovastatin", ["amlodipine"]).maxDoseMg, null);
-  assert.ok(statinInteractionModule.includes("consider limiting lovastatin to 20 mg daily") === false);
+  assert.ok(statinInteractionModule.includes("consider limiting lovastatin to 20 mg daily"));
   assert.equal(functions.getStatinInteractionDoseRule("simvastatin", ["diltiazem"]).maxDoseMg, 10);
   assert.equal(functions.getStatinInteractionDoseRule("simvastatin", ["nirmatrelvir-ritonavir"]).blocked, true);
   assert.equal(functions.getStatinInteractionDoseRule("lovastatin", ["clarithromycin"]).blocked, true);
