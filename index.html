@@ -3462,7 +3462,6 @@
       }
     }
     const pitavastatinCrclUnassessed = statin === "pitavastatin" && (!Number.isFinite(renalCrcl) || renalCrcl <= 0 || !renalBand);
-    const renalAssessmentMissing = !Number.isFinite(renalCrcl) || renalCrcl <= 0 || !renalBand;
     if (statin === "none") {
       if (ezetimibe) {
         decisionOutput.innerHTML = "<strong>Ezetimibe monotherapy is recorded; this is not the same as no lipid-lowering therapy.</strong> ACE reserves ezetimibe monotherapy for a minority unable to tolerate even the lowest statin dose, after systematic assessment. Confirm the statin history, adherence and tolerability before deciding the next step.";
@@ -3497,24 +3496,9 @@
       optionsCard.hidden = false;
       return;
     }
-    const knownCkd = typeof state !== "undefined" && Boolean(state.excl?.ckd);
-    const renalDoseReviewRequired = renalAssessmentMissing && (
-      (knownCkd && ["rosuvastatin", "lovastatin", "pravastatin"].includes(statin)) ||
-      (statin === "rosuvastatin" && currentDose > 20) ||
-      (statin === "lovastatin" && currentDose > 20)
-    );
-    if (renalDoseReviewRequired) {
-      const renalMessage = statin === "rosuvastatin"
-        ? "Rosuvastatin is contraindicated at CrCl <30 mL/min and is limited to 20 mg/day at CrCl 30–59 mL/min; doses above 20 mg/day require CrCl ≥60 mL/min."
-        : statin === "lovastatin"
-          ? "Lovastatin requires caution with doses above 20 mg/day when CrCl is <30 mL/min."
-          : "ACE Supplement 1 recommends an initial pravastatin dose of 10 mg/day in moderate-to-severe renal impairment; verify renal severity and the exact product before titration.";
-      const heading = knownCkd ? "Known CKD with renal function not assessed:" : "Renal eligibility for the current dose is not established:";
-      decisionOutput.innerHTML = "<strong>" + heading + "</strong> " + renalMessage + " Do not use the automatic dose-optimisation pathway until the required renal assessment and exact product information have been reviewed.";
-      strategy.innerHTML = "<strong>Next step:</strong> Verify Cockcroft–Gault CrCl or the renal metric specified by the exact product information. This tool does not infer eGFR from CrCl. If renal function cannot be confirmed, consider a suitable alternative with no corresponding renal dose restriction after clinical review.";
-      optionsCard.hidden = false;
-      return;
-    }
+    // Missing or invalid CrCl does not suspend the clinician-selected optimisation pathway.
+    // The renal context is displayed beside the regimen; known numeric restrictions
+    // are enforced above, while unassessed renal status remains a visible caveat.
     if (statin === "lovastatin" && renalBand === "lt30" && (currentDose > 20 || currentDose * 2 > 20)) {
       decisionOutput.innerHTML = currentDose > 20
         ? "<strong>Lovastatin renal caution:</strong> The current dose is above 20 mg/day and ACE advises caution at CrCl &lt;30 mL/min. This is not an absolute contraindication; review myopathy risk, interacting medicines and the individual benefit-risk before continuing or changing the dose."

@@ -3476,7 +3476,38 @@ test("pitavastatin optimisation honours exact CrCl values when Number rounding c
   assert.match(exactly60At4.ldlDecisionOutput.innerHTML, /dose exceeds the ACE renal maximum/i);
 });
 
-test("known CKD blocks renal-dependent statin optimisation until renal function is verified", () => {
+test("known CKD with unassessed CrCl does not block clinician-selected statin optimisation", () => {
+  function evaluate(statin, crcl, ckd = true, currentDose = null) {
+    const elements = {
+      currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true },
+      ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+      treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+      currentStatin: { value: statin }, currentStatinDose: { value: currentDose || (statin === "rosuvastatin" ? "10 mg" : "20 mg") },
+      currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+      currentTherapyPrompt: { textContent: "" }
+    };
+    const clinicalState = { crcl, crclBand: null, crclExact: null, excl: { ckd } };
+    const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+      ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
+      state: clinicalState,
+      document: { getElementById: id => elements[id], querySelectorAll: () => [] }
+    });
+    functions.updateLdlTreatmentDecision(3.0, 2.6, "CKD", false, "Moderate intensity");
+    return elements;
+  }
+  for (const statin of ["rosuvastatin", "lovastatin", "pravastatin"]) {
+    const missing = evaluate(statin, null);
+    assert.doesNotMatch(missing.ldlDecisionOutput.innerHTML, /Known CKD with renal function not assessed/);
+    assert.doesNotMatch(missing.treatmentStrategyOutput.innerHTML, /Do not use the automatic dose-optimisation pathway/);
+    assert.ok(missing.treatmentStrategyOutput.innerHTML.length > 0, statin + " should retain an optimisation recommendation");
+    const invalid = evaluate(statin, NaN);
+    assert.doesNotMatch(invalid.ldlDecisionOutput.innerHTML, /Known CKD with renal function not assessed/);
+    assert.ok(invalid.treatmentStrategyOutput.innerHTML.length > 0);
+  }
+  const unverifiedHighDose = evaluate("rosuvastatin", null, false, "40 mg");
+  assert.doesNotMatch(unverifiedHighDose.ldlDecisionOutput.innerHTML, /Renal eligibility for the current dose is not established/);
+  assert.ok(unverifiedHighDose.treatmentStrategyOutput.innerHTML.length > 0);
+});
   function evaluate(statin, crcl, ckd = true, currentDose = null) {
     const elements = {
       currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true },
