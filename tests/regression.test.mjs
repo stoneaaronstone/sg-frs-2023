@@ -582,13 +582,14 @@ test("DLCN LDL-C point thresholds and category boundaries are correct", () => {
 
 test("Cockcroft-Gault calculation matches the published equation and SI conversion", () => {
   const fields = {
-    cgAge: { value: "40" },
-    cgWeight: { value: "72" },
-    cgScr: { value: "1" },
-    cgSex: { value: "male" },
+    cgAge: { value: "40", setAttribute() {}, removeAttribute() {} },
+    cgWeight: { value: "72", setAttribute() {}, removeAttribute() {} },
+    cgScr: { value: "1", setAttribute() {}, removeAttribute() {} },
+    cgSex: { value: "male", setAttribute() {}, removeAttribute() {} },
+    sharedCurrentAge: { value: "40", setAttribute() {}, removeAttribute() {} },
     cgUnit: { value: "mgdl" },
     cgValidationMsg: { textContent: "", classList: { add() {}, remove() {} } },
-    cgCalcOutput: { textContent: "" }, crclInput: { value: "" }, crclError: { classList: { add() {}, remove() {} } }
+    cgCalcOutput: { textContent: "" }, crclInput: { value: "", setAttribute() {}, removeAttribute() {} }, crclError: { classList: { add() {}, remove() {} } }
   };
   const globals = {
     state: { crcl: null, crclBand: null, crclSource: null },
@@ -598,7 +599,7 @@ test("Cockcroft-Gault calculation matches the published equation and SI conversi
   };
   const { functions, context } = loadFunctions([
     "decimalToFraction", "compareFractionToInteger", "crclBandFromFraction",
-    "fractionToNumber", "formatCrclDisplay", "calculateCockcroftGault"
+    "fractionToNumber", "formatCrclDisplay", "syncAriaInvalid", "calculateCockcroftGault"
   ], globals);
 
   const maleMgDl = functions.calculateCockcroftGault();
@@ -2441,14 +2442,14 @@ test("historical LDL-C field displays inline validation only for a non-empty inv
   assert.match(html, /class="error-text" id="fhUntreatedLdlError"/);
   const errorClasses = new Set();
   const fields = {
-    fhUntreatedLdl: { value: "20.1" },
+    fhUntreatedLdl: { value: "20.1", setAttribute() {}, removeAttribute() {} },
     fhHistoricalUntreated: { checked: false },
     fhFamily: { value: "" }, fhClinical: { value: "" }, fhPhysical: { value: "" },
     fhGenetic: { checked: false },
     fhUntreatedLdlError: { classList: { toggle: (name, on) => on ? errorClasses.add(name) : errorClasses.delete(name) } },
     fhScoreResult: { textContent: "" }, fhScorePill: { textContent: "" }
   };
-  const { functions } = loadFunctions(["calculateDLCN", "updateDLCNDisplay"], {
+  const { functions } = loadFunctions(["syncAriaInvalid", "calculateDLCN", "updateDLCNDisplay"], {
     document: { getElementById: id => fields[id] }, ldlTreatmentStatus: "treated"
   });
   functions.updateDLCNDisplay();
