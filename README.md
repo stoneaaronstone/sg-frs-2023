@@ -8,10 +8,10 @@
 **Platform:** static, installable web application  
 **Intended setting:** Singapore primary care  
 **Deployment status:** GitHub Pages deployment succeeded from current `main` on 6 December 2026.  
-**Current main commit:** `edfbf4be0a70699e74d01343b88c470b2b60490b` (PR #37 unique Pages artifact deployment fix)  
+**Current main commit:** `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa` (PR #35 post-release documentation handover)  
 **Application release:** v1.9.4 remains the published application version; subsequent post-release hardening commits are tracked separately from the release tag.  
-**Latest regression workflow:** [47645685557](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47645685557) — 266 Node regression tests passed; Chromium smoke and nine-scenario axe scan succeeded.  
-**Latest Pages deployment:** [47645685580](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47645685580) — succeeded from current `main`; unique artifact `github-pages-47645685580-1` was uploaded and deployed successfully.  
+**Latest regression workflow:** [47646438950](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47645685557) — 266 Node regression tests passed; Chromium smoke and nine-scenario axe scan succeeded.  
+**Latest Pages deployment:** [47646438887](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47645685580) — succeeded from current `main`; unique artifact `github-pages-47646438887-1` was uploaded and deployed successfully.  
 **Official publication:** [v1.9.4 Git tag](https://github.com/stoneaaronstone/sg-frs-2023/tree/v1.9.4) and [GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.4) published on 6 December 2026. The release audit documents the remaining manual desktop/mobile/PWA acceptance checks.
 
 A browser-based clinical decision-support tool for Singapore cardiovascular risk assessment and lipid-management workflows. It combines the 2023 Singapore-modified Framingham Risk Score (SG-FRS-2023) with selected ACE / MOH pathways for LDL-C management, familial hypercholesterolaemia (FH), renal dose review and hypertriglyceridaemia.
