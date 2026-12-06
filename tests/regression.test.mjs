@@ -34,6 +34,7 @@ const statinIntensityModule = readFileSync(path.join(root, "src/statin-intensity
 const aceLipidTargetsModule = readFileSync(path.join(root, "src/ace-lipid-targets.js"), "utf8");
 const triglycerideAssessmentModule = readFileSync(path.join(root, "src/triglyceride-assessment.js"), "utf8");
 const fhDisclosureStateModule = readFileSync(path.join(root, "src/fh-disclosure-state.js"), "utf8");
+const clinicalNumberFormattingModule = readFileSync(path.join(root, "src/clinical-number-formatting.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -104,7 +105,7 @@ function loadFunctions(names, globals = {}) {
   vm.runInContext(triglycerideAssessmentModule, triglycerideAssessmentContext);
   const fhDisclosureStateContext = vm.createContext({});
   vm.runInContext(fhDisclosureStateModule, fhDisclosureStateContext);
-  const context = vm.createContext({ SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
+  const context = vm.createContext({ SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ClinicalNumberFormatting: (() => { const c = vm.createContext({}); vm.runInContext(clinicalNumberFormattingModule, c); return c.ClinicalNumberFormatting; })(), StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
   const declarations = ordered.map(extractFunction).join("\n");
   const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
@@ -3144,6 +3145,28 @@ test("theme appearance resolver preserves system, light and dark selection", () 
   assert.ok(html.includes('media.addEventListener("change", onSystemChange)'));
 });
 
+
+test("clinical number formatting module loads before the app and is precached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/clinical-number-formatting.js"') < html.indexOf("function formatClinicalNumber("));
+  assert.match(clinicalNumberFormattingModule, /root\.ClinicalNumberFormatting = Object\.freeze/);
+  assert.ok(sw.includes('"./src/clinical-number-formatting.js"'));
+  assert.ok(sw.indexOf("const STATIC_ASSET_URLS") < sw.indexOf('"./src/clinical-number-formatting.js"', sw.indexOf("const STATIC_ASSET_URLS")));
+});
+
+test("clinical number formatting preserves finite-number and invalid-value display semantics", () => {
+  const context = vm.createContext({});
+  vm.runInContext(clinicalNumberFormattingModule, context);
+  const format = context.ClinicalNumberFormatting.formatClinicalNumber;
+  assert.equal(format(4.9), "4.9");
+  assert.equal(format(5.0), "5");
+  assert.equal(format(0), "0");
+  assert.equal(format(-2.5), "-2.5");
+  assert.equal(format(Number.NaN), "Invalid");
+  assert.equal(format(Number.POSITIVE_INFINITY), "Invalid");
+  assert.equal(format("4.9"), "Invalid");
+  assert.equal(format(null), "Invalid");
+  assert.match(inlineScript, /return ClinicalNumberFormatting\.formatClinicalNumber\(\.\.\.args\)/);
+});
 
 // Preview deployment regression coverage
 test("v1.9 preview literal getElementById references resolve to preview DOM elements", () => {
