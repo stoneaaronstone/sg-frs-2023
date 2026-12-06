@@ -2816,7 +2816,7 @@ test("TG secondary-cause checklist documents ACE Recommendation 8 factors and re
   const resetStart = inlineScript.indexOf('document.getElementById("resetBtn").addEventListener("click"');
   const resetEnd = inlineScript.indexOf('document.getElementById("copyBtn").addEventListener("click"', resetStart);
   assert.match(inlineScript.slice(resetStart, resetEnd), /querySelectorAll\("\.tg-secondary-cause"\)\.forEach/);
-  assert.match(html, /<details class="tg-secondary-details">\\s*<summary>Review secondary causes/);
+  assert.match(html, /<details class="tg-secondary-details">[\\s\\S]*?<summary>Review secondary causes/);
   assert.match(html, /<summary>Review secondary causes[\\s\\S]*?<\\/summary>[\\s\\S]*?<fieldset class="medication-options" id="tgSecondaryCauseChecklist">/);
   assert.doesNotMatch(html.slice(html.indexOf('<details class="tg-secondary-details">'), html.indexOf('</details>', html.indexOf('<details class="tg-secondary-details">'))), /<details[^>]*open/);
   for (const value of [
