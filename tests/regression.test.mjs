@@ -1244,8 +1244,8 @@ test("recorded high-intensity statin is never replaced by a lower-intensity shor
   assert.equal(functions.getRecordedStatinIntensity("rosuvastatin", "10 mg"), "moderate");
   assert.equal(functions.getRecordedStatinIntensity("simvastatin", "40 mg"), "moderate");
   assert.equal(functions.getRecordedStatinIntensity("pitavastatin", "1 mg"), "none");
-  assert.match(inlineScript, /highIntensityNotTolerated && pathwayIntensity === "high" \? "moderate"/);
-  assert.match(inlineScript, /recordedIntensity === "high" \? "high"/);
+  assert.match(statinIntensityModule, /if \(highIntensityNotTolerated && pathwayIntensity === "high"\) return "moderate"/);
+  assert.match(statinIntensityModule, /if \(recordedIntensity === "high"\) return "high"/);
 });
 
 test("moderate-intensity ACE pathways do not automatically escalate atorvastatin or rosuvastatin to high intensity", () => {
