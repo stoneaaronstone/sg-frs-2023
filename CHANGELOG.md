@@ -4,7 +4,7 @@ User-visible changes to SG-FRS-2023. Clinical source mapping is maintained in [S
 
 ## v1.9.4 — 5 December 2026
 
-**Deployed to GitHub Pages on 6 December 2026.** The Git tag and GitHub Release remain pending. See [release notes](./docs/release-notes-v1.9.4.md) and [release audit](./PRE_RELEASE_AUDIT.md).
+**Officially published on 6 December 2026** as [Git tag `v1.9.4`](https://github.com/stoneaaronstone/sg-frs-2023/tree/v1.9.4) and [GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.4); deployed to GitHub Pages. See [release notes](./docs/release-notes-v1.9.4.md) and [release audit](./PRE_RELEASE_AUDIT.md).
 
 ### Clinical safety and workflow
 - Prevent treated-patient statin dose reduction from being presented as optimisation. For high-intensity atorvastatin / rosuvastatin switching, preserve the corresponding dose pair (atorvastatin 40 mg ↔ rosuvastatin 20 mg; atorvastatin 80 mg ↔ rosuvastatin 40 mg); same-statin choices cannot fall below the recorded dose.

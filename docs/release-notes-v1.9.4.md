@@ -2,7 +2,7 @@
 
 **Date:** 6 December 2026  
 **Application status:** merged into `main` and deployed to GitHub Pages.  
-**Formal publication:** the `v1.9.4` Git tag and GitHub Release have not yet been created; see the [release audit](../PRE_RELEASE_AUDIT.md).
+**Formal publication:** [Git tag `v1.9.4`](https://github.com/stoneaaronstone/sg-frs-2023/tree/v1.9.4) and [GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.4) published on 6 December 2026. The full manual desktop/mobile/PWA acceptance matrix remains outstanding; see the [release audit](../PRE_RELEASE_AUDIT.md).
 
 ## Summary
 

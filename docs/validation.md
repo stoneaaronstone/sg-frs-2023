@@ -83,7 +83,7 @@ The post-merge automated Chromium smoke test passed and the Pages deployment wor
 - Keyboard-only navigation and focus behaviour.
 - PWA install, offline launch, reconnection and service-worker update.
 
-Record device model, OS, browser, date and commit SHA. Do not infer device coverage from a passing automated workflow. The `v1.9.4` Git tag and GitHub Release have not yet been created; formal publication remains a separate step.
+Record device model, OS, browser, date and commit SHA. Do not infer device coverage from a passing automated workflow. v1.9.4 was formally published on 6 December 2026: [tag](https://github.com/stoneaaronstone/sg-frs-2023/tree/v1.9.4), [GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.4). The full manual desktop/mobile/PWA acceptance matrix remains outstanding.
 
 ## 6. Explicit limitations
 

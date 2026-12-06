@@ -6,7 +6,7 @@
 **Development branch (pre-merge):** `fix/clinical-routing-and-renal-boundaries`  
 **Candidate code commit audited:** `d908b215c6da273f3f22402b46fd6330f370cee0`  
 **Pull request:** [#5](https://github.com/stoneaaronstone/sg-frs-2023/pull/5)  
-**Release status:** merged into `main` and deployed to GitHub Pages on 6 December 2026. The `v1.9.4` Git tag and GitHub Release have not yet been created.
+**Release status:** officially published as Git tag `v1.9.4` and GitHub Release on 6 December 2026; the tagged commit is `59244517f418e946e45fdee37d0b2529b4ff569d`. The application deployment remains on `main` commit `251c8451de376c368d57f6896c9c8b5386d0a591`.
 
 ## 1. Executive disposition
 
@@ -77,7 +77,7 @@ The workflow runs `node --test tests/*.test.mjs` and a focused Playwright / Chro
 - **Post-merge regression and Chromium workflow:** [47623208561](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47623208561) — successful.
 - **GitHub Pages deployment:** [47623208859](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47623208859) — deployment job successful.
 - **Live application:** https://stoneaaronstone.github.io/sg-frs-2023/
-- **Formal publication:** the `v1.9.4` tag and GitHub Release are not yet present; verify and create them as a separate publication step.
+- **Formal publication:** [Git tag `v1.9.4`](https://github.com/stoneaaronstone/sg-frs-2023/tree/v1.9.4) and [GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.4) published 6 December 2026. The tag resolves to `59244517f418e946e45fdee37d0b2529b4ff569d`, the squash-merge commit for PR #6; the deployed application code remains the audited code merged in PR #5.
 
 The merge commit is the deployed `main` revision. The earlier audited application-code SHA remains `d908b215c6da273f3f22402b46fd6330f370cee0`; documentation-only commits followed that audit before merge.
 
@@ -116,7 +116,7 @@ Record device model, OS, browser, date and exact commit SHA. The feature preview
 - [ ] Full manual desktop/mobile/PWA acceptance test recorded for deployed v1.9.4.
 - [x] Pull request #5 merged into `main`.
 - [x] GitHub Pages deployment succeeded on merged `main` SHA `251c8451de376c368d57f6896c9c8b5386d0a591` (workflow [47623208859](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47623208859)).
-- [ ] Create the `v1.9.4` tag and GitHub Release on the deployed commit.
+- [x] Create and verify the `v1.9.4` Git tag and GitHub Release (published 6 December 2026).
 - [ ] Post-deployment desktop/mobile/PWA smoke test recorded.
 
-**Release decision:** v1.9.4 is merged and deployed to GitHub Pages. The remaining publication/acceptance steps are the manual desktop/mobile/PWA check, creation and verification of the `v1.9.4` tag and GitHub Release, and recording the post-deployment smoke test. Do not mark those outstanding steps complete until verified.
+**Release decision:** v1.9.4 is officially published, merged into `main` and deployed to GitHub Pages. The tag and GitHub Release have been verified. Remaining work is the full manual desktop/mobile/PWA acceptance pass and recording the post-deployment smoke test; these are not implied by publication or passing automated tests.

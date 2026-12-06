@@ -1,6 +1,6 @@
 # Documentation
 
-Use this index to find the authoritative project, clinical and engineering documents. The current deployed application is **v1.9.4**. GitHub Pages deployment succeeded on 6 December 2026; see the [release audit](../PRE_RELEASE_AUDIT.md) for remaining manual acceptance and formal publication steps.
+Use this index to find the authoritative project, clinical and engineering documents. The current deployed application is **v1.9.4**. GitHub Pages deployment and formal v1.9.4 publication succeeded on 6 December 2026; see the [release audit](../PRE_RELEASE_AUDIT.md) for remaining manual desktop/mobile/PWA acceptance.
 
 ## Start here
 
