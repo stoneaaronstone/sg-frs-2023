@@ -476,6 +476,11 @@ test("fenofibrate renal guidance respects CrCl 30 and 60 boundaries without a Cr
   assert.match(noCrCl, /acute pancreatitis due to severe hypertriglyceridaemia/);
   assert.match(noCrCl, /Fenofibrate 100 mg capsule/);
   assert.match(noCrCl, /Trolate 100 mg/);
+  assert.match(noCrCl, /Follow-up after initiation/);
+  assert.match(noCrCl, /serum lipid values after several months/);
+  assert.match(noCrCl, /renal function during treatment/);
+  assert.match(noCrCl, /report unexplained muscle pain/);
+  assert.match(noCrCl, /do not interpret this as a requirement for routine serial CK testing/);
   assert.match(evaluate(29.999), /Fenofibrate contraindicated/);
   assert.match(evaluate(30), /100 mg standard capsule/);
   assert.match(evaluate(59.999), /100 mg standard capsule/);
@@ -483,6 +488,9 @@ test("fenofibrate renal guidance respects CrCl 30 and 60 boundaries without a Cr
   assert.match(normalRenal, /CrCl ≥60 mL\/min/);
   assert.match(normalRenal, /Fenofibrate 100 mg capsule/);
   assert.match(normalRenal, /Trolate 100 mg/);
+  assert.match(normalRenal, /Follow-up after initiation/);
+  assert.match(normalRenal, /serum lipid values after several months/);
+  assert.match(normalRenal, /careful transaminase and CK monitoring after commencement/);
   // The TG pathway must use state, not a potentially stale or edited DOM value.
   context.state.crcl = 29;
   context.state.crclBand = "lt30";
