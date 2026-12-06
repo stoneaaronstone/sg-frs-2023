@@ -27,6 +27,7 @@ const inlineScript = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi
 const calculatorModule = readFileSync(path.join(root, "src/sg-frs-calculator.js"), "utf8");
 const dlcnModule = readFileSync(path.join(root, "src/dlcn.js"), "utf8");
 const pitavastatinRenalModule = readFileSync(path.join(root, "src/pitavastatin-renal.js"), "utf8");
+const rosuvastatinRenalModule = readFileSync(path.join(root, "src/rosuvastatin-renal.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -81,7 +82,9 @@ function loadFunctions(names, globals = {}) {
   vm.runInContext(dlcnModule, dlcnContext);
   const renalContext = vm.createContext({});
   vm.runInContext(pitavastatinRenalModule, renalContext);
-  const context = vm.createContext({ DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, ...globals });
+  const rosuvastatinContext = vm.createContext({});
+  vm.runInContext(rosuvastatinRenalModule, rosuvastatinContext);
+  const context = vm.createContext({ DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, ...globals });
   const declarations = ordered.map(extractFunction).join("\n");
   const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
@@ -101,6 +104,13 @@ test("Pitavastatin renal rules module loads before the app and is precached for 
   assert.ok(sw.includes('"./src/pitavastatin-renal.js"'));
 });
 
+test("Rosuvastatin renal guidance module loads before the app and is precached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/rosuvastatin-renal.js"') < html.indexOf("function evaluateRosuvastatinRenal("));
+  assert.match(rosuvastatinRenalModule, /root\.RosuvastatinRenalGuidance = Object\.freeze/);
+  assert.ok(sw.includes('"./src/rosuvastatin-renal.js"'));
+  assert.ok(sw.indexOf('const STATIC_ASSET_URLS') < sw.indexOf('"./src/rosuvastatin-renal.js"', sw.indexOf('const STATIC_ASSET_URLS')));
+});
+
 test("DLCN scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/dlcn.js"') < html.indexOf("function calculateDLCN()"));
   assert.match(dlcnModule, /root\.DLCNScorer = Object\.freeze/);
@@ -110,9 +120,9 @@ test("DLCN scoring module loads before the app and is precached for offline use"
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v43"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v44"'));
   assert.ok(sw.includes('"./index.html", "./src/sg-frs-calculator.js"'));
-  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./manifest.json'));
+  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./manifest.json'));
 });
 
 test("FH pathway explains specialist referral, GAC genetic-testing criteria and cascade testing", () => {
@@ -663,8 +673,7 @@ test("Cockcroft-Gault renal bands classify exact 30 and 60 boundaries correctly"
 });
 
 test("rosuvastatin renal guidance changes at the correct CrCl boundaries", () => {
-  const formatCrclDisplay = (value) => Number(value).toFixed(3) + " mL/min";
-  const { functions } = loadFunctions(["evaluateRosuvastatinRenal"], { formatCrclDisplay });
+  const { functions } = loadFunctions(["evaluateRosuvastatinRenal"]);
   assert.match(functions.evaluateRosuvastatinRenal(null).shortNote, /pending/i);
   assert.match(functions.evaluateRosuvastatinRenal(29.999, "lt30").shortNote, /CONTRAINDICATED/i);
   assert.match(functions.evaluateRosuvastatinRenal(30, "30to59").shortNote, /MAX 20 mg\/day/i);
@@ -951,8 +960,8 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.match(sources, /Source review date:\*\* 6 December 2026/);
   assert.ok(privacyHtml.includes('api.qrserver.com'));
   assert.ok(sw.includes('Application version: v1.9.4'));
-  assert.ok(sw.includes('Service worker version: v43'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v43"'));
+  assert.ok(sw.includes('Service worker version: v44'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v44"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -2772,8 +2781,8 @@ test("ezetimibe monotherapy is distinct from no lipid-lowering therapy and follo
 
 test("rosuvastatin dose options remain available when CrCl is unassessed and enforce known renal boundaries", () => {
   assert.match(inlineScript, /ACE Table 1 lists rosuvastatin 20–40 mg daily as high-intensity/);
-  assert.match(inlineScript, /maintain routinely up to 20 mg/);
-  assert.match(inlineScript, /doses above 20 mg require caution and specialist-led individualisation/);
+  assert.match(rosuvastatinRenalModule, /maintain routinely up to 20 mg/);
+  assert.match(rosuvastatinRenalModule, /doses above 20 mg require individualised caution/);
   assert.ok(inlineScript.includes('rosuvastatin:["20 mg once daily","40 mg once daily (high-intensity)'));
   assert.match(inlineScript, /const pitavaBelow15 = crclValid && compareFractionToInteger\(crclExact, 15\) < 0[\s\S]*?const pitavaRenalDoseBand = pitava && !pitavaBelow15 && pitavaAtOrBelow60/);
   assert.match(inlineScript, /doseCard\.hidden = !drug/);
@@ -2805,8 +2814,8 @@ test("hidden interaction select does not reserve an empty desktop grid column; r
 test("rosuvastatin dose selector remains available when CrCl is unassessed", () => {
   assert.match(inlineScript, /CrCl not entered: dose options remain available without applying renal restrictions/);
   assert.match(inlineScript, /doseSelect\.disabled = Boolean\(drug && \(interactionRule\.blocked \|\| doses\.length === 0\)\)/);
-  assert.match(inlineScript, /CrCl 30–59 mL\/min has a maximum dose of 20 mg\/day/);
-  assert.match(inlineScript, /CrCl &lt;30 mL\/min is contraindicated/);
+  assert.match(rosuvastatinRenalModule, /CrCl 30–59 mL\/min has a maximum dose of 20 mg\/day/);
+  assert.match(rosuvastatinRenalModule, /CrCl &lt;30 mL\/min is contraindicated/);
 });
 
 test("proposed rosuvastatin retains unassessed options and enforces known renal contraindication and dose cap", () => {
@@ -3109,7 +3118,7 @@ test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\) \|\| fhExpanded\)/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.4"/);
-  assert.match(sw, /sg-frs-2023-v43/);
+  assert.match(sw, /sg-frs-2023-v44/);
 });
 
 
@@ -3138,7 +3147,7 @@ test("v1.9.4 does not display default SG-FRS component points before the full sc
   assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
   assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
   assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
-  assert.match(sw, /sg-frs-2023-v43/);
+  assert.match(sw, /sg-frs-2023-v44/);
 });
 
 
@@ -3156,7 +3165,7 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.11");
   assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.11");
   assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.11");
-  assert.match(sw, /sg-frs-2023-v43/);
+  assert.match(sw, /sg-frs-2023-v44/);
   assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
   assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
 });
