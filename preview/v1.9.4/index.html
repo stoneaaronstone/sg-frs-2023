@@ -2620,7 +2620,7 @@
     const dialysisDependent = document.getElementById("ckdDialysis")?.checked === true;
     // A stored CrCl must not trigger non-dialysis renal thresholds once dialysis-dependent status is selected.
     const crclValid = !dialysisDependent && Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
-    const renalRelevantProposedStatin = ["rosuvastatin", "pitavastatin", "lovastatin", "pravastatin"].includes(drug);
+
     // CrCl is a clinical safety prompt, not a treatment gate. When unassessed,
     // retain ordinary dose options on the assumption that no renal impairment
     // has been established, and display an explicit verification caveat. Known
