@@ -25,6 +25,7 @@ const sources = readFileSync(path.join(root, "SOURCES.md"), "utf8");
 const inlineScript = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
   .find((match) => match[2].includes("function renderUnsafe"))?.[2];
 const calculatorModule = readFileSync(path.join(root, "src/sg-frs-calculator.js"), "utf8");
+const dlcnModule = readFileSync(path.join(root, "src/dlcn.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -75,7 +76,9 @@ function loadFunctions(names, globals = {}) {
     ordered.push(name);
   };
   names.forEach(add);
-  const context = vm.createContext({ ...globals });
+  const dlcnContext = vm.createContext({});
+  vm.runInContext(dlcnModule, dlcnContext);
+  const context = vm.createContext({ DLCNScorer: dlcnContext.DLCNScorer, ...globals });
   const declarations = ordered.map(extractFunction).join("\n");
   const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
@@ -89,12 +92,18 @@ function loadScoreData() {
   return context.SGFRSCalculator.data;
 }
 
+test("DLCN scoring module loads before the app and is precached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/dlcn.js"') < html.indexOf("function calculateDLCN()"));
+  assert.match(dlcnModule, /root\.DLCNScorer = Object\.freeze/);
+  assert.ok(sw.includes('"./src/dlcn.js"'));
+});
+
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v41"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v42"'));
   assert.ok(sw.includes('"./index.html", "./src/sg-frs-calculator.js"'));
-  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./manifest.json'));
+  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./manifest.json'));
 });
 
 test("FH pathway explains specialist referral, GAC genetic-testing criteria and cascade testing", () => {
@@ -933,8 +942,8 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.match(sources, /Source review date:\*\* 6 December 2026/);
   assert.ok(privacyHtml.includes('api.qrserver.com'));
   assert.ok(sw.includes('Application version: v1.9.4'));
-  assert.ok(sw.includes('Service worker version: v41'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v41"'));
+  assert.ok(sw.includes('Service worker version: v42'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v42"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -3091,7 +3100,7 @@ test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\) \|\| fhExpanded\)/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.4"/);
-  assert.match(sw, /sg-frs-2023-v41/);
+  assert.match(sw, /sg-frs-2023-v42/);
 });
 
 
@@ -3120,7 +3129,7 @@ test("v1.9.4 does not display default SG-FRS component points before the full sc
   assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
   assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
   assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
-  assert.match(sw, /sg-frs-2023-v41/);
+  assert.match(sw, /sg-frs-2023-v42/);
 });
 
 
@@ -3138,7 +3147,7 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.11");
   assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.11");
   assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.11");
-  assert.match(sw, /sg-frs-2023-v41/);
+  assert.match(sw, /sg-frs-2023-v42/);
   assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
   assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
 });

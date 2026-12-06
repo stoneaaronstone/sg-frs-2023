@@ -1,7 +1,7 @@
 # Application modularisation plan
 
 **Current baseline:** v1.9.4 static single-page application  
-**Status:** Phase 1 extraction implemented on `refactor/extract-sg-frs-calculator`; pending full CI and review. No clinical decision rules have intentionally changed.
+**Status:** Phase 1 SG-FRS extraction merged to `main` (PR #17). Phase 2 DLCN scoring extraction is in PR review (PR #18); no clinical decision rules have intentionally changed.
 
 ## 1. Why modularise
 
@@ -22,7 +22,6 @@ This is a maintainability project, not a reason to change clinical rules.
 ```text
 src/
   clinical/
-    sg-frs-2023-data.js
     sg-frs-calculator.js
     dlcn.js
     renal/
@@ -64,12 +63,14 @@ The exact split should follow real dependency boundaries found during extraction
 - [x] Expose a single `SGFRSCalculator` API to the existing classic application script without changing the UI or decision pathways.
 - [x] Add the module to the service-worker app-shell precache and static-asset cache allowlist; bump cache version to v41.
 - [x] Update the regression harness to load the extracted module and retain the exhaustive scoring-combination tests.
-- [ ] Complete Chromium smoke test, automated accessibility scan and review before merge.
+- [x] Node.js regression suite, Chromium smoke test and automated accessibility scan passed on PR #17 head before merge.
+- [ ] Real offline browser/PWA update test remains outstanding.
 
-**Current extraction PR:** `refactor/extract-sg-frs-calculator` (PR number to be assigned). Implementation commit currently under CI; see the pull request for exact head SHA and workflow evidence.
+**Merged extraction:** PR #17 (`refactor/extract-sg-frs-calculator`), merge commit `d378b35d77efe1def75642e1acbeac92fdd5df11`.
 
 ### Phase 2 — Extract clinical decision logic
-- Move DLCN, LDL pathway precedence, TG and renal rules into domain modules.
+- [x] Extract the pure DLCN point calculation into `src/dlcn.js`; keep DOM input collection and FH clinical interpretation in the application layer (PR #18, pending review/CI).
+- [ ] Move LDL pathway precedence, TG and renal rules into domain modules.
 - Keep presentation strings and DOM mutation out of clinical decision functions.
 - Return structured decision objects with explicit status, recommendation, rationale, caveat and source key.
 - Preserve exact decimal comparison and missing-data behaviour.
