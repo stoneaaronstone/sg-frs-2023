@@ -2529,7 +2529,7 @@ test("CrCl calculator is embedded contextually in the statin or TG component, ne
   assert.doesNotMatch(html, /href="#crclCard"/);
   assert.match(inlineScript, /function updateCrclContext\(\)/);
   assert.match(inlineScript, /tg > 4\.5 && tg < 10 && tgStartFibrate && tgSecondaryReviewed/);
-  assert.match(inlineScript, /const context = dialysisDependent \? "" : statinNeedsCrcl \? "statin" : tgNeedsCrcl \? "tg" : ""/);
+  assert.match(inlineScript, /const context = dialysisDependent \? "" : proposedNeedsCrcl \? "proposed-statin" : currentNeedsCrcl \? "current-statin" : tgNeedsCrcl \? "tg" : ""/);
   assert.match(inlineScript, /card\.dataset\.context = context/);
   assert.match(inlineScript, /classList\.toggle\("open", !valid && drug !== "rosuvastatin" && current !== "rosuvastatin"\)/);
 });
@@ -2747,14 +2747,14 @@ test("current rosuvastatin regimen exposes CrCl and flags doses above 20 mg when
   assert.ok(currentCard < crclHost && crclHost < decisionCard, "CrCl host must be available beside the current regimen, not nested in a conditionally hidden card");
   assert.ok(optionsCard < safetyCard && !html.slice(optionsCard, safetyCard).includes('id="crclHostCurrentStatin"'));
   assert.match(inlineScript, /const current = document\.getElementById\("currentStatin"\)\?\.value \|\| ""/);
-  assert.match(inlineScript, /const context = dialysisDependent \? "" : statinNeedsCrcl \? "statin" : tgNeedsCrcl \? "tg" : ""/);
+  assert.match(inlineScript, /const context = dialysisDependent \? "" : proposedNeedsCrcl \? "proposed-statin" : currentNeedsCrcl \? "current-statin" : tgNeedsCrcl \? "tg" : ""/);
   assert.match(inlineScript, /Current rosuvastatin regimen \(" \+ doseLabel \+ "\): renal eligibility is unverified/);
   assert.match(inlineScript, /Confirm CrCl ≥60 mL\/min before continuing a dose above 20 mg\/day/);
   assert.match(inlineScript, /Known CKD with current rosuvastatin:[\s\S]*?Verify renal function because CrCl &lt;30 mL\/min is a contraindication/);
 });
 
 test("Step 6 statin renal context takes priority for the shared CrCl card; TG context remains available otherwise", () => {
-  assert.match(inlineScript, /const context = dialysisDependent \? "" : statinNeedsCrcl \? "statin" : tgNeedsCrcl \? "tg" : ""/);
+  assert.match(inlineScript, /const context = dialysisDependent \? "" : proposedNeedsCrcl \? "proposed-statin" : currentNeedsCrcl \? "current-statin" : tgNeedsCrcl \? "tg" : ""/);
   assert.match(inlineScript, /tg > 4\.5 && tg < 10 && tgStartFibrate && tgSecondaryReviewed/);
   assert.ok(html.indexOf('id="crclHostCurrentStatin"') < html.indexOf('id="crclHostTg"'));
   assert.match(inlineScript, /const host = context === "statin" \? document\.getElementById\("crclHostStatin"\)/);
