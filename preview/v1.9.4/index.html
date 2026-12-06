@@ -3413,7 +3413,7 @@
       return;
     }
 
-    const maxima = { atorvastatin: 80, rosuvastatin: 20, simvastatin: 40, pravastatin: 40, pitavastatin: 4, lovastatin: 80 };
+    const maxima = { atorvastatin: 80, rosuvastatin: 40, simvastatin: 40, pravastatin: 40, pitavastatin: 4, lovastatin: 80 };
     const names = { atorvastatin: "atorvastatin", rosuvastatin: "rosuvastatin", simvastatin: "simvastatin", pravastatin: "pravastatin", pitavastatin: "pitavastatin", lovastatin: "lovastatin" };
     const currentDose = Number.parseFloat(doseText);
     const selectedInteractionMedicines = typeof document.querySelectorAll === "function"
@@ -3429,21 +3429,16 @@
     let maxDose = maxima[statin];
     let safetyCeiling = maxDose;
     if (statin === "rosuvastatin") {
-      if (renalBand === "lt30") {
+      if (renalBand === "lt30" || renalBand === "30to59") {
+        // CrCl <30 is handled as a contraindication above; CrCl 30–59 has a
+        // maximum of 20 mg/day. A known renal band therefore caps escalation.
         maxDose = 20;
         safetyCeiling = 20;
-      } else if (renalBand === "30to59") {
-        maxDose = 20;
-        safetyCeiling = 20;
-      } else if (renalBand === "ge60") {
-        // Routine Asian maintenance remains capped at 20 mg; a documented 40 mg
-        // regimen can still be reviewed with specialist-led individualisation.
-        maxDose = 20;
-        safetyCeiling = 40;
       } else {
-        // No CrCl entered: do not force renal testing or block the intensity pathway.
-        // Keep routine dose optimisation at 20 mg; review any documented 40 mg individually.
-        maxDose = 20;
+        // The ACE high-intensity range is 20–40 mg/day. When CrCl is
+        // unassessed, retain the usual option with a visible verification caveat.
+        // Asian-patient doses above 20 mg require separate individualisation.
+        maxDose = 40;
         safetyCeiling = 40;
       }
     }
@@ -3608,6 +3603,11 @@
         ? "<strong>Suggested next step:</strong> Ezetimibe is already in use. Consider optimising the current statin to the maximally tolerated / guideline-appropriate dose before considering further escalation."
         : "<strong>Suggested next step:</strong> Consider increasing " + names[statin] + " from " + currentDose + " mg to " + nextDose + " mg daily, if tolerated and appropriate. Recheck LDL-C after the dose change; add ezetimibe if the target remains unmet.";
       strategy.innerHTML += " A same-intensity alternative statin is also a valid option from the selector (or a higher-intensity option when required by the pathway), if clinically appropriate. Lower-intensity substitutions are not offered.";
+      if (statin === "rosuvastatin" && nextDose > 20) {
+        const asianPatient = ["Chinese", "Malay", "Indian"].includes(state?.ethnicity);
+        if (asianPatient) strategy.innerHTML += " <strong>Asian-patient caution:</strong> ACE advises an initial dose of 5 mg/day and routine maintenance up to 20 mg/day. A dose above 20 mg/day requires caution and specialist-led individualisation.";
+        if (!renalBand) strategy.innerHTML += " <strong>Renal caveat:</strong> CrCl has not been assessed; this option is shown at clinician discretion without applying a renal restriction. Verify renal function before prescribing where relevant (CrCl 30–59 mL/min: maximum 20 mg/day; CrCl <30 mL/min: contraindicated).";
+      }
       optionsCard.hidden = false;
       decisionOutput.innerHTML = "<strong>LDL-C remains above target despite treatment.</strong> The recorded statin dose is below the app's usual dose ceiling. Check adherence, tolerability, renal / hepatic function and interactions before titration." + (pitavastatinCrclUnassessed ? " CrCl has not been entered, so renal-dose adjustment has not been assessed; ACE Supplement 1 limits pitavastatin to 2 mg/day at CrCl 15–60 mL/min." : "");
       return;

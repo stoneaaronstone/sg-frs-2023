@@ -3405,6 +3405,38 @@ test("serum-creatinine unit conversion retains full numeric precision", () => {
   assert.doesNotMatch(source, /toFixed\(/);
 });
 
+
+test("rosuvastatin 20 mg can be intensified to 40 mg when the renal band permits, with Asian and unassessed-CrCl caveats", () => {
+  function evaluate(crcl, crclBand, ethnicity) {
+    const elements = {
+      currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true },
+      ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+      treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+      currentStatin: { value: "rosuvastatin" }, currentStatinDose: { value: "20 mg" },
+      currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+      currentTherapyPrompt: { textContent: "" }
+    };
+    const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+      ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
+      state: { crcl, crclBand, crclExact: null, ethnicity },
+      document: { getElementById: id => elements[id], querySelectorAll: () => [] },
+      getStatinInteractionDoseRule: () => ({ blocked: false, maxDoseMg: null, notes: [] })
+    });
+    functions.updateLdlTreatmentDecision(3.0, 1.8, "ASCVD", false, "High-intensity");
+    return elements;
+  }
+  const unassessedAsian = evaluate(null, null, "Chinese");
+  assert.match(unassessedAsian.treatmentStrategyOutput.innerHTML, /increasing rosuvastatin from 20 mg to 40 mg/i);
+  assert.match(unassessedAsian.treatmentStrategyOutput.innerHTML, /Asian-patient caution/);
+  assert.match(unassessedAsian.treatmentStrategyOutput.innerHTML, /CrCl has not been assessed/);
+  const adequateRenalNonAsian = evaluate(60, "ge60", "Other");
+  assert.match(adequateRenalNonAsian.treatmentStrategyOutput.innerHTML, /increasing rosuvastatin from 20 mg to 40 mg/i);
+  assert.doesNotMatch(adequateRenalNonAsian.treatmentStrategyOutput.innerHTML, /Asian-patient caution/);
+  const moderateRenal = evaluate(59.9, "30to59", "Chinese");
+  assert.doesNotMatch(moderateRenal.treatmentStrategyOutput.innerHTML, /increasing rosuvastatin from 20 mg to 40 mg/i);
+  assert.match(moderateRenal.treatmentStrategyOutput.innerHTML, /ezetimibe 10 mg once daily/);
+});
+
 test("pitavastatin renal boundaries use exact CrCl fractions in dose selection and optimisation", () => {
   const { functions } = loadFunctions([
     "decimalToFraction",
