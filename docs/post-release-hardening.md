@@ -2,7 +2,7 @@
 
 **Application release:** v1.9.4 (published 6 December 2026; release tag unchanged)  
 **Exact PR #30 reviewed application commit:** `db5d8ee108b4cf36fb1d3385931be474de5384ee`  
-**Current documentation/main commit (after PR #32):** `27cbf8dd2bfe0f9cf3aeea73c1286c72d8d5f299`  
+**Current main commit (after PR #37):** `edfbf4be0a70699e74d01343b88c470b2b60490b`  
 **Merged PR:** [#30 — accessibility validation and contrast remediation](https://github.com/stoneaaronstone/sg-frs-2023/pull/30)
 
 ## What changed
@@ -53,3 +53,8 @@ The project owner previously reported exploratory use on Android, iPadOS and Win
 The nine-scenario axe scan and automated tests do **not** establish WCAG 2.2 AA conformance. This document does not claim independent clinical validation, pharmacist sign-off, regulatory approval, formal HSA classification, completed risk management, formal desktop/mobile acceptance or defect-free operation. The application remains decision support; clinicians must verify current Singapore guidance and exact product information.
 
 See [validation](./validation.md), [accessibility audit](./accessibility-audit.md), [clinical hazard analysis](./clinical-hazard-analysis.md) and [clinical review/usability plan](./clinical-review-and-usability-plan.md) for the underlying evidence and outstanding protocols.
+
+
+## PR #36–#37 post-release evidence update
+
+PR #36 replaced the remote QR-image request with a locally rendered inline SVG encoding only the public application URL. Regression and Chromium smoke coverage checks that the QR SVG is present and that no third-party QR-provider request is made. The privacy notice now reflects this implementation. PR #37 resolved duplicate Pages artifact selection by using a unique `github-pages-${run_id}-${run_attempt}` artifact name and configuring deployment to consume that exact artifact. Post-merge Pages deployment [47645685580](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47645685580) succeeded on main commit `edfbf4be0a70699e74d01343b88c470b2b60490b`; artifact `github-pages-47645685580-1` was confirmed. Regression workflow [47645685557](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47645685557) had Node tests passed, with Chromium/axe still running at update time. No clinical logic changed. Do not claim full verification until the remaining job completes.

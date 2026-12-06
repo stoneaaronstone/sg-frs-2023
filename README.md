@@ -8,10 +8,10 @@
 **Platform:** static, installable web application  
 **Intended setting:** Singapore primary care  
 **Deployment status:** GitHub Pages deployment succeeded from current `main` on 6 December 2026.  
-**Current main commit:** `867efdf4290708a3e55bbba66d2aa7cbaec35356` (PR #33 post-release evidence reconciliation)  
+**Current main commit:** `edfbf4be0a70699e74d01343b88c470b2b60490b` (PR #37 unique Pages artifact deployment fix)  
 **Application release:** v1.9.4 remains the published application version; subsequent post-release hardening commits are tracked separately from the release tag.  
-**Latest regression workflow:** [47643033246](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47643033246) — 266 tests passed; Node.js and Chromium jobs succeeded, including the expanded nine-scenario axe scan.  
-**Latest Pages deployment:** [47643033323](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47643033323) — succeeded from the current `main` commit.  
+**Latest regression workflow before PR #37:** [47643423184](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47643423184) — 266 Node tests passed; Chromium smoke and nine-scenario axe scan succeeded. Post-PR #37 regression workflow [47645685557](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47645685557) has Node passed; Chromium/axe completion is pending confirmation.  
+**Latest Pages deployment:** [47645685580](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47645685580) — succeeded from current `main`; unique artifact `github-pages-47645685580-1` was uploaded and deployed successfully.  
 **Official publication:** [v1.9.4 Git tag](https://github.com/stoneaaronstone/sg-frs-2023/tree/v1.9.4) and [GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.4) published on 6 December 2026. The release audit documents the remaining manual desktop/mobile/PWA acceptance checks.
 
 A browser-based clinical decision-support tool for Singapore cardiovascular risk assessment and lipid-management workflows. It combines the 2023 Singapore-modified Framingham Risk Score (SG-FRS-2023) with selected ACE / MOH pathways for LDL-C management, familial hypercholesterolaemia (FH), renal dose review and hypertriglyceridaemia.
@@ -53,7 +53,7 @@ Use the application as a structured prompt, not an autonomous decision-maker.
 
 ## Privacy and data handling
 
-The calculator runs in the browser and has no application database or patient account. Patient-entered clinical values are processed in page memory and are not intentionally transmitted to the maintainer. The app stores only a local theme preference. Aggregate site analytics are provided by Cloudflare Web Analytics. The Share dialog requests a QR image containing only the public application URL; it does not include patient inputs or summaries. See the [privacy notice](./privacy.html) for the complete data-flow description.
+The calculator runs in the browser and has no application database or patient account. Patient-entered clinical values are processed in page memory and are not intentionally transmitted to the maintainer. The app stores only a local theme preference. Aggregate site analytics are provided by Cloudflare Web Analytics. The Share dialog renders its QR code as inline SVG locally; it contains only the public application URL, includes no patient inputs or summaries, and does not request an image from a third-party QR service. See the [privacy notice](./privacy.html) for the complete data-flow description.
 
 Do not use the calculator as a patient record or enter identifiable health information.
 
@@ -78,7 +78,8 @@ The issue tracker is not for urgent patient-care questions, patient-specific tre
 | [Clinical workflow](./docs/clinical-workflow.md) | Pathway precedence, thresholds, renal rules and clinical limits |
 | [Architecture](./docs/architecture.md) | Application structure, state, PWA and deployment |
 | [Validation](./docs/validation.md) | Automated test coverage and manual-verification limits |
-| [Post-release hardening evidence](./docs/post-release-hardening.md) | PR #30 accessibility remediation, exact post-merge CI/deployment evidence and remaining manual work |
+| [Post-release hardening evidence](./docs/post-release-hardening.md) | PR #30 accessibility remediation, PRs #36–#37 offline sharing/deployment hardening, exact CI/deployment evidence and remaining manual work |
+| [Post-release handover](./docs/post-release-handover.md) | Consolidated release status, engineering evidence, governance limitations and outstanding review/acceptance work |
 | [Preliminary WCAG 2.2 audit](./docs/accessibility-audit.md) | Source-level accessibility findings and outstanding manual checks |
 | [Clinical hazard analysis](./docs/clinical-hazard-analysis.md) | Preliminary hazards, controls and open clinical-safety work |
 | [Clinical review and usability plan](./docs/clinical-review-and-usability-plan.md) | Independent review and real-device user-testing protocol |

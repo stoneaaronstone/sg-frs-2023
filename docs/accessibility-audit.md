@@ -83,3 +83,8 @@ The following is the current post-merge evidence and supersedes the earlier cand
 PR #30 associates LDL-C, historical LDL-C, manual CrCl and Cockcroft–Gault validation feedback with relevant controls; dynamically attaches error descriptions only while invalid; synchronises `aria-invalid`; adds visible shared-age validation; and applies the dark-theme contrast/toast fixes described in the pull request. The change does not alter clinical thresholds, scoring, renal boundaries, treatment routing or dose selection.
 
 **Manual work remains outstanding:** keyboard-only navigation and focus management; screen-reader announcement quality and dialog behaviour; 320 CSS-pixel reflow, 200% text resize / 400% zoom; touch-target review; and testing with actual desktop/mobile assistive technologies. The automated axe scan is limited to the nine named scenarios and does not establish WCAG conformance.
+
+
+## PR #36–#37 change impact
+
+PR #36's inline SVG QR implementation changes the Share-dialog visual element and removes the third-party QR-image dependency. The Share dialog is included in the automated axe scenario set, but the post-PR #37 Chromium/axe run was still in progress when this update was prepared. No manual accessibility acceptance was performed. Keyboard, screen-reader, focus, zoom/reflow and real-device testing remain outstanding; no WCAG conformance claim is made.

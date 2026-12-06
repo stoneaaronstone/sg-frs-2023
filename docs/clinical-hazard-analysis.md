@@ -3,7 +3,7 @@
 **Application:** SG-FRS-2023 Clinical Calculator  
 **Review date:** 6 December 2026  
 **PR #30 reviewed application evidence baseline:** `db5d8ee108b4cf36fb1d3385931be474de5384ee`  
-**Current documentation/main commit (after PR #32):** `27cbf8dd2bfe0f9cf3aeea73c1286c72d8d5f299`  
+**Current main commit (after PR #37):** `edfbf4be0a70699e74d01343b88c470b2b60490b`  
 **Status:** Initial engineering-led hazard register for independent clinical review; **not a completed ISO 14971 risk-management file**.
 
 ## Current repository context
@@ -60,3 +60,8 @@ This is a preliminary hazard-identification exercise. It is not an ISO 14971-com
 PR #30 (merged at main commit `db5d8ee108b4cf36fb1d3385931be474de5384ee`) improves programmatic validation-error associations, invalid-state announcements and selected dark-theme contrast states. Its automated evidence is recorded in [validation.md](./validation.md) and [accessibility-audit.md](./accessibility-audit.md).
 
 These changes reduce selected interface risks but do not close the usability/accessibility hazards in this register. In particular, live-region usefulness, keyboard focus order, dialog focus management, zoom/reflow, actual assistive-technology behaviour and installed-PWA update behaviour still require manual testing. Independent clinician and pharmacist review, source-derived independent case review, formal structured desktop/mobile acceptance and post-adoption incident/near-miss monitoring remain outstanding. No residual risk is declared acceptable by this engineering update.
+
+
+## 7. Post-release QR and deployment controls (PR #36–#37)
+
+PR #36 removes the remote QR-image dependency by rendering a QR code inline as SVG; it encodes only the public app URL and automated assertions check that no third-party QR-provider request is made. This reduces reliance on an external image service for the Share feature but does not eliminate all third-party network activity elsewhere in the application. PR #37 gives each Pages artifact a unique run/attempt name and deploys that exact artifact; the successful post-merge deployment is recorded in workflow 47645685580. These are privacy/availability engineering controls, not evidence of clinical safety or acceptable residual risk. Manual Share-dialog accessibility and PWA/offline update testing remain outstanding.
