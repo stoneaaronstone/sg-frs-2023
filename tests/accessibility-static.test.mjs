@@ -60,3 +60,8 @@ test("toast motion does not fade text through transient low-contrast states", ()
   assert.match(html, /\.toast\s*\{[\s\S]*?transition:\s*transform 0\.25s ease;/);
   assert.doesNotMatch(html, /\.toast\s*\{[^}]*transition:\s*all/);
 });
+
+
+test("dark-theme share primary button uses a contrast-safe dark foreground", () => {
+  assert.match(html, /html\[data-theme="dark"\] \.share-modal-actions \.share-primary\s*\{\s*color:\s*#071426;/);
+});
