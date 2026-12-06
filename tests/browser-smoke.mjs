@@ -189,7 +189,7 @@ async function exerciseDlcNFhRoutingInteraction() {
     await page.locator("#fhHistoricalUntreated").check();
     await page.locator("#fhFamily").selectOption("2");
     await page.waitForFunction(() =>
-      document.getElementById("fhScorePill")?.textContent.includes("Possible") &&
+      document.getElementById("fhScorePill")?.textContent.includes("minimum 3 points") &&
       document.getElementById("riskOutput")?.textContent.trim() === "Paused"
     );
     assert.match(await page.locator("#rxPathwayLabel").innerText(), /Possible \/ suspected FH/,
