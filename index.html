@@ -1807,71 +1807,14 @@
         <input type="number" id="tgInput" min="0" max="100" step="any" placeholder="e.g. 5.2" />
       </div>
     </div>
-    <div id="crclHostTg">  <section class="crcl-inline" id="crclCard" hidden>
-    <div class="field-header">
-      <label class="field-title" for="crclInput">Cockcroft–Gault creatinine clearance</label>
-      <span class="pt-pill" id="crclBandPill">Not Entered</span>
-    </div>
-    <input type="number" id="crclInput" max="250" step="any" placeholder="Enter verified CrCl manually if needed" />
-    <div class="helper-note">Manual override: enter a verified CrCl from an external source if appropriate. A valid Cockcroft–Gault result is applied automatically when age, sex, weight and serum creatinine are available.</div>
-    <div class="field-note" id="crclStaleNotice" role="status" hidden>Previous CrCl cleared because age, sex, weight or serum creatinine changed. Re-enter a verified value or recalculate Cockcroft–Gault before using renal-dose guidance.</div>
-    <div class="error-text" id="crclError">Enter a valid CrCl between 1 and 250 mL/min, or leave blank until calculated.</div>
-
-    <button type="button" class="crcl-toggle-btn" id="toggleCrclCalcBtn">
-      Open Cockcroft–Gault CrCl Calculator
-    </button>
-
-    <div class="crcl-panel" id="crclPanel">
-      <div class="grid-2">
-        <div>
-          <label class="mini-lbl" for="cgAge">Age (auto-synced from Patient demographics)</label>
-          <input type="number" id="cgAge" min="18" max="120" placeholder="Complete patient age" readonly />
-        </div>
-        <div>
-          <label class="mini-lbl" for="cgSex">Sex (auto-synced from Patient demographics)</label>
-          <select id="cgSex" disabled>
-            <option value="">Select in Patient demographics</option>
-            <option value="male">Male (1.00)</option>
-            <option value="female">Female (0.85)</option>
-          </select>
-        </div>
-      </div>
-      <div class="grid-2">
-        <div>
-          <label class="mini-lbl" for="cgWeight">Body weight entered (kg, 20–250)</label>
-          <input type="number" id="cgWeight" min="20" max="250" step="0.1" placeholder="kg" />
-        </div>
-        <div>
-          <label class="mini-lbl" for="cgHeight">Height (cm; optional BMI check)</label>
-          <input type="number" id="cgHeight" min="100" max="230" step="0.1" placeholder="e.g. 172" />
-        </div>
-        <div>
-          <label class="mini-lbl" for="cgUnit">Creatinine Unit</label>
-          <select id="cgUnit">
-            <option value="umol" selected>&mu;mol/L</option>
-            <option value="mgdl">mg/dL</option>
-          </select>
-        </div>
-      </div>
-      <div style="margin-bottom: 10px;">
-        <label class="mini-lbl" for="cgScr" id="cgScrLabel">Serum Creatinine (&mu;mol/L)</label>
-        <input type="number" id="cgScr" min="10" max="2000" step="1" placeholder="85" />
-        <div class="error-text" id="cgValidationMsg"></div>
-      </div>
-      <div class="helper-note" id="cgBmiWarning" style="margin-bottom:8px;">Enter height if you want an obesity/BMI prompt. The calculator does not automatically select actual, ideal or adjusted body weight.</div>
-      <div class="helper-note" style="margin-bottom:8px;">Cockcroft–Gault formula: [(140 &minus; Age) &times; entered body weight (kg)] / [72 &times; SCr(mg/dL)] (&times;0.85 if female). The calculator uses the entered weight without automatic adjustment. In obesity, oedema, ascites or fluid overload, confirm the appropriate weight scalar (actual, ideal or adjusted) against local clinical guidance before applying the result.</div>
-      <div class="crcl-result-bar">
-        <span id="cgCalcOutput">Calculated CrCl: — (enter age, weight &amp; SCr)</span>
-        <div class="helper-note">CrCl is calculated and applied automatically when age, sex, weight and serum creatinine are valid. A verified external CrCl may also be entered manually above.</div>
-      </div>
-    </div>
-  </section>
-</div>
+    
     <div class="fh-grid" style="margin-top:8px;">
       <label class="chk-item"><input type="checkbox" id="tgSecondaryReviewed" /><span>Secondary causes and lifestyle factors have been assessed and addressed as appropriate</span></label>
       <div id="tgFibrateChoice" class="field-note" hidden>
         <label class="chk-item"><input type="checkbox" id="tgStartFibrate" /><span><strong>Proceed with fenofibrate initiation</strong> — clinician decision after considering pancreatitis risk, patient factors and preferences</span></label>
         <div class="helper-note">Leave unchecked to defer fibrate treatment. Selecting this option opens the CrCl assessment and formulation-specific renal guidance; it does not generate an electronic prescription.</div>
+        <div class="helper-note">The 100 mg standard capsule is a reduced-dose option cited by ACE for CrCl 30–59 mL/min when available. It is not automatically equivalent to 145 mg nanoparticle or 160 mg micronised products; follow the exact Singapore product information for formulation-specific dosing and frequency.</div>
+        <div id="crclHostTg"></div>
       </div>
       <label class="chk-item"><input type="checkbox" id="tgPriorPancreatitis" /><span>Previous hypertriglyceridaemia-associated pancreatitis</span></label>
       <label class="chk-item"><input type="checkbox" id="tgOnStatin" /><span>Patient is currently taking a statin</span></label>
