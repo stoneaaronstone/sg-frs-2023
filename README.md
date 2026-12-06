@@ -56,6 +56,18 @@ The calculator runs in the browser and has no application database or patient ac
 
 Do not use the calculator as a patient record or enter identifiable health information.
 
+## Feedback, bug reports and feature requests
+
+We welcome reports that help identify calculation problems, clinical-pathway issues, outdated sources, technical bugs and usability improvements.
+
+- **Report a bug or clinical issue:** [Open a new issue](https://github.com/stoneaaronstone/sg-frs-2023/issues/new/choose) and select **Clinical feedback or bug report**.
+- **Suggest an improvement or feature:** use the same issue form and select **Usability or accessibility suggestion** or **Other**. Start the report title with `[Feature request]` and describe the proposed use case.
+- **Help us reproduce a problem:** include the application version, browser/device, steps to reproduce, expected result and actual result. Include a supporting guideline or product-information source for clinical reports where possible.
+
+**Please protect patient confidentiality.** This is a public repository: submit synthetic, non-identifiable examples only. Never include patient names, NRIC/FIN numbers, dates of birth, contact details, medical-record numbers, identifiable screenshots, medical records, credentials or confidential institutional information.
+
+The issue tracker is not for urgent patient-care questions, patient-specific treatment advice or emergency support. Follow your usual clinical escalation pathways for patient-care concerns. Do not post sensitive security vulnerability details in a public issue.
+
 ## Documentation
 
 | Document | Purpose |

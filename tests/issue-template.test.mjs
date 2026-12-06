@@ -12,8 +12,10 @@ function readTopLevelDescription(source, file) {
   assert.ok(match, file + " must define a top-level description");
 
   const scalar = match[1];
-  assert.ok(scalar && scalar !== "|" && scalar !== ">" && !scalar.startsWith("|") && !scalar.startsWith(">"),
-    file + " must use a single-line top-level description");
+  assert.ok(
+    scalar.startsWith('"') || scalar.startsWith("'"),
+    file + " top-level description must be quoted to avoid YAML parsing errors from punctuation such as colon-space"
+  );
 
   if (scalar.startsWith('"')) {
     try {
@@ -22,14 +24,12 @@ function readTopLevelDescription(source, file) {
       assert.fail(file + " has an invalid double-quoted YAML description");
     }
   }
-  if (scalar.startsWith("'")) {
-    assert.ok(scalar.endsWith("'"), file + " has an unterminated single-quoted YAML description");
-    return scalar.slice(1, -1).replace(/''/g, "'");
-  }
-  return scalar;
+
+  assert.ok(scalar.endsWith("'"), file + " has an unterminated single-quoted YAML description");
+  return scalar.slice(1, -1).replace(/''/g, "'");
 }
 
-test("GitHub issue-form descriptions satisfy the 3–200 character limit", () => {
+test("GitHub issue-form descriptions are quoted and satisfy the 3–200 character limit", () => {
   const templates = readdirSync(issueTemplateDir)
     .filter(name => /\.ya?ml$/i.test(name))
     .sort();
