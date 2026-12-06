@@ -2500,7 +2500,7 @@
     const previousContextKey = card.dataset.contextKey || "";
     const previousValid = card.dataset.hasValid === "true";
     if (previousContext !== context || previousContextKey !== contextKey || previousValid !== valid) {
-      document.getElementById("crclPanel").classList.toggle("open", !valid && drug !== "rosuvastatin");
+      document.getElementById("crclPanel").classList.toggle("open", !valid && drug !== "rosuvastatin" && current !== "rosuvastatin");
     }
     card.hidden = false;
     card.dataset.context = context;
