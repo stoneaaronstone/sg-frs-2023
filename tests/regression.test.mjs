@@ -32,6 +32,7 @@ const cockcroftGaultModule = readFileSync(path.join(root, "src/cockcroft-gault.j
 const statinInteractionModule = readFileSync(path.join(root, "src/statin-interactions.js"), "utf8");
 const statinIntensityModule = readFileSync(path.join(root, "src/statin-intensity.js"), "utf8");
 const aceLipidTargetsModule = readFileSync(path.join(root, "src/ace-lipid-targets.js"), "utf8");
+const triglycerideAssessmentModule = readFileSync(path.join(root, "src/triglyceride-assessment.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -96,7 +97,9 @@ function loadFunctions(names, globals = {}) {
   vm.runInContext(statinIntensityModule, statinIntensityContext);
   const aceLipidTargetsContext = vm.createContext({});
   vm.runInContext(aceLipidTargetsModule, aceLipidTargetsContext);
-  const context = vm.createContext({ ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
+  const triglycerideAssessmentContext = vm.createContext({});
+  vm.runInContext(triglycerideAssessmentModule, triglycerideAssessmentContext);
+  const context = vm.createContext({ ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
   const declarations = ordered.map(extractFunction).join("\n");
   const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
@@ -178,6 +181,33 @@ test("ACE lipid target module loads before the app and is precached for offline 
   assert.ok(sw.includes('"./src/ace-lipid-targets.js"'));
 });
 
+test("Triglyceride classification module loads before the app and is precached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/triglyceride-assessment.js"') < html.indexOf("function updateTriglycerideDecision"));
+  assert.match(triglycerideAssessmentModule, /root\.TriglycerideAssessment = Object\.freeze/);
+  assert.ok(sw.includes('"./src/triglyceride-assessment.js"'));
+  assert.equal((sw.match(/"\.\/src\/triglyceride-assessment\.js"/g) || []).length, 2);
+});
+
+test("Triglyceride classification preserves exact input and clinical threshold boundaries", () => {
+  const context = vm.createContext({});
+  vm.runInContext(triglycerideAssessmentModule, context);
+  const classify = context.TriglycerideAssessment.classifyTriglycerideValue;
+  assert.equal(classify(null), "empty");
+  assert.equal(classify(undefined), "empty");
+  assert.equal(classify(Number.NaN), "invalid");
+  assert.equal(classify(-0.01), "invalid");
+  assert.equal(classify(0), "normal");
+  assert.equal(classify(1.7), "normal");
+  assert.equal(classify(1.700001), "elevated");
+  assert.equal(classify(4.5), "elevated");
+  assert.equal(classify(4.500001), "high");
+  assert.equal(classify(9.999999), "high");
+  assert.equal(classify(10), "severe");
+  assert.equal(classify(100), "severe");
+  assert.equal(classify(100.000001), "invalid");
+  assert.equal(classify("4.6"), "invalid");
+});
+
 test("Statin intensity rules module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/statin-intensity.js"') < html.indexOf("function recommendedStatinIntensity"));
   assert.match(statinIntensityModule, /root.StatinIntensityRules = Object.freeze/);
@@ -187,9 +217,9 @@ test("Statin intensity rules module loads before the app and is precached for of
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v48"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v49"'));
   assert.ok(sw.includes('"./index.html", "./src/sg-frs-calculator.js"'));
-  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./manifest.json'));
+  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./manifest.json'));
 });
 
 test("FH pathway explains specialist referral, GAC genetic-testing criteria and cascade testing", () => {
@@ -1028,7 +1058,7 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.ok(privacyHtml.includes('api.qrserver.com'));
   assert.ok(sw.includes('Application version: v1.9.4'));
   assert.ok(sw.includes('Service worker version: v47'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v48"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v49"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -3165,7 +3195,7 @@ test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\) \|\| fhExpanded\)/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.4"/);
-  assert.match(sw, /sg-frs-2023-v48/);
+  assert.match(sw, /sg-frs-2023-v49/);
 });
 
 
@@ -3194,7 +3224,7 @@ test("v1.9.4 does not display default SG-FRS component points before the full sc
   assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
   assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
   assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
-  assert.match(sw, /sg-frs-2023-v48/);
+  assert.match(sw, /sg-frs-2023-v49/);
 });
 
 
@@ -3212,7 +3242,7 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.11");
   assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.11");
   assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.11");
-  assert.match(sw, /sg-frs-2023-v48/);
+  assert.match(sw, /sg-frs-2023-v49/);
   assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
   assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
 });
