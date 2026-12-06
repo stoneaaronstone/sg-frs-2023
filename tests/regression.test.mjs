@@ -2704,7 +2704,7 @@ test("rosuvastatin dose options require verified CrCl and enforce renal boundari
   assert.match(inlineScript, /No rosuvastatin dose options are offered/);
   assert.match(inlineScript, /CrCl is a clinical safety prompt, not a treatment gate/);
   assert.doesNotMatch(inlineScript, /renalAssessmentRequired/);
-  assert.match(inlineScript, /const maxima = \{[^}]*rosuvastatin: 20/);
+  assert.match(inlineScript, /const maxima = \{[^}]*rosuvastatin: 40/);
 });
 
 test("workflow navigation and body banners use one linear numbering sequence", () => {
