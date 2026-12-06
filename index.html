@@ -1888,6 +1888,15 @@
     
     <div class="fh-grid" style="margin-top:8px;">
       <label class="chk-item"><input type="checkbox" id="tgSecondaryReviewed" /><span>Secondary causes and lifestyle factors have been assessed and addressed as appropriate</span></label>
+      <fieldset class="medication-options" id="tgSecondaryCauseChecklist">
+        <legend class="mini-lbl">Document factors reviewed (tick those assessed; leave unticked if not assessed)</legend>
+        <label><input type="checkbox" class="tg-secondary-cause" value="Diet high in saturated fat, simple sugars or excess calories" /> Diet high in saturated fat, simple sugars or excess calories</label>
+        <label><input type="checkbox" class="tg-secondary-cause" value="Overweight or obesity" /> Overweight or obesity</label>
+        <label><input type="checkbox" class="tg-secondary-cause" value="Poorly controlled diabetes / glycaemia" /> Poorly controlled diabetes / glycaemia</label>
+        <label><input type="checkbox" class="tg-secondary-cause" value="Alcohol intake" /> Alcohol intake</label>
+        <label><input type="checkbox" class="tg-secondary-cause" value="TG-raising medicines (e.g. thiazides or beta-blockers)" /> TG-raising medicines (e.g. thiazides or beta-blockers)</label>
+        <label><input type="checkbox" class="tg-secondary-cause" value="Hypothyroidism" /> Hypothyroidism</label>
+      </fieldset>
       <div id="tgFibrateChoice" class="field-note" hidden>
         <label class="chk-item"><input type="checkbox" id="tgStartFibrate" /><span><strong>Proceed with fenofibrate initiation</strong> — clinician decision after considering pancreatitis risk, patient factors and preferences</span></label>
         <div class="helper-note">Leave unchecked to defer fibrate treatment. Selecting this option opens the CrCl assessment and formulation-specific renal guidance; it does not generate an electronic prescription.</div>
@@ -4108,6 +4117,7 @@
       `FH / GAC alert:
 ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       `Triglycerides: ${document.getElementById("tgInput").value.trim() || "Not entered"} mmol/L | Sample: ${{ fasting: "Fasting", "non-fasting": "Non-fasting", unknown: "Not recorded" }[document.getElementById("tgFastingStatus").value] || "Not recorded"} | CrCl: ${state.crcl !== null && Number.isFinite(state.crcl) ? formatCrclDisplay(state.crcl, state.crclBand) : "Not entered"}`,
+      `TG secondary factors reviewed: ${Array.from(document.querySelectorAll(".tg-secondary-cause:checked")).map(x => x.value).join("; ") || "None documented"}`,
       `TG / fenofibrate assessment: ${htmlToPlainText(document.getElementById("tgDecisionOutput").innerHTML) || "Not assessed"}`,
       "--- Clinical pathway notes and safety warnings ---",
       bullets.map(htmlToPlainText).filter(Boolean).map((line) => `- ${line}`).join("\n") || "- None"
@@ -4624,6 +4634,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     document.getElementById("ldlInput").value = "";
     document.getElementById("tgInput").value = "";
     document.getElementById("tgFastingStatus").value = "unknown";
+    document.querySelectorAll(".tg-secondary-cause").forEach((c) => { c.checked = false; });
     ["tgSecondaryReviewed", "tgStartFibrate", "tgPriorPancreatitis", "tgOnStatin"].forEach((id) => { document.getElementById(id).checked = false; });
     document.getElementById("currentStatin").value = "";
     document.getElementById("currentStatinDose").innerHTML = '<option value="">Select dose…</option>';
