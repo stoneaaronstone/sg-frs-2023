@@ -1574,6 +1574,14 @@ test("v1.9 treatment workflow suggests statin optimisation and reserves PCSK9 re
   assert.match(elements.treatmentStrategyOutput.innerHTML, /equivalent-intensity alternative.*remains selectable/i);
   assert.equal(elements.treatmentMedicationWrap.hidden, false, "at maximum statin dose, retain the equivalent-intensity alternative selector while prioritising ezetimibe");
   assert.match(inlineScript, /const allowed = currentStatinIntensity === "high"/);
+  // A pending possible/suspected FH assessment supports FH-oriented statin treatment,
+  // but ACE's PCSK9/inclisiran threshold is specified for FH, not unconfirmed suspicion.
+  elements.currentStatinDose.value = "80 mg";
+  elements.currentEzetimibe.checked = true;
+  functions.updateLdlTreatmentDecision(2.7, 2.6, "Possible / suspected FH", false, "Maximally tolerated");
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /ACE's specific PCSK9 \/ inclisiran thresholds are defined for ASCVD and FH/i);
+  assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /Consider shared-care \/ lipid specialist review for suitability of a PCSK9/i);
+
   elements.currentEzetimibe.checked = true;
   functions.updateLdlTreatmentDecision(1.9, 1.4, "ASCVD", false, "Maximally tolerated");
   assert.equal(elements.treatmentOptionsCard.hidden, true);

@@ -3439,7 +3439,7 @@
 
     const alternativeWrap = document.getElementById("treatmentMedicationWrap");
     if (alternativeWrap) alternativeWrap.hidden = true;
-    const pcsk9Eligible = (pathway === "ASCVD" && ldl >= 1.8) || (["FH", "Possible / suspected FH"].includes(pathway) && ldl >= 2.6);
+    const pcsk9Eligible = (pathway === "ASCVD" && ldl >= 1.8) || (pathway === "FH" && ldl >= 2.6);
     strategy.innerHTML = pcsk9Eligible
       ? "<strong>Specialist escalation:</strong> LDL-C remains above the ACE consideration threshold despite the recorded statin plus ezetimibe. Consider shared-care / lipid specialist review for suitability of a PCSK9 monoclonal antibody or inclisiran, taking clinical need, adherence, tolerability, cost and patient preference into account."
       : "<strong>Specialist review:</strong> LDL-C remains above target despite the recorded statin plus ezetimibe. Review adherence, secondary causes, statin tolerance and the accuracy of the recorded regimen. Consider specialist advice for further options; ACE's specific PCSK9 / inclisiran thresholds are defined for ASCVD and FH, not all risk groups.";
