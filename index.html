@@ -3917,6 +3917,8 @@
       exclAlert.classList.remove("show");
       exclAlert.textContent = "";
     }
+    // Return the locally derived flags for the copied clinical summary.
+    return activeExcls;
   }
 
   function renderUnsafe() {
@@ -3925,7 +3927,7 @@
     const dialysisDependent = Boolean(document.getElementById("ckdDialysis")?.checked);
     const ckdPathway = Boolean(state.excl.ckd || dialysisDependent);
     const fhCandidateFlag = deriveDlcNTriggeredFH();
-    renderExclusionStatus(fhCandidateFlag);
+    const activeExcls = renderExclusionStatus(fhCandidateFlag);
     const exclPill = document.getElementById("exclStatusPill");
     const exclAlert = document.getElementById("exclusionAlert");
     const { scoreReady, model, stratum, agePts, tcPts, hdlPts, smokePts, sbpPts, totalPts, riskStr, numericRisk, tierText, tierClass } = calculateSgFrsAssessment(state, SG_FRS_2023_DATA);

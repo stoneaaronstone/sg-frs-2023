@@ -3803,6 +3803,14 @@ test("renderUnsafe declares CKD and dialysis routing state in its own scope", ()
   assert.match(renderBody, /else if \(ckdPathway\)/);
 });
 
+test("renderUnsafe receives active exclusion flags for the copied clinical summary", () => {
+  const renderBody = extractFunction("renderUnsafe");
+  const exclusionRenderer = extractFunction("renderExclusionStatus");
+  assert.match(renderBody, /const activeExcls = renderExclusionStatus\(fhCandidateFlag\)/);
+  assert.match(renderBody, /Pathway flags: \$\{activeExcls\.length \?/);
+  assert.match(exclusionRenderer, /return activeExcls/);
+});
+
 test("BP treatment status uses the same field-title typography as systolic BP", () => {
   assert.match(html, /<label class="field-title" for="sbpSelect">7\. Systolic Blood Pressure<\/label>/);
   assert.match(html, /<div class="field-title" id="bpTreatmentLabel">BP treatment status<\/div>/);
