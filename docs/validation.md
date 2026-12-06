@@ -1,10 +1,10 @@
 # Validation strategy and evidence
 
 **Applies to:** SG-FRS-2023 v1.9.4  
-**Audited application-code SHA:** `d908b215c6da273f3f22402b46fd6330f370cee0`  
-**Deployed `main` SHA:** `251c8451de376c368d57f6896c9c8b5386d0a591`  
-**Post-merge regression / Chromium workflow:** [47623208561](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47623208561) — successful  
-**GitHub Pages deployment:** [47623208859](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47623208859) — successful  
+**v1.9.4 audited clinical application-code SHA:** `d908b215c6da273f3f22402b46fd6330f370cee0`  
+**Current `main` SHA:** `b795cab017f85ddb22be11759963228919834a0c` (includes PR #14 CrCl disclosure UI change)  
+**Current main regression workflow:** [47631461452](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47631461452) — successful  
+**Current main GitHub Pages deployment:** [47631461463](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47631461463) — successful  
 **Automated runtime:** Node.js 24  
 **Test command:** `node --test tests/*.test.mjs`
 
@@ -83,7 +83,7 @@ The v1.9.4 release evidence above remains historical and is not rewritten. After
 
 These follow-up commits changed documentation and issue-form handling; they did not change the v1.9.4 application calculation code. The deployed application source remains commit `251c8451de376c368d57f6896c9c8b5386d0a591`. The 224-test result is repository regression evidence, not an independent clinical validation result.
 
-## 6. Accessibility candidate verification
+## 6. Accessibility automation evidence
 
 Merged PR #12 adds three static accessibility assertions and a pinned axe-core Playwright scan. On candidate commit `80b1bebdea82fdb60fbf51b765a71c5ee32dc175`, workflow [47629148384](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47629148384) succeeded:
 
@@ -112,7 +112,7 @@ Record device model, OS, browser, date and commit SHA. Do not infer device cover
 
 On 6 December 2026, the project owner reported manually opening and using the PWA on **Android, Windows and iPadOS**, with no issues noticed during that exploratory use. Exact device models, OS versions, browser versions, test cases and tested commit were not recorded, so this is qualitative user feedback rather than a reproducible acceptance test record.
 
-This is useful early real-world feedback, but it is **not exhaustive testing** and does not establish that all workflows work on those platforms, that every browser behaves identically, or that the application is free of defects. It does not replace the structured manual acceptance matrix below, keyboard and screen-reader testing, independent clinician review, or testing after the candidate changes are merged and deployed.
+This is useful early real-world feedback, but it is **not exhaustive testing** and does not establish that all workflows work on those platforms, that every browser behaves identically, or that the application is free of defects. It does not replace the structured manual acceptance matrix below, keyboard and screen-reader testing, independent clinician review, or regression testing after subsequent changes.
 
 ## 9. Explicit limitations
 
@@ -129,4 +129,7 @@ Automated verification is necessary but insufficient for clinical deployment. Us
 
 ## 10. Current main follow-up — PR #14
 
-PR #14 (`b795cab017f85ddb22be11759963228919834a0c`) keeps the Cockcroft–Gault calculator collapsed by default and preserves manual expansion. The merged main revision is now `b795cab017f85ddb22be11759963228919834a0c`. Post-merge GitHub Pages deployment workflow [47631461463](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47631461463) succeeded. Do not infer regression-suite success from the deployment result; check the dedicated test workflow for the same SHA before recording it as passed.
+PR #14 (`b795cab017f85ddb22be11759963228919834a0c`) keeps the Cockcroft–Gault calculator collapsed by default and preserves manual expansion. The merged main revision is now `b795cab017f85ddb22be11759963228919834a0c`. Post-merge GitHub Pages deployment workflow [47631461463](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47631461463) succeeded. The dedicated regression workflow [47631461452](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47631461452) also completed successfully on the same SHA.
+
+
+**Latest verified baseline:** `b795cab017f85ddb22be11759963228919834a0c`; regression workflow [47631898540](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47631898540) passed on that exact SHA, and the Pages deployment workflow [47631461463](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47631461463) succeeded.
