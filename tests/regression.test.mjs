@@ -1460,6 +1460,9 @@ test("dynamic clinical messages are rendered as text, not reparsed as HTML", () 
   assert.match(inlineScript, /renderClinicalMessageAsText\(renalBox, renalHtml\)/);
   assert.match(inlineScript, /renderClinicalMessageAsText\(result,/);
   assert.match(inlineScript, /renderClinicalMessageAsText\(box, "Recommended medication plan/);
+  assert.doesNotMatch(inlineScript, /renalBox\.innerHTML = renalHtml/);
+  assert.doesNotMatch(inlineScript, /box\.innerHTML = '<span class="action-eyebrow">Recommended medication plan/);
+  assert.doesNotMatch(inlineScript, /result\.innerHTML = `<strong>\$\{categoryLabel\}/);
 });
 
 test("key medication action is promoted into the prominent recommendation card, including hidden PCSK9 escalation details", () => {
@@ -1482,7 +1485,7 @@ test("key medication action is promoted into the prominent recommendation card, 
 
 test("final FH medication summary gives an actionable untreated option and follows a selected regimen", () => {
   const elements = {
-    rxActionHighlight: { hidden: true, innerHTML: "", dataset: {} },
+    rxActionHighlight: { hidden: true, innerHTML: "", textContent: "", dataset: {} },
     ldlDecisionCard: { hidden: false },
     ldlDecisionOutput: { innerHTML: "<strong>LDL-C is above target.</strong>" },
     treatmentStrategyOutput: { innerHTML: "<strong>Suggested next step:</strong> Offer or initiate the statin intensity specified by the Step 2 pathway, after reviewing secondary causes, contraindications, interactions and patient preferences. For ASCVD or FH, use a high-intensity or maximally tolerated statin; add ezetimibe when indicated and needed to achieve the agreed goal." },
