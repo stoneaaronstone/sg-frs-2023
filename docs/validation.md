@@ -70,7 +70,30 @@ The exact audited application-code SHA `d908b215c6da273f3f22402b46fd6330f370cee0
 
 The Chromium smoke test specifically exercised initial rendering and CKD / pitavastatin dose selection with CrCl left blank in both the release app and isolated preview; it passed without a calculation-error banner or uncaught page error. Its Playwright context uses `serviceWorkers: "block"`, so it does not test live browser service-worker lifecycle behaviour. The independent final audit separately reports a Node VM multi-cache service-worker test on this SHA: activation removed only older `sg-frs-preview-v1.9.4-*` caches, preserved production and other-preview caches, and offline / HTTP 503 preview root, index and query-string navigations returned only the v1.9.4 preview shell. This VM test is not a real-browser PWA acceptance test. This is focused automated engineering evidence, not a full browser/device acceptance matrix or independent clinical validation.
 
-## 5. Post-deployment manual verification status
+## 5. Current main repository follow-up verification
+
+The v1.9.4 release evidence above remains historical and is not rewritten. After documentation and issue-form follow-up changes, the current `main` commit `8b59d52dba93b026d8d9d20bc2f3318e1eb8d8aa` was rechecked on 6 December 2026:
+
+| Check | Result |
+|---|---|
+| Node.js regression suite | 224 passed, 0 failed, 0 skipped |
+| Chromium browser smoke test | Passed |
+| Combined regression workflow | [47627086683](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47627086683) — successful |
+| GitHub Pages deployment | [47627086699](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47627086699) — successful |
+
+These follow-up commits changed documentation and issue-form handling; they did not change the v1.9.4 application calculation code. The deployed application source remains commit `251c8451de376c368d57f6896c9c8b5386d0a591`. The 224-test result is repository regression evidence, not an independent clinical validation result.
+
+## 6. Accessibility candidate verification
+
+Candidate PR #12 adds three static accessibility assertions and a pinned axe-core Playwright scan. On candidate commit `80b1bebdea82fdb60fbf51b765a71c5ee32dc175`, workflow [47629148384](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47629148384) succeeded:
+
+- Node.js regression suite: 227 passed, 0 failed, 0 skipped.
+- Chromium browser smoke test: passed.
+- axe-core WCAG 2.0/2.1/2.2 A/AA scan: zero violations in the initial application, TG fibrate decision and Share dialog scenarios.
+
+The first scan exposed one serious 4.34:1 contrast issue in the endpoint note, which was corrected in the candidate. These scans are automated checks of three states only. They do not replace keyboard-only, screen-reader, zoom/reflow, dark-theme state-by-state or real-device testing. The candidate changes are not part of deployed `main` until reviewed and merged.
+
+## 7. Post-deployment manual verification status
 
 The post-merge automated Chromium smoke test passed and the Pages deployment workflow succeeded. A fresh, recorded manual acceptance matrix has **not** been completed for the deployed application. Verify and record:
 
@@ -83,9 +106,15 @@ The post-merge automated Chromium smoke test passed and the Pages deployment wor
 - Keyboard-only navigation and focus behaviour.
 - PWA install, offline launch, reconnection and service-worker update.
 
-Record device model, OS, browser, date and commit SHA. Do not infer device coverage from a passing automated workflow. v1.9.4 was formally published on 6 December 2026: [tag](https://github.com/stoneaaronstone/sg-frs-2023/tree/v1.9.4), [GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.4). The full manual desktop/mobile/PWA acceptance matrix remains outstanding.
+Record device model, OS, browser, date and commit SHA. Do not infer device coverage from a passing automated workflow. v1.9.4 was formally published on 6 December 2026: [tag](https://github.com/stoneaaronstone/sg-frs-2023/tree/v1.9.4), [GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.4). The full manual desktop/mobile/PWA acceptance matrix remains outstanding. A preliminary source-level WCAG 2.2 review and hazard register are now documented in [accessibility-audit.md](./accessibility-audit.md) and [clinical-hazard-analysis.md](./clinical-hazard-analysis.md); neither is a conformance certification or completed clinical risk-management file.
 
-## 6. Explicit limitations
+## 8. User-reported exploratory PWA checks
+
+On 6 December 2026, the project owner reported manually opening and using the PWA on **Android, Windows and iPadOS**, with no issues noticed during that exploratory use. Exact device models, OS versions, browser versions, test cases and tested commit were not recorded, so this is qualitative user feedback rather than a reproducible acceptance test record.
+
+This is useful early real-world feedback, but it is **not exhaustive testing** and does not establish that all workflows work on those platforms, that every browser behaves identically, or that the application is free of defects. It does not replace the structured manual acceptance matrix below, keyboard and screen-reader testing, independent clinician review, or testing after the candidate changes are merged and deployed.
+
+## 9. Explicit limitations
 
 The project does not claim:
 - Exhaustive testing of every possible patient combination or clinical context.

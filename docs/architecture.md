@@ -54,14 +54,7 @@ CrCl is calculated with Cockcroft–Gault for the selected drug-dosing use case.
 
 The interface reveals condition-specific sections only when relevant, while preserving a manual FH / DLCN entry path for clinical suspicion or historical LDL-C when current LDL-C is unavailable.
 
-Accessibility-related implementation includes:
-- Semantic headings, labels and form controls.
-- Explicit label / control and ARIA references where used.
-- Keyboard focus visibility and focus restoration when conditional sections are hidden.
-- Reduced-motion preference support.
-- Responsive layouts for narrow screens and browser zoom.
-
-These are engineering measures, not a formal WCAG conformance assessment. See [validation](./validation.md) for the limits of automated DOM checks and manual testing.
+Accessibility-related implementation includes labelled workflow navigation, form labels/fieldsets, selected live regions, reduced-motion handling and responsive input layouts. The preliminary source-level review identified missing skip navigation, incomplete semantic heading coverage, inconsistent authored focus styling and a contrast issue. Candidate PR #12 adds a skip link, global focus-visible styling, semantic workflow headings, a corrected endpoint-note colour and axe-core scans; real keyboard, screen-reader, zoom/reflow and device verification remain outstanding. See [accessibility audit](./accessibility-audit.md).
 
 ## 5. PWA and caching
 
@@ -97,3 +90,8 @@ node --test tests/*.test.mjs
 GitHub Actions runs regression tests on pushes and pull requests. The Pages deployment workflow runs the suite again, prepares the static site and deploys from `main`. A successful feature-branch preview is not a production deployment.
 
 Release tags and the published GitHub Release must point to the same commit that passed regression checks and the Pages deployment. See [release process](./release-process.md).
+
+
+## 8. Modularisation roadmap
+
+The current application remains a single-page static implementation. A staged refactor is planned to separate static score data, pure clinical calculations, pathway decisions, state transitions and UI rendering. This is intentionally incremental: clinical behaviour must remain unchanged during extraction, with characterization tests and output parity required at each step. See [modularisation plan](./modularisation-plan.md).
