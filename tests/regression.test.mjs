@@ -25,6 +25,7 @@ const sources = readFileSync(path.join(root, "SOURCES.md"), "utf8");
 const inlineScript = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
   .find((match) => match[2].includes("function renderUnsafe"))?.[2];
 const calculatorModule = readFileSync(path.join(root, "src/sg-frs-calculator.js"), "utf8");
+const dlcnModule = readFileSync(path.join(root, "src/dlcn.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -75,7 +76,9 @@ function loadFunctions(names, globals = {}) {
     ordered.push(name);
   };
   names.forEach(add);
-  const context = vm.createContext({ ...globals });
+  const dlcnContext = vm.createContext({});
+  vm.runInContext(dlcnModule, dlcnContext);
+  const context = vm.createContext({ DLCNScorer: dlcnContext.DLCNScorer, ...globals });
   const declarations = ordered.map(extractFunction).join("\n");
   const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
@@ -88,6 +91,12 @@ function loadScoreData() {
   assert.ok(context.SGFRSCalculator, "SG-FRS calculator module must expose its API");
   return context.SGFRSCalculator.data;
 }
+
+test("DLCN scoring module loads before the app and is precached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/dlcn.js"') < html.indexOf("function calculateDLCN()"));
+  assert.match(dlcnModule, /root\.DLCNScorer = Object\.freeze/);
+  assert.ok(sw.includes('"./src/dlcn.js"'));
+});
 
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
