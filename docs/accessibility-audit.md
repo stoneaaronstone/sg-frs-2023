@@ -8,7 +8,7 @@
 
 ## Current repository context
 
-The current documentation/main commit after PR #32 is `27cbf8dd2bfe0f9cf3aeea73c1286c72d8d5f299`. PR #32 changed README evidence links only; the accessibility remediation and nine-scenario axe evidence described here remain scoped to the exact PR #30 application commit above. The post-PR #32 regression, Chromium and axe workflow passed in [47642447394](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47642447394).
+Historical evidence note: after documentation-only PR #32, `main` was `27cbf8dd2bfe0f9cf3aeea73c1286c72d8d5f299`; its regression, Chromium and axe workflow [47642447394](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47642447394) passed. That historical scan and the PR #30 remediation evidence above remain scoped to their respective commits; the latest current-main verification is recorded in the post-release handover and validation documents.
 
 ## 1. Scope and method
 
@@ -87,4 +87,4 @@ PR #30 associates LDL-C, historical LDL-C, manual CrCl and Cockcroft–Gault val
 
 ## PR #36–#37 change impact
 
-PR #36's inline SVG QR implementation changes the Share-dialog visual element and removes the third-party QR-image dependency. The Share dialog is included in the automated axe scenario set, and the post-PR #37 Chromium/axe run [47645685557](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47645685557) completed successfully with zero reported violations in the nine scanned scenarios. No manual accessibility acceptance was performed. No manual accessibility acceptance was performed. Keyboard, screen-reader, focus, zoom/reflow and real-device testing remain outstanding; no WCAG conformance claim is made.
+PR #36's inline SVG QR implementation changes the Share-dialog visual element and removes the third-party QR-image dependency. The Share dialog is included in the automated axe scenario set. The post-PR #35 current-main workflow [47646438950](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438950) completed successfully, including Chromium smoke and the nine-scenario axe scan with zero reported violations in those scenarios. No manual accessibility acceptance was performed. Keyboard, screen-reader, focus, zoom/reflow and real-device testing remain outstanding; no WCAG conformance claim is made.

@@ -2,7 +2,7 @@
 
 **Application release:** v1.9.4 (published 6 December 2026; release tag unchanged)  
 **Exact PR #30 reviewed application commit:** `db5d8ee108b4cf36fb1d3385931be474de5384ee`  
-**Current main commit (after PR #37):** `edfbf4be0a70699e74d01343b88c470b2b60490b`  
+**Current main commit (after PR #35 documentation reconciliation):** `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa`  
 **Merged PR:** [#30 — accessibility validation and contrast remediation](https://github.com/stoneaaronstone/sg-frs-2023/pull/30)
 
 ## What changed
@@ -29,9 +29,9 @@ The nine axe scenarios are: initial application; LDL-C validation error; dark-th
 
 The deployment workflow reran regression tests before publishing. This is evidence that the workflow completed successfully for the exact main commit; it is not a guarantee that every browser/device has loaded the deployment or that all runtime conditions are defect-free.
 
-## Subsequent documentation-only verification (PR #32)
+## Subsequent post-release changes and current-main verification
 
-The evidence above remains tied to the exact PR #30 application commit; later documentation-only commits do not change that application-code review scope. After PR #32, current `main` is `27cbf8dd2bfe0f9cf3aeea73c1286c72d8d5f299`. Its post-merge Node regression, Chromium smoke test and nine-scenario axe scan passed in [workflow 47642447394](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47642447394). GitHub Pages deployment succeeded from the same commit in [workflow 47642447355](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47642447355).
+The exact PR #30 accessibility remediation evidence above remains tied to application commit `db5d8ee108b4cf36fb1d3385931be474de5384ee`. PRs #31–#35 updated documentation only. PR #36 changed the Share dialog QR implementation to inline SVG without changing clinical logic; PR #37 changed only the Pages deployment workflow. Current `main` is `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa`. Its post-merge Node regression, Chromium smoke test and nine-scenario axe scan passed in [workflow 47646438950](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438950). GitHub Pages deployment succeeded from the same commit in [workflow 47646438887](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438887).
 
 ## Remaining work — not completed
 
