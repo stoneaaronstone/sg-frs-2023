@@ -969,8 +969,8 @@ test("FH and severe-LDL thresholds remain explicitly represented", () => {
   assert.match(inlineScript, /currentGac = currentValid && ldl >= 5\.5/);
   assert.match(inlineScript, /historicalGac = historicalGacCandidate && gacHistoricalVerified/);
   assert.match(aceLipidTargetsModule, /hasAdditionalRisk \|\| \(age !== null && age > 40\)/);
-  assert.match(aceLipidTargetsModule, /Singapore FH target to consider: < 1\.8 mmol\\/L/);
-  assert.match(aceLipidTargetsModule, /Singapore FH target to consider: < 2\.6 mmol\\/L/);
+  assert.match(aceLipidTargetsModule, /Singapore FH target to consider: < 1\.8 mmol\/L/);
+  assert.match(aceLipidTargetsModule, /Singapore FH target to consider: < 2\.6 mmol\/L/);
 });
 
 test("reset clears FH risk-assessment controls and clinician confirmation", () => {
@@ -3165,7 +3165,7 @@ test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\) \|\| fhExpanded\)/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.4"/);
-  assert.match(sw, /sg-frs-2023-v47/);
+  assert.match(sw, /sg-frs-2023-v48/);
 });
 
 
@@ -3194,7 +3194,7 @@ test("v1.9.4 does not display default SG-FRS component points before the full sc
   assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
   assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
   assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
-  assert.match(sw, /sg-frs-2023-v47/);
+  assert.match(sw, /sg-frs-2023-v48/);
 });
 
 
@@ -3212,7 +3212,7 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.11");
   assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.11");
   assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.11");
-  assert.match(sw, /sg-frs-2023-v47/);
+  assert.match(sw, /sg-frs-2023-v48/);
   assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
   assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
 });
