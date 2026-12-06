@@ -1054,9 +1054,9 @@
         display: flex;
         flex-direction: column;
       }
-      /* Pair BP with smoking to complete the two-column risk-input grid. */
+      /* Keep the BP assessment full-width on laptop/desktop, not stranded in the left half-column. */
       .part-a-grid > .bp-card {
-        grid-column: span 1;
+        grid-column: 1 / -1;
         min-width: 0;
       }
 
@@ -1621,7 +1621,7 @@
         </select>
       </div>
       <div class="bp-control-block">
-        <div class="field-title" id="bpTreatmentLabel">BP treatment status</div>
+        <div class="bp-control-label" id="bpTreatmentLabel">BP treatment status</div>
         <div class="seg-group cols-2" id="bpTxGroup" role="group" aria-labelledby="bpTreatmentLabel">
           <button type="button" class="seg-btn" aria-pressed="false" data-val="untreated">Untreated</button>
           <button type="button" class="seg-btn" aria-pressed="false" data-val="treated">Treated (On Meds)</button>

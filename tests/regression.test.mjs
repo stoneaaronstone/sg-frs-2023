@@ -3811,8 +3811,11 @@ test("renderUnsafe receives active exclusion flags for the copied clinical summa
   assert.match(exclusionRenderer, /return activeExcls/);
 });
 
-test("systolic BP range prompt uses consistent secondary form-label typography", () => {
+test("BP range and treatment-status labels share unbold secondary typography", () => {
   assert.ok(html.includes('<label class="bp-control-label" for="sbpSelect">Systolic BP range (mmHg)</label>'));
+  assert.ok(html.includes('<div class="bp-control-label" id="bpTreatmentLabel">BP treatment status</div>'));
   assert.ok(html.includes('.bp-control-label { display: block; margin: 0 0 6px; font-size: 0.78rem; line-height: 1.35; font-weight: 600; color: var(--muted); }'));
-  assert.ok(html.includes('<div class="field-title" id="bpTreatmentLabel">BP treatment status</div>'));
+});
+test("BP assessment card spans the full desktop risk-input grid", () => {
+  assert.match(html, /\.part-a-grid > \.bp-card \{\s*grid-column: 1 \/ -1;/);
 });
