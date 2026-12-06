@@ -332,10 +332,13 @@ async function exerciseRosuvastatinCrClLiveRevalidation() {
     // ASCVD activates the high-intensity shortlist. Asian ethnicity is retained
     // for the separate rosuvastatin >20 mg caution.
     await page.locator("#ethnicityGroup [data-val=\"Chinese\"]").click();
+    await page.locator("#ldlInput").fill("3.0");
+    await page.locator('#ldlTreatmentStatusGroup [data-val="untreated"]').click();
     await page.locator("#exclAscvd").check();
     await page.waitForFunction(() => {
+      const wrap = document.getElementById("treatmentMedicationWrap");
       const medication = document.getElementById("treatmentMedication");
-      return Boolean(medication && !document.getElementById("treatmentOptionsCard")?.hidden &&
+      return Boolean(wrap && !wrap.hidden && medication &&
         Array.from(medication.options).some((option) => option.value === "rosuvastatin"));
     });
 
