@@ -3822,39 +3822,45 @@ test("BP assessment card spans the full desktop risk-input grid", () => {
   assert.match(html, /\.part-a-grid > \.bp-card \{\s*grid-column: 1 \/ -1;/);
 });
 
-test("dialysis transition clears a previously selected treated-patient proposal", () => {
-  const elements = {
-    ldlDecisionCard: { hidden: true },
-    ldlDecisionOutput: { innerHTML: "" },
-    ldlDecisionPill: { textContent: "" },
-    currentTherapyCard: { hidden: false },
-    treatmentOptionsCard: { hidden: false },
-    treatmentStrategyOutput: { innerHTML: "stale strategy" },
-    treatmentMedication: { value: "rosuvastatin" },
-    treatmentDose: { value: "40" },
-    treatmentDoseCard: { hidden: false },
-    rosuAsianCaution: { hidden: false, innerHTML: "stale Asian caution" },
-    selectedTreatmentSummary: { hidden: false },
-    selectedTreatmentSummaryText: { textContent: "Rosuvastatin 40 mg once daily (high-intensity)" }
-  };
-  let controlsRefreshed = 0;
-  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
-    ldlTreatmentStatus: "treated",
-    document: { getElementById: id => elements[id] || null },
-    updateTreatmentControls: () => { controlsRefreshed += 1; }
-  });
-  functions.updateLdlTreatmentDecision(2.5, 1.8, "ASCVD", true, "Maximally tolerated");
-  assert.equal(elements.treatmentOptionsCard.hidden, true);
-  assert.equal(elements.treatmentMedication.value, "");
-  assert.equal(elements.treatmentDose.value, "");
-  assert.equal(elements.treatmentDoseCard.hidden, true);
-  assert.equal(elements.rosuAsianCaution.hidden, true);
-  assert.equal(elements.rosuAsianCaution.innerHTML, "");
-  assert.equal(elements.selectedTreatmentSummary.hidden, true);
-  assert.equal(elements.selectedTreatmentSummaryText.textContent, "");
-  assert.equal(elements.ldlDecisionPill.textContent, "Individualise");
-  assert.match(elements.ldlDecisionOutput.innerHTML, /Dialysis-dependent CKD/);
-  assert.equal(controlsRefreshed, 1, "current-regimen safety controls are refreshed after proposal clearing");
+test("ASCVD, FH and DM dialysis transitions clear stale treated-patient proposals", () => {
+  for (const pathway of ["ASCVD", "FH", "DM"]) {
+    const elements = {
+      ldlDecisionCard: { hidden: true },
+      ldlDecisionOutput: { innerHTML: "" },
+      ldlDecisionPill: { textContent: "" },
+      currentTherapyCard: { hidden: false },
+      treatmentOptionsCard: { hidden: false },
+      treatmentStrategyOutput: { innerHTML: "stale strategy" },
+      currentStatin: { value: "atorvastatin" },
+      currentStatinDose: { value: "40 mg" },
+      treatmentMedication: { value: "rosuvastatin" },
+      treatmentDose: { value: "40" },
+      treatmentDoseCard: { hidden: false },
+      rosuAsianCaution: { hidden: false, innerHTML: "stale Asian caution" },
+      selectedTreatmentSummary: { hidden: false },
+      selectedTreatmentSummaryText: { textContent: "Rosuvastatin 40 mg once daily (high-intensity)" }
+    };
+    let controlsRefreshed = 0;
+    const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+      ldlTreatmentStatus: "treated",
+      document: { getElementById: id => elements[id] || null },
+      updateTreatmentControls: () => { controlsRefreshed += 1; }
+    });
+    functions.updateLdlTreatmentDecision(2.5, 1.8, pathway, true, "Maximally tolerated");
+    assert.equal(elements.treatmentOptionsCard.hidden, true, pathway);
+    assert.equal(elements.treatmentMedication.value, "", pathway);
+    assert.equal(elements.treatmentDose.value, "", pathway);
+    assert.equal(elements.treatmentDoseCard.hidden, true, pathway);
+    assert.equal(elements.rosuAsianCaution.hidden, true, pathway);
+    assert.equal(elements.rosuAsianCaution.innerHTML, "", pathway);
+    assert.equal(elements.selectedTreatmentSummary.hidden, true, pathway);
+    assert.equal(elements.selectedTreatmentSummaryText.textContent, "", pathway);
+    assert.equal(elements.ldlDecisionPill.textContent, "Individualise", pathway);
+    assert.match(elements.ldlDecisionOutput.innerHTML, /Dialysis-dependent CKD/, pathway);
+    assert.equal(elements.currentStatin.value, "atorvastatin", "recorded current statin is preserved");
+    assert.equal(elements.currentStatinDose.value, "40 mg", "recorded current dose is preserved");
+    assert.equal(controlsRefreshed, 1, "current-regimen safety controls refresh for " + pathway);
+  }
 });
 
 test("copied treatment summary reports cleared select controls as Not selected", () => {
