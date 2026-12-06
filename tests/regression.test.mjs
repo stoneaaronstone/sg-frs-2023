@@ -2664,7 +2664,7 @@ test("rosuvastatin intensity options remain available but doses above 20 mg requ
   assert.match(inlineScript, /ACE Table 1 lists rosuvastatin 20–40 mg daily as high-intensity/);
   assert.match(inlineScript, /maintain routinely up to 20 mg/);
   assert.match(inlineScript, /doses above 20 mg require caution and specialist-led individualisation/);
-  assert.ok(inlineScript.includes('rosuvastatin:["20 mg once daily","40 mg once daily (ACE high-intensity;'));
+  assert.ok(inlineScript.includes('rosuvastatin:["20 mg once daily","40 mg once daily (high-intensity)'));
   assert.match(inlineScript, /const pitavaBelow15 = crclValid && compareFractionToInteger\(crclExact, 15\) < 0[\s\S]*?const pitavaOutsideAceRange = pitava && pitavaBelow15/);
   assert.match(inlineScript, /doseCard\.hidden = !drug \|\| pitavaOutsideAceRange/);
   assert.doesNotMatch(inlineScript, /rosu && crclValid && state\.crclBand === "lt30"[^;]*doseCard\.hidden/);
