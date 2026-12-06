@@ -10,7 +10,7 @@
 **Deployment status:** GitHub Pages deployment succeeded from current `main` on 6 December 2026.  
 **Current main commit:** `edfbf4be0a70699e74d01343b88c470b2b60490b` (PR #37 unique Pages artifact deployment fix)  
 **Application release:** v1.9.4 remains the published application version; subsequent post-release hardening commits are tracked separately from the release tag.  
-**Latest regression workflow before PR #37:** [47643423184](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47643423184) — 266 Node tests passed; Chromium smoke and nine-scenario axe scan succeeded. Post-PR #37 regression workflow [47645685557](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47645685557) has Node passed; Chromium/axe completion is pending confirmation.  
+**Latest regression workflow:** [47645685557](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47645685557) — Node regression passed; Chromium smoke and nine-scenario axe scan are running.  
 **Latest Pages deployment:** [47645685580](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47645685580) — succeeded from current `main`; unique artifact `github-pages-47645685580-1` was uploaded and deployed successfully.  
 **Official publication:** [v1.9.4 Git tag](https://github.com/stoneaaronstone/sg-frs-2023/tree/v1.9.4) and [GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.4) published on 6 December 2026. The release audit documents the remaining manual desktop/mobile/PWA acceptance checks.
 
