@@ -805,6 +805,13 @@ test("SG-FRS risk values do not decrease as score points increase", () => {
   }
 });
 
+test("DLCN family-history wording matches premature coronary or vascular disease criteria", () => {
+  assert.match(html, /1st-degree relative with premature coronary or vascular disease, or LDL-C &gt;95th percentile \(1\)/);
+  assert.doesNotMatch(html, /1st-degree relative premature ASCVD or LDL-C/);
+  // The separate ACE Box A enhancer correctly retains its broader ASCVD wording.
+  assert.match(html, /Family history of premature ASCVD/);
+});
+
 test("DLCN LDL-C point thresholds and category boundaries are correct", () => {
   const fields = {
     fhUntreatedLdl: { value: "" }, fhHistoricalUntreated: { checked: true }, fhFamily: { value: "0" },
