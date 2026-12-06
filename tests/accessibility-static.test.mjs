@@ -1,0 +1,24 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const html = readFileSync(path.join(root, "index.html"), "utf8");
+
+test("main workflow provides skip navigation and a focusable main landmark", () => {
+  assert.match(html, /<a class="skip-link" href="#mainContent">Skip to main content<\/a>/);
+  assert.match(html, /<main id="mainContent" tabindex="-1">/);
+});
+
+test("major clinical workflow steps use semantic level-two headings", () => {
+  const headings = [...html.matchAll(/<h2 class="section-banner"/g)];
+  assert.equal(headings.length, 8);
+  assert.match(html, /<h1>SG-FRS-2023<\/h1>/);
+});
+
+test("interactive controls have an authored global focus-visible indicator", () => {
+  assert.match(html, /:where\(a, button, input, select, textarea, summary, \[tabindex\]\):focus-visible\s*\{[\s\S]*?outline:\s*3px solid var\(--accent\)/);
+  assert.match(html, /\.skip-link:focus\s*\{\s*transform:\s*translateY\(0\)/);
+});

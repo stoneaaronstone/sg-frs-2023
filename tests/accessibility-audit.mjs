@@ -1,0 +1,56 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import AxeBuilder from "@axe-core/playwright";
+
+const browser = await chromium.launch({ headless: true });
+const context = await browser.newContext({ serviceWorkers: "block" });
+
+async function scan(page, label) {
+  const result = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+
+  const summary = result.violations.map((violation) => ({
+    id: violation.id,
+    impact: violation.impact,
+    help: violation.help,
+    helpUrl: violation.helpUrl,
+    nodes: violation.nodes.map((node) => ({
+      target: node.target,
+      summary: node.failureSummary
+    }))
+  }));
+
+  console.log(JSON.stringify({ scenario: label, violations: summary }, null, 2));
+
+  const blockers = result.violations.filter((violation) =>
+    ["critical", "serious"].includes(violation.impact)
+  );
+  assert.equal(blockers.length, 0,
+    label + ": no critical or serious WCAG violations are permitted");
+}
+
+try {
+  const page = await context.newPage();
+  await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "load" });
+  await page.waitForFunction(() => {
+    const risk = document.getElementById("riskOutput");
+    return Boolean(risk && risk.textContent.trim() === "Incomplete");
+  });
+
+  await scan(page, "initial application");
+
+  await page.locator("#tgInput").fill("5.2");
+  await page.locator("#tgSecondaryReviewed").check();
+  await page.locator("#tgFibrateChoice").waitFor({ state: "visible" });
+  await scan(page, "triglyceride fibrate decision");
+
+  await page.locator("#shareAppBtn").click();
+  await page.locator("#shareModal[open]").waitFor({ state: "visible" });
+  await scan(page, "share dialog");
+
+  await page.close();
+} finally {
+  await context.close();
+  await browser.close();
+}
