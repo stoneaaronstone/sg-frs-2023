@@ -8,9 +8,10 @@
 **Platform:** static, installable web application  
 **Intended setting:** Singapore primary care  
 **Deployment status:** GitHub Pages deployment succeeded on 6 December 2026.  
-**Deployed commit:** `251c8451de376c368d57f6896c9c8b5386d0a591`  
-**Deployment workflow:** [47623208859](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47623208859)  
-**Post-merge regression workflow:** [47623208561](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47623208561)  
+**Current main commit:** `8b59d52dba93b026d8d9d20bc2f3318e1eb8d8aa` (documentation/issue-form follow-up)  
+**Application code commit:** `251c8451de376c368d57f6896c9c8b5386d0a591` (v1.9.4 application source)  
+**Latest regression workflow:** [47627086683](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47627086683) — 224 tests passed; Node.js and Chromium jobs succeeded.  
+**Latest Pages deployment:** [47627086699](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47627086699) — succeeded.  
 **Official publication:** [v1.9.4 Git tag](https://github.com/stoneaaronstone/sg-frs-2023/tree/v1.9.4) and [GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.4) published on 6 December 2026. The release audit documents the remaining manual desktop/mobile/PWA acceptance checks.
 
 A browser-based clinical decision-support tool for Singapore cardiovascular risk assessment and lipid-management workflows. It combines the 2023 Singapore-modified Framingham Risk Score (SG-FRS-2023) with selected ACE / MOH pathways for LDL-C management, familial hypercholesterolaemia (FH), renal dose review and hypertriglyceridaemia.
@@ -77,6 +78,10 @@ The issue tracker is not for urgent patient-care questions, patient-specific tre
 | [Clinical workflow](./docs/clinical-workflow.md) | Pathway precedence, thresholds, renal rules and clinical limits |
 | [Architecture](./docs/architecture.md) | Application structure, state, PWA and deployment |
 | [Validation](./docs/validation.md) | Automated test coverage and manual-verification limits |
+| [Preliminary WCAG 2.2 audit](./docs/accessibility-audit.md) | Source-level accessibility findings and outstanding manual checks |
+| [Clinical hazard analysis](./docs/clinical-hazard-analysis.md) | Preliminary hazards, controls and open clinical-safety work |
+| [Clinical review and usability plan](./docs/clinical-review-and-usability-plan.md) | Independent review and real-device user-testing protocol |
+| [Modularisation plan](./docs/modularisation-plan.md) | Staged architecture refactor without clinical behaviour changes |
 | [Privacy and security](./docs/privacy-security.md) | Data flows, third parties and security boundaries |
 | [Release process](./docs/release-process.md) | Versioning, CI, deployment and release controls |
 | [Release notes v1.9.4](./docs/release-notes-v1.9.4.md) | User-facing summary of this release |
@@ -84,7 +89,7 @@ The issue tracker is not for urgent patient-care questions, patient-specific tre
 
 ## Development
 
-The application is a static HTML/CSS/JavaScript project. No build step or runtime server is required.
+The application is currently a static HTML/CSS/JavaScript project. The staged modularisation plan is documented separately; no wholesale rewrite is proposed.
 
 Requirements: Node.js 24 for the regression suite.
 
