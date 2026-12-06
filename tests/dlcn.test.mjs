@@ -30,9 +30,11 @@ test("DLCN scorer preserves category thresholds and genetic points", () => {
 
 test("DLCN scorer preserves incomplete, zero-point and invalid LDL states", () => {
   const zero = score({ untreatedRaw:"", familyRaw:"0", clinicalRaw:"0", physicalRaw:"0", genetic:false });
-  assert.deepEqual({total:zero.total,category:zero.category,assessed:zero.assessed,complete:zero.complete,validUntreated:zero.validUntreated}, {
-    total:0,category:"Unlikely",assessed:true,complete:false,validUntreated:true
-  });
+  assert.equal(zero.total, 0);
+  assert.equal(zero.category, "Unlikely");
+  assert.equal(zero.assessed, true);
+  assert.equal(zero.complete, false);
+  assert.equal(zero.validUntreated, true);
   const untouched = score({ untreatedRaw:"", familyRaw:"", clinicalRaw:"", physicalRaw:"", genetic:false });
   assert.equal(untouched.assessed,false);
   assert.equal(untouched.complete,false);
