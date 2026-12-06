@@ -617,12 +617,14 @@ test("Cockcroft-Gault renal bands classify exact 30 and 60 boundaries correctly"
     "decimalToFraction", "compareFractionToInteger", "crclBandFromFraction", "crclBandFromDecimal"
   ]);
   const cases = [
-    ["29.999", "lt30"], ["30", "30to59"], ["59.999", "30to59"],
+    ["0.5", "lt30"], ["29.999", "lt30"], ["30", "30to59"], ["59.999", "30to59"],
     ["60", "ge60"], ["60.001", "ge60"], ["0", null], ["", null], ["-1", null]
   ];
   for (const [value, expected] of cases) {
     assert.equal(functions.crclBandFromDecimal(value), expected, "CrCl " + value);
   }
+  assert.match(inlineScript, /v <= 0 \|\| v > 250/);
+  assert.match(html, /id="crclInput" max="250" step="any"/);
 });
 
 test("rosuvastatin renal guidance changes at the correct CrCl boundaries", () => {

@@ -1813,7 +1813,7 @@
       <label class="field-title" for="crclInput">Cockcroft–Gault creatinine clearance</label>
       <span class="pt-pill" id="crclBandPill">Not Entered</span>
     </div>
-    <input type="number" id="crclInput" min="1" max="250" step="any" placeholder="Enter verified CrCl manually if needed" />
+    <input type="number" id="crclInput" max="250" step="any" placeholder="Enter verified CrCl manually if needed" />
     <div class="helper-note">Manual override: enter a verified CrCl from an external source if appropriate. A valid Cockcroft–Gault result is applied automatically when age, sex, weight and serum creatinine are available.</div>
     <div class="field-note" id="crclStaleNotice" role="status" hidden>Previous CrCl cleared because age, sex, weight or serum creatinine changed. Re-enter a verified value or recalculate Cockcroft–Gault before using renal-dose guidance.</div>
     <div class="error-text" id="crclError">Enter a valid CrCl between 1 and 250 mL/min, or leave blank until calculated.</div>
@@ -4671,7 +4671,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     }
     const v = Number(raw);
     const exactBand = crclBandFromDecimal(raw);
-    if (!Number.isFinite(v) || v < 1 || v > 250 || !exactBand) {
+    if (!Number.isFinite(v) || v <= 0 || v > 250 || !exactBand) {
       state.crcl = NaN;
       state.crclBand = null;
       state.crclSource = null;
