@@ -23,10 +23,10 @@ v1.9.4 is a clinical-safety and workflow-maintenance release. It tightens renal-
 
 ### Renal and lipid-lowering therapy
 - Pitavastatin CrCl comparisons use exact decimal fractions at 15 and 60 mL/min across dose selection, current-regimen review and treatment optimisation.
-- Missing or invalid CrCl blocks automatic pitavastatin titration. A 4 mg option is explicitly conditional on CrCl >60 mL/min.
-- Rosuvastatin 40 mg is conditional on confirmed CrCl ≥60 mL/min. Show the Asian-patient / renal caution only when 40 mg is selected; do not leave it visible for a selected dose of 20 mg or less. CrCl 30–59 mL/min has a 20 mg/day maximum; CrCl <30 mL/min is contraindicated at any dose.
+- Missing or invalid CrCl does not block the usual pitavastatin dose shortlist or treatment-optimisation pathway; a renal caveat remains visible. The 4 mg option is explicitly conditional on CrCl >60 mL/min. Known CrCl 15–60 mL/min applies the ACE maximum of 2 mg/day.
+- When CrCl is known, apply the rosuvastatin renal restriction: CrCl 30–59 mL/min has a 20 mg/day maximum; CrCl <30 mL/min is contraindicated at any dose. When CrCl is unassessed or invalid, retain usual dose options at clinician discretion with an explicit caveat. For Asian patients, show the high-dose caution when >20 mg is selected; routine maintenance is generally up to 20 mg/day and higher doses require individualised review.
 - Switching between renal-sensitive statins reopens the shared Cockcroft–Gault calculator when CrCl has not been assessed; a manual collapse is preserved when the selected agent is unchanged.
-- In known CKD, renal-dependent pitavastatin, rosuvastatin, lovastatin and pravastatin dose selection is held until renal function is verified; rosuvastatin / lovastatin / pravastatin optimisation is also held. Optimisation is also paused when a current rosuvastatin or lovastatin dose >20 mg/day has unverified CrCl, even if CKD has not been selected.
+- Missing or invalid CrCl does not block renal-sensitive statin dose selection or the usual optimisation pathway, including in recorded CKD. The app shows an explicit caveat; known numeric CrCl restrictions are enforced when a valid value is supplied.
 - Dialysis-dependent patients are not assigned non-dialysis CrCl bands. The current Singapore Livalo product information is shown separately for GFR 30–59, GFR 15–29 and haemodialysis (1 mg/day initially; maximum 2 mg/day); CrCl is not treated as GFR / eGFR.
 - Current-regimen capture includes simvastatin 5 mg.
 

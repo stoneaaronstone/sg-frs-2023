@@ -33,10 +33,10 @@ For pitavastatin, the tests cover:
 - CrCl <15 mL/min, exactly 15 mL/min and values immediately above 15.
 - Values immediately below 60 mL/min, exactly 60 mL/min and values immediately above 60.
 - Dose selection, current-regimen safety and treatment optimisation using the same exact band.
-- Missing and invalid CrCl: automatic titration is blocked.
+- Missing and invalid CrCl: usual options and treatment-optimisation recommendations remain available at clinician discretion, with a visible renal-verification caveat; they are not treated as confirmed renal eligibility.
 - Dialysis-dependent CKD: non-dialysis bands are not applied; the current Singapore Livalo haemodialysis limit is tested separately.
 
-Rosuvastatin tests cover CrCl <30, 30–59 and ≥60 mL/min, the 40 mg requirement for confirmed CrCl ≥60, matched high-intensity dose pairs, and visibility of the Asian-patient / renal warning only when 40 mg is selected.
+Rosuvastatin tests cover CrCl <30, 30–59 and ≥60 mL/min, known renal contraindication / dose-cap enforcement, unassessed CrCl remaining non-blocking with a caveat, matched high-intensity dose pairs, and visibility of the Asian-patient / renal warning only when >20 mg is selected.
 
 ## 3. Clinical source review
 
@@ -67,7 +67,7 @@ Record device model, OS, browser, date and commit SHA when these checks are perf
 
 ## 5. Release evidence
 
-The latest passing regression run for code commit `d793008c510971ec630aa4e88c9ebb89b673975f` is [GitHub Actions run 47535671608](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47535671608): 202 passed, 0 failed. The release audit records the candidate SHA, pull request and remaining deployment / manual-verification gates. A release is not considered published until the tag, GitHub Release and deployed commit are verified against the same SHA.
+The latest passing regression run for code commit `3339d3620d6d5d1366b0c011041242afa3f080db` is [GitHub Actions run 47599817283](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47599817283): 209 passed, 0 failed, 0 skipped on Node.js 24. This is automated regression evidence only; browser/device testing and independent clinician sign-off remain separate release gates.
 
 ## 6. Explicit limitations
 
@@ -82,4 +82,4 @@ The project does not claim:
 Automated verification is necessary but insufficient for clinical deployment. Use current primary sources, exact product information and professional judgement for every patient.
 
 
-The 5 December 2026 candidate run exercised 197 tests with 197 passing and 0 failing. The latest additions explicitly cover medication-plan position, equivalent-intensity alternative statin availability, and Cockcroft–Gault calculator visibility when rosuvastatin is recorded as the current statin. These remain automated DOM / source tests, not a substitute for manual browser verification.
+The current candidate regression run on 6 December 2026 exercises 209 tests with 209 passing, 0 failing and 0 skipped. The suite includes explicit tests that unassessed CrCl does not gate rosuvastatin or pitavastatin options or pitavastatin optimisation, while known renal bands remain enforced. These remain automated DOM / source tests, not a substitute for manual browser verification.

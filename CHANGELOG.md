@@ -1,7 +1,7 @@
 ## Unreleased
 
 - Prevent treated-patient statin dose reduction from being presented as optimisation. For high-intensity atorvastatin / rosuvastatin switching, preserve the corresponding dose pair (atorvastatin 40 mg ↔ rosuvastatin 20 mg; atorvastatin 80 mg ↔ rosuvastatin 40 mg); same-statin choices cannot fall below the recorded dose.
-- Show the rosuvastatin >20 mg / Asian-patient renal caution only when the 40 mg option is selected; require confirmed CrCl ≥60 mL/min and specialist-led individualisation for that choice. Keep the separate CrCl <30 mL/min contraindication visible.
+- Show the rosuvastatin >20 mg / Asian-patient caution when a dose above 20 mg is selected. When CrCl is unassessed, keep dose options available at clinician discretion with a prominent renal-verification caveat; enforce known CrCl 30–59 mL/min maximum 20 mg/day and CrCl <30 mL/min contraindication.
 - Keep an equivalent-intensity alternative statin available at the current statin ceiling; ezetimibe remains the preferred next oral step when LDL-C is above target and ezetimibe is not yet used.
 - Separate patient age and biological sex into a clearly labelled **Patient demographics** card before the existing high-risk conditions section; add a direct workflow navigation link. Clinical calculations and input IDs are unchanged.
 
@@ -19,7 +19,7 @@ User-visible changes to SG-FRS-2023. Clinical source mapping is maintained in [S
 - For treated patients above target, present optimisation of the current statin as the primary suggested step while also allowing an equivalent-intensity alternative statin as a valid clinician-selected option (or a higher-intensity option when the pathway requires); never offer a lower-intensity substitution as escalation. At the applicable statin ceiling, retain the equivalent-dose alternative selector while recommending ezetimibe if not already used as the preferred next oral step, followed by pathway-specific specialist review / PCSK9 or inclisiran consideration only where thresholds apply.
 - Show and automatically expand the shared Cockcroft–Gault calculator when either the current regimen or proposed statin is rosuvastatin, pitavastatin, pravastatin or lovastatin and CrCl is missing; reopen on statin switches, preserve manual collapse for an unchanged selection, and suppress non-dialysis thresholds in dialysis.
 - Apply exact decimal CrCl boundaries consistently to pitavastatin dose selection and current-regimen checks.
-- Require verified CrCl before automatic pitavastatin titration; hold renal-dependent statin dose selection / optimisation in known CKD when renal function is unverified, and distinguish missing, invalid and dialysis-dependent context.
+- Do not use missing or invalid CrCl as a treatment gate. Keep usual renal-sensitive statin dose options and optimisation recommendations available at clinician discretion with explicit caveats; enforce known agent-specific renal restrictions and keep dialysis-specific handling separate.
 - Apply rosuvastatin renal limits explicitly: doses above 20 mg/day require confirmed CrCl ≥60 mL/min; lower renal bands and the <30 mL/min contraindication are stated.
 - Reconcile ACE's CrCl-based pitavastatin band with the current Singapore Livalo product information's separate GFR 30–59 / 15–29 and haemodialysis dose (1 mg/day initially; maximum 2 mg/day); do not infer GFR / eGFR from CrCl.
 - Allow FH / DLCN assessment and documented historical LDL-C entry when a current LDL-C result is unavailable.

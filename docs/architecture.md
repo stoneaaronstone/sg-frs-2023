@@ -46,7 +46,7 @@ The application uses a central state object for inputs and exclusions. Derived o
 
 JavaScript floating-point values can round decimal inputs around a clinical threshold. The CrCl workflow therefore retains an exact decimal-fraction representation alongside the display value and band. Pitavastatin's 15 and 60 mL/min boundaries use exact fraction comparisons in dose selection, current-regimen safety and treatment optimisation.
 
-Missing or invalid CrCl blocks automatic pitavastatin titration. Rosuvastatin doses above 20 mg/day are conditional on confirmed CrCl ≥60 mL/min. Dialysis handling uses the dialysis-specific product information where available and does not reuse non-dialysis bands.
+Missing or invalid CrCl does not block the usual dose shortlist or treatment-optimisation pathway. Renal-sensitive options are displayed provisionally with an explicit caveat; known CrCl-based restrictions are applied when a valid result is available. Dialysis handling uses the dialysis-specific product information where available and does not reuse non-dialysis bands.
 
 CrCl is calculated with Cockcroft–Gault for the selected drug-dosing use case. It is not eGFR and is not used to diagnose or stage CKD.
 
