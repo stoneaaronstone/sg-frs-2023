@@ -23,7 +23,8 @@ const feedbackForm = readFileSync(path.join(root, ".github/ISSUE_TEMPLATE/clinic
 const changelog = readFileSync(path.join(root, "CHANGELOG.md"), "utf8");
 const sources = readFileSync(path.join(root, "SOURCES.md"), "utf8");
 const inlineScript = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
-  .find((match) => match[2].includes("const SG_FRS_2023_DATA"))?.[2];
+  .find((match) => match[2].includes("function renderUnsafe"))?.[2];
+const calculatorModule = readFileSync(path.join(root, "src/sg-frs-calculator.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -51,10 +52,11 @@ function findBalancedBlock(source, openIndex) {
 }
 
 function extractFunction(name) {
-  const start = inlineScript.indexOf("function " + name + "(");
+  const source = name === "calculateSgFrsAssessment" ? calculatorModule : inlineScript;
+  const start = source.indexOf("function " + name + "(");
   assert.notEqual(start, -1, "function " + name + " must exist in application source");
-  const open = inlineScript.indexOf("{", start);
-  return inlineScript.slice(start, findBalancedBlock(inlineScript, open));
+  const open = source.indexOf("{", start);
+  return source.slice(start, findBalancedBlock(source, open));
 }
 
 function loadFunctions(names, globals = {}) {
@@ -81,13 +83,19 @@ function loadFunctions(names, globals = {}) {
 }
 
 function loadScoreData() {
-  const marker = "const SG_FRS_2023_DATA =";
-  const markerIndex = inlineScript.indexOf(marker);
-  assert.notEqual(markerIndex, -1, "SG-FRS data object must exist");
-  const open = inlineScript.indexOf("{", markerIndex);
-  const end = findBalancedBlock(inlineScript, open);
-  return vm.runInNewContext("(" + inlineScript.slice(open, end) + ")");
+  const context = vm.createContext({});
+  vm.runInContext(calculatorModule, context);
+  assert.ok(context.SGFRSCalculator, "SG-FRS calculator module must expose its API");
+  return context.SGFRSCalculator.data;
 }
+
+test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
+  assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v41"'));
+  assert.ok(sw.includes('"./index.html", "./src/sg-frs-calculator.js"'));
+  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./manifest.json'));
+});
 
 test("FH pathway explains specialist referral, GAC genetic-testing criteria and cascade testing", () => {
   assert.match(html, /Clinical suspicion:[\s\S]*DLCN/);
@@ -925,8 +933,8 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.match(sources, /Source review date:\*\* 6 December 2026/);
   assert.ok(privacyHtml.includes('api.qrserver.com'));
   assert.ok(sw.includes('Application version: v1.9.4'));
-  assert.ok(sw.includes('Service worker version: v40'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v40"'));
+  assert.ok(sw.includes('Service worker version: v41'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v41"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -3083,7 +3091,7 @@ test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\) \|\| fhExpanded\)/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.4"/);
-  assert.match(sw, /sg-frs-2023-v40/);
+  assert.match(sw, /sg-frs-2023-v41/);
 });
 
 
@@ -3112,7 +3120,7 @@ test("v1.9.4 does not display default SG-FRS component points before the full sc
   assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
   assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
   assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
-  assert.match(sw, /sg-frs-2023-v40/);
+  assert.match(sw, /sg-frs-2023-v41/);
 });
 
 
@@ -3130,7 +3138,7 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.11");
   assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.11");
   assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.11");
-  assert.match(sw, /sg-frs-2023-v40/);
+  assert.match(sw, /sg-frs-2023-v41/);
   assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
   assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
 });

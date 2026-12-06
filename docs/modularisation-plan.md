@@ -1,7 +1,7 @@
 # Application modularisation plan
 
 **Current baseline:** v1.9.4 static single-page application  
-**Status:** Planned, staged refactor; no production code has been modularised by this document.
+**Status:** Phase 1 extraction implemented on `refactor/extract-sg-frs-calculator`; pending full CI and review. No clinical decision rules have intentionally changed.
 
 ## 1. Why modularise
 
@@ -52,16 +52,21 @@ The exact split should follow real dependency boundaries found during extraction
 ## 3. Safe extraction sequence
 
 ### Phase 0 — Freeze behaviour and baseline
-- Record the exact source SHA and current test results.
+- [x] Record the exact source SHA and current test results. Baseline `main` SHA: `b795cab017f85ddb22be11759963228919834a0c`.
+- [x] Preserve the exhaustive 8,000-combination SG-FRS scoring test and existing clinical regression coverage.
 - Add missing characterization tests for important outputs and state transitions.
 - Identify global state, DOM dependencies, side effects and public IDs.
 - Keep the deployed application unchanged.
 
 ### Phase 1 — Extract static clinical data and pure calculations
-- Move SG-FRS point/risk tables into an importable data module.
-- Extract deterministic calculations that do not access the DOM.
-- Use named exports and immutable data where practical.
-- Compare all outputs against the pre-refactor baseline.
+- [x] Move SG-FRS point/risk tables into `src/sg-frs-calculator.js`.
+- [x] Extract `calculateSgFrsAssessment` into the same focused module; it depends only on supplied state and score data.
+- [x] Expose a single `SGFRSCalculator` API to the existing classic application script without changing the UI or decision pathways.
+- [x] Add the module to the service-worker app-shell precache and static-asset cache allowlist; bump cache version to v41.
+- [x] Update the regression harness to load the extracted module and retain the exhaustive scoring-combination tests.
+- [ ] Complete Chromium smoke test, automated accessibility scan and review before merge.
+
+**Current extraction PR:** `refactor/extract-sg-frs-calculator` (PR number to be assigned). Implementation commit currently under CI; see the pull request for exact head SHA and workflow evidence.
 
 ### Phase 2 — Extract clinical decision logic
 - Move DLCN, LDL pathway precedence, TG and renal rules into domain modules.
