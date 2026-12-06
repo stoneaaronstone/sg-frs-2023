@@ -2,13 +2,18 @@
 
 **Applies to:** SG-FRS-2023 v1.9.4  
 **Published application release:** v1.9.4 (release tag remains unchanged)  
-**Current reviewed `main` SHA:** `db5d8ee108b4cf36fb1d3385931be474de5384ee`  
-**Current post-merge regression / Chromium workflow:** [47641573308](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573308) — successful; 266 Node tests passed and Chromium/axe passed  
-**Current GitHub Pages deployment:** [47641573327](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573327) — successful  
+**Exact PR #30 reviewed application commit:** `db5d8ee108b4cf36fb1d3385931be474de5384ee`  
+**Current documentation/main commit (after PR #32):** `27cbf8dd2bfe0f9cf3aeea73c1286c72d8d5f299`  
+**PR #30 application verification:** [47641573308](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573308) — successful; 266 Node tests passed and Chromium/axe passed  
+**PR #30 application deployment:** [47641573327](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573327) — successful  
 **Automated runtime:** Node.js 24  
 **Test command:** `node --test tests/*.test.mjs`
 
 Passing tests establish consistency for encoded rules and tested cases. They do not prove clinical safety for every patient, guarantee defect-free operation or replace clinician judgement.
+
+## Current documentation-main verification after PR #32
+
+The documentation-only PR #32 is merged at `27cbf8dd2bfe0f9cf3aeea73c1286c72d8d5f299`. Its post-merge regression workflow [47642447394](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47642447394) passed (266 Node tests, Chromium smoke test and nine-scenario axe scan). GitHub Pages deployment [47642447355](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47642447355) also succeeded from that commit. These checks validate the current documentation/main tree and deployment; the detailed PR #30 application review evidence below remains scoped to its exact reviewed application commit.
 
 ## 1. Automated coverage
 

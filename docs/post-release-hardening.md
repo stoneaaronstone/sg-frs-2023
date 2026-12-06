@@ -1,7 +1,8 @@
 # Post-release hardening evidence
 
 **Application release:** v1.9.4 (published 6 December 2026; release tag unchanged)  
-**Current main commit:** `db5d8ee108b4cf36fb1d3385931be474de5384ee`  
+**Exact PR #30 reviewed application commit:** `db5d8ee108b4cf36fb1d3385931be474de5384ee`  
+**Current documentation/main commit (after PR #32):** `27cbf8dd2bfe0f9cf3aeea73c1286c72d8d5f299`  
 **Merged PR:** [#30 — accessibility validation and contrast remediation](https://github.com/stoneaaronstone/sg-frs-2023/pull/30)
 
 ## What changed
@@ -18,7 +19,7 @@ PR #30 is a post-release engineering hardening change. It does not create a new 
 
 | Check | Result |
 |---|---|
-| Main commit | `db5d8ee108b4cf36fb1d3385931be474de5384ee` |
+| Exact PR #30 application commit | `db5d8ee108b4cf36fb1d3385931be474de5384ee` |
 | Node regression | [Workflow 47641573308](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573308): 266 passed, 0 failed, 0 skipped |
 | Chromium browser smoke | Passed in workflow 47641573308 |
 | axe-core scan | Passed; zero reported violations in each of nine scenarios |
@@ -27,6 +28,10 @@ PR #30 is a post-release engineering hardening change. It does not create a new 
 The nine axe scenarios are: initial application; LDL-C validation error; dark-theme initial application; dark-theme low, borderline, intermediate and high risk badges; triglyceride/fibrate decision; and Share dialog.
 
 The deployment workflow reran regression tests before publishing. This is evidence that the workflow completed successfully for the exact main commit; it is not a guarantee that every browser/device has loaded the deployment or that all runtime conditions are defect-free.
+
+## Subsequent documentation-only verification (PR #32)
+
+The evidence above remains tied to the exact PR #30 application commit; later documentation-only commits do not change that application-code review scope. After PR #32, current `main` is `27cbf8dd2bfe0f9cf3aeea73c1286c72d8d5f299`. Its post-merge Node regression, Chromium smoke test and nine-scenario axe scan passed in [workflow 47642447394](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47642447394). GitHub Pages deployment succeeded from the same commit in [workflow 47642447355](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47642447355).
 
 ## Remaining work — not completed
 
