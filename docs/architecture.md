@@ -54,7 +54,7 @@ CrCl is calculated with Cockcroft–Gault for the selected drug-dosing use case.
 
 The interface reveals condition-specific sections only when relevant, while preserving a manual FH / DLCN entry path for clinical suspicion or historical LDL-C when current LDL-C is unavailable.
 
-Accessibility-related implementation includes labelled workflow navigation, form labels/fieldsets, selected live regions, reduced-motion handling and responsive input layouts. The preliminary source-level review identified missing skip navigation, incomplete semantic heading coverage and inconsistent authored focus styling; error announcements, zoom/reflow, contrast states, keyboard order and assistive-technology behaviour remain to be verified. See [accessibility audit](./accessibility-audit.md).
+Accessibility-related implementation includes labelled workflow navigation, form labels/fieldsets, selected live regions, reduced-motion handling and responsive input layouts. The preliminary source-level review identified missing skip navigation, incomplete semantic heading coverage, inconsistent authored focus styling and a contrast issue. Candidate PR #12 adds a skip link, global focus-visible styling, semantic workflow headings, a corrected endpoint-note colour and axe-core scans; real keyboard, screen-reader, zoom/reflow and device verification remain outstanding. See [accessibility audit](./accessibility-audit.md).
 
 ## 5. PWA and caching
 
