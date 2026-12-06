@@ -2780,8 +2780,8 @@ test("ezetimibe monotherapy is distinct from no lipid-lowering therapy and follo
 
 test("rosuvastatin dose options remain available when CrCl is unassessed and enforce known renal boundaries", () => {
   assert.match(inlineScript, /ACE Table 1 lists rosuvastatin 20–40 mg daily as high-intensity/);
-  assert.match(inlineScript, /maintain routinely up to 20 mg/);
-  assert.match(inlineScript, /doses above 20 mg require caution and specialist-led individualisation/);
+  assert.match(rosuvastatinRenalModule, /maintain routinely up to 20 mg/);
+  assert.match(rosuvastatinRenalModule, /doses above 20 mg require individualised caution/);
   assert.ok(inlineScript.includes('rosuvastatin:["20 mg once daily","40 mg once daily (high-intensity)'));
   assert.match(inlineScript, /const pitavaBelow15 = crclValid && compareFractionToInteger\(crclExact, 15\) < 0[\s\S]*?const pitavaRenalDoseBand = pitava && !pitavaBelow15 && pitavaAtOrBelow60/);
   assert.match(inlineScript, /doseCard\.hidden = !drug/);
