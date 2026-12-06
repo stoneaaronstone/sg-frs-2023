@@ -2798,8 +2798,9 @@ test("TG fenofibrate pathway applies ACE statin precautions without importing th
   assert.match(tgSource, /exact product-specific prescribing information for the fenofibrate dose/i);
   assert.match(tgSource, /If the statin is rosuvastatin, the ACE interaction table specifies a maximum rosuvastatin dose of 10 mg daily/i);
   assert.doesNotMatch(tgSource, /maximum fenofibrate dose of 200 mg/i);
-  assert.equal(StatinInteractionGuidance.getStatinInteractionDoseRule("rosuvastatin", ["fenofibrate"]).maxDoseMg, 10);
-  assert.equal(StatinInteractionGuidance.getStatinInteractionDoseRule("atorvastatin", ["fenofibrate"]).maxDoseMg, null);
+  const { functions } = loadFunctions(["getStatinInteractionDoseRule"]);
+  assert.equal(functions.getStatinInteractionDoseRule("rosuvastatin", ["fenofibrate"]).maxDoseMg, 10);
+  assert.equal(functions.getStatinInteractionDoseRule("atorvastatin", ["fenofibrate"]).maxDoseMg, null);
 });
 
 test("selected medication and dose produce a concise treatment summary", () => {
