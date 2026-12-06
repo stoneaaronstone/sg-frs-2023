@@ -3796,6 +3796,13 @@ test("pending possible-or-higher DLCN FH is reflected in the exclusion status wi
   assert.equal(elements.exclStatusPill.textContent, "Flagged: FH");
 });
 
+test("renderUnsafe declares CKD and dialysis routing state in its own scope", () => {
+  const renderBody = extractFunction("renderUnsafe");
+  assert.match(renderBody, /const dialysisDependent = Boolean\(document\.getElementById\("ckdDialysis"\)\?\.checked\)/);
+  assert.match(renderBody, /const ckdPathway = Boolean\(state\.excl\.ckd \|\| dialysisDependent\)/);
+  assert.match(renderBody, /else if \(ckdPathway\)/);
+});
+
 test("BP treatment status uses the same field-title typography as systolic BP", () => {
   assert.match(html, /<label class="field-title" for="sbpSelect">7\. Systolic Blood Pressure<\/label>/);
   assert.match(html, /<div class="field-title" id="bpTreatmentLabel">BP treatment status<\/div>/);
