@@ -1966,6 +1966,7 @@
 <script src="./src/rosuvastatin-renal.js"></script>
 <script src="./src/cockcroft-gault.js"></script>
 <script src="./src/statin-interactions.js"></script>
+<script src="./src/statin-intensity.js"></script>
 <script>
   const SG_FRS_2023_DATA = window.SGFRSCalculator.data;
   const calculateSgFrsAssessment = window.SGFRSCalculator.calculateSgFrsAssessment;
@@ -2198,10 +2199,7 @@
   }
 
   function recommendedStatinIntensity(treatmentPill, pathway) {
-    if (pathway === "Incomplete" || /dialysis/i.test(treatmentPill)) return "none";
-    if (/maximally tolerated|high-intensity/i.test(treatmentPill)) return "high";
-    if (/moderate|at least moderate|risk-benefit discussion/i.test(treatmentPill)) return "moderate";
-    return "none";
+    return StatinIntensityRules.recommendedStatinIntensity(treatmentPill, pathway);
   }
   const STATIN_LABELS = { atorvastatin:"Atorvastatin", rosuvastatin:"Rosuvastatin", pitavastatin:"Pitavastatin", pravastatin:"Pravastatin", simvastatin:"Simvastatin", lovastatin:"Lovastatin" };
   const STATIN_DOSE_OPTIONS = {
@@ -2302,21 +2300,10 @@
   }
 
   function getRecordedStatinIntensity(statin, doseText) {
-    const dose = Number.parseFloat(doseText);
-    if (!statin || !Number.isFinite(dose) || dose <= 0) return "none";
-    if ((statin === "atorvastatin" && dose >= 40) || (statin === "rosuvastatin" && dose >= 20)) return "high";
-    const moderateThresholds = {
-      atorvastatin: 10, rosuvastatin: 5, pitavastatin: 2,
-      pravastatin: 40, simvastatin: 20, lovastatin: 40
-    };
-    return dose >= (moderateThresholds[statin] || Infinity) ? "moderate" : "none";
+    return StatinIntensityRules.getRecordedStatinIntensity(statin, doseText);
   }
   function filterStatinSwitchOptions(currentStatin, currentDose, proposedStatin, doses) {
-    const tierRank = { none: 0, moderate: 1, high: 2 };
-    const currentTier = getRecordedStatinIntensity(currentStatin, currentDose);
-    return doses.filter((dose) =>
-      tierRank[getRecordedStatinIntensity(proposedStatin, dose)] >= tierRank[currentTier]
-    );
+    return StatinIntensityRules.filterStatinSwitchOptions(currentStatin, currentDose, proposedStatin, doses);
   }
 
   function updateTreatmentControls(treatmentPill, pathway) {
@@ -2333,10 +2320,9 @@
       const highIntensityNotTolerated = document.getElementById("currentHighIntensityNotTolerated")?.checked === true;
       // Never offer a lower-intensity alternative than the patient's recorded
       // regimen. A documented high-intensity intolerance is the exception.
-      currentStatinIntensity = pathwayIntensity === "none" ? "none"
-        : highIntensityNotTolerated && pathwayIntensity === "high" ? "moderate"
-        : recordedIntensity === "high" ? "high"
-        : pathwayIntensity;
+      currentStatinIntensity = StatinIntensityRules.resolveStatinIntensity(
+        pathwayIntensity, recordedIntensity, highIntensityNotTolerated
+      );
     }
 
     const medSelect = document.getElementById("treatmentMedication");
