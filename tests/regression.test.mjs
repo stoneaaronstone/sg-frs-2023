@@ -2106,7 +2106,7 @@ test("current pitavastatin regimen safety uses exact CrCl fractions at 60 mL/min
     functions.updateTreatmentControls();
     return elements.rosuRenalBox.textContent;
   }
-  assert.match(run("60.000000000000001"), /CrCl is &gt;60 mL\/min/);
+  assert.match(run("60.000000000000001"), /CrCl is >60 mL\/min/);
   assert.doesNotMatch(run("60.000000000000001"), /exceeds the ACE renal dose maximum/);
   assert.match(run("60"), /exceeds the ACE renal dose maximum/);
 });
@@ -2435,7 +2435,7 @@ test("simvastatin with ezetimibe displays the ACE eGFR conditional caution witho
     updateCrclContext: () => {}
   });
   functions.updateTreatmentControls();
-  assert.match(elements.rosuRenalBox.textContent, /eGFR &lt;60.*ezetimibe.*&gt;20 mg\/day/i);
+  assert.match(elements.rosuRenalBox.textContent, /eGFR <60.*ezetimibe.*>20 mg\/day/i);
   assert.match(elements.rosuRenalBox.textContent, /do not infer it from Cockcroft–Gault CrCl/i);
   assert.equal(elements.treatmentDose.disabled, false);
   assert.deepEqual(elements.treatmentDose.options.map(option => option.value), ["", "20 mg once daily", "40 mg once daily"]);
