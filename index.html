@@ -4332,7 +4332,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     state.crclSource = null;
     state.crclExact = null;
     const manualInput = document.getElementById("crclInput");
-    if (manualInput) manualInput.value = "";
+    if (manualInput) { manualInput.value = ""; syncAriaInvalid(manualInput, false); }
     document.getElementById("crclError")?.classList.remove("show");
     const staleNotice = document.getElementById("crclStaleNotice");
     if (staleNotice) staleNotice.hidden = false;
