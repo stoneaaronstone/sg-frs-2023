@@ -3120,7 +3120,7 @@ test("confirmed FH with current LDL-C 5.0 mmol/L does not show an empty FH alert
 test("theme appearance module loads before the anti-flash bootstrap and is precached", () => {
   const module = readFileSync(path.join(root, "src/theme-appearance.js"), "utf8");
   assert.ok(html.indexOf('src="./src/theme-appearance.js"') < html.indexOf("// Apply the saved theme before styles render"));
-  assert.match(module, /root\\.ThemeAppearance = Object\\.freeze/);
+  assert.ok(module.includes("root.ThemeAppearance = Object.freeze"));
   assert.ok(sw.includes('"./src/theme-appearance.js"'));
   assert.ok(sw.indexOf("const STATIC_ASSET_URLS") < sw.indexOf('"./src/theme-appearance.js"', sw.indexOf("const STATIC_ASSET_URLS")));
 });
@@ -3137,11 +3137,11 @@ test("theme appearance resolver preserves system, light and dark selection", () 
   assert.equal(resolve("dark", true), "dark");
   assert.equal(resolve("dark", false), "dark");
   assert.equal(resolve("unexpected", true), "unexpected");
-  assert.match(html, /localStorage\\.getItem\\("sgfrs_theme_preference"\\)/);
+  assert.ok(html.includes('localStorage.getItem("sgfrs_theme_preference")'));
   assert.match(html, /prefers-color-scheme: dark/);
   assert.match(html, /id="themeToggleBtn"/);
-  assert.match(html, /localStorage\\.setItem\\("sgfrs_theme_preference", mode\\)/);
-  assert.match(html, /media\\.addEventListener\\("change", onSystemChange\\)/);
+  assert.ok(html.includes('localStorage.setItem("sgfrs_theme_preference", mode)'));
+  assert.ok(html.includes('media.addEventListener("change", onSystemChange)'));
 });
 
 
