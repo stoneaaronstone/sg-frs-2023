@@ -1,5 +1,5 @@
 name: Clinical feedback or bug report
-description: Report a suspected calculation, clinical pathway, source, or technical issue using synthetic data only. The deployed main build may include post-release changes while the displayed version remains v1.9.3.
+description: Report a suspected calculation, clinical pathway, source, or technical issue using synthetic data only. The deployed main build is v1.9.4. If your app displays a different version, enter that exact version instead.
 title: "[Clinical feedback]: "
 body:
   - type: markdown
@@ -14,9 +14,9 @@ body:
     id: app-version
     attributes:
       label: Application version
-      description: "Latest official release: v1.9.3. If your app displays a different version, enter that exact version instead."
-      value: "v1.9.3"
-      placeholder: "v1.9.3"
+      description: "Latest deployed application: v1.9.4. If your app displays a different version, enter that exact version instead."
+      value: "v1.9.4"
+      placeholder: "v1.9.4"
     validations:
       required: true
   - type: dropdown

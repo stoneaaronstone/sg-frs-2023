@@ -19,6 +19,7 @@ const sw = readFileSync(path.join(root, "sw.js"), "utf8");
 const deployWorkflow = readFileSync(path.join(root, ".github/workflows/deploy.yml"), "utf8");
 const manifest = JSON.parse(readFileSync(path.join(root, "manifest.json"), "utf8"));
 const readme = readFileSync(path.join(root, "README.md"), "utf8");
+const feedbackForm = readFileSync(path.join(root, ".github/ISSUE_TEMPLATE/clinical_feedback.yml"), "utf8");
 const changelog = readFileSync(path.join(root, "CHANGELOG.md"), "utf8");
 const sources = readFileSync(path.join(root, "SOURCES.md"), "utf8");
 const inlineScript = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
@@ -887,14 +888,20 @@ test("reset clears v1.9 LDL treatment workflow selections", () => {
   assert.ok(inlineScript.includes('document.getElementById("crclInput").value = "";'));
 });
 
-test("v1.9.4 candidate metadata, manifest assets and documentation are aligned", () => {
+test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", () => {
   assert.ok(html.includes('const APP_VERSION = "v1.9.4"'));
   assert.match(html, /<div class="subtitle">[\s\S]*?v1\.9\.4<\/div>/);
   assert.ok(html.includes('App v1.9.4 · Do not enter patient-identifiable information'));
   assert.match(previewHtml, /<div class="subtitle">v1\.8-dev PREVIEW/);
   assert.match(previewHtml, /Independent, unofficial tool · App v1\.8-dev PREVIEW/);
   assert.ok(readme.includes('**Release line:** v1.9.4'));
-  assert.ok(readme.includes('**Status:** release candidate'));
+  assert.ok(readme.includes('**Deployment status:** GitHub Pages deployment succeeded'));
+  assert.ok(readme.includes('[![Regression tests]'));
+  assert.ok(readme.includes('[![GitHub Pages deployment]'));
+  assert.ok(readme.includes('workflow [47623208859]') || readme.includes('47623208859'));
+  assert.ok(feedbackForm.includes('Latest deployed application: v1.9.4'));
+  assert.ok(feedbackForm.includes('value: "v1.9.4"'));
+  assert.ok(!feedbackForm.includes('v1.9.3'));
   assert.ok(readme.includes('[Documentation index](./docs/README.md)'));
   assert.ok(existsSync(path.join(root, 'docs/README.md')));
   assert.ok(existsSync(path.join(root, 'docs/architecture.md')));
@@ -907,7 +914,7 @@ test("v1.9.4 candidate metadata, manifest assets and documentation are aligned",
   assert.match(readme, /not a comprehensive prescribing system/);
   assert.ok(changelog.includes('## v1.9.4 — 5 December 2026'));
   assert.ok(changelog.includes('## v1.9.3 — 3 December 2026'));
-  assert.match(sources, /\*\*Candidate release:\*\* v1\.9\.4/);
+  assert.match(sources, /\*\*Deployed application:\*\* v1\.9\.4/);
   assert.match(sources, /Source review date:\*\* 6 December 2026/);
   assert.ok(privacyHtml.includes('api.qrserver.com'));
   assert.ok(sw.includes('Application version: v1.9.4'));

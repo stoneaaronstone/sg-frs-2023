@@ -1,7 +1,10 @@
 # Validation strategy and evidence
 
 **Applies to:** SG-FRS-2023 v1.9.4  
-**Candidate SHA audited:** `d908b215c6da273f3f22402b46fd6330f370cee0`  
+**Audited application-code SHA:** `d908b215c6da273f3f22402b46fd6330f370cee0`  
+**Deployed `main` SHA:** `251c8451de376c368d57f6896c9c8b5386d0a591`  
+**Post-merge regression / Chromium workflow:** [47623208561](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47623208561) — successful  
+**GitHub Pages deployment:** [47623208859](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47623208859) — successful  
 **Automated runtime:** Node.js 24  
 **Test command:** `node --test tests/*.test.mjs`
 
@@ -55,7 +58,7 @@ The primary lipid guideline is ACE Clinical Guidance v1.1 (amended 26 June 2025)
 
 ## 4. Current automated evidence
 
-The exact candidate SHA `d908b215c6da273f3f22402b46fd6330f370cee0` passed [GitHub Actions run 47620127529](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47620127529):
+The exact audited application-code SHA `d908b215c6da273f3f22402b46fd6330f370cee0` passed [GitHub Actions run 47620127529](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47620127529):
 
 | Metric | Result |
 |---|---:|
@@ -67,9 +70,9 @@ The exact candidate SHA `d908b215c6da273f3f22402b46fd6330f370cee0` passed [GitHu
 
 The Chromium smoke test specifically exercised initial rendering and CKD / pitavastatin dose selection with CrCl left blank in both the release app and isolated preview; it passed without a calculation-error banner or uncaught page error. Its Playwright context uses `serviceWorkers: "block"`, so it does not test live browser service-worker lifecycle behaviour. The independent final audit separately reports a Node VM multi-cache service-worker test on this SHA: activation removed only older `sg-frs-preview-v1.9.4-*` caches, preserved production and other-preview caches, and offline / HTTP 503 preview root, index and query-string navigations returned only the v1.9.4 preview shell. This VM test is not a real-browser PWA acceptance test. This is focused automated engineering evidence, not a full browser/device acceptance matrix or independent clinical validation.
 
-## 5. Manual verification status
+## 5. Post-deployment manual verification status
 
-A focused automated Chromium smoke test has passed, but a fresh, recorded manual acceptance matrix has **not** been completed for the exact candidate. Before publication, verify:
+The post-merge automated Chromium smoke test passed and the Pages deployment workflow succeeded. A fresh, recorded manual acceptance matrix has **not** been completed for the deployed application. Verify and record:
 
 - Desktop and mobile load, refresh, responsive layout and 200% zoom.
 - Core SG-FRS calculation and incomplete-input handling.
@@ -80,7 +83,7 @@ A focused automated Chromium smoke test has passed, but a fresh, recorded manual
 - Keyboard-only navigation and focus behaviour.
 - PWA install, offline launch, reconnection and service-worker update.
 
-Record device model, OS, browser, date and commit SHA. Do not infer device coverage from a passing automated workflow.
+Record device model, OS, browser, date and commit SHA. Do not infer device coverage from a passing automated workflow. The `v1.9.4` Git tag and GitHub Release have not yet been created; formal publication remains a separate step.
 
 ## 6. Explicit limitations
 

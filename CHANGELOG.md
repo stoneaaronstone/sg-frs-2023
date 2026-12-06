@@ -1,19 +1,14 @@
-## Unreleased
-
-- Prevent treated-patient statin dose reduction from being presented as optimisation. For high-intensity atorvastatin / rosuvastatin switching, preserve the corresponding dose pair (atorvastatin 40 mg ↔ rosuvastatin 20 mg; atorvastatin 80 mg ↔ rosuvastatin 40 mg); same-statin choices cannot fall below the recorded dose.
-- Show the rosuvastatin >20 mg / Asian-patient caution when a dose above 20 mg is selected. When CrCl is unassessed, keep dose options available at clinician discretion with a prominent renal-verification caveat; enforce known CrCl 30–59 mL/min maximum 20 mg/day and CrCl <30 mL/min contraindication.
-- Keep an equivalent-intensity alternative statin available at the current statin ceiling; ezetimibe remains the preferred next oral step when LDL-C is above target and ezetimibe is not yet used.
-- Separate patient age and biological sex into a clearly labelled **Patient demographics** card before the existing high-risk conditions section; add a direct workflow navigation link. Clinical calculations and input IDs are unchanged.
-
 # Changelog
 
 User-visible changes to SG-FRS-2023. Clinical source mapping is maintained in [SOURCES.md](./SOURCES.md); test evidence is in [docs/validation.md](./docs/validation.md).
 
 ## v1.9.4 — 5 December 2026
 
-**Release candidate.** See [release notes](./docs/release-notes-v1.9.4.md) and [release audit](./PRE_RELEASE_AUDIT.md).
+**Deployed to GitHub Pages on 6 December 2026.** The Git tag and GitHub Release remain pending. See [release notes](./docs/release-notes-v1.9.4.md) and [release audit](./PRE_RELEASE_AUDIT.md).
 
 ### Clinical safety and workflow
+- Prevent treated-patient statin dose reduction from being presented as optimisation. For high-intensity atorvastatin / rosuvastatin switching, preserve the corresponding dose pair (atorvastatin 40 mg ↔ rosuvastatin 20 mg; atorvastatin 80 mg ↔ rosuvastatin 40 mg); same-statin choices cannot fall below the recorded dose.
+- Show the rosuvastatin >20 mg / Asian-patient caution when a dose above 20 mg is selected. When CrCl is unassessed, keep dose options available at clinician discretion with a prominent renal-verification caveat; enforce known CrCl 30–59 mL/min maximum 20 mg/day and CrCl <30 mL/min contraindication.
 - Route DLCN possible / probable / definite FH into ACE-guided FH treatment and Singapore FH target guidance while clinical assessment remains pending; do not auto-diagnose FH or calculate SG-FRS.
 - Place the patient-specific recommended medication plan before clinical guidance and safety notes; for untreated FH, show a practical atorvastatin 40 mg once-daily starting option with ezetimibe 10 mg once daily when LDL-C remains above the individualised target.
 - For treated patients above target, present optimisation of the current statin as the primary suggested step while also allowing an equivalent-intensity alternative statin as a valid clinician-selected option (or a higher-intensity option when the pathway requires); never offer a lower-intensity substitution as escalation. At the applicable statin ceiling, retain the equivalent-dose alternative selector while recommending ezetimibe if not already used as the preferred next oral step, followed by pathway-specific specialist review / PCSK9 or inclisiran consideration only where thresholds apply.
@@ -35,6 +30,7 @@ User-visible changes to SG-FRS-2023. Clinical source mapping is maintained in [S
 - Permit recording of current simvastatin 5 mg therapy.
 
 ### Usability and engineering
+- Separate patient age and biological sex into a clearly labelled **Patient demographics** card before the existing high-risk conditions section; add a direct workflow navigation link. Clinical calculations and input IDs are unchanged.
 - Keep the mobile header controls compact and balanced in one row.
 - Retain full-width clinical input sections and responsive card layouts.
 - Improve historical FH workflow access and focus handling.
@@ -57,6 +53,3 @@ User-visible changes to SG-FRS-2023. Clinical source mapping is maintained in [S
 ## Earlier releases
 
 Earlier v1.9.x and v1.8.x maintenance changes are preserved in the repository history and previous GitHub releases. This changelog intentionally keeps the current release history concise; it is not a substitute for the clinical source register or release audit.
-- Promote the patient-specific recommended medication plan above treatment options and detailed clinical guidance / safety notes.
-- For above-target treated patients, explicitly offer same-statin dose optimisation or an equivalent-/higher-intensity alternative statin; retain ezetimibe and eligible specialist escalation after the applicable statin ceiling.
-- Refresh the shared Cockcroft–Gault CrCl panel immediately when a renal-sensitive current or proposed statin is selected, including rosuvastatin.

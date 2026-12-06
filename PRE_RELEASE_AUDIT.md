@@ -1,18 +1,18 @@
-# v1.9.4 pre-release audit
+# v1.9.4 release audit and post-deployment verification
 
 **Application:** SG-FRS-2023 Clinical Calculator  
-**Candidate version:** v1.9.4  
+**Deployed application version:** v1.9.4  
 **Assessment date:** 6 December 2026  
-**Candidate branch:** `fix/clinical-routing-and-renal-boundaries`  
+**Development branch (pre-merge):** `fix/clinical-routing-and-renal-boundaries`  
 **Candidate code commit audited:** `d908b215c6da273f3f22402b46fd6330f370cee0`  
 **Pull request:** [#5](https://github.com/stoneaaronstone/sg-frs-2023/pull/5)  
-**Release status:** candidate only; not merged, tagged or deployed.
+**Release status:** merged into `main` and deployed to GitHub Pages on 6 December 2026. The `v1.9.4` Git tag and GitHub Release have not yet been created.
 
 ## 1. Executive disposition
 
-The candidate has undergone a renewed project-maintainer source-to-implementation review and static code audit. Two render-scope defects were corrected in the current candidate: CKD/dialysis routing variables are now declared in `renderUnsafe()`, and the exclusion flags used in the copied clinical summary are returned from `renderExclusionStatus()` and captured by the caller.
+The v1.9.4 application code underwent a renewed project-maintainer source-to-implementation review and static code audit before merge. The exact audited code commit is recorded below; subsequent changes before merge were documentation-only. Two render-scope defects were corrected in the v1.9.4 application code: CKD/dialysis routing variables are now declared in `renderUnsafe()`, and the exclusion flags used in the copied clinical summary are returned from `renderExclusionStatus()` and captured by the caller.
 
-The latest candidate branch head passed both the Node.js regression suite and the focused Chromium browser smoke test:
+The exact audited application-code commit passed both the Node.js regression suite and the focused Chromium browser smoke test:
 
 - **Workflow:** [47620127529](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47620127529)
 - **Verification commit:** `d908b215c6da273f3f22402b46fd6330f370cee0` (includes the scoped preview-cache fallback fix and its regression assertions)
@@ -21,13 +21,13 @@ The latest candidate branch head passed both the Node.js regression suite and th
 
 The verification includes reference-table and calculation coverage for 24,000 encoded SG-FRS input combinations, clinical pathway and state-transition tests, renal boundary tests, UI/DOM assertions, PWA/privacy checks, and a focused Chromium smoke test of both the release app and isolated preview: initial rendering, CKD routing, and pitavastatin dose selection with CrCl unassessed.
 
-**Disposition: not yet approved for public release.** Automated regression and focused Chromium smoke tests are green, but a full manual desktop/mobile/PWA acceptance pass has not been recorded. The project has no independent clinician sign-off recorded. Do not describe this as independent clinical validation, regulatory approval or a guarantee that the application is defect-free.
+**Disposition:** the application code is merged and deployed. Automated checks passed, but a full manual desktop/mobile/PWA acceptance pass has not been recorded and no independent clinician sign-off is recorded. Deployment does not replace those checks. Do not describe this as independent clinical validation, regulatory approval or a guarantee that the application is defect-free.
 
 ## 2. Clinical source and implementation review
 
 The review used the source hierarchy in [SOURCES.md](./SOURCES.md): current Singapore ACE / MOH / Healthier SG guidance first, then current Singapore registered product information for agent- and formulation-specific details. The primary lipid guideline is ACE Clinical Guidance v1.1 (published 15 December 2023; amended 26 June 2025). The current ACE page and the MOH National FH Genetic Testing Programme criteria were rechecked on 6 December 2026.
 
-| Domain | Current candidate disposition |
+| Domain | v1.9.4 application disposition |
 |---|---|
 | SG-FRS-2023 | Encoded Chinese, Malay and Indian male/female score tables, age strata, point totals and risk bands are checked against the NUS technical report and ACE score sheets. The suite exercises 24,000 encoded input combinations. The endpoint is myocardial infarction and coronary death, not total ASCVD or ischaemic stroke. |
 | Risk-pathway precedence | ASCVD, FH, DM and CKD take precedence over general-population SG-FRS. Multiple conditions follow the highest-risk pathway. Dialysis is routed as CKD but handled separately for treatment decisions. |
@@ -44,7 +44,7 @@ The review used the source hierarchy in [SOURCES.md](./SOURCES.md): current Sing
 | Interactions | The quick-check covers selected ACE Supplement 1 interactions only; it is not a comprehensive interaction checker. Dose caps / avoid rules are distinguished from advisory cautions. |
 | Privacy / PWA | Clinical calculations remain client-side. Analytics are not configured to receive patient inputs. Production and preview service-worker caches are separate; production cache is v40 and preview cache is independently versioned. |
 
-## 3. Defects corrected in the current candidate
+## 3. Defects corrected in v1.9.4
 
 - Fixed the `ckdPathway` / `dialysisDependent` scope error in `renderUnsafe()`.
 - Fixed the `activeExcls` scope error by returning the derived flags from `renderExclusionStatus()` and capturing them in `renderUnsafe()`.
@@ -70,9 +70,20 @@ The review used the source hierarchy in [SOURCES.md](./SOURCES.md): current Sing
 
 The workflow runs `node --test tests/*.test.mjs` and a focused Playwright / Chromium smoke test. Most clinical coverage remains pure-function, source-assertion and DOM-stub testing; the browser smoke test exercises only initial render and one CKD / missing-CrCl treatment-selection path. The CI browser context blocks service workers, so that job does not verify live browser service-worker lifecycle behaviour. The independent final audit separately reports a Node VM multi-cache service-worker test on this exact SHA covering activation cleanup and offline / HTTP 503 shell fallback across preview root, index and query-string navigations. This VM test is not a full real-browser PWA acceptance test. A green run does not establish correctness for every possible patient or clinical context.
 
-## 5. Manual verification and remaining release gates
+## 5. Merge and deployment evidence
 
-The exact candidate branch head passed an automated Chromium smoke test in CI. A full manual desktop/mobile/PWA acceptance pass has **not** been completed. Before public release, verify and record:
+- **Merged `main` commit:** `251c8451de376c368d57f6896c9c8b5386d0a591`
+- **Pull request:** [#5 — merged](https://github.com/stoneaaronstone/sg-frs-2023/pull/5)
+- **Post-merge regression and Chromium workflow:** [47623208561](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47623208561) — successful.
+- **GitHub Pages deployment:** [47623208859](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47623208859) — deployment job successful.
+- **Live application:** https://stoneaaronstone.github.io/sg-frs-2023/
+- **Formal publication:** the `v1.9.4` tag and GitHub Release are not yet present; verify and create them as a separate publication step.
+
+The merge commit is the deployed `main` revision. The earlier audited application-code SHA remains `d908b215c6da273f3f22402b46fd6330f370cee0`; documentation-only commits followed that audit before merge.
+
+## 6. Manual verification and remaining release gates
+
+The post-merge automated Chromium smoke test passed. A full manual desktop/mobile/PWA acceptance pass has **not** been completed. After deployment, verify and record:
 
 - Desktop and mobile load, refresh, narrow-screen layout and 200% zoom.
 - Core SG-FRS calculation and incomplete-input handling.
@@ -82,9 +93,9 @@ The exact candidate branch head passed an automated Chromium smoke test in CI. A
 - Reset, theme, keyboard/focus behaviour, print, copy, share and QR.
 - PWA install, offline launch, reconnection and service-worker update.
 
-Record device model, OS, browser, date and exact commit SHA. A candidate preview URL and automated DOM tests are not substitutes for this check.
+Record device model, OS, browser, date and exact commit SHA. The feature preview and automated DOM tests are not substitutes for this check.
 
-## 6. Governance and limitations
+## 7. Governance and limitations
 
 - No independent clinician sign-off is recorded.
 - No HSA classification determination, regulatory approval or legal opinion is claimed.
@@ -94,18 +105,18 @@ Record device model, OS, browser, date and exact commit SHA. A candidate preview
 - The app is decision support, not a diagnostic service, prescribing system or patient record.
 - Public availability of source material does not itself establish redistribution or commercial-use rights.
 
-## 7. Release gate
+## 8. Release gate
 
-- [x] Current ACE / MOH source register reviewed for the candidate scope.
+- [x] Current ACE / MOH source register reviewed for the v1.9.4 scope.
 - [x] Clinical code and user-facing CrCl policy reconciled: missing / invalid CrCl is not a treatment gate.
 - [x] Render-scope defects fixed and regression coverage added.
-- [x] Automated regression workflow passed: 223/223 on the candidate application code.
-- [x] Focused Chromium smoke test passed on the exact audited candidate commit `d908b215c6da273f3f22402b46fd6330f370cee0`.
-- [x] Changelog, release notes and source register present in the candidate branch.
-- [ ] Full manual desktop/mobile/PWA acceptance test recorded for the release candidate.
-- [ ] Pull request review / approval and merge controls satisfied.
-- [ ] GitHub Pages deployment succeeds on the merged `main` SHA.
-- [ ] `v1.9.4` tag and GitHub Release point to the deployed commit.
-- [ ] Post-release smoke test recorded.
+- [x] Automated regression workflow passed: 223/223 on the audited application code.
+- [x] Focused Chromium smoke test passed on the exact audited application-code commit `d908b215c6da273f3f22402b46fd6330f370cee0`.
+- [x] Changelog, release notes and source register present in `main`.
+- [ ] Full manual desktop/mobile/PWA acceptance test recorded for deployed v1.9.4.
+- [x] Pull request #5 merged into `main`.
+- [x] GitHub Pages deployment succeeded on merged `main` SHA `251c8451de376c368d57f6896c9c8b5386d0a591` (workflow [47623208859](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47623208859)).
+- [ ] Create the `v1.9.4` tag and GitHub Release on the deployed commit.
+- [ ] Post-deployment desktop/mobile/PWA smoke test recorded.
 
-**Release decision:** keep v1.9.4 as a release candidate until the manual smoke test and repository merge controls are satisfied. Production `main`, the stable tag and the live Pages deployment remain unchanged.
+**Release decision:** v1.9.4 is merged and deployed to GitHub Pages. The remaining publication/acceptance steps are the manual desktop/mobile/PWA check, creation and verification of the `v1.9.4` tag and GitHub Release, and recording the post-deployment smoke test. Do not mark those outstanding steps complete until verified.
