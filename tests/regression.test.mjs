@@ -73,7 +73,7 @@ function loadFunctions(names, globals = {}) {
   const dependencies = {
     getPitavastatinCrclBand: [],
     pitavastatinDoseOptionsForCrCl: [],
-    updateTreatmentControls: ["decimalToFraction", "compareFractionToInteger", "getPitavastatinCrclBand", "getRecordedStatinIntensity"],
+    updateTreatmentControls: ["decimalToFraction", "compareFractionToInteger", "getPitavastatinCrclBand", "getRecordedStatinIntensity", "renderClinicalMessageAsText"],
     updatePrimaryMedicationActionHighlight: ["renderClinicalMessageAsText"],
     clearSupersededTreatmentProposal: [],
     selectedOptionSummary: [],
