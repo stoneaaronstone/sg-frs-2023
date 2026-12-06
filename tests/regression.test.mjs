@@ -1656,7 +1656,7 @@ test("dialysis-dependent statin dose review does not apply non-dialysis CrCl ban
 });
 
 test("pitavastatin guidance distinguishes ACE CrCl bands from Livalo GFR dosing", () => {
-  assert.match(inlineScript, /ACE Supplement 1 uses CrCl 15–60 mL\/min/);
+  assert.match(inlineScript, /ACE Supplement 1 specifies 1 mg once daily initially; maximum 2 mg once daily/);
   assert.match(inlineScript, /current Singapore Livalo product information separately uses GFR 30–59 and 15–29 mL\/min\/1\.73m²/);
   assert.match(inlineScript, /Do not infer eGFR from CrCl/);
   assert.match(inlineScript, /current Singapore Livalo product information specifies a 1 mg\/day starting dose and 2 mg\/day maximum in ESRD receiving haemodialysis/);
