@@ -2697,7 +2697,7 @@ test("rosuvastatin dose options require verified CrCl and enforce renal boundari
   assert.match(inlineScript, /const pitavaBelow15 = crclValid && compareFractionToInteger\(crclExact, 15\) < 0[\s\S]*?const pitavaOutsideAceRange = pitava && pitavaBelow15/);
   assert.match(inlineScript, /doseCard\.hidden = !drug \|\| pitavaOutsideAceRange/);
   assert.doesNotMatch(inlineScript, /rosu && crclValid && state\.crclBand === "lt30"[^;]*doseCard\.hidden/);
-  assert.match(inlineScript, /Confirm CrCl ≥60 mL\/min before considering 40 mg/);
+  assert.match(inlineScript, /Enter and verify Cockcroft–Gault CrCl before selecting a dose for this renal-relevant statin/);
   assert.match(inlineScript, /No rosuvastatin dose options are offered/);
   assert.match(inlineScript, /A proposed renal-relevant statin cannot expose dose choices until CrCl is verified/);
   assert.match(inlineScript, /if \(renalAssessmentRequired\) doses = \[\]/);
@@ -3665,4 +3665,25 @@ test("proposed renal-statin guidance agrees with the CrCl-first dose gate", () =
   assert.match(inlineScript, /This application requires CrCl before proposed-dose selection as a workflow safety check/);
   assert.doesNotMatch(inlineScript, /Rosuvastatin 40 mg — CrCl not entered:<\/strong> Dose options remain available/);
   assert.doesNotMatch(inlineScript, /Pitavastatin \(CrCl not entered\):<\/strong> Dose options remain available/);
+});
+
+test("dialysis-state transitions invalidate previously entered CrCl", () => {
+  const state = { crcl: 48.5, crclBand: "30to59", crclSource: "manual", crclExact: "97/2" };
+  const fields = {
+    crclInput: { value: "48.5" },
+    crclError: { classList: { remove() {} } },
+    crclStaleNotice: { hidden: true }
+  };
+  const { functions } = loadFunctions(["invalidateCrclForDialysisTransition"], {
+    state,
+    document: { getElementById: (id) => fields[id] || null }
+  });
+  functions.invalidateCrclForDialysisTransition();
+  assert.equal(state.crcl, null);
+  assert.equal(state.crclBand, null);
+  assert.equal(state.crclSource, null);
+  assert.equal(state.crclExact, null);
+  assert.equal(fields.crclInput.value, "");
+  assert.equal(fields.crclStaleNotice.hidden, false);
+  assert.match(inlineScript, /if \(id === "ckdDialysis"\) \{\s*invalidateCrclForDialysisTransition\(\)/);
 });

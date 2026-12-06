@@ -4600,12 +4600,27 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       render();
     });
   });
+  // A CrCl measured before a dialysis-state transition must not silently
+  // become the active non-dialysis dose gate if the patient later leaves dialysis.
+  function invalidateCrclForDialysisTransition() {
+    state.crcl = null;
+    state.crclBand = null;
+    state.crclSource = null;
+    state.crclExact = null;
+    const manualInput = document.getElementById("crclInput");
+    if (manualInput) manualInput.value = "";
+    document.getElementById("crclError")?.classList.remove("show");
+    const staleNotice = document.getElementById("crclStaleNotice");
+    if (staleNotice) staleNotice.hidden = false;
+  }
+
   // Track whether dialysis selection itself added the CKD exclusion, so a
   // temporary dialysis toggle does not leave a false-positive CKD selection.
   let dialysisAutoSetCkd = false;
   ["dmAdditionalRisk", "ckdDialysis"].forEach((id) => {
     document.getElementById(id).addEventListener("change", () => {
       if (id === "ckdDialysis") {
+        invalidateCrclForDialysisTransition();
         const ckdControl = document.getElementById("exclCkd");
         if (document.getElementById("ckdDialysis").checked) {
           dialysisAutoSetCkd = !ckdControl.checked;
