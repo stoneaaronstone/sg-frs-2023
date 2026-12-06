@@ -32,7 +32,9 @@ function extractInlineScripts(source) {
     if (openingTag === -1) break;
 
     const boundary = searchable[openingTag + 7];
-    if (boundary !== ">" && boundary !== undefined && boundary !== " " && boundary !== "\\t" && boundary !== "\\n" && boundary !== "\\r" && boundary !== "\\f") {
+    const boundaryCode = boundary?.charCodeAt(0);
+    const isWhitespace = boundaryCode === 32 || boundaryCode === 9 || boundaryCode === 10 || boundaryCode === 13 || boundaryCode === 12;
+    if (boundary !== ">" && !isWhitespace) {
       cursor = openingTag + 7;
       continue;
     }
