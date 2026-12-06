@@ -2,7 +2,7 @@
 /*
  * SG-FRS-2023 PWA
  * Application version: v1.9.4 PREVIEW
- * Service worker version: preview-25
+ * Service worker version: preview-26
  *
  * - Requires the core index.html app shell to precache successfully.
  * - Network-first for app-shell navigation and index.html only.
@@ -14,13 +14,13 @@
  * - Other navigations and non-allowlisted GET requests remain network-only.
  */
 
-const CACHE_NAME = "sg-frs-preview-v1.9.4-2";
+const CACHE_NAME = "sg-frs-preview-v1.9.4-3";
 const APP_ROOT = new URL("./", self.registration.scope).toString();
 const APP_INDEX = new URL("./index.html", self.registration.scope).toString();
 const APP_META = new URL("./.app-shell-meta", self.registration.scope).toString();
-const APP_SHELL = ["./index.html", "./manifest.json", "../../favicon.svg", "../../favicon-48.png", "../../favicon.ico", "../../apple-touch-icon.png", "../../icon-192.png", "../../icon-512.png", "../../icon-maskable-512.png", "../../social-preview.png"];
+const APP_SHELL = ["./index.html", "./manifest.json", "../../favicon.svg", "../../icon.svg", "../../icon-maskable.svg", "./icon-192.png"];
 const STATIC_ASSET_URLS = new Set(
-  ["./manifest.json", "../../favicon.svg", "../../favicon-48.png", "../../favicon.ico", "../../apple-touch-icon.png", "../../icon-192.png", "../../icon-512.png", "../../icon-maskable-512.png", "../../social-preview.png"].map(path => new URL(path, self.registration.scope).toString())
+  ["./manifest.json", "../../favicon.svg", "../../icon.svg", "../../icon-maskable.svg", "./icon-192.png"].map(path => new URL(path, self.registration.scope).toString())
 );
 const NETWORK_TIMEOUT_MS = 4000;
 

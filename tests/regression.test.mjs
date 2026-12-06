@@ -1305,15 +1305,17 @@ test("v1.9.4 feature preview is isolated, noindex and contains the current treat
   assert.match(preview194Html, /same-intensity alternative statin is also a valid option/);
   assert.match(preview194Html, /equivalent-intensity alternative.*rosuvastatin for a patient taking high-intensity atorvastatin.*remains selectable/);
   assert.match(preview194Html, /renalRelevantStatins\.has\(drug\) \|\| renalRelevantStatins\.has\(current\)/);
-  assert.match(preview194Sw, /sg-frs-preview-v1\.9\.4-2/);
+  assert.match(preview194Sw, /sg-frs-preview-v1\.9\.4-3/);
   assert.equal(preview194Manifest.scope, "./");
   assert.match(preview194Html, /href="\.\/manifest\.json"/);
   assert.doesNotMatch(preview194Html, /manifest\.json\?v=/);
   assert.match(preview194Sw, /"\.\/manifest\.json"/);
-  for (const iconPath of ["../../favicon.svg", "../../favicon-48.png", "../../favicon.ico", "../../apple-touch-icon.png", "../../icon-192.png", "../../icon-512.png", "../../icon-maskable-512.png", "../../social-preview.png"]) {
+  for (const iconPath of ["../../favicon.svg", "../../icon.svg", "../../icon-maskable.svg", "./icon-192.png"]) {
     assert.ok(preview194Sw.includes(iconPath), "preview offline shell should cache " + iconPath);
   }
-  assert.ok(preview194Manifest.icons.some(icon => icon.src === "../../icon-maskable-512.png"));
+  assert.ok(preview194Manifest.icons.some(icon => icon.src === "../../icon-maskable.svg"));
+  assert.ok(preview194Manifest.icons.some(icon => icon.src === "./icon-192.png"));
+  assert.ok(existsSync(path.join(root, "preview/v1.9.4/icon-192.png")), "preview install icon must exist in the raw preview branch");
   assert.match(preview194Manifest.description, /Development preview only/);
 });
 
