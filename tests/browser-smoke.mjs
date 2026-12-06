@@ -335,6 +335,9 @@ async function exerciseRosuvastatinCrClLiveRevalidation() {
     await page.locator("#ldlInput").fill("3.0");
     await page.locator('#ldlTreatmentStatusGroup [data-val="untreated"]').click();
     await page.locator("#exclAscvd").check();
+    // The app intentionally withholds an ASCVD statin shortlist until its
+    // subtype is classified; choose other established ASCVD for this scenario.
+    await page.locator("#ascvdOther").check();
     await page.waitForFunction(() => {
       const wrap = document.getElementById("treatmentMedicationWrap");
       const medication = document.getElementById("treatmentMedication");
