@@ -1838,8 +1838,11 @@ test("proposed pitavastatin keeps options when CrCl is unassessed and applies kn
   const renalBand = run(59.9, "30to59");
   assert.deepEqual(renalBand.doseOptions, ["", "1 mg once daily", "2 mg once daily"]);
   const belowBand = run(14.9, "lt30");
-  assert.equal(belowBand.elements.treatmentDoseCard.hidden, true);
-  assert.match(belowBand.elements.treatmentDoseStatus.textContent, /below the ACE pitavastatin dosing band/i);
+  assert.equal(belowBand.elements.treatmentDoseCard.hidden, false);
+  assert.deepEqual(belowBand.doseOptions, ["", "1 mg once daily", "2 mg once daily", "4 mg once daily (CrCl below ACE band; verify GFR / product information)"]);
+  assert.equal(belowBand.elements.treatmentDose.disabled, false);
+  assert.match(belowBand.elements.treatmentDoseStatus.textContent, /outside the ACE 15–60 mL\/min dosing band/i);
+  assert.equal(belowBand.elements.treatmentDosePill.textContent, "Product-specific review");
 });
 
 test("pitavastatin optimisation proceeds with a caveat when CrCl is unassessed", () => {
@@ -2156,7 +2159,7 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
   assert.match(inlineScript, /const pitavaBelow15 = crclValid && compareFractionToInteger\(crclExact, 15\) < 0[\s\S]*?const pitavaRenalDoseBand = pitava && !pitavaBelow15 && pitavaAtOrBelow60/);
 });
 
-test("pitavastatin dose options follow the ACE CrCl 15–60 mL/min band inclusively", () => {
+test("pitavastatin dose options enforce the ACE 15–60 band without treating below-band CrCl as a contraindication", () => {
   const { functions } = loadFunctions(["decimalToFraction", "compareFractionToInteger", "pitavastatinDoseOptionsForCrCl"]);
   const options = (value) => JSON.stringify(functions.pitavastatinDoseOptionsForCrCl(value));
   assert.equal(options(null), JSON.stringify(["1 mg once daily", "2 mg once daily", "4 mg once daily (renal status unassessed; verify before prescribing)"]));
@@ -3467,7 +3470,9 @@ test("pitavastatin renal boundaries use exact CrCl fractions in dose selection a
   assert.deepEqual(Array.from(doses(null)), [
     "1 mg once daily", "2 mg once daily", "4 mg once daily (renal status unassessed; verify before prescribing)"
   ]);
-  assert.deepEqual(Array.from(doses(15, functions.decimalToFraction("14.9999999999999999"))), []);
+  assert.deepEqual(Array.from(doses(15, functions.decimalToFraction("14.9999999999999999"))), [
+    "1 mg once daily", "2 mg once daily", "4 mg once daily (CrCl below ACE band; verify GFR / product information)"
+  ]);
   assert.deepEqual(Array.from(doses(15, functions.decimalToFraction("15"))), [
     "1 mg once daily", "2 mg once daily"
   ]);
