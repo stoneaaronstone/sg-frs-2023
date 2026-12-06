@@ -1,7 +1,7 @@
 # Application modularisation plan
 
 **Current baseline:** v1.9.4 static single-page application  
-**Status:** PRs #17–#25 are merged. PR #26 extracts only the pure FH disclosure expansion-state resolver; FH assessment, clinical triggers and management routing remain in the application layer. No clinical decision rules are intentionally changing.
+**Status:** PRs #17–#26 are merged. PR #27 extracts the pure SG-FRS age-band index helper into the existing calculator module; no clinical scoring tables, point values or risk thresholds are changing.
 
 ## 1. Why modularise
 
@@ -60,6 +60,7 @@ The exact split should follow real dependency boundaries found during extraction
 ### Phase 1 — Extract static clinical data and pure calculations
 - [x] Move SG-FRS point/risk tables into `src/sg-frs-calculator.js`.
 - [x] Extract `calculateSgFrsAssessment` into the same focused module; it depends only on supplied state and score data.
+- [ ] Move the pure SG-FRS age-to-band index helper into the existing calculator module; preserve the 20–79 range and five-year band mapping (PR #27, in progress).
 - [x] Expose a single `SGFRSCalculator` API to the existing classic application script without changing the UI or decision pathways.
 - [x] Add the module to the service-worker app-shell precache and static-asset cache allowlist; bump cache version to v41.
 - [x] Update the regression harness to load the extracted module and retain the exhaustive scoring-combination tests.
@@ -78,7 +79,7 @@ The exact split should follow real dependency boundaries found during extraction
 - [x] Extract pure ACE primary-prevention and FH LDL-C target resolvers into `src/ace-lipid-targets.js`; keep pathway selection, DOM inputs and rendering in the app layer (PR #24, merged).
 - [ ] Move LDL pathway precedence and remaining TG / renal rules into domain modules.
 - [x] Extract only pure TG numeric classification (empty, invalid, normal, elevated, high and severe); keep treatment routing, secondary-cause checks, pancreatitis history, dialysis handling, CrCl decisions and recommendation wording in the application layer (PR #25, merged).
-- [ ] Extract pure FH disclosure expansion-state resolver into `src/fh-disclosure-state.js`; preserve manual clinician override precedence and automatic expansion behaviour (PR #26, in progress).
+- [x] Extract pure FH disclosure expansion-state resolver into `src/fh-disclosure-state.js`; preserve manual clinician override precedence and automatic expansion behaviour (PR #26, merged).
 - Keep presentation strings and DOM mutation out of clinical decision functions.
 - Return structured decision objects with explicit status, recommendation, rationale, caveat and source key.
 - Preserve exact decimal comparison and missing-data behaviour.
