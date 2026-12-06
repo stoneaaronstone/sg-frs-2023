@@ -968,9 +968,9 @@ test("FH and severe-LDL thresholds remain explicitly represented", () => {
   assert.match(inlineScript, /untreatedLdlForRouting > 4\.9/);
   assert.match(inlineScript, /currentGac = currentValid && ldl >= 5\.5/);
   assert.match(inlineScript, /historicalGac = historicalGacCandidate && gacHistoricalVerified/);
-  assert.match(inlineScript, /function resolveAceFhTarget[\s\S]*?age !== null && age > 40/);
-  assert.match(inlineScript, /Singapore FH target to consider: < 1\.8 mmol\/L/);
-  assert.match(inlineScript, /Singapore FH target to consider: < 2\.6 mmol\/L/);
+  assert.match(aceLipidTargetsModule, /hasAdditionalRisk \|\| \(age !== null && age > 40\)/);
+  assert.match(aceLipidTargetsModule, /Singapore FH target to consider: < 1\.8 mmol\\/L/);
+  assert.match(aceLipidTargetsModule, /Singapore FH target to consider: < 2\.6 mmol\\/L/);
 });
 
 test("reset clears FH risk-assessment controls and clinician confirmation", () => {
@@ -1028,7 +1028,7 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.ok(privacyHtml.includes('api.qrserver.com'));
   assert.ok(sw.includes('Application version: v1.9.4'));
   assert.ok(sw.includes('Service worker version: v47'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v47"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v48"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
