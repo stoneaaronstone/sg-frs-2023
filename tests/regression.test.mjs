@@ -455,6 +455,10 @@ test("fenofibrate renal guidance respects CrCl 30 and 60 boundaries without a Cr
   };
   const noCrCl = evaluate(null);
   assert.match(noCrCl, /CrCl is optional and does not block this pathway/);
+  assert.match(noCrCl, /Product-specific contraindication check before prescribing/);
+  assert.match(noCrCl, /For Trolate 100 mg specifically/);
+  assert.match(noCrCl, /pregnancy or lactation/);
+  assert.match(noCrCl, /acute pancreatitis due to severe hypertriglyceridaemia/);
   assert.match(noCrCl, /Fenofibrate 100 mg capsule/);
   assert.match(noCrCl, /Trolate 100 mg/);
   assert.match(evaluate(29.999), /Fenofibrate contraindicated/);
