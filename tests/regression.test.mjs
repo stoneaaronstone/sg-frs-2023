@@ -1380,7 +1380,7 @@ test("rosuvastatin 40 mg is ACE-listed; renal cautions do not hide dose options"
   assert.match(elements.treatmentStrategyOutput.innerHTML, /Do not increase rosuvastatin/);
 });
 
-test("CrCl opens when rosuvastatin is selected as the current regimen, not only as the proposed statin", () => {
+test("CrCl remains available but does not auto-open for a current rosuvastatin regimen", () => {
   const card = { hidden: true, dataset: {}, parentElement: null, contains: () => false };
   const statinHost = { appendChild(node) { node.dataset.host = "statin"; node.parentElement = this; } };
   const tgHost = { appendChild(node) { node.dataset.host = "tg"; node.parentElement = this; } };
@@ -1399,7 +1399,7 @@ test("CrCl opens when rosuvastatin is selected as the current regimen, not only 
   functions.updateCrclContext();
   assert.equal(card.hidden, false, "current rosuvastatin must reveal CrCl");
   assert.equal(card.dataset.host, "statin");
-  assert.equal(panelOpen, true, "current rosuvastatin must open the unassessed calculator");
+  assert.equal(panelOpen, false, "current rosuvastatin reveals CrCl without forcing the calculator open");
   elements.currentStatin.value = "atorvastatin";
   functions.updateCrclContext();
   assert.equal(card.hidden, true, "switching to a statin without a CrCl prompt hides the calculator when no other renal-sensitive statin is selected");
@@ -1995,8 +1995,8 @@ test("statin interaction rules cap or block unsafe dose options", () => {
   assert.match(inlineScript, /doses = doses\.filter\(\(dose\) =>/);
   assert.match(inlineScript, /DO NOT PROCEED: this statin has an avoid \/ stop interaction/);
   assert.match(inlineScript, /DOSE LIMIT EXCEEDED:[\s\S]*?interaction-related maximum/);
-  assert.match(inlineScript, /currentStatin === statin && currentDose/);
-  assert.match(inlineScript, /proposedStatin === statin && proposedDose/);
+  assert.match(inlineScript, /if \(interactionRule\.maxDoseMg !== null\) \{[\s\S]*?doses = doses\.filter\(\(dose\) =>/);
+  assert.match(inlineScript, /return match && Number\(match\[1\]\) <= interactionRule\.maxDoseMg/);
 });
 
 test("statin interaction guidance is advisory and never gates dose selection", () => {
