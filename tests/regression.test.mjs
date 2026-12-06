@@ -61,7 +61,8 @@ function loadFunctions(names, globals = {}) {
     getPitavastatinCrclBand: ["decimalToFraction", "compareFractionToInteger"],
     pitavastatinDoseOptionsForCrCl: ["decimalToFraction", "compareFractionToInteger", "getPitavastatinCrclBand"],
     updateTreatmentControls: ["decimalToFraction", "compareFractionToInteger", "getPitavastatinCrclBand", "getRecordedStatinIntensity"],
-    updateLdlTreatmentDecision: ["decimalToFraction", "compareFractionToInteger", "getPitavastatinCrclBand"]
+    clearSupersededTreatmentProposal: [],
+    updateLdlTreatmentDecision: ["decimalToFraction", "compareFractionToInteger", "getPitavastatinCrclBand", "clearSupersededTreatmentProposal"]
   };
   const ordered = [];
   const add = (name) => {

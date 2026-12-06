@@ -3327,7 +3327,7 @@
     // Rebuild the safety panel against the recorded current regimen only. This
     // preserves current-regimen interaction checks without retaining the stale
     // proposed statin or dose.
-    updateTreatmentControls();
+    if (typeof updateTreatmentControls === "function") updateTreatmentControls();
   }
 
   function updateLdlTreatmentDecision(ldl, targetMmol, pathway, dialysisDependent, treatmentPill) {
