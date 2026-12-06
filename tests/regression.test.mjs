@@ -270,7 +270,7 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v52"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v53"'));
   assert.ok(sw.includes('"./index.html", "./src/sg-frs-calculator.js"'));
   assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/fh-disclosure-state.js", "./src/theme-appearance.js", "./src/clinical-number-formatting.js", "./manifest.json'));
 });
@@ -971,6 +971,16 @@ test("CrCl card returns to its default TG host when no contextual prompt is need
   assert.match(inlineScript, /if \(!context \|\| !host\) \{[\s\S]*?const defaultHost = document\.getElementById\("crclHostTg"\)[\s\S]*?defaultHost\.appendChild\(card\)/);
 });
 
+
+test("application footer exposes the clinical feedback form and source repository safely", () => {
+  assert.match(html, /<footer class="app-footer" aria-label="Project links and feedback">/);
+  assert.match(html, /href="https:\/\/github\.com\/stoneaaronstone\/sg-frs-2023\/issues\/new\?template=clinical_feedback\.yml"/);
+  assert.match(html, /href="https:\/\/github\.com\/stoneaaronstone\/sg-frs-2023"/);
+  assert.equal((html.match(/target="_blank" rel="noopener noreferrer"/g) || []).length >= 2, true);
+  assert.match(html, /Feedback is public\. Use synthetic examples only/);
+  assert.match(html, /never include patient-identifiable information, medical records or confidential clinical details/);
+});
+
 test("network and cache status chips use consistent initial labels", () => {
   assert.match(html, /id="networkStatus"[^>]*>Checking…</);
   assert.match(html, /id="cacheStatus"[^>]*>Checking…</);
@@ -1124,8 +1134,8 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.ok(privacyHtml.includes('inline QR code embedded in the app'));
   assert.ok(!privacyHtml.includes('api.qrserver.com'));
   assert.ok(sw.includes('Application version: v1.9.4'));
-  assert.ok(sw.includes('Service worker version: v52'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v52"'));
+  assert.ok(sw.includes('Service worker version: v53'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v53"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -3298,7 +3308,7 @@ test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\) \|\| fhExpanded\)/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.4"/);
-  assert.match(sw, /sg-frs-2023-v52/);
+  assert.match(sw, /sg-frs-2023-v53/);
 });
 
 
@@ -3327,7 +3337,7 @@ test("v1.9.4 does not display default SG-FRS component points before the full sc
   assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
   assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
   assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
-  assert.match(sw, /sg-frs-2023-v52/);
+  assert.match(sw, /sg-frs-2023-v53/);
 });
 
 
@@ -3345,7 +3355,7 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.11");
   assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.11");
   assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.11");
-  assert.match(sw, /sg-frs-2023-v52/);
+  assert.match(sw, /sg-frs-2023-v53/);
   assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
   assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
 });
