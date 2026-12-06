@@ -33,6 +33,7 @@ const statinInteractionModule = readFileSync(path.join(root, "src/statin-interac
 const statinIntensityModule = readFileSync(path.join(root, "src/statin-intensity.js"), "utf8");
 const aceLipidTargetsModule = readFileSync(path.join(root, "src/ace-lipid-targets.js"), "utf8");
 const triglycerideAssessmentModule = readFileSync(path.join(root, "src/triglyceride-assessment.js"), "utf8");
+const fhDisclosureStateModule = readFileSync(path.join(root, "src/fh-disclosure-state.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -179,6 +180,29 @@ test("ACE lipid target module loads before the app and is precached for offline 
   assert.ok(html.indexOf('src="./src/ace-lipid-targets.js"') < html.indexOf("function getAcePrimaryPreventionTarget"));
   assert.match(aceLipidTargetsModule, /root.ACELipidTargets = Object.freeze/);
   assert.ok(sw.includes('"./src/ace-lipid-targets.js"'));
+});
+
+test("FH disclosure state module loads before the app and is precached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/fh-disclosure-state.js"') < html.indexOf("function syncFhExpandedState"));
+  assert.match(fhDisclosureStateModule, /root\.FhDisclosureState = Object\.freeze/);
+  assert.ok(sw.includes('"./src/fh-disclosure-state.js"'));
+  assert.ok(sw.indexOf('const STATIC_ASSET_URLS') < sw.indexOf('"./src/fh-disclosure-state.js"', sw.indexOf('const STATIC_ASSET_URLS')));
+});
+
+test("FH disclosure state preserves clinician override and automatic expansion precedence", () => {
+  const context = vm.createContext({});
+  vm.runInContext(fhDisclosureStateModule, context);
+  const resolve = context.FhDisclosureState.resolveFhExpanded;
+  assert.equal(resolve(false, false, null), false);
+  assert.equal(resolve(true, false, null), true);
+  assert.equal(resolve(true, true, null), false);
+  assert.equal(resolve(false, true, null), false);
+  assert.equal(resolve(true, false, true), true);
+  assert.equal(resolve(false, false, true), true);
+  assert.equal(resolve(true, false, false), false);
+  assert.equal(resolve(false, false, false), false);
+  assert.equal(resolve(true, false, undefined), false);
+  assert.equal(resolve(true, false, 1), true);
 });
 
 test("Triglyceride classification module loads before the app and is precached for offline use", () => {
