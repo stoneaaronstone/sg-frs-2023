@@ -1396,7 +1396,8 @@
     <p class="helper-note" style="margin:0 0 10px;">Enter these core patient details separately from the high-risk conditions below. They are used by the relevant risk and dosing calculations.</p>
     <div style="margin-top:10px;">
       <label class="mini-lbl" for="sharedCurrentAge">Current patient age (years; used for FH target and SG-FRS age band)</label>
-      <input type="number" id="sharedCurrentAge" min="18" max="120" step="1" placeholder="Enter exact patient age" aria-describedby="cgValidationMsg" />
+      <input type="number" id="sharedCurrentAge" min="18" max="120" step="1" placeholder="Enter exact patient age" aria-describedby="sharedAgeError" />
+      <div class="error-text" id="sharedAgeError" role="status" aria-live="polite" aria-atomic="true">Enter a whole-number age between 18 and 120 years.</div>
       <div class="helper-note">Enter the patient’s exact age once. When SG-FRS applies, the matching age band is selected automatically (20–34, then five-year bands through 75–79). Ages outside 20–79 are not assigned an SG-FRS band. Age itself does not contribute points to the DLCN score.</div>
     </div>
     <div style="margin-top:10px;">
@@ -1458,7 +1459,7 @@
     <div class="ldl-entry-layout">
       <div>
         <input type="number" id="ldlInput" min="0.2" max="20" step="any" placeholder="e.g. 3.6 mmol/L" aria-describedby="ldlError" />
-        <div class="error-text" id="ldlError">Enter a valid LDL-C between 0.2 and 20.0 mmol/L.</div>
+        <div class="error-text" id="ldlError" role="status" aria-live="polite" aria-atomic="true">Enter a valid LDL-C between 0.2 and 20.0 mmol/L.</div>
       </div>
       <div class="helper-note">Enter the patient's current measured LDL-C. Once a valid value is entered, select whether it was measured on lipid-lowering treatment. Historical LDL-C and its verification options are disclosed only when relevant to that selection.</div>
     </div>
@@ -1474,7 +1475,7 @@
       <div id="previousUntreatedLdlPanel" class="fh-panel" hidden style="margin-top:10px;">
         <label class="mini-lbl" for="fhUntreatedLdl">Previous / historical LDL-C (mmol/L)</label>
         <input type="number" id="fhUntreatedLdl" min="0" max="20" step="0.1" placeholder="Enter previous documented result" aria-describedby="fhUntreatedLdlError" />
-        <div class="error-text" id="fhUntreatedLdlError">Enter a valid historical LDL-C between 0 and 20 mmol/L, or leave blank.</div>
+        <div class="error-text" id="fhUntreatedLdlError" role="status" aria-live="polite" aria-atomic="true">Enter a valid historical LDL-C between 0 and 20 mmol/L, or leave blank.</div>
         <label class="chk-item" style="margin-top:8px;"><input type="checkbox" id="fhHistoricalUntreated" /><span>This previous result was measured before lipid-lowering treatment (use for DLCN scoring)</span></label>
         <label class="chk-item" style="margin-top:8px;"><input type="checkbox" id="fhHistoricalGacVerified" /><span>Historical result verified on an objective medical / laboratory report (MOH GAC)</span></label>
         <div class="helper-note">Enter a previous LDL-C result once. MOH allows a clearly documented historical result ≥5.5 mmol/L to support GAC referral even when current LDL-C is lower, regardless of the patient's current lipid-lowering treatment status. DLCN LDL points use this historical result only if you confirm it was measured untreated. Never substitute an on-treatment result for untreated LDL-C in DLCN.</div>
@@ -1843,7 +1844,7 @@
     <input type="number" id="crclInput" max="250" step="any" placeholder="Enter verified CrCl manually if needed" aria-describedby="crclError" />
     <div class="helper-note">Manual override: enter a verified CrCl from an external source if appropriate. A valid Cockcroft–Gault result is applied automatically when age, sex, weight and serum creatinine are available.</div>
     <div class="field-note" id="crclStaleNotice" role="status" hidden>Previous CrCl cleared because age, sex, weight or serum creatinine changed. Re-enter a verified value or recalculate Cockcroft–Gault before using renal-dose guidance.</div>
-    <div class="error-text" id="crclError">Enter a valid CrCl between 1 and 250 mL/min, or leave blank until calculated.</div>
+    <div class="error-text" id="crclError" role="status" aria-live="polite" aria-atomic="true">Enter a valid CrCl between 1 and 250 mL/min, or leave blank until calculated.</div>
 
     <button type="button" class="crcl-toggle-btn" id="toggleCrclCalcBtn" aria-expanded="false" aria-controls="crclPanel">
       Calculate Cockcroft–Gault CrCl
@@ -3398,6 +3399,17 @@
     else element.removeAttribute("aria-invalid");
   }
 
+  function updateSharedAgeValidation() {
+    const input = document.getElementById("sharedCurrentAge");
+    const error = document.getElementById("sharedAgeError");
+    const raw = (input?.value || "").trim();
+    const age = Number(raw);
+    const invalid = raw !== "" && (!Number.isInteger(age) || age < 18 || age > 120);
+    if (error) error.classList.toggle("show", invalid);
+    syncAriaInvalid(input, invalid);
+    return !invalid;
+  }
+
   function calculateDLCN() {
     const historicalRaw = document.getElementById("fhUntreatedLdl").value.trim();
     const currentRaw = document.getElementById("ldlInput")?.value.trim() || "";
@@ -4276,11 +4288,13 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   });
 
   document.getElementById("sharedCurrentAge").addEventListener("input", () => {
+    updateSharedAgeValidation();
     syncCgDemographics();
     syncSgFrsAgeBandFromCurrentAge();
     render();
   });
   document.getElementById("sharedCurrentAge").addEventListener("change", () => {
+    updateSharedAgeValidation();
     syncCgDemographics();
     syncSgFrsAgeBandFromCurrentAge();
     invalidateAppliedCrclForCalculatorChange();
@@ -4530,6 +4544,7 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     const crclStaleNotice = document.getElementById("crclStaleNotice");
     if (crclStaleNotice) crclStaleNotice.hidden = true;
     document.getElementById("sharedCurrentAge").value = "";
+    document.getElementById("sharedAgeError").classList.remove("show");
     document.getElementById("fhUntreatedLdl").value = "";
     ["ldlInput", "fhUntreatedLdl", "crclInput", "cgAge", "cgSex", "cgWeight", "cgScr", "sharedCurrentAge", "sexGroup"].forEach((id) => syncAriaInvalid(document.getElementById(id), false));
     ["fhFamily", "fhClinical", "fhPhysical"].forEach((id) => { document.getElementById(id).value = ""; });
