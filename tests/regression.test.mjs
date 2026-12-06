@@ -3791,3 +3791,9 @@ test("pending possible-or-higher DLCN FH is reflected in the exclusion status wi
   functions.renderUnsafe(false);
   assert.equal(elements.exclStatusPill.textContent, "Flagged: FH");
 });
+
+test("BP treatment status uses the same field-title typography as systolic BP", () => {
+  assert.match(html, /<label class="field-title" for="sbpSelect">7\. Systolic Blood Pressure<\/label>/);
+  assert.match(html, /<div class="field-title" id="bpTreatmentLabel">BP treatment status<\/div>/);
+  assert.doesNotMatch(html, /class="bp-control-label" id="bpTreatmentLabel"/);
+});
