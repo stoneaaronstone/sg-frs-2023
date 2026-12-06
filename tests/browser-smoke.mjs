@@ -121,6 +121,48 @@ async function exercisePage(path, isPreview) {
   }
 }
 
+async function exerciseClinicalPathwayPrecedence() {
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+
+  try {
+    await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "load" });
+    await page.waitForFunction(() => document.getElementById("riskOutput")?.textContent.trim() === "Incomplete");
+
+    // ASCVD must outrank FH-independent DM and CKD flags when all coexist.
+    await page.locator("#exclCkd").check();
+    await page.locator("#exclDm").check();
+    await page.locator("#exclAscvd").check();
+    await page.locator("#ascvdAcs").check();
+    await page.waitForFunction(() => document.getElementById("rxPathwayLabel")?.textContent.includes("ASCVD"));
+    assert.match(await page.locator("#rxTarget").innerText(), /< 1\.4 mmol\/L/i,
+      "ASCVD with prior ACS must retain the post-ACS target when DM and CKD coexist");
+
+    // Removing ASCVD leaves DM ahead of CKD; CKD is an additional DM risk factor.
+    await page.locator("#exclAscvd").uncheck();
+    await page.waitForFunction(() => document.getElementById("rxPathwayLabel")?.textContent.includes("DM"));
+    assert.match(await page.locator("#rxTarget").innerText(), /< 1\.8 mmol\/L/i,
+      "DM plus CKD must use the DM additional-risk target");
+    assert.match(await page.locator("#rxIntensityPill").innerText(), /Maximally tolerated/i,
+      "DM plus CKD must use the more intensive DM treatment branch");
+
+    // Removing DM leaves CKD as the active pathway; dialysis removes the routine CKD target.
+    await page.locator("#exclDm").uncheck();
+    await page.locator("#ckdDialysis").check();
+    await page.waitForFunction(() => document.getElementById("rxPathwayLabel")?.textContent.includes("CKD"));
+    assert.match(await page.locator("#rxTarget").innerText(), /individualise lipid-lowering decisions/i,
+      "CKD-only dialysis must not retain the routine non-dialysis LDL-C target");
+    assert.match(await page.locator("#rxIntensityPill").innerText(), /Individualise \(dialysis\)/i);
+
+    assert.equal(await page.locator("#calculationErrorBanner").count(), 0,
+      "overlapping condition transitions must not trigger a calculation-error banner");
+    assert.deepEqual(pageErrors, [], "overlapping condition transitions must not throw uncaught JavaScript errors");
+  } finally {
+    await page.close();
+  }
+}
+
 async function exerciseTriglycerideCrclDisclosure() {
   const page = await context.newPage();
   const pageErrors = [];
@@ -161,6 +203,7 @@ async function exerciseTriglycerideCrclDisclosure() {
 try {
   await exercisePage("/index.html", false);
   await exercisePage("/preview/v1.9.4/index.html", true);
+  await exerciseClinicalPathwayPrecedence();
   await exerciseTriglycerideCrclDisclosure();
 } finally {
   await context.close();
