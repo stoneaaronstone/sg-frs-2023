@@ -35,7 +35,7 @@ jobs:
       - name: Install pinned Playwright
         run: |
           npm init -y
-          npm install --no-save playwright@1.56.1
+          npm install --no-save playwright@1.56.1 @axe-core/playwright@4.10.2
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Start local static server
@@ -49,3 +49,5 @@ jobs:
           exit 1
       - name: Run Chromium smoke test
         run: node tests/browser-smoke.mjs
+      - name: Run WCAG 2.2 automated accessibility scan
+        run: node tests/accessibility-audit.mjs
