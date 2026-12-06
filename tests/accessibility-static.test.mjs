@@ -22,3 +22,17 @@ test("interactive controls have an authored global focus-visible indicator", () 
   assert.match(html, /:where\(a, button, input, select, textarea, summary, \[tabindex\]\):focus-visible\s*\{[\s\S]*?outline:\s*3px solid var\(--accent\)/);
   assert.match(html, /\.skip-link:focus\s*\{\s*transform:\s*translateY\(0\)/);
 });
+
+
+test("validation errors are programmatically associated with their fields", () => {
+  assert.match(html, /id="ldlInput"[^>]*aria-describedby="ldlError"/);
+  assert.match(html, /id="fhUntreatedLdl"[^>]*aria-describedby="fhUntreatedLdlError"/);
+  assert.match(html, /id="crclInput"[^>]*aria-describedby="crclError"/);
+  assert.match(html, /id="cgValidationMsg" role="status" aria-live="polite" aria-atomic="true"/);
+  for (const id of ["sharedCurrentAge", "cgAge", "cgWeight", "cgScr", "cgSex"]) {
+    assert.match(html, new RegExp(`(?:id="${id}"[^>]*aria-describedby="cgValidationMsg"|aria-describedby="cgValidationMsg"[^>]*id="${id}")`));
+  }
+  assert.match(html, /id="sexGroup"[^>]*aria-describedby="cgValidationMsg"/);
+  assert.match(html, /function syncAriaInvalid\(element, invalid\)/);
+  assert.match(html, /syncAriaInvalid\(e\.target, true\)/);
+});
