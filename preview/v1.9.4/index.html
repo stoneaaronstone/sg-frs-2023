@@ -388,6 +388,8 @@
     #treatmentMedicationWrap select, #treatmentDoseCard select { width:100%; min-height:42px; }
     #crclCard[hidden], #treatmentDoseCard[hidden], #medicationSafetyCard[hidden], #treatmentMedicationWrap[hidden] { display:none !important; }
     .crcl-inline { margin:10px 0; padding:10px 11px; border:1px solid #cbd5e1; border-radius:10px; background:#f8fafc; }
+    .crcl-context-summary { margin:7px 0 2px; padding:7px 9px; border:1px solid var(--border); border-radius:8px; background:var(--surface-2); color:var(--muted); font-size:0.76rem; line-height:1.4; }
+    .crcl-context-summary[hidden] { display:none !important; }
     #crclCard .field-header { margin-bottom:7px; }
     #crclCard > #crclInput { width:100%; }
     #crclHostStatin:empty, #crclHostProposedStatin:empty, #crclHostTg:empty { display:none; }
@@ -1694,6 +1696,7 @@
       <label class="mini-lbl" for="currentStatinDose">Current daily dose</label>
       <select id="currentStatinDose"><option value="">Select dose…</option></select>
     </div>
+    <div id="currentCrclSummary" class="crcl-context-summary" hidden role="status" aria-live="polite"></div>
     <div id="crclHostStatin"></div>
     <label class="chk-item" style="margin-top:10px;"><input type="checkbox" id="currentEzetimibe" /><span>Currently taking ezetimibe 10 mg once daily</span></label>
     <label class="chk-item" style="margin-top:8px;"><input type="checkbox" id="currentHighIntensityNotTolerated" /><span>High-intensity statin not tolerated / contraindicated (clinically assessed)</span></label>
@@ -2469,6 +2472,16 @@
     const currentNeedsCrcl = renalRelevantStatins.has(current) && Boolean(currentDose);
     const proposedNeedsCrcl = renalRelevantStatins.has(drug);
     const crclAlreadyValid = Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
+    const currentCrclSummary = document.getElementById("currentCrclSummary");
+    const showCurrentCrclSummary = currentNeedsCrcl && proposedNeedsCrcl && !dialysisDependent;
+    if (currentCrclSummary) {
+      currentCrclSummary.hidden = !showCurrentCrclSummary;
+      if (showCurrentCrclSummary) {
+        currentCrclSummary.textContent = crclAlreadyValid
+          ? "Current regimen CrCl: " + Number(state.crcl).toFixed(1) + " mL/min (Cockcroft–Gault). The same patient value is used for the proposed statin dose assessment above."
+          : "Current regimen CrCl: not confirmed. The calculator is shown before the proposed dose selector; without a valid CrCl, dose options remain available at clinician discretion with agent-specific renal caveats.";
+      }
+    }
     const statinNeedsCrcl = renalRelevantStatins.has(drug) || renalRelevantStatins.has(current);
     // Proposed statin assessment takes priority; TG is the fallback when no statin assessment is active.
     const context = dialysisDependent ? "" : proposedNeedsCrcl ? "proposed-statin"

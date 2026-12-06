@@ -1445,25 +1445,27 @@ test("CrCl remains available but does not auto-open for a current rosuvastatin r
   assert.equal(card.hidden, true, "switching to a statin without a CrCl prompt hides the calculator when no other renal-sensitive statin is selected");
 });
 test("CrCl follows current statin dose, precedes proposed statin dose and falls back to TG fibrate", () => {
-  function run({ current = "none", currentDose = "", proposed = "", proposedDose = "", tg = "", fibrate = false, reviewed = false, dialysis = false } = {}) {
+  function run({ current = "none", currentDose = "", proposed = "", proposedDose = "", tg = "", fibrate = false, reviewed = false, dialysis = false, crcl = null, crclBand = null } = {}) {
     const card = { hidden: true, dataset: {}, parentElement: null, contains: () => false };
     const makeHost = name => ({ name, appendChild(node) { node.parentElement = this; } });
     const currentHost = makeHost("current"), proposedHost = makeHost("proposed"), tgHost = makeHost("tg");
+    const currentCrclSummary = { hidden: true, textContent: "" };
     let panelOpen = false;
     const panel = { classList: { toggle(_name, value) { panelOpen = value; }, remove() { panelOpen = false; } } };
     const elements = {
       crclCard: card, crclHostStatin: currentHost, crclHostProposedStatin: proposedHost, crclHostTg: tgHost,
+      currentCrclSummary,
       tgInput: { value: tg }, tgStartFibrate: { checked: fibrate }, tgSecondaryReviewed: { checked: reviewed },
       treatmentMedication: { value: proposed }, treatmentDose: { value: proposedDose },
       currentStatin: { value: current }, currentStatinDose: { value: currentDose },
       ckdDialysis: { checked: dialysis }, crclPanel: panel, toggleCrclCalcBtn: { textContent: "" }
     };
     const { functions } = loadFunctions(["updateCrclContext"], {
-      state: { crcl: null, crclBand: null },
+      state: { crcl, crclBand },
       document: { activeElement: null, getElementById: id => elements[id] || null }
     });
     functions.updateCrclContext();
-    return { card, currentHost, proposedHost, tgHost, panelOpen };
+    return { card, currentHost, proposedHost, tgHost, panelOpen, currentCrclSummary };
   }
   for (const statin of ["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"]) {
     const current = run({ current: statin, currentDose: "20 mg" });
@@ -1482,6 +1484,17 @@ test("CrCl follows current statin dose, precedes proposed statin dose and falls 
   assert.equal(tg.panelOpen, true, "TG/fibrate pathway opens the calculator when renal assessment is required");
   assert.equal(run({ current: "rosuvastatin", currentDose: "20 mg", dialysis: true }).card.hidden, true,
     "dialysis suppresses non-dialysis CrCl prompts");
+  const both = run({ current: "rosuvastatin", currentDose: "20 mg", proposed: "rosuvastatin", proposedDose: "40 mg", crcl: 45.5, crclBand: "30to59" });
+  assert.equal(both.card.parentElement, both.proposedHost, "the shared calculator appears before the proposed dose selector");
+  assert.equal(both.currentCrclSummary.hidden, false, "the current regimen retains a CrCl context below its existing dose");
+  assert.match(both.currentCrclSummary.textContent, /45\.5 mL\/min/);
+  assert.match(both.currentCrclSummary.textContent, /same patient value is used for the proposed statin/);
+  const bothUnassessed = run({ current: "rosuvastatin", currentDose: "20 mg", proposed: "rosuvastatin", proposedDose: "40 mg" });
+  assert.equal(bothUnassessed.currentCrclSummary.hidden, false);
+  assert.match(bothUnassessed.currentCrclSummary.textContent, /not confirmed/);
+  assert.match(bothUnassessed.currentCrclSummary.textContent, /dose options remain available at clinician discretion/);
+  const bothDialysis = run({ current: "rosuvastatin", currentDose: "20 mg", proposed: "rosuvastatin", proposedDose: "40 mg", dialysis: true });
+  assert.equal(bothDialysis.currentCrclSummary.hidden, true, "dialysis suppresses the non-dialysis current-regimen CrCl summary");
 });
 
 test("treated high-intensity statin choices cannot reduce dose and preserve atorvastatin / rosuvastatin dose equivalence", () => {
