@@ -1,9 +1,3941 @@
-test("v1.9.4 preview is noindex and uses a preview-scoped service worker cache", () => {
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+import vm from "node:vm";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const html = readFileSync(path.join(root, "index.html"), "utf8");
+const privacyHtml = readFileSync(path.join(root, "privacy.html"), "utf8");
+const previewHtml = readFileSync(path.join(root, "preview/v1.8/index.html"), "utf8");
+const preview19Html = readFileSync(path.join(root, "preview/v1.9/index.html"), "utf8");
+const preview19Sw = readFileSync(path.join(root, "preview/v1.9/sw.js"), "utf8");
+const preview19Manifest = JSON.parse(readFileSync(path.join(root, "preview/v1.9/manifest.json"), "utf8"));
+const preview194Html = readFileSync(path.join(root, "preview/v1.9.4/index.html"), "utf8");
+const preview194Sw = readFileSync(path.join(root, "preview/v1.9.4/sw.js"), "utf8");
+const preview194Manifest = JSON.parse(readFileSync(path.join(root, "preview/v1.9.4/manifest.json"), "utf8"));
+const sw = readFileSync(path.join(root, "sw.js"), "utf8");
+const deployWorkflow = readFileSync(path.join(root, ".github/workflows/deploy.yml"), "utf8");
+const manifest = JSON.parse(readFileSync(path.join(root, "manifest.json"), "utf8"));
+const readme = readFileSync(path.join(root, "README.md"), "utf8");
+const changelog = readFileSync(path.join(root, "CHANGELOG.md"), "utf8");
+const sources = readFileSync(path.join(root, "SOURCES.md"), "utf8");
+const inlineScript = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+  .find((match) => match[2].includes("const SG_FRS_2023_DATA"))?.[2];
+assert.ok(inlineScript, "main application script must exist");
+
+function findBalancedBlock(source, openIndex) {
+  const opener = source[openIndex];
+  const closer = opener === "{" ? "}" : opener === "[" ? "]" : null;
+  assert.ok(closer, "balanced-block opener must be { or [");
+  let depth = 0, quote = null, escaped = false, lineComment = false, blockComment = false;
+  for (let i = openIndex; i < source.length; i += 1) {
+    const ch = source[i], next = source[i + 1];
+    if (lineComment) { if (ch === "\n") lineComment = false; continue; }
+    if (blockComment) { if (ch === "*" && next === "/") { blockComment = false; i += 1; } continue; }
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === "/" && next === "/") { lineComment = true; i += 1; continue; }
+    if (ch === "/" && next === "*") { blockComment = true; i += 1; continue; }
+    if (ch === "'" || ch === '"' || ch === "\`") { quote = ch; continue; }
+    if (ch === opener) depth += 1;
+    if (ch === closer && --depth === 0) return i + 1;
+  }
+  throw new Error("Unclosed balanced block");
+}
+
+function extractFunction(name) {
+  const start = inlineScript.indexOf("function " + name + "(");
+  assert.notEqual(start, -1, "function " + name + " must exist in application source");
+  const open = inlineScript.indexOf("{", start);
+  return inlineScript.slice(start, findBalancedBlock(inlineScript, open));
+}
+
+function loadFunctions(names, globals = {}) {
+  const dependencies = {
+    getPitavastatinCrclBand: ["decimalToFraction", "compareFractionToInteger"],
+    pitavastatinDoseOptionsForCrCl: ["decimalToFraction", "compareFractionToInteger", "getPitavastatinCrclBand"],
+    updateTreatmentControls: ["decimalToFraction", "compareFractionToInteger", "getPitavastatinCrclBand", "getRecordedStatinIntensity"],
+    clearSupersededTreatmentProposal: [],
+    selectedOptionSummary: [],
+    updateLdlTreatmentDecision: ["decimalToFraction", "compareFractionToInteger", "getPitavastatinCrclBand", "clearSupersededTreatmentProposal"]
+  };
+  const ordered = [];
+  const add = (name) => {
+    if (ordered.includes(name)) return;
+    (dependencies[name] || []).forEach(add);
+    ordered.push(name);
+  };
+  names.forEach(add);
+  const context = vm.createContext({ ...globals });
+  const declarations = ordered.map(extractFunction).join("\n");
+  const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
+  vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
+  return { functions: context.__exports, context };
+}
+
+function loadScoreData() {
+  const marker = "const SG_FRS_2023_DATA =";
+  const markerIndex = inlineScript.indexOf(marker);
+  assert.notEqual(markerIndex, -1, "SG-FRS data object must exist");
+  const open = inlineScript.indexOf("{", markerIndex);
+  const end = findBalancedBlock(inlineScript, open);
+  return vm.runInNewContext("(" + inlineScript.slice(open, end) + ")");
+}
+
+test("FH pathway explains specialist referral, GAC genetic-testing criteria and cascade testing", () => {
+  assert.match(html, /Clinical suspicion:[\s\S]*DLCN/);
+  assert.match(html, /Singapore Citizen \/ PR[\s\S]*≥5\.5 mmol\/L/);
+  assert.match(html, /Below GAC threshold:[\s\S]*specialist referral outside GAC/);
+  assert.match(html, /cascade testing of first-degree biological relatives/);
+});
+ 
+test("FH genetic testing does not replace clinical diagnosis or exclude FH when negative", () => {
+  assert.match(html, /A negative genetic panel likewise does not exclude clinical FH/);
+  assert.match(html, /A VUS does not confirm FH/);
+  assert.match(html, /Do not score a variant of uncertain significance \(VUS\)/);
+  assert.match(html, /genetic confirmation is not required/);
+});
+
+test("ACE FH target resolver covers exact age and additional-risk boundaries without assuming unassessed risk is absent", () => {
+  const { functions } = loadFunctions(["resolveAceFhTarget"]);
+  const cases = [
+    ["40", false, true, 2.6],
+    ["41", false, false, 1.8],
+    ["40", true, false, 1.8],
+    ["40", false, false, null],
+    ["", true, false, 1.8],
+    ["", false, true, null],
+    ["17", true, true, null],
+    ["121", false, true, null]
+  ];
+  for (const [age, risk, complete, target] of cases) {
+    assert.equal(functions.resolveAceFhTarget(age, risk, complete).target, target,
+      `FH target age=${age || "missing"}, additionalRisk=${risk}, complete=${complete}`);
+  }
+  assert.match(functions.resolveAceFhTarget("40", false, false).note, /provisional FH target/i);
+  assert.match(functions.resolveAceFhTarget("", false, true).note, /current age is not confirmed/i);
+  assert.match(functions.resolveAceFhTarget("17", false, true).note, /invalid age input/i);
+});
+
+test("FH additional-risk fields are hidden when age over 40 independently determines the intensive target", () => {
+  const disclosure = extractFunction("updateProgressiveDisclosure");
+  assert.match(disclosure, /Number\.isInteger\(exactCurrentAge\) && exactCurrentAge > 40/);
+  assert.match(disclosure, /setSectionInteractiveHidden\(fhRiskAssessment, !fhPathwayActive \|\| ageMakesAdditionalRiskAssessmentUnnecessary\)/);
+  assert.match(disclosure, /fhOutcomeForTargets === "diagnosed"/, "clinician-confirmed FH must independently activate the FH risk assessment");
+  const { functions } = loadFunctions(["resolveAceFhTarget"]);
+  assert.equal(functions.resolveAceFhTarget("41", false, false).target, 1.8);
+  assert.equal(functions.resolveAceFhTarget("40", false, false).target, null);
+  assert.equal(functions.resolveAceFhTarget("40", false, true).target, 2.6);
+});
+
+test("MOH GAC LDL-C threshold is inclusive at 5.5 mmol/L and historical results require verification", () => {
+  function run(value, status = "untreated", verified = false, historical = false) {
+    const alert = { innerHTML: "", classList: { add() {}, remove() {} } };
+    const elements = {
+      ldlFhAlert: alert,
+      fhUntreatedLdl: { value: historical ? String(value) : "" },
+      fhHistoricalUntreated: { checked: false },
+      fhHistoricalGacVerified: { checked: verified },
+      ldlInput: { value: historical ? "" : String(value) }
+    };
+    const { functions } = loadFunctions(["formatClinicalNumber", "updateLdlFhAlert"], {
+      ldlTreatmentStatus: status, document: { getElementById: id => elements[id] }
+    });
+    functions.updateLdlFhAlert(historical ? null : value);
+    return alert.innerHTML;
+  }
+  assert.doesNotMatch(run(4.9), /FH \/ secondary-cause assessment indicated/);
+  assert.match(run(4.9001), /FH \/ secondary-cause assessment indicated/);
+  assert.doesNotMatch(run(5.499), /GAC LDL-C threshold reached/);
+  assert.doesNotMatch(run(20.01), /GAC LDL-C threshold reached/);
+  assert.doesNotMatch(run(20.01, "treated", true, true), /GAC LDL-C threshold reached/);
+  assert.match(run(5.5), /Genomic Assessment Centre \(GAC\) LDL-C threshold reached/);
+  assert.match(run(5.5, "treated"), /Genomic Assessment Centre \(GAC\) LDL-C threshold reached/);
+  assert.match(run(5.5, "treated", false, true), /Historical GAC result needs verification/);
+  assert.match(run(5.5, "treated", true, true), /Genomic Assessment Centre \(GAC\) LDL-C threshold reached/);
+  const assessmentMessage = (status) => {
+    const alert = { innerHTML: "", classList: { add() {}, remove() {} } };
+    const elements = {
+      ldlFhAlert: alert, fhUntreatedLdl: { value: "" },
+      fhHistoricalUntreated: { checked: false }, fhHistoricalGacVerified: { checked: false },
+      ldlInput: { value: "5.0" }, fhAssessmentStatus: { value: status },
+      exclFh: { checked: false }
+    };
+    const { functions } = loadFunctions(["formatClinicalNumber", "updateLdlFhAlert"], {
+      ldlTreatmentStatus: "untreated", document: { getElementById: id => elements[id] }
+    });
+    functions.updateLdlFhAlert(5.0);
+    return alert.innerHTML;
+  };
+  assert.match(assessmentMessage("pending"), /assess for FH using DLCN or Simon Broome criteria/);
+  assert.match(assessmentMessage("not-diagnosed"), /FH has been assessed and was not diagnosed/);
+  assert.match(assessmentMessage("not-diagnosed"), /Review for secondary causes/);
+  assert.doesNotMatch(assessmentMessage("not-diagnosed"), /assess for FH using DLCN or Simon Broome criteria/);
+  assert.equal(assessmentMessage("diagnosed"), "");
+});
+
+test("TG pathway distinguishes fasting thresholds and conditional Healthier SG referral", () => {
+  assert.match(html, /Confirm fasting status when interpreting severe-TG \/ pancreatitis thresholds/);
+  assert.match(html, /ACE describes TG ≥10 mmol\/L as generally warranting specialist assessment; the MOH Healthier SG referral threshold is &gt;10 mmol\/L/);
+
+  const elements = {
+    tgDecisionOutput: { innerHTML: "", classList: { remove() {}, add() {} } },
+    tgInput: { value: "6" },
+    tgSecondaryReviewed: { checked: true },
+    tgPriorPancreatitis: { checked: false },
+    tgOnStatin: { checked: false },
+    tgStartFibrate: { checked: false },
+    tgFibrateChoice: { hidden: false },
+    ckdDialysis: { checked: false }
+  };
+  const { functions } = loadFunctions(["updateTriglycerideDecision"], {
+    state: { crcl: null, crclBand: null },
+    document: { getElementById: id => elements[id] }
+  });
+  functions.updateTriglycerideDecision();
+  assert.match(elements.tgDecisionOutput.innerHTML, /consider endocrinology referral under the current Healthier SG Lipid Disorders protocol/i);
+
+  elements.tgInput.value = "10";
+  functions.updateTriglycerideDecision();
+  assert.match(elements.tgDecisionOutput.innerHTML, /Specialist assessment is generally warranted/);
+  assert.doesNotMatch(elements.tgDecisionOutput.innerHTML, /Healthier SG Lipid Disorders protocol also recommends considering endocrinology referral/);
+
+  elements.tgInput.value = "10.1";
+  functions.updateTriglycerideDecision();
+  assert.match(elements.tgDecisionOutput.innerHTML, /Healthier SG Lipid Disorders protocol also recommends considering endocrinology referral/);
+});
+
+test("CKD selection is not a stand-alone diagnosis and includes low-dose statin caution", () => {
+  assert.match(html, /Other persistent markers of kidney damage may also establish CKD/);
+  assert.match(inlineScript, /Start at a low dose and titrate cautiously, especially in advanced CKD/);
+  assert.match(inlineScript, /Apply drug-specific CrCl limits rather than assuming all statins share the same renal profile/);
+});
+
+test("GAC referral prompt includes the MOH LDL result, date and report requirements", () => {
+  assert.match(inlineScript, /state the LDL-C value and test date in the referral letter/);
+  assert.match(inlineScript, /objective medical \/ laboratory report is available on NEHR or attached/);
+  assert.match(inlineScript, /qualifying historical or overseas results/);
+  assert.match(inlineScript, /Proband-testing subsidy is once per lifetime; cascade testing has separate once-per-variant criteria/);
+  assert.match(inlineScript, /GAC eligibility is separate from the untreated LDL-C requirement for DLCN scoring/);
+});
+
+test("ACE triglyceride decision boundaries are correct immediately below, at and above thresholds", () => {
+  const elements = {
+    tgInput: { value: "1.7" }, crclInput: { value: "" },
+    tgSecondaryReviewed: { checked: true }, tgStartFibrate: { checked: false },
+    tgFibrateChoice: { hidden: true }, tgPriorPancreatitis: { checked: false },
+    tgOnStatin: { checked: false },
+    tgDecisionOutput: { innerHTML: "", classList: { add(name) { this[name] = true; }, remove(name) { delete this[name]; } } }
+  };
+  const { functions } = loadFunctions(["updateTriglycerideDecision"], {
+    document: { getElementById: id => elements[id] },
+    state: { crcl: null, crclBand: null }
+  });
+  const evaluate = value => { elements.tgInput.value = String(value); functions.updateTriglycerideDecision(); return elements.tgDecisionOutput.innerHTML; };
+  assert.match(evaluate(1.7), /not above the ACE elevated-TG threshold/);
+  assert.match(evaluate(1.7001), /Elevated TG/);
+  assert.match(evaluate(4.5), /Do not add a fibrate solely for cardiovascular risk reduction/);
+  assert.match(evaluate(4.5001), /HIGH PRIORITY — PANCREATITIS RISK/);
+  assert.match(evaluate(9.999), /Clinical decision/);
+  assert.match(evaluate(10), /Specialist assessment is generally warranted/);
+});
+
+test("fenofibrate renal guidance respects CrCl 30 and 60 boundaries without a CrCl hard gate", () => {
+  const elements = {
+    tgInput: { value: "5" }, crclInput: { value: "" },
+    tgSecondaryReviewed: { checked: true }, tgStartFibrate: { checked: true },
+    tgFibrateChoice: { hidden: false }, tgPriorPancreatitis: { checked: false },
+    tgOnStatin: { checked: false },
+    tgDecisionOutput: { innerHTML: "", classList: { add() {}, remove() {} } }
+  };
+  const globals = {
+    document: { getElementById: id => elements[id] },
+    state: { crcl: null, crclBand: null }
+  };
+  const { functions, context } = loadFunctions(["updateTriglycerideDecision"], globals);
+  const evaluate = value => {
+    elements.crclInput.value = value === null ? "" : String(value);
+    context.state.crcl = value;
+    context.state.crclBand = value === null ? null : value < 30 ? "lt30" : value < 60 ? "30to59" : "ge60";
+    functions.updateTriglycerideDecision();
+    return elements.tgDecisionOutput.innerHTML;
+  };
+  assert.match(evaluate(null), /CrCl is optional and does not block this pathway/);
+  assert.match(evaluate(29.999), /Fenofibrate contraindicated/);
+  assert.match(evaluate(30), /100 mg standard capsule/);
+  assert.match(evaluate(59.999), /100 mg standard capsule/);
+  assert.match(evaluate(60), /CrCl ≥60 mL\/min/);
+  // The TG pathway must use state, not a potentially stale or edited DOM value.
+  context.state.crcl = 29;
+  context.state.crclBand = "lt30";
+  elements.crclInput.value = "90";
+  functions.updateTriglycerideDecision();
+  assert.match(elements.tgDecisionOutput.innerHTML, /Fenofibrate contraindicated/);
+});
+
+test("LDL target comparison treats exact equality as not meeting a strict below-target goal", () => {
+  const decision = extractFunction("updateLdlTreatmentDecision");
+  assert.match(decision, /const aboveTarget = targetValid && ldl >= targetMmol/);
+  assert.match(decision, /ldl === targetMmol \? "At target threshold" : "Above target"/);
+  assert.match(decision, /LDL-C is exactly at the target threshold; the goal is below this value/);
+  assert.match(decision, /LDL-C is below the recommended target/);
+  assert.match(inlineScript, /ldlPill\.textContent = `\$\{formatClinicalNumber\(ldl\)\} \(At threshold \$\{targetMmol\}\)`/);
+  assert.match(inlineScript, /equals the threshold; the goal is strictly below/);
+});
+
+test("unused FH/workflow locals and duplicate reset assignments are absent", () => {
+  assert.doesNotMatch(extractFunction("deriveDlcNTriggeredFH"), /nonLdlPts/);
+  assert.doesNotMatch(extractFunction("updateLdlWorkflowDisclosure"), /hasPreviousLdl/);
+  const reset = inlineScript.slice(inlineScript.indexOf('document.getElementById("resetBtn").addEventListener("click"'));
+  assert.equal((reset.match(/document\.getElementById\("dmAdditionalRisk"\)\.checked = false/g) || []).length, 0);
+  assert.equal((reset.match(/document\.getElementById\("ckdDialysis"\)\.checked = false/g) || []).length, 0);
+});
+
+
+test("v1.9.1 polish prevents premature LDL targets and keeps the shared CrCl tool in the statin safety step", () => {
+  assert.match(html, /id="rxIntensityPill">Incomplete<\/span>/);
+  assert.match(html, /id="rxHeadline">Complete Required Risk Inputs<\/div>/);
+  assert.match(html, /id="rxTarget">No LDL-C target displayed until the required assessment is complete\.<\/div>/);
+  assert.match(html, /id="rxPathwayLabel">Singapore guideline pathway: pending assessment<\/div>/);
+  assert.doesNotMatch(html, /Ideal LDL-C Target: &lt; 3\.4 mmol\/L/);
+  assert.doesNotMatch(html, /auto-synced from Step 0|Complete Step 0 age|Select in Step 0/);
+  assert.match(html, /Age \(auto-synced from Patient demographics\)/);
+  assert.match(html, /Sex \(auto-synced from Patient demographics\)/);
+  const crclContext = extractFunction("updateCrclContext");
+  assert.match(crclContext, /context === "proposed-statin" \? "crclHostProposedStatin"/);
+  assert.match(crclContext, /context === "current-statin" \? "crclHostStatin"/);
+  assert.match(crclContext, /card\.contains\(document\.activeElement\)/);
+  assert.match(crclContext, /host\.appendChild\(card\)/);
+  assert.match(crclContext, /restored\?\.focus\(\{ preventScroll: true \}\)/);
+  assert.equal((html.match(/id="crclCard"/g) || []).length, 1, "only one shared CrCl calculator may exist");
+  assert.match(html, /id="crclHostStatin"/);
+  assert.match(html, /id="crclHostProposedStatin"/);
+});
+
+test("application and service-worker JavaScript parse", () => {
+  assert.doesNotThrow(() => new vm.Script(inlineScript));
+  assert.doesNotThrow(() => new vm.Script(sw));
+});
+
+test("ACE primary-prevention LDL-C targets follow SG-FRS risk bands at exact boundaries", () => {
+  const { functions } = loadFunctions(["getAcePrimaryPreventionTarget"]);
+  const cases = [
+    [0, 3.4], [4.99, 3.4], [5, 3.4], [9.99, 3.4],
+    [10, 2.6], [20, 2.6], [20.01, 1.8], [null, null], [-1, null]
+  ];
+  for (const [risk, target] of cases) {
+    assert.equal(functions.getAcePrimaryPreventionTarget(risk), target, "10-year SG-FRS risk " + risk);
+  }
+  assert.match(inlineScript, /targetMmol = scoreReady \? getAcePrimaryPreventionTarget\(numericRisk\) : null/);
+  assert.match(inlineScript, /SG-FRS 10–20%[\s\S]*?targetMmol = getAcePrimaryPreventionTarget\(numericRisk\)/);
+  assert.match(inlineScript, /SG-FRS 5–<10%[\s\S]*?targetMmol = getAcePrimaryPreventionTarget\(numericRisk\)/);
+});
+
+test("exact patient age maps to the correct SG-FRS age band", () => {
+  const { functions } = loadFunctions(["getSgFrsAgeBandIndex"]);
+  const expected = [
+    [20, 0], [34, 0], [35, 1], [39, 1], [40, 2], [44, 2],
+    [45, 3], [49, 3], [50, 4], [54, 4], [55, 5], [59, 5],
+    [60, 6], [64, 6], [65, 7], [69, 7], [70, 8], [74, 8],
+    [75, 9], [79, 9]
+  ];
+  for (const [age, band] of expected) {
+    assert.equal(functions.getSgFrsAgeBandIndex(age), band, "age " + age);
+  }
+  for (const age of [null, "", 19, 80, 120, 20.5, NaN, "not an age"]) {
+    assert.equal(functions.getSgFrsAgeBandIndex(age), null, "invalid/out-of-range age " + age);
+  }
+});
+
+test("exact-age changes sync SG-FRS band, but unrelated renders preserve manual band selection", () => {
+  const elements = { sharedCurrentAge: { value: "40" }, ageSelect: { value: "" } };
+  let notApplicable = false;
+  const globals = {
+    state: { ageIdx: null },
+    document: { getElementById: (id) => elements[id] },
+    isSgFrsNotApplicable: () => notApplicable
+  };
+  const { functions, context } = loadFunctions(
+    ["getSgFrsAgeBandIndex", "syncSgFrsAgeBandFromCurrentAge"], globals
+  );
+  // The shared-age input handler performs this sync when exact age changes.
+  functions.syncSgFrsAgeBandFromCurrentAge();
+  assert.equal(context.state.ageIdx, 2);
+  assert.equal(elements.ageSelect.value, "2");
+  assert.match(inlineScript, /sharedCurrentAge"\)\.addEventListener\("input", \(\) => \{[\s\S]*?syncCgDemographics\(\);[\s\S]*?syncSgFrsAgeBandFromCurrentAge\(\);[\s\S]*?render\(\);/);
+  assert.match(inlineScript, /sharedCurrentAge"\)\.addEventListener\("change", \(\) => \{[\s\S]*?syncCgDemographics\(\);[\s\S]*?syncSgFrsAgeBandFromCurrentAge\(\);[\s\S]*?invalidateAppliedCrclForCalculatorChange\(\);/);
+  assert.doesNotMatch(inlineScript, /function render\(\) \{\s*try \{\s*syncSgFrsAgeBandFromCurrentAge\(\);/);
+
+  // A clinician can deliberately select a different validated age band.
+  context.state.ageIdx = 4;
+  elements.ageSelect.value = "4";
+  elements.sharedCurrentAge.value = "40";
+  // render() no longer calls the sync function, so unrelated re-renders
+  // cannot overwrite the clinician's selection.
+  assert.equal(context.state.ageIdx, 4);
+  assert.equal(elements.ageSelect.value, "4");
+
+  // Changing the exact age explicitly re-synchronises the band.
+  elements.sharedCurrentAge.value = "50";
+  functions.syncSgFrsAgeBandFromCurrentAge();
+  assert.equal(context.state.ageIdx, 4);
+  assert.equal(elements.ageSelect.value, "4");
+
+  elements.sharedCurrentAge.value = "80";
+  functions.syncSgFrsAgeBandFromCurrentAge();
+  assert.equal(context.state.ageIdx, null);
+  assert.equal(elements.ageSelect.value, "");
+
+  context.state.ageIdx = 4;
+  elements.ageSelect.value = "4";
+  elements.sharedCurrentAge.value = "50";
+  notApplicable = true;
+  functions.syncSgFrsAgeBandFromCurrentAge();
+  assert.equal(context.state.ageIdx, 4);
+  assert.equal(elements.ageSelect.value, "4");
+});
+
+test("SG-FRS score tables cover every encoded input combination and ethnicity", () => {
+  const data = loadScoreData(), ethnicities = ["Chinese", "Malay", "Indian"];
+  let combinations = 0;
+  for (const sex of ["male", "female"]) {
+    const model = data[sex];
+    for (let age = 0; age < 10; age += 1) {
+      for (let tc = 0; tc < 5; tc += 1) {
+        for (let hdl = 0; hdl < 4; hdl += 1) {
+          for (const smoker of [false, true]) {
+            for (const bpTreatment of ["untreated", "treated"]) {
+              for (let sbp = 0; sbp < 5; sbp += 1) {
+                const stratum = data.ageStratumMap[age];
+                const points = model.agePoints[age] + model.tcPoints[tc][stratum] +
+                  model.hdlPoints[hdl] + (smoker ? model.smokerPoints[stratum] : 0) +
+                  model.sbpPoints[bpTreatment][sbp];
+                const bounded = Math.max(model.minPoints, Math.min(model.maxPoints, points));
+                const row = model.riskTable[String(bounded)];
+                assert.ok(row, sex + ", score " + bounded);
+                for (const ethnicity of ethnicities) {
+                  assert.match(row[ethnicity], /^(?:<)?\d+%$/, sex + " " + bounded + " " + ethnicity);
+                }
+                combinations += 1;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  assert.equal(combinations, 8000);
+});
+
+test("SG-FRS assessment helper returns the correct risk for every encoded patient-input combination", () => {
+  const data = loadScoreData();
+  const { functions } = loadFunctions(["calculateSgFrsAssessment"]);
+  let assessments = 0;
+  for (const sex of ["male", "female"]) {
+    for (let ageIdx = 0; ageIdx < 10; ageIdx += 1) {
+      for (let tcIdx = 0; tcIdx < 5; tcIdx += 1) {
+        for (let hdlIdx = 0; hdlIdx < 4; hdlIdx += 1) {
+          for (const smoker of ["non-smoker", "smoker"]) {
+            for (const bpTx of ["untreated", "treated"]) {
+              for (let sbpIdx = 0; sbpIdx < 5; sbpIdx += 1) {
+                for (const ethnicity of ["Chinese", "Malay", "Indian"]) {
+                  const input = { sex, ethnicity, ageIdx, tcIdx, hdlIdx, smoker, bpTx, sbpIdx };
+                  const result = functions.calculateSgFrsAssessment(input, data);
+                  const model = data[sex];
+                  const points = model.agePoints[ageIdx] + model.tcPoints[tcIdx][data.ageStratumMap[ageIdx]] +
+                    model.hdlPoints[hdlIdx] + (smoker === "smoker" ? model.smokerPoints[data.ageStratumMap[ageIdx]] : 0) +
+                    model.sbpPoints[bpTx][sbpIdx];
+                  const bounded = Math.max(model.minPoints, Math.min(model.maxPoints, points));
+                  const tableRisk = model.riskTable[String(bounded)][ethnicity];
+                  const expectedRisk = points > model.maxPoints ? `≥${tableRisk}` : tableRisk;
+                  assert.equal(result.scoreReady, true);
+                  assert.equal(result.totalPts, points);
+                  assert.equal(result.riskStr, expectedRisk,
+                    `${sex} age=${ageIdx} TC=${tcIdx} HDL=${hdlIdx} smoker=${smoker} BP=${bpTx} SBP=${sbpIdx} ethnicity=${ethnicity}`);
+                  assessments += 1;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  assert.equal(assessments, 24000);
+});
+
+test("SG-FRS-2023 point allocations and ethnicity-specific risk tables match the official ACE score sheets", () => {
+  const data = JSON.parse(JSON.stringify(loadScoreData()));
+  assert.deepEqual(data.ageStratumMap, [0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
+
+  const expected = {
+    male: {
+      agePoints: [-9, -4, 0, 3, 6, 8, 10, 11, 12, 13],
+      tcPoints: [[0, 0, 0, 0, 0], [4, 3, 2, 1, 0], [7, 5, 3, 1, 0], [9, 6, 4, 2, 1], [11, 8, 5, 3, 1]],
+      smokerPoints: [8, 5, 3, 1, 1],
+      hdlPoints: [-1, 0, 1, 2],
+      sbpPoints: { untreated: [0, 0, 1, 1, 2], treated: [0, 1, 2, 2, 3] },
+      minPoints: -5,
+      maxPoints: 20,
+      riskRows: [
+        ["<1%", "<1%", "<1%"], ["<1%", "<1%", "<1%"], ["<1%", "<1%", "<1%"],
+        ["<1%", "<1%", "<1%"], ["<1%", "<1%", "<1%"], ["<1%", "<1%", "<1%"],
+        ["<1%", "<1%", "1%"], ["<1%", "1%", "1%"], ["<1%", "1%", "1%"],
+        ["1%", "1%", "1%"], ["1%", "1%", "2%"], ["1%", "2%", "2%"],
+        ["1%", "2%", "3%"], ["2%", "3%", "4%"], ["2%", "3%", "5%"],
+        ["3%", "4%", "6%"], ["3%", "5%", "7%"], ["4%", "7%", "10%"],
+        ["5%", "9%", "12%"], ["7%", "11%", "15%"], ["9%", "14%", "19%"],
+        ["11%", "18%", "24%"], ["14%", "22%", "30%"], ["18%", "28%", "37%"],
+        ["23%", "34%", "45%"], ["28%", "42%", "54%"]
+      ]
+    },
+    female: {
+      agePoints: [-7, -3, 0, 3, 6, 8, 10, 12, 14, 16],
+      tcPoints: [[0, 0, 0, 0, 0], [4, 3, 2, 1, 1], [8, 6, 4, 2, 1], [11, 8, 5, 3, 2], [13, 10, 7, 4, 2]],
+      smokerPoints: [9, 7, 4, 2, 1],
+      hdlPoints: [-1, 0, 1, 2],
+      sbpPoints: { untreated: [0, 1, 2, 3, 4], treated: [0, 3, 4, 5, 6] },
+      minPoints: 0,
+      maxPoints: 27,
+      riskRows: [
+        ["<1%", "<1%", "<1%"], ["<1%", "<1%", "<1%"], ["<1%", "<1%", "<1%"],
+        ["<1%", "<1%", "<1%"], ["<1%", "<1%", "<1%"], ["<1%", "<1%", "<1%"],
+        ["<1%", "<1%", "<1%"], ["<1%", "<1%", "<1%"], ["<1%", "<1%", "<1%"],
+        ["<1%", "<1%", "1%"], ["<1%", "1%", "1%"], ["<1%", "1%", "1%"],
+        ["<1%", "1%", "1%"], ["1%", "1%", "2%"], ["1%", "1%", "2%"],
+        ["1%", "2%", "3%"], ["1%", "2%", "3%"], ["2%", "3%", "4%"],
+        ["2%", "4%", "6%"], ["3%", "5%", "7%"], ["4%", "7%", "10%"],
+        ["5%", "9%", "12%"], ["7%", "11%", "16%"], ["8%", "14%", "20%"],
+        ["11%", "18%", "25%"], ["14%", "23%", "31%"], ["18%", "29%", "39%"],
+        ["22%", "36%", "47%"]
+      ]
+    }
+  };
+
+  for (const sex of ["male", "female"]) {
+    const actual = data[sex], reference = expected[sex];
+    for (const key of ["agePoints", "tcPoints", "smokerPoints", "hdlPoints", "sbpPoints", "minPoints", "maxPoints"]) {
+      assert.deepEqual(actual[key], reference[key], sex + " " + key + " must match official Table A" + (sex === "male" ? "1" : "3"));
+    }
+    const firstPoint = reference.minPoints;
+    const actualRows = Object.keys(actual.riskTable).map(Number).sort((a, b) => a - b)
+      .map((points) => [actual.riskTable[String(points)].Chinese, actual.riskTable[String(points)].Malay, actual.riskTable[String(points)].Indian]);
+    assert.deepEqual(actualRows, reference.riskRows, sex + " ethnicity risk values must match official Table A" + (sex === "male" ? "2" : "4"));
+    assert.equal(actualRows.length, reference.maxPoints - firstPoint + 1);
+  }
+});
+
+test("SG-FRS risk values do not decrease as score points increase", () => {
+  const data = loadScoreData();
+  for (const sex of ["male", "female"]) {
+    const model = data[sex], keys = Object.keys(model.riskTable).map(Number).sort((a, b) => a - b);
+    for (const ethnicity of ["Chinese", "Malay", "Indian"]) {
+      let previous = -Infinity;
+      for (const key of keys) {
+        const raw = model.riskTable[String(key)][ethnicity];
+        const current = raw.startsWith("<") ? 0.5 : Number(raw.replace("%", ""));
+        assert.ok(current >= previous, sex + " " + ethnicity + " risk falls at score " + key);
+        previous = current;
+      }
+    }
+  }
+});
+
+test("DLCN LDL-C point thresholds and category boundaries are correct", () => {
+  const fields = {
+    fhUntreatedLdl: { value: "" }, fhHistoricalUntreated: { checked: true }, fhFamily: { value: "0" },
+    fhClinical: { value: "0" }, fhPhysical: { value: "0" }, fhGenetic: { checked: false }
+  };
+  const document = { getElementById: (id) => fields[id] };
+  const { functions } = loadFunctions(["calculateDLCN"], { document });
+  const cases = [[3.99, 0], [4.0, 1], [4.99, 1], [5.0, 3], [6.49, 3], [6.5, 5], [8.49, 5], [8.5, 8]];
+  for (const [ldl, points] of cases) {
+    fields.fhUntreatedLdl.value = String(ldl);
+    assert.equal(functions.calculateDLCN().ldlPoints, points, "untreated LDL-C " + ldl);
+  }
+  fields.fhUntreatedLdl.value = "";
+  for (const [family, total, category] of [
+    [2, 2, "Unlikely"], [3, 3, "Possible"], [6, 6, "Probable"], [9, 9, "Definite"]
+  ]) {
+    fields.fhFamily.value = String(family);
+    const result = functions.calculateDLCN();
+    assert.equal(result.total, total);
+    assert.equal(result.category, category);
+  }
+  fields.fhFamily.value = "0";
+  fields.fhUntreatedLdl.value = "20.01";
+  assert.equal(functions.calculateDLCN().validUntreated, false);
+});
+
+test("Cockcroft-Gault calculation matches the published equation and SI conversion", () => {
+  const fields = {
+    cgAge: { value: "40" },
+    cgWeight: { value: "72" },
+    cgScr: { value: "1" },
+    cgSex: { value: "male" },
+    cgUnit: { value: "mgdl" },
+    cgValidationMsg: { textContent: "", classList: { add() {}, remove() {} } },
+    cgCalcOutput: { textContent: "" }, crclInput: { value: "" }, crclError: { classList: { add() {}, remove() {} } }
+  };
+  const globals = {
+    state: { crcl: null, crclBand: null, crclSource: null },
+    document: { getElementById: (id) => fields[id] },
+    syncCgScrUnitAttributes() {},
+    lastCalculatedCrclBand: null
+  };
+  const { functions, context } = loadFunctions([
+    "decimalToFraction", "compareFractionToInteger", "crclBandFromFraction",
+    "fractionToNumber", "formatCrclDisplay", "calculateCockcroftGault"
+  ], globals);
+
+  const maleMgDl = functions.calculateCockcroftGault();
+  assert.ok(Math.abs(maleMgDl - 100) < 1e-10);
+  assert.equal(context.lastCalculatedCrclBand, "ge60");
+  assert.ok(Math.abs(context.state.crcl - 100) < 1e-10);
+  assert.equal(context.state.crclSource, "calculator");
+
+  fields.cgSex.value = "female";
+  const femaleMgDl = functions.calculateCockcroftGault();
+  assert.ok(Math.abs(femaleMgDl - 85) < 1e-10);
+
+  fields.cgSex.value = "male";
+  fields.cgUnit.value = "umol";
+  fields.cgScr.value = "88.4";
+  const maleUmol = functions.calculateCockcroftGault();
+  assert.ok(Math.abs(maleUmol - 100) < 1e-10);
+
+  fields.cgScr.value = "0";
+  assert.equal(functions.calculateCockcroftGault(), null);
+});
+
+test("Cockcroft-Gault renal bands classify exact 30 and 60 boundaries correctly", () => {
+  const { functions } = loadFunctions([
+    "decimalToFraction", "compareFractionToInteger", "crclBandFromFraction", "crclBandFromDecimal"
+  ]);
+  const cases = [
+    ["0.5", "lt30"], ["29.999", "lt30"], ["30", "30to59"], ["59.999", "30to59"],
+    ["60", "ge60"], ["60.001", "ge60"], ["0", null], ["", null], ["-1", null]
+  ];
+  for (const [value, expected] of cases) {
+    assert.equal(functions.crclBandFromDecimal(value), expected, "CrCl " + value);
+  }
+  assert.match(inlineScript, /v <= 0 \|\| v > 250/);
+  assert.match(html, /id="crclInput" max="250" step="any"/);
+});
+
+test("rosuvastatin renal guidance changes at the correct CrCl boundaries", () => {
+  const formatCrclDisplay = (value) => Number(value).toFixed(3) + " mL/min";
+  const { functions } = loadFunctions(["evaluateRosuvastatinRenal"], { formatCrclDisplay });
+  assert.match(functions.evaluateRosuvastatinRenal(null).shortNote, /pending/i);
+  assert.match(functions.evaluateRosuvastatinRenal(29.999, "lt30").shortNote, /CONTRAINDICATED/i);
+  assert.match(functions.evaluateRosuvastatinRenal(30, "30to59").shortNote, /MAX 20 mg\/day/i);
+  assert.match(functions.evaluateRosuvastatinRenal(59.999, "30to59").shortNote, /MAX 20 mg\/day/i);
+  assert.match(functions.evaluateRosuvastatinRenal(60, "ge60").shortNote, /Asian start 5 mg\/day/i);
+});
+
+test("FH-specific cardiovascular risk assessment is disclosed only for the FH pathway", () => {
+  const fhOutcomeStart = html.indexOf('id="fhAssessmentStatus"');
+  const fhRiskAssessmentStart = html.indexOf('id="fhRiskAssessment"');
+  assert.ok(fhOutcomeStart < fhRiskAssessmentStart,
+    "FH risk-factor assessment must follow the clinician's FH conclusion immediately in the same workflow");
+  const ids = ["partABanner", "partAGrid", "ascvdPartANote", "enhancersCard", "fhBody", "fhToggleBtn", "fhRiskAssessment", "fhAssessmentStatus", "ckdDialysis", "ldlInput", "fhUntreatedLdl", "severeLdlCard", "fhScreenBanner", "workflowFhJump"];
+  const elements = Object.fromEntries(ids.map((id) => [id, {
+    hidden: false, inert: false, checked: false, value: "", innerHTML: "", textContent: "",
+    setAttribute() {}
+  }]));
+  const globals = {
+    state: { excl: { ascvd: false, fh: false, dm: false, ckd: false } },
+    fhExpanded: false,
+    fhManualOverride: null,
+    ldlTreatmentStatus: null,
+    document: { getElementById: (id) => elements[id] },
+    deriveProbableOrDefiniteFH: () => false,
+    deriveDlcNTriggeredFH: () => false
+  };
+  const { functions } = loadFunctions([
+    "resolveFhExpanded", "syncFhExpandedState", "setSectionInteractiveHidden", "isFhAssessmentPending", "isSgFrsNotApplicable", "updateProgressiveDisclosure"
+  ], globals);
+
+  functions.updateProgressiveDisclosure(false);
+  assert.equal(elements.fhRiskAssessment.hidden, true, "hide when no FH pathway is active");
+  assert.equal(elements.fhRiskAssessment.inert, true, "hidden controls must not remain interactive");
+
+  globals.state.excl.fh = true;
+  functions.updateProgressiveDisclosure(false);
+  assert.equal(elements.fhRiskAssessment.hidden, false, "show when clinician selects FH");
+
+  globals.state.excl.fh = false;
+  elements.fhAssessmentStatus.value = "diagnosed";
+  functions.updateProgressiveDisclosure(false);
+  assert.equal(elements.fhRiskAssessment.hidden, false, "show FH target modifiers when FH is confirmed through the clinical outcome selector, even if DLCN does not independently trigger");
+  elements.fhAssessmentStatus.value = "pending";
+  functions.updateProgressiveDisclosure(true);
+  assert.equal(elements.fhRiskAssessment.hidden, false, "possible-or-higher DLCN results activate the FH target workflow without confirming FH");
+  assert.equal(elements.partABanner.hidden, true, "SG-FRS is paused while a possible/probable/definite FH assessment is pending");
+  assert.equal(elements.partAGrid.hidden, true, "SG-FRS inputs are unavailable while FH remains unresolved");
+  assert.equal(elements.enhancersCard.hidden, true, "Box A is not presented as part of general-population SG-FRS while FH remains unresolved");
+  assert.equal(functions.isSgFrsNotApplicable(true), true, "DLCN possible/probable/definite FH pauses SG-FRS pending clinician assessment");
+  elements.fhAssessmentStatus.value = "not-diagnosed";
+  functions.updateProgressiveDisclosure(true);
+  assert.equal(elements.fhRiskAssessment.hidden, true, "hide FH target modifiers after clinician records FH not diagnosed");
+  assert.equal(functions.isSgFrsNotApplicable(true), false, "SG-FRS can resume only after clinician records FH not diagnosed");
+  elements.fhAssessmentStatus.value = "pending";
+
+  globals.state.excl.fh = true;
+  functions.updateProgressiveDisclosure(false);
+  assert.equal(elements.fhRiskAssessment.hidden, false, "clinician-assessed FH activates FH-specific target assessment");
+  assert.equal(elements.partABanner.hidden, true, "clinically diagnosed FH excludes SG-FRS Part A");
+  assert.equal(functions.isSgFrsNotApplicable(false), true, "clinical FH diagnosis suppresses general-population SG-FRS");
+
+  globals.state.excl.fh = false;
+  globals.state.excl.ascvd = true;
+  functions.updateProgressiveDisclosure(true);
+  assert.equal(elements.fhRiskAssessment.hidden, true, "hide when ASCVD takes precedence over the FH target pathway");
+  assert.equal(functions.isSgFrsNotApplicable(true), true, "ASCVD remains an SG-FRS exclusion");
+});
+
+test("LDL input uses strict numeric parsing and rejects trailing non-numeric characters", () => {
+  const start = inlineScript.indexOf('document.getElementById("ldlInput").addEventListener("input"');
+  const end = inlineScript.indexOf('document.getElementById("crclInput").addEventListener("input"', start);
+  const handler = inlineScript.slice(start, end);
+  assert.match(handler, /const v = Number\(raw\)/);
+  assert.doesNotMatch(handler, /parseFloat\(raw\)/);
+  assert.equal(Number("3.6abc"), NaN);
+  assert.equal(Number("3.6"), 3.6);
+});
+
+test("shared age edits defer CrCl invalidation until change is committed", () => {
+  assert.match(inlineScript, /sharedCurrentAge"\)\.addEventListener\("input", \(\) => \{[\s\S]*?syncSgFrsAgeBandFromCurrentAge\(\)/);
+  assert.match(inlineScript, /sharedCurrentAge"\)\.addEventListener\("change", \(\) => \{[\s\S]*?syncSgFrsAgeBandFromCurrentAge\(\);[\s\S]*?invalidateAppliedCrclForCalculatorChange\(\)/);
+});
+
+test("CrCl summary uses the same formatted value as the main CrCl record", () => {
+  assert.match(inlineScript, /\| CrCl: \$\{state\.crcl !== null && Number\.isFinite\(state\.crcl\) \? formatCrclDisplay\(state\.crcl, state\.crclBand\) : "Not entered"\}/);
+});
+
+test("shared CrCl card preserves focus during host relocation and has no dead apply control", () => {
+  assert.match(inlineScript, /card\.contains\(document\.activeElement\)/);
+  assert.match(inlineScript, /restored\?\.focus\(\{ preventScroll: true \}\)/);
+  assert.doesNotMatch(html, /id="applyCrclBtn"/);
+  assert.doesNotMatch(inlineScript, /applyCrclButton/);
+});
+
+test("DLCN zero-point assessment is labelled as started rather than incomplete", () => {
+  assert.match(inlineScript, /d\.assessed && d\.total === 0 \? "Assessment started · 0 points"/);
+});
+
+test("FH trigger variable explicitly includes possible FH", () => {
+  assert.match(inlineScript, /function isFhAssessmentPending\(possibleOrHigherFH = deriveDlcNTriggeredFH\(\)\)/);
+  assert.doesNotMatch(inlineScript, /probableOrDefiniteFH/);
+});
+
+test("historical untreated checkbox immediately refreshes DLCN and clinical outputs", () => {
+  assert.match(inlineScript, /fhHistoricalUntreated[\s\S]{0,180}invalidateNegativeFhAssessment\(\)[\s\S]{0,100}render\(\)/);
+  assert.match(inlineScript, /function renderUnsafe\(\)[\s\S]*?const dlcn = updateDLCNDisplay\(\)/);
+  assert.match(inlineScript, /function deriveDlcNTriggeredFH\(\)[\s\S]*?updateDLCNDisplay|function deriveDlcNTriggeredFH/);
+});
+
+test("exact age automatically synchronises the SG-FRS age band and preserves CrCl invalidation on commit", () => {
+  assert.match(inlineScript, /sharedCurrentAge"\)\.addEventListener\("input", \(\) => \{[\s\S]*?syncSgFrsAgeBandFromCurrentAge\(\);[\s\S]*?render\(\);/);
+  assert.match(inlineScript, /sharedCurrentAge"\)\.addEventListener\("change", \(\) => \{[\s\S]*?syncSgFrsAgeBandFromCurrentAge\(\);[\s\S]*?invalidateAppliedCrclForCalculatorChange\(\);/);
+  assert.match(inlineScript, /fhAssessmentStatus"[\s\S]*?syncSgFrsAgeBandFromCurrentAge\(\)/);
+});
+
+test("pending FH has distinct paused SG-FRS header messaging", () => {
+  assert.match(inlineScript, /const fhAssessmentPending = isFhAssessmentPending\(possibleOrHigherFH\)/);
+  assert.match(inlineScript, /FH assessment pending • SG-FRS paused/);
+  assert.match(inlineScript, /SG-FRS paused pending clinical FH assessment/);
+  assert.match(inlineScript, /FH assessment pending" : "Condition-specific pathway/);
+});
+
+test("copied summary records ASCVD subtype and FH clinical assessment outcome", () => {
+  assert.match(inlineScript, /ascvdSubtypeRecord = !state\.excl\.ascvd \? "Not applicable"/);
+  assert.match(inlineScript, /"Other established ASCVD" : "Subtype pending"/);
+  assert.match(inlineScript, /FH clinical assessment: \$\{fhAssessmentRecord\}/);
+  assert.match(inlineScript, /"FH not diagnosed after clinical assessment"/);
+  assert.match(inlineScript, /"Pending clinical assessment"/);
+});
+
+test("CrCl card returns to its default TG host when no contextual prompt is needed", () => {
+  assert.match(inlineScript, /if \(!context \|\| !host\) \{[\s\S]*?const defaultHost = document\.getElementById\("crclHostTg"\)[\s\S]*?defaultHost\.appendChild\(card\)/);
+});
+
+test("network and cache status chips use consistent initial labels", () => {
+  assert.match(html, /id="networkStatus"[^>]*>Checking…</);
+  assert.match(html, /id="cacheStatus"[^>]*>Checking…</);
+  assert.doesNotMatch(html, /id="networkStatus"[^>]*>Connection: Checking/);
+  assert.doesNotMatch(html, /id="cacheStatus"[^>]*>Cache: Checking/);
+});
+
+test("SG-FRS endpoint limitation is explicit: myocardial infarction and coronary death, not ischaemic stroke", () => {
+  assert.match(html, /SG-FRS estimates 10-year myocardial infarction and coronary death risk/);
+  assert.match(html, /does not include ischaemic stroke/);
+  assert.match(html, /Assess stroke-specific risk factors separately/);
+});
+
+test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () => {
+  const start = inlineScript.indexOf("function renderUnsafe()");
+  const end = inlineScript.indexOf("function render()", start);
+  const renderSource = inlineScript.slice(start, end);
+  const conditions = [
+    "if (state.excl.ascvd)", "else if (isFH)",
+    "else if (state.excl.dm)", "else if (ckdPathway)"
+  ].map((condition) => renderSource.indexOf(condition));
+  assert.ok(conditions.every((index) => index >= 0));
+  assert.deepEqual([...conditions].sort((a, b) => a - b), conditions);
+  assert.match(inlineScript, /function isSgFrsNotApplicable[\s\S]*?state\.excl\.ascvd \|\| confirmedFH \|\| fhAssessmentPending \|\| state\.excl\.dm \|\| state\.excl\.ckd/);
+  assert.match(inlineScript, /const isFH = Boolean\(state\.excl\.fh \|\| \(possibleOrHigherFH && fhStatusForRouting !== "not-diagnosed"\)\)/);
+  assert.match(inlineScript, /setSectionInteractiveHidden\(fhRiskAssessment, !fhPathwayActive \|\| ageMakesAdditionalRiskAssessmentUnnecessary\)/);
+  assert.match(inlineScript, /pathway = fhAssessmentPending \? "Possible \/ suspected FH" : "FH"/);
+  assert.match(inlineScript, /FH review: \$\{dlcn\.category\}/);
+  assert.match(inlineScript, /FH assessment pathway:[\s\S]*?This score does not itself confirm FH/);
+  assert.match(inlineScript, /function updatePrimaryMedicationActionHighlight/);
+  assert.match(html, /id="rxActionHighlight"/);
+  assert.match(html, /\.next-action-highlight/);
+  assert.match(inlineScript, /MOH Healthier SG advises offering treatment to patients with possible, probable or definite FH/);
+  assert.match(html, /genetic confirmation is not required/);
+  const ascvdBranch = renderSource.slice(renderSource.indexOf("if (state.excl.ascvd)"), renderSource.indexOf("} else if (isFH)"));
+  assert.match(ascvdBranch, /const acs = document\.getElementById\("ascvdAcs"\)\.checked/);
+  assert.match(ascvdBranch, /targetMmol = acs \? 1\.4 : 1\.8/);
+  assert.match(ascvdBranch, /ACE target: < 1\.4 mmol\/L \(< 55 mg\/dL\) after ACS/);
+  assert.ok(renderSource.indexOf("if (state.excl.ascvd)") < renderSource.indexOf("} else if (isFH)"), "ASCVD must win when ASCVD and FH are both selected");
+  const dmBranch = renderSource.slice(renderSource.indexOf("} else if (state.excl.dm)"), renderSource.indexOf("} else if (ckdPathway)"));
+  assert.match(dmBranch, /const dmComplicated = document\.getElementById\("dmAdditionalRisk"\)\.checked \|\| ckdPathway/);
+  assert.match(dmBranch, /targetMmol = dmComplicated \? 1\.8 : 2\.6/);
+  assert.match(dmBranch, /treatmentPill = dmComplicated \? "Maximally tolerated" : "At least moderate"/);
+  const ckdBranch = renderSource.slice(renderSource.indexOf("} else if (ckdPathway)"), renderSource.indexOf("} else if (isSevereLdl)"));
+  assert.match(ckdBranch, /targetMmol = 2\.6/);
+  assert.match(ckdBranch, /treatmentPill = "Moderate intensity"/);
+  assert.match(ckdBranch, /Individualise \(dialysis\)/);
+});
+
+test("dialysis status is treated as CKD for pathway routing and FH/DM risk assessment", () => {
+  const start = inlineScript.indexOf("function renderUnsafe()");
+  const end = inlineScript.indexOf("function render()", start);
+  const renderSource = inlineScript.slice(start, end);
+  const exclusionStart = inlineScript.indexOf("function renderExclusionStatus(");
+  const exclusionEnd = inlineScript.indexOf("function renderUnsafe()", exclusionStart);
+  const exclusionSource = inlineScript.slice(exclusionStart, exclusionEnd);
+  assert.match(exclusionSource, /const dialysisDependent = Boolean\(document\.getElementById\("ckdDialysis"\)\?\.checked\)/);
+  assert.match(exclusionSource, /const ckdPathway = Boolean\(state\.excl\.ckd \|\| dialysisDependent\)/);
+  assert.match(exclusionSource, /if \(ckdPathway\) activeExcls\.push\("CKD"\)/);
+  assert.match(renderSource, /else if \(ckdPathway\)/);
+  assert.match(renderSource, /const dmComplicated = document\.getElementById\("dmAdditionalRisk"\)\.checked \|\| ckdPathway/);
+  assert.match(renderSource, /const hasAdditionalRisk = dmPresent \|\| ckdPresent \|\| fhSmoking === "yes"/);
+  assert.match(renderSource, /const recommendationReady = Boolean\(state\.excl\.ascvd \|\| isFH \|\| state\.excl\.dm \|\| ckdPathway/);
+  assert.match(renderSource, /if \(dialysisDependent\) \{[\s\S]*?if \(pathway === "CKD"\)[\s\S]*?targetMmol = null/);
+});
+
+test("dialysis suppresses non-dialysis CrCl prompts and rosuvastatin contraindication logic", () => {
+  const crclContextStart = inlineScript.indexOf("function updateCrclContext()");
+  const crclContextEnd = inlineScript.indexOf("function updateTreatmentControls", crclContextStart);
+  const crclContext = inlineScript.slice(crclContextStart, crclContextEnd);
+  assert.match(crclContext, /const dialysisDependent = document\.getElementById\("ckdDialysis"\)\?\.checked === true/);
+  assert.match(crclContext, /const context = dialysisDependent \? ""/);
+  const treatmentStart = inlineScript.indexOf("function updateTreatmentControls");
+  const treatmentEnd = inlineScript.indexOf("function formatClinicalNumber", treatmentStart);
+  const treatment = inlineScript.slice(treatmentStart, treatmentEnd);
+  assert.match(treatment, /const crclValid = !dialysisDependent && Number\.isFinite\(state\.crcl\)/);
+  assert.match(treatment, /if \(dialysisDependent\) \{[\s\S]*?Do not apply the non-dialysis Cockcroft–Gault CrCl dose bands[\s\S]*?\} else if \(currentRegimenStatin === "rosuvastatin"\)/);
+  const renderStart = inlineScript.indexOf("function renderUnsafe()");
+  const renderEnd = inlineScript.indexOf("function render()", renderStart);
+  const render = inlineScript.slice(renderStart, renderEnd);
+  assert.match(render, /const crclBelow30 = !dialysisDependent && state\.crclBand === "lt30"/);
+  assert.match(render, /dialysisDependent \? "Dialysis — CrCl thresholds not applied"/);
+  assert.match(render, /Do not infer a rosuvastatin contraindication from a calculated CrCl/);
+  const tgStart = inlineScript.indexOf("function updateTriglycerideDecision()");
+  const tgEnd = inlineScript.indexOf("function updateCurrentStatinDoseOptions", tgStart);
+  const tgSource = inlineScript.slice(tgStart, tgEnd);
+  assert.match(tgSource, /if \(document\.getElementById\("ckdDialysis"\)\?\.checked === true\)[\s\S]*?Do not use this CrCl workflow to authorise fenofibrate[\s\S]*?return;/);
+});
+
+test("FH and severe-LDL thresholds remain explicitly represented", () => {
+  assert.match(inlineScript, /untreatedLdlForRouting > 4\.9/);
+  assert.match(inlineScript, /currentGac = currentValid && ldl >= 5\.5/);
+  assert.match(inlineScript, /historicalGac = historicalGacCandidate && gacHistoricalVerified/);
+  assert.match(inlineScript, /function resolveAceFhTarget[\s\S]*?age !== null && age > 40/);
+  assert.match(inlineScript, /Singapore FH target to consider: < 1\.8 mmol\/L/);
+  assert.match(inlineScript, /Singapore FH target to consider: < 2\.6 mmol\/L/);
+});
+
+test("reset clears FH risk-assessment controls and clinician confirmation", () => {
+  for (const id of ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis", "fhRiskDm", "fhRiskCkd", "fhHistoricalUntreated", "fhHistoricalGacVerified"]) {
+    assert.ok(inlineScript.includes('"' + id + '"'), id + " should be included in reset logic");
+  }
+  assert.match(inlineScript, /\["fhRiskDm", "fhRiskCkd"\]/);
+  assert.match(inlineScript, /\["fhHistoricalUntreated", "fhHistoricalGacVerified"\]/);
+  assert.match(inlineScript, /document\.getElementById\("fhAssessmentStatus"\)\.value = "pending"/);
+  assert.match(inlineScript, /document\.getElementById\("fhAssessmentStatus"\)\.addEventListener\("change"/);
+  assert.match(inlineScript, /"ascvdAcs", "ascvdOther"[\s\S]*?\.forEach/);
+  assert.match(inlineScript, /document\.getElementById\("ascvdOther"\)\.checked = false/);
+  assert.doesNotMatch(html, /id="interactionReviewConfirmed"/);
+  assert.doesNotMatch(inlineScript, /interactionReviewConfirmed/);
+});
+
+test("reset clears v1.9 LDL treatment workflow selections", () => {
+  assert.match(inlineScript, /ldlTreatmentStatus = null;/);
+  assert.match(inlineScript, /currentTherapyDuration = null;/);
+  assert.ok(inlineScript.includes('currentHighIntensityNotTolerated").checked = false;'));
+  assert.ok(inlineScript.includes('currentEzetimibe").checked = false;'));
+  assert.ok(inlineScript.includes('document.getElementById("tgInput").value = "";'));
+  assert.ok(inlineScript.includes('document.getElementById("crclInput").value = "";'));
+});
+
+test("v1.9.4 candidate metadata, manifest assets and documentation are aligned", () => {
+  assert.ok(html.includes('const APP_VERSION = "v1.9.4"'));
+  assert.match(html, /<div class="subtitle">[\s\S]*?v1\.9\.4<\/div>/);
+  assert.ok(html.includes('App v1.9.4 · Do not enter patient-identifiable information'));
+  assert.match(previewHtml, /<div class="subtitle">v1\.8-dev PREVIEW/);
+  assert.match(previewHtml, /Independent, unofficial tool · App v1\.8-dev PREVIEW/);
+  assert.ok(readme.includes('**Release line:** v1.9.4'));
+  assert.ok(readme.includes('**Status:** release candidate'));
+  assert.ok(readme.includes('[Documentation index](./docs/README.md)'));
+  assert.ok(existsSync(path.join(root, 'docs/README.md')));
+  assert.ok(existsSync(path.join(root, 'docs/architecture.md')));
+  assert.ok(existsSync(path.join(root, 'docs/clinical-workflow.md')));
+  assert.ok(existsSync(path.join(root, 'docs/validation.md')));
+  assert.ok(existsSync(path.join(root, 'docs/release-process.md')));
+  assert.ok(existsSync(path.join(root, 'docs/privacy-security.md')));
+  assert.ok(existsSync(path.join(root, 'docs/release-notes-v1.9.4.md')));
+  assert.ok(existsSync(path.join(root, 'PRE_RELEASE_AUDIT.md')));
+  assert.match(readme, /not a comprehensive prescribing system/);
+  assert.ok(changelog.includes('## v1.9.4 — 5 December 2026'));
+  assert.ok(changelog.includes('## v1.9.3 — 3 December 2026'));
+  assert.match(sources, /\*\*Candidate release:\*\* v1\.9\.4/);
+  assert.match(sources, /Source review date:\*\* 6 December 2026/);
+  assert.ok(privacyHtml.includes('api.qrserver.com'));
+  assert.ok(sw.includes('Application version: v1.9.4'));
+  assert.ok(sw.includes('Service worker version: v40'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v40"'));
+  assert.equal(manifest.orientation, "any");
+  assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
+  assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
+  assert.ok(manifest.icons.some(icon => icon.src === "./icon-maskable-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "maskable"));
+  assert.match(deployWorkflow, /rsvg-convert -w 192 -h 192 icon\.svg/);
+  assert.match(deployWorkflow, /rsvg-convert -w 1200 -h 630 social-preview\.svg/);
+  assert.match(deployWorkflow, /convert _site\/favicon-48\.png _site\/favicon\.ico/);
+  assert.match(sw, /self\.addEventListener\("activate"/);
+  assert.match(sw, /self\.addEventListener\("fetch"/);
+});
+
+test("v1.9 places LDL-C before FH screening and SG-FRS, with treatment response after recommendation", () => {
+  const screening = html.indexOf('id="screeningCard"');
+  const ldl = html.indexOf('id="ldlCard"');
+  const fh = html.indexOf('id="severeLdlCard"');
+  const sgFrs = html.indexOf('id="partABanner"');
+  const target = html.indexOf('id="rxCard"');
+  const currentTherapy = html.indexOf('id="currentTherapyCard"');
+  assert.ok(screening < ldl && ldl < fh && fh < sgFrs && sgFrs < target && target < currentTherapy);
+  assert.match(html, /id="fhUntreatedLdl"/);
+  assert.match(html, /id="ldlTreatmentStatus"/);
+  assert.match(inlineScript, /const fhPathwayActive = Boolean\(!state\.excl\.ascvd && \(state\.excl\.fh \|\| fhOutcomeForTargets === "diagnosed" \|\| \(possibleOrHigherFH && fhOutcomeForTargets !== "not-diagnosed"\)\)\)/);
+  assert.match(inlineScript, /const isFH = Boolean\(state\.excl\.fh \|\| \(possibleOrHigherFH && fhStatusForRouting !== "not-diagnosed"\)\)/);
+  assert.match(html, /id="fhAssessmentStatus"[\s\S]*?FH diagnosed clinically[\s\S]*?FH not diagnosed after clinical assessment/);
+  assert.match(html, /declining or deferring treatment alone does not rule out FH/);
+  assert.match(inlineScript, /MOH Healthier SG advises offering treatment to patients with possible, probable or definite FH/);
+  assert.match(html, /genetic confirmation is not required/);
+});
+
+test("v1.9 TG module requires an explicit fibrate decision and applies formulation-specific renal prompts", () => {
+  const elements = {
+    tgInput: { value: "5.0" }, crclInput: { value: "59" },
+    tgSecondaryReviewed: { checked: true }, tgStartFibrate: { checked: false },
+    tgFibrateChoice: { hidden: true }, tgPriorPancreatitis: { checked: false },
+    tgOnStatin: { checked: true }, tgDecisionOutput: { innerHTML: "", classList: { add(name) { this[name] = true; }, remove(name) { delete this[name]; } } }
+  };
+  const globals = {
+    document: { getElementById: (id) => elements[id] },
+    state: { crcl: 59, crclBand: "30to59" }
+  };
+  const { functions, context } = loadFunctions(["updateTriglycerideDecision"], globals);
+  functions.updateTriglycerideDecision();
+  assert.equal(elements.tgFibrateChoice.hidden, false);
+  assert.match(elements.tgDecisionOutput.innerHTML, /Clinical decision/i);
+  assert.doesNotMatch(elements.tgDecisionOutput.innerHTML, /100 mg standard capsule/i);
+
+  elements.tgStartFibrate.checked = true;
+  elements.crclInput.value = "";
+  context.state.crcl = null;
+  context.state.crclBand = null;
+  functions.updateTriglycerideDecision();
+  assert.match(elements.tgDecisionOutput.innerHTML, /renal function not assessed/i);
+  assert.match(elements.tgDecisionOutput.innerHTML, /145 mg nanoparticle tablet/i);
+  assert.doesNotMatch(elements.tgDecisionOutput.innerHTML, /Enter or calculate Cockcroft–Gault CrCl/i);
+
+  elements.crclInput.value = "59";
+  context.state.crcl = 59;
+  context.state.crclBand = "30to59";
+  functions.updateTriglycerideDecision();
+  assert.match(elements.tgDecisionOutput.innerHTML, /100 mg standard capsule/i);
+  assert.match(elements.tgDecisionOutput.innerHTML, /fenofibrate is preferred over gemfibrozil/i);
+
+  elements.tgInput.value = "4.5";
+  functions.updateTriglycerideDecision();
+  assert.equal(elements.tgStartFibrate.checked, false);
+  assert.equal(elements.tgFibrateChoice.hidden, true);
+  assert.match(elements.tgDecisionOutput.innerHTML, /Do not add a fibrate solely for cardiovascular risk reduction/i);
+  assert.equal(Boolean(elements.tgDecisionOutput.classList["tg-high-risk"]), false);
+
+  elements.tgInput.value = "5.1";
+  elements.tgStartFibrate.checked = true;
+  elements.crclInput.value = "29.999";
+  context.state.crcl = 29.999;
+  context.state.crclBand = "lt30";
+  functions.updateTriglycerideDecision();
+  assert.match(elements.tgDecisionOutput.innerHTML, /HIGH PRIORITY — PANCREATITIS RISK/i);
+  assert.equal(elements.tgDecisionOutput.classList["tg-high-risk"], true);
+  assert.match(elements.tgDecisionOutput.innerHTML, /Fenofibrate contraindicated/i);
+
+  elements.tgInput.value = "10";
+  functions.updateTriglycerideDecision();
+  assert.equal(elements.tgFibrateChoice.hidden, true);
+  assert.match(elements.tgDecisionOutput.innerHTML, /Specialist assessment is generally warranted/i);
+  assert.doesNotMatch(elements.tgDecisionOutput.innerHTML, /100 mg standard capsule/i);
+});
+
+test("PWA manifest uses raster app icons generated from the canonical SVG artwork", () => {
+  assert.equal(manifest.icons.length, 3);
+  assert.deepEqual(manifest.icons.map(icon => icon.src), ["./icon-192.png?v=1.9.11", "./icon-512.png?v=1.9.11", "./icon-maskable-512.png?v=1.9.11"]);
+  assert.ok(sw.includes("icon-192.png?v=1.9.11") && sw.includes("icon-maskable-512.png?v=1.9.11"));
+  for (const asset of ["icon.svg", "icon-maskable.svg", "favicon.svg", "social-preview.svg"]) assert.equal(existsSync(path.join(root, asset)), true);
+});
+
+test("clinical workflow jump navigation targets existing sections and hides inapplicable SG-FRS link", () => {
+  assert.match(html, /<nav class="workflow-nav" aria-label="Jump to clinical workflow section">[\s\S]*?<a href="#screeningCard">/);
+  assert.match(html, /<section class="card screening-card" id="screeningCard">/);
+  assert.match(html, /<a href="#partAGrid" id="workflowRiskJump">/);
+  assert.match(html, /<a href="#severeLdlCard" id="workflowFhJump" hidden>/);
+  assert.match(html, /<a href="#clinicalWorkflowPanel" id="workflowPlanJump">/);
+  assert.match(inlineScript, /workflowEnhancersJump[\s\S]*?hidden = sgFrsNotApplicable/);
+  assert.match(inlineScript, /if \(planJump\) planJump\.hidden = panel\.hidden/);
+  assert.match(inlineScript, /const riskJump = document\.getElementById\("workflowRiskJump"\);[\s\S]*?riskJump\.hidden = sgFrsNotApplicable/);
+});
+
+test("workflow jump navigation accounts for the live sticky-header height", () => {
+  assert.match(html, /html \{ scroll-padding-top: var\(--sticky-header-offset, 220px\); \}/);
+  assert.match(inlineScript, /const syncStickyHeaderOffset = \(\) => \{[\s\S]*?getBoundingClientRect\(\)\.height[\s\S]*?setProperty\("--sticky-header-offset"/);
+  assert.match(inlineScript, /new ResizeObserver\(syncStickyHeaderOffset\)\.observe\(stickyHeader\)/);
+  assert.match(inlineScript, /window\.addEventListener\("resize", syncStickyHeaderOffset/);
+});
+
+test("statin interaction quick-check is explicitly limited to selected ACE Supplement 1 entries", () => {
+  assert.match(html, /id="medicationSafetyCard"/);
+  assert.match(html, /id="interactionStatin"/);
+  assert.match(html, /id="interactionMedicines"/);
+  assert.match(inlineScript, /const ACE_STATIN_INTERACTIONS = \[/);
+  assert.match(inlineScript, /medicine: "gemfibrozil", statins: \["all"\]/);
+  assert.match(inlineScript, /medicine: "nirmatrelvir-ritonavir", statins: \["simvastatin"\]/);
+  const interactionStart = inlineScript.indexOf("const ACE_STATIN_INTERACTIONS = [");
+  const interactionEnd = inlineScript.indexOf("\n  ];", interactionStart);
+  const interactionBlock = inlineScript.slice(interactionStart, interactionEnd);
+  assert.equal(interactionBlock.split("{ medicine:").length - 1, 31, "all 31 ACE Supplement 1 Table 3 pairs are represented");
+  assert.ok(inlineScript.includes('medicine: "erythromycin", statins: ["atorvastatin"]'));
+  assert.ok(inlineScript.includes('medicine: "fluconazole", statins: ["atorvastatin"]'));
+  assert.match(inlineScript, /function renderStatinInteractionCheck\(\)/);
+  assert.match(inlineScript, /This is not confirmation that no interaction exists/);
+  assert.match(html, /not a comprehensive interaction checker/i);
+});
+
+
+test("v1.9 workflow places LDL before risk scoring and carries it through recommendation and treatment", () => {
+  const screening = html.indexOf('id="screeningCard"');
+  const ldl = html.indexOf('id="ldlCard"');
+  const fh = html.indexOf('id="severeLdlCard"');
+  const sgFrs = html.indexOf('id="partABanner"');
+  const recommendation = html.indexOf('id="rxCard"');
+  const currentTherapy = html.indexOf('id="currentTherapyCard"');
+  const options = html.indexOf('id="treatmentOptionsCard"');
+  assert.ok(screening >= 0 && screening < ldl && ldl < fh && fh < sgFrs);
+  assert.ok(sgFrs < recommendation && recommendation < currentTherapy && currentTherapy < options);
+  for (const id of ["ldlTreatmentStatusGroup", "currentStatin", "currentStatinDose", "currentEzetimibe", "currentTherapyDurationGroup", "ldlDecisionCard", "treatmentStrategyOutput"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+});
+
+
+test("very high treated LDL-C triggers FH assessment, is not scored as untreated, and can meet the GAC threshold", () => {
+  function run(status) {
+    const alertBox = { innerHTML: "", classList: { remove() {}, add() {} } };
+    const untreatedInput = { value: "" };
+    const elements = { ldlFhAlert: alertBox, fhUntreatedLdl: untreatedInput, fhHistoricalGacVerified: { checked: false }, ldlInput: { value: "5.5" } };
+    const globals = { ldlTreatmentStatus: status, document: { getElementById: (id) => elements[id] } };
+    const { functions } = loadFunctions(["formatClinicalNumber", "updateLdlFhAlert"], globals);
+    functions.updateLdlFhAlert(5.5);
+    return alertBox.innerHTML;
+  }
+  assert.match(run("treated"), /FH \/ secondary-cause assessment indicated/);
+  assert.match(run("treated"), /may be falsely low relative to the untreated baseline/);
+  assert.match(run("treated"), /Genomic Assessment Centre \(GAC\) LDL-C threshold reached/);
+});
+
+test("v1.9 treatment workflow does not intensify an inadequate or uncertain trial", () => {
+  const elements = {
+    currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    treatmentMedicationWrap: { hidden: false },
+    currentStatin: { value: "atorvastatin" }, currentStatinDose: { value: "40 mg" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false }, currentTherapyPrompt: { textContent: "" }
+  };
+  const globals = {
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "inadequate",
+    document: { getElementById: (id) => elements[id] }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
+  assert.equal(elements.ldlDecisionCard.hidden, false);
+  assert.equal(elements.treatmentOptionsCard.hidden, true);
+  assert.match(elements.ldlDecisionOutput.innerHTML, /adequate treatment trial has not been confirmed/i);
+});
+
+test("patient pathway simulation matrix matches ACE statin-intensity and shared-decision recommendations", () => {
+  function evaluate({ pathway, treatmentPill, ldl = 3.0, target = 2.6 }) {
+    const elements = {
+      currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true },
+      ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+      treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+      currentStatin: { value: "" }, currentStatinDose: { value: "" },
+      currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+      currentTherapyPrompt: { textContent: "" }
+    };
+    const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+      ldlTreatmentStatus: "untreated", currentTherapyDuration: null,
+      document: { getElementById: id => elements[id] }
+    });
+    functions.updateLdlTreatmentDecision(ldl, target, pathway, false, treatmentPill);
+    return { decision: elements.ldlDecisionOutput.innerHTML, strategy: elements.treatmentStrategyOutput.innerHTML, optionsHidden: elements.treatmentOptionsCard.hidden };
+  }
+  const cases = [
+    { pathway: "ASCVD", treatmentPill: "Maximally tolerated", expected: /Offer or initiate the statin intensity/i },
+    { pathway: "FH", treatmentPill: "Maximally tolerated", expected: /Offer or initiate the statin intensity/i },
+    { pathway: "Possible / suspected FH", treatmentPill: "Maximally tolerated", expected: /Offer or initiate the statin intensity/i },
+    { pathway: "DM", treatmentPill: "At least moderate", expected: /Offer or initiate the statin intensity/i },
+    { pathway: "CKD", treatmentPill: "Moderate intensity", expected: /Offer or initiate the statin intensity/i },
+    { pathway: "SG-FRS >20%", treatmentPill: "Maximally tolerated", expected: /Offer or initiate the statin intensity/i },
+    { pathway: "SG-FRS 10–20%", treatmentPill: "Moderate intensity", expected: /Offer or initiate the statin intensity/i },
+    { pathway: "LDL-C >4.9", treatmentPill: "At least moderate", expected: /Offer or initiate the statin intensity/i },
+    { pathway: "SG-FRS 5–<10%", treatmentPill: "Risk-benefit discussion", expected: /Shared decision-making/i },
+    { pathway: "SG-FRS 5–<10%", treatmentPill: "Lifestyle + review", expected: /not routinely indicated solely/i },
+    { pathway: "SG-FRS <5%", treatmentPill: "Lifestyle first", expected: /not routinely indicated solely/i }
+  ];
+  for (const patient of cases) {
+    const result = evaluate(patient);
+    assert.match(result.strategy, patient.expected, patient.pathway);
+    if (/Lifestyle/.test(patient.treatmentPill)) assert.equal(result.optionsHidden, false);
+  }
+});
+
+test("recorded high-intensity statin is never replaced by a lower-intensity shortlist", () => {
+  const { functions } = loadFunctions(["getRecordedStatinIntensity"]);
+  assert.equal(functions.getRecordedStatinIntensity("atorvastatin", "40 mg"), "high");
+  assert.equal(functions.getRecordedStatinIntensity("atorvastatin", "20 mg"), "moderate");
+  assert.equal(functions.getRecordedStatinIntensity("rosuvastatin", "20 mg"), "high");
+  assert.equal(functions.getRecordedStatinIntensity("rosuvastatin", "10 mg"), "moderate");
+  assert.equal(functions.getRecordedStatinIntensity("simvastatin", "40 mg"), "moderate");
+  assert.equal(functions.getRecordedStatinIntensity("pitavastatin", "1 mg"), "none");
+  assert.match(inlineScript, /highIntensityNotTolerated && pathwayIntensity === "high" \? "moderate"/);
+  assert.match(inlineScript, /recordedIntensity === "high" \? "high"/);
+});
+
+test("moderate-intensity ACE pathways do not automatically escalate atorvastatin or rosuvastatin to high intensity", () => {
+  function run(statin, dose, pathway, treatmentPill) {
+    const elements = {
+      currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true },
+      ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+      treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+      currentStatin: { value: statin }, currentStatinDose: { value: dose },
+      currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+      currentTherapyPrompt: { textContent: "" }
+    };
+    const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+      ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
+      state: { crclBand: "ge60" }, document: { getElementById: id => elements[id] }
+    });
+    functions.updateLdlTreatmentDecision(3.0, 2.6, pathway, false, treatmentPill);
+    return elements.treatmentStrategyOutput.innerHTML;
+  }
+  const atorvastatin = run("atorvastatin", "20 mg", "CKD", "Moderate intensity");
+  assert.match(atorvastatin, /adding ezetimibe 10 mg once daily/i);
+  assert.doesNotMatch(atorvastatin, /increase atorvastatin from 20 mg to 40 mg/i);
+  const rosuvastatin = run("rosuvastatin", "10 mg", "DM", "At least moderate");
+  assert.match(rosuvastatin, /adding ezetimibe 10 mg once daily/i);
+  assert.doesNotMatch(rosuvastatin, /increase rosuvastatin from 10 mg to 20 mg/i);
+});
+
+test("key medication action is promoted into the prominent recommendation card, including hidden PCSK9 escalation details", () => {
+  const elements = {
+    rxActionHighlight: { hidden: true, innerHTML: "", dataset: {} },
+    ldlDecisionCard: { hidden: false },
+    treatmentOptionsCard: { hidden: true },
+    ldlDecisionOutput: { innerHTML: "<strong>LDL-C remains above target.</strong>" },
+    treatmentStrategyOutput: { innerHTML: "<strong>Specialist escalation:</strong> Consider PCSK9 monoclonal antibody or inclisiran." }
+  };
+  const { functions } = loadFunctions(["updatePrimaryMedicationActionHighlight"], {
+    ldlTreatmentStatus: "treated",
+    document: { getElementById: id => elements[id] }
+  });
+  functions.updatePrimaryMedicationActionHighlight("Possible / suspected FH");
+  assert.equal(elements.rxActionHighlight.hidden, false);
+  assert.match(elements.rxActionHighlight.innerHTML, /Recommended medication plan/);
+  assert.match(elements.rxActionHighlight.innerHTML, /PCSK9 monoclonal antibody or inclisiran/);
+});
+
+test("final FH medication summary gives an actionable untreated option and follows a selected regimen", () => {
+  const elements = {
+    rxActionHighlight: { hidden: true, innerHTML: "", dataset: {} },
+    ldlDecisionCard: { hidden: false },
+    ldlDecisionOutput: { innerHTML: "<strong>LDL-C is above target.</strong>" },
+    treatmentStrategyOutput: { innerHTML: "<strong>Suggested next step:</strong> Offer or initiate the statin intensity specified by the Step 2 pathway, after reviewing secondary causes, contraindications, interactions and patient preferences. For ASCVD or FH, use a high-intensity or maximally tolerated statin; add ezetimibe when indicated and needed to achieve the agreed goal." },
+    treatmentMedication: { value: "" }, treatmentDose: { value: "" }
+  };
+  const { functions } = loadFunctions(["updatePrimaryMedicationActionHighlight"], {
+    ldlTreatmentStatus: "untreated",
+    document: { getElementById: id => elements[id] }
+  });
+  functions.updatePrimaryMedicationActionHighlight("Possible / suspected FH");
+  assert.match(elements.rxActionHighlight.innerHTML, /atorvastatin 40 mg once daily/i);
+  assert.match(elements.rxActionHighlight.innerHTML, /ezetimibe 10 mg once daily/i);
+  elements.treatmentMedication.value = "rosuvastatin";
+  functions.updatePrimaryMedicationActionHighlight("Possible / suspected FH");
+  assert.match(elements.rxActionHighlight.innerHTML, /selected <strong>rosuvastatin/i);
+  assert.doesNotMatch(elements.rxActionHighlight.innerHTML, /atorvastatin 40 mg once daily/i);
+});
+
+test("recommended medication plan is promoted above treatment options and clinical guidance", () => {
+  const finalSummary = html.indexOf('id="rxActionHighlight"');
+  const decisionCard = html.indexOf('id="ldlDecisionCard"');
+  const optionsCard = html.indexOf('id="treatmentOptionsCard"');
+  const safetyCard = html.indexOf('id="medicationSafetyCard"');
+  const clinicalGuidance = html.indexOf('id="clinicalRecommendationBottom"');
+  assert.ok(decisionCard < optionsCard && optionsCard < safetyCard && safetyCard < finalSummary && finalSummary < clinicalGuidance,
+    "medication plan follows treatment and safety review and precedes clinical guidance");
+  assert.match(html, /class="next-action-highlight"[^>]*id="rxActionHighlight"/);
+});
+
+
+test("recommended medication plan sits immediately above clinical guidance after treatment and safety options", () => {
+  const optionsCard = html.indexOf('id="treatmentOptionsCard"');
+  const safetyCard = html.indexOf('id="medicationSafetyCard"');
+  const finalSummary = html.indexOf('id="rxActionHighlight"');
+  const clinicalGuidance = html.indexOf('id="clinicalRecommendationBottom"');
+  assert.ok(optionsCard < safetyCard && safetyCard < finalSummary && finalSummary < clinicalGuidance,
+    "medication plan must follow treatment / interaction review and sit directly before clinical guidance and safety notes");
+  assert.match(html, /class="next-action-highlight"[^>]*id="rxActionHighlight"/);
+});
+
+test("renal-sensitive current or proposed statin reveals and expands the shared CrCl calculator; dialysis suppresses non-dialysis prompts", () => {
+  function run({ current = "", proposed = "", dialysis = false } = {}) {
+    const panelState = { open: false };
+    const card = { hidden: true, dataset: {}, parentElement: null, contains: () => false };
+    const makeHost = () => ({ appendChild(node) { node.parentElement = this; } });
+    const statinHost = makeHost();
+    const tgHost = makeHost();
+    const panel = { classList: {
+      toggle(name, value) { if (name === "open") panelState.open = value; },
+      remove(name) { if (name === "open") panelState.open = false; }
+    }};
+    const elements = {
+      crclCard: card, tgInput: { value: "" }, tgStartFibrate: { checked: false },
+      tgSecondaryReviewed: { checked: false }, treatmentMedication: { value: proposed }, treatmentDose: { value: proposed ? "20 mg" : "" },
+      currentStatin: { value: current }, currentStatinDose: { value: current ? "20 mg" : "" }, ckdDialysis: { checked: dialysis },
+      crclHostStatin: statinHost, crclHostProposedStatin: statinHost, crclHostTg: tgHost, crclPanel: panel,
+      toggleCrclCalcBtn: { textContent: "" }
+    };
+    const document = { activeElement: null, getElementById(id) { return elements[id] || null; } };
+    const { functions } = loadFunctions(["updateCrclContext"], { state: { crcl: null, crclBand: null }, document });
+    functions.updateCrclContext();
+    return { card, panelState, statinHost };
+  }
+  for (const statin of ["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"]) {
+    const current = run({ current: statin });
+    assert.equal(current.card.hidden, false, statin + " current regimen must reveal CrCl");
+    assert.equal(current.card.parentElement, current.statinHost);
+    assert.equal(current.panelState.open, false, statin + " CrCl card is visible without auto-opening the calculator panel");
+    const proposed = run({ proposed: statin });
+    assert.equal(proposed.card.hidden, false, statin + " proposed alternative must reveal CrCl");
+    assert.equal(proposed.card.parentElement, proposed.statinHost);
+    assert.equal(proposed.panelState.open, true, "proposed statin CrCl calculator must open before dose selection");
+  }
+  const dialysis = run({ current: "rosuvastatin", proposed: "pitavastatin", dialysis: true });
+  assert.equal(dialysis.card.hidden, true, "dialysis must suppress non-dialysis CrCl prompting");
+  assert.equal(dialysis.panelState.open, false);
+});
+
+test("treated-patient escalation keeps dose optimisation primary while allowing same-intensity alternatives", () => {
+  assert.match(html, /Dose optimisation of the current statin remains the primary suggested step/);
+  assert.match(html, /same-intensity alternative statin is also a valid option/);
+  assert.match(html, /Equivalent-intensity alternative \(or higher if pathway requires\)/);
+  assert.match(inlineScript, /const allowed = currentStatinIntensity === "high"/);
+});
+
+test("moderate-intensity switches preserve intensity across all listed statins", () => {
+  const { functions } = loadFunctions(["getRecordedStatinIntensity", "filterStatinSwitchOptions"], {});
+  const cases = [
+    ["atorvastatin", "20 mg", "rosuvastatin", ["5 mg", "10 mg"], ["5 mg", "10 mg"]],
+    ["rosuvastatin", "10 mg", "atorvastatin", ["10 mg", "20 mg"], ["10 mg", "20 mg"]],
+    ["pitavastatin", "2 mg", "simvastatin", ["10 mg", "20 mg", "40 mg"], ["20 mg", "40 mg"]],
+    ["pravastatin", "40 mg", "lovastatin", ["20 mg", "40 mg", "80 mg"], ["40 mg", "80 mg"]],
+    ["simvastatin", "40 mg", "pitavastatin", ["1 mg", "2 mg", "4 mg"], ["2 mg", "4 mg"]],
+    ["lovastatin", "80 mg", "pravastatin", ["10 mg", "40 mg"], ["40 mg"]]
+  ];
+  for (const [current, currentDose, proposed, options, expected] of cases) {
+    assert.deepEqual(functions.filterStatinSwitchOptions(current, currentDose, proposed, options), expected,
+      current + " " + currentDose + " → " + proposed + " must not downgrade intensity");
+  }
+});
+
+test("cross-statin alternatives preserve at least the recorded intensity tier for every statin", () => {
+  assert.match(inlineScript, /const tierRank = \{ none: 0, moderate: 1, high: 2 \}/);
+  assert.match(inlineScript, /tierRank\[getRecordedStatinIntensity\(proposedStatin, dose\)\] >= tierRank\[currentTier\]/);
+  assert.match(inlineScript, /atorvastatin 40 → rosuvastatin 20 or 40 mg/);
+  assert.match(inlineScript, /atorvastatin 80 → rosuvastatin 40 mg/);
+  assert.match(inlineScript, /const equivalentDose = currentRegimenStatin === "atorvastatin"/);
+  assert.match(inlineScript, /adding ezetimibe 10 mg once daily as the preferred next oral step/i);
+  for (const statin of ["pitavastatin", "pravastatin", "simvastatin", "lovastatin"]) {
+    assert.match(inlineScript, new RegExp(statin + ":\\["));
+  }
+});
+
+test("v1.9.4 feature preview is isolated, noindex and contains the current treatment and CrCl fixes", () => {
+  assert.match(preview194Html, /const APP_VERSION = "v1\.9\.4 PREVIEW"/);
+  assert.match(preview194Html, /<meta name="robots" content="noindex, nofollow"/);
+  assert.match(preview194Html, /v1\.9\.4 PREVIEW · TEST ONLY/);
+  const previewSafety = preview194Html.indexOf('id="medicationSafetyCard"');
+  const previewPlan = preview194Html.indexOf('id="rxActionHighlight"');
+  const previewGuidance = preview194Html.indexOf('id="clinicalRecommendationBottom"');
+  assert.ok(previewSafety < previewPlan && previewPlan < previewGuidance);
+  assert.match(preview194Html, /same-intensity alternative statin is also a valid option/);
+  assert.match(preview194Html, /equivalent-intensity alternative.*rosuvastatin for a patient taking high-intensity atorvastatin.*remains selectable/);
+  assert.match(preview194Html, /renalRelevantStatins\.has\(drug\) \|\| renalRelevantStatins\.has\(current\)/);
+  assert.match(preview194Sw, /sg-frs-preview-v1\.9\.4-3/);
+  assert.equal(preview194Manifest.scope, "./");
+  assert.match(preview194Html, /href="\.\/manifest\.json"/);
+  assert.doesNotMatch(preview194Html, /manifest\.json\?v=/);
+  assert.match(preview194Sw, /"\.\/manifest\.json"/);
+  for (const iconPath of ["../../favicon.svg", "../../icon.svg", "../../icon-maskable.svg", "./icon-192.png"]) {
+    assert.ok(preview194Sw.includes(iconPath), "preview offline shell should cache " + iconPath);
+  }
+  assert.ok(preview194Manifest.icons.some(icon => icon.src === "../../icon-maskable.svg"));
+  assert.ok(preview194Manifest.icons.some(icon => icon.src === "./icon-192.png"));
+  assert.ok(existsSync(path.join(root, "preview/v1.9.4/icon-192.png")), "preview install icon must exist in the raw preview branch");
+  assert.match(preview194Manifest.description, /Development preview only/);
+});
+
+test("v1.9 treatment workflow suggests statin optimisation and reserves PCSK9 review for ACE ASCVD/FH thresholds", () => {
+  const elements = {
+    currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    treatmentMedicationWrap: { hidden: false },
+    currentStatin: { value: "atorvastatin" }, currentStatinDose: { value: "40 mg" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false }, currentTherapyPrompt: { textContent: "" }
+  };
+  const globals = {
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
+    document: { getElementById: (id) => elements[id] }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
+  assert.equal(elements.treatmentOptionsCard.hidden, false);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /atorvastatin from 40 mg to 80 mg/i);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /same-intensity alternative statin is also a valid option/i);
+  assert.match(html, /Equivalent-intensity alternative \(or higher if pathway requires\)/);
+
+  elements.currentStatinDose.value = "80 mg";
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /adding ezetimibe 10 mg once daily as the preferred next oral step/i);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /equivalent-intensity alternative.*remains selectable/i);
+  assert.equal(elements.treatmentMedicationWrap.hidden, false, "at maximum statin dose, retain the equivalent-intensity alternative selector while prioritising ezetimibe");
+  assert.match(inlineScript, /const allowed = currentStatinIntensity === "high"/);
+  elements.currentEzetimibe.checked = true;
+  functions.updateLdlTreatmentDecision(1.9, 1.4, "ASCVD", false, "Maximally tolerated");
+  assert.equal(elements.treatmentOptionsCard.hidden, true);
+  assert.equal(elements.treatmentMedicationWrap.hidden, true);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /PCSK9 monoclonal antibody or inclisiran/i);
+  assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /atorvastatin 40 mg/i);
+  const highlight = { hidden: true, innerHTML: "", dataset: {} };
+  const { functions: summaryFunctions } = loadFunctions(["updatePrimaryMedicationActionHighlight"], {
+    ldlTreatmentStatus: "treated",
+    document: { getElementById: id => ({
+      rxActionHighlight: highlight,
+      ldlDecisionCard: elements.ldlDecisionCard,
+      ldlDecisionOutput: elements.ldlDecisionOutput,
+      treatmentStrategyOutput: elements.treatmentStrategyOutput
+    })[id] }
+  });
+  summaryFunctions.updatePrimaryMedicationActionHighlight("ASCVD");
+  assert.match(highlight.innerHTML, /PCSK9 monoclonal antibody or inclisiran/i);
+  assert.doesNotMatch(highlight.innerHTML, /atorvastatin 40 mg/i);
+});
+
+test("v1.9 requires high-intensity statin optimisation before PCSK9 escalation in ASCVD", () => {
+  const elements = {
+    currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    currentStatin: { value: "simvastatin" }, currentStatinDose: { value: "40 mg" },
+    currentEzetimibe: { checked: true }, currentHighIntensityNotTolerated: { checked: false }, currentTherapyPrompt: { textContent: "" }
+  };
+  const globals = {
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate", state: { crclBand: "ge60" },
+    document: { getElementById: (id) => elements[id] }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
+  functions.updateLdlTreatmentDecision(2.0, 1.8, "ASCVD", false, "Maximally tolerated");
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /alternative high-intensity statin with a suitable interaction profile/i);
+  assert.equal(elements.treatmentOptionsCard.hidden, false);
+  assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /PCSK9 monoclonal antibody or inclisiran/i);
+});
+
+test("rosuvastatin 40 mg is ACE-listed; renal cautions do not hide dose options", () => {
+  const elements = {
+    currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    currentStatin: { value: "rosuvastatin" }, currentStatinDose: { value: "40 mg" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false }, currentTherapyPrompt: { textContent: "" }
+  };
+  const globals = {
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate", state: { crcl: 60, crclBand: "ge60" },
+    document: { getElementById: (id) => elements[id] }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /adding ezetimibe 10 mg once daily/i);
+  assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /increase rosuvastatin to 40 mg/i);
+  assert.ok(inlineScript.includes('rosuvastatin:["20 mg once daily","40 mg once daily (high-intensity)"]'));
+  assert.ok(inlineScript.includes('CrCl 30–59 mL/min — ACE Supplement 1 advises not to use doses above 20 mg/day'));
+  assert.ok(inlineScript.includes('No rosuvastatin dose options are offered'));
+  assert.ok(inlineScript.includes('safetyCeiling = 40'));
+  assert.ok(inlineScript.includes('safetyCeiling = 20'));
+
+  globals.state.crclBand = "30to59";
+  elements.ldlDecisionOutput.innerHTML = "";
+  elements.treatmentStrategyOutput.innerHTML = "";
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
+  assert.match(elements.ldlDecisionOutput.innerHTML, /Rosuvastatin dose exceeds the ACE renal cap/);
+  assert.match(elements.ldlDecisionOutput.innerHTML, /CrCl 30–59 mL\/min, do not use doses above 20 mg\/day/);
+  globals.state.crclBand = "lt30";
+  elements.ldlDecisionOutput.innerHTML = "";
+  elements.treatmentStrategyOutput.innerHTML = "";
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
+  assert.match(elements.ldlDecisionOutput.innerHTML, /Rosuvastatin is contraindicated at CrCl &lt;30 mL\/min/);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /Do not increase rosuvastatin/);
+});
+
+test("CrCl remains available but does not auto-open for a current rosuvastatin regimen", () => {
+  const card = { hidden: true, dataset: {}, parentElement: null, contains: () => false };
+  const statinHost = { appendChild(node) { node.dataset.host = "statin"; node.parentElement = this; } };
+  const tgHost = { appendChild(node) { node.dataset.host = "tg"; node.parentElement = this; } };
+  let panelOpen = false;
+  const panel = { classList: { toggle(_name, value) { panelOpen = value; }, remove() { panelOpen = false; } } };
+  const elements = {
+    crclCard: card, crclHostStatin: statinHost, crclHostProposedStatin: statinHost, crclHostTg: tgHost,
+    tgInput: { value: "" }, tgStartFibrate: { checked: false }, tgSecondaryReviewed: { checked: false },
+    treatmentMedication: { value: "" }, treatmentDose: { value: "" }, currentStatin: { value: "rosuvastatin" }, currentStatinDose: { value: "20 mg" },
+    ckdDialysis: { checked: false }, crclPanel: panel, toggleCrclCalcBtn: { textContent: "" }
+  };
+  const { functions } = loadFunctions(["updateCrclContext"], {
+    state: { crcl: null, crclBand: null },
+    document: { getElementById: id => elements[id], activeElement: null }
+  });
+  functions.updateCrclContext();
+  assert.equal(card.hidden, false, "current rosuvastatin must reveal CrCl");
+  assert.equal(card.dataset.host, "statin");
+  assert.equal(panelOpen, false, "current rosuvastatin reveals CrCl without forcing the calculator open");
+  elements.currentStatin.value = "atorvastatin";
+  functions.updateCrclContext();
+  assert.equal(card.hidden, true, "switching to a statin without a CrCl prompt hides the calculator when no other renal-sensitive statin is selected");
+});
+test("CrCl follows current statin dose, precedes proposed statin dose and falls back to TG fibrate", () => {
+  function run({ current = "none", currentDose = "", proposed = "", proposedDose = "", tg = "", fibrate = false, reviewed = false, dialysis = false, crcl = null, crclBand = null } = {}) {
+    const card = { hidden: true, dataset: {}, parentElement: null, contains: () => false };
+    const makeHost = name => ({ name, appendChild(node) { node.parentElement = this; } });
+    const currentHost = makeHost("current"), proposedHost = makeHost("proposed"), tgHost = makeHost("tg");
+    const currentCrclSummary = { hidden: true, textContent: "" };
+    let panelOpen = false;
+    const panel = { classList: { toggle(_name, value) { panelOpen = value; }, remove() { panelOpen = false; } } };
+    const elements = {
+      crclCard: card, crclHostStatin: currentHost, crclHostProposedStatin: proposedHost, crclHostTg: tgHost,
+      currentCrclSummary,
+      tgInput: { value: tg }, tgStartFibrate: { checked: fibrate }, tgSecondaryReviewed: { checked: reviewed },
+      treatmentMedication: { value: proposed }, treatmentDose: { value: proposedDose },
+      currentStatin: { value: current }, currentStatinDose: { value: currentDose },
+      ckdDialysis: { checked: dialysis }, crclPanel: panel, toggleCrclCalcBtn: { textContent: "" }
+    };
+    const { functions } = loadFunctions(["updateCrclContext"], {
+      state: { crcl, crclBand },
+      document: { activeElement: null, getElementById: id => elements[id] || null }
+    });
+    functions.updateCrclContext();
+    return { card, currentHost, proposedHost, tgHost, panelOpen, currentCrclSummary };
+  }
+  for (const statin of ["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"]) {
+    const current = run({ current: statin, currentDose: "20 mg" });
+    assert.equal(current.card.hidden, false, statin + " current dose must reveal CrCl");
+    assert.equal(current.card.parentElement, current.currentHost, statin + " CrCl belongs immediately after current dose");
+    const proposed = run({ current: "simvastatin", currentDose: "40 mg", proposed: statin, proposedDose: "20 mg" });
+    assert.equal(proposed.card.hidden, false, statin + " proposed dose must reveal CrCl");
+    assert.equal(proposed.card.parentElement, proposed.proposedHost, statin + " CrCl belongs before proposed dose selection");
+    assert.equal(proposed.panelOpen, true, statin + " proposed CrCl calculator opens before dose selection");
+  }
+  assert.equal(run({ current: "rosuvastatin" }).card.hidden, true, "wait until current dose is selected");
+  assert.equal(run({ proposed: "rosuvastatin" }).card.hidden, false, "show CrCl immediately after proposed statin selection, before dose selection");
+  const tg = run({ tg: "5.2", fibrate: true, reviewed: true });
+  assert.equal(tg.card.hidden, false, "fibrate pathway reveals CrCl when no statin prompt is active");
+  assert.equal(tg.card.parentElement, tg.tgHost, "TG CrCl belongs in the triglyceride section");
+  assert.equal(tg.panelOpen, true, "TG/fibrate pathway opens the calculator when renal assessment is required");
+  assert.equal(run({ current: "rosuvastatin", currentDose: "20 mg", dialysis: true }).card.hidden, true,
+    "dialysis suppresses non-dialysis CrCl prompts");
+  const both = run({ current: "rosuvastatin", currentDose: "20 mg", proposed: "rosuvastatin", proposedDose: "40 mg", crcl: 45.5, crclBand: "30to59" });
+  assert.equal(both.card.parentElement, both.proposedHost, "the shared calculator appears before the proposed dose selector");
+  assert.equal(both.currentCrclSummary.hidden, false, "the current regimen retains a CrCl context below its existing dose");
+  assert.match(both.currentCrclSummary.textContent, /45\.5 mL\/min/);
+  assert.match(both.currentCrclSummary.textContent, /same patient value is used for the proposed statin/);
+  const bothUnassessed = run({ current: "rosuvastatin", currentDose: "20 mg", proposed: "rosuvastatin", proposedDose: "40 mg" });
+  assert.equal(bothUnassessed.currentCrclSummary.hidden, false);
+  assert.match(bothUnassessed.currentCrclSummary.textContent, /not confirmed/);
+  assert.match(bothUnassessed.currentCrclSummary.textContent, /dose options remain available at clinician discretion/);
+  const bothDialysis = run({ current: "rosuvastatin", currentDose: "20 mg", proposed: "rosuvastatin", proposedDose: "40 mg", dialysis: true });
+  assert.equal(bothDialysis.currentCrclSummary.hidden, true, "dialysis suppresses the non-dialysis current-regimen CrCl summary");
+});
+
+test("treated high-intensity statin choices cannot reduce dose and preserve atorvastatin / rosuvastatin dose equivalence", () => {
+  function run(currentDose, selectedDrug, selectedDose = "") {
+    let doseValue = selectedDose;
+    let doseOptions = ["", ...(selectedDrug === "atorvastatin" ? ["40 mg once daily", "80 mg once daily"] : ["20 mg once daily", "40 mg once daily"])].map(value => ({ value }));
+    const doseSelect = {
+      get value() { return doseValue; },
+      set value(value) { doseValue = value; },
+      get options() { return doseOptions; },
+      set innerHTML(markup) {
+        doseOptions = [...markup.matchAll(/<option value="([^"]*)"/g)].map(match => ({ value: match[1] }));
+      }
+    };
+    const elements = {
+      treatmentMedication: { value: selectedDrug, options: [{ value: "" }, { value: selectedDrug }] },
+      treatmentDose: doseSelect,
+      treatmentMedicationWrap: { hidden: false }, crclCard: { hidden: false },
+      treatmentDoseCard: { hidden: false }, medicationSafetyCard: { hidden: false },
+      treatmentChoiceNote: { textContent: "" }, treatmentIntensityPill: { textContent: "" },
+      rosuRenalBox: { className: "", innerHTML: "", hidden: false },
+      rosuAsianCaution: { innerHTML: "", hidden: true },
+      currentStatin: { value: "atorvastatin" }, currentStatinDose: { value: currentDose + " mg" },
+      currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+      treatmentDoseStatus: { textContent: "" }, treatmentDosePill: { textContent: "" },
+      interactionStatin: { value: "" }, interactionResults: { textContent: "" }
+    };
+    const globals = {
+      state: { crcl: 60, crclBand: "ge60", ethnicity: "Chinese" },
+      ldlTreatmentStatus: "treated",
+      currentStatinIntensity: "high",
+      STATIN_DOSE_OPTIONS: { high: {
+        atorvastatin: ["40 mg once daily", "80 mg once daily"],
+        rosuvastatin: ["20 mg once daily", "40 mg once daily"]
+      } },
+      STATIN_LABELS: { atorvastatin: "Atorvastatin", rosuvastatin: "Rosuvastatin" },
+      document: { getElementById: id => elements[id], querySelectorAll: () => [] },
+      getStatinInteractionDoseRule: () => ({ blocked: false, maxDoseMg: null, notes: [] }),
+      renderStatinInteractionCheck: () => {},
+      updateSelectedTreatmentSummary: () => {},
+      updateCrclContext: () => {},
+      pitavastatinDoseOptionsForCrCl: () => []
+    };
+    const { functions } = loadFunctions(["decimalToFraction", "compareFractionToInteger", "getRecordedStatinIntensity", "filterStatinSwitchOptions", "updateTreatmentControls"], globals);
+    functions.updateTreatmentControls();
+    return { options: doseOptions.map(option => option.value), asianCaution: elements.rosuAsianCaution };
+  }
+  assert.deepEqual(run(80, "atorvastatin").options, [""],
+    "atorvastatin 80 mg must not offer a reduction to 40 mg");
+  assert.deepEqual(run(80, "rosuvastatin").options, ["", "40 mg once daily"],
+    "atorvastatin 80 mg maps to rosuvastatin 40 mg, not 20 mg");
+  assert.deepEqual(run(40, "atorvastatin").options, ["", "80 mg once daily"],
+    "atorvastatin 40 mg may be maintained or increased, never reduced");
+  const switchedToRosu40 = run(40, "rosuvastatin", "40 mg once daily");
+  assert.deepEqual(switchedToRosu40.options, ["", "20 mg once daily", "40 mg once daily"],
+    "atorvastatin 40 mg maps to equivalent rosuvastatin 20 mg and permits 40 mg");
+  assert.equal(switchedToRosu40.asianCaution.hidden, false,
+    "switching from atorvastatin 40 mg to rosuvastatin 40 mg in an Asian patient must display the caution");
+  assert.match(switchedToRosu40.asianCaution.innerHTML, /Asian-patient high-dose caution/);
+});
+test("rosuvastatin 40 mg renal / Asian warning appears only when the 40 mg option is selected", () => {
+  function run(crcl, band, selectedDose = "") {
+    let doseValue = selectedDose;
+    let doseOptions = ["", "20 mg once daily", "40 mg once daily"].map(value => ({ value }));
+    const doseSelect = {
+      get value() { return doseValue; },
+      set value(value) { doseValue = value; },
+      get options() { return doseOptions; },
+      set innerHTML(markup) {
+        doseOptions = [...markup.matchAll(/<option value="([^"]*)"/g)].map(match => ({ value: match[1] }));
+      }
+    };
+    const medSelect = { value: "rosuvastatin", options: [{ value: "" }, { value: "rosuvastatin" }] };
+    const elements = {
+      treatmentMedication: medSelect, treatmentDose: doseSelect,
+      treatmentMedicationWrap: { hidden: false }, crclCard: { hidden: false },
+      treatmentDoseCard: { hidden: false }, medicationSafetyCard: { hidden: false },
+      treatmentChoiceNote: { textContent: "" }, treatmentIntensityPill: { textContent: "" },
+      rosuRenalBox: { className: "", innerHTML: "", hidden: false },
+      rosuAsianCaution: { innerHTML: "", hidden: true },
+      currentStatin: { value: "none" }, currentStatinDose: { value: "" },
+      currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+      treatmentDoseStatus: { textContent: "" }, treatmentDosePill: { textContent: "" },
+      interactionStatin: { value: "" }, interactionResults: { textContent: "" }
+    };
+    const globals = {
+      state: { crcl, crclBand: band, ethnicity: "Chinese" },
+      currentStatinIntensity: "high",
+      STATIN_DOSE_OPTIONS: { high: { rosuvastatin: ["20 mg once daily", "40 mg once daily"] } },
+      STATIN_LABELS: { rosuvastatin: "Rosuvastatin" },
+      document: {
+        getElementById: id => elements[id],
+        querySelectorAll: () => []
+      },
+      getStatinInteractionDoseRule: () => ({ blocked: false, maxDoseMg: null, notes: [] }),
+      renderStatinInteractionCheck: () => {},
+      updateSelectedTreatmentSummary: () => {},
+      updateCrclContext: () => {},
+      pitavastatinDoseOptionsForCrCl: () => []
+    };
+    const { functions } = loadFunctions(["decimalToFraction", "compareFractionToInteger", "updateTreatmentControls"], globals);
+    functions.updateTreatmentControls();
+    return { elements, doseOptions: doseOptions.map(option => option.value), doseValue };
+  }
+  const noCrCl20 = run(null, null, "20 mg once daily");
+  assert.deepEqual(noCrCl20.doseOptions, ["", "20 mg once daily", "40 mg once daily"], "unassessed CrCl must not gate dose choices");
+  assert.equal(noCrCl20.elements.treatmentDose.disabled, false);
+  const noCrCl40 = run(null, null, "40 mg once daily");
+  assert.deepEqual(noCrCl40.doseOptions, ["", "20 mg once daily", "40 mg once daily"], "40 mg remains available with the renal caveat when CrCl is unassessed");
+  assert.equal(noCrCl40.elements.treatmentDose.disabled, false);
+  const eligible20 = run(60, "ge60", "20 mg once daily");
+  assert.equal(eligible20.elements.rosuAsianCaution.hidden, true);
+  assert.match(eligible20.elements.treatmentDoseStatus.textContent, /selected rosuvastatin dose is 20 mg\/day or less/);
+  const eligible40 = run(60, "ge60", "40 mg once daily");
+  assert.equal(eligible40.elements.rosuAsianCaution.hidden, false);
+  assert.match(eligible40.elements.rosuAsianCaution.innerHTML, /maintenance up to 20 mg once daily/);
+  assert.match(eligible40.elements.treatmentDoseStatus.textContent, /CrCl ≥60 mL\/min confirmed/);
+  const contraindicated = run(29.9, "lt30");
+  assert.deepEqual(contraindicated.doseOptions, [""]);
+  assert.match(contraindicated.elements.rosuRenalBox.innerHTML, /contraindicated/i);
+  const capped = run(30, "30to59");
+  assert.deepEqual(capped.doseOptions, ["", "20 mg once daily"]);
+  assert.equal(capped.doseValue, "");
+  assert.match(capped.elements.rosuRenalBox.innerHTML, /CrCl 30–59 mL\/min[\s\S]*maximum dose of 20 mg\/day/);
+});
+
+test("dialysis-dependent statin dose review does not apply non-dialysis CrCl bands", () => {
+  let doseOptions = ["", "20 mg once daily", "40 mg once daily"].map(value => ({ value }));
+  const doseSelect = {
+    value: "40 mg once daily",
+    get options() { return doseOptions; },
+    set innerHTML(markup) {
+      doseOptions = [...markup.matchAll(/<option value="([^"]*)"/g)].map(match => ({ value: match[1] }));
+    }
+  };
+  const elements = {
+    treatmentMedication: { value: "rosuvastatin", options: [{ value: "" }, { value: "rosuvastatin" }] },
+    treatmentDose: doseSelect,
+    treatmentMedicationWrap: { hidden: false }, crclCard: { hidden: false },
+    treatmentDoseCard: { hidden: false }, medicationSafetyCard: { hidden: false },
+    treatmentChoiceNote: { textContent: "" }, treatmentIntensityPill: { textContent: "" },
+    rosuRenalBox: { className: "", innerHTML: "", hidden: false },
+    rosuAsianCaution: { hidden: true, innerHTML: "" },
+    currentStatin: { value: "none" }, currentStatinDose: { value: "" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+    treatmentDoseStatus: { textContent: "" }, treatmentDosePill: { textContent: "" },
+    interactionStatin: { value: "" }, interactionResults: { textContent: "" },
+    ckdDialysis: { checked: true }
+  };
+  const globals = {
+    state: { crcl: 12, crclBand: "lt30", ethnicity: "Chinese", excl: { ckd: true } },
+    currentStatinIntensity: "high",
+    STATIN_DOSE_OPTIONS: { high: { rosuvastatin: ["20 mg once daily", "40 mg once daily"] } },
+    STATIN_LABELS: { rosuvastatin: "Rosuvastatin" },
+    document: { getElementById: id => elements[id], querySelectorAll: () => [] },
+    getStatinInteractionDoseRule: () => ({ blocked: false, maxDoseMg: null, notes: [] }),
+    renderStatinInteractionCheck: () => {},
+    updateSelectedTreatmentSummary: () => {},
+    updateCrclContext: () => {},
+    pitavastatinDoseOptionsForCrCl: () => []
+  };
+  const { functions } = loadFunctions(["updateTreatmentControls"], globals);
+  functions.updateTreatmentControls();
+  assert.deepEqual(doseOptions.map(option => option.value), ["", "20 mg once daily", "40 mg once daily"]);
+  assert.match(elements.rosuRenalBox.innerHTML, /Dialysis-dependent CKD/);
+  assert.match(elements.rosuRenalBox.innerHTML, /Do not apply the non-dialysis Cockcroft–Gault CrCl dose bands/);
+  assert.equal(elements.rosuAsianCaution.hidden, false);
+  assert.match(elements.rosuAsianCaution.innerHTML, /routine maintenance up to 20 mg once daily/);
+  assert.match(elements.rosuAsianCaution.innerHTML, /Dialysis is excluded from ACE's non-dialysis CrCl dose table/);
+  assert.match(elements.treatmentDoseStatus.textContent, /Individualise statin choice and dose/);
+  assert.equal(elements.treatmentDosePill.textContent, "Individualise (dialysis)");
+});
+
+test("pitavastatin guidance distinguishes ACE CrCl bands from Livalo GFR dosing", () => {
+  assert.match(inlineScript, /ACE Supplement 1 specifies 1 mg once daily initially; maximum 2 mg once daily/);
+  assert.match(inlineScript, /current Singapore Livalo product information separately uses GFR 30–59 and 15–29 mL\/min\/1\.73m²/);
+  assert.match(inlineScript, /Do not infer eGFR from CrCl/);
+  assert.match(inlineScript, /current Singapore Livalo product information specifies a 1 mg\/day starting dose and 2 mg\/day maximum in ESRD receiving haemodialysis/);
+});
+
+test("pitavastatin haemodialysis options follow the current Singapore Livalo product information", () => {
+  let doseOptions = [];
+  const doseSelect = {
+    value: "4 mg once daily",
+    get options() { return doseOptions; },
+    set innerHTML(markup) {
+      doseOptions = [...markup.matchAll(/<option value="([^"]*)"/g)].map(match => ({ value: match[1] }));
+    }
+  };
+  const elements = {
+    treatmentMedication: { value: "pitavastatin", options: [{ value: "" }, { value: "pitavastatin" }] },
+    treatmentDose: doseSelect,
+    treatmentMedicationWrap: { hidden: false }, crclCard: { hidden: false },
+    treatmentDoseCard: { hidden: false }, medicationSafetyCard: { hidden: false },
+    treatmentChoiceNote: { textContent: "" }, treatmentIntensityPill: { textContent: "" },
+    rosuRenalBox: { className: "", innerHTML: "", hidden: false },
+    currentStatin: { value: "pitavastatin" }, currentStatinDose: { value: "4 mg" },
+    currentStatinDoseWrap: { hidden: false },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+    treatmentDoseStatus: { textContent: "" }, treatmentDosePill: { textContent: "" },
+    interactionStatin: { value: "" }, interactionResults: { textContent: "" },
+    ckdDialysis: { checked: true }
+  };
+  const globals = {
+    state: { crcl: 12, crclBand: "lt30", crclExact: { numerator: 12n, denominator: 1n }, ethnicity: "Chinese", excl: { ckd: true } },
+    currentStatinIntensity: "moderate",
+    STATIN_DOSE_OPTIONS: { moderate: { pitavastatin: ["1 mg once daily", "2 mg once daily", "4 mg once daily"] } },
+    STATIN_LABELS: { pitavastatin: "Pitavastatin" },
+    document: { getElementById: id => elements[id], querySelectorAll: () => [] },
+    getStatinInteractionDoseRule: () => ({ blocked: false, maxDoseMg: null, notes: [] }),
+    renderStatinInteractionCheck: () => {},
+    updateSelectedTreatmentSummary: () => {},
+    updateCrclContext: () => {},
+    pitavastatinDoseOptionsForCrCl: () => ["1 mg once daily", "2 mg once daily", "4 mg once daily"]
+  };
+  const { functions } = loadFunctions(["updateTreatmentControls"], globals);
+  functions.updateTreatmentControls();
+  assert.deepEqual(doseOptions.map(option => option.value), ["", "1 mg once daily", "2 mg once daily"]);
+  assert.match(elements.rosuRenalBox.innerHTML, /Livalo product information specifies a 1 mg\/day starting dose and 2 mg\/day maximum/);
+  assert.match(elements.treatmentDoseStatus.textContent, /maximum of 2 mg\/day in haemodialysis/);
+  assert.equal(elements.treatmentDosePill.textContent, "Product-specific renal limit");
+  assert.match(elements.rosuRenalBox.innerHTML, /Current pitavastatin regimen \(4 mg\): review urgently/);
+});
+
+test("known CKD without valid CrCl keeps rosuvastatin options available with a caveat", () => {
+  let doseOptions = [];
+  const doseSelect = {
+    value: "40 mg once daily",
+    disabled: false,
+    get options() { return doseOptions; },
+    set innerHTML(markup) {
+      doseOptions = [...markup.matchAll(/<option value="([^"]*)"/g)].map(match => ({ value: match[1] }));
+    }
+  };
+  const elements = {
+    treatmentMedication: { value: "rosuvastatin", options: [{ value: "" }, { value: "rosuvastatin" }] },
+    treatmentDose: doseSelect,
+    treatmentMedicationWrap: { hidden: false }, crclCard: { hidden: false },
+    treatmentDoseCard: { hidden: false }, medicationSafetyCard: { hidden: false },
+    treatmentChoiceNote: { textContent: "" }, treatmentIntensityPill: { textContent: "" },
+    rosuRenalBox: { className: "", innerHTML: "", hidden: false },
+    currentStatin: { value: "atorvastatin" }, currentStatinDose: { value: "20 mg" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+    treatmentDoseStatus: { textContent: "" }, treatmentDosePill: { textContent: "" },
+    interactionStatin: { value: "" }, interactionResults: { textContent: "" },
+    ckdDialysis: { checked: false }
+  };
+  const globals = {
+    state: { crcl: null, crclBand: null, crclExact: null, excl: { ckd: true } },
+    currentStatinIntensity: "high",
+    STATIN_DOSE_OPTIONS: { high: { rosuvastatin: ["20 mg once daily", "40 mg once daily"] } },
+    STATIN_LABELS: { rosuvastatin: "Rosuvastatin", atorvastatin: "Atorvastatin" },
+    document: { getElementById: id => elements[id], querySelectorAll: () => [] },
+    getStatinInteractionDoseRule: () => ({ blocked: false, maxDoseMg: null, notes: [] }),
+    renderStatinInteractionCheck: () => {},
+    updateSelectedTreatmentSummary: () => {},
+    updateCrclContext: () => {},
+    pitavastatinDoseOptionsForCrCl: () => []
+  };
+  const { functions } = loadFunctions(["updateTreatmentControls"], globals);
+  functions.updateTreatmentControls();
+  assert.equal(doseSelect.disabled, false);
+  assert.match(elements.treatmentDoseStatus.textContent, /dose options remain available without applying renal restrictions/i);
+  assert.equal(elements.treatmentDosePill.textContent, "Renal function not entered");
+});
+
+test("current pitavastatin regimen safety uses exact CrCl fractions at 60 mL/min", () => {
+  function run(exactRaw) {
+    const elements = {
+      treatmentMedication: { value: "atorvastatin", options: [{ value: "" }, { value: "atorvastatin" }] },
+      treatmentDose: { value: "", options: [], innerHTML: "" },
+      treatmentMedicationWrap: { hidden: false }, crclCard: { hidden: false },
+      treatmentDoseCard: { hidden: false }, medicationSafetyCard: { hidden: false },
+      treatmentChoiceNote: { textContent: "" }, treatmentIntensityPill: { textContent: "" },
+      rosuRenalBox: { className: "", innerHTML: "", hidden: false },
+      currentStatin: { value: "pitavastatin" }, currentStatinDose: { value: "4 mg" },
+      currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+      currentStatinDoseWrap: { hidden: false },
+      treatmentDoseStatus: { textContent: "" }, treatmentDosePill: { textContent: "" },
+      interactionStatin: { value: "" }, interactionResults: { textContent: "" },
+      ckdDialysis: { checked: false }
+    };
+    const fraction = loadFunctions(["decimalToFraction"]).functions.decimalToFraction(exactRaw);
+    const globals = {
+      state: { crcl: 60, crclBand: "ge60", crclExact: fraction, ethnicity: "Chinese", excl: { ckd: false } },
+      currentStatinIntensity: "moderate",
+      STATIN_DOSE_OPTIONS: { moderate: { atorvastatin: ["10 mg once daily", "20 mg once daily"] } },
+      STATIN_LABELS: { atorvastatin: "Atorvastatin", pitavastatin: "Pitavastatin" },
+      document: { getElementById: id => elements[id], querySelectorAll: () => [] },
+      getStatinInteractionDoseRule: () => ({ blocked: false, maxDoseMg: null, notes: [] }),
+      renderStatinInteractionCheck: () => {},
+      updateSelectedTreatmentSummary: () => {},
+      updateCrclContext: () => {},
+      pitavastatinDoseOptionsForCrCl: () => []
+    };
+    const { functions } = loadFunctions(["updateTreatmentControls"], globals);
+    functions.updateTreatmentControls();
+    return elements.rosuRenalBox.innerHTML;
+  }
+  assert.match(run("60.000000000000001"), /CrCl is &gt;60 mL\/min/);
+  assert.doesNotMatch(run("60.000000000000001"), /exceeds the ACE renal dose maximum/);
+  assert.match(run("60"), /exceeds the ACE renal dose maximum/);
+});
+
+test("proposed pitavastatin keeps options when CrCl is unassessed and applies known ACE renal bands", () => {
+  function run(crcl, band) {
+    let doseValue = "4 mg once daily";
+    let doseOptions = ["", "1 mg once daily", "2 mg once daily", "4 mg once daily"].map(value => ({ value }));
+    const doseSelect = {
+      get value() { return doseValue; },
+      set value(value) { doseValue = value; },
+      get options() { return doseOptions; },
+      set innerHTML(markup) {
+        doseOptions = [...markup.matchAll(/<option value="([^"]*)"/g)].map(match => ({ value: match[1] }));
+      }
+    };
+    const medSelect = { value: "pitavastatin", options: [{ value: "" }, { value: "pitavastatin" }] };
+    const elements = {
+      treatmentMedication: medSelect, treatmentDose: doseSelect,
+      treatmentMedicationWrap: { hidden: false }, crclCard: { hidden: false },
+      treatmentDoseCard: { hidden: false }, medicationSafetyCard: { hidden: false },
+      treatmentChoiceNote: { textContent: "" }, treatmentIntensityPill: { textContent: "" },
+      rosuRenalBox: { className: "", innerHTML: "", hidden: false },
+      currentStatin: { value: "none" }, currentStatinDose: { value: "" },
+      currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+      treatmentDoseStatus: { textContent: "" }, treatmentDosePill: { textContent: "" },
+      interactionStatin: { value: "" }, interactionResults: { textContent: "" }
+    };
+    const helpers = loadFunctions(["decimalToFraction", "compareFractionToInteger", "pitavastatinDoseOptionsForCrCl"]).functions;
+    const globals = {
+      state: { crcl, crclBand: band, ethnicity: "Chinese" },
+      currentStatinIntensity: "moderate",
+      STATIN_DOSE_OPTIONS: { moderate: { pitavastatin: ["1 mg once daily", "2 mg once daily", "4 mg once daily"] } },
+      STATIN_LABELS: { pitavastatin: "Pitavastatin" },
+      document: { getElementById: id => elements[id], querySelectorAll: () => [] },
+      getStatinInteractionDoseRule: () => ({ blocked: false, maxDoseMg: null, notes: [] }),
+      renderStatinInteractionCheck: () => {},
+      updateSelectedTreatmentSummary: () => {},
+      updateCrclContext: () => {},
+      pitavastatinDoseOptionsForCrCl: helpers.pitavastatinDoseOptionsForCrCl,
+      decimalToFraction: helpers.decimalToFraction,
+      compareFractionToInteger: helpers.compareFractionToInteger
+    };
+    const { functions } = loadFunctions(["updateTreatmentControls"], globals);
+    functions.updateTreatmentControls();
+    return { elements, doseOptions: doseOptions.map(option => option.value), doseValue };
+  }
+  const unassessed = run(null, null);
+  assert.equal(unassessed.elements.treatmentDoseCard.hidden, false);
+  assert.deepEqual(unassessed.doseOptions, ["", "1 mg once daily", "2 mg once daily", "4 mg once daily (renal status unassessed; verify before prescribing)"], "unassessed CrCl must not gate clinician dose selection");
+  assert.equal(unassessed.elements.treatmentDose.disabled, false);
+  assert.match(unassessed.elements.treatmentDoseStatus.textContent, /CrCl not entered: dose options remain available without applying renal restrictions/i);
+  assert.equal(unassessed.elements.treatmentDosePill.textContent, "Renal function not entered");
+  const renalBand = run(59.9, "30to59");
+  assert.deepEqual(renalBand.doseOptions, ["", "1 mg once daily", "2 mg once daily"]);
+  const belowBand = run(14.9, "lt30");
+  assert.equal(belowBand.elements.treatmentDoseCard.hidden, false);
+  assert.deepEqual(belowBand.doseOptions, ["", "1 mg once daily", "2 mg once daily", "4 mg once daily (CrCl below ACE band; verify GFR / product information)"]);
+  assert.equal(belowBand.elements.treatmentDose.disabled, false);
+  assert.match(belowBand.elements.treatmentDoseStatus.textContent, /outside the ACE 15–60 mL\/min dosing band/i);
+  assert.equal(belowBand.elements.treatmentDosePill.textContent, "Product-specific review");
+});
+
+test("pitavastatin optimisation proceeds with a caveat when CrCl is unassessed", () => {
+  const elements = {
+    currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true },
+    ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    currentStatin: { value: "pitavastatin" }, currentStatinDose: { value: "1 mg" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+    currentTherapyPrompt: { textContent: "" }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
+    state: { crcl: null, crclBand: null },
+    document: { getElementById: id => elements[id] }
+  });
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "CKD", false, "Moderate intensity");
+  assert.doesNotMatch(elements.ldlDecisionOutput.innerHTML, /Verify renal function before pitavastatin titration/i);
+  assert.match(elements.ldlDecisionOutput.innerHTML, /CrCl has not been entered, so renal-dose adjustment has not been assessed/);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 1 mg to 2 mg/i);
+});
+
+test("high-intensity intolerance does not block moderate-intensity optimisation in intermediate risk", () => {
+  const elements = {
+    currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    currentStatin: { value: "atorvastatin" }, currentStatinDose: { value: "10 mg" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: true }, currentTherapyPrompt: { textContent: "" }
+  };
+  const globals = {
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate", state: { crclBand: "ge60" },
+    document: { getElementById: (id) => elements[id] }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "SG-FRS 10–20%", false, "Moderate intensity statin");
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /atorvastatin from 10 mg to 20 mg/i);
+});
+
+test("v1.9 respects documented high-intensity statin intolerance", () => {
+  const elements = {
+    currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    currentStatin: { value: "simvastatin" }, currentStatinDose: { value: "40 mg" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: true }, currentTherapyPrompt: { textContent: "" }
+  };
+  const globals = {
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate", state: { crclBand: "ge60" },
+    document: { getElementById: (id) => elements[id] }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
+  functions.updateLdlTreatmentDecision(2.0, 1.8, "ASCVD", false, "Maximally tolerated");
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /adding ezetimibe 10 mg once daily/i);
+  assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /switching to high-intensity/i);
+});
+
+test("v1.9 low-risk LDL above the ideal level does not automatically trigger statin initiation", () => {
+  const elements = {
+    currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    currentStatin: { value: "" }, currentStatinDose: { value: "" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false }, currentTherapyPrompt: { textContent: "" }
+  };
+  const globals = {
+    ldlTreatmentStatus: "untreated", currentTherapyDuration: null,
+    document: { getElementById: (id) => elements[id] }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
+  functions.updateLdlTreatmentDecision(3.8, 3.4, "SG-FRS <5%", false, "Lifestyle first");
+  assert.equal(elements.ldlDecisionCard.hidden, false);
+  assert.equal(elements.treatmentOptionsCard.hidden, false);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /not routinely indicated solely/i);
+  assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /initiate an appropriate statin intensity/i);
+});
+
+test("pitavastatin CrCl 15–29 mL/min remains within the ACE 15–60 renal dosing band", () => {
+  function evaluate(crcl) {
+    const elements = {
+      currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true },
+      ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+      treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+      currentStatin: { value: "pitavastatin" }, currentStatinDose: { value: "1 mg" },
+      currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+      currentTherapyPrompt: { textContent: "" }
+    };
+    const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+      ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
+      state: { crcl, crclBand: crcl < 30 ? "lt30" : crcl < 60 ? "30to59" : "ge60" },
+      document: { getElementById: id => elements[id] }
+    });
+    functions.updateLdlTreatmentDecision(3.0, 2.6, "CKD", false, "Moderate intensity");
+    return elements;
+  }
+  for (const crcl of [15, 20, 29.999, 30, 59.999, 60]) {
+    const result = evaluate(crcl);
+    assert.match(result.treatmentStrategyOutput.innerHTML, /pitavastatin from 1 mg to 2 mg/i, `CrCl ${crcl}`);
+    assert.doesNotMatch(result.ldlDecisionOutput.innerHTML, /outside the ACE Supplement 1 dosing band/i);
+  }
+  const belowBand = evaluate(14.999);
+  assert.doesNotMatch(belowBand.ldlDecisionOutput.innerHTML, /dose review required/);
+  assert.match(belowBand.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 1 mg to 2 mg/i);
+  assert.match(belowBand.ldlDecisionOutput.innerHTML, /CrCl below 15 mL\/min is outside the ACE Supplement 1 dosing band/);
+});
+
+test("v1.9 pitavastatin optimisation respects the ACE renal dose ceiling", () => {
+  const elements = {
+    currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    currentStatin: { value: "pitavastatin" }, currentStatinDose: { value: "2 mg" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false }, currentTherapyPrompt: { textContent: "" }
+  };
+  const globals = {
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
+    state: { crcl: 59, crclBand: "30to59" },
+    document: { getElementById: (id) => elements[id] }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /alternative high-intensity statin with a suitable interaction profile/i);
+  assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /increase pitavastatin/i);
+});
+
+test("changing a current statin or dose invalidates the adequate-trial assessment without an interaction attestation gate", () => {
+  assert.match(inlineScript, /currentStatin"\)\.addEventListener\("change", \(\) => \{[\s\S]*?currentTherapyDuration = null/);
+  assert.match(inlineScript, /currentStatinDose"\)\.addEventListener\("change", \(\) => \{[\s\S]*?currentTherapyDuration = null/);
+  assert.doesNotMatch(inlineScript, /interactionReviewConfirmed/);
+  assert.ok(inlineScript.includes('document.getElementById("currentEzetimibe").addEventListener("change", () => { currentTherapyDuration = null;'));
+  assert.ok(inlineScript.includes('dose.value = "";'));
+});
+
+test("treatment dropdown contains no patient free-text fields or clinician decision capture", () => {
+  assert.doesNotMatch(html, /id="treatmentRationale"|id="treatmentMonitoring"|id="treatmentFrequency"|id="treatmentDecision"/);
+  assert.match(html, /id="treatmentMedication"[^>]*>/);
+  assert.match(html, /id="treatmentDose"[^>]*>/);
+  assert.match(inlineScript, /Selected statin:/);
+  assert.match(inlineScript, /Selected dose:/);
+  assert.doesNotMatch(inlineScript, /treatmentRationale|treatmentMonitoring|treatmentFrequency|treatmentDecision/);
+});
+
+test("all literal getElementById references resolve to page elements or documented dynamic elements", () => {
+  const pageIds = new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]));
+  const referencedIds = new Set([...inlineScript.matchAll(/getElementById\(["']([^"']+)["']\)/g)].map(match => match[1]));
+  const dynamicIds = new Set(["calculationErrorBanner"]);
+  const missing = [...referencedIds].filter(id => !pageIds.has(id) && !dynamicIds.has(id));
+  assert.deepEqual(missing, []);
+});
+
+test("ASCVD requires an explicit ACS versus other-ASCVD subtype before assigning a target", () => {
+  assert.match(html, /id="ascvdSubtypePrompt" role="note" hidden/);
+  assert.match(html, /type="radio" name="ascvdSubtype" id="ascvdAcs" value="acs"/);
+  assert.match(html, /type="radio" name="ascvdSubtype" id="ascvdOther" value="other"/);
+  assert.match(html, /Select exactly one option before an LDL-C target or treatment recommendation is generated/);
+  assert.match(inlineScript, /\["ascvdAcs", "ascvdOther"\]\.forEach/);
+  assert.match(inlineScript, /if \(!acs && !otherAscvd\)[\s\S]*?targetMmol = null;[\s\S]*?treatmentPill = "Incomplete"/);
+  assert.match(inlineScript, /targetMmol = acs \? 1\.4 : 1\.8/);
+  assert.match(inlineScript, /if \(id === "exclAscvd" && !e\.target\.checked\)[\s\S]*?ascvdOther/);
+  assert.match(inlineScript, /recommendationReady = Boolean[\s\S]*?scoreReady/);
+  assert.match(html, /id="rxCard" hidden/);
+});
+
+test("dose change handler does not pass the browser event as a new recommendation", () => {
+  assert.match(inlineScript, /treatmentDose"\)\.addEventListener\("change", \(\) => \{[\s\S]*?updateTreatmentControls\(\);[\s\S]*?updateSelectedTreatmentSummary\(\);[\s\S]*?updatePrimaryMedicationActionHighlight\(/);
+  assert.ok(!inlineScript.includes('treatmentDose").addEventListener("change", updateTreatmentControls);'));
+});
+
+test("statin interaction rules cap or block unsafe dose options", () => {
+  const objectValue = (name) => {
+    const marker = "const " + name + " =";
+    const start = inlineScript.indexOf(marker);
+    assert.notEqual(start, -1, name + " must exist");
+    const open = inlineScript.indexOf("{", start);
+    const end = findBalancedBlock(inlineScript, open);
+    return vm.runInNewContext("(" + inlineScript.slice(open, end) + ")");
+  };
+  const arrayValue = (name) => {
+    const marker = "const " + name + " = new Set(";
+    const start = inlineScript.indexOf(marker);
+    assert.notEqual(start, -1, name + " must exist");
+    const open = inlineScript.indexOf("[", start);
+    const end = findBalancedBlock(inlineScript, open);
+    return new Set(vm.runInNewContext("(" + inlineScript.slice(open, end) + ")"));
+  };
+  const { functions } = loadFunctions(["getStatinInteractionDoseRule"], {
+    ACE_STATIN_DOSE_RULES: objectValue("ACE_STATIN_DOSE_RULES"),
+    ACE_STATIN_AVOID_PAIRS: arrayValue("ACE_STATIN_AVOID_PAIRS")
+  });
+  assert.equal(functions.getStatinInteractionDoseRule("simvastatin", ["amlodipine"]).maxDoseMg, 20);
+  assert.equal(functions.getStatinInteractionDoseRule("lovastatin", ["amlodipine"]).blocked, false);
+  assert.equal(functions.getStatinInteractionDoseRule("lovastatin", ["amlodipine"]).maxDoseMg, null);
+  assert.ok(inlineScript.includes("consider limiting lovastatin to 20 mg daily"));
+  assert.equal(functions.getStatinInteractionDoseRule("simvastatin", ["diltiazem"]).maxDoseMg, 10);
+  assert.equal(functions.getStatinInteractionDoseRule("simvastatin", ["nirmatrelvir-ritonavir"]).blocked, true);
+  assert.equal(functions.getStatinInteractionDoseRule("lovastatin", ["clarithromycin"]).blocked, true);
+  assert.equal(functions.getStatinInteractionDoseRule("rosuvastatin", ["gemfibrozil"]).maxDoseMg, 10);
+  assert.equal(functions.getStatinInteractionDoseRule("atorvastatin", ["gemfibrozil"]).blocked, false);
+  assert.equal(functions.getStatinInteractionDoseRule("pitavastatin", ["erythromycin"]).maxDoseMg, 1);
+  assert.match(inlineScript, /doseSelect\.disabled = Boolean\(drug && \(interactionRule\.blocked \|\| doses\.length === 0\)\)/);
+  assert.match(inlineScript, /doses = doses\.filter\(\(dose\) =>/);
+  assert.match(inlineScript, /DO NOT PROCEED: this statin has an avoid \/ stop interaction/);
+  assert.match(inlineScript, /DOSE LIMIT EXCEEDED:[\s\S]*?interaction-related maximum/);
+  assert.match(inlineScript, /if \(interactionRule\.maxDoseMg !== null\) \{[\s\S]*?doses = doses\.filter\(\(dose\) =>/);
+  assert.match(inlineScript, /return match && Number\(match\[1\]\) <= interactionRule\.maxDoseMg/);
+});
+
+test("statin interaction guidance is advisory and never gates dose selection", () => {
+  assert.match(html, /id="medicationSafetyCard" hidden/);
+  assert.doesNotMatch(html, /id="interactionReviewConfirmed"/);
+  assert.match(html, /not a medication-reconciliation attestation or prescribing gate/);
+  assert.ok(html.indexOf('id="medicationSafetyCard"') < html.indexOf('id="treatmentDoseCard"'));
+  assert.match(inlineScript, /const interactionDrug = drug \|\| \(hasCurrentRegimenStatin[\s\S]*?medCard\.hidden = !interactionDrug/);
+  assert.match(inlineScript, /doseSelect\.disabled = Boolean\(drug && \(interactionRule\.blocked \|\| doses\.length === 0\)\)/);
+  assert.doesNotMatch(inlineScript, /interactionReviewConfirmed/);
+  assert.match(inlineScript, /interactionStatin"\)\.value = interactionDrug/);
+  assert.match(inlineScript, /#interactionMedicines input[\s\S]*?updateTreatmentControls\(\)/);
+});
+
+test("CrCl demographics are synced from Patient demographics and missing sex cannot silently default to male", () => {
+  assert.match(html, /id="cgAge"[^>]*readonly/);
+  assert.match(html, /id="cgSex" disabled/);
+  assert.match(html, /id="sexGroup"/);
+  assert.ok(html.indexOf('id="sexGroup"') < html.indexOf('id="partABanner"'), "sex remains available when SG-FRS is hidden");
+  assert.match(inlineScript, /function syncCgDemographics\(\)[\s\S]*?cgAge"[\s\S]*?cgSex"[\s\S]*?state\.sex/);
+  assert.match(inlineScript, /Select biological sex in the Patient demographics section/);
+  assert.doesNotMatch(html, /Calculate &amp; apply CrCl/);
+  assert.match(html, /CrCl is calculated and applied automatically/);
+  assert.match(html, /Manual override: enter a verified CrCl from an external source/);
+});
+
+test("CrCl BMI prompt flags obesity without silently choosing a weight scalar", () => {
+  assert.match(html, /id="cgHeight"/);
+  assert.match(inlineScript, /BMI \$\{bmi\.toFixed\(1\)\} kg\/m² \(≥30\)[\s\S]*?does not choose one automatically/);
+  assert.match(inlineScript, /actual, ideal or adjusted weight scalar/);
+});
+
+test("recommendation card is withheld until a valid risk or condition-specific pathway exists", () => {
+  assert.match(html, /id="rxCard" hidden/);
+  assert.match(inlineScript, /recommendationReady = Boolean\(state\.excl\.ascvd \|\| isFH \|\| state\.excl\.dm \|\| ckdPathway \|\| isSevereLdl \|\| scoreReady\)/);
+  assert.match(inlineScript, /document\.getElementById\("rxCard"\)\.hidden = !recommendationReady/);
+});
+
+test("non-Chinese/Malay/Indian ethnicity is not silently mapped to a proxy SG-FRS table", () => {
+  assert.match(html, /Other \/ mixed ethnicity/);
+  assert.match(html, /Do not select a proxy ethnicity to force a score/);
+});
+
+test("workflow navigation groups recommendation and medication safety into one destination", () => {
+  assert.match(html, /<a href="#enhancersCard" id="workflowEnhancersJump">5 · Risk enhancers<\/a>/);
+  assert.match(inlineScript, /workflowEnhancersJump[\s\S]*?hidden = sgFrsNotApplicable/);
+  assert.match(html, /<a href="#clinicalWorkflowPanel" id="workflowPlanJump">6 · Plan &amp; safety<\/a>/);
+  assert.ok(inlineScript.includes('if (banner) banner.hidden = panel.hidden'));
+  assert.ok(inlineScript.includes('if (planJump) planJump.hidden = panel.hidden'));
+  assert.ok(inlineScript.includes('setSectionInteractiveHidden(enhancersBanner, sgFrsNotApplicable)'));
+  assert.match(html, /<a href="#triglycerideCard">7 · TG \(optional\)<\/a>/);
+  assert.match(html, /id="clinicalWorkflowPanel"/);
+  assert.match(html, /id="treatmentOptionsCard"/);
+  assert.match(html, /id="triglycerideCard"/);
+});
+
+test("copy action refreshes the clinical summary so clinician-entered decisions are current", () => {
+  assert.match(inlineScript, /copyBtn[\s\S]*?render\(\);\s*await navigator\.clipboard\.writeText\(latestSummary\)/);
+});
+
+test("simvastatin with ezetimibe displays the ACE eGFR conditional caution without inferring eGFR from CrCl", () => {
+  const elements = {
+    treatmentMedication: { value: "simvastatin", options: [{ value: "" }, { value: "simvastatin" }] },
+    treatmentDose: { value: "40 mg once daily", options: [{ value: "" }, { value: "20 mg once daily" }, { value: "40 mg once daily" }], innerHTML: "" },
+    treatmentMedicationWrap: { hidden: false }, crclCard: { hidden: false },
+    treatmentDoseCard: { hidden: false }, medicationSafetyCard: { hidden: false },
+    treatmentChoiceNote: { textContent: "" }, treatmentIntensityPill: { textContent: "" },
+    rosuRenalBox: { className: "", innerHTML: "", hidden: false },
+    currentStatin: { value: "simvastatin" }, currentStatinDose: { value: "40 mg" },
+    currentEzetimibe: { checked: true }, currentHighIntensityNotTolerated: { checked: false },
+    treatmentDoseStatus: { textContent: "" }, treatmentDosePill: { textContent: "" },
+    interactionStatin: { value: "" }, interactionResults: { textContent: "" }
+  };
+  const { functions } = loadFunctions(["decimalToFraction", "compareFractionToInteger", "updateTreatmentControls"], {
+    state: { crcl: 75, crclBand: "ge60", crclSource: "manual", ethnicity: "Chinese" },
+    currentStatinIntensity: "moderate",
+    STATIN_DOSE_OPTIONS: { moderate: { simvastatin: ["20 mg once daily", "40 mg once daily"] } },
+    STATIN_LABELS: { simvastatin: "Simvastatin" },
+    document: { getElementById: id => elements[id], querySelectorAll: () => [] },
+    getStatinInteractionDoseRule: () => ({ blocked: false, maxDoseMg: null, notes: [] }),
+    renderStatinInteractionCheck: () => {},
+    updateSelectedTreatmentSummary: () => {},
+    updateCrclContext: () => {}
+  });
+  functions.updateTreatmentControls();
+  assert.match(elements.rosuRenalBox.innerHTML, /eGFR &lt;60.*ezetimibe.*&gt;20 mg\/day/i);
+  assert.match(elements.rosuRenalBox.innerHTML, /do not infer it from Cockcroft–Gault CrCl/i);
+  assert.equal(elements.treatmentDose.disabled, false);
+  assert.deepEqual(elements.treatmentDose.options.map(option => option.value), ["", "20 mg once daily", "40 mg once daily"]);
+});
+
+test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
+  assert.match(inlineScript, /const pitavaRenalDoseBand = pitava && !pitavaBelow15 && pitavaAtOrBelow60/);
+  assert.match(inlineScript, /maximum 2 mg once daily/);
+  assert.match(inlineScript, /CrCl 15–60 mL\/min/);
+  assert.match(inlineScript, /4 mg option remains available provisionally/);
+  assert.doesNotMatch(inlineScript, /4 mg option should only be used when CrCl is confirmed above 60/);
+  assert.match(inlineScript, /CrCl below 15 mL\/min is outside the ACE 15–60 mL\/min dosing band, but is not an ACE-stated contraindication/);
+  assert.match(inlineScript, /no numeric CrCl threshold is specified/);
+  assert.match(inlineScript, /assess renal impairment clinically/i);
+  assert.match(inlineScript, /CrCl is not below 30 mL\/min/);
+  assert.match(inlineScript, /caution with doses &gt;20 mg\/day/);
+  assert.match(inlineScript, /Atorvastatin:<\/strong> ACE Supplement 1 states that renal dose adjustment is not required/);
+  assert.match(inlineScript, /Simvastatin:<\/strong> ACE Supplement 1 states that routine renal dose adjustment is not required/);
+  assert.match(inlineScript, /currentRegimenStatin === "simvastatin"/);
+  assert.match(inlineScript, /if eGFR &lt;60 mL\/min\/1\.73m² and simvastatin is used with ezetimibe, use caution with simvastatin doses &gt;20 mg\/day/);
+  assert.match(inlineScript, /eGFR is not captured here; do not infer it from Cockcroft–Gault CrCl/);
+  assert.match(inlineScript, /currentEzetimibe/);
+  assert.match(inlineScript, /if \(rosu && crclValid && state\.crclBand === "lt30"\) \{\s*doses = \[\];/);
+  assert.match(inlineScript, /state\.crclBand === "30to59"[\s\S]*?Number\.parseFloat\(dose\) <= 20/);
+  assert.doesNotMatch(inlineScript, /if \(lova\) doses = doses\.filter/);
+  assert.match(inlineScript, /lovastatin: 80/);
+  assert.match(inlineScript, /const statinNeedsCrcl = renalRelevantStatins\.has\(drug\) \|\| renalRelevantStatins\.has\(current\)/);
+  assert.match(inlineScript, /\["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"\]/);
+  assert.match(inlineScript, /const pitavaBelow15 = crclValid && compareFractionToInteger\(crclExact, 15\) < 0[\s\S]*?const pitavaRenalDoseBand = pitava && !pitavaBelow15 && pitavaAtOrBelow60/);
+});
+
+test("pitavastatin dose options enforce the ACE 15–60 band without treating below-band CrCl as a contraindication", () => {
+  const { functions } = loadFunctions(["decimalToFraction", "compareFractionToInteger", "pitavastatinDoseOptionsForCrCl"]);
+  const options = (value) => JSON.stringify(functions.pitavastatinDoseOptionsForCrCl(value));
+  assert.equal(options(null), JSON.stringify(["1 mg once daily", "2 mg once daily", "4 mg once daily (renal status unassessed; verify before prescribing)"]));
+  assert.equal(options(14.999), JSON.stringify(["1 mg once daily", "2 mg once daily", "4 mg once daily (CrCl below ACE band; verify GFR / product information)"]));
+  assert.equal(options(15), JSON.stringify(["1 mg once daily", "2 mg once daily"]));
+  assert.equal(options(29.999), JSON.stringify(["1 mg once daily", "2 mg once daily"]));
+  assert.equal(options(60), JSON.stringify(["1 mg once daily", "2 mg once daily"]));
+  assert.equal(options(60.001), JSON.stringify(["1 mg once daily", "2 mg once daily", "4 mg once daily"]));
+});
+
+
+test("v1.9 LDL-C is entered before FH assessment and SG-FRS, with one shared LDL field", () => {
+  const conditions = html.indexOf('id="screeningCard"');
+  const ldl = html.indexOf('id="ldlCard"');
+  const fh = html.indexOf('id="severeLdlCard"');
+  const sgfrs = html.indexOf('id="partABanner"');
+  assert.ok(conditions < ldl && ldl < fh && fh < sgfrs, "Expected conditions → LDL-C → FH assessment → SG-FRS");
+  assert.equal((html.match(/id="ldlInput"/g) || []).length, 1);
+  assert.match(html, /id="workflowFhJump" hidden/);
+});
+
+test("FH assessment appears for severe treated or untreated LDL-C, including alongside other pathways", () => {
+  assert.match(inlineScript, /const currentUntreatedSevere = ldlTreatmentStatus === "untreated"/);
+  assert.match(inlineScript, /const currentTreatedSevere = ldlTreatmentStatus === "treated"[\s\S]*?currentLdl > 4\.9/);
+  assert.match(inlineScript, /const historicalLdlValid = Number\.isFinite\(untreatedLdl\) && untreatedLdl >= 0 && untreatedLdl <= 20/);
+  assert.match(inlineScript, /const historicalUntreatedSevere = historicalWasUntreated && historicalLdlValid && untreatedLdl > 4\.9/);
+  assert.match(inlineScript, /const clinicianConfirmedFH = Boolean\(state\.excl\.fh \|\| fhOutcomeForTargets === "diagnosed"\);\s*const fhScreenTriggered = Boolean\(clinicianConfirmedFH \|\| currentUntreatedSevere \|\| currentTreatedSevere \|\| historicalUntreatedSevere/);
+  assert.doesNotMatch(inlineScript, /!sgFrsNotApplicable && \(currentUntreatedSevere/);
+  assert.match(inlineScript, /setSectionInteractiveHidden\(fhCard, !fhScreenTriggered\)/);
+  assert.match(inlineScript, /if \(fhJump\) fhJump\.hidden = !fhScreenTriggered/);
+});
+
+test("v1.9 fully hides SG-FRS inputs and removes the unused placeholder note", () => {
+  assert.ok(inlineScript.includes('setSectionInteractiveHidden(partABanner, sgFrsNotApplicable)'));
+  assert.ok(inlineScript.includes('setSectionInteractiveHidden(partAGrid, sgFrsNotApplicable)'));
+  assert.ok(!html.includes('id="ascvdPartANote"'));
+  assert.ok(!inlineScript.includes('ascvdPartANote'));
+});
+
+
+test("treated LDL-C automatically exposes a documented pre-treatment field", () => {
+  assert.doesNotMatch(html, /id="openUntreatedLdlBtn"/);
+  assert.match(html, /id="previousUntreatedLdlPanel" class="fh-panel" hidden/);
+  assert.match(inlineScript, /previousLdlPanel\.hidden = !\(\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\) \|\| fhExpanded\)/);
+  assert.match(html, /Previous \/ historical LDL-C/);
+  assert.match(html, /id="fhHistoricalUntreated"/);
+  assert.match(html, /Check a previous LDL-C for MOH GAC eligibility/);
+  assert.match(inlineScript, /document\.getElementById\("fhUntreatedLdl"\)\.value/);
+  assert.match(inlineScript, /const untreated = historicalValue !== null && historicalIsUntreated[\s\S]*?ldlTreatmentStatus === "untreated" && currentValue !== null \? currentValue : null/);
+  assert.doesNotMatch(inlineScript, /copyLdlToUntreated/);
+});
+
+test("on-treatment current LDL-C is never used as untreated DLCN LDL-C", () => {
+  assert.match(inlineScript, /ldlTreatmentStatus === "untreated" && currentValue !== null \? currentValue : null/);
+  assert.match(inlineScript, /const currentSevere = currentValid && ldlTreatmentStatus === "untreated" && ldl > 4\.9/);
+});
+
+
+test("treated patients can enter their current regimen after the recommendation even when LDL-C is at target", () => {
+  assert.match(inlineScript, /therapyCard\.hidden = ldlTreatmentStatus !== "treated"/);
+  assert.ok(html.indexOf('id="rxCard"') < html.indexOf('id="currentTherapyCard"'));
+});
+
+
+test("current untreated LDL-C feeds DLCN when no historical untreated result is entered", () => {
+  assert.match(inlineScript, /const historicalRaw = document\.getElementById\("fhUntreatedLdl"\)\.value\.trim\(\);[\s\S]*?const historicalIsUntreated = document\.getElementById\("fhHistoricalUntreated"\)\?\.checked === true[\s\S]*?ldlTreatmentStatus === "untreated" \? currentRaw : ""/);
+  assert.match(inlineScript, /Prefer a documented pre-treatment result/);
+  assert.match(inlineScript, /never score an on-treatment value/);
+});
+
+test("confirmed FH bypasses diagnostic screening while severe untreated, treated or historical LDL-C expands unconfirmed FH review", () => {
+  assert.ok(inlineScript.includes("function syncFhExpandedState()"));
+  assert.ok(inlineScript.includes('fhExpanded = resolveFhExpanded(autoTriggered, clinicianConfirmedFH, fhManualOverride)'));
+  assert.ok(inlineScript.includes("function renderUnsafe()"));
+  assert.ok(inlineScript.includes("syncFhExpandedState();"));
+  assert.ok(inlineScript.includes("fhManualOverride = !fhExpanded"));
+  assert.ok(inlineScript.includes("fhScreenTriggered = Boolean(clinicianConfirmedFH || currentUntreatedSevere || currentTreatedSevere || historicalUntreatedSevere || possibleOrHigherFH || fhManualOverride === true)"));
+  assert.ok(inlineScript.includes("setSectionInteractiveHidden(fhCard, !fhScreenTriggered)"));
+  assert.match(inlineScript, /if \(severeSources\.length && !clinicallyDiagnosedFH\)/);
+});
+
+test("FH disclosure separates confirmed-FH management from DLCN diagnostic expansion", () => {
+  const { functions } = loadFunctions(["resolveFhExpanded"]);
+  assert.equal(functions.resolveFhExpanded(false, false, null), false);
+  assert.equal(functions.resolveFhExpanded(true, false, null), true, "suspected FH triggers automatic DLCN disclosure");
+  assert.equal(functions.resolveFhExpanded(false, true, null), false, "confirmed FH does not automatically open DLCN");
+  assert.equal(functions.resolveFhExpanded(true, true, null), false, "severe LDL does not reopen DLCN after FH is confirmed");
+  assert.equal(functions.resolveFhExpanded(false, true, true), true, "clinician can explicitly open DLCN despite confirmed FH");
+  assert.equal(functions.resolveFhExpanded(false, false, true), true, "manual open persists after trigger resolves");
+  assert.equal(functions.resolveFhExpanded(true, false, false), false, "manual close is respected while auto-trigger remains");
+  assert.equal(functions.resolveFhExpanded(true, true, false), false, "manual close remains respected after FH confirmation");
+});
+
+
+test("CrCl remains available for patients already taking rosuvastatin and checks the current dose", () => {
+  assert.match(inlineScript, /const statinNeedsCrcl = renalRelevantStatins\.has\(drug\) \|\| renalRelevantStatins\.has\(current\)/);
+  assert.match(inlineScript, /\["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"\]/);
+  assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
+  assert.match(inlineScript, /Current rosuvastatin regimen/);
+  assert.match(inlineScript, /Current pitavastatin regimen/);
+  assert.match(inlineScript, /Current lovastatin regimen/);
+  assert.match(inlineScript, /CrCl is &lt;30 mL\/min/);
+  assert.match(inlineScript, /CrCl 30–59 mL\/min, do not exceed 20 mg\/day/);
+});
+
+test("recommendations and medication safety are presented in one progressive workflow panel", () => {
+  assert.match(html, /id="clinicalWorkflowPanel" hidden aria-label="Clinical recommendation and medication safety"/);
+  assert.match(html, /workflow-panel-heading">Clinical recommendation &amp; treatment plan/);
+  assert.match(inlineScript, /function updateClinicalWorkflowPanelVisibility\(\)/);
+  assert.ok(inlineScript.includes("panel.hidden = !(hasVisibleCard || hasVisibleGacPrompt)"));
+  assert.match(inlineScript, /updateClinicalWorkflowPanelVisibility\(\)/);
+});
+
+
+test("LDL recommendations are moved below medication and dose options, with a diabetes missing-LDL exception", () => {
+  const rx = html.indexOf('id="rxCard"');
+  const target = html.indexOf('id="rxTarget"', rx);
+  const top = html.indexOf('id="clinicalRecommendationTop"', rx);
+  const dose = html.indexOf('id="treatmentDoseCard"');
+  const bottom = html.indexOf('id="clinicalRecommendationBottom"');
+  const tg = html.indexOf('id="triglycerideCard"');
+  assert.ok(rx >= 0 && target > rx && top > target);
+  assert.ok(dose > top && bottom > dose && tg > bottom);
+  assert.doesNotMatch(html, /id="rxBullets"/);
+  assert.match(html, /OPTIONAL · SEPARATE COMPONENT[\s\S]*?<h2>Triglyceride assessment<\/h2>/);
+  assert.match(html, /7 · TG \(optional\)/);
+  assert.match(html, /id="referenceNotes"/);
+  assert.match(inlineScript, /bottomRecommendations\.innerHTML = recommendationReady \? recommendationHtml : ""/);
+  assert.match(inlineScript, /topRecommendations\.hidden = true/);
+  assert.match(inlineScript, /bottomRecommendations\.hidden = !recommendationReady/);
+  assert.doesNotMatch(inlineScript, /bullets\.push\(renal\.html\)/);
+  assert.doesNotMatch(inlineScript, /rosuvastatin-specific limits are shown above/);
+});
+
+test("TG component is labelled as optional and separate from the LDL pathway", () => {
+  assert.match(html, /OPTIONAL · SEPARATE COMPONENT/);
+  assert.match(html, /Independent of the LDL-C assessment and treatment pathway/);
+  assert.match(html, /\.tg-section-heading h2 \{[^}]*font-size: 1\.28rem/);
+});
+
+
+test("DLCN unassessed domains remain incomplete and are not silently scored as negative", () => {
+  const fields = {
+    fhUntreatedLdl: { value: "5.0" }, fhHistoricalUntreated: { checked: true }, ldlInput: { value: "" },
+    fhFamily: { value: "" }, fhClinical: { value: "" }, fhPhysical: { value: "" }, fhGenetic: { checked: false }
+  };
+  const { functions } = loadFunctions(["calculateDLCN"], { document: { getElementById: id => fields[id] }, ldlTreatmentStatus: "untreated" });
+  const result = functions.calculateDLCN();
+  assert.equal(result.total, 3);
+  assert.equal(result.complete, false);
+  assert.equal(result.category, "Possible");
+  assert.equal(result.assessed, true);
+});
+
+test("DLCN known minimum score of 3 still activates possible-FH consideration", () => {
+  const fields = {
+    fhUntreatedLdl: { value: "5.0" }, fhHistoricalUntreated: { checked: true }, ldlInput: { value: "" },
+    fhFamily: { value: "" }, fhClinical: { value: "" }, fhPhysical: { value: "" }, fhGenetic: { checked: false }
+  };
+  const { functions } = loadFunctions(["deriveDlcNTriggeredFH"], {
+    document: { getElementById: id => fields[id] }, ldlTreatmentStatus: "untreated",
+    calculateDLCN: () => ({ validUntreated: true, assessed: true, total: 3 })
+  });
+  assert.equal(functions.deriveDlcNTriggeredFH(), true);
+});
+
+test("DLCN inputs distinguish assessed zero from not assessed and exclude VUS", () => {
+  assert.match(html, /fhFamily[\s\S]*?Not assessed[\s\S]*?Assessed: no qualifying family history \(0\)/);
+  assert.match(html, /fhClinical[\s\S]*?Not assessed[\s\S]*?Assessed: no qualifying personal history \(0\)/);
+  assert.match(html, /fhPhysical[\s\S]*?Not assessed[\s\S]*?Examined: no qualifying physical signs \(0\)/);
+  assert.match(html, /Pathogenic or likely pathogenic variant/);
+  assert.match(html, /Do not score a variant of uncertain significance \(VUS\)/);
+});
+
+test("simvastatin 80 mg is a restricted established-regimen exception, not a routine escalation ceiling", () => {
+  assert.match(html, /80 mg \(long-term use only; not recommended for initiation\)/);
+  assert.match(inlineScript, /establishedSimvastatin80 = statin === "simvastatin" && currentDose === 80/);
+  assert.match(inlineScript, /restricted long-term-use exception/);
+  assert.match(inlineScript, /Do not initiate or titrate to 80 mg/);
+  assert.match(inlineScript, /if \(currentDose > safetyCeiling && !establishedSimvastatin80\)/);
+  assert.match(inlineScript, /Do not initiate or titrate to 80 mg/);
+});
+
+test("lovastatin CrCl below 30 is a caution, not a hard dose cap or automatic escalation", () => {
+  const elements = {
+    currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    currentStatin: { value: "lovastatin" }, currentStatinDose: { value: "20 mg" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false }, currentTherapyPrompt: { textContent: "" }
+  };
+  const globals = {
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate", state: { crcl: 29, crclBand: "lt30" },
+    document: { getElementById: (id) => elements[id] }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
+  assert.match(elements.ldlDecisionOutput.innerHTML, /Increasing above 20 mg\/day at CrCl &lt;30 mL\/min requires caution/);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /Do not automatically increase lovastatin above 20 mg\/day/);
+
+  elements.currentStatinDose.value = "40 mg";
+  elements.ldlDecisionOutput.innerHTML = "";
+  elements.treatmentStrategyOutput.innerHTML = "";
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
+  assert.match(elements.ldlDecisionOutput.innerHTML, /current dose is above 20 mg\/day and ACE advises caution/);
+  assert.doesNotMatch(elements.ldlDecisionOutput.innerHTML, /contraindicated/i);
+});
+
+test("lovastatin 80 mg remains an ACE-listed dose; CrCl below 30 surfaces caution above 20 mg", () => {
+  assert.ok(html.includes('lovastatin:["40 mg once daily with evening meal","80 mg once daily with evening meal"]'));
+  assert.doesNotMatch(inlineScript, /establishedLovastatin80/);
+  const renalCaution = inlineScript.indexOf('else if (lova && crclValid && state.crclBand === "lt30") { doseStatus.textContent = "Caution: ACE advises caution with lovastatin doses above 20 mg/day');
+  assert.ok(renalCaution >= 0);
+  assert.match(inlineScript, /currentRegimenStatin === "lovastatin"[\s\S]*?ACE advises caution with doses above 20 mg\/day when CrCl is &lt;30 mL\/min/);
+  assert.doesNotMatch(inlineScript, /if \(statin === "lovastatin" && renalBand === "lt30"\) maxDose = 20/);
+  assert.match(inlineScript, /if \(statin === "lovastatin" && renalBand === "lt30" && \(currentDose > 20 \|\| currentDose \* 2 > 20\)\)/);
+  assert.doesNotMatch(inlineScript, /dose shortlist may remain visible for clinician review/);
+});
+
+test("FH lower-intensity target does not require routine subclinical atherosclerosis imaging", () => {
+  assert.match(inlineScript, /riskFactorAssessmentComplete = fhSmoking !== "" && fhHypertension !== ""/);
+  assert.match(inlineScript, /const fhDm = document\.getElementById\("fhRiskDm"\)\.value/);
+  assert.match(inlineScript, /const fhCkd = document\.getElementById\("fhRiskCkd"\)\.value/);
+  assert.match(inlineScript, /if \(id === "exclDm"\) \{\s*document\.getElementById\("fhRiskDm"\)\.value = e\.target\.checked \? "yes" : "";/);
+  assert.match(inlineScript, /if \(id === "exclCkd"\) \{\s*document\.getElementById\("fhRiskCkd"\)\.value = e\.target\.checked \? "yes" : "";/);
+  assert.match(inlineScript, /if \(e\.target\.value === "yes"\) \{\s*condition\.checked = true;\s*state\.excl\[stateKey\] = true;/);
+  assert.match(inlineScript, /document\.getElementById\("fhRiskCkd"\)\.value = "yes";/);
+  assert.match(inlineScript, /Unknown is neither positive nor negative/);
+  assert.match(inlineScript, /If all additional risk factors are confirmed absent/);
+  assert.match(html, /id="fhRiskDm"[\s\S]*?Unknown \/ not assessed[\s\S]*?No — confirmed absent[\s\S]*?Yes — present/);
+  assert.match(html, /id="fhRiskCkd"[\s\S]*?Unknown \/ not assessed[\s\S]*?No — confirmed absent[\s\S]*?Yes — present/);
+  assert.doesNotMatch(inlineScript, /riskFactorAssessmentComplete =[^;]*fhSubclinicalAtherosclerosis !== ""/);
+  assert.match(inlineScript, /Subclinical atherosclerosis investigation is not required routinely/);
+  assert.match(sources, /A minimum known DLCN score ≥3 triggers clinical assessment, not an automatic diagnosis/);
+});
+
+
+test("interaction guidance uses the same default message after reset and when no statin is selected", () => {
+  assert.match(inlineScript, /const DEFAULT_INTERACTION_GUIDANCE = "Select a current or proposed statin and any concomitant medicines to view the corresponding ACE interaction notes\."/);
+  assert.match(inlineScript, /interactionResults"\)\.textContent = DEFAULT_INTERACTION_GUIDANCE/);
+  assert.match(inlineScript, /output\.textContent = DEFAULT_INTERACTION_GUIDANCE/);
+});
+
+test("historical LDL-C field displays inline validation only for a non-empty invalid value", () => {
+  assert.match(html, /class="error-text" id="fhUntreatedLdlError"/);
+  const errorClasses = new Set();
+  const fields = {
+    fhUntreatedLdl: { value: "20.1" },
+    fhHistoricalUntreated: { checked: false },
+    fhFamily: { value: "" }, fhClinical: { value: "" }, fhPhysical: { value: "" },
+    fhGenetic: { checked: false },
+    fhUntreatedLdlError: { classList: { toggle: (name, on) => on ? errorClasses.add(name) : errorClasses.delete(name) } },
+    fhScoreResult: { textContent: "" }, fhScorePill: { textContent: "" }
+  };
+  const { functions } = loadFunctions(["calculateDLCN", "updateDLCNDisplay"], {
+    document: { getElementById: id => fields[id] }, ldlTreatmentStatus: "treated"
+  });
+  functions.updateDLCNDisplay();
+  assert.equal(errorClasses.has("show"), true);
+  fields.fhUntreatedLdl.value = "";
+  functions.updateDLCNDisplay();
+  assert.equal(errorClasses.has("show"), false);
+});
+
+test("one historical LDL-C input feeds GAC eligibility and DLCN only when confirmed untreated", () => {
+  assert.match(html, /id="previousUntreatedLdlPanel" class="fh-panel" hidden/);
+  assert.match(html, /id="fhUntreatedLdl"/);
+  assert.match(html, /id="fhHistoricalGacVerified"/);
+  assert.doesNotMatch(html, /fhHistoricalGacLdl|fhHistoricalGacPanel/);
+  assert.match(inlineScript, /const gacHistoricalValue = historicalRaw === "" \? null : Number\(historicalRaw\)/);
+  assert.match(inlineScript, /historicalGacCandidate = gacHistoricalValue !== null && Number\.isFinite\(gacHistoricalValue\) && gacHistoricalValue >= 5\.5/);
+  assert.match(inlineScript, /historicalGac = historicalGacCandidate && gacHistoricalVerified/);
+  assert.match(inlineScript, /const untreatedRaw = historicalRaw !== "" && historicalIsUntreated\s*\?/);
+  assert.match(inlineScript, /fhHistoricalGacVerified/);
+});
+
+test("reset clears the shared pre-treatment LDL verification and DLCN domain values", () => {
+  assert.match(inlineScript, /"fhHistoricalGacVerified"/);
+  assert.doesNotMatch(inlineScript, /fhHistoricalGacLdl/);
+  assert.match(inlineScript, /\["fhFamily", "fhClinical", "fhPhysical"\][\s\S]*?value = ""/);
+});
+
+test("reset leaves DLCN domains unassessed rather than falsely recording zero points", () => {
+  const resetStart = inlineScript.indexOf('document.getElementById("resetBtn").addEventListener("click"');
+  const resetEnd = inlineScript.indexOf('document.getElementById("copyBtn").addEventListener("click"', resetStart);
+  assert.ok(resetStart >= 0 && resetEnd > resetStart, "reset handler boundaries must exist");
+  const resetSource = inlineScript.slice(resetStart, resetEnd);
+  assert.match(resetSource, /\["fhFamily", "fhClinical", "fhPhysical"\]\.forEach\(\(id\) => \{ document\.getElementById\(id\)\.value = ""/);
+  assert.doesNotMatch(resetSource, /fhFamily[^\n]*value = "0"|fhClinical[^\n]*value = "0"|fhPhysical[^\n]*value = "0"/);
+});
+
+test("obsolete untreated-LDL reveal control and duplicate event handlers are absent", () => {
+  assert.doesNotMatch(html, /id="openUntreatedLdlBtn"/);
+  assert.doesNotMatch(inlineScript, /openUntreatedLdlBtn/);
+  assert.equal((inlineScript.match(/bindSeg\("sexGroup", "sex"\)/g) || []).length, 1);
+  assert.equal((inlineScript.match(/document\.getElementById\("sexGroup"\)\.addEventListener\("click"/g) || []).length, 0);
+});
+
+test("clearing ASCVD exclusion clears both ACS and other-ASCVD subtype selections once", () => {
+  const parentHandler = inlineScript.slice(inlineScript.indexOf('if (id === "exclAscvd" && !e.target.checked)'), inlineScript.indexOf("state.excl[map[id]]", inlineScript.indexOf('if (id === "exclAscvd" && !e.target.checked)')));
+  assert.equal((parentHandler.match(/getElementById\("ascvdAcs"\)\.checked = false/g) || []).length, 1);
+  assert.equal((parentHandler.match(/getElementById\("ascvdOther"\)\.checked = false/g) || []).length, 1);
+});
+
+
+test("historical LDL-C can qualify for GAC but is excluded from DLCN unless confirmed untreated", () => {
+  const fields = {
+    fhUntreatedLdl: { value: "5.7" }, fhHistoricalUntreated: { checked: false },
+    fhFamily: { value: "0" }, fhClinical: { value: "0" }, fhPhysical: { value: "0" },
+    fhGenetic: { checked: false }, ldlInput: { value: "3.0" }
+  };
+  const { functions } = loadFunctions(["calculateDLCN"], {
+    document: { getElementById: id => fields[id] }, ldlTreatmentStatus: "treated"
+  });
+  assert.equal(functions.calculateDLCN().ldlPoints, 0, "on-treatment historical LDL must not score DLCN");
+  fields.fhHistoricalUntreated.checked = true;
+  assert.equal(functions.calculateDLCN().ldlPoints, 3, "confirmed untreated historical LDL should score DLCN");
+});
+
+test("GAC referral threshold reuses one historical LDL-C input independently of treatment status", () => {
+  const fields = {
+    ldlFhAlert: { innerHTML: "", classList: { remove() {}, add() {} } },
+    fhUntreatedLdl: { value: "" }, fhHistoricalUntreated: { checked: false },
+    fhHistoricalGacVerified: { checked: false }, ldlInput: { value: "5.6" }
+  };
+  const { functions, context } = loadFunctions(["updateLdlFhAlert"], {
+    document: { getElementById: id => fields[id] },
+    ldlTreatmentStatus: "treated", formatClinicalNumber: value => String(value)
+  });
+  functions.updateLdlFhAlert(5.6);
+  assert.match(fields.ldlFhAlert.innerHTML, /current measured LDL-C 5\.6/);
+  fields.ldlFhAlert.innerHTML = "";
+  fields.ldlInput.value = "3.0";
+  fields.fhUntreatedLdl.value = "5.7";
+  fields.fhHistoricalUntreated.checked = false;
+  fields.fhHistoricalGacVerified.checked = false;
+  functions.updateLdlFhAlert(3.0);
+  assert.match(fields.ldlFhAlert.innerHTML, /needs verification/);
+  fields.ldlFhAlert.innerHTML = "";
+  fields.fhHistoricalGacVerified.checked = true;
+  functions.updateLdlFhAlert(3.0);
+  assert.match(fields.ldlFhAlert.innerHTML, /verified historical LDL-C 5\.7/);
+  assert.match(fields.ldlFhAlert.innerHTML, /GAC eligibility is separate from the untreated LDL-C requirement for DLCN scoring/);
+  fields.ldlFhAlert.innerHTML = "";
+  context.ldlTreatmentStatus = "untreated";
+  functions.updateLdlFhAlert(3.0);
+  assert.match(fields.ldlFhAlert.innerHTML, /verified historical LDL-C 5\.7/, "historical GAC eligibility is independent of current treatment status");
+});
+
+
+test("incomplete DLCN minimum score is not described as LDL-only after unassessed domains", () => {
+  assert.match(inlineScript, /const ldlOnlyMismatch = d\.complete && d\.total >= 3 && d\.nonLdlPoints === 0/);
+  assert.match(inlineScript, /minimum known score; incomplete assessment/);
+  assert.match(html, /routine imaging is not required/);
+});
+
+
+test("existing simvastatin 80 mg follows the restricted long-term exception and is not escalated", () => {
+  const elements = {
+    ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    currentTherapyCard: { hidden: true }, treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    currentStatin: { value: "simvastatin" }, currentStatinDose: { value: "80 mg (long-term use only; not recommended for initiation)" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false }, currentTherapyPrompt: { textContent: "" }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+    document: { getElementById: id => elements[id] },
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate", state: { crclBand: "ge60" }
+  });
+  functions.updateLdlTreatmentDecision(3.0, 2.6, "FH", false, "Maximally tolerated");
+  assert.match(elements.ldlDecisionOutput.innerHTML, /restricted long-term-use exception/);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /Do not increase simvastatin/);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /ezetimibe 10 mg once daily/);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /If eGFR &lt;60.*ezetimibe.*caution with doses &gt;20 mg\/day/);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /do not infer it from Cockcroft–Gault CrCl/);
+  assert.equal(elements.treatmentOptionsCard.hidden, false);
+});
+
+
+test("CrCl calculator is embedded contextually in the statin or TG component, never shown as a standalone section", () => {
+  const tg = html.indexOf('id="triglycerideCard"');
+  const host = html.indexOf('id="crclHostTg"', tg);
+  const crcl = html.indexOf('id="crclCard"', host);
+  assert.ok(tg >= 0 && host > tg && crcl > host);
+  assert.match(html, /id="crclHostStatin"/);
+  assert.doesNotMatch(html, /<section class="card crcl-card"/);
+  assert.doesNotMatch(html, /href="#crclCard"/);
+  assert.match(inlineScript, /function updateCrclContext\(\)/);
+  assert.match(inlineScript, /tg >= 0 && tgStartFibrate && tgSecondaryReviewed/);
+  assert.match(inlineScript, /const context = dialysisDependent \? "" : proposedNeedsCrcl \? "proposed-statin"/);
+  assert.match(inlineScript, /card\.dataset\.context = context/);
+  assert.match(inlineScript, /classList\.toggle\("open", !valid && \(context === "tg" \|\| context === "proposed-statin"\)\)/);
+});
+
+test("TG assessment reads the canonical state CrCl and flags fenofibrate contraindication below 30", () => {
+  assert.match(inlineScript, /const crcl = state\.crcl;\s*const crclBand = state\.crclBand;/);
+  const tgStart = inlineScript.indexOf("function updateTriglycerideDecision()");
+  const tgEnd = inlineScript.indexOf("\n  function ", tgStart + 10);
+  const tgSource = inlineScript.slice(tgStart, tgEnd);
+  assert.ok(tgSource.indexOf("if (!secondaryReviewed)") < tgSource.indexOf("if (!startFibrate?.checked)"));
+  assert.ok(tgSource.indexOf("if (!startFibrate?.checked)") < tgSource.indexOf('crclBand === "lt30"'));
+  assert.match(tgSource, /Fenofibrate contraindicated: CrCl &lt;30 mL\/min/);
+});
+
+test("selected medication and dose produce a concise treatment summary", () => {
+  assert.match(html, /id="selectedTreatmentSummary" hidden/);
+  assert.match(html, /Recommended treatment option:/);
+  assert.match(inlineScript, /function updateSelectedTreatmentSummary\(\)/);
+  assert.match(inlineScript, /Boolean\(medication\?\.value && dose\?\.value\)/);
+});
+
+test("clinical recommendation and safety guidance remain visible below treatment selection; general caveats stay collapsed", () => {
+  assert.match(html, /id="clinicalRecommendationBottom"/);
+  assert.match(inlineScript, /bottomRecommendations\.innerHTML = recommendationReady \? recommendationHtml : ""/);
+  assert.match(inlineScript, /bottomRecommendations\.hidden = !recommendationReady/);
+  assert.match(html, /<details class="card" id="referenceNotes"/);
+  assert.match(html, /References, disclaimers &amp; limitations/);
+  assert.doesNotMatch(html, /rx-inline-disclaimer/);
+  assert.doesNotMatch(inlineScript, /guidanceContent\.innerHTML = recommendationReady/);
+});
+
+test("shared current age has one input handler and one change handler", () => {
+  assert.equal((inlineScript.match(/getElementById\("sharedCurrentAge"\)\.addEventListener\("input"/g) || []).length, 1);
+  assert.equal((inlineScript.match(/getElementById\("sharedCurrentAge"\)\.addEventListener\("change"/g) || []).length, 1);
+});
+
+test("ACS subtype has one change handler while DM and dialysis retain their own handlers", () => {
+  assert.equal((inlineScript.match(/getElementById\("ascvdAcs"\)\.addEventListener\("change"/g) || []).length, 0);
+  assert.match(inlineScript, /\["ascvdAcs", "ascvdOther"\]\.forEach/);
+  assert.match(inlineScript, /\["dmAdditionalRisk", "ckdDialysis"\]\.forEach/);
+});
+
+test("ASCVD subtype reset is performed only by the shared reset list", () => {
+  const resetStart = inlineScript.indexOf('document.getElementById("resetBtn").addEventListener("click"');
+  const resetEnd = inlineScript.indexOf('document.getElementById("copyBtn").addEventListener("click"', resetStart);
+  const resetSource = inlineScript.slice(resetStart, resetEnd);
+  assert.equal((resetSource.match(/"ascvdAcs"/g) || []).length, 1);
+  assert.equal((resetSource.match(/"ascvdOther"/g) || []).length, 1);
+  assert.doesNotMatch(resetSource, /getElementById\("ascvdAcs"\)\.checked = false|getElementById\("ascvdOther"\)\.checked = false/);
+});
+
+
+test("interaction dose rule uses the proposed statin or current-regimen fallback", () => {
+  assert.match(inlineScript, /const interactionDrug = drug \|\| \(hasCurrentRegimenStatin \? currentRegimenStatin : ""\);[\s\S]*?getStatinInteractionDoseRule\(interactionDrug, selectedInteractionMedicines\)/);
+});
+
+test("invalid LDL summary reports invalid input after clinical value is normalized to null", () => {
+  assert.match(inlineScript, /const rawLdl = state\.ldlMmol;[\s\S]*?const invalidLdlInput = rawLdl !== null && !Number\.isFinite\(rawLdl\);[\s\S]*?const ldl = Number\.isFinite\(rawLdl\) \? rawLdl : null;/);
+  assert.match(inlineScript, /if \(invalidLdlInput\)[\s\S]*?Invalid LDL-C input/);
+  assert.match(inlineScript, /Measured LDL-C: \$\{rawLdl !== null && !Number\.isFinite\(rawLdl\) \? "Invalid — correct input"/);
+  assert.match(inlineScript, /updateLdlTreatmentDecision\(ldl, targetMmol/);
+});
+
+test("FH assessment alert has its own container and cannot overwrite ACE comorbidity routing notice", () => {
+  assert.match(html, /id="exclusionAlert"/);
+  assert.match(html, /id="fhReviewAlert"/);
+  assert.match(inlineScript, /const fhReviewAlert = document\.getElementById\("fhReviewAlert"\)/);
+  assert.doesNotMatch(inlineScript, /const fhReviewAlert = document\.getElementById\("exclusionAlert"\)/);
+  assert.match(inlineScript, /\["exclusionAlert", "fhReviewAlert", "ldlFhAlert"/);
+});
+
+test("ASCVD subtype prompt styling is defined once", () => {
+  assert.equal((html.match(/\.ascvd-subtype-prompt \{/g) || []).length, 1);
+});
+
+
+test("SG-FRS scoring is a pure helper that uses only its supplied state and score data", () => {
+  const { functions } = loadFunctions(["calculateSgFrsAssessment"]);
+  const data = loadScoreData();
+  const inputState = {
+    sex: "male", ethnicity: "Chinese", ageIdx: 0, tcIdx: 4, hdlIdx: 0,
+    smoker: "non-smoker", bpTx: "untreated", sbpIdx: 0
+  };
+  const result = functions.calculateSgFrsAssessment(inputState, data);
+  assert.equal(result.scoreReady, true);
+  assert.equal(result.agePts, data.male.agePoints[0]);
+  assert.equal(result.tcPts, data.male.tcPoints[4][data.ageStratumMap[0]]);
+  assert.equal(result.totalPts, result.agePts + result.tcPts + result.hdlPts + result.smokePts + result.sbpPts);
+  assert.equal(result.riskStr, data.male.riskTable[String(Math.max(data.male.minPoints, Math.min(data.male.maxPoints, result.totalPts)))].Chinese);
+  assert.doesNotMatch(extractFunction("calculateSgFrsAssessment"), /\bstate\.|SG_FRS_2023_DATA/);
+});
+
+test("manual and calculator CrCl are invalidated when patient demographics or renal inputs change", () => {
+  for (const source of ["manual", "calculator"]) {
+    const elements = {
+      crclInput: { value: "48" },
+      crclError: { classList: { remove() {} } },
+      crclStaleNotice: { hidden: true }
+    };
+    const state = { crcl: 48, crclBand: "30to59", crclSource: source };
+    let calculations = 0, renders = 0;
+    const { functions } = loadFunctions(["invalidateAppliedCrclForCalculatorChange"], {
+      state,
+      document: { getElementById: (id) => elements[id] },
+      calculateCockcroftGault: () => { calculations += 1; },
+      render: () => { renders += 1; }
+    });
+    functions.invalidateAppliedCrclForCalculatorChange();
+    assert.equal(state.crcl, null);
+    assert.equal(state.crclBand, null);
+    assert.equal(state.crclSource, null);
+    assert.equal(elements.crclInput.value, "");
+    assert.equal(elements.crclStaleNotice.hidden, false);
+    assert.equal(calculations, 1);
+    assert.equal(renders, 1);
+  }
+  assert.match(inlineScript, /sharedCurrentAge[\s\S]*?invalidateAppliedCrclForCalculatorChange/);
+  assert.match(inlineScript, /\["cgWeight", "cgScr"\]\.forEach/);
+  assert.match(inlineScript, /if \(key === "sex"\)[\s\S]*?invalidateAppliedCrclForCalculatorChange\(\)/);
+});
+
+test("FH expanded state is resolved by one shared helper for rendering and progressive disclosure", () => {
+  const elements = {
+    ldlInput: { value: "6.2" },
+    fhUntreatedLdl: { value: "" },
+    fhHistoricalUntreated: { checked: false }
+  };
+  const globals = {
+    state: { excl: { fh: false } },
+    ldlTreatmentStatus: "treated",
+    fhManualOverride: null,
+    fhExpanded: false,
+    document: { getElementById: (id) => elements[id] }
+  };
+  const { functions, context } = loadFunctions(["resolveFhExpanded", "syncFhExpandedState"], globals);
+  assert.equal(functions.syncFhExpandedState(), true);
+  context.fhManualOverride = false;
+  assert.equal(functions.syncFhExpandedState(), false);
+  context.fhManualOverride = null;
+  elements.ldlInput.value = "2.0";
+  elements.fhUntreatedLdl.value = "5.8";
+  elements.fhHistoricalUntreated.checked = true;
+  assert.equal(functions.syncFhExpandedState(), true);
+  assert.match(inlineScript, /function updateProgressiveDisclosure[\s\S]*?syncFhExpandedState\(\)/);
+  assert.match(inlineScript, /function renderUnsafe[\s\S]*?syncFhExpandedState\(\)/);
+});
+
+test("ezetimibe monotherapy is distinct from no lipid-lowering therapy and follows ACE intolerance safeguards", () => {
+  const start = inlineScript.indexOf('if (statin === "none")');
+  const end = inlineScript.indexOf('\n    if (!Number.isFinite(currentDose))', start);
+  const branch = inlineScript.slice(start, end);
+  assert.match(branch, /if \(ezetimibe\)/);
+  assert.match(branch, /Ezetimibe monotherapy is recorded/);
+  assert.match(branch, /at least two different statins/);
+  assert.match(branch, /non-daily atorvastatin \/ rosuvastatin/);
+  assert.match(branch, /ACE-supported alternative/);
+  assert.match(branch, /Current therapy is recorded as no lipid-lowering medication/);
+});
+
+test("rosuvastatin dose options remain available when CrCl is unassessed and enforce known renal boundaries", () => {
+  assert.match(inlineScript, /ACE Table 1 lists rosuvastatin 20–40 mg daily as high-intensity/);
+  assert.match(inlineScript, /maintain routinely up to 20 mg/);
+  assert.match(inlineScript, /doses above 20 mg require caution and specialist-led individualisation/);
+  assert.ok(inlineScript.includes('rosuvastatin:["20 mg once daily","40 mg once daily (high-intensity)'));
+  assert.match(inlineScript, /const pitavaBelow15 = crclValid && compareFractionToInteger\(crclExact, 15\) < 0[\s\S]*?const pitavaRenalDoseBand = pitava && !pitavaBelow15 && pitavaAtOrBelow60/);
+  assert.match(inlineScript, /doseCard\.hidden = !drug/);
+  assert.doesNotMatch(inlineScript, /rosu && crclValid && state\.crclBand === "lt30"[^;]*doseCard\.hidden/);
+  assert.match(inlineScript, /CrCl not entered: dose options remain available without applying renal restrictions/);
+  assert.match(inlineScript, /No rosuvastatin dose options are offered/);
+  assert.match(inlineScript, /CrCl is a clinical safety prompt, not a treatment gate/);
+  assert.doesNotMatch(inlineScript, /renalAssessmentRequired/);
+  assert.match(inlineScript, /const maxima = \{[^}]*rosuvastatin: 40/);
+});
+
+test("workflow navigation and body banners use one linear numbering sequence", () => {
+  const nav = html.slice(html.indexOf('<nav class="workflow-nav"'), html.indexOf("</nav>"));
+  const navSteps = [...nav.matchAll(/>([1-7]) ·/g)].map((match) => Number(match[1]));
+  assert.deepEqual(navSteps, [1, 2, 3, 4, 5, 6, 7]);
+  const bannerSteps = [...html.matchAll(/class="section-banner"[^>]*>Step ([1-7]):/g)].map((match) => Number(match[1]));
+  assert.deepEqual(bannerSteps, [1, 2, 3, 4, 5, 6, 7]);
+  assert.doesNotMatch(html, /Step 0A:|Step 0:|Step 1: SG-FRS/);
+});
+
+test("hidden interaction select does not reserve an empty desktop grid column; redundant ASCVD note removed", () => {
+  assert.match(html, /\.med-check-grid \{ display:grid; grid-template-columns: minmax\(0, 1fr\)/);
+  assert.match(html, /<div hidden>\s*<select id="interactionStatin"/);
+  assert.doesNotMatch(html, /id="ascvdPartANote"/);
+  assert.doesNotMatch(inlineScript, /ascvdPartANote/);
+});
+
+
+test("rosuvastatin dose selector remains available when CrCl is unassessed", () => {
+  assert.match(inlineScript, /CrCl not entered: dose options remain available without applying renal restrictions/);
+  assert.match(inlineScript, /doseSelect\.disabled = Boolean\(drug && \(interactionRule\.blocked \|\| doses\.length === 0\)\)/);
+  assert.match(inlineScript, /CrCl 30–59 mL\/min has a maximum dose of 20 mg\/day/);
+  assert.match(inlineScript, /CrCl &lt;30 mL\/min is contraindicated/);
+});
+
+test("proposed rosuvastatin retains unassessed options and enforces known renal contraindication and dose cap", () => {
+  assert.match(inlineScript, /const pitavaBelow15 = crclValid && compareFractionToInteger\(crclExact, 15\) < 0[\s\S]*?const pitavaRenalDoseBand = pitava && !pitavaBelow15 && pitavaAtOrBelow60/);
+  assert.doesNotMatch(inlineScript, /renalBlocked/);
+  assert.match(inlineScript, /if \(rosu && crclValid && state\.crclBand === "lt30"\)/);
+  assert.match(inlineScript, /else if \(rosu && crclValid && state\.crclBand === "30to59"\)/);
+  assert.match(inlineScript, /CrCl not entered: dose options remain available without applying renal restrictions/);
+  assert.match(inlineScript, /CrCl &lt;30 mL\/min — ACE Supplement 1 lists rosuvastatin as contraindicated[\s\S]*?No rosuvastatin dose options are offered/);
+  assert.match(inlineScript, /CrCl 30–59 mL\/min — ACE Supplement 1 advises not to use doses above 20 mg\/day/);
+  assert.match(inlineScript, /state\.crclBand === "30to59"[\s\S]*?Number\.parseFloat\(dose\) <= 20/);
+  assert.doesNotMatch(inlineScript, /Renal assessment needed:<\/strong> Enter or calculate CrCl before assessing rosuvastatin dose optimisation/);
+});
+
+test("current rosuvastatin regimen exposes CrCl and flags doses above 20 mg when renal status is unknown", () => {
+  const currentCard = html.indexOf('id="currentTherapyCard"');
+  const crclHost = html.indexOf('id="crclHostStatin"');
+  const decisionCard = html.indexOf('id="ldlDecisionCard"');
+  const optionsCard = html.indexOf('id="treatmentOptionsCard"');
+  const safetyCard = html.indexOf('id="medicationSafetyCard"');
+  assert.ok(currentCard < crclHost && crclHost < decisionCard, "CrCl host must be available beside the current regimen, not nested in a conditionally hidden card");
+  assert.ok(optionsCard < safetyCard && !html.slice(optionsCard, safetyCard).includes('id="crclHostStatin"'));
+  assert.match(inlineScript, /const current = document\.getElementById\("currentStatin"\)\?\.value \|\| ""/);
+  assert.match(inlineScript, /const context = dialysisDependent \? "" : proposedNeedsCrcl \? "proposed-statin"/);
+  assert.match(inlineScript, /Current rosuvastatin regimen \(" \+ doseLabel \+ "\): renal eligibility is unverified/);
+  assert.match(inlineScript, /current dose remains displayed for clinician review without applying a renal restriction/);
+  assert.match(inlineScript, /Known CKD with current rosuvastatin:[\s\S]*?Dose options remain available at clinician discretion/);
+  assert.doesNotMatch(inlineScript, /Confirm CrCl ≥60 mL\/min before continuing a dose above 20 mg\/day/);
+});
+
+test("proposed statin CrCl takes priority before dose selection; TG context remains available otherwise", () => {
+  assert.match(inlineScript, /const context = dialysisDependent \? "" : proposedNeedsCrcl \? "proposed-statin"/);
+  assert.match(inlineScript, /tg >= 0 && tgStartFibrate && tgSecondaryReviewed/);
+  assert.ok(html.indexOf('id="crclHostStatin"') < html.indexOf('id="crclHostTg"'));
+  assert.ok(html.indexOf('id="crclHostProposedStatin"') < html.indexOf('id="treatmentDoseCard"'), "proposed CrCl must render before dose options");
+  assert.match(inlineScript, /proposedNeedsCrcl = renalRelevantStatins\.has\(drug\)/);
+  assert.match(inlineScript, /classList\.toggle\("open", !valid && \(context === "tg" \|\| context === "proposed-statin"\)\)/);
+  assert.match(inlineScript, /const hostId = context === "proposed-statin" \? "crclHostProposedStatin"/);
+  assert.match(html, /id="tgStartFibrate"/);
+});
+
+test("known CrCl below 30 contraindication prevents routine rosuvastatin titration", () => {
+  const elements = {
+    currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true },
+    ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    currentStatin: { value: "rosuvastatin" }, currentStatinDose: { value: "5 mg" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+    currentTherapyPrompt: { textContent: "" }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
+    state: { crclBand: "lt30" }, document: { getElementById: id => elements[id] }
+  });
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
+  assert.match(elements.ldlDecisionOutput.innerHTML, /Rosuvastatin is contraindicated at CrCl &lt;30 mL\/min/);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /Do not increase rosuvastatin/);
+  assert.doesNotMatch(elements.treatmentStrategyOutput.innerHTML, /titrating rosuvastatin to 20 mg/i);
+  assert.equal(elements.treatmentOptionsCard.hidden, false, "the alternative-treatment review remains available");
+});
+
+test("current rosuvastatin 5 mg can be assessed without CrCl", () => {
+  const elements = {
+    ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    currentTherapyCard: { hidden: true }, treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    currentStatin: { value: "rosuvastatin" }, currentStatinDose: { value: "5 mg" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false }, currentTherapyPrompt: { textContent: "" }
+  };
+  const globals = {
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate", state: { crclBand: null },
+    document: { getElementById: (id) => elements[id] }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
+  functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /titrating rosuvastatin to 20 mg once daily/i);
+  assert.doesNotMatch(elements.ldlDecisionOutput.innerHTML, /Renal assessment needed|CrCl required|enter or calculate CrCl/i);
+});
+
+
+test("FH/DLCN review prompt cannot overwrite the ACE Figure 1 exclusion routing notice", () => {
+  assert.match(html, /id="exclusionAlert"/);
+  assert.match(html, /id="fhReviewAlert" role="status"/);
+  assert.match(inlineScript, /const fhReviewAlert = document\.getElementById\("fhReviewAlert"\)/);
+});
+
+test("statin dose parsing uses parseFloat for decimal dose strings", () => {
+  assert.match(inlineScript, /const currentDose = Number\.parseFloat\(doseText,?\s*\)/);
+  assert.doesNotMatch(inlineScript, /Number\.parseInt\(doseText/);
+});
+
+test("gemfibrozil raises a high-risk advisory without blanket-blocking non-rosuvastatin review", () => {
+  const objectValue = (name) => {
+    const marker = "const " + name + " =";
+    const start = inlineScript.indexOf(marker);
+    const open = inlineScript.indexOf("{", start);
+    const end = findBalancedBlock(inlineScript, open);
+    return vm.runInNewContext("(" + inlineScript.slice(open, end) + ")");
+  };
+  const arrayValue = (name) => {
+    const marker = "const " + name + " = new Set(";
+    const start = inlineScript.indexOf(marker);
+    const open = inlineScript.indexOf("[", start);
+    const end = findBalancedBlock(inlineScript, open);
+    return new Set(vm.runInNewContext("(" + inlineScript.slice(open, end) + ")"));
+  };
+  const { functions } = loadFunctions(["getStatinInteractionDoseRule"], {
+    ACE_STATIN_DOSE_RULES: objectValue("ACE_STATIN_DOSE_RULES"),
+    ACE_STATIN_AVOID_PAIRS: arrayValue("ACE_STATIN_AVOID_PAIRS")
+  });
+  assert.equal(functions.getStatinInteractionDoseRule("atorvastatin", ["gemfibrozil"]).blocked, false);
+  assert.match(inlineScript, /HIGH-RISK INTERACTION — avoid combining gemfibrozil with this statin where possible/);
+  assert.match(inlineScript, /Dose options remain visible for clinical review only/);
+  assert.equal(functions.getStatinInteractionDoseRule("simvastatin", ["clarithromycin"]).blocked, true);
+});
+
+test("Reset clears dynamically populated current statin dose options and hides the dose wrapper", () => {
+  const resetStart = inlineScript.indexOf('document.getElementById("resetBtn").addEventListener("click"');
+  const resetEnd = inlineScript.indexOf('document.getElementById("copyBtn").addEventListener("click"', resetStart);
+  const resetSource = inlineScript.slice(resetStart, resetEnd);
+  assert.ok(resetSource.includes('document.getElementById("currentStatinDose").innerHTML = \'<option value="">Select dose…</option>\';'));
+  assert.match(resetSource, /currentStatinDoseWrap"\)\.hidden = true/);
+});
+
+test("concomitant medicine checkbox group uses fieldset and legend semantics", () => {
+  assert.match(html, /<fieldset class="medication-options" id="interactionMedicines">/);
+  assert.ok(html.includes('<legend class="mini-lbl">Concomitant medicines (select all that apply)</legend>'));
+  assert.doesNotMatch(html, /<label class="mini-lbl" for="interactionMedicines">/);
+});
+
+
+test("treatment dose selection is cleared when a rebuilt option list no longer contains the prior dose", () => {
+  const doseRebuildStart = inlineScript.indexOf('const doseMarkup =');
+  const doseRebuildEnd = inlineScript.indexOf('let renalHtml =', doseRebuildStart);
+  const doseRebuild = inlineScript.slice(doseRebuildStart, doseRebuildEnd);
+  assert.match(doseRebuild, /if \(doses\.includes\(priorDose\)\)\s*\{\s*doseSelect\.value = priorDose;\s*\}\s*else\s*\{\s*doseSelect\.value = "";\s*\}/);
+  assert.match(doseRebuild, /else if \(!doses\.includes\(priorDose\)\)\s*\{[\s\S]*?doseSelect\.value = "";\s*\}/);
+});
+
+
+test("confirmed FH selection resolves pathway state before branching and preserves the viewport", () => {
+  const pendingDeclaration = inlineScript.indexOf("const fhAssessmentPending = isFhAssessmentPending(possibleOrHigherFH);");
+  const fhBranch = inlineScript.indexOf("} else if (isFH) {");
+  assert.ok(pendingDeclaration >= 0 && pendingDeclaration < fhBranch,
+    "fhAssessmentPending must be initialised before the confirmed/suspected FH branch reads it");
+  assert.match(inlineScript, /function renderPreservingViewport\(anchor\)[\s\S]*?window\.scrollBy\(\{ top: delta, left: 0, behavior: "instant" \}\)/);
+  assert.match(inlineScript, /renderPreservingViewport\(anchor\)/);
+  assert.match(inlineScript, /renderPreservingViewport\(event\.target\.closest\("\.card"\) \|\| event\.target\)/);
+  assert.match(inlineScript, /fhAssessmentStatus"\)\.value = e\.target\.checked \? "diagnosed" : "pending"/);
+  assert.match(inlineScript, /fhExclusionControl\) fhExclusionControl\.checked = state\.excl\.fh/);
+});
+
+test("confirmed FH with current LDL-C 5.0 mmol/L does not show an empty FH alert", () => {
+  const classes = new Set();
+  const fields = {
+    ldlFhAlert: { innerHTML: "", classList: { remove: name => classes.delete(name), add: name => classes.add(name) } },
+    fhUntreatedLdl: { value: "" },
+    fhHistoricalGacVerified: { checked: false },
+    ldlInput: { value: "5.0" },
+    fhHistoricalUntreated: { checked: false },
+    exclFh: { checked: true }
+  };
+  const { functions } = loadFunctions(["formatClinicalNumber", "updateLdlFhAlert"], {
+    document: { getElementById: id => fields[id] },
+    ldlTreatmentStatus: "untreated"
+  });
+  functions.updateLdlFhAlert(5.0);
+  assert.equal(fields.ldlFhAlert.innerHTML, "");
+  assert.equal(classes.has("show"), false);
+});
+
+
+test("theme defaults to system appearance and supports explicit light and dark overrides", () => {
+  const { functions } = loadFunctions(["resolveThemeAppearance"]);
+  assert.equal(functions.resolveThemeAppearance("system", true), "dark");
+  assert.equal(functions.resolveThemeAppearance("system", false), "light");
+  assert.equal(functions.resolveThemeAppearance("light", true), "light");
+  assert.equal(functions.resolveThemeAppearance("dark", false), "dark");
+  assert.match(html, /localStorage\.getItem\("sgfrs_theme_preference"\)/);
+  assert.match(html, /prefers-color-scheme: dark/);
+  assert.match(html, /id="themeToggleBtn"/);
+  assert.match(html, /localStorage\.setItem\("sgfrs_theme_preference", mode\)/);
+  assert.match(html, /media\.addEventListener\("change", onSystemChange\)/);
+});
+
+
+// Preview deployment regression coverage
+test("v1.9 preview literal getElementById references resolve to preview DOM elements", () => {
+  const previewScript = [...preview19Html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    .find(match => match[2].includes("const SG_FRS_2023_DATA"))?.[2];
+  assert.ok(previewScript, "v1.9 preview application script must exist");
+  const pageIds = new Set([...preview19Html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]));
+  const referencedIds = new Set([...previewScript.matchAll(/getElementById\(["']([^"']+)["']\)/g)].map(match => match[1]));
+  const dynamicIds = new Set(["calculationErrorBanner"]);
+  const missing = [...referencedIds].filter(id => !pageIds.has(id) && !dynamicIds.has(id));
+  assert.deepEqual(missing, []);
+});
+
+
+test("v1.9 development preview is isolated from the released application", () => {
+  assert.match(preview19Html, /const APP_VERSION = "v1\.9-dev PREVIEW"/);
+  assert.match(preview19Html, /<div class="subtitle">v1\.9-dev PREVIEW/);
+  assert.match(preview19Html, /Independent, unofficial clinical decision-support tool/);
+  assert.match(preview19Html, /<meta name="robots" content="noindex, nofollow"/);
+  assert.match(preview19Sw, /const CACHE_NAME = "sg-frs-preview-v1\.9-24"/);
+  assert.match(preview19Manifest.description, /Development preview only/);
+  assert.match(preview19Manifest.scope, /^\.\//);
+  assert.ok(html.includes('const APP_VERSION = "v1.9.4"'));
+});
+
+
+test("v1.9 preview uses treatment-aware LDL-first FH routing", () => {
+  const conditions = preview19Html.indexOf('id="screeningCard"');
+  const ldl = preview19Html.indexOf('id="ldlCard"');
+  const fh = preview19Html.indexOf('id="severeLdlCard"');
+  const sgfrs = preview19Html.indexOf('id="partABanner"');
+  const recommendation = preview19Html.indexOf('id="rxCard"');
+  const currentTherapy = preview19Html.indexOf('id="currentTherapyCard"');
+  assert.ok(conditions < ldl && ldl < fh && fh < sgfrs && sgfrs < recommendation && recommendation < currentTherapy);
+  assert.doesNotMatch(preview19Html, /id="openUntreatedLdlBtn"/);
+  assert.match(preview19Html, /previousLdlPanel\) previousLdlPanel\.hidden = !\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\)/);
+  assert.match(preview19Html, /const currentUntreatedSevere = ldlTreatmentStatus === "untreated"/);
+  assert.match(preview19Html, /const untreated = historicalValue !== null/);
+  assert.match(preview19Html, /therapyCard\.hidden = ldlTreatmentStatus !== "treated"/);
+  assert.doesNotMatch(preview19Html, /ascvdPartANote/);
+});
+
+
+test("workflow jump navigation accounts for the live sticky-header height", () => {
+  assert.match(html, /html \{ scroll-padding-top: var\(--sticky-header-offset, 220px\); \}/);
+  assert.match(inlineScript, /const syncStickyHeaderOffset = \(\) => \{[\s\S]*?getBoundingClientRect\(\)\.height[\s\S]*?setProperty\("--sticky-header-offset"/);
+  assert.match(inlineScript, /new ResizeObserver\(syncStickyHeaderOffset\)\.observe\(stickyHeader\)/);
+  assert.match(inlineScript, /window\.addEventListener\("resize", syncStickyHeaderOffset/);
+});
+
+
+test("v1.9 preview keeps CrCl available for existing rosuvastatin and checks its current dose", () => {
+  const previewScript = [...preview19Html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    .find(match => match[2].includes("const SG_FRS_2023_DATA"))?.[2];
+  assert.ok(previewScript, "v1.9 preview application script must exist");
+  assert.match(previewScript, /const interactionDrug = drug \|\| \(hasCurrentRegimenStatin \? currentRegimenStatin : ""\)/);
+  assert.match(previewScript, /renalBox\.hidden = !drug && !hasCurrentRegimenStatin/);
+  assert.match(previewScript, /Current rosuvastatin regimen/);
+  assert.match(previewScript, /Current pitavastatin regimen/);
+  assert.match(previewScript, /Current lovastatin regimen/);
+  assert.match(previewScript, /CrCl is &lt;30 mL\/min/);
+  assert.match(previewScript, /CrCl 30–59 mL\/min, do not exceed 20 mg\/day/);
+});
+
+
+test("v1.9 preview groups recommendations and medication safety in one progressive workflow panel", () => {
+  assert.match(preview19Html, /id="clinicalWorkflowPanel" hidden aria-label="Clinical recommendation and medication safety"/);
+  assert.match(preview19Html, /workflow-panel-heading">Clinical recommendation &amp; treatment plan/);
+  assert.match(preview19Html, /<a href="#clinicalWorkflowPanel" id="workflowPlanJump">6 · Plan &amp; safety<\/a>/);
+  const previewScript = [...preview19Html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    .find(match => match[2].includes("const SG_FRS_2023_DATA"))?.[2];
+  assert.match(previewScript, /function updateClinicalWorkflowPanelVisibility\(\)/);
+  assert.match(previewScript, /panel\.hidden = !hasVisibleSection/);
+});
+
+
+
+test("current app places MOH GAC prompt with the recommendation and keeps the panel visible for it", () => {
+  assert.ok(html.indexOf('workflow-panel-intro') < html.indexOf('id="ldlFhAlert"'));
+  assert.ok(html.indexOf('id="fhHistoricalGacVerified"') < html.indexOf('id="ldlFhAlert"'));
+  assert.ok(inlineScript.includes("const hasVisibleCard = Array.from(panel.children)"));
+  assert.ok(inlineScript.includes('const hasVisibleGacPrompt = Boolean(document.getElementById("ldlFhAlert")?.classList.contains("show"))'));
+  assert.ok(inlineScript.includes("panel.hidden = !(hasVisibleCard || hasVisibleGacPrompt)"));
+});
+
+test("v1.9 preview places detailed clinical recommendations after medication and dose options", () => {
+  const rx = preview19Html.indexOf('id="rxCard"');
+  const target = preview19Html.indexOf('id="rxTarget"', rx);
+  const top = preview19Html.indexOf('id="clinicalRecommendationTop"', rx);
+  const dose = preview19Html.indexOf('id="treatmentDoseCard"');
+  const bottom = preview19Html.indexOf('id="clinicalRecommendationBottom"');
+  const tg = preview19Html.indexOf('id="triglycerideCard"');
+  assert.ok(rx >= 0 && target > rx && top > target);
+  assert.ok(dose > top && bottom > dose && tg > bottom);
+  assert.doesNotMatch(preview19Html, /id="rxBullets"/);
+  assert.match(preview19Html, /OPTIONAL · SEPARATE COMPONENT[\s\S]*?<h2>Triglyceride assessment<\/h2>/);
+  assert.match(preview19Html, /7 · TG \(optional\)/);
+  const previewScript = [...preview19Html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    .find(match => match[2].includes("const SG_FRS_2023_DATA"))?.[2];
+  assert.match(previewScript, /const recommendationReady = Boolean\(state\.excl\.ascvd \|\| isFH \|\| state\.excl\.dm/);
+  assert.match(previewScript, /topRecommendations\.hidden = true/);
+  assert.match(previewScript, /bottomRecommendations\.hidden = !recommendationReady/);
+  assert.doesNotMatch(previewScript, /bullets\.push\(renal\.html\)/);
+  assert.doesNotMatch(previewScript, /rosuvastatin-specific limits are shown above/);
+});
+
+
+// Release-specific assertions must track the APP_VERSION declared by the candidate HTML.
+test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance", () => {
+  const status = html.indexOf('id="ldlTreatmentStatus"');
+  const statusGroup = html.indexOf('id="ldlTreatmentStatusGroup"', status);
+  const historical = html.indexOf('id="previousUntreatedLdlPanel"');
+  const fhBanner = html.indexOf('id="fhScreenBanner"', status);
+  assert.ok(status >= 0 && statusGroup > status && historical > statusGroup && historical < fhBanner);
+  assert.match(inlineScript, /previousLdlPanel\.hidden = !\(\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\) \|\| fhExpanded\)/);
+  assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
+  assert.match(html, /const APP_VERSION = "v1\.9\.4"/);
+  assert.match(sw, /sg-frs-2023-v40/);
+});
+
+
+test("v1.9.4 has one gated historical LDL control set and no historical checkboxes beside current LDL", () => {
+  for (const id of ["fhUntreatedLdl", "fhHistoricalUntreated", "fhHistoricalGacVerified", "previousUntreatedLdlPanel"]) {
+    assert.equal((html.match(new RegExp('id="' + id + '"', "g")) || []).length, 1, id + " must appear exactly once");
+  }
+  const ldlCardStart = html.indexOf('id="ldlCard"');
+  const statusStart = html.indexOf('id="ldlTreatmentStatus"');
+  const historicalStart = html.indexOf('id="previousUntreatedLdlPanel"');
+  const currentInput = html.indexOf('id="ldlInput"', ldlCardStart);
+  const currentInputEnd = html.indexOf('id="ldlError"', currentInput);
+  assert.ok(currentInput >= 0 && currentInputEnd > currentInput && currentInputEnd < statusStart);
+  const currentEntry = html.slice(currentInput, statusStart);
+  assert.ok(!currentEntry.includes('fhHistoricalUntreated'));
+  assert.ok(!currentEntry.includes('fhHistoricalGacVerified'));
+  assert.ok(historicalStart > statusStart);
+});
+
+test("v1.9.4 does not display default SG-FRS component points before the full score is ready", () => {
+  for (const id of ["agePtsPill", "tcPtsPill", "hdlPtsPill", "smokePtsPill", "sbpPtsPill"]) {
+    const match = html.match(new RegExp('<span class="pt-pill" id="' + id + '">([^<]*)</span>'));
+    assert.ok(match, id + " must exist");
+    assert.equal(match[1], "—", id + " must start neutral");
+  }
+  assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
+  assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
+  assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
+  assert.match(sw, /sg-frs-2023-v40/);
+});
+
+
+test("browser and installed-app icons use raster assets generated from the canonical SVG artwork", () => {
+  assert.ok(html.includes('rel="icon" href="./favicon.ico?v=1.9.11"'));
+  assert.ok(html.includes('rel="icon" type="image/svg+xml" href="./favicon.svg?v=1.9.11" sizes="any"'));
+  assert.ok(html.indexOf('rel="icon" type="image/svg+xml"') < html.indexOf('rel="icon" href="./favicon.ico'));
+  assert.ok(html.includes('href="./favicon-48.png?v=1.9.11"'));
+  assert.ok(html.includes('rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1.9.11"'));
+  assert.ok(html.includes("social-preview.png?v=1.9.11"));
+  assert.ok(html.includes('<link rel="manifest" href="./manifest.json?v=1.9.11" />'));
+  assert.match(deployWorkflow, /uses: actions\/setup-node@v5[\s\S]*node-version: 24/);
+  assert.match(deployWorkflow, /name: Run regression tests[\s\S]*node --test tests\/\*\.test\.mjs/);
+  assert.ok(deployWorkflow.indexOf("Run regression tests") < deployWorkflow.indexOf("Prepare static site"));
+  assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.11");
+  assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.11");
+  assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.11");
+  assert.match(sw, /sg-frs-2023-v40/);
+  assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
+  assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
+});
+
+
+test("current-regimen optimiser respects ACE interaction caps, avoid advice and non-cap cautions", () => {
+  function runCase({ statin, dose, medicines = [], maxDoseMg = null, blocked = false, notes = [], ezetimibe = false, treatmentPill = "Moderate intensity", crcl = 90, crclBand = "ge60" }) {
+    const elements = {
+      ldlDecisionCard: { hidden: true },
+      ldlDecisionOutput: { innerHTML: "" },
+      ldlDecisionPill: { textContent: "" },
+      currentTherapyCard: { hidden: true },
+      currentStatin: { value: statin },
+      currentStatinDose: { value: dose + " mg" },
+      currentEzetimibe: { checked: ezetimibe },
+      currentHighIntensityNotTolerated: { checked: false },
+      currentTherapyPrompt: { textContent: "" },
+      treatmentOptionsCard: { hidden: true },
+      treatmentStrategyOutput: { innerHTML: "" }
+    };
+    const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+      document: {
+        getElementById: (id) => elements[id] || { value: "", checked: false, hidden: false, innerHTML: "", textContent: "" },
+        querySelectorAll: (selector) => selector === "#interactionMedicines input:checked" ? medicines.map((value) => ({ value })) : []
+      },
+      state: { crclBand, crcl },
+      ldlTreatmentStatus: "treated",
+      currentTherapyDuration: "adequate",
+      getStatinInteractionDoseRule: () => ({ blocked, maxDoseMg, notes })
+    });
+    functions.updateLdlTreatmentDecision(4.2, 2.6, "SG-FRS 10–20%", false, treatmentPill);
+    return elements;
+  }
+
+  const lovastatinAt20 = runCase({
+    statin: "lovastatin",
+    dose: 20,
+    medicines: ["amlodipine"],
+    notes: ["Monitor signs and symptoms of myopathy; consider limiting lovastatin to 20 mg daily."]
+  });
+  assert.match(lovastatinAt20.ldlDecisionOutput.innerHTML, /consider limiting lovastatin to 20 mg daily/i);
+  assert.match(lovastatinAt20.ldlDecisionOutput.innerHTML, /not a formal dose cap/i);
+  assert.match(lovastatinAt20.treatmentStrategyOutput.innerHTML, /alternative statin or add-on therapy/i);
+
+  const lovastatinAt10 = runCase({
+    statin: "lovastatin",
+    dose: 10,
+    medicines: ["amlodipine"],
+    notes: ["Monitor signs and symptoms of myopathy; consider limiting lovastatin to 20 mg daily."]
+  });
+  assert.match(lovastatinAt10.treatmentStrategyOutput.innerHTML, /increasing lovastatin from 10 mg to 20 mg/i);
+  const atorvastatinWithVerapamil = runCase({
+    statin: "atorvastatin",
+    dose: 20,
+    medicines: ["verapamil"],
+    notes: ["Consider lower doses of atorvastatin and monitor for myopathy."]
+  });
+  assert.match(atorvastatinWithVerapamil.ldlDecisionOutput.innerHTML, /ACE interaction caution/i);
+  assert.match(atorvastatinWithVerapamil.treatmentStrategyOutput.innerHTML, /Review the selected interaction/i);
+
+  const atorvastatinWithGemfibrozil = runCase({
+    statin: "atorvastatin",
+    dose: 20,
+    medicines: ["gemfibrozil"],
+    notes: ["Avoid the combination where possible; if gemfibrozil is essential, rosuvastatin 10 mg daily may be considered."]
+  });
+  assert.match(atorvastatinWithGemfibrozil.ldlDecisionOutput.innerHTML, /advises avoiding this combination where possible/i);
+  assert.match(atorvastatinWithGemfibrozil.treatmentStrategyOutput.innerHTML, /alternative statin or add-on therapy/i);
+
+
+  const simvastatinAt20WithEzetimibe = runCase({
+    statin: "simvastatin",
+    dose: 20,
+    ezetimibe: true
+  });
+  assert.match(simvastatinAt20WithEzetimibe.ldlDecisionOutput.innerHTML, /ACE conditional caution/i);
+  assert.match(simvastatinAt20WithEzetimibe.ldlDecisionOutput.innerHTML, /eGFR is not captured here/i);
+  assert.match(simvastatinAt20WithEzetimibe.ldlDecisionOutput.innerHTML, /not a hard dose cap/i);
+  assert.match(simvastatinAt20WithEzetimibe.treatmentStrategyOutput.innerHTML, /Confirm eGFR/i);
+  assert.doesNotMatch(simvastatinAt20WithEzetimibe.treatmentStrategyOutput.innerHTML, /increase simvastatin/i);
+
+  const simvastatinAt10WithEzetimibe = runCase({
+    statin: "simvastatin",
+    dose: 10,
+    ezetimibe: true
+  });
+  assert.match(simvastatinAt10WithEzetimibe.treatmentStrategyOutput.innerHTML, /Ezetimibe is already in use.*optimising the current statin to the maximally tolerated/i);
+
+  const simvastatinAt20 = runCase({
+    statin: "simvastatin",
+    dose: 20,
+    medicines: ["amlodipine"],
+    maxDoseMg: 20,
+    notes: ["Do not exceed simvastatin 20 mg daily with amlodipine."]
+  });
+  assert.match(simvastatinAt20.treatmentStrategyOutput.innerHTML, /ezetimibe/i);
+  assert.doesNotMatch(simvastatinAt20.treatmentStrategyOutput.innerHTML, /increase simvastatin/i);
+
+  const simvastatinAt40 = runCase({
+    statin: "simvastatin",
+    dose: 40,
+    medicines: ["amlodipine"],
+    maxDoseMg: 20,
+    notes: ["Do not exceed simvastatin 20 mg daily with amlodipine."]
+  });
+  assert.match(simvastatinAt40.ldlDecisionOutput.innerHTML, /exceeds an ACE interaction-specific maximum of 20 mg\/day/i);
+
+  const blockedCombination = runCase({
+    statin: "simvastatin",
+    dose: 20,
+    medicines: ["clarithromycin"],
+    blocked: true,
+    notes: ["Avoid concomitant use; temporarily withhold simvastatin while clarithromycin is used."]
+  });
+  assert.match(blockedCombination.ldlDecisionOutput.innerHTML, /ACE interaction review required/i);
+
+  const highIntensityRosuvastatinCapped = runCase({
+    statin: "rosuvastatin",
+    dose: 5,
+    medicines: ["gemfibrozil"],
+    maxDoseMg: 10,
+    notes: ["Avoid the combination where possible; if gemfibrozil is essential, rosuvastatin 10 mg daily may be considered."],
+    treatmentPill: "High-intensity statin"
+  });
+  assert.match(highIntensityRosuvastatinCapped.treatmentStrategyOutput.innerHTML, /alternative high-intensity statin/i);
+  assert.doesNotMatch(highIntensityRosuvastatinCapped.treatmentStrategyOutput.innerHTML, /rosuvastatin to 20 mg/i);
+  const pravastatinAt10 = runCase({ statin: "pravastatin", dose: 10 });
+  assert.match(pravastatinAt10.treatmentStrategyOutput.innerHTML, /increasing pravastatin from 10 mg to 40 mg/i);
+  assert.doesNotMatch(pravastatinAt10.treatmentStrategyOutput.innerHTML, /20 mg/i);
+
+  const pravastatinAt40 = runCase({ statin: "pravastatin", dose: 40 });
+  assert.match(pravastatinAt40.treatmentStrategyOutput.innerHTML, /ezetimibe/i);
+  assert.doesNotMatch(pravastatinAt40.treatmentStrategyOutput.innerHTML, /pravastatin to 80 mg/i);
+
+  const pitavastatinAt4Crcl30 = runCase({
+    statin: "pitavastatin",
+    dose: 4,
+    crcl: 30,
+    crclBand: "30to59"
+  });
+  assert.match(pitavastatinAt4Crcl30.ldlDecisionOutput.innerHTML, /pitavastatin dose exceeds the ACE renal maximum/i);
+  assert.match(pitavastatinAt4Crcl30.treatmentStrategyOutput.innerHTML, /above 2 mg\/day at this CrCl/i);
+
+  const pitavastatinAt1Crcl60 = runCase({
+    statin: "pitavastatin",
+    dose: 1,
+    crcl: 60,
+    crclBand: "ge60"
+  });
+  assert.match(pitavastatinAt1Crcl60.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 1 mg to 2 mg/i);
+
+  const pravastatinAt80 = runCase({ statin: "pravastatin", dose: 80 });
+  assert.match(pravastatinAt80.ldlDecisionOutput.innerHTML, /above this tool's routine dose ceiling/i);
+
+  assert.match(inlineScript, /if \(prava\) \{\s*doses = \["10 mg once daily \(renal-impairment starting dose\)","40 mg once daily \(moderate-intensity dose; not the renal starting dose\)"\]/);
+  assert.match(inlineScript, /Table 2 lists 10–40 mg\/day, although Table 1 lists 40–80 mg as moderate-intensity/);
+
+
+  const interactionChangeHandler = inlineScript.slice(
+    inlineScript.indexOf('document.querySelectorAll("#interactionMedicines input")')
+  );
+  assert.match(interactionChangeHandler, /renderUnsafe\(\)/);
+});
+
+
+test("current regimen capture includes low-dose simvastatin from the Singapore registered range", () => {
+  const elements = {
+    currentStatin: { value: "simvastatin" },
+    currentStatinDoseWrap: { hidden: true },
+    currentStatinDose: { innerHTML: "", value: "" }
+  };
+  const { functions } = loadFunctions(["updateCurrentStatinDoseOptions"], {
+    document: { getElementById: id => elements[id] }
+  });
+  functions.updateCurrentStatinDoseOptions();
+  assert.match(elements.currentStatinDose.innerHTML, /<option value="5 mg">5 mg<\/option>/);
+});
+
+test("pravastatin 80 mg is recordable only with an explicit out-of-range warning", () => {
+  const elements = {
+    currentStatin: { value: "pravastatin" },
+    currentStatinDoseWrap: { hidden: true },
+    currentStatinDose: { innerHTML: "", value: "" }
+  };
+  const { functions } = loadFunctions(["updateCurrentStatinDoseOptions"], {
+    document: { getElementById: (id) => elements[id] }
+  });
+  functions.updateCurrentStatinDoseOptions();
+  assert.match(elements.currentStatinDose.innerHTML, /80 mg \(outside ACE Supplement 1 listed dose range; verify\)/);
+  assert.match(inlineScript, /pravastatin: 40/);
+});
+
+
+test("share modal exposes a public-app QR code and native/copy sharing without patient data", () => {
+  assert.match(html, /id="shareAppBtn"/);
+  assert.match(html, /<dialog class="share-modal" id="shareModal"/);
+  assert.match(html, /id="shareQrImage" alt="QR code linking to the SG-FRS-2023 clinical calculator"/);
+  assert.match(html, /api\.qrserver\.com\/v1\/create-qr-code/);
+  assert.match(html, /navigator\.share\(\{ title: "SG-FRS-2023 Clinical Calculator"/);
+  assert.match(html, /navigator\.clipboard\.writeText\(appUrl\)/);
+  assert.match(html, /contains only this public app URL/);
+});
+
+
+test("Cloudflare Web Analytics beacon is configured and disclosed without clinical telemetry", () => {
+  assert.match(html, /<script type='module' src='https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js' data-cf-beacon='\{"token": "f7db4d73c73c4662971c71f769b861ef"\}'><\/script>/);
+  assert.match(privacyHtml, /Cloudflare Web Analytics/);
+  assert.match(privacyHtml, /does not use cookies or local storage for analytics/i);
+  assert.match(privacyHtml, /does not transmit.*clinical values|not configured to transmit calculator inputs/i);
+  assert.match(privacyHtml, /cloudflareinsights\.com/);
+});
+
+
+test("Cockcroft-Gault weight and SCr edits invalidate applied CrCl only on commit", () => {
+  assert.match(inlineScript, /\["cgWeight", "cgScr"\]\.forEach\(\(id\) => \{\s*document\.getElementById\(id\)\.addEventListener\("change", invalidateAppliedCrclForCalculatorChange\);\s*\}\);/);
+  assert.doesNotMatch(inlineScript, /\["cgWeight", "cgScr"\]\.forEach\(\(id\) => \{\s*document\.getElementById\(id\)\.addEventListener\("input", invalidateAppliedCrclForCalculatorChange\)/);
+});
+
+test("dialysis toggle removes only the CKD exclusion it automatically added", () => {
+  assert.match(inlineScript, /let dialysisAutoSetCkd = false/);
+  assert.match(inlineScript, /dialysisAutoSetCkd = !ckdControl\.checked/);
+  assert.match(inlineScript, /else if \(dialysisAutoSetCkd\) \{\s*ckdControl\.checked = false;\s*state\.excl\.ckd = false;\s*document\.getElementById\("fhRiskCkd"\)\.value = "";\s*dialysisAutoSetCkd = false;/);
+  assert.match(inlineScript, /dialysisAutoSetCkd = false;[\s\S]*?resetBtn/);
+});
+
+test("demographic changes clear invalid manually entered CrCl text", () => {
+  assert.match(inlineScript, /const hasUnappliedInvalidManualInput = Boolean\([\s\S]*?manualInput\.value\.trim\(\)[\s\S]*?state\.crclSource === null[\s\S]*?!Number\.isFinite\(state\.crcl\)/);
+  assert.match(inlineScript, /state\.crclSource === "manual" \|\| hasUnappliedInvalidManualInput/);
+});
+
+test("service-worker cache fallback timer is cancelled when superseded or resolved", () => {
+  assert.match(inlineScript, /let swStatusFallbackTimer = null/);
+  assert.match(inlineScript, /clearTimeout\(swStatusFallbackTimer\)/);
+  assert.match(inlineScript, /swStatusFallbackTimer = setTimeout\(/);
+  assert.match(inlineScript, /if \(swStatusFallbackTimer\) \{\s*clearTimeout\(swStatusFallbackTimer\);\s*swStatusFallbackTimer = null;\s*\}\s*lastShellMeta = data/);
+});
+
+test("patient age and biological sex are presented separately from high-risk conditions", () => {
+  const demographicsStart = html.indexOf('id="patientDemographicsCard"');
+  const highRiskStart = html.indexOf('id="screeningCard"');
+  assert.ok(demographicsStart >= 0 && demographicsStart < highRiskStart,
+    "patient demographics must appear before the high-risk conditions card");
+  const demographicsEnd = html.indexOf("</section>", demographicsStart);
+  const demographicsMarkup = html.slice(demographicsStart, demographicsEnd);
+  const highRiskMarkup = html.slice(highRiskStart, html.indexOf("</section>", highRiskStart));
+  assert.match(demographicsMarkup, /id="sharedCurrentAge"/);
+  assert.match(demographicsMarkup, /id="sexGroup"/);
+  assert.match(demographicsMarkup, /id="ethnicityGroup"/);
+  assert.match(demographicsMarkup, /Age, biological sex and ethnicity/);
+  assert.match(html, /\.demographics-card \{ border-left: 4px solid var\(--accent\); \}/, "the demographics card must have a distinct visual marker");
+  assert.doesNotMatch(highRiskMarkup, /id="sharedCurrentAge"|id="sexGroup"|id="ethnicityGroup"/);
+  assert.match(html, /href="#patientDemographicsCard">Patient details/);
+  assert.match(inlineScript, /Select biological sex in the Patient demographics section/);
+});
+
+
+test("over-ceiling current statin dose exposes the safety review options card", () => {
+  const elements = {
+    ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" },
+    ldlDecisionPill: { textContent: "" }, currentTherapyCard: { hidden: true },
+    currentStatin: { value: "rosuvastatin" }, currentStatinDose: { value: "40 mg" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+    currentTherapyPrompt: { textContent: "" }, treatmentOptionsCard: { hidden: true },
+    treatmentStrategyOutput: { innerHTML: "" }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+    document: { getElementById: id => elements[id] || { value: "", checked: false, hidden: false, innerHTML: "", textContent: "" }, querySelectorAll: () => [] },
+    state: { crcl: 45, crclBand: "30to59" },
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
+    getStatinInteractionDoseRule: () => ({ blocked: false, maxDoseMg: null, notes: [] })
+  });
+  functions.updateLdlTreatmentDecision(4.2, 2.6, "SG-FRS 10–20%", false, "High-intensity statin");
+  assert.equal(elements.treatmentOptionsCard.hidden, false);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /Safety review required/);
+});
+
+test("copy action commits focused CrCl-demographic edits before refreshing the summary", () => {
+  const copyStart = inlineScript.indexOf('document.getElementById("copyBtn").addEventListener("click"');
+  const copyEnd = inlineScript.indexOf("initialiseShareModal", copyStart);
+  const copySource = inlineScript.slice(copyStart, copyEnd);
+  assert.match(copySource, /const activeInput = document\.activeElement/);
+  assert.match(copySource, /\["sharedCurrentAge", "cgWeight", "cgScr"\]\.includes\(activeInput\.id\)/);
+  assert.match(copySource, /activeInput\.blur\(\);[\s\S]*?render\(\);[\s\S]*?writeText\(latestSummary\)/);
+});
+
+test("triglyceride renal checks use the canonical state CrCl and band", () => {
+  const tgStart = inlineScript.indexOf("function updateTriglycerideDecision()");
+  const tgEnd = inlineScript.indexOf("function updateCurrentStatinDoseOptions", tgStart);
+  const tgSource = inlineScript.slice(tgStart, tgEnd);
+  assert.match(tgSource, /const crcl = state\.crcl;\s*const crclBand = state\.crclBand;/);
+  assert.doesNotMatch(tgSource, /crclBandFromDecimal\(crclRaw\)/);
+});
+
+test("unused severe-LDL locals are absent from renderUnsafe", () => {
+  const start = inlineScript.indexOf("function renderUnsafe()");
+  const end = inlineScript.indexOf("function render()", start);
+  const source = inlineScript.slice(start, end);
+  assert.doesNotMatch(source, /severeUntreatedLdlPresent|severeTreatedLdlReview/);
+});
+
+
+test("confirmed-FH target assessment is structurally independent of DLCN disclosure", () => {
+  assert.match(inlineScript, /const clinicianConfirmedFH = Boolean\(\s*state\.excl\.fh \|\|\s*document\.getElementById\("fhAssessmentStatus"\)\?\.value === "diagnosed"\s*\);\s*fhExpanded = resolveFhExpanded\(autoTriggered, clinicianConfirmedFH, fhManualOverride\);/);
+  assert.match(inlineScript, /const fhOutcomeForTargets = document\.getElementById\("fhAssessmentStatus"\)\?\.value \|\| "pending";\s*const clinicianConfirmedFH = Boolean\(state\.excl\.fh \|\| fhOutcomeForTargets === "diagnosed"\);\s*const fhScreenTriggered = Boolean\(clinicianConfirmedFH \|\| currentUntreatedSevere/);
+  const dlcnBodyStart = html.indexOf('id="fhAssessmentBody"');
+  const targetPanelStart = html.indexOf('id="fhRiskAssessment"');
+  const bodyClose = html.indexOf('</div>', html.indexOf('id="fhAssessmentStatus"'));
+  assert.ok(dlcnBodyStart < bodyClose && bodyClose < targetPanelStart, "FH target assessment must be outside the collapsible DLCN body");
+  assert.match(inlineScript, /setSectionInteractiveHidden\(fhRiskAssessment, !fhPathwayActive \|\| ageMakesAdditionalRiskAssessmentUnnecessary\);/);
+  assert.match(inlineScript, /fhManualOverride = e\.target\.checked \? false : null/);
+  assert.match(inlineScript, /fhManualOverride = status === "diagnosed" \? true : null/);
+});
+
+test("new FH clinical triggers override an earlier manual collapse", () => {
+  assert.match(inlineScript, /function refreshFhDisclosureForClinicalInput\(\) \{\s*fhManualOverride = null;\s*syncFhExpandedState\(\);\s*\}/);
+  assert.equal((inlineScript.match(/refreshFhDisclosureForClinicalInput\(\);/g) || []).length, 4);
+  assert.doesNotMatch(inlineScript, /fhExpanded = true;/);
+});
+
+test("serum-creatinine unit conversion retains full numeric precision", () => {
+  const start = inlineScript.indexOf("function handleCgUnitChange()");
+  const end = inlineScript.indexOf("function invalidateAppliedCrclForCalculatorChange()", start);
+  const source = inlineScript.slice(start, end);
+  assert.match(source, /scrInput\.value = String\(numeric \/ 88\.4\)/);
+  assert.match(source, /scrInput\.value = String\(numeric \* 88\.4\)/);
+  assert.doesNotMatch(source, /toFixed\(/);
+});
+
+
+test("rosuvastatin 20 mg can be intensified to 40 mg when the renal band permits, with Asian and unassessed-CrCl caveats", () => {
+  function evaluate(crcl, crclBand, ethnicity) {
+    const elements = {
+      currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true },
+      ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+      treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+      currentStatin: { value: "rosuvastatin" }, currentStatinDose: { value: "20 mg" },
+      currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+      currentTherapyPrompt: { textContent: "" }
+    };
+    const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+      ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
+      state: { crcl, crclBand, crclExact: null, ethnicity },
+      document: { getElementById: id => elements[id], querySelectorAll: () => [] },
+      getStatinInteractionDoseRule: () => ({ blocked: false, maxDoseMg: null, notes: [] })
+    });
+    functions.updateLdlTreatmentDecision(3.0, 1.8, "ASCVD", false, "High-intensity");
+    return elements;
+  }
+  const unassessedAsian = evaluate(null, null, "Chinese");
+  assert.match(unassessedAsian.treatmentStrategyOutput.innerHTML, /increasing rosuvastatin from 20 mg to 40 mg/i);
+  assert.match(unassessedAsian.treatmentStrategyOutput.innerHTML, /Asian-patient caution/);
+  assert.match(unassessedAsian.treatmentStrategyOutput.innerHTML, /CrCl has not been assessed/);
+  const adequateRenalNonAsian = evaluate(60, "ge60", "Other");
+  assert.match(adequateRenalNonAsian.treatmentStrategyOutput.innerHTML, /increasing rosuvastatin from 20 mg to 40 mg/i);
+  assert.doesNotMatch(adequateRenalNonAsian.treatmentStrategyOutput.innerHTML, /Asian-patient caution/);
+  const moderateRenal = evaluate(59.9, "30to59", "Chinese");
+  assert.doesNotMatch(moderateRenal.treatmentStrategyOutput.innerHTML, /increasing rosuvastatin from 20 mg to 40 mg/i);
+  assert.match(moderateRenal.treatmentStrategyOutput.innerHTML, /ezetimibe 10 mg once daily/);
+});
+
+test("pitavastatin renal boundaries use exact CrCl fractions in dose selection and optimisation", () => {
+  const { functions } = loadFunctions([
+    "decimalToFraction",
+    "compareFractionToInteger",
+    "getPitavastatinCrclBand",
+    "pitavastatinDoseOptionsForCrCl"
+  ]);
+  const band = functions.getPitavastatinCrclBand;
+  const doses = functions.pitavastatinDoseOptionsForCrCl;
+  assert.equal(band(null), "unassessed");
+  assert.equal(band(14.999999999999999, functions.decimalToFraction("14.9999999999999999")), "lt15");
+  assert.equal(band(15, functions.decimalToFraction("15")), "15to60");
+  assert.equal(band(60, functions.decimalToFraction("60")), "15to60");
+  assert.equal(band(60, functions.decimalToFraction("60.000000000000001")), "gt60");
+  assert.deepEqual(Array.from(doses(null)), [
+    "1 mg once daily", "2 mg once daily", "4 mg once daily (renal status unassessed; verify before prescribing)"
+  ]);
+  assert.deepEqual(Array.from(doses(15, functions.decimalToFraction("14.9999999999999999"))), [
+    "1 mg once daily", "2 mg once daily", "4 mg once daily (CrCl below ACE band; verify GFR / product information)"
+  ]);
+  assert.deepEqual(Array.from(doses(15, functions.decimalToFraction("15"))), [
+    "1 mg once daily", "2 mg once daily"
+  ]);
+  assert.deepEqual(Array.from(doses(60, functions.decimalToFraction("60"))), [
+    "1 mg once daily", "2 mg once daily"
+  ]);
+  assert.deepEqual(Array.from(doses(60, functions.decimalToFraction("60.000000000000001"))), [
+    "1 mg once daily", "2 mg once daily", "4 mg once daily"
+  ]);
+  assert.match(inlineScript, /getPitavastatinCrclBand\(renalCrcl, typeof state !== "undefined" \? state\.crclExact : null\)/);
+});
+
+test("pitavastatin optimisation honours exact CrCl values when Number rounding crosses 15 and 60", () => {
+  function evaluate(crcl, exactRaw, dose) {
+    const elements = {
+      currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true },
+      ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+      treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+      currentStatin: { value: "pitavastatin" }, currentStatinDose: { value: dose + " mg" },
+      currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+      currentTherapyPrompt: { textContent: "" }
+    };
+    const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+      ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
+      state: {
+        crcl,
+        crclBand: crcl < 30 ? "lt30" : crcl < 60 ? "30to59" : "ge60",
+        crclExact: functionsFraction(exactRaw)
+      },
+      document: { getElementById: id => elements[id], querySelectorAll: () => [] }
+    });
+    functions.updateLdlTreatmentDecision(3.0, 2.6, "CKD", false, "Moderate intensity");
+    return elements;
+  }
+  function functionsFraction(raw) {
+    const { functions } = loadFunctions(["decimalToFraction"]);
+    return functions.decimalToFraction(raw);
+  }
+
+  const justBelow15 = evaluate(15, "14.9999999999999999", 1);
+  assert.match(justBelow15.ldlDecisionOutput.innerHTML, /CrCl below 15 mL\/min is outside the ACE Supplement 1 dosing band/i);
+  assert.match(justBelow15.ldlDecisionOutput.innerHTML, /shown at clinician discretion without applying a CrCl-based dose cap/i);
+
+  const exactly60 = evaluate(60, "60", 2);
+  assert.doesNotMatch(exactly60.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 2 mg to 4 mg/i);
+
+  const justAbove60 = evaluate(60, "60.000000000000001", 2);
+  assert.match(justAbove60.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 2 mg to 4 mg/i);
+  const justAbove60At4 = evaluate(60, "60.000000000000001", 4);
+  assert.doesNotMatch(justAbove60At4.ldlDecisionOutput.innerHTML, /dose exceeds the ACE renal maximum/i);
+  const exactly60At4 = evaluate(60, "60", 4);
+  assert.match(exactly60At4.ldlDecisionOutput.innerHTML, /dose exceeds the ACE renal maximum/i);
+});
+
+test("known CKD with unassessed CrCl does not block clinician-selected statin optimisation", () => {
+  function evaluate(statin, crcl, ckd = true, currentDose = null) {
+    const elements = {
+      currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true },
+      ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+      treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+      currentStatin: { value: statin }, currentStatinDose: { value: currentDose || (statin === "rosuvastatin" ? "10 mg" : "20 mg") },
+      currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+      currentTherapyPrompt: { textContent: "" }
+    };
+    const clinicalState = { crcl, crclBand: null, crclExact: null, excl: { ckd } };
+    const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+      ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
+      state: clinicalState,
+      document: { getElementById: id => elements[id], querySelectorAll: () => [] }
+    });
+    functions.updateLdlTreatmentDecision(3.0, 2.6, "CKD", false, "Moderate intensity");
+    return elements;
+  }
+  for (const statin of ["rosuvastatin", "lovastatin", "pravastatin"]) {
+    const missing = evaluate(statin, null);
+    assert.doesNotMatch(missing.ldlDecisionOutput.innerHTML, /Known CKD with renal function not assessed/);
+    assert.doesNotMatch(missing.treatmentStrategyOutput.innerHTML, /Do not use the automatic dose-optimisation pathway/);
+    assert.ok(missing.treatmentStrategyOutput.innerHTML.length > 0, statin + " should retain an optimisation recommendation");
+    const invalid = evaluate(statin, NaN);
+    assert.doesNotMatch(invalid.ldlDecisionOutput.innerHTML, /Known CKD with renal function not assessed/);
+    assert.ok(invalid.treatmentStrategyOutput.innerHTML.length > 0);
+  }
+  const unverifiedHighDose = evaluate("rosuvastatin", null, false, "40 mg");
+  assert.doesNotMatch(unverifiedHighDose.ldlDecisionOutput.innerHTML, /Renal eligibility for the current dose is not established/);
+  assert.ok(unverifiedHighDose.treatmentStrategyOutput.innerHTML.length > 0);
+});
+test("pitavastatin optimisation remains available when CrCl is unassessed, with a caveat", () => {
+  const elements = {
+    currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true },
+    ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
+    treatmentOptionsCard: { hidden: true }, treatmentStrategyOutput: { innerHTML: "" },
+    currentStatin: { value: "pitavastatin" }, currentStatinDose: { value: "2 mg" },
+    currentEzetimibe: { checked: false }, currentHighIntensityNotTolerated: { checked: false },
+    currentTherapyPrompt: { textContent: "" }
+  };
+  const clinicalState = { crcl: null, crclBand: null, crclExact: null };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+    ldlTreatmentStatus: "treated", currentTherapyDuration: "adequate",
+    state: clinicalState,
+    document: { getElementById: id => elements[id], querySelectorAll: () => [] }
+  });
+  functions.updateLdlTreatmentDecision(3.0, 2.6, "CKD", false, "Moderate intensity");
+  assert.doesNotMatch(elements.ldlDecisionOutput.innerHTML, /Verify renal function before pitavastatin titration/);
+  assert.match(elements.ldlDecisionOutput.innerHTML, /CrCl has not been entered, so renal-dose adjustment has not been assessed/);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 2 mg to 4 mg/i);
+  clinicalState.crcl = NaN;
+  clinicalState.crclBand = null;
+  clinicalState.crclExact = null;
+  elements.ldlDecisionOutput.innerHTML = "";
+  elements.treatmentStrategyOutput.innerHTML = "";
+  functions.updateLdlTreatmentDecision(3.0, 2.6, "CKD", false, "Moderate intensity");
+  assert.doesNotMatch(elements.ldlDecisionOutput.innerHTML, /Verify renal function before pitavastatin titration/);
+  assert.match(elements.ldlDecisionOutput.innerHTML, /CrCl has not been entered, so renal-dose adjustment has not been assessed/);
+});
+
+test("historical LDL-C and FH assessment remain accessible when current LDL-C is unavailable", () => {
+  function evaluate(fhExpanded) {
+    const elements = {
+      ldlInput: { value: "" },
+      ldlTreatmentStatus: { hidden: true },
+      previousUntreatedLdlPanel: { hidden: true },
+      showHistoricalLdlBtn: { hidden: true },
+      openFhAssessmentBtn: { hidden: true }
+    };
+    const { functions } = loadFunctions(["updateLdlWorkflowDisclosure"], {
+      document: {
+        getElementById: id => elements[id],
+        querySelectorAll: () => []
+      },
+      fhExpanded,
+      state: { excl: { fh: false } },
+      ldlTreatmentStatus: "",
+      currentTherapyDuration: ""
+    });
+    functions.updateLdlWorkflowDisclosure();
+    return elements;
+  }
+  const closed = evaluate(false);
+  assert.equal(closed.openFhAssessmentBtn.hidden, false);
+  assert.equal(closed.ldlTreatmentStatus.hidden, true);
+  assert.equal(closed.previousUntreatedLdlPanel.hidden, true);
+
+  const open = evaluate(true);
+  assert.equal(open.ldlTreatmentStatus.hidden, false);
+  assert.equal(open.previousUntreatedLdlPanel.hidden, false);
+  assert.equal(open.openFhAssessmentBtn.hidden, true);
+});
+
+test("out-of-range LDL-C values do not trigger the FH assessment workflow", () => {
+  function evaluate(current, historical = "", historicalUntreated = false) {
+    const fields = {
+      ldlInput: { value: String(current) },
+      fhUntreatedLdl: { value: String(historical) },
+      fhHistoricalUntreated: { checked: historicalUntreated }
+    };
+    const { functions } = loadFunctions(["resolveFhExpanded", "syncFhExpandedState"], {
+      document: { getElementById: id => fields[id] },
+      ldlTreatmentStatus: "treated",
+      state: { excl: { fh: false } },
+      fhManualOverride: null,
+      deriveDlcNTriggeredFH: () => false,
+      fhExpanded: false
+    });
+    return functions.syncFhExpandedState();
+  }
+  assert.equal(evaluate("21"), false);
+  assert.equal(evaluate("3.0", "21", true), false);
+  assert.equal(evaluate("5.0"), true);
+  assert.equal(evaluate("3.0", "5.2", true), true);
+});
+
+test("confirmed FH keeps DLCN closed despite severe LDL while suspected FH still auto-expands", () => {
+  function evaluate({ confirmed, currentLdl = "5.0", manualOverride = null }) {
+    const fields = {
+      ldlInput: { value: currentLdl },
+      fhUntreatedLdl: { value: "" },
+      fhHistoricalUntreated: { checked: false },
+      fhAssessmentStatus: { value: confirmed ? "diagnosed" : "pending" }
+    };
+    const { functions } = loadFunctions(["resolveFhExpanded", "syncFhExpandedState"], {
+      document: { getElementById: id => fields[id] },
+      ldlTreatmentStatus: "treated",
+      state: { excl: { fh: confirmed } },
+      fhManualOverride: manualOverride,
+      deriveDlcNTriggeredFH: () => false,
+      fhExpanded: false
+    });
+    return functions.syncFhExpandedState();
+  }
+  assert.equal(evaluate({ confirmed: true }), false,
+    "the High Risk FH checkbox must not automatically expand DLCN even with LDL-C >4.9");
+  assert.equal(evaluate({ confirmed: false }), true,
+    "severe LDL-C still triggers the suspected-FH assessment");
+  assert.equal(evaluate({ confirmed: true, manualOverride: true }), true,
+    "the clinician may deliberately open DLCN after confirming FH");
+  assert.equal(evaluate({ confirmed: true, manualOverride: false }), false,
+    "a deliberate collapse remains respected after confirmation");
+});
+
+test("negative FH assessment is invalidated when the assessment data changes", () => {
+  const status = { value: "not-diagnosed" };
+  const { functions } = loadFunctions(["invalidateNegativeFhAssessment"], {
+    document: { getElementById: (id) => id === "fhAssessmentStatus" ? status : null }
+  });
+  functions.invalidateNegativeFhAssessment();
+  assert.equal(status.value, "pending");
+
+  status.value = "diagnosed";
+  functions.invalidateNegativeFhAssessment();
+  assert.equal(status.value, "diagnosed");
+
+  status.value = "pending";
+  functions.invalidateNegativeFhAssessment();
+  assert.equal(status.value, "pending");
+});
+
+test("FH assessment invalidation is wired to all DLCN source inputs", () => {
+  assert.match(html, /#ldlTreatmentStatusGroup[\s\S]{0,180}invalidateNegativeFhAssessment\(\)/);
+  assert.match(html, /fhHistoricalUntreated[\s\S]{0,180}invalidateNegativeFhAssessment\(\)/);
+  assert.match(html, /\["fhUntreatedLdl", "fhFamily", "fhClinical", "fhPhysical", "fhGenetic"\][\s\S]{0,450}invalidateNegativeFhAssessment\(\)/);
+  assert.match(html, /getElementById\("ldlInput"\)\.addEventListener\("input", \(e\) => \{\s*invalidateNegativeFhAssessment\(\)/);
+});
+
+test("treated current LDL-C above 4.9 enters severe LDL routing without changing untreated-only DLCN scoring", () => {
+  assert.match(html, /const currentSevereLdl = ldl !== null && Number\.isFinite\(ldl\) && ldl > 4\.9/);
+  assert.match(html, /const isSevereLdl = currentSevereLdl \|\| \(untreatedLdlForRouting !== null && untreatedLdlForRouting > 4\.9\)/);
+  assert.match(html, /ldlTreatmentStatus === "untreated" \? currentRaw : ""/);
+});
+
+
+test("renal-relevant statin options are not gated by unassessed CrCl and markup has no literal newline escapes", () => {
+  assert.match(inlineScript, /CrCl is a clinical safety prompt, not a treatment gate/);
+  assert.doesNotMatch(inlineScript, /renalAssessmentRequired/);
+  assert.match(inlineScript, /doseSelect\.disabled = Boolean\(drug && \(interactionRule\.blocked \|\| doses\.length === 0\)\)/);
+  assert.equal(html.includes('</div>\\n    <div id="crclHostStatin"'), false, "current regimen must not render a literal newline escape");
+  assert.equal(html.includes('</div>\\n  <div class="renal-box warn" id="rosuAsianCaution"'), false, "treatment dose section must not render a literal newline escape");
+  assert.ok(html.indexOf('id="currentStatinDoseWrap"') < html.indexOf('id="crclHostStatin"'), "current CrCl host follows current statin dose wrap");
+  assert.ok(html.indexOf('id="crclHostProposedStatin"') < html.indexOf('id="treatmentDoseCard"'), "proposed CrCl host precedes treatment dose card");
+});
+
+
+test("renal guidance distinguishes unassessed renal function from established impairment", () => {
+  assert.match(inlineScript, /dose options remain available without applying renal restrictions/);
+  assert.ok(inlineScript.includes('CrCl 30'));
+  assert.ok(inlineScript.includes('rosuvastatin as contraindicated'));
+  assert.ok(inlineScript.includes('ACE Supplement 1 advises caution'));
+  assert.match(inlineScript, /moderate-to-severe renal impairment, the initial dose is 10 mg once daily/);
+});
+
+
+test("dialysis-state transitions invalidate previously entered CrCl", () => {
+  const state = { crcl: 48.5, crclBand: "30to59", crclSource: "manual", crclExact: "97/2" };
+  const fields = {
+    crclInput: { value: "48.5" },
+    crclError: { classList: { remove() {} } },
+    crclStaleNotice: { hidden: true }
+  };
+  const { functions } = loadFunctions(["invalidateCrclForDialysisTransition"], {
+    state,
+    document: { getElementById: (id) => fields[id] || null }
+  });
+  functions.invalidateCrclForDialysisTransition();
+  assert.equal(state.crcl, null);
+  assert.equal(state.crclBand, null);
+  assert.equal(state.crclSource, null);
+  assert.equal(state.crclExact, null);
+  assert.equal(fields.crclInput.value, "");
+  assert.equal(fields.crclStaleNotice.hidden, false);
+  assert.match(inlineScript, /if \(id === "ckdDialysis"\) \{\s*invalidateCrclForDialysisTransition\(\)/);
+});
+
+test("Asian rosuvastatin doses above 20 mg retain the caution during dialysis", () => {
+  assert.match(inlineScript, /const showRosuAsianCaution = \(proposedRosu40 \|\| currentRegimenRosu40\) &&\s*asianPatientForRosu;/);
+  assert.match(inlineScript, /asianCaution\.innerHTML = showRosuAsianCaution\s*\? dialysisDependent\s*\?/);
+  assert.match(inlineScript, /Asian-patient high-dose caution in dialysis/);
+  assert.match(inlineScript, /currentRegimenRosu40/);
+  assert.doesNotMatch(inlineScript, /showRosuAsianCaution = \(proposedRosu40 \|\| currentRegimenRosu40\) &&\s*asianPatientForRosu && !dialysisDependent/);
+});
+test("pending possible-or-higher DLCN FH is reflected in the exclusion status without diagnosing FH", () => {
+  const elements = {
+    ckdDialysis: { checked: false },
+    fhAssessmentStatus: { value: "pending" },
+    exclStatusPill: { textContent: "" },
+    exclusionAlert: { innerHTML: "", textContent: "", classList: { add() {}, remove() {} } },
+    ascvdSubtypePrompt: { hidden: true }
+  };
+  const { functions } = loadFunctions(["renderExclusionStatus"], {
+    state: { excl: { ascvd: false, fh: false, dm: false, ckd: false } },
+    document: { getElementById: id => elements[id] || null },
+    deriveDlcNTriggeredFH: () => true
+  });
+  functions.renderExclusionStatus(true);
+  assert.equal(elements.exclStatusPill.textContent, "Flagged: FH assessment pending");
+  assert.match(elements.exclusionAlert.innerHTML, /FH assessment pending/);
+  assert.doesNotMatch(elements.exclusionAlert.innerHTML, /diagnosed FH/i);
+
+  elements.fhAssessmentStatus.value = "not-diagnosed";
+  functions.renderExclusionStatus(true);
+  assert.equal(elements.exclStatusPill.textContent, "Primary Prev. Eligible");
+
+  elements.fhAssessmentStatus.value = "diagnosed";
+  functions.renderExclusionStatus(false);
+  assert.equal(elements.exclStatusPill.textContent, "Flagged: FH");
+});
+
+test("renderUnsafe declares CKD and dialysis routing state in its own scope", () => {
+  const renderBody = extractFunction("renderUnsafe");
+  assert.match(renderBody, /const dialysisDependent = Boolean\(document\.getElementById\("ckdDialysis"\)\?\.checked\)/);
+  assert.match(renderBody, /const ckdPathway = Boolean\(state\.excl\.ckd \|\| dialysisDependent\)/);
+  assert.match(renderBody, /else if \(ckdPathway\)/);
+});
+
+test("renderUnsafe receives active exclusion flags for the copied clinical summary", () => {
+  const renderBody = extractFunction("renderUnsafe");
+  const exclusionRenderer = extractFunction("renderExclusionStatus");
+  assert.match(renderBody, /const activeExcls = renderExclusionStatus\(fhCandidateFlag\)/);
+  assert.match(renderBody, /Pathway flags: \$\{activeExcls\.length \?/);
+  assert.match(exclusionRenderer, /return activeExcls/);
+});
+
+test("BP range and treatment-status labels share unbold secondary typography", () => {
+  assert.ok(html.includes('<label class="bp-control-label" for="sbpSelect">Systolic BP range (mmHg)</label>'));
+  assert.ok(html.includes('<div class="bp-control-label" id="bpTreatmentLabel">BP treatment status</div>'));
+  assert.ok(html.includes('.bp-control-label { display: block; margin: 0 0 6px; font-size: 0.78rem; line-height: 1.35; font-weight: 600; color: var(--muted); }'));
+});
+test("BP assessment card spans the full desktop risk-input grid", () => {
+  assert.match(html, /\.part-a-grid > \.bp-card \{\s*grid-column: 1 \/ -1;/);
+});
+
+test("ASCVD, FH and DM dialysis transitions clear stale proposals for treated and untreated patients", () => {
+  for (const pathway of ["ASCVD", "FH", "DM"]) {
+    for (const treatmentStatus of ["treated", "untreated"]) {
+      const elements = {
+        ldlDecisionCard: { hidden: true },
+        ldlDecisionOutput: { innerHTML: "" },
+        ldlDecisionPill: { textContent: "" },
+        currentTherapyCard: { hidden: false },
+        treatmentOptionsCard: { hidden: false },
+        treatmentStrategyOutput: { innerHTML: "stale strategy" },
+        currentStatin: { value: "atorvastatin" },
+        currentStatinDose: { value: "40 mg" },
+        treatmentMedication: { value: "rosuvastatin" },
+        treatmentDose: { value: "40" },
+        treatmentDoseCard: { hidden: false },
+        rosuAsianCaution: { hidden: false, innerHTML: "stale Asian caution" },
+        selectedTreatmentSummary: { hidden: false },
+        selectedTreatmentSummaryText: { textContent: "Rosuvastatin 40 mg once daily (high-intensity)" }
+      };
+      let controlsRefreshed = 0;
+      const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+        ldlTreatmentStatus: treatmentStatus,
+        document: { getElementById: id => elements[id] || null },
+        updateTreatmentControls: () => { controlsRefreshed += 1; }
+      });
+      functions.updateLdlTreatmentDecision(2.5, 1.8, pathway, true, "Maximally tolerated");
+      assert.equal(elements.treatmentOptionsCard.hidden, true, pathway + " / " + treatmentStatus);
+      assert.equal(elements.treatmentMedication.value, "", pathway + " / " + treatmentStatus);
+      assert.equal(elements.treatmentDose.value, "", pathway + " / " + treatmentStatus);
+      assert.equal(elements.treatmentDoseCard.hidden, true, pathway + " / " + treatmentStatus);
+      assert.equal(elements.rosuAsianCaution.hidden, true, pathway + " / " + treatmentStatus);
+      assert.equal(elements.rosuAsianCaution.innerHTML, "", pathway + " / " + treatmentStatus);
+      assert.equal(elements.selectedTreatmentSummary.hidden, true, pathway + " / " + treatmentStatus);
+      assert.equal(elements.selectedTreatmentSummaryText.textContent, "", pathway + " / " + treatmentStatus);
+      assert.equal(elements.ldlDecisionPill.textContent, "Individualise", pathway + " / " + treatmentStatus);
+      assert.match(elements.ldlDecisionOutput.innerHTML, /Dialysis-dependent CKD/, pathway + " / " + treatmentStatus);
+      assert.equal(elements.currentStatin.value, "atorvastatin", "recorded current statin is preserved");
+      assert.equal(elements.currentStatinDose.value, "40 mg", "recorded current dose is preserved");
+      assert.equal(controlsRefreshed, 1, "current-regimen safety controls refresh for " + pathway + " / " + treatmentStatus);
+    }
+  }
+});
+
+test("release preview mirrors unconditional dialysis proposal cleanup", () => {
+  for (const source of [html, preview194Html]) {
+    const start = source.indexOf("function updateLdlTreatmentDecision");
+    const dialysis = source.indexOf("if (dialysisDependent) {", start);
+    assert.notEqual(start, -1);
+    assert.notEqual(dialysis, -1);
+    assert.match(source.slice(dialysis, dialysis + 180), /if \(dialysisDependent\) \{\s*clearSupersededTreatmentProposal\(\);/);
+  }
+});
+
+test("copied treatment summary reports cleared select controls as Not selected", () => {
+  const medication = { value: "", selectedOptions: [{ textContent: "Select statin…" }] };
+  const dose = { value: "", selectedOptions: [{ textContent: "Select dose…" }] };
+  const { functions } = loadFunctions(["selectedOptionSummary"], {
+    document: { getElementById: id => id === "treatmentMedication" ? medication : dose }
+  });
+  assert.equal(functions.selectedOptionSummary("treatmentMedication"), "Not selected");
+  assert.equal(functions.selectedOptionSummary("treatmentDose"), "Not selected");
+  medication.value = "rosuvastatin";
+  medication.selectedOptions = [{ textContent: "Rosuvastatin" }];
+  assert.equal(functions.selectedOptionSummary("treatmentMedication"), "Rosuvastatin");
+});
+
+test("superseded proposed statin and dose are cleared when the LDL pathway no longer supports escalation", () => {
+  const elements = {
+    treatmentMedication: { value: "rosuvastatin" },
+    treatmentDose: { value: "20 mg once daily" },
+    treatmentDoseCard: { hidden: false },
+    rosuAsianCaution: { hidden: false, innerHTML: "stale Asian dose caution" },
+    selectedTreatmentSummary: { hidden: false },
+    selectedTreatmentSummaryText: { textContent: "Rosuvastatin 20 mg once daily" }
+  };
+  let controlsRefreshed = 0;
+  const { functions } = loadFunctions(["clearSupersededTreatmentProposal"], {
+    document: { getElementById: id => elements[id] || null },
+    updateTreatmentControls: () => { controlsRefreshed += 1; }
+  });
+  functions.clearSupersededTreatmentProposal();
+  assert.equal(elements.treatmentMedication.value, "");
+  assert.equal(elements.treatmentDose.value, "");
+  assert.equal(elements.treatmentDoseCard.hidden, true);
+  assert.equal(elements.rosuAsianCaution.hidden, true);
+  assert.equal(elements.rosuAsianCaution.innerHTML, "");
+  assert.equal(elements.selectedTreatmentSummary.hidden, true);
+  assert.equal(elements.selectedTreatmentSummaryText.textContent, "");
+  assert.equal(controlsRefreshed, 1);
+});
+
+test("stale proposed treatment is cleared on below-target, unassessed-trial and maximised-oral pathways", () => {
+  const decision = extractFunction("updateLdlTreatmentDecision");
+  assert.match(decision, /if \(ldlTreatmentStatus === "treated"\) \{\s*clearSupersededTreatmentProposal\(\)/);
+  assert.match(decision, /if \(duration !== "adequate"\) \{\s*clearSupersededTreatmentProposal\(\)/);
+  assert.match(decision, /optionsCard\.hidden = true;\s*clearSupersededTreatmentProposal\(\);\s*decisionOutput\.innerHTML = pcsk9Eligible/);
+});
+
+test("text-link buttons have authored styling and BP select has one associated label", () => {
+  assert.match(html, /\.text-link \{[\s\S]*?text-decoration: underline/);
+  assert.doesNotMatch(html, /\.untreated-ldl-link/);
+  assert.equal((html.match(/<label[^>]+for="sbpSelect"/g) || []).length, 1);
+});
+
+test("CrCl context surface colours are defined for light and dark themes", () => {
+  assert.match(html, /--surface-2:\s*#f8fafc/);
+  assert.match(html, /html\[data-theme="dark"\][\s\S]*?--surface-2:\s*#172337/);
+});
+
+test("v1.9.4 preview is noindex and its service worker only cleans preview caches", () => {
   assert.match(preview194Html, /<meta name="robots" content="noindex, nofollow"/);
   assert.match(preview194Html, /<link rel="canonical" href="https:\/\/stoneaaronstone\.github\.io\/sg-frs-2023\/preview\/v1\.9\.4\//);
   assert.match(preview194Html, /navigator\.serviceWorker\.register\("\.\/sw\.js"\)/);
   assert.match(preview194Sw, /CACHE_NAME = "sg-frs-preview-v1\.9\.4-/);
   assert.ok(preview194Sw.includes('key.startsWith("sg-frs-preview-v1.9.4-") && key !== CACHE_NAME'), "preview activation only evicts older v1.9.4 preview caches");
   assert.ok(!preview194Sw.includes('key.startsWith("sg-frs-2023-")'), "preview activation must never evict production caches");
-
 });
