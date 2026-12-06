@@ -36,3 +36,8 @@ test("validation errors are programmatically associated with their fields", () =
   assert.match(html, /function syncAriaInvalid\(element, invalid\)/);
   assert.match(html, /syncAriaInvalid\(e\.target, true\)/);
 });
+
+
+test("dark-theme low-risk badge uses a contrast-safe foreground/background pair", () => {
+  assert.match(html, /html\[data-theme="dark"\][\s\S]*?--low:\s*#047857;/);
+});
