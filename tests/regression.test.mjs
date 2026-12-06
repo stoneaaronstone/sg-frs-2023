@@ -786,7 +786,7 @@ test("Cockcroft-Gault calculation matches the published equation and SI conversi
   };
   const { functions, context } = loadFunctions([
     "decimalToFraction", "compareFractionToInteger", "crclBandFromFraction",
-    "fractionToNumber", "formatCrclDisplay", "syncAriaInvalid", "calculateCockcroftGault"
+    "fractionToNumber", "formatCrclDisplay", "syncAriaInvalid", "syncErrorDescription", "calculateCockcroftGault"
   ], globals);
 
   const maleMgDl = functions.calculateCockcroftGault();
