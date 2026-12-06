@@ -194,3 +194,58 @@ The v1.9.4 release tag remains unchanged. These are post-release hardening/docum
 ### Outstanding external/manual work
 
 Independent clinician review, independent pharmacist review, structured source-derived case review, keyboard-only testing, screen-reader testing, zoom/reflow testing, manual Share-dialog focus/accessibility review, installed-PWA offline/update acceptance on recorded devices, and post-adoption feedback/defect/near-miss monitoring remain open. Exploratory Android, iPadOS and Windows use previously reported by the project owner is informal feedback only. Do not describe the app as clinically validated, WCAG-conformant, formally accepted across devices, defect-free or regulator-approved.
+
+
+## Latest handover — 6 December 2026, after PR #59
+
+**Repository:** https://github.com/stoneaaronstone/sg-frs-2023  
+**Live app:** https://stoneaaronstone.github.io/sg-frs-2023/  
+**Current main:** cbe1bcaa20c20c63cf5365f7725322330a0de9d1  
+**Official app version:** v1.9.4 (unchanged; no new release created)
+
+### Last completed work
+
+PRs #50–#59 were merged in the latest post-release hardening sequence. The exact change inventory and verification links are in validation.md and post-release-hardening.md. Most recent work:
+
+- #55 live Box A enhancer selection/clearing test: selection changes the borderline 5% pathway discussion; SG-FRS remains 5%.
+- #56 DLCN/FH live browser test: incomplete assessment and minimum-known score behaviour.
+- #57 rosuvastatin live CrCl test: unknown CrCl remains non-gating; Asian >20 mg caution; CrCl 45 caps at 20 mg; CrCl 15 contraindicates.
+- #58 ASCVD subtype gating test: no statin shortlist before subtype classification.
+- #59 FH negative-assessment invalidation test: changing untreated LDL-C after a negative assessment resets it to pending and restores the possible-FH pause/review alert.
+
+PR #59 merged at cbe1bcaa20c20c63cf5365f7725322330a0de9d1. PR-head workflow [47664097766](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47664097766) passed: 272 Node tests, Chromium browser smoke and automated WCAG 2.2 scan. Post-merge main workflow [47664219412](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47664219412) also passed all three. Pages deployment [47664219451](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47664219451) succeeded.
+
+### Working rules for the next AI / maintainer
+
+1. Start by fetching current main and checking open PRs and latest Actions runs. Do not assume this handover SHA is still current if new work has happened.
+2. Inspect existing implementation and tests before proposing a change. Avoid duplicating coverage already present.
+3. Make narrow, auditable changes. Prefer a focused PR over direct commits to main; do not merge unless the owner explicitly asks.
+4. Never claim tests pass without checking the exact PR head SHA. After merge, verify the merge commit's regression workflow and Pages deployment separately.
+5. Clearly distinguish source-level assertions, Node regression tests, live Chromium interaction tests, axe scans and manual real-device acceptance. A green CI run is not independent clinical validation.
+6. Preserve clinical scope and source hierarchy: current Singapore ACE / MOH / Healthier SG guidance first, then exact Singapore product information for formulation-specific dosing. Cite the source and flag ambiguity rather than silently guessing.
+7. Preserve the explicit CrCl policy: missing/invalid CrCl is not a gate to usual statin options; show renal eligibility unverified. Enforce known agent-specific restrictions. Do not conflate Cockcroft–Gault CrCl with eGFR/GFR. Keep dialysis separate from non-dialysis CrCl bands.
+8. Preserve FH distinctions: DLCN score is not a diagnosis; incomplete domains are unknown, not negative; untreated LDL is required for DLCN LDL points; verified historical LDL can independently support MOH GAC criteria; a negative assessment must be invalidated when relevant inputs change.
+9. Preserve SG-FRS distinctions: it estimates 10-year coronary heart disease risk, not total ASCVD/stroke; female and male TC boundary is **≥7.3 mmol/L**; Box A enhancers may influence borderline discussion but must not change the numerical score.
+10. Do not bump version, tag, publish a release or claim clinical readiness unless explicitly requested and the relevant gates are actually met.
+
+### Clinical and technical work already reviewed (do not casually reopen)
+
+- SG-FRS score tables / 24,000 encoded combinations and risk boundaries; exact 5%, 10%, 20% bands are already covered.
+- Pathway precedence ASCVD > FH/pending possible-or-higher DLCN > DM > CKD > severe LDL > general-population SG-FRS, with dialysis handled separately.
+- FH/DLCN scoring groups, incomplete-input handling, clinician diagnosis vs pending vs not-diagnosed, genetic VUS/negative interpretation and GAC ≥5.5 mmol/L distinction from clinical suspicion >4.9 mmol/L.
+- Rosuvastatin and pitavastatin renal handling, exact CrCl boundaries, Asian >20 mg rosuvastatin caution and non-gating missing CrCl.
+- Fenofibrate formulations are not interchangeable; Singapore ACE / product-specific dose distinctions and monitoring/follow-up prompts are in place.
+- TG thresholds and referral language distinguish ACE ≥10 mmol/L assessment from Healthier SG/MOH >10 mmol/L referral.
+
+### Outstanding work / sensible next session
+
+No new defect has been established by the work completed tonight. Do not invent a bug just to keep changing code. Sensible next steps, in order:
+
+- Review whether existing browser tests adequately exercise **FH outcome state transitions** beyond the newly added negative-assessment invalidation case (pending → diagnosed, diagnosed checkbox interactions, negative outcome clearing, and interactions with historical/current LDL changes). Inspect first; avoid duplicates.
+- Inspect coverage of **overall pathway precedence and reset/re-entry transitions**; existing precedence tests already cover important combinations, so identify only a demonstrated gap.
+- Continue manual acceptance planning: real desktop/mobile layout, keyboard-only and screen-reader flows, zoom/reflow, installed PWA offline/update behaviour, and Share/focus behaviour. Record device/OS/browser and exact SHA.
+- Independent clinician/pharmacist review, source-derived case review, security assessment and HSA classification review remain outstanding.
+
+### Scope and assurance
+
+The app is primarily for the owner's personal use and informal testing by a small circle of trusted clinicians, not broad clinical deployment. Do not call it clinically validated, independently reviewed, pharmacist-approved, HSA-approved, WCAG-conformant or defect-free. Maintain visible clinical disclaimers and require independent review before broader clinical reliance.
