@@ -145,3 +145,18 @@ Candidate PR #12 (`test/wcag-axe-playwright`) adds a skip link, global focus-vis
 - axe-core WCAG 2.0/2.1/2.2 A/AA tags: zero violations in the initial application, TG fibrate decision and Share dialog scenarios.
 
 The initial axe run identified a serious endpoint-note contrast ratio of 4.34:1; the candidate correction raised the tested light-theme pair to approximately 4.95:1. The candidate is not part of deployed `main` until reviewed and merged. This is automated evidence for three tested states, not WCAG conformance. Keyboard-only, screen-reader, zoom/reflow, full dark-theme and real-device checks remain outstanding.
+
+
+## 12. Post-release follow-up audit — 6 December 2026
+
+This section supplements the historical v1.9.4 release record above; it does not rewrite the release tag, original audited commit or historical deployment evidence.
+
+- **Official release:** v1.9.4 remains published and unchanged.
+- **Current `main`:** `1a020197fe622016fd904f3c704ca177225014e2` (PR #39 in-app feedback footer).
+- **Regression and accessibility automation:** [47647366257](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47647366257) — 266 Node tests passed; Chromium smoke and nine-scenario axe scan passed.
+- **GitHub Pages deployment:** [47647366300](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47647366300) — succeeded from the same commit.
+- **Service worker:** current production cache is v53; core app shell remains required for installation, with the extracted clinical modules and allowlisted assets included in the shell/static cache configuration.
+- **Feedback:** the in-app footer links to the structured public feedback form and repository. Both footer and form warn against patient-identifiable or confidential submissions; public issue reporting is not a private incident channel.
+- **Open GitHub issues:** none observed during this audit.
+
+The PR #39 footer and cache update do not change clinical scoring, treatment pathways, medication recommendations or renal boundaries. These automated checks do not close independent clinician/pharmacist review, manual accessibility/assistive-technology checks, structured desktop/mobile/PWA acceptance, or post-adoption monitoring. The project owner's exploratory Android, iPadOS and Windows use remains informal and is not formal acceptance evidence. No claim of clinical validation, WCAG conformance, regulatory approval or defect-free operation is made.

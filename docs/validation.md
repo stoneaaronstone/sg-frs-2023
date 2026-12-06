@@ -3,7 +3,7 @@
 **Applies to:** SG-FRS-2023 v1.9.4  
 **Published application release:** v1.9.4 (release tag remains unchanged)  
 **Exact PR #30 reviewed application commit:** `db5d8ee108b4cf36fb1d3385931be474de5384ee`  
-**Current main commit (after PR #35 documentation reconciliation):** `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa`  
+**Current main commit (after PR #39 in-app feedback footer):** `1a020197fe622016fd904f3c704ca177225014e2`  
 **PR #30 application verification:** [47641573308](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573308) — successful; 266 Node tests passed and Chromium/axe passed  
 **PR #30 application deployment:** [47641573327](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47641573327) — successful  
 **Automated runtime:** Node.js 24  
@@ -11,9 +11,9 @@
 
 Passing tests establish consistency for encoded rules and tested cases. They do not prove clinical safety for every patient, guarantee defect-free operation or replace clinician judgement.
 
-## Current-main verification after PR #35
+## Historical current-main verification after PR #35
 
-PR #35 is merged at `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa`. The post-merge regression workflow [47646438950](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438950) passed (266 Node tests, Chromium smoke test and nine-scenario axe scan). GitHub Pages deployment [47646438887](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438887) also succeeded from the same commit. These checks validate the current documentation/main tree and deployment; the detailed PR #30 application review evidence below remains scoped to its exact reviewed application commit.
+PR #35 is merged at `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa`. The post-merge regression workflow [47646438950](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438950) passed (266 Node tests, Chromium smoke test and nine-scenario axe scan). GitHub Pages deployment [47646438887](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438887) also succeeded from the same commit. These checks validated the main tree and deployment at that historical point; the detailed PR #30 application review evidence below remains scoped to its exact reviewed application commit.
 
 ## 1. Automated coverage
 
@@ -153,6 +153,11 @@ The nine axe scenarios are a finite automated sample, not a complete audit of ev
 PR #36 added inline SVG QR rendering and automated checks that the SVG is present and no third-party QR-provider request is made. PR #37 changed only `.github/workflows/deploy.yml` to assign a unique Pages artifact name per workflow run and attempt, then deploy that exact artifact. The PR #37 deployment [47645685580](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47645685580) used artifact `github-pages-47645685580-1`. The workflow completed successfully: 266 Node regression tests passed, Chromium smoke passed, and the nine-scenario axe scan passed. This is automated evidence only; it does not establish clinical validation or manual accessibility acceptance. Neither change modifies clinical calculations or treatment pathways.
 
 
-## Latest post-merge verification after PR #35
+## Historical post-merge verification after PR #35
 
 The documentation-only PR #35 was merged at `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa`. The current-main regression workflow [47646438950](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438950) completed successfully: 266 Node regression tests passed, Chromium browser smoke passed, and the nine-scenario axe-core scan passed with zero reported violations in those scenarios. GitHub Pages deployment [47646438887](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438887) also succeeded from the same commit. PR #35 changed documentation only; these checks do not constitute independent clinical review or manual accessibility/device acceptance.
+
+
+## Latest current-main verification — PR #39
+
+The current `main` commit is `1a020197fe622016fd904f3c704ca177225014e2` (PR #39, in-app feedback footer). The post-merge regression workflow [47647366257](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47647366257) completed successfully: 266 Node regression tests passed; Chromium browser smoke passed; and the nine-scenario axe-core scan passed with zero reported violations in those scenarios. GitHub Pages deployment [47647366300](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47647366300) succeeded from the same commit. The deployment workflow reran the Node regression suite before publishing. PR #39 changes the feedback footer and service-worker cache version only; it does not change clinical calculations, thresholds, medication guidance or treatment pathways. These checks are bounded automated evidence, not independent clinical review, manual accessibility acceptance or real-device PWA testing.

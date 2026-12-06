@@ -4,12 +4,12 @@
 **Repository:** [stoneaaronstone/sg-frs-2023](https://github.com/stoneaaronstone/sg-frs-2023)  
 **Published application:** [SG-FRS-2023 v1.9.4](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.4)  
 **Live application:** https://stoneaaronstone.github.io/sg-frs-2023/  
-**Current main commit at report update:** `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa`  
+**Current main commit at report update:** `1a020197fe622016fd904f3c704ca177225014e2`  
 **Status:** Post-release engineering hardening and automated checks are documented. Independent clinical review, pharmacist review, structured manual accessibility/device acceptance and post-adoption monitoring remain outstanding.
 
 ## 1. Executive handover
 
-Version 1.9.4 is published and remains the official application release. Subsequent work has hardened and modularised the code, improved selected accessibility behaviours, expanded automated regression coverage, and reconciled the supporting governance and validation documentation. PR #35 is the latest merged documentation reconciliation. PR #36 added offline-capable inline QR rendering; PR #37 fixed Pages artifact selection on reruns. PR #36 changed the Share interface but not clinical logic; PR #37 changed deployment workflow only.
+Version 1.9.4 is published and remains the official application release. Subsequent work has hardened and modularised the code, improved selected accessibility behaviours, expanded automated regression coverage, and reconciled the supporting governance and validation documentation. PR #36 added offline-capable inline QR rendering; PR #37 fixed Pages artifact selection on reruns; PR #39 added the in-app feedback footer and synthetic-data-only privacy guidance. These changes did not alter clinical logic.
 
 The repository has repeatable automated checks and a deployment workflow that succeeded from the current main commit. This is a positive engineering baseline, **not evidence that the application is clinically validated, fully accessible, bug-free, suitable for unsupervised use, or formally accepted across devices**.
 
@@ -20,14 +20,14 @@ The project should now move from code-only housekeeping to independent review, s
 | Item | Verified state |
 |---|---|
 | Official application release | v1.9.4; release tag unchanged |
-| Current main | `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa` |
-| Latest merged PR | [#35 — post-release handover/evidence reconciliation](https://github.com/stoneaaronstone/sg-frs-2023/pull/35) |
-| Current-main regression workflow | [47646438950](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438950) — Node regression, Chromium smoke and nine-scenario axe scan passed |
-| Current-main Pages deployment | [47646438887](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438887) — successful from the same commit |
-| PR #35 merge commit | `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa` |
+| Current main | `1a020197fe622016fd904f3c704ca177225014e2` |
+| Latest merged PR | [#39 — accessible in-app feedback footer](https://github.com/stoneaaronstone/sg-frs-2023/pull/39) |
+| Current-main regression workflow | [47647366257](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47647366257) — Node regression, Chromium smoke and nine-scenario axe scan passed |
+| Current-main Pages deployment | [47647366300](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47647366300) — successful from the same commit |
+| PR #39 merge commit | `1a020197fe622016fd904f3c704ca177225014e2` |
 | Release | [v1.9.4 GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.4) |
 
-Both post-merge workflow runs above report the exact current main SHA. PR #35 was documentation-only; it did not alter application code or clinical pathways. The release tag and application version were not changed.
+Both post-merge workflow runs above report the exact current main SHA. PR #39 added a feedback footer and service-worker cache update; it did not alter clinical calculations or treatment pathways. The release tag and application version were not changed.
 
 ## 3. Engineering work completed
 
@@ -38,7 +38,7 @@ The post-release engineering sequence included the following merged workstreams:
 - **Accessibility remediation:** validation errors associated with relevant controls, dynamic invalid-state descriptions and `aria-invalid`, shared age validation feedback, and selected dark-theme contrast/toast corrections.
 - **Documentation and governance:** validation evidence, accessibility limitations, preliminary hazard analysis, post-release hardening record and independent clinical/usability review protocol were reconciled across documentation PRs.
 
-The exact reviewed application baseline for the PR #30 accessibility remediation is `db5d8ee108b4cf36fb1d3385931be474de5384ee`. PRs #31–#35 were documentation-only and did not alter application code. PR #36 subsequently changed the Share-dialog QR implementation to inline SVG, without changing clinical logic; PR #37 changed the deployment workflow only. The current main SHA is therefore newer than the PR #30 reviewed application baseline, and the distinct scope of application-code versus documentation/workflow evidence must be preserved.
+The exact reviewed application baseline for the PR #30 accessibility remediation is `db5d8ee108b4cf36fb1d3385931be474de5384ee`. PRs #31–#35 were documentation-only and did not alter application code. PR #36 subsequently changed the Share-dialog QR implementation to inline SVG, without changing clinical logic; PR #37 changed the deployment workflow only. PR #39 subsequently added a feedback footer and service-worker cache update, without changing clinical calculations or treatment pathways. The current main SHA is therefore newer than the PR #30 reviewed application baseline, and the distinct scope of application-code versus documentation/workflow evidence must be preserved.
 
 ### Clinical logic preservation notes
 
@@ -56,8 +56,8 @@ These are implementation-preservation notes, not an independent clinical endorse
 
 ### Current main
 
-- Regression workflow [47646438950](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438950): completed successfully on `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa`.
-- GitHub Pages deployment [47646438887](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438887): completed successfully on the same SHA.
+- Regression workflow [47647366257](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47647366257): completed successfully on `1a020197fe622016fd904f3c704ca177225014e2`.
+- GitHub Pages deployment [47647366300](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47647366300): completed successfully on the same SHA.
 
 ### Recorded test scope
 
@@ -179,3 +179,18 @@ No new application release is proposed by this handover. Keep v1.9.4 as the publ
 - **Post-merge regression:** [47645685557](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47645685557) completed successfully: 266 Node tests passed, Chromium smoke passed, and the nine-scenario axe scan passed.
 
 The v1.9.4 release tag remains unchanged. These are post-release hardening/documentation changes, not a new clinical release. PR #35 reconciled this handover and supporting evidence documents after PR #36–#37; its post-merge current-main regression and deployment evidence is recorded in section 2. Independent clinician review, pharmacist review, structured desktop/mobile/manual accessibility acceptance, and post-adoption monitoring remain open.
+
+
+## 10. Final handover audit — PR #39
+
+- **Current main:** `1a020197fe622016fd904f3c704ca177225014e2`.
+- **Latest regression:** [47647366257](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47647366257) — 266 Node tests passed; Chromium smoke and nine-scenario axe scan passed.
+- **Latest deployment:** [47647366300](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47647366300) — successful from the same main commit.
+- **Service worker:** cache version v53; app-shell module and static-asset allowlists were checked against the current extracted modules.
+- **Feedback route:** public structured issue form linked in-app; synthetic-data-only warning appears in the footer and issue template. Public issue tracker is not a private clinical incident or security channel.
+- **Open repository issues:** none at the time of this audit (6 December 2026).
+- **Release:** v1.9.4 remains the official published release; no new application release is created by these post-release changes.
+
+### Outstanding external/manual work
+
+Independent clinician review, independent pharmacist review, structured source-derived case review, keyboard-only testing, screen-reader testing, zoom/reflow testing, manual Share-dialog focus/accessibility review, installed-PWA offline/update acceptance on recorded devices, and post-adoption feedback/defect/near-miss monitoring remain open. Exploratory Android, iPadOS and Windows use previously reported by the project owner is informal feedback only. Do not describe the app as clinically validated, WCAG-conformant, formally accepted across devices, defect-free or regulator-approved.

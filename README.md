@@ -8,10 +8,10 @@
 **Platform:** static, installable web application  
 **Intended setting:** Singapore primary care  
 **Deployment status:** GitHub Pages deployment succeeded from current `main` on 6 December 2026.  
-**Current main commit:** `5629fb441e0627b64db7cf5b69cc562bd5f2e6fa` (PR #35 post-release documentation handover)  
+**Current main commit:** `1a020197fe622016fd904f3c704ca177225014e2` (PR #39 in-app feedback footer)  
 **Application release:** v1.9.4 remains the published application version; subsequent post-release hardening commits are tracked separately from the release tag.  
-**Latest regression workflow:** [47646438950](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438950) — 266 Node regression tests passed; Chromium smoke and nine-scenario axe scan succeeded.  
-**Latest Pages deployment:** [47646438887](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438887) — succeeded from current `main`; unique artifact `github-pages-47646438887-1` was uploaded and deployed successfully.  
+**Latest regression workflow:** [47647366257](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47647366257) — 266 Node regression tests passed; Chromium smoke and nine-scenario axe scan succeeded.  
+**Latest Pages deployment:** [47647366300](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47647366300) — succeeded from current `main` (`1a020197…`); unique run/attempt artifact was uploaded and deployed successfully.  
 **Official publication:** [v1.9.4 Git tag](https://github.com/stoneaaronstone/sg-frs-2023/tree/v1.9.4) and [GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v1.9.4) published on 6 December 2026. The release audit documents the remaining manual desktop/mobile/PWA acceptance checks.
 
 A browser-based clinical decision-support tool for Singapore cardiovascular risk assessment and lipid-management workflows. It combines the 2023 Singapore-modified Framingham Risk Score (SG-FRS-2023) with selected ACE / MOH pathways for LDL-C management, familial hypercholesterolaemia (FH), renal dose review and hypertriglyceridaemia.
@@ -78,7 +78,7 @@ The issue tracker is not for urgent patient-care questions, patient-specific tre
 | [Clinical workflow](./docs/clinical-workflow.md) | Pathway precedence, thresholds, renal rules and clinical limits |
 | [Architecture](./docs/architecture.md) | Application structure, state, PWA and deployment |
 | [Validation](./docs/validation.md) | Automated test coverage and manual-verification limits |
-| [Post-release hardening evidence](./docs/post-release-hardening.md) | PR #30 accessibility remediation, PRs #36–#37 offline sharing/deployment hardening, exact CI/deployment evidence and remaining manual work |
+| [Post-release hardening evidence](./docs/post-release-hardening.md) | PR #30 accessibility remediation, PRs #36–#39 sharing/deployment/feedback hardening, exact CI/deployment evidence and remaining manual work |
 | [Post-release handover](./docs/post-release-handover.md) | Consolidated release status, engineering evidence, governance limitations and outstanding review/acceptance work |
 | [Preliminary WCAG 2.2 audit](./docs/accessibility-audit.md) | Source-level accessibility findings and outstanding manual checks |
 | [Clinical hazard analysis](./docs/clinical-hazard-analysis.md) | Preliminary hazards, controls and open clinical-safety work |

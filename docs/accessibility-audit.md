@@ -88,3 +88,8 @@ PR #30 associates LDL-C, historical LDL-C, manual CrCl and Cockcroft–Gault val
 ## PR #36–#37 change impact
 
 PR #36's inline SVG QR implementation changes the Share-dialog visual element and removes the third-party QR-image dependency. The Share dialog is included in the automated axe scenario set. The post-PR #35 current-main workflow [47646438950](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47646438950) completed successfully, including Chromium smoke and the nine-scenario axe scan with zero reported violations in those scenarios. No manual accessibility acceptance was performed. Keyboard, screen-reader, focus, zoom/reflow and real-device testing remain outstanding; no WCAG conformance claim is made.
+
+
+## Latest automated evidence after PR #39
+
+The in-app feedback footer was added in PR #39. The current-main Chromium smoke and nine-scenario axe-core scan passed in [workflow 47647366257](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47647366257), with zero reported violations in the scanned scenarios. GitHub Pages deployment [47647366300](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47647366300) succeeded from main commit `1a020197fe622016fd904f3c704ca177225014e2`. This does not close keyboard-only, screen-reader, focus-management, zoom/reflow or manual real-device acceptance. No WCAG conformance claim is made.
