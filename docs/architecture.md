@@ -12,7 +12,7 @@ The application is a static progressive web app (PWA). Its core is a single-page
 |---|---|
 | `index.html` | UI, clinical state, DOM input collection, validation, progressive disclosure, pathway-specific presentation and DOM snapshot collection for summary actions |
 | `styles.css` | Main application styles, responsive layouts and light/dark theme presentation |
-| `src/*.js` | Pure calculation and decision helpers; deterministic presentation helpers for clinical summaries, exclusion-status flags, selected-treatment summaries and clinical-message markup-to-text formatting and SG-FRS applicability / pending-FH exclusion resolution and LDL-C/FH/GAC alert finding resolution (presentation wording remains in the app) and CrCl calculator-context resolution (PR #86; DOM updates remain in the app); SG-FRS, DLCN, renal calculations and dose rules, statin interactions / intensity, statin renal dose selection, CrCl, treatment-proposal, FH-assessment and dialysis/CKD state transitions, ACE targets, TG classification / routing, FH disclosure, theme resolution, number formatting and lipid pathway precedence |
+| `src/*.js` | Pure calculation and decision helpers; deterministic presentation helpers for clinical summaries, exclusion-status flags, selected-treatment summaries and clinical-message markup-to-text formatting and SG-FRS applicability / pending-FH exclusion resolution and LDL-C/FH/GAC alert finding resolution (presentation wording remains in the app) and CrCl calculator-context resolution (PR #86; DOM updates remain in the app), plus FH / SG-FRS progressive-disclosure view-model resolution (PR #88; DOM updates remain in the app); SG-FRS, DLCN, renal calculations and dose rules, statin interactions / intensity, statin renal dose selection, CrCl, treatment-proposal, FH-assessment and dialysis/CKD state transitions, ACE targets, TG classification / routing, FH disclosure, theme resolution, number formatting and lipid pathway precedence |
 | `manifest.json` | Installable PWA metadata and icon declarations |
 | `sw.js` | App-shell refresh, offline fallback, static-asset caching and connectivity status |
 | `icon*.svg`, generated PNGs and favicons | Browser, installed-app and share-preview artwork |
@@ -60,7 +60,7 @@ Accessibility-related implementation includes labelled workflow navigation, form
 
 ## 5. PWA and caching
 
-The service worker uses cache **`sg-frs-2023-v68`**.
+The service worker uses cache **`sg-frs-2023-v69`**.
 
 - Network-first handling is used for app-shell navigation and `index.html`.
 - A successful network response refreshes both root and index cache entries.
