@@ -16,6 +16,7 @@ The application provides selected SG-FRS-2023 and lipid-management calculations/
 | FH status or DLCN score misinterpreted | Missed FH assessment or inappropriate reassurance | Separate clinician-recorded FH outcome, untreated LDL handling, pending-state controls | Independent FH pathway review |
 | Renal function misapplied | Inappropriate statin/fenofibrate option | Cockcroft–Gault distinction, CrCl-specific boundaries, dialysis-specific routing | Pharmacist/renal review of exact product information |
 | Statin intensity or dose option incorrect | Under- or over-treatment | Intensity/dose helper tests and ACE source review | Independent medication review |
+| Incomplete baseline statin safety review or missed contraindication | Statin may be considered without identifying relevant hepatic disease, muscle symptoms, myopathy predisposition or interacting medicines | General safety reminder, selected interaction checker and agent-specific renal prompts | Structured pre-treatment review, explicit hepatic contraindication wording, source reconciliation and independent clinician/pharmacist review |
 | Severe TG pathway incomplete | Pancreatitis risk or inappropriate fibrate prompt | Separate TG workflow; severe-TG and dialysis-specific wording | Specialist review of escalation and local practice |
 | Stale or incomplete offline app shell | Missing clinical code or stylesheet after update | Required core assets must precache before service-worker activation | Continue offline/update acceptance testing |
 | Accessibility barrier | User misses warning or cannot complete workflow | Labels, validation associations, live regions and automated scans | Manual keyboard, screen-reader and reflow testing |
@@ -41,3 +42,16 @@ No formal severity/probability scoring, independent risk acceptability decision,
 **Control implemented:** `src/triglyceride-decision-router.js` now suppresses `showFibrateChoice` and sets `clearFibrateSelection` for dialysis-dependent patients. `updateTriglycerideDecision()` uses `clearFibrateSelection` to uncheck and hide the control. The service-worker cache version was incremented to v74.
 
 **Verification:** `tests/regression.test.mjs` covers dialysis with secondary-cause review both incomplete and complete, asserting the dialysis stage, hidden choice and cleared selection. This is a targeted regression control, not independent clinical validation of fenofibrate use in dialysis.
+
+
+## Audit finding — CLN-STATIN-004 baseline statin safety assessment
+
+**Finding:** The application displays a general reminder to review baseline liver transaminases, renal function, pregnancy/preconception/breastfeeding, myopathy risks and interactions. It also provides selected interaction checks and agent-specific renal prompts. However, it does not capture a structured baseline review of pre-existing muscle symptoms, unexplained raised transaminases or myopathy predisposition factors, and no explicit prompt was found for the ACE contraindications of decompensated cirrhosis and acute liver failure.
+
+**Potential hazard:** A clinician may overlook an important pre-treatment risk or contraindication while using the tool's treatment options. The general reminder and disclaimer mitigate but do not eliminate this risk.
+
+**Control status:** Open. No software treatment gate or new clinical threshold has been introduced. A clinician-reviewed checklist and explicit hepatic contraindication wording should be considered after independent clinician/pharmacist adjudication. The Healthier SG protocol's baseline CK recommendation should be reconciled with ACE Recommendation 9 before encoding a CK requirement.
+
+**Verification gap:** Existing automated tests cover selected statin interactions and renal guidance, but no dedicated baseline-safety checklist, hepatic contraindication or state-transition test set was identified.
+
+This is a preliminary qualitative hazard record, not a formal risk score or a determination that the residual risk is acceptable.
