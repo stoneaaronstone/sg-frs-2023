@@ -12,7 +12,7 @@ The application is a static progressive web app (PWA). Its core is a single-page
 |---|---|
 | `index.html` | UI, clinical state, DOM input collection, validation, progressive disclosure, pathway-specific presentation and DOM snapshot collection for summary actions |
 | `styles.css` | Main application styles, responsive layouts and light/dark theme presentation |
-| `src/*.js` | Pure clinical calculations and decision helpers; deterministic summary / message-formatting helpers; SG-FRS applicability, LDL-C/FH/GAC alert, CrCl-context, progressive-disclosure (PR #89), LDL-workflow disclosure / selection-state view models (PR #91), current-statin dose-option lookup (PR #94), and treated-regimen proposed-statin dose-option filtering (this PR). DOM reads, rendering, state orchestration and accessibility updates remain in `index.html`. |
+| `src/*.js` | Pure clinical calculations and decision helpers; deterministic summary / message-formatting helpers; SG-FRS applicability, LDL-C/FH/GAC alert, CrCl-context, progressive-disclosure (PR #89), LDL-workflow disclosure / selection-state view models (PR #91), current-statin dose-option lookup (PR #94), and treated-regimen proposed-statin dose-option filtering (PR #96). DOM reads, rendering, state orchestration and accessibility updates remain in `index.html`. |
 | `manifest.json` | Installable PWA metadata and icon declarations |
 | `sw.js` | App-shell refresh, offline fallback, static-asset caching and connectivity status |
 | `icon*.svg`, generated PNGs and favicons | Browser, installed-app and share-preview artwork |
