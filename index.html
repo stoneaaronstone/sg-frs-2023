@@ -1664,7 +1664,10 @@
       return;
     }
     output.classList?.add("tg-high-risk");
-    let result = "<strong>HIGH PRIORITY — PANCREATITIS RISK:</strong> TG &gt;4.5 mmol/L. After addressing reversible secondary causes and lifestyle factors, ACE advises considering a fibrate to reduce pancreatitis risk.";
+    const dialysisDependent = document.getElementById("ckdDialysis")?.checked === true;
+    let result = dialysisDependent
+      ? "<strong>HIGH PRIORITY — PANCREATITIS RISK:</strong> TG &gt;4.5 mmol/L in a dialysis-dependent patient requires individualised renal / lipid specialist assessment. Do not use this aid to initiate fenofibrate; relevant Singapore product information lists severe chronic kidney disease as a contraindication; dialysis-dependent patients require separate renal / lipid specialist review."
+      : "<strong>HIGH PRIORITY — PANCREATITIS RISK:</strong> TG &gt;4.5 mmol/L. After addressing reversible secondary causes and lifestyle factors, ACE advises considering a fibrate to reduce pancreatitis risk.";
     if (fastingStatus === "non-fasting") {
       result += "<br><br><strong>Non-fasting sample:</strong> MOH permits non-fasting lipid profiles for initial screening and does not change thresholds. If the TG result's validity is uncertain, consider a fasting repeat, particularly before pharmacotherapy. Do not delay urgent assessment for very high TG or concerning symptoms.";
     } else if (fastingStatus !== "fasting") {
@@ -1672,6 +1675,7 @@
     }
     if (tgDecision.stage === "severe") {
       result += "<br><br><strong>Severe hypertriglyceridaemia (≥10 mmol/L):</strong> Specialist assessment is generally warranted. Do not use this tool to select or delay urgent management.";
+      if (dialysisDependent) result += " Dialysis-dependent CKD: do not initiate fenofibrate through this aid; arrange renal / lipid specialist assessment.";
       if (tg > 10) result += " The Healthier SG Lipid Disorders protocol also recommends considering endocrinology referral when TG is >10 mmol/L.";
       output.innerHTML = result;
       return;
@@ -1679,7 +1683,7 @@
     if (priorPancreatitis) result += "<br><br><strong>Previous pancreatitis:</strong> Higher recurrence concern; consider prompt specialist assessment and individualise the treatment threshold.";
     if (secondaryReviewed) result += "<br><br><strong>Referral consideration:</strong> If TG remains &gt;4.5 mmol/L despite dietary changes and maximum tolerated drug therapy, consider endocrinology referral under the current Healthier SG Lipid Disorders protocol.";
     if (tgDecision.stage === "dialysis") {
-      result += "<br><br><strong>Dialysis-dependent CKD:</strong> Do not use this CrCl workflow to authorise fenofibrate. ACE Supplement 1 lists fenofibrate as contraindicated at CrCl &lt;30 mL/min, and relevant Singapore product information identifies dialysis as a contraindication. Do not initiate fenofibrate through this aid; arrange renal / lipid specialist review for severe hypertriglyceridaemia.";
+      result += "<br><br><strong>Dialysis-dependent CKD:</strong> Do not use this CrCl workflow to authorise fenofibrate. ACE Supplement 1 lists fenofibrate as contraindicated at CrCl &lt;30 mL/min, and relevant Singapore product information lists severe chronic kidney disease as a contraindication. Do not initiate fenofibrate through this aid; arrange renal / lipid specialist review for severe hypertriglyceridaemia.";
       output.innerHTML = result;
       return;
     }
