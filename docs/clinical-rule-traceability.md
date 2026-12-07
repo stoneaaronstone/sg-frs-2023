@@ -1,10 +1,10 @@
 # Clinical rule traceability matrix
 
-**Document version:** 1.1  
+**Document version:** 1.2  
 **Document owner:** Project maintainer  
 **Audit date:** 8 December 2026  
 **Application release:** v1.9.4  
-**Audit status:** Phase 1 source-to-code-to-test mapping completed for SG-FRS-2023 scoring, endpoint limitations, condition precedence and statin-intensity classification. Remaining clinical domains are not yet source-audited.
+**Audit status:** Phase 1 source-to-code-to-test mapping completed for SG-FRS-2023 scoring, endpoint limitations, condition precedence, statin-intensity classification, DLCN scoring and MOH GAC threshold handling. Remaining clinical domains are not yet source-audited.
 
 ## 1. Evidence and status conventions
 
@@ -92,6 +92,54 @@ The broader regression suite also checks the ACE statin-intensity and treatment 
 **Audit finding STATIN-CODE-001 (non-clinical maintainability):** the `moderateThresholds` object in `src/statin-intensity.js:18-20` declares the `pitavastatin` key twice (first 2, then 1). JavaScript retains the latter value, so the effective threshold is 1 mg and is consistent with ACE Table 1. This is not currently an output defect, but the duplicate property should be removed in a separate code-maintenance change and covered by the existing 1 mg boundary assertion. No runtime change is made by this documentation audit.
 
 **Assessment:** The effective dose thresholds align with ACE Table 1 for the statins represented in this helper. This mapping does not establish that the app offers every dose/formulation in Singapore, nor does it cover product-specific renal restrictions or interactions; those require separate traceability rows.
+
+### CLN-FH-001 — DLCN scoring and clinical interpretation
+
+**Singapore primary-source context:** ACE ACG, *Lipid management: focus on cardiovascular risk*, Recommendation 4 / clinical approach for ASCVD and/or FH (updated 4 August 2026), states that LDL-C >4.9 mmol/L suggests possible FH and that clinical diagnostic criteria such as DLCN or Simon Broome may be used (web page lines 148–156). MOH Circular No. 53/2025, paragraphs 13–14, states that FH diagnosis in a pathogenic-variant carrier is made in conjunction with suggestive clinical history, examination and/or abnormal non-genetic laboratory tests; DLCN may aid diagnosis, while clinical management and assessment remain the referring physician's responsibility.
+
+**Scoring reference:** the Singapore ACE/MOH sources refer to DLCN but do not reproduce the full scoring table. The implemented point table is therefore cross-checked against the published DLCN criteria, including the EAS *Familial Hypercholesterolaemia Studies Collaboration* guideline handbook, Box 14.2, and the Oxford Academic Table 1 reproducing the adult DLCN criteria:
+- [EAS guideline handbook, Box 14.2](https://eas-society.org/wp-content/uploads/2023/01/GUIDELINES-HANDBOOK_ing_Blank.pdf) — adult DLCN point values and categories.
+- [Oxford Academic, DLCN adult criteria, Table 1](https://academic.oup.com/view-large/6487994) — family, clinical, physical, untreated LDL-C and molecular-genetic domains; highest applicable score per group; possible 3–5, probable 6–8, definite >8.
+
+**Implementation**
+- `src/dlcn.js:6-36`: `calculateDLCNScore(input)`; untreated LDL-C points, sum of the five domains, category, input validity and assessment completeness.
+- `index.html:235-269`: UI instructions and highest-applicable single-choice controls for family, clinical and physical domains; pathogenic/likely pathogenic genetic result handling; explicit VUS and negative-panel caveats.
+- `index.html:2177-2192`: `calculateDLCN()`; only documented pre-treatment LDL-C or a current result explicitly marked untreated is passed to the scorer.
+- `index.html:2217-2231`: minimum-known-score/incomplete-state display and warning that LDL-only points do not establish FH.
+- `index.html:2487-2495`: possible/probable/definite score prompts clinical assessment and pauses SG-FRS while the assessment is pending.
+
+**Verification**
+- `tests/dlcn.test.mjs`: “DLCN scorer preserves untreated LDL-C thresholds”, “DLCN scorer preserves category thresholds and genetic points”, and “DLCN scorer preserves incomplete, zero-point and invalid LDL states”.
+- `tests/regression.test.mjs:993-1025`: “DLCN family-history wording matches premature coronary or vascular disease criteria” and “DLCN LDL-C point thresholds and category boundaries are correct”.
+- `tests/regression.test.mjs:464-508`: FH referral/genetic-result caveats and FH target boundary tests.
+- `tests/regression.test.mjs:1093-1153`: FH pathway disclosure and SG-FRS pause/return behaviour.
+
+**Boundary discrepancy FH-DLCN-001 — 8.5 mmol/L LDL-C:** the EAS guideline handbook and some peer-reviewed reproductions state **≥8.5 mmol/L** for 8 points, matching the implementation and the existing 8.50 test vector. The Oxford Academic Table 1 reproduction renders the band as **>8.5 mmol/L**. ACE and MOH Singapore materials reviewed for this audit do not publish the detailed DLCN LDL band. The implementation currently assigns 8 points at exactly 8.50 mmol/L. This is a source-level boundary discrepancy requiring confirmation by an independent lipid specialist before the threshold is treated as definitively settled; do not silently change it based on one reproduction.
+
+**Assessment:** the scoring arithmetic, one-highest-score-per-domain UI and clinical interpretation caveats are mapped. The point table is not a Singapore-authored table, and the exact 8.5 mmol/L inclusivity remains an open clinical-source adjudication. A DLCN category is an assessment aid, not a clinician diagnosis.
+
+### CLN-GAC-001 — MOH GAC referral threshold versus clinical FH diagnosis and subsidy eligibility
+
+**Primary sources**
+- MOH, *Subsidies for Genetic Tests*, last updated 25 November 2026; criteria shown as current 1 December 2026. FH proband testing requires LDL-C ≥5.5 mmol/L; the page lists approved GAC sites and states the proband subsidy is once per lifetime, while cascade testing has separate criteria (web page lines 21–44).
+- MOH Circular No. 53/2025, 27 August 2025, paragraphs 9–10: only Singapore Citizens / Permanent Residents meeting LDL-C ≥5.5 mmol/L meet the index referral criterion; referral letter must state LDL-C and test date, with objective medical/laboratory report available on NEHR or attached (PDF lines 44–50).
+- The same circular, Annex A-1 footnote: historical or overseas LDL-C results ≥5.5 mmol/L may be used if well documented and included with the referral (PDF lines 225–262).
+- MOH Circular No. 53/2025, paragraphs 17–19 and the current MOH web page: subsidy eligibility is distinct from the clinical LDL referral threshold and depends on an approved referral source / applicable pathway. Do not equate a threshold alert with guaranteed subsidy.
+
+**Clinical distinction:** ACE ACG Recommendation 4 / clinical approach for ASCVD and/or FH (web page lines 148–156) says LDL-C >4.9 mmol/L suggests possible FH and supports clinical assessment with DLCN or Simon Broome. MOH Circular No. 53/2025 paragraphs 13–14 state that genetic results do not replace clinical assessment and that diagnosis/management remain the referring physician's responsibility. Thus, GAC LDL-C ≥5.5 is a programme referral threshold, not the diagnostic threshold for clinical FH and not an FH diagnosis.
+
+**Implementation**
+- `src/ldl-fh-alert-resolver.js:6-33`: `resolve(input)`; separately computes clinical severe-LDL triggers (>4.9), current GAC threshold (≥5.5), and historical threshold candidate requiring explicit verification.
+- `index.html:1415-1426`: `updateLdlFhAlert()` input capture and resolver call.
+- `index.html:1437-1456`: clinician-confirmed FH bypasses screening prompts; historical results require verification; GAC alert states LDL-C value/date and objective report requirement, distinguishes DLCN untreated LDL from GAC evidence, and warns that SC/PR and current programme eligibility must be met.
+- `index.html:2602-2603`: severe-LDL pathway distinguishes specialist referral outside GAC from the GAC ≥5.5 threshold.
+
+**Verification**
+- `tests/regression.test.mjs:464-476`: FH specialist referral, GAC and cascade-testing wording; genetic-result limitations.
+- `tests/regression.test.mjs:509-554`: “MOH GAC LDL-C threshold is inclusive at 5.5 mmol/L and historical results require verification”; tests 5.499 vs 5.5, invalid high input, current treated result, unverified historical result, verified historical result and clinical FH status messaging.
+- `tests/regression.test.mjs:993-1025`: DLCN score and category boundaries, separately from the GAC workflow.
+
+**Assessment:** the app correctly separates the ≥5.5 mmol/L GAC threshold from >4.9 mmol/L clinical FH suspicion and from the untreated LDL-C input used for DLCN scoring. It does not establish complete referral/subsidy eligibility; citizenship/residency, referral source, approved-site and current programme requirements remain clinician verification steps. The threshold alert is not a diagnosis or guarantee of subsidised testing.
 
 ## 3. Remaining clinical requirements — not yet source-audited
 
