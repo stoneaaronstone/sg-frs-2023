@@ -4314,6 +4314,7 @@ test("historical LDL-C and FH assessment remain accessible when current LDL-C is
       fhExpanded,
       state: { excl: { fh: false } },
       ldlTreatmentStatus: "",
+      historicalLdlExpanded: false,
       currentTherapyDuration: ""
     });
     functions.updateLdlWorkflowDisclosure();
