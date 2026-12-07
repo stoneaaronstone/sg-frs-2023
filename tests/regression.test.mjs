@@ -63,6 +63,7 @@ const rosuvastatinRenalModule = readFileSync(path.join(root, "src/rosuvastatin-r
 const cockcroftGaultModule = readFileSync(path.join(root, "src/cockcroft-gault.js"), "utf8");
 const statinInteractionModule = readFileSync(path.join(root, "src/statin-interactions.js"), "utf8");
 const statinIntensityModule = readFileSync(path.join(root, "src/statin-intensity.js"), "utf8");
+const proposedStatinDoseOptionsModule = readFileSync(path.join(root, "src/proposed-statin-dose-options.js"), "utf8");
 const aceLipidTargetsModule = readFileSync(path.join(root, "src/ace-lipid-targets.js"), "utf8");
 const triglycerideAssessmentModule = readFileSync(path.join(root, "src/triglyceride-assessment.js"), "utf8");
 const triglycerideDecisionRouterModule = readFileSync(path.join(root, "src/triglyceride-decision-router.js"), "utf8");
@@ -86,6 +87,9 @@ const ldlWorkflowViewModelModule = readFileSync(path.join(root, "src/ldl-workflo
 const currentStatinDoseOptionsModule = readFileSync(path.join(root, "src/current-statin-dose-options.js"), "utf8");
 const currentStatinDoseOptionsContext = vm.createContext({});
 vm.runInContext(currentStatinDoseOptionsModule, currentStatinDoseOptionsContext);
+const proposedStatinDoseOptionsContext = vm.createContext({});
+vm.runInContext(statinIntensityModule, proposedStatinDoseOptionsContext);
+vm.runInContext(proposedStatinDoseOptionsModule, proposedStatinDoseOptionsContext);
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -185,7 +189,7 @@ function loadFunctions(names, globals = {}) {
   vm.runInContext(progressiveDisclosureViewModelModule, progressiveDisclosureViewModelContext);
   const ldlWorkflowViewModelContext = vm.createContext({});
   vm.runInContext(ldlWorkflowViewModelModule, ldlWorkflowViewModelContext);
-  const context = vm.createContext({ CurrentStatinDoseOptions: currentStatinDoseOptionsContext.CurrentStatinDoseOptions, CrclContextResolver: crclContextResolverContext.CrclContextResolver, ProgressiveDisclosureViewModel: progressiveDisclosureViewModelContext.ProgressiveDisclosureViewModel, LdlWorkflowViewModel: ldlWorkflowViewModelContext.LdlWorkflowViewModel, LdlFhAlertResolver: ldlFhAlertResolverContext.LdlFhAlertResolver, SgFrsApplicabilityResolver: sgFrsApplicabilityResolver, ClinicalMessageText: clinicalMessageText, renderClinicalMessageAsText: (target, markup) => { if (!target) return; target.textContent = clinicalMessageText.toPlainText(markup); if (target.style) target.style.whiteSpace = "pre-line"; }, ExclusionStatusResolver: exclusionStatusResolverContext.ExclusionStatusResolver, SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, LipidPathwayResolver: lipidPathwayResolverContext.LipidPathwayResolver, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, TriglycerideDecisionRouter: triglycerideDecisionRouterContext.TriglycerideDecisionRouter, StatinRenalDoseSelector: statinRenalDoseSelectorContext.StatinRenalDoseSelector, CrclStateTransitions: crclStateTransitionsContext.CrclStateTransitions, TreatmentProposalState: treatmentProposalStateContext.TreatmentProposalState, FhAssessmentState: fhAssessmentStateContext.FhAssessmentState, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ClinicalNumberFormatting: (() => { const c = vm.createContext({}); vm.runInContext(clinicalNumberFormattingModule, c); return c.ClinicalNumberFormatting; })(), StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, historicalLdlExpanded: false, ...globals });
+  const context = vm.createContext({ CurrentStatinDoseOptions: currentStatinDoseOptionsContext.CurrentStatinDoseOptions, ProposedStatinDoseOptions: proposedStatinDoseOptionsContext.ProposedStatinDoseOptions, CrclContextResolver: crclContextResolverContext.CrclContextResolver, ProgressiveDisclosureViewModel: progressiveDisclosureViewModelContext.ProgressiveDisclosureViewModel, LdlWorkflowViewModel: ldlWorkflowViewModelContext.LdlWorkflowViewModel, LdlFhAlertResolver: ldlFhAlertResolverContext.LdlFhAlertResolver, SgFrsApplicabilityResolver: sgFrsApplicabilityResolver, ClinicalMessageText: clinicalMessageText, renderClinicalMessageAsText: (target, markup) => { if (!target) return; target.textContent = clinicalMessageText.toPlainText(markup); if (target.style) target.style.whiteSpace = "pre-line"; }, ExclusionStatusResolver: exclusionStatusResolverContext.ExclusionStatusResolver, SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, LipidPathwayResolver: lipidPathwayResolverContext.LipidPathwayResolver, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, TriglycerideDecisionRouter: triglycerideDecisionRouterContext.TriglycerideDecisionRouter, StatinRenalDoseSelector: statinRenalDoseSelectorContext.StatinRenalDoseSelector, CrclStateTransitions: crclStateTransitionsContext.CrclStateTransitions, TreatmentProposalState: treatmentProposalStateContext.TreatmentProposalState, FhAssessmentState: fhAssessmentStateContext.FhAssessmentState, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ClinicalNumberFormatting: (() => { const c = vm.createContext({}); vm.runInContext(clinicalNumberFormattingModule, c); return c.ClinicalNumberFormatting; })(), StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, historicalLdlExpanded: false, ...globals });
   const declarations = ordered.map(extractFunction).join("\n");
   const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
@@ -419,7 +423,7 @@ test("main application loads the external stylesheet and precaches it for offlin
   assert.ok(sw.includes('"./styles.css"'));
   const staticAssetList = sw.split("const STATIC_ASSET_URLS = new Set")[1] || "";
   assert.ok(staticAssetList.includes('"./styles.css"'));
-  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v71"/);
+  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v72"/);
 });
 
 test("SG-FRS age-band helper is exposed by the existing calculator module", () => {
@@ -449,7 +453,7 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v71"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v72"'));
   assert.ok(sw.includes('"./index.html"') && sw.includes('"./src/sg-frs-calculator.js"'));
   for (const asset of ["./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/triglyceride-decision-router.js", "./src/statin-renal-dose-selector.js", "./src/crcl-state-transitions.js", "./src/treatment-proposal-state.js", "./src/fh-assessment-state.js", "./src/dialysis-ckd-state.js", "./src/fh-disclosure-state.js", "./src/lipid-pathway-resolver.js", "./src/theme-appearance.js", "./src/clinical-number-formatting.js", "./src/clinical-summary.js"]) {
     assert.ok(sw.includes(`"${asset}"`), `${asset} must be precached`);
@@ -1412,8 +1416,8 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.ok(privacyHtml.includes('inline QR code embedded in the app'));
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v1.9.4'));
-  assert.ok(sw.includes('Service worker version: v71'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v71"'));
+  assert.ok(sw.includes('Service worker version: v72'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v72"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -1808,9 +1812,8 @@ test("moderate-intensity switches preserve intensity across all listed statins",
 test("cross-statin alternatives preserve at least the recorded intensity tier for every statin", () => {
   assert.match(statinIntensityModule, /const TIER_RANK = Object.freeze\(\{ none: 0, moderate: 1, high: 2 \}\)/);
   assert.match(statinIntensityModule, /TIER_RANK\[getRecordedStatinIntensity\(proposedStatin, dose\)\] >= TIER_RANK\[currentTier\]/);
-  assert.match(inlineScript, /atorvastatin 40 → rosuvastatin 20 or 40 mg/);
-  assert.match(inlineScript, /atorvastatin 80 → rosuvastatin 40 mg/);
-  assert.match(inlineScript, /const equivalentDose = currentRegimenStatin === "atorvastatin"/);
+  assert.match(proposedStatinDoseOptionsModule, /atorvastatin \/ rosuvastatin switch floor/);
+  assert.match(proposedStatinDoseOptionsModule, /const equivalentDose = currentRegimenStatin === "atorvastatin"/);
   assert.match(inlineScript, /adding ezetimibe 10 mg once daily as the preferred next oral step/i);
   for (const statin of ["pitavastatin", "pravastatin", "simvastatin", "lovastatin"]) {
     assert.match(inlineScript, new RegExp(statin + ":\\["));
@@ -2564,11 +2567,11 @@ test("statin interaction rules cap or block unsafe dose options", () => {
   assert.equal(functions.getStatinInteractionDoseRule("atorvastatin", ["gemfibrozil"]).blocked, false);
   assert.equal(functions.getStatinInteractionDoseRule("pitavastatin", ["erythromycin"]).maxDoseMg, 1);
   assert.match(inlineScript, /doseSelect\.disabled = Boolean\(drug && \(interactionRule\.blocked \|\| doses\.length === 0\)\)/);
-  assert.match(inlineScript, /doses = doses\.filter\(\(dose\) =>/);
+  assert.match(proposedStatinDoseOptionsModule, /doses = doses\.filter\(\(dose\) =>/);
   assert.match(inlineScript, /DO NOT PROCEED: this statin has an avoid \/ stop interaction/);
   assert.match(inlineScript, /DOSE LIMIT EXCEEDED:[\s\S]*?interaction-related maximum/);
-  assert.match(inlineScript, /if \(interactionRule\.maxDoseMg !== null\) \{[\s\S]*?doses = doses\.filter\(\(dose\) =>/);
-  assert.match(inlineScript, /return match && Number\(match\[1\]\) <= interactionRule\.maxDoseMg/);
+  assert.match(proposedStatinDoseOptionsModule, /interactionRule\.maxDoseMg !== null[\s\S]*?doses = doses\.filter\(\(dose\) =>/);
+  assert.match(proposedStatinDoseOptionsModule, /return match && Number\(match\[1\]\) <= interactionRule\.maxDoseMg/);
 });
 
 test("statin interaction guidance is advisory and never gates dose selection", () => {
@@ -3522,7 +3525,7 @@ test("clinical message text formatter is loaded before the app and precached for
   assert.ok(html.indexOf('src="./src/clinical-message-text.js"') < html.indexOf("function renderUnsafe"));
   assert.match(clinicalMessageTextModule, /root\.ClinicalMessageText = Object\.freeze/);
   assert.equal(sw.split('"./src/clinical-message-text.js"').length - 1, 2);
-  assert.match(sw, /sg-frs-2023-v71/);
+  assert.match(sw, /sg-frs-2023-v72/);
   assert.match(inlineScript, /ClinicalMessageText\.toPlainText\(markup\)/);
 });
 
@@ -3541,7 +3544,7 @@ test("selected-treatment summary builder is loaded before the app and precached 
   assert.ok(html.indexOf('src="./src/selected-treatment-summary.js"') < html.indexOf("function renderUnsafe"));
   assert.match(selectedTreatmentSummaryModule, /root\.SelectedTreatmentSummary = Object\.freeze/);
   assert.equal((sw.match(/"\.\/src\/selected-treatment-summary\.js"/g) || []).length, 2);
-  assert.match(sw, /sg-frs-2023-v71/);
+  assert.match(sw, /sg-frs-2023-v72/);
   assert.match(inlineScript, /SelectedTreatmentSummary\.buildSelectedTreatmentSummary\(/);
 });
 
@@ -3573,7 +3576,7 @@ test("clinical summary builder is loaded before the app and precached for offlin
   assert.ok(html.indexOf('src="./src/clinical-summary.js"') < html.indexOf("function renderUnsafe"));
   assert.match(clinicalSummaryModule, /root\.ClinicalSummary = Object\.freeze/);
   assert.ok(sw.includes('"./src/clinical-summary.js"'));
-  assert.match(sw, /sg-frs-2023-v71/);
+  assert.match(sw, /sg-frs-2023-v72/);
   assert.match(inlineScript, /latestSummary = ClinicalSummary\.buildClinicalSummary\(/);
   assert.doesNotMatch(inlineScript, /latestSummary = \[[\s\S]*?\.join\("\\n"\)/);
 });
@@ -3753,7 +3756,7 @@ test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance
   assert.match(inlineScript, /previousLdlPanel\.hidden = view\.previousUntreatedLdlPanelHidden/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.4"/);
-  assert.match(sw, /sg-frs-2023-v71/);
+  assert.match(sw, /sg-frs-2023-v72/);
 });
 
 
@@ -3782,7 +3785,7 @@ test("v1.9.4 does not display default SG-FRS component points before the full sc
   assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
   assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
   assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
-  assert.match(sw, /sg-frs-2023-v71/);
+  assert.match(sw, /sg-frs-2023-v72/);
 });
 
 
@@ -3800,7 +3803,7 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.11");
   assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.11");
   assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.11");
-  assert.match(sw, /sg-frs-2023-v71/);
+  assert.match(sw, /sg-frs-2023-v72/);
   assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
   assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
 });
@@ -4543,7 +4546,7 @@ test("exclusion-status resolver is loaded before the app and precached for offli
   assert.ok(sw.includes('"./src/exclusion-status-resolver.js"'));
   const staticAssetList = sw.split("const STATIC_ASSET_URLS = new Set")[1] || "";
   assert.ok(staticAssetList.includes('"./src/exclusion-status-resolver.js"'));
-  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v71"/);
+  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v72"/);
   assert.match(inlineScript, /ExclusionStatusResolver\.resolveExclusionStatus\(/);
 });
 
@@ -4925,7 +4928,7 @@ test("progressive-disclosure view model loads before the app and is precached fo
 test("SG-FRS applicability resolver is loaded before the app and precached for offline use", () => {
   assert.match(html, /<script src="\.\/src\/sg-frs-applicability-resolver\.js"><\/script>/);
   assert.ok(html.indexOf('<script src="./src/sg-frs-applicability-resolver.js"></script>') < html.indexOf("function deriveDlcNTriggeredFH"), "resolver must load before inline application code");
-  assert.match(sw, /sg-frs-2023-v71/);
+  assert.match(sw, /sg-frs-2023-v72/);
   assert.equal((sw.match(/\.\/src\/sg-frs-applicability-resolver\.js/g) || []).length, 2, "resolver must be in app-shell precache and cache-first allowlist");
   assert.equal((sw.match(/\.\/src\/ldl-fh-alert-resolver\.js/g) || []).length, 2, "LDL FH alert resolver must be in app-shell precache and cache-first allowlist");
 });
@@ -4949,5 +4952,52 @@ test("current statin dose options module loads before the application and is pre
   assert.ok(html.includes('<script src="./src/current-statin-dose-options.js"></script>'));
   assert.ok(html.indexOf('src="./src/current-statin-dose-options.js"') < html.indexOf("function updateCurrentStatinDoseOptions"));
   assert.equal((sw.match(/\.\/src\/current-statin-dose-options\.js/g) || []).length, 2);
-  assert.match(sw, /sg-frs-2023-v71/);
+  assert.match(sw, /sg-frs-2023-v72/);
+});
+
+test("proposed statin dose resolver preserves treated-regimen escalation and interaction constraints", () => {
+  const resolve = proposedStatinDoseOptionsContext.ProposedStatinDoseOptions.resolveProposedStatinDoseOptions;
+  const run = (input) => Array.from(resolve(input));
+
+  assert.deepEqual(run({
+    baseDoseOptions: ["10 mg", "20 mg", "40 mg"], currentRegimenStatin: "atorvastatin",
+    currentDoseMg: 20, proposedStatin: "atorvastatin", currentStatinIntensity: "moderate",
+    treated: true, interactionRule: { blocked: false, maxDoseMg: null }
+  }), ["40 mg"], "same-statin options must be a strict dose increase");
+
+  assert.deepEqual(run({
+    baseDoseOptions: ["10 mg", "20 mg", "40 mg"], currentRegimenStatin: "atorvastatin",
+    currentDoseMg: 20, proposedStatin: "atorvastatin", treated: false,
+    interactionRule: { blocked: false, maxDoseMg: null }
+  }), ["10 mg", "20 mg", "40 mg"], "untreated selection must not inherit escalation filtering");
+
+  assert.deepEqual(run({
+    baseDoseOptions: ["10 mg", "20 mg", "40 mg"], currentRegimenStatin: "pitavastatin",
+    currentDoseMg: 2, proposedStatin: "simvastatin", treated: true,
+    interactionRule: { blocked: false, maxDoseMg: null }
+  }), ["20 mg", "40 mg"], "switches must preserve at least the recorded intensity tier");
+
+  assert.deepEqual(run({
+    baseDoseOptions: ["20 mg once daily", "40 mg once daily"], currentRegimenStatin: "atorvastatin",
+    currentDoseMg: 80, proposedStatin: "rosuvastatin", currentStatinIntensity: "high",
+    treated: true, interactionRule: { blocked: false, maxDoseMg: null }
+  }), ["40 mg once daily"], "atorvastatin 80 mg must map to rosuvastatin 40 mg, not 20 mg");
+
+  assert.deepEqual(run({
+    baseDoseOptions: ["10 mg", "20 mg", "40 mg"], proposedStatin: "simvastatin",
+    interactionRule: { blocked: false, maxDoseMg: 20 }
+  }), ["10 mg", "20 mg"], "interaction maximum must cap proposed dose options");
+
+  assert.deepEqual(run({
+    baseDoseOptions: ["10 mg", "20 mg"], proposedStatin: "simvastatin",
+    interactionRule: { blocked: true, maxDoseMg: null }
+  }), [], "blocked interactions must remove all proposed dose options");
+});
+
+test("proposed statin dose resolver is loaded before the app and precached for offline use", () => {
+  assert.ok(html.includes('<script src="./src/proposed-statin-dose-options.js"></script>'));
+  assert.ok(html.indexOf('src="./src/proposed-statin-dose-options.js"') < html.indexOf("function updateTreatmentControls"));
+  assert.match(proposedStatinDoseOptionsModule, /root\.ProposedStatinDoseOptions = Object\.freeze/);
+  assert.equal((sw.match(/\.\/src\/proposed-statin-dose-options\.js/g) || []).length, 2);
+  assert.match(sw, /sg-frs-2023-v72/);
 });
