@@ -74,6 +74,7 @@ const dialysisCkdStateModule = readFileSync(path.join(root, "src/dialysis-ckd-st
 const fhDisclosureStateModule = readFileSync(path.join(root, "src/fh-disclosure-state.js"), "utf8");
 const lipidPathwayResolverModule = readFileSync(path.join(root, "src/lipid-pathway-resolver.js"), "utf8");
 const clinicalNumberFormattingModule = readFileSync(path.join(root, "src/clinical-number-formatting.js"), "utf8");
+const clinicalSummaryModule = readFileSync(path.join(root, "src/clinical-summary.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -3479,6 +3480,52 @@ test("theme appearance resolver preserves system, light and dark selection", () 
   assert.ok(html.includes('media.addEventListener("change", onSystemChange)'));
 });
 
+
+test("clinical summary builder is loaded before the app and precached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/clinical-summary.js"') < html.indexOf("function renderUnsafe"));
+  assert.match(clinicalSummaryModule, /root\.ClinicalSummary = Object\.freeze/);
+  assert.ok(sw.includes('"./src/clinical-summary.js"'));
+  assert.match(sw, /sg-frs-2023-v62/);
+  assert.match(inlineScript, /latestSummary = ClinicalSummary\.buildClinicalSummary\(/);
+  assert.doesNotMatch(inlineScript, /latestSummary = \[[\s\S]*?\.join\("\\n"\)/);
+});
+
+test("clinical summary builder preserves the established headings, field order and line formatting", () => {
+  const context = vm.createContext({});
+  vm.runInContext(clinicalSummaryModule, context);
+  const summary = context.ClinicalSummary.buildClinicalSummary({
+    appVersion: "v-test",
+    generatedAt: "7/12/2026, 3:00:00 pm",
+    patient: {
+      biologicalSex: "female", ethnicity: "Chinese", currentAge: "45", ageBand: "45–49",
+      totalCholesterolBand: "5.2–6.1", hdlBand: "1.0–1.2", smokingStatus: "No",
+      bpTreatment: "No", systolicBpBand: "120–129", measuredLdl: "3.8 mmol/L",
+      lipidLoweringStatus: "Untreated", currentStatin: "Not selected", currentStatinDose: "Not selected",
+      currentEzetimibe: "No", highIntensityNotTolerated: "No", adequateTreatmentTrial: "Not selected",
+      ldlResponse: "Not assessed", untreatedLdlForDlcn: "Not entered", historicalLdl: "Not entered",
+      historicalUntreatedForDlcn: "No", historicalGacVerified: "No", fhTargetAge: "45",
+      fhFamilyHistory: "Not selected", fhClinicalHistory: "Not selected", fhPhysicalExamination: "Not selected",
+      pathogenicVariant: "No", ascvd: "No", ascvdSubtype: "Not applicable", fh: "No",
+      fhAssessment: "Pending clinical assessment", diabetes: "No", ckd: "No", dialysis: "No",
+      diabetesAdditionalRisk: "No", riskEnhancers: "None selected", secondaryCausesReviewed: "None marked",
+      crcl: "Not entered", cockcroftGaultInputs: "age Not selected; sex Not selected; entered body weight Not selected kg; SCr Not selected mg/dL"
+    },
+    assessment: {
+      cadRisk: "Incomplete — no risk estimate generated", pathwayFlags: "None", acePathway: "General",
+      guidance: "Guidance — target", clinicianFhFlag: "No", dlcnDerivedFhFlag: "No",
+      dlcn: "Not assessed / invalid input", selectedStatin: "Not selected", selectedDose: "Not selected",
+      renalSafety: "Not assessed", fhGacAlert: "None", triglycerides: "Not entered",
+      triglycerideSample: "Not recorded", triglycerideCrcl: "Not entered",
+      tgSecondaryFactors: "None documented", tgAssessment: "Not assessed",
+      clinicalNotes: ["Follow-up and safety note"]
+    }
+  });
+  assert.equal(summary.split("\\n")[0], "SG-FRS-2023 + ACE Lipid Rx — v-test");
+  assert.ok(summary.includes("Historical LDL-C (shared DLCN / GAC input): Not entered mmol/L | Confirmed untreated for DLCN: No | Objective report verified for GAC: No"));
+  assert.ok(summary.includes("FH / GAC alert:\\nNone"));
+  assert.ok(summary.endsWith("--- Clinical pathway notes and safety warnings ---\\n- Follow-up and safety note"));
+  assert.equal(summary.split("\\n").length, 46);
+});
 
 test("clinical number formatting module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/clinical-number-formatting.js"') < html.indexOf("function formatClinicalNumber("));
