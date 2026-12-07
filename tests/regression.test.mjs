@@ -2946,7 +2946,7 @@ test("one historical LDL-C input feeds GAC eligibility and DLCN only when confir
   assert.match(html, /id="fhHistoricalGacVerified"/);
   assert.doesNotMatch(html, /fhHistoricalGacLdl|fhHistoricalGacPanel/);
   assert.match(inlineScript, /const gacHistoricalValue = historicalRaw === "" \? null : Number\(historicalRaw\)/);
-  assert.match(ldlFhAlertResolverModule, /historicalGacCandidate = historicalValue !== null && historicalValue !== undefined[\s\S]*?historicalValue >= 5\.5/);
+  assert.match(ldlFhAlertResolverModule, /historicalGacCandidate = historicalValue !== null && Number\.isFinite\(historicalValue\) && historicalValue >= 5\.5/);
   assert.match(ldlFhAlertResolverModule, /historicalGac = historicalGacCandidate && gacHistoricalVerified/);
   assert.match(inlineScript, /const untreatedRaw = historicalRaw !== "" && historicalIsUntreated\s*\?/);
   assert.match(inlineScript, /fhHistoricalGacVerified/);
