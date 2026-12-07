@@ -1,10 +1,10 @@
 # Clinical rule traceability matrix
 
-**Document version:** 1.2  
+**Document version:** 1.3  
 **Document owner:** Project maintainer  
 **Audit date:** 8 December 2026  
 **Application release:** v1.9.4  
-**Audit status:** Phase 1 source-to-code-to-test mapping completed for SG-FRS-2023 scoring, endpoint limitations, condition precedence, statin-intensity classification, DLCN scoring and MOH GAC threshold handling. Remaining clinical domains are not yet source-audited.
+**Audit status:** Phase 1 source-to-code-to-test mapping completed for SG-FRS-2023 scoring, endpoint limitations, condition precedence, statin-intensity classification, DLCN scoring, MOH GAC threshold handling, ASCVD subtype targets and primary-prevention/FH LDL-C targets. Remaining clinical domains are not yet source-audited.
 
 ## 1. Evidence and status conventions
 
@@ -140,6 +140,56 @@ The broader regression suite also checks the ACE statin-intensity and treatment 
 - `tests/regression.test.mjs:993-1025`: DLCN score and category boundaries, separately from the GAC workflow.
 
 **Assessment:** the app correctly separates the ≥5.5 mmol/L GAC threshold from >4.9 mmol/L clinical FH suspicion and from the untreated LDL-C input used for DLCN scoring. It does not establish complete referral/subsidy eligibility; citizenship/residency, referral source, approved-site and current programme requirements remain clinician verification steps. The threshold alert is not a diagnosis or guarantee of subsidised testing.
+
+### CLN-ASCVD-001 — ASCVD subtype-specific LDL-C targets and escalation
+
+**Primary source:** ACE ACG, *Lipid management: focus on cardiovascular risk*, Figure 1 (enlarged PDF, “lipids page 3”, accessed 8 December 2026), linked from the current ACG page. Figure 1 specifies:
+- History of ACS (MI or unstable angina): aim for LDL-C <1.4 mmol/L (<55 mg/dL).
+- Other established ASCVD (stable IHD, ischaemic stroke, TIA, PAD, AAA, post-CABG or post-PCI): aim for LDL-C <1.8 mmol/L (<70 mg/dL), with lower targets considered according to need/tolerability.
+- Consider PCSK9 monoclonal antibody or inclisiran if LDL-C remains ≥1.8 mmol/L despite maximally tolerated statin and ezetimibe, especially post-ACS, recurrent ASCVD, polyvascular disease or FH.
+The same figure orders ASCVD above FH, DM, CKD and primary-prevention risk categories and instructs clinicians to use the highest risk-stratifying condition.
+
+**Implementation**
+- `index.html:2518-2535`: ASCVD rendering branch; requires explicit ACS or other-ASCVD subtype selection, sets <1.4 after ACS versus <1.8 for other ASCVD, and displays the ≥1.8 escalation prompt.
+- `src/lipid-pathway-resolver.js:6-39`: ASCVD is the first pathway precedence condition.
+- `index.html:2435-2517`: orchestration and resolved pathway selection before target rendering.
+
+**Verification**
+- `tests/regression.test.mjs:1275-1312`: “condition-specific pathway precedence remains ASCVD > FH > DM > CKD”; checks ASCVD precedence and the 1.4/1.8 target branch.
+- `tests/regression.test.mjs:1209-1216`: copied summary records ASCVD subtype.
+- Chromium browser smoke includes a representative ASCVD subtype scenario (see workflow browser-smoke job; not exhaustive pathway coverage).
+
+**Assessment:** the ACS/other-ASCVD split and target values match ACE Figure 1. The subtype is a clinician-entered classification; the app does not independently verify medical history or establish ASCVD.
+
+### CLN-LDL-001 — Primary-prevention risk bands, FH target modifiers and risk enhancers
+
+**Primary source:** ACE ACG Figure 1 (same enlarged PDF), with supporting recommendations:
+- High risk, SG-FRS >20%: consider LDL-C <1.8 mmol/L and maximally tolerated statin ± ezetimibe.
+- Intermediate risk, SG-FRS 10–20%: consider LDL-C <2.6 mmol/L and moderate-intensity statin.
+- Borderline risk, SG-FRS 5–<10%: consider LDL-C <3.4 mmol/L; discuss statin when risk enhancers are present.
+- Low risk, SG-FRS <5%: ideal LDL-C <3.4 mmol/L; lifestyle focus, with risk-benefit discussion if LDL-C persistently >4.1 mmol/L.
+- FH: consider LDL-C <1.8 mmol/L if age >40 or additional CV risk factors; consider <2.6 mmol/L if age ≤40 and no additional risk factors.
+- DM: consider <1.8 mmol/L with additional DM-specific risk factors; otherwise aim <2.6 mmol/L.
+- CKD: aim <2.6 mmol/L, consider lower based on need/tolerability; use moderate-intensity statin ± ezetimibe in non-dialysis patients and titrate cautiously.
+- Severe LDL-C >4.9 mmol/L without FH: consider at least moderate-intensity statin and use overall CV risk to guide LDL-C target.
+The figure defines risk enhancers as factors that inform the treatment discussion; they are not additional SG-FRS score inputs.
+
+**Implementation**
+- `src/ace-lipid-targets.js:4-11`: `getAcePrimaryPreventionTarget(risk)`; maps >20 to 1.8, ≥10 to 2.6 and lower risk bands to 3.4 mmol/L.
+- `src/ace-lipid-targets.js:13-55`: `resolveAceFhTarget(...)`; age >40 or a known additional risk factor selects <1.8; age ≤40 with all relevant risk factors assessed absent selects <2.6; unknown age/risk remains pending.
+- `index.html:2536-2561`: FH target inputs and resolver use.
+- `index.html:2562-2584`: DM and CKD target branches.
+- `index.html:2585-2603`: severe-LDL-without-established-FH branch and primary-prevention target assignment.
+- `index.html:2435-2517`: condition-first resolver ensures a higher-risk clinical condition takes precedence over SG-FRS risk bands.
+
+**Verification**
+- `tests/regression.test.mjs:750-763`: “ACE primary-prevention LDL-C targets follow SG-FRS risk bands at exact boundaries”; checks 4.99, 5, 9.99, 10, 20, 20.01, null and invalid risk.
+- `tests/regression.test.mjs:764-782`: “ACE Box A enhancers affect borderline treatment discussion but never alter the SG-FRS score”; verifies the enhancer inputs do not enter the numerical score and affect only the borderline treatment discussion.
+- `tests/regression.test.mjs:478-508`: “ACE FH target resolver covers exact age and additional-risk boundaries without assuming unassessed risk is absent”.
+- `tests/regression.test.mjs:1275-1312`: verifies ASCVD, DM and CKD precedence and selected DM/CKD target branches.
+- Browser smoke exercises representative selected pathways; it is not exhaustive clinical pathway validation.
+
+**Assessment:** encoded primary-prevention and FH target boundaries match the current ACE Figure 1 values inspected. Risk enhancers are kept outside the numerical SG-FRS calculation. DM/CKD branch tests establish selected target values and precedence, but do not independently verify every DM complication or CKD phenotype. Dialysis remains a separate individualisation pathway and is not represented as routine non-dialysis statin initiation.
 
 ## 3. Remaining clinical requirements — not yet source-audited
 
