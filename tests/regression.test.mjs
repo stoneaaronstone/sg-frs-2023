@@ -82,6 +82,7 @@ const sgFrsApplicabilityResolverModule = readFileSync(path.join(root, "src/sg-fr
 const ldlFhAlertResolverModule = readFileSync(path.join(root, "src/ldl-fh-alert-resolver.js"), "utf8");
 const crclContextResolverModule = readFileSync(path.join(root, "src/crcl-context-resolver.js"), "utf8");
 const progressiveDisclosureViewModelModule = readFileSync(path.join(root, "src/progressive-disclosure-view-model.js"), "utf8");
+const ldlWorkflowViewModelModule = readFileSync(path.join(root, "src/ldl-workflow-view-model.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -179,7 +180,9 @@ function loadFunctions(names, globals = {}) {
   vm.runInContext(crclContextResolverModule, crclContextResolverContext);
   const progressiveDisclosureViewModelContext = vm.createContext({});
   vm.runInContext(progressiveDisclosureViewModelModule, progressiveDisclosureViewModelContext);
-  const context = vm.createContext({ CrclContextResolver: crclContextResolverContext.CrclContextResolver, ProgressiveDisclosureViewModel: progressiveDisclosureViewModelContext.ProgressiveDisclosureViewModel, LdlFhAlertResolver: ldlFhAlertResolverContext.LdlFhAlertResolver, SgFrsApplicabilityResolver: sgFrsApplicabilityResolver, ClinicalMessageText: clinicalMessageText, renderClinicalMessageAsText: (target, markup) => { if (!target) return; target.textContent = clinicalMessageText.toPlainText(markup); if (target.style) target.style.whiteSpace = "pre-line"; }, ExclusionStatusResolver: exclusionStatusResolverContext.ExclusionStatusResolver, SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, LipidPathwayResolver: lipidPathwayResolverContext.LipidPathwayResolver, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, TriglycerideDecisionRouter: triglycerideDecisionRouterContext.TriglycerideDecisionRouter, StatinRenalDoseSelector: statinRenalDoseSelectorContext.StatinRenalDoseSelector, CrclStateTransitions: crclStateTransitionsContext.CrclStateTransitions, TreatmentProposalState: treatmentProposalStateContext.TreatmentProposalState, FhAssessmentState: fhAssessmentStateContext.FhAssessmentState, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ClinicalNumberFormatting: (() => { const c = vm.createContext({}); vm.runInContext(clinicalNumberFormattingModule, c); return c.ClinicalNumberFormatting; })(), StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
+  const ldlWorkflowViewModelContext = vm.createContext({});
+  vm.runInContext(ldlWorkflowViewModelModule, ldlWorkflowViewModelContext);
+  const context = vm.createContext({ CrclContextResolver: crclContextResolverContext.CrclContextResolver, ProgressiveDisclosureViewModel: progressiveDisclosureViewModelContext.ProgressiveDisclosureViewModel, LdlWorkflowViewModel: ldlWorkflowViewModelContext.LdlWorkflowViewModel, LdlFhAlertResolver: ldlFhAlertResolverContext.LdlFhAlertResolver, SgFrsApplicabilityResolver: sgFrsApplicabilityResolver, ClinicalMessageText: clinicalMessageText, renderClinicalMessageAsText: (target, markup) => { if (!target) return; target.textContent = clinicalMessageText.toPlainText(markup); if (target.style) target.style.whiteSpace = "pre-line"; }, ExclusionStatusResolver: exclusionStatusResolverContext.ExclusionStatusResolver, SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, LipidPathwayResolver: lipidPathwayResolverContext.LipidPathwayResolver, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, TriglycerideDecisionRouter: triglycerideDecisionRouterContext.TriglycerideDecisionRouter, StatinRenalDoseSelector: statinRenalDoseSelectorContext.StatinRenalDoseSelector, CrclStateTransitions: crclStateTransitionsContext.CrclStateTransitions, TreatmentProposalState: treatmentProposalStateContext.TreatmentProposalState, FhAssessmentState: fhAssessmentStateContext.FhAssessmentState, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ClinicalNumberFormatting: (() => { const c = vm.createContext({}); vm.runInContext(clinicalNumberFormattingModule, c); return c.ClinicalNumberFormatting; })(), StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
   const declarations = ordered.map(extractFunction).join("\n");
   const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
@@ -2724,7 +2727,7 @@ test("v1.9 fully hides SG-FRS inputs and removes the unused placeholder note", (
 test("treated LDL-C automatically exposes a documented pre-treatment field", () => {
   assert.doesNotMatch(html, /id="openUntreatedLdlBtn"/);
   assert.match(html, /id="previousUntreatedLdlPanel" class="fh-panel" hidden/);
-  assert.match(inlineScript, /previousLdlPanel\.hidden = !\(\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\) \|\| fhExpanded\)/);
+  assert.match(inlineScript, /previousLdlPanel\.hidden = view\.previousUntreatedLdlPanelHidden/);
   assert.match(html, /Previous \/ historical LDL-C/);
   assert.match(html, /id="fhHistoricalUntreated"/);
   assert.match(html, /Check a previous LDL-C for MOH GAC eligibility/);
@@ -3744,7 +3747,7 @@ test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance
   const historical = html.indexOf('id="previousUntreatedLdlPanel"');
   const fhBanner = html.indexOf('id="fhScreenBanner"', status);
   assert.ok(status >= 0 && statusGroup > status && historical > statusGroup && historical < fhBanner);
-  assert.match(inlineScript, /previousLdlPanel\.hidden = !\(\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\) \|\| fhExpanded\)/);
+  assert.match(inlineScript, /previousLdlPanel\.hidden = view\.previousUntreatedLdlPanelHidden/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.4"/);
   assert.match(sw, /sg-frs-2023-v70/);
