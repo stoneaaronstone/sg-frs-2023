@@ -2094,6 +2094,7 @@
 <script src="./src/triglyceride-assessment.js"></script>
 <script src="./src/triglyceride-decision-router.js"></script>
 <script src="./src/statin-renal-dose-selector.js"></script>
+<script src="./src/crcl-state-transitions.js"></script>
 <script src="./src/fh-disclosure-state.js"></script>
  <script src="./src/lipid-pathway-resolver.js"></script>
 <script>
@@ -4517,10 +4518,11 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
   // A CrCl measured before a dialysis-state transition must not silently
   // become the active non-dialysis dose gate if the patient later leaves dialysis.
   function invalidateCrclForDialysisTransition() {
-    state.crcl = null;
-    state.crclBand = null;
-    state.crclSource = null;
-    state.crclExact = null;
+    const transition = CrclStateTransitions.resolveCrclInvalidation({
+      reason: "dialysis-transition",
+      crclState: state
+    });
+    if (transition.invalidated) Object.assign(state, transition.nextState);
     const manualInput = document.getElementById("crclInput");
     if (manualInput) { manualInput.value = ""; syncAriaInvalid(manualInput, false); syncErrorDescription(manualInput, "crclError", false); }
     document.getElementById("crclError")?.classList.remove("show");
@@ -4673,11 +4675,13 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
     const hasUnappliedInvalidManualInput = Boolean(
       manualInput.value.trim() && state.crclSource === null && !Number.isFinite(state.crcl)
     );
-    if (state.crclSource === "calculator" || state.crclSource === "manual" || hasUnappliedInvalidManualInput) {
-      state.crcl = null;
-      state.crclBand = null;
-      state.crclSource = null;
-      state.crclExact = null;
+    const transition = CrclStateTransitions.resolveCrclInvalidation({
+      reason: "calculator-input-change",
+      crclState: state,
+      hasUnappliedInvalidManualInput
+    });
+    if (transition.invalidated) {
+      Object.assign(state, transition.nextState);
       manualInput.value = "";
       document.getElementById("crclError").classList.remove("show");
       const staleNotice = document.getElementById("crclStaleNotice");
