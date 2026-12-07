@@ -51,6 +51,7 @@
   <script src="./src/clinical-message-text.js"></script>
   <script src="./src/sg-frs-applicability-resolver.js"></script>
   <script src="./src/ldl-fh-alert-resolver.js"></script>
+  <script src="./src/crcl-context-resolver.js"></script>
   <script>
     // Apply the saved theme before styles render to avoid a light/dark flash.
     (function () {
@@ -985,24 +986,26 @@
 
   function updateCrclContext() {
     const card = document.getElementById("crclCard");
-    const tgRaw = document.getElementById("tgInput")?.value?.trim() || "";
-    const tg = tgRaw === "" ? null : Number(tgRaw);
-    const tgStartFibrate = document.getElementById("tgStartFibrate")?.checked === true;
-    const tgSecondaryReviewed = document.getElementById("tgSecondaryReviewed")?.checked === true;
-    const tgNeedsCrcl = Number.isFinite(tg) && tg >= 0 && tgStartFibrate && tgSecondaryReviewed;
     const drug = document.getElementById("treatmentMedication")?.value || "";
     const proposedDose = document.getElementById("treatmentDose")?.value || "";
     const current = document.getElementById("currentStatin")?.value || "";
     const currentDose = document.getElementById("currentStatinDose")?.value || "";
     const dialysisDependent = document.getElementById("ckdDialysis")?.checked === true;
-    const renalRelevantStatins = new Set(["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"]);
-    // Show the renal calculator contextually for clinician reference; it does not
-    // gate dose selection when renal function has not been assessed.
-    const currentNeedsCrcl = renalRelevantStatins.has(current) && Boolean(currentDose);
-    const proposedNeedsCrcl = renalRelevantStatins.has(drug);
-    const crclAlreadyValid = Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
+    const contextState = CrclContextResolver.resolve({
+      triglycerideValue: document.getElementById("tgInput")?.value?.trim() || "",
+      tgStartFibrate: document.getElementById("tgStartFibrate")?.checked === true,
+      tgSecondaryReviewed: document.getElementById("tgSecondaryReviewed")?.checked === true,
+      proposedStatin: drug,
+      proposedDose,
+      currentStatin: current,
+      currentDose,
+      dialysisDependent,
+      crcl: state.crcl,
+      crclBand: state.crclBand
+    });
+    const { currentNeedsCrcl, proposedNeedsCrcl, crclAlreadyValid, showCurrentCrclSummary,
+      context, hostId, valid, contextKey } = contextState;
     const currentCrclSummary = document.getElementById("currentCrclSummary");
-    const showCurrentCrclSummary = currentNeedsCrcl && proposedNeedsCrcl && !dialysisDependent;
     if (currentCrclSummary) {
       currentCrclSummary.hidden = !showCurrentCrclSummary;
       if (showCurrentCrclSummary) {
@@ -1011,14 +1014,6 @@
           : "Current regimen CrCl: not confirmed. The calculator is shown before the proposed dose selector; without a valid CrCl, dose options remain available at clinician discretion with agent-specific renal caveats.";
       }
     }
-    const statinNeedsCrcl = renalRelevantStatins.has(drug) || renalRelevantStatins.has(current);
-    // Proposed statin assessment takes priority; TG is the fallback when no statin assessment is active.
-    const context = dialysisDependent ? "" : proposedNeedsCrcl ? "proposed-statin"
-      : currentNeedsCrcl ? "current-statin"
-      : tgNeedsCrcl ? "tg" : "";
-    const hostId = context === "proposed-statin" ? "crclHostProposedStatin"
-      : context === "current-statin" ? "crclHostStatin"
-      : context === "tg" ? "crclHostTg" : "";
     const host = hostId ? document.getElementById(hostId) : null;
     if (!context || !host) {
       const defaultHost = document.getElementById("crclHostTg");
