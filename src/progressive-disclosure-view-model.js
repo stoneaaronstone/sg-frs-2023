@@ -1,0 +1,59 @@
+/* Pure progressive-disclosure view model. DOM collection and updates remain in index.html. */
+(function (root) {
+  "use strict";
+
+  function resolve({
+    sgFrsNotApplicable = false,
+    clinicianConfirmedFH = false,
+    currentUntreatedSevere = false,
+    currentTreatedSevere = false,
+    historicalUntreatedSevere = false,
+    possibleOrHigherFH = false,
+    fhManualOverride = false,
+    ascvdSelected = false,
+    fhSelected = false,
+    fhAssessmentStatus = "pending",
+    exactCurrentAge = 0,
+    fhExpanded = false
+  } = {}) {
+    const fhScreenTriggered = Boolean(
+      clinicianConfirmedFH
+      || currentUntreatedSevere
+      || currentTreatedSevere
+      || historicalUntreatedSevere
+      || possibleOrHigherFH
+      || fhManualOverride
+    );
+    const fhPathwayActive = Boolean(
+      !ascvdSelected
+      && (fhSelected
+        || fhAssessmentStatus === "diagnosed"
+        || (possibleOrHigherFH && fhAssessmentStatus !== "not-diagnosed"))
+    );
+    const ageMakesAdditionalRiskAssessmentUnnecessary =
+      Number.isInteger(exactCurrentAge) && exactCurrentAge > 40;
+
+    return Object.freeze({
+      riskJumpHidden: Boolean(sgFrsNotApplicable),
+      enhancersJumpHidden: Boolean(sgFrsNotApplicable),
+      partABannerHidden: Boolean(sgFrsNotApplicable),
+      partAGridHidden: Boolean(sgFrsNotApplicable),
+      enhancersCardHidden: Boolean(sgFrsNotApplicable),
+      enhancersBannerHidden: Boolean(sgFrsNotApplicable),
+      fhScreenTriggered,
+      fhCardHidden: !fhScreenTriggered,
+      fhBannerHidden: !fhScreenTriggered,
+      fhJumpHidden: !fhScreenTriggered,
+      fhPathwayActive,
+      ageMakesAdditionalRiskAssessmentUnnecessary,
+      fhRiskAssessmentHidden: !fhPathwayActive || ageMakesAdditionalRiskAssessmentUnnecessary,
+      fhAssessmentStatusValue: fhSelected ? "diagnosed" : (fhAssessmentStatus || "pending"),
+      fhExclusionChecked: Boolean(fhSelected),
+      fhBodyHidden: !fhExpanded,
+      fhToggleAriaExpanded: fhExpanded ? "true" : "false",
+      fhToggleText: fhExpanded ? "Hide FH / DLCN" : "Show FH / DLCN"
+    });
+  }
+
+  root.ProgressiveDisclosureViewModel = Object.freeze({ resolve });
+})(typeof globalThis !== "undefined" ? globalThis : this);
