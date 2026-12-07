@@ -77,7 +77,7 @@ The exact split should follow real dependency boundaries found during extraction
 - [x] Extract the 31-entry ACE statin interaction table and pure statin–medicine interaction matching / dose-limit helper into `src/statin-interactions.js` (PR #22, merged).
 - [x] Extract pathway-to-intensity classification, recorded statin dose-intensity thresholds and equivalent-intensity switch filtering into `src/statin-intensity.js` (PR #23, merged).
 - [x] Extract pure ACE primary-prevention and FH LDL-C target resolvers into `src/ace-lipid-targets.js`; keep pathway selection, DOM inputs and rendering in the app layer (PR #24, merged).
-- [ ] Extract pure LDL pathway precedence into `src/lipid-pathway-resolver.js`; keep pathway-specific target resolution, recommendation wording and DOM rendering in the application layer (PR #66).
+- [x] Extract pure LDL pathway precedence into `src/lipid-pathway-resolver.js`; keep pathway-specific target resolution, recommendation wording and DOM rendering in the application layer (PR #66; verification pending).
 - [ ] Move remaining TG treatment routing / secondary-cause decisions and renal treatment-safety decisions into domain modules, one bounded pure decision at a time.
 - [x] Extract only pure TG numeric classification (empty, invalid, normal, elevated, high and severe); keep treatment routing, secondary-cause checks, pancreatitis history, dialysis handling, CrCl decisions and recommendation wording in the application layer (PR #25, merged).
 - [x] Extract pure FH disclosure expansion-state resolver into `src/fh-disclosure-state.js`; preserve manual clinician override precedence and automatic expansion behaviour (PR #26, merged).
