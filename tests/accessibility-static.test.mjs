@@ -6,6 +6,7 @@ import path from "node:path";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const html = readFileSync(path.join(root, "index.html"), "utf8");
+const stylesheet = readFileSync(path.join(root, "styles.css"), "utf8");
 
 test("main workflow provides skip navigation and a focusable main landmark", () => {
   assert.match(html, /<a class="skip-link" href="#mainContent">Skip to main content<\/a>/);
@@ -19,7 +20,7 @@ test("major clinical workflow steps use semantic level-two headings", () => {
 });
 
 test("interactive controls have an authored global focus-visible indicator", () => {
-  assert.match(html, /:where\(a, button, input, select, textarea, summary, \[tabindex\]\):focus-visible\s*\{[\s\S]*?outline:\s*3px solid var\(--accent\)/);
+  assert.match(stylesheet, /:where\(a, button, input, select, textarea, summary, \[tabindex\]\):focus-visible\s*\{[\s\S]*?outline:\s*3px solid var\(--accent\)/);
   assert.match(html, /\.skip-link:focus\s*\{\s*transform:\s*translateY\(0\)/);
 });
 
@@ -44,7 +45,7 @@ test("validation errors are programmatically associated with their fields", () =
 
 
 test("dark-theme low-risk badge uses a contrast-safe foreground/background pair", () => {
-  assert.match(html, /html\[data-theme="dark"\][\s\S]*?--low:\s*#047857;/);
+  assert.match(stylesheet, /html\[data-theme="dark"\][\s\S]*?--low:\s*#047857;/);
 });
 
 test("shared age validation is visible and programmatically associated", () => {
@@ -57,11 +58,11 @@ test("shared age validation is visible and programmatically associated", () => {
 
 
 test("toast motion does not fade text through transient low-contrast states", () => {
-  assert.match(html, /\.toast\s*\{[\s\S]*?transition:\s*transform 0\.25s ease;/);
-  assert.doesNotMatch(html, /\.toast\s*\{[^}]*transition:\s*all/);
+  assert.match(stylesheet, /\.toast\s*\{[\s\S]*?transition:\s*transform 0\.25s ease;/);
+  assert.doesNotMatch(stylesheet, /\.toast\s*\{[^}]*transition:\s*all/);
 });
 
 
 test("dark-theme share primary button uses a contrast-safe dark foreground", () => {
-  assert.match(html, /html\[data-theme="dark"\] \.share-modal-actions \.share-primary\s*\{\s*color:\s*#071426;/);
+  assert.match(stylesheet, /html\[data-theme="dark"\] \.share-modal-actions \.share-primary\s*\{\s*color:\s*#071426;/);
 });
