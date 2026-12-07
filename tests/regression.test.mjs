@@ -3498,10 +3498,10 @@ test("theme appearance resolver preserves system, light and dark selection", () 
 
 test("clinical message text formatter is loaded before the app and precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/clinical-message-text.js"') < html.indexOf("function renderUnsafe"));
-  assert.match(clinicalMessageTextModule, /root\\.ClinicalMessageText = Object\\.freeze/);
-  assert.equal((sw.match(/"\\.\\/src\\/clinical-message-text\\.js"/g) || []).length, 2);
+  assert.match(clinicalMessageTextModule, /root\.ClinicalMessageText = Object\.freeze/);
+  assert.equal(sw.split('"./src/clinical-message-text.js"').length - 1, 2);
   assert.match(sw, /sg-frs-2023-v65/);
-  assert.match(inlineScript, /ClinicalMessageText\\.toPlainText\\(markup\\)/);
+  assert.match(inlineScript, /ClinicalMessageText\.toPlainText\(markup\)/);
 });
 
 test("clinical message text formatter preserves supported markup and entity conversion", () => {
