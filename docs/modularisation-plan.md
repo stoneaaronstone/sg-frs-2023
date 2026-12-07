@@ -1,7 +1,7 @@
 # Application modularisation plan
 
 **Current baseline:** v1.9.4 static single-page application  
-**Status:** PRs #17–#29, #66–#83, #86, #89, #91 and #94 are merged. Documentation follow-ups #84, #85, #87, #92 and #93 are merged; #90 was superseded and closed. PR #88 is a stale duplicate of the work delivered by PR #89 and must not be merged.  Pure calculation helpers, lipid-pathway precedence, TG workflow routing, statin renal dose-selection gates, selected state transitions, clinical-summary text assembly, exclusion-status resolution, selected-treatment summary formatting, clinical-message text formatting, SG-FRS applicability resolution, LDL-C/FH/GAC alert finding resolution, CrCl calculator-context resolution, progressive-disclosure and LDL-workflow view-model decisions, current-statin dose-option lookup and the main stylesheet are externalised. The application remains a static single-page app: DOM collection, most state orchestration, target-specific rendering, renal invalidation side effects and treatment wording remain in `index.html`.
+**Status:** PRs #17–#29, #66–#83, #86, #89, #91, #94 and #96 are merged. Documentation follow-ups #84, #85, #87, #92 and #93 are merged; #90 was superseded and closed. PR #88 is a stale duplicate of the work delivered by PR #89 and must not be merged.  Pure calculation helpers, lipid-pathway precedence, TG workflow routing, statin renal dose-selection gates, selected state transitions, clinical-summary text assembly, exclusion-status resolution, selected-treatment summary formatting, clinical-message text formatting, SG-FRS applicability resolution, LDL-C/FH/GAC alert finding resolution, CrCl calculator-context resolution, progressive-disclosure and LDL-workflow view-model decisions, current-statin and proposed-statin dose-option filtering and the main stylesheet are externalised. The application remains a static single-page app: DOM collection, most state orchestration, target-specific rendering, renal invalidation side effects and treatment wording remain in `index.html`.
 
 ## 1. Why modularise
 
@@ -51,7 +51,7 @@ The exact split should follow real dependency boundaries found during extraction
 ## 3. Safe extraction sequence
 
 ### Phase 0 — Freeze behaviour and baseline
-- [x] Record the exact source SHA and current test results. Initial historical baseline SHA: `b795cab017f85ddb22be11759963228919834a0c`. Current `main` before this PR: `292f133fc1b0d8e630c521766c0ee8205589b1cb`.
+- [x] Record the exact source SHA and current test results. Initial historical baseline SHA: `b795cab017f85ddb22be11759963228919834a0c`. Current `main` after PR #96: `f0b7bf613c185138d4300003ad900d2eb9964128`.
 - [x] Preserve the exhaustive 8,000-combination SG-FRS scoring test and existing clinical regression coverage.
 - Add missing characterization tests for important outputs and state transitions.
 - Identify global state, DOM dependencies, side effects and public IDs.
@@ -101,7 +101,7 @@ The exact split should follow real dependency boundaries found during extraction
 - [x] Extract pure CrCl calculator-context selection into `src/crcl-context-resolver.js`; retain DOM relocation, focus restoration and accessibility updates in `index.html` (PR #86).
 - [x] Extract progressive-disclosure visibility and FH-panel presentation decisions into `src/progressive-disclosure-view-model.js`; retain DOM reads, state synchronization and DOM updates in `index.html` (PR #89).
 - [x] Extract deterministic LDL workflow disclosure visibility and segmented-control selection state into `src/ldl-workflow-view-model.js`; retain DOM reads, hidden-state updates, class changes and ARIA updates in `index.html` (PR #91).
-- [x] Extract treated-regimen dose-option filtering, intensity-preserving statin switching and interaction dose caps into `src/proposed-statin-dose-options.js`; retain renal selection, DOM population and reset behaviour in `index.html` (this PR).
+- [x] Extract treated-regimen dose-option filtering, intensity-preserving statin switching and interaction dose caps into `src/proposed-statin-dose-options.js`; retain renal selection, DOM population and reset behaviour in `index.html` (PR #96, merged).
 - [ ] Continue reviewing state orchestration and rendering boundaries; avoid moving DOM-heavy rendering solely to reduce `index.html` line count.
 - [ ] Add focused tests for each extracted transition and relevant accessible announcements.
 - [x] Keep layout and clinical wording unchanged during the completed state-transition extractions.
@@ -120,7 +120,7 @@ The exact split should follow real dependency boundaries found during extraction
 - [x] Add the progressive-disclosure view model to the app-shell precache and static-asset cache-first allowlist; increment cache v68 to v69 (PR #89).
 - [x] Add the LDL workflow view model to the app-shell precache and static-asset cache-first allowlist; increment cache v69 to v70 (PR #91, merged).
 - [x] Add the current-statin dose-option lookup to the app-shell precache and static-asset cache-first allowlist; increment cache v70 to v71 (PR #94, merged).
-- [x] Add the proposed-statin dose-option resolver to the app-shell precache and static-asset cache-first allowlist; increment cache v71 to v72 (this PR).
+- [x] Add the proposed-statin dose-option resolver to the app-shell precache and static-asset cache-first allowlist; increment cache v71 to v72 (PR #96, merged).
 - [ ] Verify offline launch, updates, cache fallback and preview isolation on real browsers/devices. Automated Chromium smoke coverage is not a substitute for real-device offline/PWA verification.
 
 ## 4. Refactor rules
