@@ -1401,7 +1401,7 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.ok(privacyHtml.includes('inline QR code embedded in the app'));
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v1.9.4'));
-  assert.ok(sw.includes('Service worker version: v66'));
+  assert.ok(sw.includes('Service worker version: v67'));
   assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v67"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -2724,13 +2724,13 @@ test("treated LDL-C automatically exposes a documented pre-treatment field", () 
   assert.match(html, /id="fhHistoricalUntreated"/);
   assert.match(html, /Check a previous LDL-C for MOH GAC eligibility/);
   assert.match(inlineScript, /document\.getElementById\("fhUntreatedLdl"\)\.value/);
-  assert.match(inlineScript, /const untreated = historicalValue !== null && historicalIsUntreated[\s\S]*?ldlTreatmentStatus === "untreated" && currentValue !== null \? currentValue : null/);
+  assert.match(ldlFhAlertResolverModule, /const untreated = historicalValue !== null && historicalIsUntreated[\s\S]*?ldlTreatmentStatus === "untreated" && currentValue !== null \? currentValue : null/);
   assert.doesNotMatch(inlineScript, /copyLdlToUntreated/);
 });
 
 test("on-treatment current LDL-C is never used as untreated DLCN LDL-C", () => {
-  assert.match(inlineScript, /ldlTreatmentStatus === "untreated" && currentValue !== null \? currentValue : null/);
-  assert.match(inlineScript, /const currentSevere = currentValid && ldlTreatmentStatus === "untreated" && ldl > 4\.9/);
+  assert.match(ldlFhAlertResolverModule, /ldlTreatmentStatus === "untreated" && currentValue !== null \? currentValue : null/);
+  assert.match(ldlFhAlertResolverModule, /const currentSevere = currentValid && ldlTreatmentStatus === "untreated" && ldl > 4\.9/);
 });
 
 
@@ -2946,8 +2946,8 @@ test("one historical LDL-C input feeds GAC eligibility and DLCN only when confir
   assert.match(html, /id="fhHistoricalGacVerified"/);
   assert.doesNotMatch(html, /fhHistoricalGacLdl|fhHistoricalGacPanel/);
   assert.match(inlineScript, /const gacHistoricalValue = historicalRaw === "" \? null : Number\(historicalRaw\)/);
-  assert.match(inlineScript, /historicalGacCandidate = gacHistoricalValue !== null && Number\.isFinite\(gacHistoricalValue\) && gacHistoricalValue >= 5\.5/);
-  assert.match(inlineScript, /historicalGac = historicalGacCandidate && gacHistoricalVerified/);
+  assert.match(ldlFhAlertResolverModule, /historicalGacCandidate = historicalValue !== null && historicalValue !== undefined[\s\S]*?historicalValue >= 5\.5/);
+  assert.match(ldlFhAlertResolverModule, /historicalGac = historicalGacCandidate && gacHistoricalVerified/);
   assert.match(inlineScript, /const untreatedRaw = historicalRaw !== "" && historicalIsUntreated\s*\?/);
   assert.match(inlineScript, /fhHistoricalGacVerified/);
 });
