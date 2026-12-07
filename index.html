@@ -49,6 +49,7 @@
   <script src="./src/exclusion-status-resolver.js"></script>
   <script src="./src/selected-treatment-summary.js"></script>
   <script src="./src/clinical-message-text.js"></script>
+  <script src="./src/sg-frs-applicability-resolver.js"></script>
   <script>
     // Apply the saved theme before styles render to avoid a light/dark flash.
     (function () {
@@ -1534,16 +1535,30 @@
 
   function isFhAssessmentPending(possibleOrHigherFH = deriveDlcNTriggeredFH()) {
     const status = document.getElementById("fhAssessmentStatus")?.value || "pending";
-    return Boolean(!state.excl.fh && status === "pending" && possibleOrHigherFH);
+    return SgFrsApplicabilityResolver.resolve({
+      ascvdSelected: state.excl.ascvd,
+      fhSelected: state.excl.fh,
+      fhAssessmentStatus: status,
+      possibleOrHigherFH,
+      diabetesSelected: state.excl.dm,
+      ckdSelected: state.excl.ckd,
+      dialysisSelected: document.getElementById("ckdDialysis")?.checked
+    }).fhAssessmentPending;
   }
 
   function isSgFrsNotApplicable(possibleOrHigherFH = deriveDlcNTriggeredFH()) {
-    // General-population CAD risk scores are not used in clinically diagnosed FH.
-    // A possible/probable/definite DLCN result also pauses SG-FRS until the clinician records the assessment outcome.
-    const confirmedFH = Boolean(state.excl.fh);
-    const fhAssessmentPending = !confirmedFH && isFhAssessmentPending(possibleOrHigherFH);
-    const dialysisDependent = Boolean(document.getElementById("ckdDialysis")?.checked);
-    return Boolean(state.excl.ascvd || confirmedFH || fhAssessmentPending || state.excl.dm || state.excl.ckd || dialysisDependent);
+    // General-population CAD risk scores are not used in established high-risk pathways.
+    // A possible/probable/definite DLCN result pauses SG-FRS until the clinician records the assessment outcome.
+    const status = document.getElementById("fhAssessmentStatus")?.value || "pending";
+    return SgFrsApplicabilityResolver.resolve({
+      ascvdSelected: state.excl.ascvd,
+      fhSelected: state.excl.fh,
+      fhAssessmentStatus: status,
+      possibleOrHigherFH,
+      diabetesSelected: state.excl.dm,
+      ckdSelected: state.excl.ckd,
+      dialysisSelected: document.getElementById("ckdDialysis")?.checked
+    }).sgFrsNotApplicable;
   }
 
   function updateProgressiveDisclosure(possibleOrHigherFH = deriveDlcNTriggeredFH()) {
