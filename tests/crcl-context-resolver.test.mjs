@@ -19,7 +19,7 @@ test("CrCl context resolver loads before the app and is cached for offline use",
   assert.ok(html.indexOf('src="./src/crcl-context-resolver.js"') < html.indexOf("function updateCrclContext("));
   assert.match(moduleSource, /root\.CrclContextResolver = Object\.freeze/);
   assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v73"/);
-  assert.equal((sw.match(/\.\/src\/crcl-context-resolver\.js/g) || []).length, 2);
+  assert.equal((sw.match(/\.\/src\/crcl-context-resolver\.js/g) || []).length, 3);
 });
 
 test("proposed statin context takes priority over current statin and triglyceride contexts", () => {
