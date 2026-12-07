@@ -4463,6 +4463,8 @@ test("exclusion-status resolver is loaded before the app and precached for offli
   assert.ok(html.indexOf('src="./src/exclusion-status-resolver.js"') < html.indexOf("function renderExclusionStatus("));
   assert.match(exclusionStatusResolverModule, /root\.ExclusionStatusResolver = Object\.freeze/);
   assert.ok(sw.includes('"./src/exclusion-status-resolver.js"'));
+  const staticAssetList = sw.split("const STATIC_ASSET_URLS = new Set")[1] || "";
+  assert.ok(staticAssetList.includes('"./src/exclusion-status-resolver.js"'));
   assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v63"/);
   assert.match(inlineScript, /ExclusionStatusResolver\.resolveExclusionStatus\(/);
 });
