@@ -25,7 +25,7 @@ test("recorded statin intensity preserves the existing dose thresholds", () => {
   const cases = [
     ["atorvastatin","9.9","none"],["atorvastatin","10","moderate"],["atorvastatin","39.9","moderate"],["atorvastatin","40","high"],
     ["rosuvastatin","4.9","none"],["rosuvastatin","5","moderate"],["rosuvastatin","19.9","moderate"],["rosuvastatin","20","high"],
-    ["pitavastatin","1","none"],["pitavastatin","2","moderate"],["pravastatin","40","moderate"],
+    ["pitavastatin","0.9","none"],["pitavastatin","1","moderate"],["pitavastatin","2","moderate"],["pravastatin","40","moderate"],
     ["simvastatin","20","moderate"],["lovastatin","40","moderate"],
     ["unknown","100","none"],["atorvastatin","","none"],["atorvastatin","0","none"],["","40","none"]
   ];
@@ -44,6 +44,10 @@ test("switch shortlist never drops below recorded intensity", () => {
   assert.deepEqual(
     Array.from(rules.filterStatinSwitchOptions("","", "pitavastatin",["1 mg","2 mg","4 mg"])),
     ["1 mg","2 mg","4 mg"]
+  );
+  assert.deepEqual(
+    Array.from(rules.filterStatinSwitchOptions("pitavastatin","1","pravastatin",["10 mg","20 mg","40 mg"])),
+    ["40 mg"]
   );
 });
 
