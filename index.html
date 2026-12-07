@@ -50,6 +50,7 @@
   <script src="./src/selected-treatment-summary.js"></script>
   <script src="./src/clinical-message-text.js"></script>
   <script src="./src/sg-frs-applicability-resolver.js"></script>
+  <script src="./src/ldl-fh-alert-resolver.js"></script>
   <script>
     // Apply the saved theme before styles render to avoid a light/dark flash.
     (function () {
@@ -1440,30 +1441,24 @@
     const currentValue = currentRaw === "" ? null : Number(currentRaw);
     const historicalValue = historicalRaw === "" ? null : Number(historicalRaw);
     const historicalIsUntreated = document.getElementById("fhHistoricalUntreated")?.checked === true;
-    const untreated = historicalValue !== null && historicalIsUntreated
-      ? historicalValue
-      : (ldlTreatmentStatus === "untreated" && currentValue !== null ? currentValue : null);
-    const currentValid = ldl !== null && Number.isFinite(ldl) && ldl >= 0.2 && ldl <= 20;
-    const untreatedValid = untreated !== null && Number.isFinite(untreated) && untreated >= 0 && untreated <= 20;
-    const currentSevere = currentValid && ldlTreatmentStatus === "untreated" && ldl > 4.9;
-    const currentTreatedSevere = currentValid && ldlTreatmentStatus === "treated" && ldl > 4.9;
-    const untreatedSevere = untreatedValid && untreated > 4.9;
-    const currentGac = currentValid && ldl >= 5.5;
-    const historicalGacCandidate = gacHistoricalValue !== null && Number.isFinite(gacHistoricalValue) && gacHistoricalValue >= 5.5 && gacHistoricalValue <= 20;
-    const historicalGac = historicalGacCandidate && gacHistoricalVerified;
+    const fhAssessmentStatus = document.getElementById("fhAssessmentStatus")?.value || "pending";
+    const clinicallyDiagnosedFH = document.getElementById("exclFh")?.checked === true || fhAssessmentStatus === "diagnosed";
+    const result = LdlFhAlertResolver.resolve({
+      ldlTreatmentStatus, ldl, currentValue, historicalValue, historicalIsUntreated,
+      gacHistoricalVerified, fhAssessmentStatus, clinicallyDiagnosedFH
+    });
+    const { untreated, currentSevere, currentTreatedSevere, untreatedSevere,
+      currentGac, historicalGacCandidate, historicalGac } = result;
 
     alertBox.classList.remove("show");
     alertBox.innerHTML = "";
-
-    if (!currentSevere && !currentTreatedSevere && !untreatedSevere && !currentGac && !historicalGacCandidate) return;
+    if (!result.hasRelevantFinding) return;
 
     const severeSources = [];
     if (currentSevere) severeSources.push(`current untreated LDL-C ${formatClinicalNumber(ldl)} mmol/L`);
     if (currentTreatedSevere) severeSources.push(`current on-treatment LDL-C ${formatClinicalNumber(ldl)} mmol/L`);
     if (untreatedSevere) severeSources.push(`documented untreated LDL-C ${formatClinicalNumber(untreated)} mmol/L`);
     let message = "";
-    const fhAssessmentStatus = document.getElementById("fhAssessmentStatus")?.value || "pending";
-    const clinicallyDiagnosedFH = document.getElementById("exclFh")?.checked === true || fhAssessmentStatus === "diagnosed";
     // A clinician-confirmed FH diagnosis bypasses diagnostic FH screening / DLCN prompts.
     // Once FH has been assessed and not diagnosed, retain secondary-cause review but
     // do not continue asking the clinician to assess for FH.
@@ -1485,13 +1480,9 @@
       if (historicalGac) sources.push(`verified historical LDL-C ${formatClinicalNumber(gacHistoricalValue)} mmol/L`);
       message += `${message ? "<br><br>" : ""}<strong>MOH Genomic Assessment Centre (GAC) LDL-C threshold reached:</strong> ${sources.join(" and ")} meet the ≥5.5 mmol/L threshold. For referral, state the LDL-C value and test date in the referral letter, and ensure the unambiguous objective medical / laboratory report is available on NEHR or attached. MOH accepts qualifying historical or overseas results when clearly documented. Proband-testing subsidy is once per lifetime; cascade testing has separate once-per-variant criteria. Both require the current MOH-approved clinical pathway and site; confirm eligibility before referral. A qualifying historical result remains relevant even if the current LDL-C is lower; GAC eligibility is separate from the untreated LDL-C requirement for DLCN scoring. Consider referral only if Singapore Citizen / PR and current programme eligibility criteria are met. This is a referral criterion, not an FH diagnosis. The shared historical LDL-C value contributes to DLCN scoring only when confirmed to have been measured untreated.`;
     }
-
-    // Do not reveal an empty alert when a confirmed FH diagnosis suppresses
-    // diagnostic prompts and no separate GAC / verification message applies.
     if (!message) return;
     alertBox.innerHTML = message;
     alertBox.classList.add("show");
-
   }
 
   function setSectionInteractiveHidden(el, shouldHide) {
