@@ -81,6 +81,7 @@ const clinicalMessageTextModule = readFileSync(path.join(root, "src/clinical-mes
 const sgFrsApplicabilityResolverModule = readFileSync(path.join(root, "src/sg-frs-applicability-resolver.js"), "utf8");
 const ldlFhAlertResolverModule = readFileSync(path.join(root, "src/ldl-fh-alert-resolver.js"), "utf8");
 const crclContextResolverModule = readFileSync(path.join(root, "src/crcl-context-resolver.js"), "utf8");
+const progressiveDisclosureResolverModule = readFileSync(path.join(root, "src/progressive-disclosure-resolver.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -176,7 +177,9 @@ function loadFunctions(names, globals = {}) {
   vm.runInContext(ldlFhAlertResolverModule, ldlFhAlertResolverContext);
   const crclContextResolverContext = vm.createContext({});
   vm.runInContext(crclContextResolverModule, crclContextResolverContext);
-  const context = vm.createContext({ CrclContextResolver: crclContextResolverContext.CrclContextResolver, LdlFhAlertResolver: ldlFhAlertResolverContext.LdlFhAlertResolver, SgFrsApplicabilityResolver: sgFrsApplicabilityResolver, ClinicalMessageText: clinicalMessageText, renderClinicalMessageAsText: (target, markup) => { if (!target) return; target.textContent = clinicalMessageText.toPlainText(markup); if (target.style) target.style.whiteSpace = "pre-line"; }, ExclusionStatusResolver: exclusionStatusResolverContext.ExclusionStatusResolver, SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, LipidPathwayResolver: lipidPathwayResolverContext.LipidPathwayResolver, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, TriglycerideDecisionRouter: triglycerideDecisionRouterContext.TriglycerideDecisionRouter, StatinRenalDoseSelector: statinRenalDoseSelectorContext.StatinRenalDoseSelector, CrclStateTransitions: crclStateTransitionsContext.CrclStateTransitions, TreatmentProposalState: treatmentProposalStateContext.TreatmentProposalState, FhAssessmentState: fhAssessmentStateContext.FhAssessmentState, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ClinicalNumberFormatting: (() => { const c = vm.createContext({}); vm.runInContext(clinicalNumberFormattingModule, c); return c.ClinicalNumberFormatting; })(), StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
+  const progressiveDisclosureResolverContext = vm.createContext({});
+  vm.runInContext(progressiveDisclosureResolverModule, progressiveDisclosureResolverContext);
+  const context = vm.createContext({ ProgressiveDisclosureResolver: progressiveDisclosureResolverContext.ProgressiveDisclosureResolver, CrclContextResolver: crclContextResolverContext.CrclContextResolver, LdlFhAlertResolver: ldlFhAlertResolverContext.LdlFhAlertResolver, SgFrsApplicabilityResolver: sgFrsApplicabilityResolver, ClinicalMessageText: clinicalMessageText, renderClinicalMessageAsText: (target, markup) => { if (!target) return; target.textContent = clinicalMessageText.toPlainText(markup); if (target.style) target.style.whiteSpace = "pre-line"; }, ExclusionStatusResolver: exclusionStatusResolverContext.ExclusionStatusResolver, SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, LipidPathwayResolver: lipidPathwayResolverContext.LipidPathwayResolver, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, TriglycerideDecisionRouter: triglycerideDecisionRouterContext.TriglycerideDecisionRouter, StatinRenalDoseSelector: statinRenalDoseSelectorContext.StatinRenalDoseSelector, CrclStateTransitions: crclStateTransitionsContext.CrclStateTransitions, TreatmentProposalState: treatmentProposalStateContext.TreatmentProposalState, FhAssessmentState: fhAssessmentStateContext.FhAssessmentState, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ClinicalNumberFormatting: (() => { const c = vm.createContext({}); vm.runInContext(clinicalNumberFormattingModule, c); return c.ClinicalNumberFormatting; })(), StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
   const declarations = ordered.map(extractFunction).join("\n");
   const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
@@ -410,7 +413,7 @@ test("main application loads the external stylesheet and precaches it for offlin
   assert.ok(sw.includes('"./styles.css"'));
   const staticAssetList = sw.split("const STATIC_ASSET_URLS = new Set")[1] || "";
   assert.ok(staticAssetList.includes('"./styles.css"'));
-  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v68"/);
+  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v69"/);
 });
 
 test("SG-FRS age-band helper is exposed by the existing calculator module", () => {
@@ -440,7 +443,7 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v68"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v69"'));
   assert.ok(sw.includes('"./index.html"') && sw.includes('"./src/sg-frs-calculator.js"'));
   for (const asset of ["./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/triglyceride-decision-router.js", "./src/statin-renal-dose-selector.js", "./src/crcl-state-transitions.js", "./src/treatment-proposal-state.js", "./src/fh-assessment-state.js", "./src/dialysis-ckd-state.js", "./src/fh-disclosure-state.js", "./src/lipid-pathway-resolver.js", "./src/theme-appearance.js", "./src/clinical-number-formatting.js", "./src/clinical-summary.js"]) {
     assert.ok(sw.includes(`"${asset}"`), `${asset} must be precached`);
@@ -485,9 +488,9 @@ test("ACE FH target resolver covers exact age and additional-risk boundaries wit
 
 test("FH additional-risk fields are hidden when age over 40 independently determines the intensive target", () => {
   const disclosure = extractFunction("updateProgressiveDisclosure");
-  assert.match(disclosure, /Number\.isInteger\(exactCurrentAge\) && exactCurrentAge > 40/);
-  assert.match(disclosure, /setSectionInteractiveHidden\(fhRiskAssessment, !fhPathwayActive \|\| ageMakesAdditionalRiskAssessmentUnnecessary\)/);
-  assert.match(disclosure, /fhOutcomeForTargets === "diagnosed"/, "clinician-confirmed FH must independently activate the FH risk assessment");
+  assert.match(disclosure, /ProgressiveDisclosureResolver\.resolve/);
+  assert.match(progressiveDisclosureResolverModule, /Number\.isInteger\(exactCurrentAge\) && exactCurrentAge > 40/);
+  assert.match(progressiveDisclosureResolverModule, /fhOutcomeForTargets === "diagnosed"/, "clinician-confirmed FH must independently activate the FH risk assessment");
   const { functions } = loadFunctions(["resolveAceFhTarget"]);
   assert.equal(functions.resolveAceFhTarget("41", false, false).target, 1.8);
   assert.equal(functions.resolveAceFhTarget("40", false, false).target, null);
@@ -1274,7 +1277,7 @@ test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () =
   assert.match(renderSource, /const recommendationReady = pathwayResolution\.recommendationReady/);
   assert.match(inlineScript, /function isSgFrsNotApplicable[\s\S]*?SgFrsApplicabilityResolver\.resolve/);
   assert.match(inlineScript, /const isFH = Boolean\(state\.excl\.fh \|\| \(possibleOrHigherFH && fhStatusForRouting !== "not-diagnosed"\)\)/);
-  assert.match(inlineScript, /setSectionInteractiveHidden\(fhRiskAssessment, !fhPathwayActive \|\| ageMakesAdditionalRiskAssessmentUnnecessary\)/);
+  assert.match(progressiveDisclosureResolverModule, /hideFhRiskAssessment: !fhPathwayActive \|\| ageMakesAdditionalRiskAssessmentUnnecessary/);
   assert.match(lipidPathwayResolverModule, /input\.fhAssessmentPending \? "Possible \/ suspected FH" : "FH"/);
   assert.match(inlineScript, /FH review: \$\{dlcn\.category\}/);
   assert.match(inlineScript, /FH assessment pathway:[\s\S]*?This score does not itself confirm FH/);
@@ -1404,8 +1407,8 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.ok(privacyHtml.includes('inline QR code embedded in the app'));
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v1.9.4'));
-  assert.ok(sw.includes('Service worker version: v68'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v68"'));
+  assert.ok(sw.includes('Service worker version: v69'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v69"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -3514,7 +3517,7 @@ test("clinical message text formatter is loaded before the app and precached for
   assert.ok(html.indexOf('src="./src/clinical-message-text.js"') < html.indexOf("function renderUnsafe"));
   assert.match(clinicalMessageTextModule, /root\.ClinicalMessageText = Object\.freeze/);
   assert.equal(sw.split('"./src/clinical-message-text.js"').length - 1, 2);
-  assert.match(sw, /sg-frs-2023-v68/);
+  assert.match(sw, /sg-frs-2023-v69/);
   assert.match(inlineScript, /ClinicalMessageText\.toPlainText\(markup\)/);
 });
 
@@ -3533,7 +3536,7 @@ test("selected-treatment summary builder is loaded before the app and precached 
   assert.ok(html.indexOf('src="./src/selected-treatment-summary.js"') < html.indexOf("function renderUnsafe"));
   assert.match(selectedTreatmentSummaryModule, /root\.SelectedTreatmentSummary = Object\.freeze/);
   assert.equal((sw.match(/"\.\/src\/selected-treatment-summary\.js"/g) || []).length, 2);
-  assert.match(sw, /sg-frs-2023-v68/);
+  assert.match(sw, /sg-frs-2023-v69/);
   assert.match(inlineScript, /SelectedTreatmentSummary\.buildSelectedTreatmentSummary\(/);
 });
 
@@ -3565,7 +3568,7 @@ test("clinical summary builder is loaded before the app and precached for offlin
   assert.ok(html.indexOf('src="./src/clinical-summary.js"') < html.indexOf("function renderUnsafe"));
   assert.match(clinicalSummaryModule, /root\.ClinicalSummary = Object\.freeze/);
   assert.ok(sw.includes('"./src/clinical-summary.js"'));
-  assert.match(sw, /sg-frs-2023-v68/);
+  assert.match(sw, /sg-frs-2023-v69/);
   assert.match(inlineScript, /latestSummary = ClinicalSummary\.buildClinicalSummary\(/);
   assert.doesNotMatch(inlineScript, /latestSummary = \[[\s\S]*?\.join\("\\n"\)/);
 });
@@ -3745,7 +3748,7 @@ test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\) \|\| fhExpanded\)/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.4"/);
-  assert.match(sw, /sg-frs-2023-v68/);
+  assert.match(sw, /sg-frs-2023-v69/);
 });
 
 
@@ -3774,7 +3777,7 @@ test("v1.9.4 does not display default SG-FRS component points before the full sc
   assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
   assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
   assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
-  assert.match(sw, /sg-frs-2023-v68/);
+  assert.match(sw, /sg-frs-2023-v69/);
 });
 
 
@@ -3792,7 +3795,7 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.11");
   assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.11");
   assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.11");
-  assert.match(sw, /sg-frs-2023-v68/);
+  assert.match(sw, /sg-frs-2023-v69/);
   assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
   assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
 });
@@ -4100,7 +4103,8 @@ test("unused severe-LDL locals are absent from renderUnsafe", () => {
 
 test("confirmed-FH target assessment is structurally independent of DLCN disclosure", () => {
   assert.match(inlineScript, /const clinicianConfirmedFH = Boolean\(\s*state\.excl\.fh \|\|\s*document\.getElementById\("fhAssessmentStatus"\)\?\.value === "diagnosed"\s*\);\s*fhExpanded = resolveFhExpanded\(autoTriggered, clinicianConfirmedFH, fhManualOverride\);/);
-  assert.match(inlineScript, /const fhOutcomeForTargets = document\.getElementById\("fhAssessmentStatus"\)\?\.value \|\| "pending";\s*const clinicianConfirmedFH = Boolean\(state\.excl\.fh \|\| fhOutcomeForTargets === "diagnosed"\);\s*const fhScreenTriggered = Boolean\(clinicianConfirmedFH \|\| currentUntreatedSevere/);
+  assert.match(progressiveDisclosureResolverModule, /const clinicianConfirmedFH = Boolean\(input\.fhSelected \|\| fhOutcomeForTargets === "diagnosed"\)/);
+  assert.match(progressiveDisclosureResolverModule, /clinicianConfirmedFH \|\| currentUntreatedSevere/);
   const dlcnBodyStart = html.indexOf('id="fhAssessmentBody"');
   const targetPanelStart = html.indexOf('id="fhRiskAssessment"');
   const bodyClose = html.indexOf('</div>', html.indexOf('id="fhAssessmentStatus"'));
@@ -4534,7 +4538,7 @@ test("exclusion-status resolver is loaded before the app and precached for offli
   assert.ok(sw.includes('"./src/exclusion-status-resolver.js"'));
   const staticAssetList = sw.split("const STATIC_ASSET_URLS = new Set")[1] || "";
   assert.ok(staticAssetList.includes('"./src/exclusion-status-resolver.js"'));
-  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v68"/);
+  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v69"/);
   assert.match(inlineScript, /ExclusionStatusResolver\.resolveExclusionStatus\(/);
 });
 
@@ -4840,10 +4844,84 @@ test("SG-FRS applicability resolver preserves pending FH and high-risk exclusion
   });
 });
 
+test("progressive-disclosure resolver preserves FH and SG-FRS visibility decisions", () => {
+  const context = vm.createContext({});
+  vm.runInContext(progressiveDisclosureResolverModule, context);
+  const resolve = context.ProgressiveDisclosureResolver.resolve;
+  const base = {
+    sgFrsNotApplicable: false, currentLdlRaw: "", untreatedLdlRaw: "",
+    historicalWasUntreated: false, ldlTreatmentStatus: "untreated",
+    fhAssessmentStatus: "pending", fhSelected: false, ascvdSelected: false,
+    possibleOrHigherFH: false, fhManualOverride: false, exactCurrentAgeRaw: "40",
+    fhExpanded: false
+  };
+  const none = resolve(base);
+  assert.equal(none.hideFhScreen, true);
+  assert.equal(none.hideFhRiskAssessment, true);
+  assert.equal(none.hideSgFrsSections, false);
+  assert.equal(none.fhAssessmentStatusValue, "pending");
+  assert.equal(none.hideFhAssessmentBody, true);
+  assert.equal(none.fhToggleLabel, "Show FH / DLCN");
+
+  const confirmed = resolve({ ...base, fhSelected: true });
+  assert.equal(confirmed.fhScreenTriggered, true);
+  assert.equal(confirmed.fhPathwayActive, true);
+  assert.equal(confirmed.hideFhRiskAssessment, false);
+  assert.equal(confirmed.fhAssessmentStatusValue, "diagnosed");
+  assert.equal(confirmed.fhExclusionChecked, true);
+
+  const statusConfirmed = resolve({ ...base, fhAssessmentStatus: "diagnosed" });
+  assert.equal(statusConfirmed.fhPathwayActive, true);
+  assert.equal(statusConfirmed.hideFhRiskAssessment, false);
+
+  const pendingDlcn = resolve({ ...base, possibleOrHigherFH: true, sgFrsNotApplicable: true });
+  assert.equal(pendingDlcn.fhScreenTriggered, true);
+  assert.equal(pendingDlcn.fhPathwayActive, true);
+  assert.equal(pendingDlcn.hideSgFrsNavigation, true);
+  assert.equal(pendingDlcn.hideSgFrsSections, true);
+
+  const clinicianNegative = resolve({ ...base, possibleOrHigherFH: true, fhAssessmentStatus: "not-diagnosed" });
+  assert.equal(clinicianNegative.fhScreenTriggered, true);
+  assert.equal(clinicianNegative.fhPathwayActive, false);
+  assert.equal(clinicianNegative.hideFhRiskAssessment, true);
+
+  const ascvdWins = resolve({ ...base, ascvdSelected: true, fhSelected: true });
+  assert.equal(ascvdWins.fhPathwayActive, false);
+  assert.equal(ascvdWins.hideFhRiskAssessment, true);
+
+  for (const [raw, expected] of [["4.9", false], ["4.9001", true], ["20", true], ["20.01", false], ["0.1", false], ["", false], ["5.0x", false]]) {
+    const result = resolve({ ...base, currentLdlRaw: raw });
+    assert.equal(result.currentUntreatedSevere, expected, "untreated LDL-C " + raw);
+  }
+  assert.equal(resolve({ ...base, currentLdlRaw: "5.0", ldlTreatmentStatus: "treated" }).currentTreatedSevere, true);
+  assert.equal(resolve({ ...base, currentLdlRaw: "5.0", ldlTreatmentStatus: "treated" }).currentUntreatedSevere, false);
+  assert.equal(resolve({ ...base, untreatedLdlRaw: "5.0", historicalWasUntreated: true }).historicalUntreatedSevere, true);
+  assert.equal(resolve({ ...base, untreatedLdlRaw: "5.0", historicalWasUntreated: false }).historicalUntreatedSevere, false);
+  assert.equal(resolve({ ...base, fhManualOverride: true }).fhScreenTriggered, true);
+
+  for (const [age, hidden] of [["40", false], ["41", true], ["40.5", false], ["", false], ["121", true]]) {
+    assert.equal(resolve({ ...base, fhSelected: true, exactCurrentAgeRaw: age }).hideFhRiskAssessment, hidden, "age " + age);
+  }
+  const expanded = resolve({ ...base, fhExpanded: true });
+  assert.equal(expanded.hideFhAssessmentBody, false);
+  assert.equal(expanded.fhToggleExpanded, true);
+  assert.equal(expanded.fhToggleLabel, "Hide FH / DLCN");
+  assert.equal(Object.isFrozen(none), true);
+});
+
+test("progressive-disclosure resolver loads before the app and is precached for offline use", () => {
+  const tag = '<script src="./src/progressive-disclosure-resolver.js"></script>';
+  assert.ok(html.includes(tag));
+  assert.ok(html.indexOf(tag) < html.indexOf("function updateProgressiveDisclosure"));
+  assert.match(progressiveDisclosureResolverModule, /root\.ProgressiveDisclosureResolver = Object\.freeze/);
+  assert.equal((sw.match(/\.\/src\/progressive-disclosure-resolver\.js/g) || []).length, 2);
+  assert.match(sw, /sg-frs-2023-v69/);
+});
+
 test("SG-FRS applicability resolver is loaded before the app and precached for offline use", () => {
   assert.match(html, /<script src="\.\/src\/sg-frs-applicability-resolver\.js"><\/script>/);
   assert.ok(html.indexOf('<script src="./src/sg-frs-applicability-resolver.js"></script>') < html.indexOf("function deriveDlcNTriggeredFH"), "resolver must load before inline application code");
-  assert.match(sw, /sg-frs-2023-v68/);
+  assert.match(sw, /sg-frs-2023-v69/);
   assert.equal((sw.match(/\.\/src\/sg-frs-applicability-resolver\.js/g) || []).length, 2, "resolver must be in app-shell precache and cache-first allowlist");
   assert.equal((sw.match(/\.\/src\/ldl-fh-alert-resolver\.js/g) || []).length, 2, "LDL FH alert resolver must be in app-shell precache and cache-first allowlist");
 });
