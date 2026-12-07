@@ -2095,6 +2095,7 @@
 <script src="./src/triglyceride-decision-router.js"></script>
 <script src="./src/statin-renal-dose-selector.js"></script>
 <script src="./src/crcl-state-transitions.js"></script>
+<script src="./src/treatment-proposal-state.js"></script>
 <script src="./src/fh-disclosure-state.js"></script>
  <script src="./src/lipid-pathway-resolver.js"></script>
 <script>
@@ -3166,28 +3167,27 @@
   }
 
   function clearSupersededTreatmentProposal() {
-    // A prior proposed regimen must not survive when the active LDL-C pathway
-    // no longer recommends escalation or a selectable alternative.
+    // The pure transition defines the cleared proposal state; this layer applies
+    // it to controls and refreshes current-regimen safety guidance.
+    const next = TreatmentProposalState.resolveSupersededTreatmentProposal();
     const medication = document.getElementById("treatmentMedication");
     const dose = document.getElementById("treatmentDose");
-    if (medication) medication.value = "";
-    if (dose) dose.value = "";
+    if (medication) medication.value = next.medication;
+    if (dose) dose.value = next.dose;
 
     const doseCard = document.getElementById("treatmentDoseCard");
-    if (doseCard) doseCard.hidden = true;
+    if (doseCard) doseCard.hidden = next.doseCardHidden;
     const asianCaution = document.getElementById("rosuAsianCaution");
     if (asianCaution) {
-      asianCaution.hidden = true;
-      asianCaution.innerHTML = "";
+      asianCaution.hidden = next.asianCautionHidden;
+      asianCaution.innerHTML = next.asianCautionHtml;
     }
     const summary = document.getElementById("selectedTreatmentSummary");
     const summaryText = document.getElementById("selectedTreatmentSummaryText");
-    if (summary) summary.hidden = true;
-    if (summaryText) summaryText.textContent = "";
+    if (summary) summary.hidden = next.summaryHidden;
+    if (summaryText) summaryText.textContent = next.summaryText;
 
-    // Rebuild the safety panel against the recorded current regimen only. This
-    // preserves current-regimen interaction checks without retaining the stale
-    // proposed statin or dose.
+    // Rebuild the safety panel against the recorded current regimen only.
     if (typeof updateTreatmentControls === "function") updateTreatmentControls();
   }
 
