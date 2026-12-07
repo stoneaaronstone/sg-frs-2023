@@ -99,7 +99,7 @@ The exact split should follow real dependency boundaries found during extraction
 - [x] Extract pure clinical-message markup-to-text formatting into `src/clinical-message-text.js`; retain target selection and DOM text/whitespace updates in the application layer (PR #79, merged).
 - [x] Extract the pure LDL-C/FH/GAC alert finding resolver into `src/ldl-fh-alert-resolver.js`; retain DOM collection and all existing clinician-facing alert wording in `index.html` (PR #83).
 - [x] Extract pure CrCl calculator-context selection into `src/crcl-context-resolver.js`; retain DOM relocation, focus restoration and accessibility updates in `index.html` (PR #86).
-- [x] Extract progressive-disclosure visibility and FH-panel presentation decisions into `src/progressive-disclosure-view-model.js`; retain DOM reads, state synchronization and DOM updates in `index.html` (PR #88).\n- [ ] Continue reviewing state orchestration and rendering boundaries; avoid moving DOM-heavy rendering solely to reduce `index.html` line count.
+- [x] Extract progressive-disclosure visibility and FH-panel presentation decisions into `src/progressive-disclosure-view-model.js`; retain DOM reads, state synchronization and DOM updates in `index.html` (PR #89).\n- [ ] Continue reviewing state orchestration and rendering boundaries; avoid moving DOM-heavy rendering solely to reduce `index.html` line count.
 - [ ] Add focused tests for each extracted transition and relevant accessible announcements.
 - [x] Keep layout and clinical wording unchanged during the completed state-transition extractions.
 
@@ -113,7 +113,7 @@ The exact split should follow real dependency boundaries found during extraction
 - [x] Add the clinical-message text helper to the app-shell precache and static-asset cache-first allowlist; increment cache v64 to v65 (PR #79, merged).
 - [x] Add the SG-FRS applicability helper to the app-shell precache and static-asset cache-first allowlist; increment cache v65 to v66 (PR #81, merged).
 - [x] Add the LDL-C/FH/GAC alert resolver to the app-shell precache and static-asset cache-first allowlist; increment cache v66 to v67 (PR #83, merged).
-- [x] Add the CrCl context resolver to the app-shell precache and static-asset cache-first allowlist; increment cache v67 to v68 (PR #86, merged).\n- [x] Add the progressive-disclosure view model to the app-shell precache and static-asset cache-first allowlist; increment cache v68 to v69 (PR #88).
+- [x] Add the CrCl context resolver to the app-shell precache and static-asset cache-first allowlist; increment cache v67 to v68 (PR #86, merged).\n- [x] Add the progressive-disclosure view model to the app-shell precache and static-asset cache-first allowlist; increment cache v68 to v69 (PR #89).
 - [ ] Verify offline launch, updates, cache fallback and preview isolation on real browsers/devices. Automated Chromium smoke coverage is not a substitute for real-device offline/PWA verification.
 
 ## 4. Refactor rules
