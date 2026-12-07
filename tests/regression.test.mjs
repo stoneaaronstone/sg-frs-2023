@@ -69,6 +69,7 @@ const statinRenalDoseSelectorModule = readFileSync(path.join(root, "src/statin-r
 const crclStateTransitionsModule = readFileSync(path.join(root, "src/crcl-state-transitions.js"), "utf8");
 const treatmentProposalStateModule = readFileSync(path.join(root, "src/treatment-proposal-state.js"), "utf8");
 const fhAssessmentStateModule = readFileSync(path.join(root, "src/fh-assessment-state.js"), "utf8");
+const dialysisCkdStateModule = readFileSync(path.join(root, "src/dialysis-ckd-state.js"), "utf8");
 const fhDisclosureStateModule = readFileSync(path.join(root, "src/fh-disclosure-state.js"), "utf8");
 const lipidPathwayResolverModule = readFileSync(path.join(root, "src/lipid-pathway-resolver.js"), "utf8");
 const clinicalNumberFormattingModule = readFileSync(path.join(root, "src/clinical-number-formatting.js"), "utf8");
@@ -408,7 +409,7 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v59"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v60"'));
   assert.ok(sw.includes('"./index.html", "./src/sg-frs-calculator.js"'));
   assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/triglyceride-decision-router.js", "./src/statin-renal-dose-selector.js", "./src/crcl-state-transitions.js", "./src/treatment-proposal-state.js", "./src/fh-assessment-state.js", "./src/fh-disclosure-state.js", "./src/lipid-pathway-resolver.js", "./src/theme-appearance.js", "./src/clinical-number-formatting.js", "./manifest.json'));
   assert.ok(sw.match(/const STATIC_ASSET_URLS = new Set\([\s\S]*?fh-assessment-state\.js/), "FH assessment module must use the static-asset cache allowlist");
@@ -4242,6 +4243,43 @@ test("FH assessment state resolver invalidates only a previous negative assessme
   assert.equal(resolve("diagnosed"), "diagnosed");
   assert.equal(resolve("pending"), "pending");
   assert.equal(resolve("unexpected"), "unexpected");
+});
+
+test("dialysis CKD state resolver preserves whether CKD was selected independently", () => {
+  const context = vm.createContext({});
+  vm.runInContext(dialysisCkdStateModule, context);
+  const resolve = context.DialysisCkdState.resolveDialysisCkdTransition;
+
+  assert.deepEqual({ ...resolve({
+    dialysisSelected: true, ckdSelected: false, dialysisAutoSetCkd: false
+  }) }, {
+    ckdSelected: true, fhRiskCkdValue: "yes", dialysisAutoSetCkd: true
+  });
+
+  assert.deepEqual({ ...resolve({
+    dialysisSelected: false, ckdSelected: true, dialysisAutoSetCkd: true
+  }) }, {
+    ckdSelected: false, fhRiskCkdValue: "", dialysisAutoSetCkd: false
+  });
+
+  assert.deepEqual({ ...resolve({
+    dialysisSelected: false, ckdSelected: true, dialysisAutoSetCkd: false
+  }) }, {
+    ckdSelected: true, fhRiskCkdValue: null, dialysisAutoSetCkd: false
+  });
+
+  assert.deepEqual({ ...resolve({
+    dialysisSelected: true, ckdSelected: true, dialysisAutoSetCkd: false
+  }) }, {
+    ckdSelected: true, fhRiskCkdValue: "yes", dialysisAutoSetCkd: false
+  });
+});
+
+test("dialysis CKD state module loads before the app and is precached", () => {
+  assert.ok(html.indexOf('src="./src/dialysis-ckd-state.js"') < html.indexOf('let dialysisAutoSetCkd = false'));
+  assert.match(dialysisCkdStateModule, /root\.DialysisCkdState = Object\.freeze/);
+  assert.ok(sw.includes('"./src/dialysis-ckd-state.js"'));
+  assert.ok(sw.indexOf('const STATIC_ASSET_URLS') < sw.indexOf('"./src/dialysis-ckd-state.js"', sw.indexOf('const STATIC_ASSET_URLS')));
 });
 
 test("negative FH assessment DOM state is invalidated when assessment data changes", () => {
