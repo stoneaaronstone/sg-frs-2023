@@ -360,7 +360,7 @@ test("Triglyceride classification module loads before the app and is precached f
   assert.ok(html.indexOf('src="./src/triglyceride-assessment.js"') < html.indexOf("function updateTriglycerideDecision"));
   assert.match(triglycerideAssessmentModule, /root\.TriglycerideAssessment = Object\.freeze/);
   assert.ok(sw.includes('"./src/triglyceride-assessment.js"'));
-  assert.equal((sw.match(/"\.\/src\/triglyceride-assessment\.js"/g) || []).length, 2);
+  assert.equal((sw.match(/"\.\/src\/triglyceride-assessment\.js"/g) || []).length, 3);
 });
 
 test("TG decision router preserves workflow precedence and renal safety gates", () => {
@@ -3543,7 +3543,7 @@ test("clinical message text formatter preserves supported markup and entity conv
 test("selected-treatment summary builder is loaded before the app and precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/selected-treatment-summary.js"') < html.indexOf("function renderUnsafe"));
   assert.match(selectedTreatmentSummaryModule, /root\.SelectedTreatmentSummary = Object\.freeze/);
-  assert.equal((sw.match(/"\.\/src\/selected-treatment-summary\.js"/g) || []).length, 2);
+  assert.equal((sw.match(/"\.\/src\/selected-treatment-summary\.js"/g) || []).length, 3);
   assert.match(sw, /sg-frs-2023-v73/);
   assert.match(inlineScript, /SelectedTreatmentSummary\.buildSelectedTreatmentSummary\(/);
 });
@@ -4920,7 +4920,7 @@ test("progressive-disclosure view model loads before the app and is precached fo
   assert.match(html, /<script src="\.\/src\/progressive-disclosure-view-model\.js"><\/script>/);
   assert.ok(html.indexOf('src="./src/progressive-disclosure-view-model.js"') < html.indexOf("function updateProgressiveDisclosure("));
   assert.match(progressiveDisclosureViewModelModule, /root\.ProgressiveDisclosureViewModel = Object\.freeze/);
-  assert.equal((sw.match(/\.\/src\/progressive-disclosure-view-model\.js/g) || []).length, 2);
+  assert.equal((sw.match(/\.\/src\/progressive-disclosure-view-model\.js/g) || []).length, 3);
   const staticAssetList = sw.split("const STATIC_ASSET_URLS = new Set")[1] || "";
   assert.ok(staticAssetList.includes('"./src/progressive-disclosure-view-model.js"'));
 });
@@ -4929,8 +4929,8 @@ test("SG-FRS applicability resolver is loaded before the app and precached for o
   assert.match(html, /<script src="\.\/src\/sg-frs-applicability-resolver\.js"><\/script>/);
   assert.ok(html.indexOf('<script src="./src/sg-frs-applicability-resolver.js"></script>') < html.indexOf("function deriveDlcNTriggeredFH"), "resolver must load before inline application code");
   assert.match(sw, /sg-frs-2023-v73/);
-  assert.equal((sw.match(/\.\/src\/sg-frs-applicability-resolver\.js/g) || []).length, 2, "resolver must be in app-shell precache and cache-first allowlist");
-  assert.equal((sw.match(/\.\/src\/ldl-fh-alert-resolver\.js/g) || []).length, 2, "LDL FH alert resolver must be in app-shell precache and cache-first allowlist");
+  assert.equal((sw.match(/\.\/src\/sg-frs-applicability-resolver\.js/g) || []).length, 3, "resolver must be in app-shell precache and cache-first allowlist");
+  assert.equal((sw.match(/\.\/src\/ldl-fh-alert-resolver\.js/g) || []).length, 3, "LDL FH alert resolver must be in app-shell precache and cache-first allowlist");
 });
 
 
@@ -4951,7 +4951,7 @@ test("current statin dose options preserve the existing agent-specific choices",
 test("current statin dose options module loads before the application and is precached", () => {
   assert.ok(html.includes('<script src="./src/current-statin-dose-options.js"></script>'));
   assert.ok(html.indexOf('src="./src/current-statin-dose-options.js"') < html.indexOf("function updateCurrentStatinDoseOptions"));
-  assert.equal((sw.match(/\.\/src\/current-statin-dose-options\.js/g) || []).length, 2);
+  assert.equal((sw.match(/\.\/src\/current-statin-dose-options\.js/g) || []).length, 3);
   assert.match(sw, /sg-frs-2023-v73/);
 });
 
@@ -4998,7 +4998,7 @@ test("proposed statin dose resolver is loaded before the app and precached for o
   assert.ok(html.includes('<script src="./src/proposed-statin-dose-options.js"></script>'));
   assert.ok(html.indexOf('src="./src/proposed-statin-dose-options.js"') < html.indexOf("function updateTreatmentControls"));
   assert.match(proposedStatinDoseOptionsModule, /root\.ProposedStatinDoseOptions = Object\.freeze/);
-  assert.equal((sw.match(/\.\/src\/proposed-statin-dose-options\.js/g) || []).length, 2);
+  assert.equal((sw.match(/\.\/src\/proposed-statin-dose-options\.js/g) || []).length, 3);
   assert.match(sw, /sg-frs-2023-v73/);
 });
 
