@@ -75,7 +75,7 @@ The `?v=1.9.11` query on icon and manifest assets is an asset-revision marker, s
 The app uses:
 - **GitHub Pages** for static hosting.
 - **Cloudflare Web Analytics** for aggregate site measurement; no calculator values or generated recommendations are configured as analytics events.
-- **QRServer (`api.qrserver.com`)** when the Share dialog requests a QR image. The request contains only the public application URL, not patient inputs or summaries.
+- The Share dialog renders its QR code locally as inline SVG; it does not send patient inputs or summaries to a QR service.
 - Browser / operating-system clipboard and native-share APIs after explicit user action.
 
 Treat all user-entered values as untrusted input. Validation occurs before clinical calculations. Do not enter identifiable patient information. See [privacy and security](./privacy-security.md).
