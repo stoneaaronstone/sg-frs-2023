@@ -1,5 +1,9 @@
 # Clinical rule traceability matrix
 
+**Document version:** 1.0  
+**Document owner:** Project maintainer  
+**Last reviewed:** 7 December 2026  
+
 **Status:** initial implementation-derived matrix; source-level verification is not complete  
 **Application release:** v1.9.4  
 **Purpose:** connect selected clinical requirements to authoritative sources, implementation locations and automated verification.
