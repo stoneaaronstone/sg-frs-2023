@@ -4785,6 +4785,14 @@ test("LDL FH alert resolver preserves severe LDL-C and GAC threshold semantics",
   assert.equal(resolve({ ...base, ldl: 3.0, currentValue: 3.0 }).hasRelevantFinding, false);
 });
 
+test("LDL FH alert resolver loads before the app and is precached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/ldl-fh-alert-resolver.js"') < html.indexOf("function updateLdlFhAlert("));
+  assert.match(ldlFhAlertResolverModule, /root\.LdlFhAlertResolver = Object\.freeze/);
+  assert.ok(sw.includes('"./src/ldl-fh-alert-resolver.js"'));
+  const staticAssetList = sw.split("const STATIC_ASSET_URLS = new Set")[1] || "";
+  assert.ok(staticAssetList.includes('"./src/ldl-fh-alert-resolver.js"'));
+});
+
 test("SG-FRS applicability resolver preserves pending FH and high-risk exclusion semantics", () => {
   const context = vm.createContext({});
   const source = readFileSync(path.join(root, "src/sg-frs-applicability-resolver.js"), "utf8");
