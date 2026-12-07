@@ -60,7 +60,7 @@ Accessibility-related implementation includes labelled workflow navigation, form
 
 ## 5. PWA and caching
 
-The service worker uses cache **`sg-frs-2023-v66`**.
+The service worker uses cache **`sg-frs-2023-v67`**.
 
 - Network-first handling is used for app-shell navigation and `index.html`.
 - A successful network response refreshes both root and index cache entries.
