@@ -6,11 +6,12 @@
 
 ## 1. System overview
 
-The application is a static progressive web app (PWA). Its core is a single-page `index.html` containing the markup, styles and client-side JavaScript. Supporting files provide the web-app manifest, service worker, icons, privacy notice and static documentation.
+The application is a static progressive web app (PWA). Its core is a single-page `index.html` containing the markup, styles, application state, DOM orchestration and client-side rendering. Pure calculation and decision helpers are loaded from `src/` as classic scripts and exposed through narrow global APIs. Supporting files provide the web-app manifest, service worker, icons, privacy notice and static documentation.
 
 | Component | Responsibility |
 |---|---|
-| `index.html` | UI, clinical state, DOM input collection, validation, progressive disclosure, pathway-specific presentation and summary actions |\n| `src/*.js` | Pure calculation / decision helpers: SG-FRS, DLCN, renal calculations and dose rules, statin interactions / intensity, ACE targets, TG classification, FH disclosure, theme resolution, number formatting and lipid pathway precedence |
+| `index.html` | UI, clinical state, DOM input collection, validation, progressive disclosure, pathway-specific presentation and summary actions |
+| `src/*.js` | Pure calculation / decision helpers: SG-FRS, DLCN, renal calculations and dose rules, statin interactions / intensity, ACE targets, TG classification, FH disclosure, theme resolution, number formatting and lipid pathway precedence |
 | `manifest.json` | Installable PWA metadata and icon declarations |
 | `sw.js` | App-shell refresh, offline fallback, static-asset caching and connectivity status |
 | `icon*.svg`, generated PNGs and favicons | Browser, installed-app and share-preview artwork |
