@@ -84,6 +84,8 @@ const crclContextResolverModule = readFileSync(path.join(root, "src/crcl-context
 const progressiveDisclosureViewModelModule = readFileSync(path.join(root, "src/progressive-disclosure-view-model.js"), "utf8");
 const ldlWorkflowViewModelModule = readFileSync(path.join(root, "src/ldl-workflow-view-model.js"), "utf8");
 const currentStatinDoseOptionsModule = readFileSync(path.join(root, "src/current-statin-dose-options.js"), "utf8");
+const currentStatinDoseOptionsContext = vm.createContext({});
+vm.runInContext(currentStatinDoseOptionsModule, currentStatinDoseOptionsContext);
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -183,7 +185,7 @@ function loadFunctions(names, globals = {}) {
   vm.runInContext(progressiveDisclosureViewModelModule, progressiveDisclosureViewModelContext);
   const ldlWorkflowViewModelContext = vm.createContext({});
   vm.runInContext(ldlWorkflowViewModelModule, ldlWorkflowViewModelContext);
-  const context = vm.createContext({ CrclContextResolver: crclContextResolverContext.CrclContextResolver, ProgressiveDisclosureViewModel: progressiveDisclosureViewModelContext.ProgressiveDisclosureViewModel, LdlWorkflowViewModel: ldlWorkflowViewModelContext.LdlWorkflowViewModel, LdlFhAlertResolver: ldlFhAlertResolverContext.LdlFhAlertResolver, SgFrsApplicabilityResolver: sgFrsApplicabilityResolver, ClinicalMessageText: clinicalMessageText, renderClinicalMessageAsText: (target, markup) => { if (!target) return; target.textContent = clinicalMessageText.toPlainText(markup); if (target.style) target.style.whiteSpace = "pre-line"; }, ExclusionStatusResolver: exclusionStatusResolverContext.ExclusionStatusResolver, SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, LipidPathwayResolver: lipidPathwayResolverContext.LipidPathwayResolver, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, TriglycerideDecisionRouter: triglycerideDecisionRouterContext.TriglycerideDecisionRouter, StatinRenalDoseSelector: statinRenalDoseSelectorContext.StatinRenalDoseSelector, CrclStateTransitions: crclStateTransitionsContext.CrclStateTransitions, TreatmentProposalState: treatmentProposalStateContext.TreatmentProposalState, FhAssessmentState: fhAssessmentStateContext.FhAssessmentState, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ClinicalNumberFormatting: (() => { const c = vm.createContext({}); vm.runInContext(clinicalNumberFormattingModule, c); return c.ClinicalNumberFormatting; })(), StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, historicalLdlExpanded: false, ...globals });
+  const context = vm.createContext({ CurrentStatinDoseOptions: currentStatinDoseOptionsContext.CurrentStatinDoseOptions, CrclContextResolver: crclContextResolverContext.CrclContextResolver, ProgressiveDisclosureViewModel: progressiveDisclosureViewModelContext.ProgressiveDisclosureViewModel, LdlWorkflowViewModel: ldlWorkflowViewModelContext.LdlWorkflowViewModel, LdlFhAlertResolver: ldlFhAlertResolverContext.LdlFhAlertResolver, SgFrsApplicabilityResolver: sgFrsApplicabilityResolver, ClinicalMessageText: clinicalMessageText, renderClinicalMessageAsText: (target, markup) => { if (!target) return; target.textContent = clinicalMessageText.toPlainText(markup); if (target.style) target.style.whiteSpace = "pre-line"; }, ExclusionStatusResolver: exclusionStatusResolverContext.ExclusionStatusResolver, SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, LipidPathwayResolver: lipidPathwayResolverContext.LipidPathwayResolver, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, TriglycerideDecisionRouter: triglycerideDecisionRouterContext.TriglycerideDecisionRouter, StatinRenalDoseSelector: statinRenalDoseSelectorContext.StatinRenalDoseSelector, CrclStateTransitions: crclStateTransitionsContext.CrclStateTransitions, TreatmentProposalState: treatmentProposalStateContext.TreatmentProposalState, FhAssessmentState: fhAssessmentStateContext.FhAssessmentState, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ClinicalNumberFormatting: (() => { const c = vm.createContext({}); vm.runInContext(clinicalNumberFormattingModule, c); return c.ClinicalNumberFormatting; })(), StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, historicalLdlExpanded: false, ...globals });
   const declarations = ordered.map(extractFunction).join("\n");
   const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
@@ -1410,7 +1412,7 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.ok(privacyHtml.includes('inline QR code embedded in the app'));
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v1.9.4'));
-  assert.ok(sw.includes('Service worker version: v68'));
+  assert.ok(sw.includes('Service worker version: v71'));
   assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v71"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -2860,7 +2862,7 @@ test("DLCN inputs distinguish assessed zero from not assessed and exclude VUS", 
 });
 
 test("simvastatin 80 mg is a restricted established-regimen exception, not a routine escalation ceiling", () => {
-  assert.match(html, /80 mg \(long-term use only; not recommended for initiation\)/);
+  assert.ok(currentStatinDoseOptionsModule.includes("80 mg (long-term use only; not recommended for initiation)"));
   assert.match(inlineScript, /establishedSimvastatin80 = statin === "simvastatin" && currentDose === 80/);
   assert.match(inlineScript, /restricted long-term-use exception/);
   assert.match(inlineScript, /Do not initiate or titrate to 80 mg/);
@@ -3988,7 +3990,7 @@ test("pravastatin 80 mg is recordable only with an explicit out-of-range warning
   });
   functions.updateCurrentStatinDoseOptions();
   assert.match(elements.currentStatinDose.innerHTML, /80 mg \(outside ACE Supplement 1 listed dose range; verify\)/);
-  assert.match(inlineScript, /pravastatin: 40/);
+  assert.match(currentStatinDoseOptionsModule, /pravastatin: Object\.freeze\(\["10 mg", "20 mg", "40 mg"/);
 });
 
 
