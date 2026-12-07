@@ -2097,6 +2097,7 @@
 <script src="./src/crcl-state-transitions.js"></script>
 <script src="./src/treatment-proposal-state.js"></script>
 <script src="./src/fh-assessment-state.js"></script>
+<script src="./src/dialysis-ckd-state.js"></script>
 <script src="./src/fh-disclosure-state.js"></script>
  <script src="./src/lipid-pathway-resolver.js"></script>
 <script>
@@ -4539,16 +4540,16 @@ ${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
       if (id === "ckdDialysis") {
         invalidateCrclForDialysisTransition();
         const ckdControl = document.getElementById("exclCkd");
-        if (document.getElementById("ckdDialysis").checked) {
-          dialysisAutoSetCkd = !ckdControl.checked;
-          ckdControl.checked = true;
-          state.excl.ckd = true;
-          document.getElementById("fhRiskCkd").value = "yes";
-        } else if (dialysisAutoSetCkd) {
-          ckdControl.checked = false;
-          state.excl.ckd = false;
-          document.getElementById("fhRiskCkd").value = "";
-          dialysisAutoSetCkd = false;
+        const transition = DialysisCkdState.resolveDialysisCkdTransition({
+          dialysisSelected: document.getElementById("ckdDialysis").checked,
+          ckdSelected: ckdControl.checked,
+          dialysisAutoSetCkd
+        });
+        dialysisAutoSetCkd = transition.dialysisAutoSetCkd;
+        ckdControl.checked = transition.ckdSelected;
+        state.excl.ckd = transition.ckdSelected;
+        if (transition.fhRiskCkdValue !== null) {
+          document.getElementById("fhRiskCkd").value = transition.fhRiskCkdValue;
         }
       }
       render();

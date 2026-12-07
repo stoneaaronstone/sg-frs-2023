@@ -69,6 +69,7 @@ const statinRenalDoseSelectorModule = readFileSync(path.join(root, "src/statin-r
 const crclStateTransitionsModule = readFileSync(path.join(root, "src/crcl-state-transitions.js"), "utf8");
 const treatmentProposalStateModule = readFileSync(path.join(root, "src/treatment-proposal-state.js"), "utf8");
 const fhAssessmentStateModule = readFileSync(path.join(root, "src/fh-assessment-state.js"), "utf8");
+const dialysisCkdStateModule = readFileSync(path.join(root, "src/dialysis-ckd-state.js"), "utf8");
 const fhDisclosureStateModule = readFileSync(path.join(root, "src/fh-disclosure-state.js"), "utf8");
 const lipidPathwayResolverModule = readFileSync(path.join(root, "src/lipid-pathway-resolver.js"), "utf8");
 const clinicalNumberFormattingModule = readFileSync(path.join(root, "src/clinical-number-formatting.js"), "utf8");
@@ -408,9 +409,9 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v59"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v60"'));
   assert.ok(sw.includes('"./index.html", "./src/sg-frs-calculator.js"'));
-  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/triglyceride-decision-router.js", "./src/statin-renal-dose-selector.js", "./src/crcl-state-transitions.js", "./src/treatment-proposal-state.js", "./src/fh-assessment-state.js", "./src/fh-disclosure-state.js", "./src/lipid-pathway-resolver.js", "./src/theme-appearance.js", "./src/clinical-number-formatting.js", "./manifest.json'));
+  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/triglyceride-decision-router.js", "./src/statin-renal-dose-selector.js", "./src/crcl-state-transitions.js", "./src/treatment-proposal-state.js", "./src/fh-assessment-state.js", "./src/dialysis-ckd-state.js", "./src/fh-disclosure-state.js", "./src/lipid-pathway-resolver.js", "./src/theme-appearance.js", "./src/clinical-number-formatting.js", "./manifest.json'));
   assert.ok(sw.match(/const STATIC_ASSET_URLS = new Set\([\s\S]*?fh-assessment-state\.js/), "FH assessment module must use the static-asset cache allowlist");
 });
 
@@ -1368,8 +1369,8 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.ok(privacyHtml.includes('inline QR code embedded in the app'));
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v1.9.4'));
-  assert.ok(sw.includes('Service worker version: v59'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v59"'));
+  assert.ok(sw.includes('Service worker version: v60'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v60"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -2865,7 +2866,8 @@ test("FH lower-intensity target does not require routine subclinical atheroscler
   assert.match(inlineScript, /if \(id === "exclDm"\) \{\s*document\.getElementById\("fhRiskDm"\)\.value = e\.target\.checked \? "yes" : "";/);
   assert.match(inlineScript, /if \(id === "exclCkd"\) \{\s*document\.getElementById\("fhRiskCkd"\)\.value = e\.target\.checked \? "yes" : "";/);
   assert.match(inlineScript, /if \(e\.target\.value === "yes"\) \{\s*condition\.checked = true;\s*state\.excl\[stateKey\] = true;/);
-  assert.match(inlineScript, /document\.getElementById\("fhRiskCkd"\)\.value = "yes";/);
+  assert.match(inlineScript, /const transition = DialysisCkdState\.resolveDialysisCkdTransition\(/);
+  assert.match(inlineScript, /if \(transition\.fhRiskCkdValue !== null\) \{\s*document\.getElementById\("fhRiskCkd"\)\.value = transition\.fhRiskCkdValue;/);
   assert.match(inlineScript, /Unknown is neither positive nor negative/);
   assert.match(aceLipidTargetsModule, /If all additional risk factors are confirmed absent/);
   assert.match(html, /id="fhRiskDm"[\s\S]*?Unknown \/ not assessed[\s\S]*?No — confirmed absent[\s\S]*?Yes — present/);
@@ -3604,7 +3606,7 @@ test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\) \|\| fhExpanded\)/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.4"/);
-  assert.match(sw, /sg-frs-2023-v59/);
+  assert.match(sw, /sg-frs-2023-v60/);
 });
 
 
@@ -3633,7 +3635,7 @@ test("v1.9.4 does not display default SG-FRS component points before the full sc
   assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
   assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
   assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
-  assert.match(sw, /sg-frs-2023-v59/);
+  assert.match(sw, /sg-frs-2023-v60/);
 });
 
 
@@ -3651,7 +3653,7 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.11");
   assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.11");
   assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.11");
-  assert.match(sw, /sg-frs-2023-v59/);
+  assert.match(sw, /sg-frs-2023-v60/);
   assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
   assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
 });
@@ -3873,10 +3875,11 @@ test("Cockcroft-Gault weight and SCr edits invalidate applied CrCl only on commi
   assert.doesNotMatch(inlineScript, /\["cgWeight", "cgScr"\]\.forEach\(\(id\) => \{\s*document\.getElementById\(id\)\.addEventListener\("input", invalidateAppliedCrclForCalculatorChange\)/);
 });
 
-test("dialysis toggle removes only the CKD exclusion it automatically added", () => {
+test("dialysis toggle delegates CKD ownership transitions to the pure resolver", () => {
   assert.match(inlineScript, /let dialysisAutoSetCkd = false/);
-  assert.match(inlineScript, /dialysisAutoSetCkd = !ckdControl\.checked/);
-  assert.match(inlineScript, /else if \(dialysisAutoSetCkd\) \{\s*ckdControl\.checked = false;\s*state\.excl\.ckd = false;\s*document\.getElementById\("fhRiskCkd"\)\.value = "";\s*dialysisAutoSetCkd = false;/);
+  assert.match(inlineScript, /DialysisCkdState\.resolveDialysisCkdTransition\(/);
+  assert.match(inlineScript, /ckdControl\.checked = transition\.ckdSelected/);
+  assert.match(inlineScript, /if \(transition\.fhRiskCkdValue !== null\)[\s\S]*?fhRiskCkd/);
   assert.match(inlineScript, /dialysisAutoSetCkd = false;[\s\S]*?resetBtn/);
 });
 
@@ -4242,6 +4245,43 @@ test("FH assessment state resolver invalidates only a previous negative assessme
   assert.equal(resolve("diagnosed"), "diagnosed");
   assert.equal(resolve("pending"), "pending");
   assert.equal(resolve("unexpected"), "unexpected");
+});
+
+test("dialysis CKD state resolver preserves whether CKD was selected independently", () => {
+  const context = vm.createContext({});
+  vm.runInContext(dialysisCkdStateModule, context);
+  const resolve = context.DialysisCkdState.resolveDialysisCkdTransition;
+
+  assert.deepEqual({ ...resolve({
+    dialysisSelected: true, ckdSelected: false, dialysisAutoSetCkd: false
+  }) }, {
+    ckdSelected: true, fhRiskCkdValue: "yes", dialysisAutoSetCkd: true
+  });
+
+  assert.deepEqual({ ...resolve({
+    dialysisSelected: false, ckdSelected: true, dialysisAutoSetCkd: true
+  }) }, {
+    ckdSelected: false, fhRiskCkdValue: "", dialysisAutoSetCkd: false
+  });
+
+  assert.deepEqual({ ...resolve({
+    dialysisSelected: false, ckdSelected: true, dialysisAutoSetCkd: false
+  }) }, {
+    ckdSelected: true, fhRiskCkdValue: null, dialysisAutoSetCkd: false
+  });
+
+  assert.deepEqual({ ...resolve({
+    dialysisSelected: true, ckdSelected: true, dialysisAutoSetCkd: false
+  }) }, {
+    ckdSelected: true, fhRiskCkdValue: "yes", dialysisAutoSetCkd: false
+  });
+});
+
+test("dialysis CKD state module loads before the app and is precached", () => {
+  assert.ok(html.indexOf('src="./src/dialysis-ckd-state.js"') < html.indexOf('let dialysisAutoSetCkd = false'));
+  assert.match(dialysisCkdStateModule, /root\.DialysisCkdState = Object\.freeze/);
+  assert.ok(sw.includes('"./src/dialysis-ckd-state.js"'));
+  assert.ok(sw.indexOf('const STATIC_ASSET_URLS') < sw.indexOf('"./src/dialysis-ckd-state.js"', sw.indexOf('const STATIC_ASSET_URLS')));
 });
 
 test("negative FH assessment DOM state is invalidated when assessment data changes", () => {
