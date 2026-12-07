@@ -4,10 +4,10 @@
 [![GitHub Pages deployment](https://github.com/stoneaaronstone/sg-frs-2023/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/stoneaaronstone/sg-frs-2023/actions/workflows/deploy.yml)
 
 **Release line:** v1.9.4  
-**Deployment status:** GitHub Pages deployment succeeded from current `main` on 7 December 2026.  
-**Current maintenance baseline:** `676665416c53691e8e874b511a472ad80497015a`  
-**Latest Pages deployment:** [47853234906](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47853234906) — succeeded from the current maintenance baseline.  
-**Latest regression workflow:** [47853234681](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47853234681) — 318 Node regression tests passed; Chromium browser smoke succeeded.  
+**Deployment status:** latest main-baseline deployment attempt failed; see [verification record](./docs/validation.md).  
+**Current maintenance baseline:** `aa3ec239b27532919e28551d0ce4fc3d8ec2b5cc`  
+**Latest regression and browser checks:** [47858510422](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47858510422) — Node regression and Chromium browser smoke passed.  
+**Last recorded successful Pages deployment:** [47853234906](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47853234906) — from the earlier baseline `676665416c53691e8e874b511a472ad80497015a`.  
 **Published application release:** v1.9.4  
 **Deployment:** static Progressive Web App hosted on GitHub Pages  
 **Intended context:** Singapore healthcare-professional reference and decision support
@@ -19,7 +19,7 @@ A browser-based tool combining the 2023 Singapore-modified Framingham Risk Score
 - **Live application:** https://stoneaaronstone.github.io/sg-frs-2023/
 - **Archived v1.9.4 test snapshot:** https://stoneaaronstone.github.io/sg-frs-2023/preview/v1.9.4/ (historical preview; not the current main deployment)
 - **Repository:** https://github.com/stoneaaronstone/sg-frs-2023
-- **Privacy notice:** [privacy.html](./privacy.html)
+- **Privacy notice:** [Privacy notice](https://stoneaaronstone.github.io/sg-frs-2023/privacy.html)
 
 The published release remains v1.9.4. Later maintenance commits do not silently change the release tag or constitute a new release.
 
@@ -49,7 +49,7 @@ Use the application as a structured prompt, not an autonomous decision-maker. Ve
 
 ## Privacy
 
-Clinical inputs and derived results are processed in browser memory and are not intentionally transmitted to the maintainer. The app has no patient account or application database. Theme preference is stored locally. Cloudflare Web Analytics provides aggregate site measurement. QR sharing is rendered locally as inline SVG and encodes only the public application URL. See [privacy.html](./privacy.html) and [privacy/security](./docs/privacy-security.md).
+Clinical inputs and derived results are processed in browser memory and are not intentionally transmitted to the maintainer. The app has no patient account or application database. Theme preference is stored locally. Cloudflare Web Analytics provides aggregate site measurement. QR sharing is rendered locally as inline SVG and encodes only the public application URL. See the [public privacy notice](https://stoneaaronstone.github.io/sg-frs-2023/privacy.html) and [privacy/security record](./docs/privacy-security.md).
 
 ## Feedback
 
@@ -60,6 +60,14 @@ Use the [GitHub issue forms](https://github.com/stoneaaronstone/sg-frs-2023/issu
 | Document | Purpose |
 |---|---|
 | [Documentation index](./docs/README.md) | Canonical project documentation |
+| [Document control](./docs/document-control.md) | Document status, ownership and change control |
+| [Software requirements](./docs/software-requirements.md) | Intended use, scope and software requirements |
+| [Clinical traceability](./docs/clinical-rule-traceability.md) | Selected source-to-code-to-test mappings |
+| [Software verification plan](./docs/software-verification-plan.md) | Test strategy and evidence requirements |
+| [Risk-management file](./docs/risk-management-file.md) | Preliminary hazards, controls and outstanding risk work |
+| [Standards reference](./docs/standards-reference.md) | Singapore and international medical-software engineering references |
+| [Security threat model](./docs/security-threat-model.md) | Threats, trust boundaries and security verification |
+| [Verification test catalogue](./docs/test-catalogue.md) | Test suite responsibilities and evidence boundaries |
 | [Clinical sources](./SOURCES.md) | Primary-source register and hierarchy |
 | [Clinical workflow](./docs/clinical-workflow.md) | Pathway precedence and key clinical distinctions |
 | [Architecture](./docs/architecture.md) | Runtime, modules, state and PWA design |

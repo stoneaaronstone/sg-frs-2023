@@ -1,0 +1,61 @@
+# Clinical software risk-management file
+
+**Document version:** 1.0  
+**Document owner:** Project maintainer  
+**Last reviewed:** 7 December 2026  
+
+**Status:** preliminary qualitative register; not a completed ISO 14971 risk-management file or safety case  
+**Application release:** v1.9.4  
+**Owner:** project maintainer; independent clinical safety reviewer not assigned
+
+## 1. Purpose and scope
+
+This record identifies selected foreseeable hazards associated with a browser-based cardiovascular risk and lipid-management reference tool. It is informed by the risk-management concepts in ISO 14971 but does not claim conformity.
+
+The application is not an autonomous diagnostic or prescribing system. The clinician remains responsible for verifying inputs, interpreting outputs, reviewing the complete clinical context and consulting current guidance and product information.
+
+## 2. Risk-analysis method and limitations
+
+The current register is qualitative. Formal severity/probability scales, risk acceptability criteria, overall residual-risk evaluation and independent approval have not been established. No numerical risk score is assigned because a defensible, approved scoring method and independent review are not in place.
+
+The entries below are hazard-analysis prompts, not declarations that residual risk is acceptable.
+
+## 3. Preliminary hazard register
+
+| ID | Hazard / foreseeable sequence | Potential harm | Existing controls evidenced in software/docs | Verification evidence | Outstanding work |
+|---|---|---|---|---|---|
+| H-01 | Incorrect, incomplete or misunderstood patient inputs produce a misleading risk estimate or treatment prompt | Misclassification, delayed assessment or inappropriate treatment consideration | Input validation, incomplete states, range checks and explicit limitations | Regression and Chromium input-validation scenarios | Independent usability review of input comprehension and error recovery |
+| H-02 | SG-FRS CHD output is interpreted as total ASCVD or stroke risk | Under-recognition of non-coronary vascular risk | Explicit CHD endpoint limitation in app and documentation | Regression source/message contracts | Confirm users understand the limitation in observed-use testing |
+| H-03 | DLCN score or genetic result is mistaken for a definitive FH diagnosis, or a negative result is treated as exclusion | Missed FH assessment, inappropriate reassurance or referral | Separate clinician-recorded assessment, pending state, untreated LDL handling and VUS distinction | DLCN unit tests and FH-routing regression/browser scenarios | Independent lipid/genetics review and usability assessment |
+| H-04 | Incorrect pathway precedence or ASCVD subtype changes target selection | Inappropriate intensity or LDL-C target | Dedicated pathway resolver and explicit ACS subtype workflow | Resolver tests, regression and Chromium pathway scenario | Independent line-by-line ACE target audit |
+| H-05 | CrCl is confused with eGFR, incorrectly calculated or rounded across a dose boundary | Inappropriate drug/dose selection | Cockcroft–Gault helper, exact rational comparison, explicit CrCl terminology and boundary tests | Regression suite and renal-specific tests | Independent renal/pharmacist calculation review |
+| H-06 | Dialysis is processed using ordinary non-dialysis renal bands or routine lipid targets | Inappropriate dosing or treatment advice | Dialysis-specific state and pathway handling; non-dialysis CrCl prompts suppressed | Regression and Chromium pathway tests | Independent renal/lipid specialist review |
+| H-07 | Statin intensity, intolerance or switch logic produces a lower-than-intended regimen or inappropriate escalation | Suboptimal or excessive lipid-lowering therapy | Intensity helper, dose-option selectors, intolerance exception and interaction prompts | Statin-intensity tests and regression suite | Independent pharmacist/prescriber review of all drug/dose combinations |
+| H-08 | Selected interaction checker is mistaken for a comprehensive medication-interaction review | Important interaction is missed | Scope limitation is stated; selected ACE interaction entries only | Regression tests for selected interaction rules | Improve visibility of scope limitation; independent medication review |
+| H-09 | TG/fibrate branch omits secondary causes or renal/formulation restrictions | Inappropriate fibrate use or failure to escalate severe TG | TG classification/router, secondary-cause step, CrCl context and product-specific wording | Regression and TG routing tests | Independent lipid/renal/pharmacist review of formulations and referral wording |
+| H-10 | Stale or partial service-worker cache loads inconsistent app assets | Incorrect or broken workflow after update/offline launch | Required core assets must cache before install/activation | Service-worker install tests | Manual device-level update and interrupted-network testing |
+| H-11 | Dynamic content is inaccessible or a warning is not announced/perceivable | User misses important validation or safety information | Semantic controls, live regions, invalid-state associations and axe scan | Static accessibility tests and scoped axe workflow | Manual keyboard, screen-reader, zoom/reflow and touch evaluation |
+| H-12 | User enters identifiable clinical information or assumes browser memory means guaranteed confidentiality | Privacy breach or inappropriate disclosure | No account/backend patient database, privacy notice, synthetic-data warnings and local QR sharing | Source review and selected browser tests | Formal data-flow review across all integrations and browser/device limitations |
+
+## 4. Risk-control verification
+
+A control is not considered verified merely because it is described in documentation. Verification should identify:
+
+- the hazard and hazardous situation addressed;
+- the exact control in code, interface, workflow or user information;
+- the test method and expected result;
+- the exact commit and evidence link;
+- any failure, deviation or limitation;
+- the reviewer and review independence.
+
+Where a control depends on user understanding, a unit test is insufficient; observed-use evaluation is needed.
+
+## 5. Residual risk and benefit-risk conclusion
+
+No overall residual-risk acceptability decision or benefit-risk conclusion has been made. This requires a defined risk-acceptability policy, complete hazard analysis, verified controls and independent clinical safety review.
+
+Until then, describe this file as preliminary and do not claim the application is clinically safe for routine deployment.
+
+## 6. Post-release monitoring
+
+Record reported clinical-source discrepancies, calculation defects, security/privacy issues, accessibility barriers and unexpected user interpretations. Each report should be triaged, linked to affected requirement and hazard IDs, investigated using synthetic data, corrected through change control and retested on an identified commit.
