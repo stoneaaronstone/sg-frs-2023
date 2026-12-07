@@ -733,6 +733,7 @@
 <script src="./src/cockcroft-gault.js"></script>
 <script src="./src/statin-interactions.js"></script>
 <script src="./src/statin-intensity.js"></script>
+<script src="./src/proposed-statin-dose-options.js"></script>
 <script src="./src/ace-lipid-targets.js"></script>
 <script src="./src/triglyceride-assessment.js"></script>
 <script src="./src/triglyceride-decision-router.js"></script>
@@ -1175,38 +1176,16 @@
       dialysisDependent
     });
     let doses = Array.from(renalDoseSelection.doseOptions);
-    // In a treated patient with LDL-C above target after an adequate trial, never offer the same or a lower dose of the same statin; only a dose increase is a valid same-statin escalation.
-    // For high-intensity switching, retain the equipotent starting option and any
-    // higher high-intensity dose: atorvastatin 40 → rosuvastatin 20 or 40 mg;
-    // atorvastatin 80 → rosuvastatin 40 mg. Apply renal / Asian cautions separately.
     const currentDoseMgForChoice = Number.parseFloat(document.getElementById("currentStatinDose")?.value || "");
-    if (typeof ldlTreatmentStatus !== "undefined" && ldlTreatmentStatus === "treated" && hasCurrentRegimenStatin && Number.isFinite(currentDoseMgForChoice)) {
-      if (drug === currentRegimenStatin) {
-        doses = doses.filter((dose) => Number.parseFloat(dose) > currentDoseMgForChoice);
-      } else {
-        // Switching statins must preserve at least the recorded intensity tier for
-        // every agent, not only the atorvastatin/rosuvastatin high-intensity pair.
-        // Moderate-intensity alternatives remain available across the full listed
-        // moderate-intensity formulary; high-intensity switching uses matched doses.
-        doses = filterStatinSwitchOptions(currentRegimenStatin, currentDoseMgForChoice, drug, doses);
-        if (currentStatinIntensity === "high" &&
-          ((currentRegimenStatin === "atorvastatin" && drug === "rosuvastatin") ||
-           (currentRegimenStatin === "rosuvastatin" && drug === "atorvastatin"))) {
-          const equivalentDose = currentRegimenStatin === "atorvastatin"
-            ? (currentDoseMgForChoice >= 80 ? 40 : 20)
-            : (currentDoseMgForChoice >= 40 ? 80 : 40);
-          doses = doses.filter((dose) => Number.parseFloat(dose) >= equivalentDose);
-        }
-      }
-    }
-    if (interactionRule.blocked) {
-      doses = [];
-    } else if (interactionRule.maxDoseMg !== null) {
-      doses = doses.filter((dose) => {
-        const match = dose.match(/^([0-9]+(?:\.[0-9]+)?)/);
-        return match && Number(match[1]) <= interactionRule.maxDoseMg;
-      });
-    }
+    doses = ProposedStatinDoseOptions.resolveProposedStatinDoseOptions({
+      baseDoseOptions: doses,
+      currentRegimenStatin: hasCurrentRegimenStatin ? currentRegimenStatin : "",
+      currentDoseMg: currentDoseMgForChoice,
+      proposedStatin: drug,
+      currentStatinIntensity,
+      treated: typeof ldlTreatmentStatus !== "undefined" && ldlTreatmentStatus === "treated",
+      interactionRule
+    });
 
     const doseMarkup = '<option value="">Select dose…</option>' + doses.map(v=>'<option value="'+v+'">'+v+'</option>').join("");
     const existingDoseValues = Array.from(doseSelect.options).map(option => option.value);
