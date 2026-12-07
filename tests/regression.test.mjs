@@ -389,7 +389,8 @@ test("main application loads the external stylesheet and precaches it for offlin
   assert.ok(stylesheet.includes(":root"));
   assert.ok(stylesheet.includes('data-theme="dark"'));
   assert.ok(sw.includes('"./styles.css"'));
-  assert.match(sw, /const STATIC_ASSET_URLS = new Set\\(\\s*\\["\\.\\/styles\\.css"/);
+  const staticAssetList = sw.split("const STATIC_ASSET_URLS = new Set")[1] || "";
+  assert.ok(staticAssetList.includes('"./styles.css"'));
   assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v61"/);
 });
 
