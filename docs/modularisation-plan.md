@@ -51,7 +51,7 @@ The exact split should follow real dependency boundaries found during extraction
 ## 3. Safe extraction sequence
 
 ### Phase 0 — Freeze behaviour and baseline
-- [x] Record the exact source SHA and current test results. Initial historical baseline SHA: `b795cab017f85ddb22be11759963228919834a0c`. Current `main` before this accessibility-test PR: `1babc62c286066f51e97ac45a259c855f36ecc2f`.
+- [x] Record the exact source SHA and current test results. Initial historical baseline SHA: `b795cab017f85ddb22be11759963228919834a0c`. The source and test baseline is recorded per PR/commit; see the corresponding PR checks and merge commits for the current state.
 - [x] Preserve the exhaustive 8,000-combination SG-FRS scoring test and existing clinical regression coverage.
 - Add missing characterization tests for important outputs and state transitions.
 - Identify global state, DOM dependencies, side effects and public IDs.
@@ -65,7 +65,7 @@ The exact split should follow real dependency boundaries found during extraction
 - [x] Add the module to the service-worker app-shell precache and static-asset cache allowlist; bump cache version to v41.
 - [x] Update the regression harness to load the extracted module and retain the exhaustive scoring-combination tests.
 - [x] Node.js regression suite, Chromium smoke test and automated accessibility scan passed on PR #17 head before merge.
-- [ ] Real offline browser/PWA update test remains outstanding.
+- [x] Real-device offline/PWA verification completed by the project owner on 7 Dec 2026: offline launch, update handling, cache fallback and preview isolation were manually checked. This records owner-reported device verification; it is not an automated browser test or independent audit.
 
 **Merged extraction:** PR #17 (`refactor/extract-sg-frs-calculator`), merge commit `d378b35d77efe1def75642e1acbeac92fdd5df11`.
 
