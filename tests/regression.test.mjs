@@ -3347,7 +3347,7 @@ test("proposed statin CrCl takes priority before dose selection and remains coll
   assert.match(crclContextResolverModule, /const proposedNeedsCrcl = RENAL_RELEVANT_STATINS\.has\(proposedStatin\)/);
   assert.match(inlineScript, /crclPanel"\)\.classList\.remove\("open"\)/);
   assert.match(inlineScript, /calculatorButton\.setAttribute\("aria-expanded", String\(document\.getElementById\("crclPanel"\)\.classList\.contains\("open"\)\)\)/);
-  assert.match(inlineScript, /const hostId = context === "proposed-statin" \? "crclHostProposedStatin"/);
+  assert.match(crclContextResolverModule, /const hostId = context === "proposed-statin" \? "crclHostProposedStatin"/);
   assert.match(html, /id="tgStartFibrate"/);
 });
 
