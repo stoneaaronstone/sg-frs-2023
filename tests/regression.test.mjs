@@ -79,6 +79,7 @@ const exclusionStatusResolverModule = readFileSync(path.join(root, "src/exclusio
 const selectedTreatmentSummaryModule = readFileSync(path.join(root, "src/selected-treatment-summary.js"), "utf8");
 const clinicalMessageTextModule = readFileSync(path.join(root, "src/clinical-message-text.js"), "utf8");
 const sgFrsApplicabilityResolverModule = readFileSync(path.join(root, "src/sg-frs-applicability-resolver.js"), "utf8");
+const ldlFhAlertResolverModule = readFileSync(path.join(root, "src/ldl-fh-alert-resolver.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -170,7 +171,9 @@ function loadFunctions(names, globals = {}) {
   const sgFrsApplicabilityContext = vm.createContext({});
   vm.runInContext(sgFrsApplicabilityResolverModule, sgFrsApplicabilityContext);
   const sgFrsApplicabilityResolver = sgFrsApplicabilityContext.SgFrsApplicabilityResolver;
-  const context = vm.createContext({ SgFrsApplicabilityResolver: sgFrsApplicabilityResolver, ClinicalMessageText: clinicalMessageText, renderClinicalMessageAsText: (target, markup) => { if (!target) return; target.textContent = clinicalMessageText.toPlainText(markup); if (target.style) target.style.whiteSpace = "pre-line"; }, ExclusionStatusResolver: exclusionStatusResolverContext.ExclusionStatusResolver, SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, LipidPathwayResolver: lipidPathwayResolverContext.LipidPathwayResolver, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, TriglycerideDecisionRouter: triglycerideDecisionRouterContext.TriglycerideDecisionRouter, StatinRenalDoseSelector: statinRenalDoseSelectorContext.StatinRenalDoseSelector, CrclStateTransitions: crclStateTransitionsContext.CrclStateTransitions, TreatmentProposalState: treatmentProposalStateContext.TreatmentProposalState, FhAssessmentState: fhAssessmentStateContext.FhAssessmentState, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ClinicalNumberFormatting: (() => { const c = vm.createContext({}); vm.runInContext(clinicalNumberFormattingModule, c); return c.ClinicalNumberFormatting; })(), StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
+  const ldlFhAlertResolverContext = vm.createContext({});
+  vm.runInContext(ldlFhAlertResolverModule, ldlFhAlertResolverContext);
+  const context = vm.createContext({ LdlFhAlertResolver: ldlFhAlertResolverContext.LdlFhAlertResolver, SgFrsApplicabilityResolver: sgFrsApplicabilityResolver, ClinicalMessageText: clinicalMessageText, renderClinicalMessageAsText: (target, markup) => { if (!target) return; target.textContent = clinicalMessageText.toPlainText(markup); if (target.style) target.style.whiteSpace = "pre-line"; }, ExclusionStatusResolver: exclusionStatusResolverContext.ExclusionStatusResolver, SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, LipidPathwayResolver: lipidPathwayResolverContext.LipidPathwayResolver, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, TriglycerideDecisionRouter: triglycerideDecisionRouterContext.TriglycerideDecisionRouter, StatinRenalDoseSelector: statinRenalDoseSelectorContext.StatinRenalDoseSelector, CrclStateTransitions: crclStateTransitionsContext.CrclStateTransitions, TreatmentProposalState: treatmentProposalStateContext.TreatmentProposalState, FhAssessmentState: fhAssessmentStateContext.FhAssessmentState, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ClinicalNumberFormatting: (() => { const c = vm.createContext({}); vm.runInContext(clinicalNumberFormattingModule, c); return c.ClinicalNumberFormatting; })(), StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
   const declarations = ordered.map(extractFunction).join("\n");
   const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
@@ -4752,6 +4755,35 @@ test("syncErrorDescription adds and removes only the requested description ID", 
   assert.equal(attributes.has("aria-describedby"), false);
 });
 
+
+test("LDL FH alert resolver preserves severe LDL-C and GAC threshold semantics", () => {
+  const context = vm.createContext({});
+  vm.runInContext(ldlFhAlertResolverModule, context);
+  const resolve = context.LdlFhAlertResolver.resolve;
+  const base = { ldlTreatmentStatus: "untreated", ldl: 5.5, currentValue: 5.5 };
+  const current = resolve(base);
+  assert.equal(current.currentSevere, true);
+  assert.equal(current.currentGac, true);
+  assert.equal(current.hasRelevantFinding, true);
+  assert.equal(resolve({ ...base, ldl: 5.499 }).currentGac, false);
+  assert.equal(resolve({ ...base, ldl: 4.9 }).currentSevere, false);
+  assert.equal(resolve({ ...base, ldl: 20.01 }).currentValid, false);
+  const treated = resolve({ ...base, ldlTreatmentStatus: "treated", ldl: 5.5 });
+  assert.equal(treated.currentTreatedSevere, true);
+  assert.equal(treated.currentSevere, false);
+  const verifiedHistorical = resolve({
+    ldlTreatmentStatus: "treated", ldl: 2.0, currentValue: 2.0,
+    historicalValue: 5.5, gacHistoricalVerified: true
+  });
+  assert.equal(verifiedHistorical.historicalGac, true);
+  assert.equal(verifiedHistorical.currentGac, false);
+  const unverifiedHistorical = resolve({
+    ldlTreatmentStatus: "treated", ldl: 2.0, historicalValue: 5.5
+  });
+  assert.equal(unverifiedHistorical.historicalGacCandidate, true);
+  assert.equal(unverifiedHistorical.historicalGac, false);
+  assert.equal(resolve({ ...base, ldl: 3.0, currentValue: 3.0 }).hasRelevantFinding, false);
+});
 
 test("SG-FRS applicability resolver preserves pending FH and high-risk exclusion semantics", () => {
   const context = vm.createContext({});
