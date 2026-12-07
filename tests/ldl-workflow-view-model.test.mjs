@@ -45,7 +45,7 @@ test("LDL workflow view model preserves historical LDL disclosure conditions", (
   assert.equal(treated.historicalButtonHidden, true);
   assert.equal(treated.previousUntreatedLdlPanelHidden, false);
 
-  const historicalExpanded = resolve({ rawLdl: "", historicalLdlExpanded: true });
+  const historicalExpanded = resolve({ rawLdl: "3.0", ldlTreatmentStatus: "untreated", historicalLdlExpanded: true });
   assert.equal(historicalExpanded.historicalButtonHidden, true);
   assert.equal(historicalExpanded.previousUntreatedLdlPanelHidden, false);
 });
