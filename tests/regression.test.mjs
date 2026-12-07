@@ -274,7 +274,7 @@ test("TG decision router preserves workflow precedence and renal safety gates", 
   assert.equal(stage({ crcl: 20, crclBand: "lt30" }), "crcl-lt30");
   assert.equal(stage({ crcl: 45, crclBand: "30to59" }), "crcl-30to59");
   assert.equal(stage({ crcl: 60, crclBand: "gte60" }), "crcl-ge60");
-  const unassessed = resolve({ category: "high", secondaryReviewed: true });
+  const unassessed = resolve({ category: "high", secondaryReviewed: true, fibrateSelected: true });
   assert.equal(unassessed.stage, "crcl-unassessed");
   assert.equal(unassessed.showFibrateChoice, true);
   assert.equal(unassessed.clearFibrateSelection, false);
