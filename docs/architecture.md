@@ -11,7 +11,7 @@ The application is a static progressive web app (PWA). Its core is a single-page
 | Component | Responsibility |
 |---|---|
 | `index.html` | UI, clinical state, DOM input collection, validation, progressive disclosure, pathway-specific presentation and summary actions |
-| `src/*.js` | Pure calculation / decision helpers: SG-FRS, DLCN, renal calculations and dose rules, statin interactions / intensity, statin renal dose selection, CrCl, treatment-proposal and FH-assessment state transitions, ACE targets, TG classification / routing, FH disclosure, theme resolution, number formatting and lipid pathway precedence |
+| `src/*.js` | Pure calculation / decision helpers: SG-FRS, DLCN, renal calculations and dose rules, statin interactions / intensity, statin renal dose selection, CrCl, treatment-proposal, FH-assessment and dialysis/CKD state transitions, ACE targets, TG classification / routing, FH disclosure, theme resolution, number formatting and lipid pathway precedence |
 | `manifest.json` | Installable PWA metadata and icon declarations |
 | `sw.js` | App-shell refresh, offline fallback, static-asset caching and connectivity status |
 | `icon*.svg`, generated PNGs and favicons | Browser, installed-app and share-preview artwork |
@@ -59,7 +59,7 @@ Accessibility-related implementation includes labelled workflow navigation, form
 
 ## 5. PWA and caching
 
-The service worker uses cache **`sg-frs-2023-v59`**.
+The service worker uses cache **`sg-frs-2023-v60`**.
 
 - Network-first handling is used for app-shell navigation and `index.html`.
 - A successful network response refreshes both root and index cache entries.
