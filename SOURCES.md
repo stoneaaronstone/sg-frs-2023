@@ -26,6 +26,8 @@ Do not silently blend conflicting thresholds. Preserve the distinction between g
 | EP-Feno 145 mg | [NDF product information](https://www.ndf.gov.sg/about-drugs/product-information/sin16155p/) |
 | Lipanthyl Penta 145 mg | [NDF product information](https://www.ndf.gov.sg/about-drugs/product-information/sin13615p/) |
 
+A minimum known DLCN score ≥3 triggers clinical assessment, not an automatic diagnosis.
+
 ## Interpretation notes
 
 - SG-FRS estimates 10-year coronary heart disease outcomes (non-fatal MI and coronary death), not total ASCVD or stroke.
