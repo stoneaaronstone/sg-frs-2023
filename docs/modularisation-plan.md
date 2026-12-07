@@ -1,7 +1,7 @@
 # Application modularisation plan
 
 **Current baseline:** v1.9.4 static single-page application  
-**Status:** PRs #17–#29 and #66–#69 are merged. Pure calculation helpers, lipid-pathway precedence, TG workflow routing and statin renal dose-selection gates are extracted. DOM collection, target-specific rendering, renal invalidation side effects and treatment wording remain in the application layer. Phase 3 is separating pure state transitions from DOM effects.
+**Status:** PRs #17–#29 and #66–#70 are merged. Pure calculation helpers, lipid-pathway precedence, TG workflow routing and statin renal dose-selection gates are extracted. DOM collection, target-specific rendering, renal invalidation side effects and treatment wording remain in the application layer. Phase 3 is separating pure state transitions from DOM effects.
 
 ## 1. Why modularise
 
@@ -89,7 +89,8 @@ The exact split should follow real dependency boundaries found during extraction
 
 ### Phase 3 — Separate state transitions and UI rendering
 - [x] Extract the pure CrCl invalidation transition for dialysis changes and committed calculator-demographic / renal-input edits into `src/crcl-state-transitions.js`; retain DOM cleanup, stale notices, recalculation and rendering in the application layer (this PR).
-- [x] Extract the canonical cleared-treatment-proposal state into `src/treatment-proposal-state.js`; retain DOM control updates and current-regimen safety-panel refresh in the application layer (this PR).
+- [x] Extract the canonical cleared-treatment-proposal state into `src/treatment-proposal-state.js`; retain DOM control updates and current-regimen safety-panel refresh in the application layer (PR #70, merged).
+- [x] Extract the pure negative-FH-assessment invalidation transition into `src/fh-assessment-state.js`; retain DOM access and assessment-input event wiring in the application layer (this PR).
 - Centralise state transitions and stale-proposal invalidation.
 - Make renderers consume state/decision objects rather than re-derive clinical rules.
 - Add tests for transitions and accessible announcements.
