@@ -1,11 +1,11 @@
 # Application modularisation plan
 
 **Current baseline:** v1.9.4 static single-page application  
-**Status:** PRs #17–#29 and #66–#71 are merged. Pure calculation helpers, lipid-pathway precedence, TG workflow routing and statin renal dose-selection gates are extracted. DOM collection, target-specific rendering, renal invalidation side effects and treatment wording remain in the application layer. Phase 3 is separating pure state transitions from DOM effects.
+**Status:** PRs #17–#29 and #66–#72 are merged. Pure calculation helpers, lipid-pathway precedence, TG workflow routing, statin renal dose-selection gates and selected state transitions are extracted. The next structural step is externalising the main stylesheet; DOM collection, target-specific rendering, renal invalidation side effects and treatment wording remain in the application layer.
 
 ## 1. Why modularise
 
-The current `index.html` contains markup, styles, clinical data, calculation helpers, pathway logic, rendering and event wiring in one large file. This keeps deployment simple but increases the cost and risk of future clinical changes.
+The current `index.html` contains markup, clinical data, calculation helpers, pathway logic, rendering and event wiring in one large file. Main application styles are being moved to `styles.css`. This keeps deployment simple but increases the cost and risk of future clinical changes.
 
 The goal is to separate responsibilities while preserving:
 - Identical clinical outputs for the same inputs.

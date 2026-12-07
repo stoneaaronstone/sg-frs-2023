@@ -7,6 +7,7 @@ import vm from "node:vm";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const html = readFileSync(path.join(root, "index.html"), "utf8");
+const stylesheet = readFileSync(path.join(root, "styles.css"), "utf8");
 const privacyHtml = readFileSync(path.join(root, "privacy.html"), "utf8");
 const previewHtml = readFileSync(path.join(root, "preview/v1.8/index.html"), "utf8");
 const preview19Html = readFileSync(path.join(root, "preview/v1.9/index.html"), "utf8");
@@ -382,6 +383,17 @@ test("Statin intensity rules module loads before the app and is precached for of
   assert.ok(sw.includes('"./src/statin-intensity.js"'));
 });
 
+test("main application loads the external stylesheet and precaches it for offline use", () => {
+  assert.match(html, /<link rel="stylesheet" href="\.\/styles\.css"\s*\/>/);
+  assert.doesNotMatch(html, /<style\b/i);
+  assert.ok(stylesheet.includes(":root"));
+  assert.ok(stylesheet.includes('data-theme="dark"'));
+  assert.ok(sw.includes('"./styles.css"'));
+  const staticAssetList = sw.split("const STATIC_ASSET_URLS = new Set")[1] || "";
+  assert.ok(staticAssetList.includes('"./styles.css"'));
+  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v61"/);
+});
+
 test("SG-FRS age-band helper is exposed by the existing calculator module", () => {
   assert.match(calculatorModule, /getSgFrsAgeBandIndex/);
   const context = vm.createContext({});
@@ -409,8 +421,8 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v60"'));
-  assert.ok(sw.includes('"./index.html", "./src/sg-frs-calculator.js"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v61"'));
+  assert.ok(sw.includes('"./index.html"') && sw.includes('"./src/sg-frs-calculator.js"'));
   assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/triglyceride-decision-router.js", "./src/statin-renal-dose-selector.js", "./src/crcl-state-transitions.js", "./src/treatment-proposal-state.js", "./src/fh-assessment-state.js", "./src/dialysis-ckd-state.js", "./src/fh-disclosure-state.js", "./src/lipid-pathway-resolver.js", "./src/theme-appearance.js", "./src/clinical-number-formatting.js", "./manifest.json'));
   assert.ok(sw.match(/const STATIC_ASSET_URLS = new Set\([\s\S]*?fh-assessment-state\.js/), "FH assessment module must use the static-asset cache allowlist");
 });
@@ -1245,7 +1257,7 @@ test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () =
   assert.match(inlineScript, /FH assessment pathway:[\s\S]*?This score does not itself confirm FH/);
   assert.match(inlineScript, /function updatePrimaryMedicationActionHighlight/);
   assert.match(html, /id="rxActionHighlight"/);
-  assert.match(html, /\.next-action-highlight/);
+  assert.match(stylesheet, /\.next-action-highlight/);
   assert.match(inlineScript, /MOH Healthier SG advises offering treatment to patients with possible, probable or definite FH/);
   assert.match(html, /genetic confirmation is not required/);
   const ascvdBranch = renderSource.slice(renderSource.indexOf('if (pathway === "ASCVD")'), renderSource.indexOf('} else if (pathway === "FH"'));
@@ -1369,8 +1381,8 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.ok(privacyHtml.includes('inline QR code embedded in the app'));
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v1.9.4'));
-  assert.ok(sw.includes('Service worker version: v60'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v60"'));
+  assert.ok(sw.includes('Service worker version: v61'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v61"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -1476,7 +1488,7 @@ test("clinical workflow jump navigation targets existing sections and hides inap
 });
 
 test("workflow jump navigation accounts for the live sticky-header height", () => {
-  assert.match(html, /html \{ scroll-padding-top: var\(--sticky-header-offset, 220px\); \}/);
+  assert.match(stylesheet, /html \{ scroll-padding-top: var\(--sticky-header-offset, 220px\); \}/);
   assert.match(inlineScript, /const syncStickyHeaderOffset = \(\) => \{[\s\S]*?getBoundingClientRect\(\)\.height[\s\S]*?setProperty\("--sticky-header-offset"/);
   assert.match(inlineScript, /new ResizeObserver\(syncStickyHeaderOffset\)\.observe\(stickyHeader\)/);
   assert.match(inlineScript, /window\.addEventListener\("resize", syncStickyHeaderOffset/);
@@ -2778,7 +2790,7 @@ test("LDL recommendations are moved below medication and dose options, with a di
 test("TG component is labelled as optional and separate from the LDL pathway", () => {
   assert.match(html, /OPTIONAL · SEPARATE COMPONENT/);
   assert.match(html, /Independent of the LDL-C assessment and treatment pathway/);
-  assert.match(html, /\.tg-section-heading h2 \{[^}]*font-size: 1\.28rem/);
+  assert.match(stylesheet, /\.tg-section-heading h2 \{[^}]*font-size: 1\.28rem/);
 });
 
 
@@ -3143,7 +3155,7 @@ test("FH assessment alert has its own container and cannot overwrite ACE comorbi
 });
 
 test("ASCVD subtype prompt styling is defined once", () => {
-  assert.equal((html.match(/\.ascvd-subtype-prompt \{/g) || []).length, 1);
+  assert.equal((stylesheet.match(/\.ascvd-subtype-prompt \{/g) || []).length, 1);
 });
 
 
@@ -3255,7 +3267,7 @@ test("workflow navigation and body banners use one linear numbering sequence", (
 });
 
 test("hidden interaction select does not reserve an empty desktop grid column; redundant ASCVD note removed", () => {
-  assert.match(html, /\.med-check-grid \{ display:grid; grid-template-columns: minmax\(0, 1fr\)/);
+  assert.match(stylesheet, /\.med-check-grid \{ display:grid; grid-template-columns: minmax\(0, 1fr\)/);
   assert.match(html, /<div hidden>\s*<select id="interactionStatin"/);
   assert.doesNotMatch(html, /id="ascvdPartANote"/);
   assert.doesNotMatch(inlineScript, /ascvdPartANote/);
@@ -3533,7 +3545,7 @@ test("v1.9 preview uses treatment-aware LDL-first FH routing", () => {
 
 
 test("workflow jump navigation accounts for the live sticky-header height", () => {
-  assert.match(html, /html \{ scroll-padding-top: var\(--sticky-header-offset, 220px\); \}/);
+  assert.match(stylesheet, /html \{ scroll-padding-top: var\(--sticky-header-offset, 220px\); \}/);
   assert.match(inlineScript, /const syncStickyHeaderOffset = \(\) => \{[\s\S]*?getBoundingClientRect\(\)\.height[\s\S]*?setProperty\("--sticky-header-offset"/);
   assert.match(inlineScript, /new ResizeObserver\(syncStickyHeaderOffset\)\.observe\(stickyHeader\)/);
   assert.match(inlineScript, /window\.addEventListener\("resize", syncStickyHeaderOffset/);
@@ -3606,7 +3618,7 @@ test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\) \|\| fhExpanded\)/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.4"/);
-  assert.match(sw, /sg-frs-2023-v60/);
+  assert.match(sw, /sg-frs-2023-v61/);
 });
 
 
@@ -3635,7 +3647,7 @@ test("v1.9.4 does not display default SG-FRS component points before the full sc
   assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
   assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
   assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
-  assert.match(sw, /sg-frs-2023-v60/);
+  assert.match(sw, /sg-frs-2023-v61/);
 });
 
 
@@ -3653,7 +3665,7 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.11");
   assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.11");
   assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.11");
-  assert.match(sw, /sg-frs-2023-v60/);
+  assert.match(sw, /sg-frs-2023-v61/);
   assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
   assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
 });
@@ -3907,7 +3919,7 @@ test("patient age and biological sex are presented separately from high-risk con
   assert.match(demographicsMarkup, /id="sexGroup"/);
   assert.match(demographicsMarkup, /id="ethnicityGroup"/);
   assert.match(demographicsMarkup, /Age, biological sex and ethnicity/);
-  assert.match(html, /\.demographics-card \{ border-left: 4px solid var\(--accent\); \}/, "the demographics card must have a distinct visual marker");
+  assert.match(stylesheet, /\.demographics-card \{ border-left: 4px solid var\(--accent\); \}/, "the demographics card must have a distinct visual marker");
   assert.doesNotMatch(highRiskMarkup, /id="sharedCurrentAge"|id="sexGroup"|id="ethnicityGroup"/);
   assert.match(html, /href="#patientDemographicsCard">Patient details/);
   assert.match(inlineScript, /Select biological sex in the Patient demographics section/);
@@ -4408,10 +4420,10 @@ test("renderUnsafe receives active exclusion flags for the copied clinical summa
 test("BP range and treatment-status labels share unbold secondary typography", () => {
   assert.ok(html.includes('<label class="bp-control-label" for="sbpSelect">Systolic BP range (mmHg)</label>'));
   assert.ok(html.includes('<div class="bp-control-label" id="bpTreatmentLabel">BP treatment status</div>'));
-  assert.ok(html.includes('.bp-control-label { display: block; margin: 0 0 6px; font-size: 0.78rem; line-height: 1.35; font-weight: 600; color: var(--muted); }'));
+  assert.ok(stylesheet.includes('.bp-control-label { display: block; margin: 0 0 6px; font-size: 0.78rem; line-height: 1.35; font-weight: 600; color: var(--muted); }'));
 });
 test("BP assessment card spans the full desktop risk-input grid", () => {
-  assert.match(html, /\.part-a-grid > \.bp-card \{\s*grid-column: 1 \/ -1;/);
+  assert.match(stylesheet, /\.part-a-grid > \.bp-card \{\s*grid-column: 1 \/ -1;/);
 });
 
 test("ASCVD, FH and DM dialysis transitions clear stale proposals for treated and untreated patients", () => {
@@ -4529,14 +4541,14 @@ test("stale proposed treatment is cleared on below-target, unassessed-trial and 
 });
 
 test("text-link buttons have authored styling and BP select has one associated label", () => {
-  assert.match(html, /\.text-link \{[\s\S]*?text-decoration: underline/);
+  assert.match(stylesheet, /\.text-link \{[\s\S]*?text-decoration: underline/);
   assert.doesNotMatch(html, /\.untreated-ldl-link/);
   assert.equal((html.match(/<label[^>]+for="sbpSelect"/g) || []).length, 1);
 });
 
 test("CrCl context surface colours are defined for light and dark themes", () => {
-  assert.match(html, /--surface-2:\s*#f8fafc/);
-  assert.match(html, /html\[data-theme="dark"\][\s\S]*?--surface-2:\s*#172337/);
+  assert.match(stylesheet, /--surface-2:\s*#f8fafc/);
+  assert.match(stylesheet, /html\[data-theme="dark"\][\s\S]*?--surface-2:\s*#172337/);
 });
 
 test("v1.9.4 preview is noindex and its service worker only cleans preview caches", () => {
