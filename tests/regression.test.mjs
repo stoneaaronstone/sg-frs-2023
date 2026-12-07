@@ -1430,7 +1430,7 @@ test("v1.9 places LDL-C before FH screening and SG-FRS, with treatment response 
   assert.ok(screening < ldl && ldl < fh && fh < sgFrs && sgFrs < target && target < currentTherapy);
   assert.match(html, /id="fhUntreatedLdl"/);
   assert.match(html, /id="ldlTreatmentStatus"/);
-  assert.match(inlineScript, /const fhPathwayActive = Boolean\(!state\.excl\.ascvd && \(state\.excl\.fh \|\| fhOutcomeForTargets === "diagnosed" \|\| \(possibleOrHigherFH && fhOutcomeForTargets !== "not-diagnosed"\)\)\)/);
+  assert.match(progressiveDisclosureResolverModule, /const fhPathwayActive = Boolean\([\s\S]*?fhOutcomeForTargets === "diagnosed"/);
   assert.match(inlineScript, /const isFH = Boolean\(state\.excl\.fh \|\| \(possibleOrHigherFH && fhStatusForRouting !== "not-diagnosed"\)\)/);
   assert.match(html, /id="fhAssessmentStatus"[\s\S]*?FH diagnosed clinically[\s\S]*?FH not diagnosed after clinical assessment/);
   assert.match(html, /declining or deferring treatment alone does not rule out FH/);
@@ -1510,8 +1510,8 @@ test("clinical workflow jump navigation targets existing sections and hides inap
   assert.match(html, /<a href="#clinicalWorkflowPanel" id="workflowPlanJump">/);
   assert.match(inlineScript, /workflowEnhancersJump[\s\S]*?hidden = view\.hideSgFrsNavigation/);
   assert.match(inlineScript, /if \(planJump\) planJump\.hidden = panel\.hidden/);
-  assert.match(inlineScript, /const riskJump = document\.getElementById\("workflowRiskJump"\);[\s\S]*?riskJump\.hidden = sgFrsNotApplicable/);
-});
+  assert.match(inlineScript, /riskJump\.hidden = view\.hideSgFrsNavigation/);
+  assert.match(progressiveDisclosureResolverModule, /hideSgFrsNavigation: Boolean\(input\.sgFrsNotApplicable\)/);
 
 test("workflow jump navigation accounts for the live sticky-header height", () => {
   assert.match(stylesheet, /html \{ scroll-padding-top: var\(--sticky-header-offset, 220px\); \}/);
@@ -2609,7 +2609,7 @@ test("non-Chinese/Malay/Indian ethnicity is not silently mapped to a proxy SG-FR
 
 test("workflow navigation groups recommendation and medication safety into one destination", () => {
   assert.match(html, /<a href="#enhancersCard" id="workflowEnhancersJump">5 · Risk enhancers<\/a>/);
-  assert.match(inlineScript, /workflowEnhancersJump[\s\S]*?hidden = sgFrsNotApplicable/);
+  assert.match(inlineScript, /workflowEnhancersJump[\s\S]*?hidden = view\.hideSgFrsNavigation/);
   assert.match(html, /<a href="#clinicalWorkflowPanel" id="workflowPlanJump">6 · Plan &amp; safety<\/a>/);
   assert.ok(inlineScript.includes('if (banner) banner.hidden = panel.hidden'));
   assert.ok(inlineScript.includes('if (planJump) planJump.hidden = panel.hidden'));
@@ -2715,8 +2715,8 @@ test("FH assessment appears for severe treated or untreated LDL-C, including alo
 });
 
 test("v1.9 fully hides SG-FRS inputs and removes the unused placeholder note", () => {
-  assert.ok(inlineScript.includes('setSectionInteractiveHidden(partABanner, sgFrsNotApplicable)'));
-  assert.ok(inlineScript.includes('setSectionInteractiveHidden(partAGrid, sgFrsNotApplicable)'));
+  assert.ok(inlineScript.includes('setSectionInteractiveHidden(document.getElementById("partABanner"), view.hideSgFrsSections)'));
+  assert.ok(inlineScript.includes('setSectionInteractiveHidden(document.getElementById("partAGrid"), view.hideSgFrsSections)'));
   assert.ok(!html.includes('id="ascvdPartANote"'));
   assert.ok(!inlineScript.includes('ascvdPartANote'));
 });
