@@ -116,6 +116,7 @@ The exact split should follow real dependency boundaries found during extraction
 - [x] Add the SG-FRS applicability helper to the app-shell precache and static-asset cache-first allowlist; increment cache v65 to v66 (PR #81, merged).
 - [x] Add the LDL-C/FH/GAC alert resolver to the app-shell precache and static-asset cache-first allowlist; increment cache v66 to v67 (PR #83, merged).
 - [x] Add the CrCl context resolver to the app-shell precache and static-asset cache-first allowlist; increment cache v67 to v68 (PR #86, merged).\n- [x] Add the progressive-disclosure view model to the app-shell precache and static-asset cache-first allowlist; increment cache v68 to v69 (PR #89).
+- [x] Add the LDL workflow view model to the app-shell precache and static-asset cache-first allowlist; increment cache v69 to v70 (PR #91).
 - [ ] Verify offline launch, updates, cache fallback and preview isolation on real browsers/devices. Automated Chromium smoke coverage is not a substitute for real-device offline/PWA verification.
 
 ## 4. Refactor rules
