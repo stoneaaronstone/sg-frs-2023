@@ -1,5 +1,9 @@
 # Verification and validation record
 
+**Document version:** 1.0  
+**Document owner:** Project maintainer  
+**Last reviewed:** 7 December 2026  
+
 **Published application release:** v1.9.4  
 **Latest main baseline inspected:** `aa3ec239b27532919e28551d0ce4fc3d8ec2b5cc`  
 **Verification date:** 7 December 2026  
