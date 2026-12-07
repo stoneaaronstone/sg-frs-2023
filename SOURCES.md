@@ -4,8 +4,6 @@
 **Source review date:** 6 December 2026  
 
 **Purpose:** identify primary sources for selected SG-FRS-2023 and lipid-management rules. Verify the current published version before clinical use.  
-**Deployed application:** v1.9.4  
-**Source review date:** 6 December 2026
 
 ## Source hierarchy
 
