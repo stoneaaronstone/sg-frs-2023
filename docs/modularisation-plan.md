@@ -1,7 +1,7 @@
 # Application modularisation plan
 
 **Current baseline:** v1.9.4 static single-page application  
-**Status:** PRs #17–#29 and #66–#75 are merged. Pure calculation helpers, lipid-pathway precedence, TG workflow routing, statin renal dose-selection gates, selected state transitions, clinical-summary text assembly and the main stylesheet are extracted. The application remains a static single-page app: DOM collection, most state orchestration, target-specific rendering, renal invalidation side effects and treatment wording remain in `index.html`.
+**Status:** PRs #17–#29 and #66–#76 are merged. Pure calculation helpers, lipid-pathway precedence, TG workflow routing, statin renal dose-selection gates, selected state transitions, clinical-summary text assembly, exclusion-status resolution and the main stylesheet are extracted. The application remains a static single-page app: DOM collection, most state orchestration, target-specific rendering, renal invalidation side effects and treatment wording remain in `index.html`.
 
 ## 1. Why modularise
 
@@ -94,7 +94,7 @@ The exact split should follow real dependency boundaries found during extraction
 - [x] Extract the dialysis/CKD auto-selection ownership transition into `src/dialysis-ckd-state.js`; retain checkbox and FH-risk field updates in the application layer (this PR).
 - [ ] Continue centralising only demonstrably shared state transitions and stale-proposal invalidation; the extracted modules cover selected transitions, not all application state.
 - [x] Extract deterministic clinical-summary text assembly into `src/clinical-summary.js`; keep DOM collection, validation, value formatting and current timestamp generation in `index.html` (PR #75, merged).
-- [x] Extract exclusion-status flag resolution into `src/exclusion-status-resolver.js`; retain all DOM rendering and accessibility updates in the app layer (PR #76, open).
+- [x] Extract exclusion-status flag resolution into `src/exclusion-status-resolver.js`; retain all DOM rendering and accessibility updates in the app layer (PR #76, merged).
 - [ ] Where a stable boundary exists, make renderers consume state/decision objects rather than re-derive clinical rules.
 - [ ] Add focused tests for each extracted transition and relevant accessible announcements.
 - [x] Keep layout and clinical wording unchanged during the completed state-transition extractions.
