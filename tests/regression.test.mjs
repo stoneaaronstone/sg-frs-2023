@@ -1452,7 +1452,7 @@ test("v1.9 TG module requires an explicit fibrate decision and applies formulati
     tgInput: { value: "5.0" }, crclInput: { value: "59" },
     tgSecondaryReviewed: { checked: true }, tgStartFibrate: { checked: false },
     tgFibrateChoice: { hidden: true }, tgPriorPancreatitis: { checked: false },
-    tgOnStatin: { checked: true }, tgDecisionOutput: { innerHTML: "", classList: { add(name) { this[name] = true; }, remove(name) { delete this[name]; } } }
+    tgOnStatin: { checked: true }, ckdDialysis: { checked: false }, tgDecisionOutput: { innerHTML: "", classList: { add(name) { this[name] = true; }, remove(name) { delete this[name]; } } }
   };
   const globals = {
     document: { getElementById: (id) => elements[id] },
@@ -1502,6 +1502,14 @@ test("v1.9 TG module requires an explicit fibrate decision and applies formulati
   assert.equal(elements.tgFibrateChoice.hidden, true);
   assert.match(elements.tgDecisionOutput.innerHTML, /Specialist assessment is generally warranted/i);
   assert.doesNotMatch(elements.tgDecisionOutput.innerHTML, /100 mg standard capsule/i);
+
+  // Severe TG takes a separate router branch; dialysis contraindication must
+  // still be explicit and must not be obscured by generic fibrate consideration.
+  elements.ckdDialysis.checked = true;
+  functions.updateTriglycerideDecision();
+  assert.match(elements.tgDecisionOutput.innerHTML, /dialysis-dependent patient requires individualised renal \/ lipid specialist assessment/i);
+  assert.match(elements.tgDecisionOutput.innerHTML, /do not use this aid to initiate fenofibrate/i);
+  assert.doesNotMatch(elements.tgDecisionOutput.innerHTML, /ACE advises considering a fibrate/i);
 });
 
 test("PWA manifest uses raster app icons generated from the canonical SVG artwork", () => {
