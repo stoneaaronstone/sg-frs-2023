@@ -1,70 +1,37 @@
 # Privacy and security
 
-**Reviewed:** 5 December 2026  
-**Application:** SG-FRS-2023 v1.9.4
+**Application:** SG-FRS-2023  
+**Published release:** v1.9.4  
+**Public notice:** [privacy.html](../privacy.html)
 
-This document describes the application's data flows and security boundaries. The public-facing policy is [privacy.html](../privacy.html).
+## Data flows
 
-## 1. Data processing
+The application runs in the user's browser. It has no patient account, application API, server-side calculation service or patient database.
 
-The calculator runs in the user's browser. It has no patient account, application API, server-side clinical calculation service or patient database.
-
-| Data / action | Where it is processed | Sent to the maintainer? |
+| Information or action | Processing location | Intended transmission |
 |---|---|---|
-| Clinical and demographic inputs | Browser memory | No, not intentionally |
-| Derived risk scores and prompts | Browser memory | No, not intentionally |
-| Theme preference | Browser local storage | No |
-| Copy Summary | Device clipboard, after user action | No |
-| Native Share / Copy App Link | Browser / operating-system share mechanism; public app URL only | No clinical values are included |
-| Share-dialog QR image | QRServer request containing the public app URL only | No clinical values or patient summary are included |
-| Aggregate page-view measurement | Cloudflare Web Analytics | No calculator values or clinical recommendations are configured as events |
+| Clinical/demographic inputs | Browser memory | Not sent to maintainer |
+| Calculated scores and prompts | Browser memory | Not sent to maintainer |
+| Theme preference | Browser local storage | Not sent to maintainer |
+| Aggregate site measurement | Cloudflare Web Analytics | Analytics data only; clinical inputs are not configured as events |
+| QR share image | Generated locally as inline SVG | No QR image-provider request |
+| Shared QR content | Public application URL only | Contains no patient inputs or results |
+| Clipboard/native share | Browser or operating system | Only after explicit user action |
 
-The QR image service is `api.qrserver.com`. It receives the public application URL and ordinary request metadata, such as the requesting IP address. The app does not encode patient inputs or generated clinical summaries in the QR request.
+Do not enter patient names, NRIC/FIN numbers, dates of birth, contact details, medical-record numbers or other identifiable information. Browser-memory processing is not a patient-record system and does not guarantee that a device, browser extension, operating system or network is secure.
 
-The service worker caches the static app shell and allowlisted public assets. It does not persist patient form values as application records. The app does not intentionally transmit calculator inputs through analytics.
+## Security boundaries
 
-## 2. User responsibilities
+- **Client-side execution:** all clinical logic executes in the browser. Users can inspect and modify client-side code; it is not a trusted server-side enforcement boundary.
+- **Input handling:** validate numeric ranges, enumerations and URLs before use. Never rely on substring matching to validate a URL host; parse the URL and compare the exact hostname against an explicit allowlist.
+- **Service worker:** required app-shell assets must be cached before activation. Optional artwork must not determine whether the application shell is complete. Cache only explicitly allowlisted static assets.
+- **Third-party services:** GitHub Pages hosts static files; Cloudflare Web Analytics provides aggregate measurement. The QR code is generated locally and does not call QRServer or another QR image service.
+- **Repository and CI:** protect secrets, review dependency alerts, use least-privilege workflow permissions and investigate CodeQL / dependency findings before release.
 
-- Do not enter patient names, NRICs, addresses, contact details, exact dates of birth or other identifying information.
-- Do not use the calculator as an electronic health record or as a secure patient-record store.
-- Review the generated summary before copying or sharing it. A summary may contain clinical values entered by the user.
-- Protect the device, browser profile and clipboard according to the organisation's information-security policy.
-- Clear the clipboard and close the session when required by local policy.
+## Reporting
 
-The application cannot control browser extensions, device compromise, operating-system clipboard history, screenshots, screen recording, shared-device access or a user's decision to disclose a copied summary.
+Use the repository's [security policy](../SECURITY.md) and private vulnerability reporting where available. Submit synthetic reproduction steps only. Never disclose patient information, credentials, access tokens, private keys or confidential institutional material in an issue.
 
-## 3. Hosting and third parties
+## Limitations
 
-- **GitHub Pages:** static website hosting. GitHub may process standard web request and infrastructure logs.
-- **Cloudflare Web Analytics:** aggregate site usage measurement. The app does not configure clinical input or recommendation events.
-- **QRServer:** provides the QR image requested by the Share dialog. Only the public app URL is supplied.
-- **Browser / operating system:** provides local storage, clipboard and native-share capabilities.
-
-The privacy notice identifies these services and should be reviewed whenever an integration or data flow changes.
-
-## 4. Security controls
-
-- No server-side patient database or application authentication surface.
-- Client-side input validation and explicit handling of missing / invalid clinical values.
-- No patient-input analytics events.
-- Explicit user action for copy, native share and QR display.
-- Static asset allowlisting in the service worker; non-allowlisted requests are not placed in the static cache.
-- Versioned service-worker caches and network-first refresh of the application shell.
-- Regression checks for DOM IDs, labels, ARIA references, workflow state transitions and privacy-sensitive share behaviour.
-
-These controls reduce specific risks; they do not constitute a security certification.
-
-## 5. Known limitations
-
-The project does not claim:
-- A penetration test or independent security assessment.
-- A formal threat model reviewed by an external security team.
-- WCAG accessibility-conformance certification.
-- A formal HSA classification determination or legal opinion.
-- A guarantee that every browser extension, device, network or third-party service behaves securely.
-
-The app is a public static website. Do not use it to store, transmit or manage identifiable patient information.
-
-## 6. Incident and vulnerability reporting
-
-Follow the reporting instructions in [SECURITY.md](../SECURITY.md). Do not publish patient data, credentials or exploitable details in a public issue. Include the affected version, browser / device context and a reproducible description using synthetic data only.
+This document is a data-flow and security-boundary description, not a penetration-test report or formal security certification. No claim is made that the application, hosting platform, browser or user device is free of vulnerabilities. Security review does not establish clinical validity or regulatory approval.
