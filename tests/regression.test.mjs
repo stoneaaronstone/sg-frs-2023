@@ -3545,7 +3545,7 @@ test("v1.9 preview uses treatment-aware LDL-first FH routing", () => {
 
 
 test("workflow jump navigation accounts for the live sticky-header height", () => {
-  assert.match(html, /html \{ scroll-padding-top: var\(--sticky-header-offset, 220px\); \}/);
+  assert.match(stylesheet, /html \{ scroll-padding-top: var\(--sticky-header-offset, 220px\); \}/);
   assert.match(inlineScript, /const syncStickyHeaderOffset = \(\) => \{[\s\S]*?getBoundingClientRect\(\)\.height[\s\S]*?setProperty\("--sticky-header-offset"/);
   assert.match(inlineScript, /new ResizeObserver\(syncStickyHeaderOffset\)\.observe\(stickyHeader\)/);
   assert.match(inlineScript, /window\.addEventListener\("resize", syncStickyHeaderOffset/);
