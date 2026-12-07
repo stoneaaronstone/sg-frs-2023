@@ -95,7 +95,8 @@ The exact split should follow real dependency boundaries found during extraction
 - [ ] Continue centralising only demonstrably shared state transitions and stale-proposal invalidation; the extracted modules cover selected transitions, not all application state.
 - [x] Extract deterministic clinical-summary text assembly into `src/clinical-summary.js`; keep DOM collection, validation, value formatting and current timestamp generation in `index.html` (PR #75, merged).
 - [x] Extract exclusion-status flag resolution into `src/exclusion-status-resolver.js`; retain all DOM rendering and accessibility updates in the app layer (PR #76, merged).
-- [x] Extract pure clinical-message markup-to-text formatting into `src/clinical-message-text.js`; retain target selection and DOM text/whitespace updates in the application layer (PR #79, merged).\n- [ ] Where a stable boundary exists, make renderers consume state/decision objects rather than re-derive clinical rules.
+- [x] Extract pure clinical-message markup-to-text formatting into `src/clinical-message-text.js`; retain target selection and DOM text/whitespace updates in the application layer (PR #79, merged).
+- [ ] Where a stable boundary exists, make renderers consume state/decision objects rather than re-derive clinical rules.
 - [ ] Add focused tests for each extracted transition and relevant accessible announcements.
 - [x] Keep layout and clinical wording unchanged during the completed state-transition extractions.
 
@@ -104,7 +105,9 @@ The exact split should follow real dependency boundaries found during extraction
 - [x] Keep the static GitHub Pages build/deploy pipeline; no framework or bundler introduced.
 - [x] Add `styles.css` to the service-worker app-shell precache and static-asset cache-first allowlist; increment cache v60 to v61 (PR #73).
 - [x] Add the clinical-summary builder to the app-shell precache and static-asset cache-first allowlist; increment cache v61 to v62 (PR #75).
-- [x] Add the exclusion-status resolver to the app-shell precache and static-asset cache-first allowlist; increment cache v62 to v63 (PR #76, merged).\n- [x] Add the selected-treatment summary helper to the app-shell precache and static-asset cache-first allowlist; increment cache v63 to v64 (PR #78, merged).\n- [x] Add the clinical-message text helper to the app-shell precache and static-asset cache-first allowlist; increment cache v64 to v65 (PR #79, merged).
+- [x] Add the exclusion-status resolver to the app-shell precache and static-asset cache-first allowlist; increment cache v62 to v63 (PR #76, merged).
+- [x] Add the selected-treatment summary helper to the app-shell precache and static-asset cache-first allowlist; increment cache v63 to v64 (PR #78, merged).
+- [x] Add the clinical-message text helper to the app-shell precache and static-asset cache-first allowlist; increment cache v64 to v65 (PR #79, merged).
 - [ ] Verify offline launch, updates, cache fallback and preview isolation on real browsers/devices. Automated Chromium smoke coverage is not a substitute for real-device offline/PWA verification.
 
 ## 4. Refactor rules
