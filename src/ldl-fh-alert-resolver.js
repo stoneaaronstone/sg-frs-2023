@@ -9,9 +9,9 @@
     const historicalValue = input.historicalValue;
     const historicalIsUntreated = input.historicalIsUntreated === true;
     const gacHistoricalVerified = input.gacHistoricalVerified === true;
-    const untreated = historicalValue !== null && historicalValue !== undefined && historicalIsUntreated
+    const untreated = historicalValue !== null && historicalIsUntreated
       ? historicalValue
-      : (ldlTreatmentStatus === "untreated" && currentValue !== null && currentValue !== undefined ? currentValue : null);
+      : (ldlTreatmentStatus === "untreated" && currentValue !== null ? currentValue : null);
     const currentValid = ldl !== null && Number.isFinite(ldl) && ldl >= 0.2 && ldl <= 20;
     const untreatedValid = untreated !== null && Number.isFinite(untreated) && untreated >= 0 && untreated <= 20;
     const currentSevere = currentValid && ldlTreatmentStatus === "untreated" && ldl > 4.9;
