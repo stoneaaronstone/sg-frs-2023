@@ -92,7 +92,7 @@ test("CK <=3 with intolerable symptoms and resolution supports cautious rechalle
   });
   assert.equal(result.status, "mild_ck_symptoms_resolved_off_statins");
   assert.equal(result.monitorRecurrence, true);
-  assert.match(result.action, /reduced_dose_different_statin_or_alternate_day/);
+  assert.match(result.action, /lower_dose_different_statin_or_alternate_day/);
 });
 
 test("CK <=3 with no improvement directs investigation of non-statin causes", () => {
