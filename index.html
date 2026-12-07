@@ -54,6 +54,7 @@
   <script src="./src/crcl-context-resolver.js"></script>
   <script src="./src/progressive-disclosure-view-model.js"></script>
   <script src="./src/ldl-workflow-view-model.js"></script>
+  <script src="./src/current-statin-dose-options.js"></script>
   <script>
     // Apply the saved theme before styles render to avoid a light/dark flash.
     (function () {
@@ -1748,15 +1749,7 @@
     const statin = document.getElementById("currentStatin").value;
     const wrap = document.getElementById("currentStatinDoseWrap");
     const dose = document.getElementById("currentStatinDose");
-    const options = {
-      atorvastatin: ["10 mg", "20 mg", "40 mg", "80 mg"],
-      rosuvastatin: ["5 mg", "10 mg", "20 mg", "40 mg"],
-      simvastatin: ["5 mg", "10 mg", "20 mg", "40 mg", "80 mg (long-term use only; not recommended for initiation)"],
-      pravastatin: ["10 mg", "20 mg", "40 mg", "80 mg (outside ACE Supplement 1 listed dose range; verify)"],
-      pitavastatin: ["1 mg", "2 mg", "4 mg"],
-      lovastatin: ["20 mg", "40 mg", "80 mg"]
-    };
-    const choices = options[statin] || [];
+    const choices = CurrentStatinDoseOptions.getOptions(statin);
     dose.innerHTML = '<option value="">Select dose…</option>' + choices.map(value => '<option value="' + value + '">' + value + '</option>').join("");
     dose.value = "";
     wrap.hidden = choices.length === 0;
