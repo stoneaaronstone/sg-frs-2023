@@ -1,10 +1,10 @@
 # Clinical rule traceability matrix
 
-**Document version:** 1.4  
+**Document version:** 1.5  
 **Document owner:** Project maintainer  
 **Audit date:** 8 December 2026  
 **Application release:** v1.9.4  
-**Audit status:** Phase 1 source-to-code-to-test mapping completed for SG-FRS-2023 scoring, endpoint limitations, condition precedence, statin-intensity classification, DLCN scoring, MOH GAC threshold handling, ASCVD subtype targets, primary-prevention/FH LDL-C targets, TG thresholds and fenofibrate renal/formulation safeguards. Remaining clinical domains are not yet source-audited.
+**Audit status:** Phase 1 source-to-code-to-test mapping completed for SG-FRS-2023 scoring, endpoint limitations, condition precedence, statin-intensity classification, DLCN scoring, MOH GAC threshold handling, ASCVD subtype targets, primary-prevention/FH LDL-C targets, TG thresholds, fenofibrate renal/formulation safeguards, Cockcroft–Gault calculation and selected statin-specific renal pathways. Remaining clinical domains are not yet source-audited.
 
 ## 1. Evidence and status conventions
 
@@ -243,6 +243,71 @@ The figure defines risk enhancers as factors that inform the treatment discussio
 - The ACE supplement explicitly excludes dialysis adjustment from its table. The app suppresses non-dialysis CrCl bands for dialysis; it must not be read as establishing a safe dialysis fenofibrate dose.
 - NDF product information identifies severe CKD as a contraindication, not dialysis as a separately worded blanket contraindication. The clinical implication for dialysis therefore remains individual specialist assessment; do not claim that the cited inserts expressly name dialysis.
 - Product information and the ACE supplement do not create a single universal fenofibrate dosing regimen. The exact stocked formulation and local formulary must be checked before prescribing.
+
+### CLN-RENAL-001 — Cockcroft–Gault CrCl calculation and contextual use
+
+**Primary method reference:** Cockcroft DW, Gault MH. *Prediction of creatinine clearance from serum creatinine*. Nephron. 1976;16(1):31–41. The conventional equation is `[(140 − age) × weight (kg)] / [72 × SCr (mg/dL)]`, multiplied by 0.85 for female sex. The SI conversion is mathematically equivalent to using SCr in µmol/L (factor 88.4/72, approximately 1.23 for males and 1.05 for females).
+
+**Implementation**
+- `src/cockcroft-gault.js:4-75`: exact decimal-to-rational conversion, integer boundary comparison, CrCl band selection and `calculateCockcroftGault(input)`; supports SCr in µmol/L or mg/dL and returns the exact fraction plus numeric value/band.
+- `index.html:624-648`: entered body weight, serum creatinine units, optional height/BMI prompt and explicit warning that actual/ideal/adjusted body weight is not automatically selected.
+- `src/crcl-context-resolver.js:5-43`: context priority (proposed statin, current statin, then TG/fibrate); dialysis suppresses non-dialysis CrCl context.
+- `index.html:2700-2704`: dialysis-specific display explicitly avoids applying non-dialysis CrCl thresholds.
+
+**Verification**
+- `tests/regression.test.mjs:224-247`: module load, exact rational calculation, SI conversion and boundary tests.
+- `tests/regression.test.mjs:1026-1082`: “Cockcroft-Gault calculation matches the published equation and SI conversion” and “Cockcroft-Gault renal bands classify exact 30 and 60 boundaries correctly”.
+- `tests/crcl-context-resolver.test.mjs`: proposed/current/TG context priority, dialysis suppression, missing CrCl and exact context-key behaviour.
+- `tests/regression.test.mjs:1330-1353`: dialysis suppression of non-dialysis CrCl prompts and rosuvastatin logic.
+
+**Limitations:** the calculator uses the entered body weight without automatically choosing actual, ideal or adjusted weight. The UI states this explicitly. Cockcroft–Gault is an estimate and the app does not independently validate the laboratory result or determine the correct weight scalar in obesity, oedema, ascites or fluid overload.
+
+### CLN-RENAL-002 — Rosuvastatin renal and Asian dosing
+
+**Primary sources**
+- ACE ACG Supplement 1, Table 2, PDF page 15: Asian initial dose 5 mg/day; maintenance up to 20 mg/day; CrCl <60 mL/min, doses above 20 mg/day should not be used; CrCl <30 mL/min, contraindicated.
+- Singapore NDF, [Rosuvor 20 mg product information](https://www.ndf.gov.sg/about-drugs/product-information/sin16836p/), last updated 9 October 2026: Asian initial dose 5 mg/day; doses above 20 mg are not generally recommended and require close specialist supervision if used; severe renal impairment is contraindicated, with the contraindication section specifying CrCl <30 mL/min.
+
+**Implementation**
+- `src/rosuvastatin-renal.js:4-66`: `evaluateRosuvastatinRenal(crcl, exactBand)`; pending, invalid, <30 contraindication, 30–59 maximum 20 mg and ≥60 Asian dosing guidance.
+- `src/statin-renal-dose-selector.js:6-31`: suppresses rosuvastatin dose options when a valid non-dialysis CrCl band is <30 and filters doses >20 mg in the 30–59 band.
+- `index.html:1212-1216`, `:1366`, `:2700-2704`: dialysis and high-dose caution messages.
+
+**Verification**
+- `tests/rosuvastatin-renal.test.mjs`: “rosuvastatin renal guidance preserves unassessed and invalid CrCl states”, “preserves <30 contraindication and 30–59 maximum 20 mg/day”, “preserves ≥60 and Asian dosing information”, and exact-band display tests.
+- `tests/regression.test.mjs:1084-1092`: exact CrCl boundary behaviour.
+- `tests/regression.test.mjs:1930-1962`: dose shortlist and treatment warning behaviour at renal boundaries.
+- `tests/regression.test.mjs:2100-2163`: selected-dose Asian and renal warnings.
+
+**Open clinical-source issue RENAL-DIALYSIS-ROSU-001:** ACE Supplement 1 footnotes exclude dialysis dose adjustment from its renal table, and the app therefore suppresses non-dialysis Cockcroft–Gault bands when dialysis is selected. However, the cited NDF Rosuvor product information separately contraindicates severe renal impairment at CrCl <30 mL/min and does not provide a dialysis-specific exception in the extracted text. The current app's dialysis messaging says not to infer a contraindication from calculated CrCl and leaves dose selection to specialist review. This is not sufficient evidence to claim rosuvastatin is suitable in dialysis. The exact product-label interpretation and whether rosuvastatin dose options should be hidden in dialysis require explicit renal/pharmacy/clinical adjudication before release. Do not resolve this conflict by treating the ACE table footnote as overriding the product contraindication.
+
+### CLN-RENAL-003 — Pitavastatin renal dosing
+
+**Primary sources**
+- ACE ACG Supplement 1, Table 2, PDF page 15: CrCl 15–60 mL/min, initial 1 mg daily, up to 2 mg daily.
+- Singapore NDF, [Livalo 4 mg product information](https://www.ndf.gov.sg/about-drugs/product-information/sin15860p/), last updated 20 November 2026: for moderate/severe renal impairment by GFR 30–59 and 15–29 mL/min/1.73 m², and ESRD receiving haemodialysis, starting dose 1 mg daily and maximum 2 mg daily. The product uses GFR categories, not the CrCl categories in the ACE supplement.
+
+**Implementation**
+- `src/pitavastatin-renal.js:4-41`: exact CrCl decimal banding at <15, 15–60 inclusive and >60; dose option sets.
+- `src/statin-renal-dose-selector.js:11-18`: dialysis dose options are limited to ≤2 mg.
+- `index.html:1158-1162`, `:1234-1241`, `:1269-1270`, `:1307-1319`, `:1383-1392`: distinguishes CrCl 15–60 from CrCl <15 and explicitly warns not to infer eGFR from CrCl; dialysis messages use Livalo product information.
+
+**Verification**
+- `tests/pitavastatin-renal.test.mjs`: exact decimal boundary, dose-option and invalid/unassessed tests.
+- `tests/regression.test.mjs:2213-2220`: “pitavastatin guidance distinguishes ACE CrCl bands from Livalo GFR dosing” and “pitavastatin haemodialysis options follow the current Singapore Livalo product information”.
+- `tests/regression.test.mjs:306-316`: statin renal selector and dialysis dose gates.
+
+**Open clinical-source issue RENAL-PITAVA-001:** CrCl <15 mL/min is outside the ACE CrCl dosing band, while the Singapore Livalo insert uses GFR 15–29 and haemodialysis categories. The app deliberately does not convert CrCl into eGFR and currently leaves ordinary pitavastatin dose options available with a product-specific review warning. This is transparent but does not establish a safe dose for a patient with CrCl <15 mL/min who is not on haemodialysis. Independent renal/pharmacy review is required before treating the available options as a clinical recommendation.
+
+### CLN-RENAL-004 — Dialysis-specific suppression of non-dialysis renal prompts
+
+**Primary source:** ACE ACG Recommendation 5, clinical approach for DM/CKD (current page last updated 4 August 2026): benefits of initiating statins have not been demonstrated in dialysis-dependent patients; non-dialysis CKD recommendations should not be mechanically transferred to dialysis. ACE Supplement 1 footnote states dialysis renal-dose adjustment is excluded from its table.
+
+**Implementation:** `src/crcl-context-resolver.js:5-43`; `src/statin-renal-dose-selector.js:6-31`; dialysis-dependent UI and treatment logic in `index.html:1212-1216`, `:1269-1270`, `:2700-2704`.
+
+**Verification:** `tests/crcl-context-resolver.test.mjs` (“dialysis suppresses all CrCl calculator contexts and current-regimen summary”); `tests/regression.test.mjs:1330-1353` (“dialysis suppresses non-dialysis CrCl prompts and rosuvastatin contraindication logic”) and `:2166-2208` (“dialysis-dependent statin dose review does not apply non-dialysis CrCl bands”).
+
+**Assessment:** suppressing the non-dialysis calculator context is consistent with the app's intended workflow and ACE's exclusion of dialysis from the table. It does not establish that any specific statin is safe or appropriate in dialysis; product-specific contraindications and specialist judgement remain controlling.
 
 ## 3. Remaining clinical requirements — not yet source-audited
 
