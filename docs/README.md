@@ -15,6 +15,8 @@ This index is the navigation authority for the SG-FRS-2023 project records. The 
 
 - [Architecture](./architecture.md) — runtime components, module responsibilities, data flow and PWA design.
 - [Software verification plan](./software-verification-plan.md) — test strategy, evidence requirements and release gates.
+- [Verification test catalogue](./test-catalogue.md) — test-suite responsibilities and coverage boundaries.
+- [Security threat model](./security-threat-model.md) — trust boundaries, threats, controls and security verification.
 - [Verification and validation record](./validation.md) — commit-specific automated evidence and limitations.
 - [Modularisation boundary](./modularisation-plan.md) — completed extraction boundary and deferred work.
 - [Privacy and security](./privacy-security.md) — data flows and security boundaries.
