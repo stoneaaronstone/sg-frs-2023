@@ -10,7 +10,8 @@ The application is a static progressive web app (PWA). Its core is a single-page
 
 | Component | Responsibility |
 |---|---|
-| `index.html` | UI, clinical state, DOM input collection, validation, progressive disclosure, pathway-specific presentation and summary actions |\n| `styles.css` | Main application styles, responsive layouts and light/dark theme presentation |
+| `index.html` | UI, clinical state, DOM input collection, validation, progressive disclosure, pathway-specific presentation and summary actions |
+| `styles.css` | Main application styles, responsive layouts and light/dark theme presentation |
 | `src/*.js` | Pure calculation / decision helpers: SG-FRS, DLCN, renal calculations and dose rules, statin interactions / intensity, statin renal dose selection, CrCl, treatment-proposal, FH-assessment and dialysis/CKD state transitions, ACE targets, TG classification / routing, FH disclosure, theme resolution, number formatting and lipid pathway precedence |
 | `manifest.json` | Installable PWA metadata and icon declarations |
 | `sw.js` | App-shell refresh, offline fallback, static-asset caching and connectivity status |
