@@ -5017,6 +5017,6 @@ test("dynamic clinical outputs and validation/disclosure controls retain accessi
 
   // The FH/DLCN disclosure exposes its state and relationship to the controlled panel.
   assert.match(html, /id="fhToggleBtn"[^>]*aria-expanded="false"[^>]*aria-controls="fhAssessmentBody"/);
-  assert.match(html, /fhToggleBtn\.setAttribute\("aria-expanded", String\(disclosure\.fhToggleAriaExpanded\)\)/);
+  assert.match(html, /fhToggleBtn\.setAttribute\("aria-expanded", disclosure\.fhToggleAriaExpanded\)/);
   assert.match(html, /id="toggleCrclCalcBtn"[^>]*aria-expanded="false"[^>]*aria-controls="crclPanel"/);
 });
