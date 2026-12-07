@@ -1,64 +1,339 @@
 # Clinical rule traceability matrix
 
-**Document version:** 1.0  
+**Document version:** 1.5  
 **Document owner:** Project maintainer  
-**Last reviewed:** 7 December 2026  
-
-**Status:** initial implementation-derived matrix; source-level verification is not complete  
+**Audit date:** 8 December 2026  
 **Application release:** v1.9.4  
-**Purpose:** connect selected clinical requirements to authoritative sources, implementation locations and automated verification.
+**Audit status:** Phase 1 source-to-code-to-test mapping completed for SG-FRS-2023 scoring, endpoint limitations, condition precedence, statin-intensity classification, DLCN scoring, MOH GAC threshold handling, ASCVD subtype targets, primary-prevention/FH LDL-C targets, TG thresholds, fenofibrate renal/formulation safeguards, Cockcroft–Gault calculation and selected statin-specific renal pathways. Remaining clinical domains are not yet source-audited.
 
-## 1. How to read this matrix
+## 1. Evidence and status conventions
 
-The matrix records the current known relationship between the requirement, source family, code and tests. It is not a claim that every line of code has been independently clinically reviewed.
+This matrix distinguishes four separate claims:
 
-- **Source identified** means a relevant primary source is listed in `SOURCES.md`.
-- **Implementation mapped** means a current source file has been inspected and identified.
-- **Automated coverage mapped** means one or more test files cover relevant behaviour.
-- **Independent review** remains outstanding unless a separate reviewer and evidence record are explicitly identified.
+- **Source verified:** the current primary source and relevant section/table were inspected.
+- **Implementation mapped:** the named function or branch was inspected in the audited repository revision.
+- **Test mapped:** the named automated test and its assertions were inspected. A test is not an independent clinical gold standard unless its expected result has itself been independently verified.
+- **Independent clinical review:** not performed unless an identified reviewer and review record are explicitly recorded.
 
-Exact source section/table and line-level implementation mappings must be completed during the detailed clinical source audit. Do not infer a precise citation from a broad guideline landing page.
+Line numbers below refer to the repository state at audit baseline `047810cbbdfe178ff594cfb3f232b7b9e966b09d` (PR #107 merge commit). Line numbers must be refreshed when the relevant source changes.
 
-## 2. Traceability matrix
+## 2. Audited traceability
 
-| Requirement ID | Clinical rule / behaviour | Primary source to verify | Implementation location | Verification location | Status / gap |
-|---|---|---|---|---|---|
-| CLN-SGFRS-001 | SG-FRS point allocation and ethnicity-specific risk lookup | Official SG-FRS-2023 score sheet; see `SOURCES.md` | `src/sg-frs-calculator.js` | `tests/regression.test.mjs` | Code and broad tests mapped; independent source re-audit outstanding |
-| CLN-SGFRS-002 | SG-FRS supported age range and age-band mapping | Official SG-FRS-2023 score sheet | `src/sg-frs-calculator.js` | Regression suite | Exact boundary tests present; source citation granularity to complete |
-| CLN-SGFRS-003 | CHD endpoint and limitation versus total ASCVD/stroke | Official SG-FRS material | App messaging; `docs/clinical-workflow.md` | Regression suite | Limitation asserted in app/docs; source wording review required |
-| CLN-FH-001 | DLCN untreated LDL-C points and category boundaries | ACE lipid guidance / accepted DLCN source as registered | `src/dlcn.js` | `tests/dlcn.test.mjs`, regression suite | Implementation and boundaries mapped; domain-level source citations to complete |
-| CLN-FH-002 | Distinguish possible/suspected FH from clinician-confirmed diagnosis | ACE guidance and MOH GAC programme material | `src/fh-assessment-state.js`, `src/fh-disclosure-state.js`, `src/exclusion-status-resolver.js` | Regression suite; Chromium FH-routing scenario | State and regression coverage mapped; independent clinical review outstanding |
-| CLN-GAC-001 | MOH GAC eligibility is separate from clinical FH diagnosis | MOH GAC source in `SOURCES.md` | Application GAC workflow in `index.html` | Regression suite | Threshold/eligibility tests present; exact current programme criteria recheck required |
-| CLN-PATH-001 | Condition-first pathway precedence | ACE lipid guidance | `src/lipid-pathway-resolver.js`, `src/sg-frs-applicability-resolver.js` and application orchestration | Resolver tests, regression suite and Chromium pathway scenario | Precedence tests mapped; confirm complete branch ordering against current ACE |
-| CLN-ASCVD-001 | ACS and other ASCVD use distinct target pathways | ACE ACG lipid guidance, target figure/table | Application orchestration and target rendering | Regression suite and Chromium ASCVD subtype scenario | Behaviour test mapped; exact source citation and full target audit outstanding |
-| CLN-LDL-001 | Primary-prevention target bands and FH target conditions | ACE ACG lipid guidance | `src/ace-lipid-targets.js` and application workflow | Regression suite | Helper mapped; source-to-branch verification outstanding |
-| CLN-STATIN-001 | Statin intensity classification and intolerance handling | ACE ACG statin-intensity table | `src/statin-intensity.js`, current/proposed dose modules | `tests/statin-intensity.test.mjs`, regression suite | Mapped; exact drug/dose table review remains required |
-| CLN-STATIN-002 | Selected interaction prompts and dose limits | ACE Supplement 1 and exact local product information where applicable | `src/statin-interactions.js` | Regression suite | Explicitly selected subset only; not a comprehensive interaction checker |
-| CLN-RENAL-001 | Cockcroft–Gault CrCl calculation and renal bands | ACE renal supplement and relevant local product information | `src/cockcroft-gault.js` | Regression suite | Exact arithmetic/boundary tests mapped; independent formula/source review outstanding |
-| CLN-RENAL-002 | Rosuvastatin renal and Asian dosing prompts | ACE renal supplement and Singapore product information | `src/rosuvastatin-renal.js`, `src/statin-renal-dose-selector.js` | `tests/rosuvastatin-renal.test.mjs`, regression suite | Tests mapped; source/product-version audit outstanding |
-| CLN-RENAL-003 | Pitavastatin renal handling | ACE renal supplement and exact Singapore product information | `src/pitavastatin-renal.js`, `src/statin-renal-dose-selector.js` | `tests/pitavastatin-renal.test.mjs`, regression suite | Tests mapped; reconcile ACE and product-specific restrictions explicitly |
-| CLN-DIALYSIS-001 | Dialysis-specific routing must not apply ordinary non-dialysis CrCl bands | ACE guidance and exact Singapore product information | `src/dialysis-ckd-state.js`, renal selectors and application workflow | Regression suite and Chromium pathway scenario | State/routing tests mapped; independent renal/pharmacist review outstanding |
-| CLN-TG-001 | TG classification boundaries | ACE lipid guidance | `src/triglyceride-assessment.js` | Regression suite | Classification tests mapped; source section mapping outstanding |
-| CLN-TG-002 | High/severe TG decision sequence and renal context | ACE lipid guidance and exact NDF product information | `src/triglyceride-decision-router.js`, application workflow | Regression suite | Routing tests mapped; formulation-specific review outstanding |
-| SYS-PWA-001 | Required app-shell assets must cache before worker activation | Project service-worker design requirement | `sw.js` | `tests/service-worker-install.test.mjs` | Automated installation contract mapped |
-| SYS-PRIV-001 | QR share encodes public app URL only and is generated locally | Application implementation and privacy notice | Share implementation in `index.html` | Chromium browser smoke and regression suite | QR behaviour tested; broader data-flow verification remains a separate task |
+### CLN-SGFRS-001 — SG-FRS-2023 point allocation and ethnicity-specific risk lookup
 
-## 3. Required completion fields
+**Primary source:** ACE / MOH, *Additional resource for CV risk assessment using SG-FRS-2023*, accompanying the ACE lipid and hypertension guidelines published 15 December 2023. [Official PDF](https://isomer-user-content.by.gov.sg/68/3066782b-f70e-42ef-b950-7e53404631c2/additional-resource-for-CV-risk-assessment-using-SG-FRS-2023.pdf), accessed 8 December 2026.
 
-For each clinical row, the detailed audit must add:
+**Source requirements**
+- Men: Table A1, PDF page 2 — age points, TC points by age stratum, smoking points, HDL-C points and treated/untreated SBP points.
+- Men: Table A2, PDF page 3 — ethnicity-specific 10-year CAD risk for total scores −5 to 20.
+- Women: Table A3, PDF page 4 — corresponding point allocation.
+- Women: Table A4, PDF page 5 — ethnicity-specific 10-year CAD risk for total scores 0 to 27.
+- The total-cholesterol top band is printed as **≥7.3 mmol/L (≥280 mg/dL)** in both sex-specific score sheets. This was checked against the rendered PDF page images, not OCR text alone.
+- The source states the score applies to asymptomatic people without high-risk conditions and does not predict ischaemic stroke or total ASCVD (PDF page 1).
 
-1. exact source title, issuing body, version/date and access date;
-2. precise section, table, figure or recommendation number;
-3. verbatim threshold/qualifier transcription in a controlled working record where necessary;
-4. exact implementation function(s), not merely the file name;
-5. test name(s), input vector, expected result and boundary cases;
-6. discrepancy assessment and resolution reference;
-7. independent reviewer role, date and disposition when performed.
+**Implementation**
+- `src/sg-frs-calculator.js:4-100`: encoded male/female age, TC, smoking, HDL-C, SBP point arrays and ethnicity-specific risk tables.
+- `src/sg-frs-calculator.js:102-107`: `getSgFrsAgeBandIndex(age)`; accepts integer ages 20–79 and maps them to the ten score bands.
+- `src/sg-frs-calculator.js:109-145`: `calculateSgFrsAssessment(inputState, scoreData)`; selects the sex-specific model and age stratum, sums points, applies risk-table floor/cap handling and derives the displayed risk tier.
+- `index.html:335-338`: UI TC options and helper text; top band is inclusive at ≥7.3 mmol/L for both sexes.
 
-## 4. Change-impact rule
+**Verification**
+- `tests/regression.test.mjs:429-451`: “SG-FRS age-band helper is exposed by the existing calculator module”; includes lower/upper age and non-integer rejection checks.
+- `tests/regression.test.mjs:783-846`: “exact patient age maps to the correct SG-FRS age band” and “exact-age changes sync SG-FRS band, but unrelated renders preserve manual band selection”.
+- `tests/regression.test.mjs:847-976`: “SG-FRS score tables cover every encoded input combination and ethnicity”, “SG-FRS assessment helper returns the correct risk for every encoded patient-input combination”, “SG-FRS-2023 point allocations and ethnicity-specific risk tables match the official ACE score sheets”, and monotonic risk-table check.
+- `tests/regression.test.mjs:916-975` compares all encoded point arrays and risk rows against a separately written expected fixture. The fixture is a regression oracle, not an independently maintained source file.
 
-When a source or clinical rule changes, identify all affected requirement IDs, code locations, tests, hazards, user-facing wording and release records. If no impact is found, record why. Do not update only the source register while leaving the implementation traceability stale.
+**Assessment:** Source tables, implementation arrays and regression assertions are mapped. The inclusive ≥7.3 mmol/L UI band is consistent with the rendered official score-sheet tables. The full encoded tables are compared by regression tests; no separate independent recalculation or clinician sign-off is recorded.
 
-## 5. Current conclusion
+### CLN-SGFRS-002 — Supported age range and exact age-band mapping
 
-This is an initial traceability skeleton based on repository inspection. It is useful for directing the audit, but it is not yet a complete bidirectional traceability matrix. Source-level and independent clinical verification remain outstanding.
+**Primary source:** SG-FRS-2023 Tables A1 and A3, PDF pages 2 and 4. Age bands run from 20–34 through 75–79.
+
+**Implementation:** `src/sg-frs-calculator.js:102-107` (`getSgFrsAgeBandIndex`); `index.html` age input and age-band synchronisation orchestration.
+
+**Verification:** `tests/regression.test.mjs:429-451` and `:783-846`. The helper rejects ages below 20, above 79 and non-integer ages; exact-age transitions are checked against band selection.
+
+**Assessment:** Mapping and boundary tests are identified. A manual review of every UI entry/keyboard path is outside this automated evidence.
+
+### CLN-SGFRS-003 — Endpoint and population applicability limitation
+
+**Primary source:** SG-FRS-2023 PDF page 1, Background and Practice reminders. It estimates non-fatal myocardial infarction or coronary death in asymptomatic individuals without high-risk conditions; it is not a total ASCVD or ischaemic-stroke score. The PDF also lists CVD, FH, DM and CKD as non-applicable groups.
+
+**Implementation:** Application limitation text in `index.html`; condition exclusion and applicability logic in `src/sg-frs-applicability-resolver.js`, `src/exclusion-status-resolver.js` and `src/lipid-pathway-resolver.js`.
+
+**Verification:** `tests/regression.test.mjs:1239-1243` (“SG-FRS endpoint limitation is explicit: myocardial infarction and coronary death, not ischaemic stroke”); `:1252-1285` (“lipid pathway resolver preserves condition precedence and SG-FRS risk boundaries” and condition-specific precedence checks).
+
+**Assessment:** Endpoint disclaimer and condition-first exclusion behaviour have named test coverage. The complete exclusion logic still requires review against all current ACE Figure 1 pathways.
+
+### CLN-PATH-001 — Condition-first pathway precedence
+
+**Primary source:** ACE ACG, *Lipid management: focus on cardiovascular risk*, updated 4 August 2026. Recommendation 1, Assessment (page section headed “Assessment”): assess medical conditions conferring high/very-high risk before calculating a 10-year score (web page lines 49–64). Recommendation 2 states risk is assigned according to the highest category fulfilled (lines 68–71). The SG-FRS-2023 score sheet independently lists CVD, FH, DM and CKD as non-applicable groups (PDF page 1).
+
+**Implementation:** `src/lipid-pathway-resolver.js:6-39` (`resolveLipidPathway`); application target rendering and exclusion orchestration in `index.html).
+
+**Verification:** `tests/regression.test.mjs:1252-1285` covers pathway boundaries and precedence; `:1299-1302` checks ASCVD target branch priority over FH; `:1313-1353` covers dialysis/CKD routing and suppression of non-dialysis CrCl logic.
+
+**Assessment:** The resolver precedence is explicit and tested. This is a mapping of the implemented order, not proof that every clinical pathway or combination has been exhaustively validated.
+
+### CLN-STATIN-001 — Statin intensity classification
+
+**Primary source:** ACE ACG, *Lipid management: focus on cardiovascular risk*, Table 1 (web page lines 121–133), updated 4 August 2026. Relevant moderate-intensity doses include atorvastatin 10–20 mg, lovastatin 40–80 mg, pitavastatin 1–4 mg, pravastatin 40–80 mg, rosuvastatin 5–10 mg and simvastatin 20–40 mg. High-intensity doses include atorvastatin 40–80 mg and rosuvastatin 20–40 mg. Simvastatin 80 mg is specifically not recommended for routine initiation/use.
+
+**Implementation:** `src/statin-intensity.js:6-12` (`recommendedStatinIntensity`); `:14-23` (`getRecordedStatinIntensity`); `:25-30` (`filterStatinSwitchOptions`); `:32-37` (`resolveStatinIntensity`).
+
+**Verification:** `tests/statin-intensity.test.mjs`:
+- “pathway recommendation preserves incomplete, dialysis and intensity wording”;
+- “recorded statin intensity preserves the existing dose thresholds”;
+- “switch shortlist never drops below recorded intensity”;
+- “intensity resolution preserves documented high-intensity intolerance exception”.
+
+The broader regression suite also checks the ACE statin-intensity and treatment workflow contracts.
+
+**Audit finding STATIN-CODE-001 (non-clinical maintainability):** the `moderateThresholds` object in `src/statin-intensity.js:18-20` declares the `pitavastatin` key twice (first 2, then 1). JavaScript retains the latter value, so the effective threshold is 1 mg and is consistent with ACE Table 1. This is not currently an output defect, but the duplicate property should be removed in a separate code-maintenance change and covered by the existing 1 mg boundary assertion. No runtime change is made by this documentation audit.
+
+**Assessment:** The effective dose thresholds align with ACE Table 1 for the statins represented in this helper. This mapping does not establish that the app offers every dose/formulation in Singapore, nor does it cover product-specific renal restrictions or interactions; those require separate traceability rows.
+
+### CLN-FH-001 — DLCN scoring and clinical interpretation
+
+**Singapore primary-source context:** ACE ACG, *Lipid management: focus on cardiovascular risk*, Recommendation 4 / clinical approach for ASCVD and/or FH (updated 4 August 2026), states that LDL-C >4.9 mmol/L suggests possible FH and that clinical diagnostic criteria such as DLCN or Simon Broome may be used (web page lines 148–156). MOH Circular No. 53/2025, paragraphs 13–14, states that FH diagnosis in a pathogenic-variant carrier is made in conjunction with suggestive clinical history, examination and/or abnormal non-genetic laboratory tests; DLCN may aid diagnosis, while clinical management and assessment remain the referring physician's responsibility.
+
+**Scoring reference:** the Singapore ACE/MOH sources refer to DLCN but do not reproduce the full scoring table. The implemented point table is therefore cross-checked against the published DLCN criteria, including the EAS *Familial Hypercholesterolaemia Studies Collaboration* guideline handbook, Box 14.2, and the Oxford Academic Table 1 reproducing the adult DLCN criteria:
+- [EAS guideline handbook, Box 14.2](https://eas-society.org/wp-content/uploads/2023/01/GUIDELINES-HANDBOOK_ing_Blank.pdf) — adult DLCN point values and categories.
+- [Oxford Academic, DLCN adult criteria, Table 1](https://academic.oup.com/view-large/6487994) — family, clinical, physical, untreated LDL-C and molecular-genetic domains; highest applicable score per group; possible 3–5, probable 6–8, definite >8.
+
+**Implementation**
+- `src/dlcn.js:6-36`: `calculateDLCNScore(input)`; untreated LDL-C points, sum of the five domains, category, input validity and assessment completeness.
+- `index.html:235-269`: UI instructions and highest-applicable single-choice controls for family, clinical and physical domains; pathogenic/likely pathogenic genetic result handling; explicit VUS and negative-panel caveats.
+- `index.html:2177-2192`: `calculateDLCN()`; only documented pre-treatment LDL-C or a current result explicitly marked untreated is passed to the scorer.
+- `index.html:2217-2231`: minimum-known-score/incomplete-state display and warning that LDL-only points do not establish FH.
+- `index.html:2487-2495`: possible/probable/definite score prompts clinical assessment and pauses SG-FRS while the assessment is pending.
+
+**Verification**
+- `tests/dlcn.test.mjs`: “DLCN scorer preserves untreated LDL-C thresholds”, “DLCN scorer preserves category thresholds and genetic points”, and “DLCN scorer preserves incomplete, zero-point and invalid LDL states”.
+- `tests/regression.test.mjs:993-1025`: “DLCN family-history wording matches premature coronary or vascular disease criteria” and “DLCN LDL-C point thresholds and category boundaries are correct”.
+- `tests/regression.test.mjs:464-508`: FH referral/genetic-result caveats and FH target boundary tests.
+- `tests/regression.test.mjs:1093-1153`: FH pathway disclosure and SG-FRS pause/return behaviour.
+
+**Boundary discrepancy FH-DLCN-001 — 8.5 mmol/L LDL-C:** the EAS guideline handbook and some peer-reviewed reproductions state **≥8.5 mmol/L** for 8 points, matching the implementation and the existing 8.50 test vector. The Oxford Academic Table 1 reproduction renders the band as **>8.5 mmol/L**. ACE and MOH Singapore materials reviewed for this audit do not publish the detailed DLCN LDL band. The implementation currently assigns 8 points at exactly 8.50 mmol/L. This is a source-level boundary discrepancy requiring confirmation by an independent lipid specialist before the threshold is treated as definitively settled; do not silently change it based on one reproduction.
+
+**Assessment:** the scoring arithmetic, one-highest-score-per-domain UI and clinical interpretation caveats are mapped. The point table is not a Singapore-authored table, and the exact 8.5 mmol/L inclusivity remains an open clinical-source adjudication. A DLCN category is an assessment aid, not a clinician diagnosis.
+
+### CLN-GAC-001 — MOH GAC referral threshold versus clinical FH diagnosis and subsidy eligibility
+
+**Primary sources**
+- MOH, *Subsidies for Genetic Tests*, last updated 25 November 2026; criteria shown as current 1 December 2026. FH proband testing requires LDL-C ≥5.5 mmol/L; the page lists approved GAC sites and states the proband subsidy is once per lifetime, while cascade testing has separate criteria (web page lines 21–44).
+- MOH Circular No. 53/2025, 27 August 2025, paragraphs 9–10: only Singapore Citizens / Permanent Residents meeting LDL-C ≥5.5 mmol/L meet the index referral criterion; referral letter must state LDL-C and test date, with objective medical/laboratory report available on NEHR or attached (PDF lines 44–50).
+- The same circular, Annex A-1 footnote: historical or overseas LDL-C results ≥5.5 mmol/L may be used if well documented and included with the referral (PDF lines 225–262).
+- MOH Circular No. 53/2025, paragraphs 17–19 and the current MOH web page: subsidy eligibility is distinct from the clinical LDL referral threshold and depends on an approved referral source / applicable pathway. Do not equate a threshold alert with guaranteed subsidy.
+
+**Clinical distinction:** ACE ACG Recommendation 4 / clinical approach for ASCVD and/or FH (web page lines 148–156) says LDL-C >4.9 mmol/L suggests possible FH and supports clinical assessment with DLCN or Simon Broome. MOH Circular No. 53/2025 paragraphs 13–14 state that genetic results do not replace clinical assessment and that diagnosis/management remain the referring physician's responsibility. Thus, GAC LDL-C ≥5.5 is a programme referral threshold, not the diagnostic threshold for clinical FH and not an FH diagnosis.
+
+**Implementation**
+- `src/ldl-fh-alert-resolver.js:6-33`: `resolve(input)`; separately computes clinical severe-LDL triggers (>4.9), current GAC threshold (≥5.5), and historical threshold candidate requiring explicit verification.
+- `index.html:1415-1426`: `updateLdlFhAlert()` input capture and resolver call.
+- `index.html:1437-1456`: clinician-confirmed FH bypasses screening prompts; historical results require verification; GAC alert states LDL-C value/date and objective report requirement, distinguishes DLCN untreated LDL from GAC evidence, and warns that SC/PR and current programme eligibility must be met.
+- `index.html:2602-2603`: severe-LDL pathway distinguishes specialist referral outside GAC from the GAC ≥5.5 threshold.
+
+**Verification**
+- `tests/regression.test.mjs:464-476`: FH specialist referral, GAC and cascade-testing wording; genetic-result limitations.
+- `tests/regression.test.mjs:509-554`: “MOH GAC LDL-C threshold is inclusive at 5.5 mmol/L and historical results require verification”; tests 5.499 vs 5.5, invalid high input, current treated result, unverified historical result, verified historical result and clinical FH status messaging.
+- `tests/regression.test.mjs:993-1025`: DLCN score and category boundaries, separately from the GAC workflow.
+
+**Assessment:** the app correctly separates the ≥5.5 mmol/L GAC threshold from >4.9 mmol/L clinical FH suspicion and from the untreated LDL-C input used for DLCN scoring. It does not establish complete referral/subsidy eligibility; citizenship/residency, referral source, approved-site and current programme requirements remain clinician verification steps. The threshold alert is not a diagnosis or guarantee of subsidised testing.
+
+### CLN-ASCVD-001 — ASCVD subtype-specific LDL-C targets and escalation
+
+**Primary source:** ACE ACG, *Lipid management: focus on cardiovascular risk*, Figure 1 (enlarged PDF, “lipids page 3”, accessed 8 December 2026), linked from the current ACG page. Figure 1 specifies:
+- History of ACS (MI or unstable angina): aim for LDL-C <1.4 mmol/L (<55 mg/dL).
+- Other established ASCVD (stable IHD, ischaemic stroke, TIA, PAD, AAA, post-CABG or post-PCI): aim for LDL-C <1.8 mmol/L (<70 mg/dL), with lower targets considered according to need/tolerability.
+- Consider PCSK9 monoclonal antibody or inclisiran if LDL-C remains ≥1.8 mmol/L despite maximally tolerated statin and ezetimibe, especially post-ACS, recurrent ASCVD, polyvascular disease or FH.
+The same figure orders ASCVD above FH, DM, CKD and primary-prevention risk categories and instructs clinicians to use the highest risk-stratifying condition.
+
+**Implementation**
+- `index.html:2518-2535`: ASCVD rendering branch; requires explicit ACS or other-ASCVD subtype selection, sets <1.4 after ACS versus <1.8 for other ASCVD, and displays the ≥1.8 escalation prompt.
+- `src/lipid-pathway-resolver.js:6-39`: ASCVD is the first pathway precedence condition.
+- `index.html:2435-2517`: orchestration and resolved pathway selection before target rendering.
+
+**Verification**
+- `tests/regression.test.mjs:1275-1312`: “condition-specific pathway precedence remains ASCVD > FH > DM > CKD”; checks ASCVD precedence and the 1.4/1.8 target branch.
+- `tests/regression.test.mjs:1209-1216`: copied summary records ASCVD subtype.
+- Chromium browser smoke includes a representative ASCVD subtype scenario (see workflow browser-smoke job; not exhaustive pathway coverage).
+
+**Assessment:** the ACS/other-ASCVD split and target values match ACE Figure 1. The subtype is a clinician-entered classification; the app does not independently verify medical history or establish ASCVD.
+
+### CLN-LDL-001 — Primary-prevention risk bands, FH target modifiers and risk enhancers
+
+**Primary source:** ACE ACG Figure 1 (same enlarged PDF), with supporting recommendations:
+- High risk, SG-FRS >20%: consider LDL-C <1.8 mmol/L and maximally tolerated statin ± ezetimibe.
+- Intermediate risk, SG-FRS 10–20%: consider LDL-C <2.6 mmol/L and moderate-intensity statin.
+- Borderline risk, SG-FRS 5–<10%: consider LDL-C <3.4 mmol/L; discuss statin when risk enhancers are present.
+- Low risk, SG-FRS <5%: ideal LDL-C <3.4 mmol/L; lifestyle focus, with risk-benefit discussion if LDL-C persistently >4.1 mmol/L.
+- FH: consider LDL-C <1.8 mmol/L if age >40 or additional CV risk factors; consider <2.6 mmol/L if age ≤40 and no additional risk factors.
+- DM: consider <1.8 mmol/L with additional DM-specific risk factors; otherwise aim <2.6 mmol/L.
+- CKD: aim <2.6 mmol/L, consider lower based on need/tolerability; use moderate-intensity statin ± ezetimibe in non-dialysis patients and titrate cautiously.
+- Severe LDL-C >4.9 mmol/L without FH: consider at least moderate-intensity statin and use overall CV risk to guide LDL-C target.
+The figure defines risk enhancers as factors that inform the treatment discussion; they are not additional SG-FRS score inputs.
+
+**Implementation**
+- `src/ace-lipid-targets.js:4-11`: `getAcePrimaryPreventionTarget(risk)`; maps >20 to 1.8, ≥10 to 2.6 and lower risk bands to 3.4 mmol/L.
+- `src/ace-lipid-targets.js:13-55`: `resolveAceFhTarget(...)`; age >40 or a known additional risk factor selects <1.8; age ≤40 with all relevant risk factors assessed absent selects <2.6; unknown age/risk remains pending.
+- `index.html:2536-2561`: FH target inputs and resolver use.
+- `index.html:2562-2584`: DM and CKD target branches.
+- `index.html:2585-2603`: severe-LDL-without-established-FH branch and primary-prevention target assignment.
+- `index.html:2435-2517`: condition-first resolver ensures a higher-risk clinical condition takes precedence over SG-FRS risk bands.
+
+**Verification**
+- `tests/regression.test.mjs:750-763`: “ACE primary-prevention LDL-C targets follow SG-FRS risk bands at exact boundaries”; checks 4.99, 5, 9.99, 10, 20, 20.01, null and invalid risk.
+- `tests/regression.test.mjs:764-782`: “ACE Box A enhancers affect borderline treatment discussion but never alter the SG-FRS score”; verifies the enhancer inputs do not enter the numerical score and affect only the borderline treatment discussion.
+- `tests/regression.test.mjs:478-508`: “ACE FH target resolver covers exact age and additional-risk boundaries without assuming unassessed risk is absent”.
+- `tests/regression.test.mjs:1275-1312`: verifies ASCVD, DM and CKD precedence and selected DM/CKD target branches.
+- Browser smoke exercises representative selected pathways; it is not exhaustive clinical pathway validation.
+
+**Assessment:** encoded primary-prevention and FH target boundaries match the current ACE Figure 1 values inspected. Risk enhancers are kept outside the numerical SG-FRS calculation. DM/CKD branch tests establish selected target values and precedence, but do not independently verify every DM complication or CKD phenotype. Dialysis remains a separate individualisation pathway and is not represented as routine non-dialysis statin initiation.
+
+### CLN-TG-001 — Triglyceride classification and clinical action thresholds
+
+**Primary source:** ACE ACG, *Lipid management: focus on cardiovascular risk*, Recommendation 8 and “Managing pancreatitis risk” (current page last updated 4 August 2026):
+- Elevated TG is >1.7 mmol/L.
+- Consider fibrates at TG levels **exceeding 4.5 mmol/L** after assessing and managing lifestyle and secondary causes.
+- Severe TG elevation at **10 mmol/L and above** generally warrants specialist assessment and management.
+- Prior pancreatitis is a recurrence-risk factor even when TG is more modest.
+- When combining a fibrate with a statin, fenofibrate is preferred over gemfibrozil; monitor liver function. Fibrates have not demonstrated significant additional CV risk reduction in patients already optimised on statins.
+
+**Implementation**
+- `src/triglyceride-assessment.js:6-16`: `classifyTriglycerideValue(value)`; ≤1.7 normal, >1.7 to 4.5 elevated, >4.5 to <10 high, and ≥10 severe.
+- `src/triglyceride-decision-router.js:6-32`: `resolveTriglycerideDecision(input)`; high-TG secondary-cause review and fibrate decision gates; severe category routes to specialist-assessment wording rather than the routine high-TG fibrate-choice stage.
+- `index.html:654-659`: prior pancreatitis/statin inputs, secondary-cause reminder, ≥10 specialist warning and formulation non-interchangeability warning.
+- `index.html` `updateTriglycerideDecision()`: clinical copy, secondary-cause review, fibrate selection and renal safety messaging.
+
+**Verification**
+- `tests/regression.test.mjs:359-390`: TG module loading and decision-router stage/renal gate assertions.
+- `tests/regression.test.mjs:392-410`: “Triglyceride classification preserves exact input and clinical threshold boundaries”; includes 1.7, 4.5, just above 4.5, just below 10 and exactly 10.
+- `tests/regression.test.mjs:615-635`: “ACE triglyceride decision boundaries are correct immediately below, at and above thresholds”; confirms no fibrate solely for CV risk at 4.5, higher pancreatitis-priority pathway above 4.5, and specialist assessment at 10.
+- `tests/crcl-context-resolver.test.mjs`: verifies CrCl context only appears for a valid TG/fibrate/secondary-review workflow and is suppressed for dialysis.
+
+**Assessment:** numerical categories and the two action thresholds match ACE Recommendation 8 and the pancreatitis-risk section. The 4.5 mmol/L threshold is strictly exceeded (4.5 itself remains in the elevated category); 10 mmol/L is inclusive for severe TG. The app is a prompt for clinician review, not a standalone pancreatitis risk calculator.
+
+### CLN-TG-002 — Fenofibrate selection, formulation-specific dosing and renal safeguards
+
+**Primary sources**
+- ACE ACG Supplement 1, *Lipid-lowering medications in Singapore*, Table 2, PDF page 15 (current ACG supplementary PDF accessed 8 December 2026): fenofibrate formulations are multiple; capsule dosing varies by product; at CrCl 30–59 mL/min, start with a 100 mg standard capsule if available; if no low-dose formulation is available, fenofibrate is not recommended; CrCl <30 mL/min is contraindicated. The supplement explicitly excludes dialysis dose adjustment from its renal table and directs clinicians to product inserts for full information.
+- ACE ACG Recommendation 8, lines 241–267: secondary causes should be addressed; fenofibrate is preferred over gemfibrozil with statins; liver monitoring is required; product-specific dosing must be checked.
+- Singapore NDF product information, accessed 8 December 2026:
+  - [Trolate 100 mg capsule](https://www.ndf.gov.sg/about-drugs/product-information/sin16947p/) — last updated 9 October 2026; initial dose 100 mg three times daily with meals or 300 mg/day as a single dose; severe CKD and other listed contraindications.
+  - [Trolate 300 mg capsule](https://www.ndf.gov.sg/about-drugs/product-information/sin16946p/) — last updated 16 September 2026; same general dosing text; severe CKD and other listed contraindications.
+  - [EP-Feno 145 mg nanoparticle tablet](https://www.ndf.gov.sg/about-drugs/product-information/sin16155p/) — last updated 9 October 2026; one 145 mg tablet daily; CrCl 30–59 requires low-dose 100 mg standard or 67 mg micronised capsule if available, otherwise not recommended; CrCl <30 contraindicated.
+  - [Lipanthyl Penta 145 mg tablet](https://www.ndf.gov.sg/about-drugs/product-information/sin13615p/) — last updated 20 November 2026; corresponding 145 mg once-daily and renal wording; also lists peanut/arachis-oil or soybean-lecithin allergy as a product-specific contraindication.
+  
+**Implementation**
+- `src/triglyceride-decision-router.js:6-32`: routes high TG through secondary review, fibrate decision, optional CrCl assessment and renal band.
+- `index.html:659`: formulation non-interchangeability and summary renal caveat.
+- `index.html:1620-1724`: `updateTriglycerideDecision()` renders product-specific contraindication checks, Trolate dosing, CrCl <30 contraindication, CrCl 30–59 low-dose formulation advice and CrCl ≥60 formulation options.
+- `src/crcl-context-resolver.js`: TG CrCl context is shown only when the TG value is valid, fibrate is selected and secondary-cause review is complete; dialysis suppresses the ordinary CrCl context.
+- `src/cockcroft-gault.js`: CrCl arithmetic; separate renal audit row remains open.
+
+**Verification**
+- `tests/regression.test.mjs:636-694`: “fenofibrate renal guidance respects CrCl 30 and 60 boundaries without a CrCl hard gate”; checks no-CrCl state, <30 contraindication, 30 and 59.999 low-dose guidance, ≥60 product information, statin co-administration monitoring, and that application state—not a stale edited DOM field—controls the renal result.
+- `tests/crcl-context-resolver.test.mjs`: TG CrCl context eligibility, priority and dialysis suppression.
+- `tests/regression.test.mjs:615-635`: threshold/action boundary tests.
+
+**Assessment and limitations**
+- The app's renal gates align with ACE's CrCl <30 and 30–59 bands, and it does not hard-block the overall TG pathway merely because CrCl is unassessed.
+- Trolate 100 mg and Trolate 300 mg are separate standard-capsule strengths; EP-Feno and Lipanthyl Penta 145 mg are nanoparticle tablets. Their dosing instructions must not be treated as interchangeable.
+- The ACE supplement explicitly excludes dialysis adjustment from its table. The app suppresses non-dialysis CrCl bands for dialysis; it must not be read as establishing a safe dialysis fenofibrate dose.
+- NDF product information identifies severe CKD as a contraindication, not dialysis as a separately worded blanket contraindication. The clinical implication for dialysis therefore remains individual specialist assessment; do not claim that the cited inserts expressly name dialysis.
+- Product information and the ACE supplement do not create a single universal fenofibrate dosing regimen. The exact stocked formulation and local formulary must be checked before prescribing.
+
+### CLN-RENAL-001 — Cockcroft–Gault CrCl calculation and contextual use
+
+**Primary method reference:** Cockcroft DW, Gault MH. *Prediction of creatinine clearance from serum creatinine*. Nephron. 1976;16(1):31–41. The conventional equation is `[(140 − age) × weight (kg)] / [72 × SCr (mg/dL)]`, multiplied by 0.85 for female sex. The SI conversion is mathematically equivalent to using SCr in µmol/L (factor 88.4/72, approximately 1.23 for males and 1.05 for females).
+
+**Implementation**
+- `src/cockcroft-gault.js:4-75`: exact decimal-to-rational conversion, integer boundary comparison, CrCl band selection and `calculateCockcroftGault(input)`; supports SCr in µmol/L or mg/dL and returns the exact fraction plus numeric value/band.
+- `index.html:624-648`: entered body weight, serum creatinine units, optional height/BMI prompt and explicit warning that actual/ideal/adjusted body weight is not automatically selected.
+- `src/crcl-context-resolver.js:5-43`: context priority (proposed statin, current statin, then TG/fibrate); dialysis suppresses non-dialysis CrCl context.
+- `index.html:2700-2704`: dialysis-specific display explicitly avoids applying non-dialysis CrCl thresholds.
+
+**Verification**
+- `tests/regression.test.mjs:224-247`: module load, exact rational calculation, SI conversion and boundary tests.
+- `tests/regression.test.mjs:1026-1082`: “Cockcroft-Gault calculation matches the published equation and SI conversion” and “Cockcroft-Gault renal bands classify exact 30 and 60 boundaries correctly”.
+- `tests/crcl-context-resolver.test.mjs`: proposed/current/TG context priority, dialysis suppression, missing CrCl and exact context-key behaviour.
+- `tests/regression.test.mjs:1330-1353`: dialysis suppression of non-dialysis CrCl prompts and rosuvastatin logic.
+
+**Limitations:** the calculator uses the entered body weight without automatically choosing actual, ideal or adjusted weight. The UI states this explicitly. Cockcroft–Gault is an estimate and the app does not independently validate the laboratory result or determine the correct weight scalar in obesity, oedema, ascites or fluid overload.
+
+### CLN-RENAL-002 — Rosuvastatin renal and Asian dosing
+
+**Primary sources**
+- ACE ACG Supplement 1, Table 2, PDF page 15: Asian initial dose 5 mg/day; maintenance up to 20 mg/day; CrCl <60 mL/min, doses above 20 mg/day should not be used; CrCl <30 mL/min, contraindicated.
+- Singapore NDF, [Rosuvor 20 mg product information](https://www.ndf.gov.sg/about-drugs/product-information/sin16836p/), last updated 9 October 2026: Asian initial dose 5 mg/day; doses above 20 mg are not generally recommended and require close specialist supervision if used; severe renal impairment is contraindicated, with the contraindication section specifying CrCl <30 mL/min.
+
+**Implementation**
+- `src/rosuvastatin-renal.js:4-66`: `evaluateRosuvastatinRenal(crcl, exactBand)`; pending, invalid, <30 contraindication, 30–59 maximum 20 mg and ≥60 Asian dosing guidance.
+- `src/statin-renal-dose-selector.js:6-31`: suppresses rosuvastatin dose options when a valid non-dialysis CrCl band is <30 and filters doses >20 mg in the 30–59 band.
+- `index.html:1212-1216`, `:1366`, `:2700-2704`: dialysis and high-dose caution messages.
+
+**Verification**
+- `tests/rosuvastatin-renal.test.mjs`: “rosuvastatin renal guidance preserves unassessed and invalid CrCl states”, “preserves <30 contraindication and 30–59 maximum 20 mg/day”, “preserves ≥60 and Asian dosing information”, and exact-band display tests.
+- `tests/regression.test.mjs:1084-1092`: exact CrCl boundary behaviour.
+- `tests/regression.test.mjs:1930-1962`: dose shortlist and treatment warning behaviour at renal boundaries.
+- `tests/regression.test.mjs:2100-2163`: selected-dose Asian and renal warnings.
+
+**Open clinical-source issue RENAL-DIALYSIS-ROSU-001:** ACE Supplement 1 footnotes exclude dialysis dose adjustment from its renal table, and the app therefore suppresses non-dialysis Cockcroft–Gault bands when dialysis is selected. However, the cited NDF Rosuvor product information separately contraindicates severe renal impairment at CrCl <30 mL/min and does not provide a dialysis-specific exception in the extracted text. The current app's dialysis messaging says not to infer a contraindication from calculated CrCl and leaves dose selection to specialist review. This is not sufficient evidence to claim rosuvastatin is suitable in dialysis. The exact product-label interpretation and whether rosuvastatin dose options should be hidden in dialysis require explicit renal/pharmacy/clinical adjudication before release. Do not resolve this conflict by treating the ACE table footnote as overriding the product contraindication.
+
+### CLN-RENAL-003 — Pitavastatin renal dosing
+
+**Primary sources**
+- ACE ACG Supplement 1, Table 2, PDF page 15: CrCl 15–60 mL/min, initial 1 mg daily, up to 2 mg daily.
+- Singapore NDF, [Livalo 4 mg product information](https://www.ndf.gov.sg/about-drugs/product-information/sin15860p/), last updated 20 November 2026: for moderate/severe renal impairment by GFR 30–59 and 15–29 mL/min/1.73 m², and ESRD receiving haemodialysis, starting dose 1 mg daily and maximum 2 mg daily. The product uses GFR categories, not the CrCl categories in the ACE supplement.
+
+**Implementation**
+- `src/pitavastatin-renal.js:4-41`: exact CrCl decimal banding at <15, 15–60 inclusive and >60; dose option sets.
+- `src/statin-renal-dose-selector.js:11-18`: dialysis dose options are limited to ≤2 mg.
+- `index.html:1158-1162`, `:1234-1241`, `:1269-1270`, `:1307-1319`, `:1383-1392`: distinguishes CrCl 15–60 from CrCl <15 and explicitly warns not to infer eGFR from CrCl; dialysis messages use Livalo product information.
+
+**Verification**
+- `tests/pitavastatin-renal.test.mjs`: exact decimal boundary, dose-option and invalid/unassessed tests.
+- `tests/regression.test.mjs:2213-2220`: “pitavastatin guidance distinguishes ACE CrCl bands from Livalo GFR dosing” and “pitavastatin haemodialysis options follow the current Singapore Livalo product information”.
+- `tests/regression.test.mjs:306-316`: statin renal selector and dialysis dose gates.
+
+**Open clinical-source issue RENAL-PITAVA-001:** CrCl <15 mL/min is outside the ACE CrCl dosing band, while the Singapore Livalo insert uses GFR 15–29 and haemodialysis categories. The app deliberately does not convert CrCl into eGFR and currently leaves ordinary pitavastatin dose options available with a product-specific review warning. This is transparent but does not establish a safe dose for a patient with CrCl <15 mL/min who is not on haemodialysis. Independent renal/pharmacy review is required before treating the available options as a clinical recommendation.
+
+### CLN-RENAL-004 — Dialysis-specific suppression of non-dialysis renal prompts
+
+**Primary source:** ACE ACG Recommendation 5, clinical approach for DM/CKD (current page last updated 4 August 2026): benefits of initiating statins have not been demonstrated in dialysis-dependent patients; non-dialysis CKD recommendations should not be mechanically transferred to dialysis. ACE Supplement 1 footnote states dialysis renal-dose adjustment is excluded from its table.
+
+**Implementation:** `src/crcl-context-resolver.js:5-43`; `src/statin-renal-dose-selector.js:6-31`; dialysis-dependent UI and treatment logic in `index.html:1212-1216`, `:1269-1270`, `:2700-2704`.
+
+**Verification:** `tests/crcl-context-resolver.test.mjs` (“dialysis suppresses all CrCl calculator contexts and current-regimen summary”); `tests/regression.test.mjs:1330-1353` (“dialysis suppresses non-dialysis CrCl prompts and rosuvastatin contraindication logic”) and `:2166-2208` (“dialysis-dependent statin dose review does not apply non-dialysis CrCl bands”).
+
+**Assessment:** suppressing the non-dialysis calculator context is consistent with the app's intended workflow and ACE's exclusion of dialysis from the table. It does not establish that any specific statin is safe or appropriate in dialysis; product-specific contraindications and specialist judgement remain controlling.
+
+## 3. Remaining clinical requirements — not yet source-audited
+
+The following entries remain inventory-level mappings only. They must not be represented as fully verified until each has an exact current source section, implementation branch/function, named test and boundary vector reviewed:
+
+| Requirement ID | Topic | Known implementation / tests | Outstanding audit work |
+|---|---|---|---|
+| CLN-FH-001 | DLCN untreated LDL-C points and categories | `src/dlcn.js`; `tests/dlcn.test.mjs`; regression lines 993–1025 | Verify the accepted DLCN source and exact scoring domains/thresholds; inspect UI interpretation |
+| CLN-FH-002 | Possible/suspected versus clinician-confirmed FH | FH state/disclosure/exclusion modules; regression lines 464–508, 1093–1153 | ACE/MOH wording, referral rules, and all override states |
+| CLN-GAC-001 | MOH GAC subsidy eligibility | GAC workflow in `index.html`; regression lines 509–554 | Current MOH criteria, report requirements, historic LDL verification and subsidy wording |
+| CLN-ASCVD-001 | ACS versus other ASCVD targets | ASCVD rendering branch in `index.html`; regression lines 1299–1302 | Exact Figure 1/target source image and all target qualifiers |
+| CLN-LDL-001 | Primary-prevention and FH LDL-C targets | `src/ace-lipid-targets.js`; regression lines 478–508, 750–782 | Map each risk band and FH risk modifier to the exact current ACE figure/table |
+| CLN-STATIN-002 | Selected interaction prompts | `src/statin-interactions.js`; regression suite | Match each prompt to ACE Supplement 1 and local product information; preserve limited-checker disclaimer |
+| CLN-RENAL-001 | Cockcroft–Gault CrCl | `src/cockcroft-gault.js`; regression lines 1026–1083 | Verify equation, unit conversion, sex coefficient, weight convention and boundary vectors against source |
+| CLN-RENAL-002 | Rosuvastatin renal/Asian dosing | `src/rosuvastatin-renal.js`; `tests/rosuvastatin-renal.test.mjs`; regression lines 1084–1092 | ACE supplement and current Singapore product information, including all dose limits |
+| CLN-RENAL-003 | Pitavastatin renal dosing | `src/pitavastatin-renal.js`; `tests/pitavastatin-renal.test.mjs` | Reconcile ACE renal supplement and local product information at every CrCl boundary |
+| CLN-DIALYSIS-001 | Dialysis-specific pathway | `src/dialysis-ckd-state.js`, renal selectors and regression lines 1313–1353 | Separate ACE dialysis evidence from product-specific contraindications; independent renal/pharmacist review |
+| CLN-TG-001 | TG classification and referral thresholds | `src/triglyceride-assessment.js`; regression lines 392–410, 615–635 | Map ACE Recommendation 8 and distinguish >4.5 from ≥10 mmol/L wording and local referral threshold |
+| CLN-TG-002 | Fibrate selection and renal safeguards | `src/triglyceride-decision-router.js`; regression lines 366–390, 636–694 | Product-specific NDF formulation, dose, contraindication and renal adjustment review |
+
+## 4. Change-impact and completion rules
+
+For each remaining row, record the exact source title, issuing body, version/date, access date, section/table/figure, exact threshold and qualifier, implementation function/branch, named test and boundary vectors, discrepancy disposition, and independent reviewer disposition where applicable.
+
+When a source or clinical rule changes, identify all affected requirements, code, tests, hazards, UI wording and release records. If no impact is found, record the rationale. Refresh source line numbers whenever implementation files change.
+
+## 5. Overall conclusion
+
+Phase 1 provides detailed source-to-code-to-test traceability for the SG-FRS scoring tables and endpoint, pathway precedence, and statin-intensity classification. Other rows remain explicitly incomplete. No independent clinician or pharmacist sign-off, formal clinical validation, regulatory conformity or clinical deployment approval is claimed.
