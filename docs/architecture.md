@@ -6,11 +6,12 @@
 
 ## 1. System overview
 
-The application is a static progressive web app (PWA). Its core is a single-page `index.html` containing the markup, styles and client-side JavaScript. Supporting files provide the web-app manifest, service worker, icons, privacy notice and static documentation.
+The application is a static progressive web app (PWA). Its core is a single-page `index.html` containing the markup, styles, application state, DOM orchestration and client-side rendering. Pure calculation and decision helpers are loaded from `src/` as classic scripts and exposed through narrow global APIs. Supporting files provide the web-app manifest, service worker, icons, privacy notice and static documentation.
 
 | Component | Responsibility |
 |---|---|
-| `index.html` | UI, clinical state, calculations, validation, progressive disclosure and summary actions |
+| `index.html` | UI, clinical state, DOM input collection, validation, progressive disclosure, pathway-specific presentation and summary actions |
+| `src/*.js` | Pure calculation / decision helpers: SG-FRS, DLCN, renal calculations and dose rules, statin interactions / intensity, ACE targets, TG classification, FH disclosure, theme resolution, number formatting and lipid pathway precedence |
 | `manifest.json` | Installable PWA metadata and icon declarations |
 | `sw.js` | App-shell refresh, offline fallback, static-asset caching and connectivity status |
 | `icon*.svg`, generated PNGs and favicons | Browser, installed-app and share-preview artwork |
@@ -58,7 +59,7 @@ Accessibility-related implementation includes labelled workflow navigation, form
 
 ## 5. PWA and caching
 
-The service worker uses cache **`sg-frs-2023-v40`**.
+The service worker uses cache **`sg-frs-2023-v54`**.
 
 - Network-first handling is used for app-shell navigation and `index.html`.
 - A successful network response refreshes both root and index cache entries.
@@ -74,7 +75,7 @@ The `?v=1.9.11` query on icon and manifest assets is an asset-revision marker, s
 The app uses:
 - **GitHub Pages** for static hosting.
 - **Cloudflare Web Analytics** for aggregate site measurement; no calculator values or generated recommendations are configured as analytics events.
-- **QRServer (`api.qrserver.com`)** when the Share dialog requests a QR image. The request contains only the public application URL, not patient inputs or summaries.
+- The Share dialog renders its QR code locally as inline SVG; it does not send patient inputs or summaries to a QR service.
 - Browser / operating-system clipboard and native-share APIs after explicit user action.
 
 Treat all user-entered values as untrusted input. Validation occurs before clinical calculations. Do not enter identifiable patient information. See [privacy and security](./privacy-security.md).
@@ -94,4 +95,4 @@ Release tags and the published GitHub Release must point to the same commit that
 
 ## 8. Modularisation roadmap
 
-The current application remains a single-page static implementation. A staged refactor is planned to separate static score data, pure clinical calculations, pathway decisions, state transitions and UI rendering. This is intentionally incremental: clinical behaviour must remain unchanged during extraction, with characterization tests and output parity required at each step. See [modularisation plan](./modularisation-plan.md).
+The current application remains a single-page static implementation. A staged refactor is underway to separate static score data, pure clinical calculations, pathway decisions, state transitions and UI rendering. The SG-FRS, DLCN, renal, statin, ACE-target, TG-classification, FH-disclosure, theme, clinical-number-formatting and initial lipid-pathway-precedence helpers are external modules. LDL target selection, remaining TG/renal treatment decisions, most state transitions and UI rendering are still coordinated by the inline application script. This is intentionally incremental: clinical behaviour must remain unchanged during extraction, with characterization tests and output parity required at each step. See [modularisation plan](./modularisation-plan.md).

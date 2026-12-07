@@ -65,6 +65,7 @@ const statinIntensityModule = readFileSync(path.join(root, "src/statin-intensity
 const aceLipidTargetsModule = readFileSync(path.join(root, "src/ace-lipid-targets.js"), "utf8");
 const triglycerideAssessmentModule = readFileSync(path.join(root, "src/triglyceride-assessment.js"), "utf8");
 const fhDisclosureStateModule = readFileSync(path.join(root, "src/fh-disclosure-state.js"), "utf8");
+const lipidPathwayResolverModule = readFileSync(path.join(root, "src/lipid-pathway-resolver.js"), "utf8");
 const clinicalNumberFormattingModule = readFileSync(path.join(root, "src/clinical-number-formatting.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
@@ -137,7 +138,9 @@ function loadFunctions(names, globals = {}) {
   vm.runInContext(triglycerideAssessmentModule, triglycerideAssessmentContext);
   const fhDisclosureStateContext = vm.createContext({});
   vm.runInContext(fhDisclosureStateModule, fhDisclosureStateContext);
-  const context = vm.createContext({ SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ClinicalNumberFormatting: (() => { const c = vm.createContext({}); vm.runInContext(clinicalNumberFormattingModule, c); return c.ClinicalNumberFormatting; })(), StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
+  const lipidPathwayResolverContext = vm.createContext({});
+  vm.runInContext(lipidPathwayResolverModule, lipidPathwayResolverContext);
+  const context = vm.createContext({ SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, LipidPathwayResolver: lipidPathwayResolverContext.LipidPathwayResolver, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ClinicalNumberFormatting: (() => { const c = vm.createContext({}); vm.runInContext(clinicalNumberFormattingModule, c); return c.ClinicalNumberFormatting; })(), StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
   const declarations = ordered.map(extractFunction).join("\n");
   const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
@@ -302,9 +305,9 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v53"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v54"'));
   assert.ok(sw.includes('"./index.html", "./src/sg-frs-calculator.js"'));
-  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/fh-disclosure-state.js", "./src/theme-appearance.js", "./src/clinical-number-formatting.js", "./manifest.json'));
+  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/fh-disclosure-state.js", "./src/lipid-pathway-resolver.js", "./src/theme-appearance.js", "./src/clinical-number-formatting.js", "./manifest.json'));
 });
 
 test("FH pathway explains specialist referral, GAC genetic-testing criteria and cascade testing", () => {
@@ -1087,20 +1090,52 @@ test("SG-FRS endpoint limitation is explicit: myocardial infarction and coronary
   assert.match(html, /Assess stroke-specific risk factors separately/);
 });
 
+test("lipid pathway resolver module is loaded and cached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/lipid-pathway-resolver.js"') < html.indexOf("function renderUnsafe"));
+  assert.match(lipidPathwayResolverModule, /root\.LipidPathwayResolver = Object\.freeze/);
+  assert.ok(sw.includes('"./src/lipid-pathway-resolver.js"'));
+  assert.ok(sw.indexOf('const STATIC_ASSET_URLS') < sw.indexOf('"./src/lipid-pathway-resolver.js"', sw.indexOf('const STATIC_ASSET_URLS')));
+});
+
+test("lipid pathway resolver preserves condition precedence and SG-FRS risk boundaries", () => {
+  const context = vm.createContext({});
+  vm.runInContext(lipidPathwayResolverModule, context);
+  const resolve = context.LipidPathwayResolver.resolveLipidPathway;
+  const base = { scoreReady: true, numericRisk: 4.9 };
+  const route = (overrides = {}) => resolve({ ...base, ...overrides }).pathway;
+  assert.equal(route({ ascvd: true, fh: true, dm: true, ckd: true }), "ASCVD");
+  assert.equal(route({ fh: true, fhAssessmentPending: true, dm: true, ckd: true }), "Possible / suspected FH");
+  assert.equal(route({ fh: true, fhAssessmentPending: false, dm: true, ckd: true }), "FH");
+  assert.equal(route({ dm: true, ckd: true }), "DM");
+  assert.equal(route({ ckd: true, severeLdl: true }), "CKD");
+  assert.equal(route({ severeLdl: true, numericRisk: 25 }), "LDL-C >4.9");
+  assert.equal(route({ scoreReady: false, severeLdl: false }), "Incomplete");
+  assert.equal(route({ numericRisk: 20.01 }), "SG-FRS >20%");
+  assert.equal(route({ numericRisk: 20 }), "SG-FRS 10–20%");
+  assert.equal(route({ numericRisk: 10 }), "SG-FRS 10–20%");
+  assert.equal(route({ numericRisk: 9.99 }), "SG-FRS 5–<10%");
+  assert.equal(route({ numericRisk: 5 }), "SG-FRS 5–<10%");
+  assert.equal(route({ numericRisk: 4.99 }), "SG-FRS <5%");
+  assert.equal(resolve({ ...base, ascvd: true }).recommendationReady, true);
+  assert.equal(resolve({ scoreReady: false, numericRisk: null }).recommendationReady, false);
+});
+
 test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () => {
   const start = inlineScript.indexOf("function renderUnsafe()");
   const end = inlineScript.indexOf("function render()", start);
   const renderSource = inlineScript.slice(start, end);
   const conditions = [
-    "if (state.excl.ascvd)", "else if (isFH)",
-    "else if (state.excl.dm)", "else if (ckdPathway)"
+    'if (pathway === "ASCVD")', 'else if (pathway === "FH" || pathway === "Possible / suspected FH")',
+    'else if (pathway === "DM")', 'else if (pathway === "CKD")'
   ].map((condition) => renderSource.indexOf(condition));
   assert.ok(conditions.every((index) => index >= 0));
   assert.deepEqual([...conditions].sort((a, b) => a - b), conditions);
+  assert.match(renderSource, /LipidPathwayResolver\.resolveLipidPathway\(/);
+  assert.match(renderSource, /const recommendationReady = pathwayResolution\.recommendationReady/);
   assert.match(inlineScript, /function isSgFrsNotApplicable[\s\S]*?state\.excl\.ascvd \|\| confirmedFH \|\| fhAssessmentPending \|\| state\.excl\.dm \|\| state\.excl\.ckd/);
   assert.match(inlineScript, /const isFH = Boolean\(state\.excl\.fh \|\| \(possibleOrHigherFH && fhStatusForRouting !== "not-diagnosed"\)\)/);
   assert.match(inlineScript, /setSectionInteractiveHidden\(fhRiskAssessment, !fhPathwayActive \|\| ageMakesAdditionalRiskAssessmentUnnecessary\)/);
-  assert.match(inlineScript, /pathway = fhAssessmentPending \? "Possible \/ suspected FH" : "FH"/);
+  assert.match(lipidPathwayResolverModule, /input\.fhAssessmentPending \? "Possible \/ suspected FH" : "FH"/);
   assert.match(inlineScript, /FH review: \$\{dlcn\.category\}/);
   assert.match(inlineScript, /FH assessment pathway:[\s\S]*?This score does not itself confirm FH/);
   assert.match(inlineScript, /function updatePrimaryMedicationActionHighlight/);
@@ -1108,16 +1143,16 @@ test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () =
   assert.match(html, /\.next-action-highlight/);
   assert.match(inlineScript, /MOH Healthier SG advises offering treatment to patients with possible, probable or definite FH/);
   assert.match(html, /genetic confirmation is not required/);
-  const ascvdBranch = renderSource.slice(renderSource.indexOf("if (state.excl.ascvd)"), renderSource.indexOf("} else if (isFH)"));
+  const ascvdBranch = renderSource.slice(renderSource.indexOf('if (pathway === "ASCVD")'), renderSource.indexOf('} else if (pathway === "FH"'));
   assert.match(ascvdBranch, /const acs = document\.getElementById\("ascvdAcs"\)\.checked/);
   assert.match(ascvdBranch, /targetMmol = acs \? 1\.4 : 1\.8/);
   assert.match(ascvdBranch, /ACE target: < 1\.4 mmol\/L \(< 55 mg\/dL\) after ACS/);
-  assert.ok(renderSource.indexOf("if (state.excl.ascvd)") < renderSource.indexOf("} else if (isFH)"), "ASCVD must win when ASCVD and FH are both selected");
-  const dmBranch = renderSource.slice(renderSource.indexOf("} else if (state.excl.dm)"), renderSource.indexOf("} else if (ckdPathway)"));
+  assert.ok(renderSource.indexOf('if (pathway === "ASCVD")') < renderSource.indexOf('} else if (pathway === "FH"'), "ASCVD must win when ASCVD and FH are both selected");
+  const dmBranch = renderSource.slice(renderSource.indexOf('} else if (pathway === "DM")'), renderSource.indexOf('} else if (pathway === "CKD")'));
   assert.match(dmBranch, /const dmComplicated = document\.getElementById\("dmAdditionalRisk"\)\.checked \|\| ckdPathway/);
   assert.match(dmBranch, /targetMmol = dmComplicated \? 1\.8 : 2\.6/);
   assert.match(dmBranch, /treatmentPill = dmComplicated \? "Maximally tolerated" : "At least moderate"/);
-  const ckdBranch = renderSource.slice(renderSource.indexOf("} else if (ckdPathway)"), renderSource.indexOf("} else if (isSevereLdl)"));
+  const ckdBranch = renderSource.slice(renderSource.indexOf('} else if (pathway === "CKD")'), renderSource.indexOf('} else if (pathway === "LDL-C >4.9")'));
   assert.match(ckdBranch, /targetMmol = 2\.6/);
   assert.match(ckdBranch, /treatmentPill = "Moderate intensity"/);
   assert.match(ckdBranch, /Individualise \(dialysis\)/);
@@ -1133,10 +1168,10 @@ test("dialysis status is treated as CKD for pathway routing and FH/DM risk asses
   assert.match(exclusionSource, /const dialysisDependent = Boolean\(document\.getElementById\("ckdDialysis"\)\?\.checked\)/);
   assert.match(exclusionSource, /const ckdPathway = Boolean\(state\.excl\.ckd \|\| dialysisDependent\)/);
   assert.match(exclusionSource, /if \(ckdPathway\) activeExcls\.push\("CKD"\)/);
-  assert.match(renderSource, /else if \(ckdPathway\)/);
+  assert.match(renderSource, /else if \(pathway === "CKD"\)/);
   assert.match(renderSource, /const dmComplicated = document\.getElementById\("dmAdditionalRisk"\)\.checked \|\| ckdPathway/);
   assert.match(renderSource, /const hasAdditionalRisk = dmPresent \|\| ckdPresent \|\| fhSmoking === "yes"/);
-  assert.match(renderSource, /const recommendationReady = Boolean\(state\.excl\.ascvd \|\| isFH \|\| state\.excl\.dm \|\| ckdPathway/);
+  assert.match(renderSource, /const recommendationReady = pathwayResolution\.recommendationReady/);
   assert.match(renderSource, /if \(dialysisDependent\) \{[\s\S]*?if \(pathway === "CKD"\)[\s\S]*?targetMmol = null/);
 });
 
@@ -1227,8 +1262,8 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.ok(privacyHtml.includes('inline QR code embedded in the app'));
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v1.9.4'));
-  assert.ok(sw.includes('Service worker version: v53'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v53"'));
+  assert.ok(sw.includes('Service worker version: v54'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v54"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -2354,7 +2389,7 @@ test("ASCVD requires an explicit ACS versus other-ASCVD subtype before assigning
   assert.match(inlineScript, /if \(!acs && !otherAscvd\)[\s\S]*?targetMmol = null;[\s\S]*?treatmentPill = "Incomplete"/);
   assert.match(inlineScript, /targetMmol = acs \? 1\.4 : 1\.8/);
   assert.match(inlineScript, /if \(id === "exclAscvd" && !e\.target\.checked\)[\s\S]*?ascvdOther/);
-  assert.match(inlineScript, /recommendationReady = Boolean[\s\S]*?scoreReady/);
+  assert.match(inlineScript, /const recommendationReady = pathwayResolution\.recommendationReady/);
   assert.match(html, /id="rxCard" hidden/);
 });
 
@@ -2415,7 +2450,7 @@ test("CrCl BMI prompt flags obesity without silently choosing a weight scalar", 
 
 test("recommendation card is withheld until a valid risk or condition-specific pathway exists", () => {
   assert.match(html, /id="rxCard" hidden/);
-  assert.match(inlineScript, /recommendationReady = Boolean\(state\.excl\.ascvd \|\| isFH \|\| state\.excl\.dm \|\| ckdPathway \|\| isSevereLdl \|\| scoreReady\)/);
+  assert.match(inlineScript, /const recommendationReady = pathwayResolution\.recommendationReady/);
   assert.match(inlineScript, /document\.getElementById\("rxCard"\)\.hidden = !recommendationReady/);
 });
 
@@ -3266,9 +3301,10 @@ test("treatment dose selection is cleared when a rebuilt option list no longer c
 
 test("confirmed FH selection resolves pathway state before branching and preserves the viewport", () => {
   const pendingDeclaration = inlineScript.indexOf("const fhAssessmentPending = isFhAssessmentPending(possibleOrHigherFH);");
-  const fhBranch = inlineScript.indexOf("} else if (isFH) {");
-  assert.ok(pendingDeclaration >= 0 && pendingDeclaration < fhBranch,
-    "fhAssessmentPending must be initialised before the confirmed/suspected FH branch reads it");
+  const resolverCall = inlineScript.indexOf("const pathwayResolution = LipidPathwayResolver.resolveLipidPathway(");
+  const fhBranch = inlineScript.indexOf('} else if (pathway === "FH"');
+  assert.ok(pendingDeclaration >= 0 && pendingDeclaration < resolverCall && resolverCall < fhBranch,
+    "FH assessment state must be resolved before the pure pathway resolver selects the FH branch");
   assert.match(inlineScript, /function renderPreservingViewport\(anchor\)[\s\S]*?window\.scrollBy\(\{ top: delta, left: 0, behavior: "instant" \}\)/);
   assert.match(inlineScript, /renderPreservingViewport\(anchor\)/);
   assert.match(inlineScript, /renderPreservingViewport\(event\.target\.closest\("\.card"\) \|\| event\.target\)/);
@@ -3462,7 +3498,7 @@ test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\) \|\| fhExpanded\)/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.4"/);
-  assert.match(sw, /sg-frs-2023-v53/);
+  assert.match(sw, /sg-frs-2023-v54/);
 });
 
 
@@ -3491,7 +3527,7 @@ test("v1.9.4 does not display default SG-FRS component points before the full sc
   assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
   assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
   assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
-  assert.match(sw, /sg-frs-2023-v53/);
+  assert.match(sw, /sg-frs-2023-v54/);
 });
 
 
@@ -3509,7 +3545,7 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.11");
   assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.11");
   assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.11");
-  assert.match(sw, /sg-frs-2023-v53/);
+  assert.match(sw, /sg-frs-2023-v54/);
   assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
   assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
 });
@@ -4202,7 +4238,7 @@ test("renderUnsafe declares CKD and dialysis routing state in its own scope", ()
   const renderBody = extractFunction("renderUnsafe");
   assert.match(renderBody, /const dialysisDependent = Boolean\(document\.getElementById\("ckdDialysis"\)\?\.checked\)/);
   assert.match(renderBody, /const ckdPathway = Boolean\(state\.excl\.ckd \|\| dialysisDependent\)/);
-  assert.match(renderBody, /else if \(ckdPathway\)/);
+  assert.match(renderBody, /else if \(pathway === "CKD"\)/);
 });
 
 test("renderUnsafe receives active exclusion flags for the copied clinical summary", () => {
