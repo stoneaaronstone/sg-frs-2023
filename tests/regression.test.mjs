@@ -76,6 +76,7 @@ const lipidPathwayResolverModule = readFileSync(path.join(root, "src/lipid-pathw
 const clinicalNumberFormattingModule = readFileSync(path.join(root, "src/clinical-number-formatting.js"), "utf8");
 const clinicalSummaryModule = readFileSync(path.join(root, "src/clinical-summary.js"), "utf8");
 const exclusionStatusResolverModule = readFileSync(path.join(root, "src/exclusion-status-resolver.js"), "utf8");
+const selectedTreatmentSummaryModule = readFileSync(path.join(root, "src/selected-treatment-summary.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -3491,6 +3492,38 @@ test("theme appearance resolver preserves system, light and dark selection", () 
   assert.ok(html.includes('media.addEventListener("change", onSystemChange)'));
 });
 
+
+test("selected-treatment summary builder is loaded before the app and precached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/selected-treatment-summary.js"') < html.indexOf("function renderUnsafe"));
+  assert.match(selectedTreatmentSummaryModule, /root\.SelectedTreatmentSummary = Object\.freeze/);
+  assert.equal((sw.match(/"\.\/src\/selected-treatment-summary\.js"/g) || []).length, 2);
+  assert.match(sw, /sg-frs-2023-v64/);
+  assert.match(inlineScript, /SelectedTreatmentSummary\.buildSelectedTreatmentSummary\(/);
+});
+
+test("selected-treatment summary preserves selection, labels and frequency formatting", () => {
+  const context = vm.createContext({});
+  vm.runInContext(selectedTreatmentSummaryModule, context);
+  const build = context.SelectedTreatmentSummary.buildSelectedTreatmentSummary;
+  assert.deepEqual(JSON.parse(JSON.stringify(build({
+    medicationSelected: false, doseSelected: false, medicationName: "Atorvastatin", doseName: "40 mg"
+  }))), { hidden: true, text: "" });
+  assert.deepEqual(JSON.parse(JSON.stringify(build({
+    medicationSelected: true, doseSelected: false, medicationName: "Atorvastatin", doseName: "40 mg"
+  }))), { hidden: true, text: "" });
+  assert.deepEqual(JSON.parse(JSON.stringify(build({
+    medicationSelected: true, doseSelected: true, medicationName: "Atorvastatin", doseName: "40 mg"
+  }))), { hidden: false, text: "Atorvastatin 40 mg once daily" });
+  assert.equal(build({
+    medicationSelected: true, doseSelected: true, medicationName: "Rosuvastatin", doseName: "10 mg twice daily"
+  }).text, "Rosuvastatin 10 mg twice daily");
+  assert.equal(build({
+    medicationSelected: true, doseSelected: true, medicationName: "Pravastatin", doseName: "20 mg at night"
+  }).text, "Pravastatin 20 mg at night");
+  assert.equal(build({
+    medicationSelected: true, doseSelected: true, medicationName: "Drug", doseName: "5 mg once daily"
+  }).text, "Drug 5 mg once daily");
+});
 
 test("clinical summary builder is loaded before the app and precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/clinical-summary.js"') < html.indexOf("function renderUnsafe"));
