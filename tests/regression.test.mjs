@@ -65,6 +65,7 @@ const statinIntensityModule = readFileSync(path.join(root, "src/statin-intensity
 const aceLipidTargetsModule = readFileSync(path.join(root, "src/ace-lipid-targets.js"), "utf8");
 const triglycerideAssessmentModule = readFileSync(path.join(root, "src/triglyceride-assessment.js"), "utf8");
 const triglycerideDecisionRouterModule = readFileSync(path.join(root, "src/triglyceride-decision-router.js"), "utf8");
+const statinRenalDoseSelectorModule = readFileSync(path.join(root, "src/statin-renal-dose-selector.js"), "utf8");
 const fhDisclosureStateModule = readFileSync(path.join(root, "src/fh-disclosure-state.js"), "utf8");
 const lipidPathwayResolverModule = readFileSync(path.join(root, "src/lipid-pathway-resolver.js"), "utf8");
 const clinicalNumberFormattingModule = readFileSync(path.join(root, "src/clinical-number-formatting.js"), "utf8");
@@ -139,11 +140,13 @@ function loadFunctions(names, globals = {}) {
   vm.runInContext(triglycerideAssessmentModule, triglycerideAssessmentContext);
   const triglycerideDecisionRouterContext = vm.createContext({});
   vm.runInContext(triglycerideDecisionRouterModule, triglycerideDecisionRouterContext);
+  const statinRenalDoseSelectorContext = vm.createContext({});
+  vm.runInContext(statinRenalDoseSelectorModule, statinRenalDoseSelectorContext);
   const fhDisclosureStateContext = vm.createContext({});
   vm.runInContext(fhDisclosureStateModule, fhDisclosureStateContext);
   const lipidPathwayResolverContext = vm.createContext({});
   vm.runInContext(lipidPathwayResolverModule, lipidPathwayResolverContext);
-  const context = vm.createContext({ SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, LipidPathwayResolver: lipidPathwayResolverContext.LipidPathwayResolver, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, TriglycerideDecisionRouter: triglycerideDecisionRouterContext.TriglycerideDecisionRouter, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ClinicalNumberFormatting: (() => { const c = vm.createContext({}); vm.runInContext(clinicalNumberFormattingModule, c); return c.ClinicalNumberFormatting; })(), StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
+  const context = vm.createContext({ SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, LipidPathwayResolver: lipidPathwayResolverContext.LipidPathwayResolver, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, TriglycerideDecisionRouter: triglycerideDecisionRouterContext.TriglycerideDecisionRouter, StatinRenalDoseSelector: statinRenalDoseSelectorContext.StatinRenalDoseSelector, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ClinicalNumberFormatting: (() => { const c = vm.createContext({}); vm.runInContext(clinicalNumberFormattingModule, c); return c.ClinicalNumberFormatting; })(), StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
   const declarations = ordered.map(extractFunction).join("\n");
   const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
@@ -211,6 +214,31 @@ test("Rosuvastatin renal guidance module loads before the app and is precached f
   assert.match(rosuvastatinRenalModule, /root\.RosuvastatinRenalGuidance = Object\.freeze/);
   assert.ok(sw.includes('"./src/rosuvastatin-renal.js"'));
   assert.ok(sw.indexOf('const STATIC_ASSET_URLS') < sw.indexOf('"./src/rosuvastatin-renal.js"', sw.indexOf('const STATIC_ASSET_URLS')));
+});
+
+test("Statin renal dose selector module loads before the app and is precached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/statin-renal-dose-selector.js"') < html.indexOf("function updateTreatmentControls("));
+  assert.match(statinRenalDoseSelectorModule, /root\.StatinRenalDoseSelector = Object\.freeze/);
+  assert.ok(sw.includes('"./src/statin-renal-dose-selector.js"'));
+  assert.ok(sw.indexOf('const STATIC_ASSET_URLS') < sw.indexOf('"./src/statin-renal-dose-selector.js"', sw.indexOf('const STATIC_ASSET_URLS')));
+});
+
+test("statin renal dose selector preserves existing renal and dialysis dose gates", () => {
+  const context = vm.createContext({});
+  vm.runInContext(statinRenalDoseSelectorModule, context);
+  const select = context.StatinRenalDoseSelector.selectStatinRenalDoseOptions;
+  const base = ["5 mg once daily", "10 mg once daily", "20 mg once daily", "40 mg once daily"];
+  assert.deepEqual(Array.from(select({ drug: "rosuvastatin", baseDoseOptions: base, crclValid: false }).doseOptions), base);
+  assert.deepEqual(Array.from(select({ drug: "rosuvastatin", baseDoseOptions: base, crclValid: true, crclBand: "lt30" }).doseOptions), []);
+  assert.deepEqual(Array.from(select({ drug: "rosuvastatin", baseDoseOptions: base, crclValid: true, crclBand: "30to59" }).doseOptions), ["5 mg once daily", "10 mg once daily", "20 mg once daily"]);
+  assert.deepEqual(Array.from(select({ drug: "rosuvastatin", baseDoseOptions: base, crclValid: true, crclBand: "ge60" }).doseOptions), base);
+  assert.deepEqual(Array.from(select({ drug: "pitavastatin", pitavastatinDoseOptions: ["1 mg once daily", "2 mg once daily", "4 mg once daily"], dialysisDependent: true }).doseOptions), ["1 mg once daily", "2 mg once daily"]);
+  assert.deepEqual(Array.from(select({ drug: "pitavastatin", pitavastatinDoseOptions: ["1 mg once daily", "2 mg once daily", "4 mg once daily"], dialysisDependent: false }).doseOptions), ["1 mg once daily", "2 mg once daily", "4 mg once daily"]);
+  assert.deepEqual(Array.from(select({ drug: "pravastatin", baseDoseOptions: ["40 mg once daily"] }).doseOptions), [
+    "10 mg once daily (renal-impairment starting dose)",
+    "40 mg once daily (moderate-intensity dose; not the renal starting dose)"
+  ]);
+  assert.deepEqual(Array.from(select({ drug: "atorvastatin", baseDoseOptions: base, crclValid: true, crclBand: "lt30" }).doseOptions), base);
 });
 
 test("DLCN scoring module loads before the app and is precached for offline use", () => {
