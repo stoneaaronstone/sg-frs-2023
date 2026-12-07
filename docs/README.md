@@ -6,6 +6,7 @@ This index is the navigation authority for the SG-FRS-2023 project records. The 
 
 - [Project overview](../README.md) — purpose, intended context, safety boundary and local testing.
 - [Document control](./document-control.md) — document status, ownership, review and change-control rules.
+- [Standards reference register](./standards-reference.md) — Singapore and international engineering standards used as non-conformity benchmarks.
 - [Software requirements](./software-requirements.md) — intended use, system scope and requirement baseline.
 - [Clinical source register](../SOURCES.md) — primary-source hierarchy and source maintenance.
 - [Clinical rule traceability](./clinical-rule-traceability.md) — selected requirement-to-source-to-code-to-test mappings.
