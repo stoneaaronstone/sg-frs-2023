@@ -1,7 +1,7 @@
 # Application modularisation plan
 
 **Current baseline:** v1.9.4 static single-page application  
-**Status:** PRs #17–#28 are merged. PR #28 extracts the pure theme appearance resolver into `src/theme-appearance.js`; DOM updates, persistence and system-preference event handling remain in the application layer. The next bounded extraction is the pure clinical-number display formatter; numeric validation and clinical thresholds remain in their existing owners.
+**Status:** PRs #17–#29 and #66 are merged. Pure calculation helpers, clinical-number formatting and the first pure lipid-pathway precedence resolver are extracted. DOM collection, target-specific rendering and treatment wording remain in the application layer. The next bounded extractions are remaining TG and renal decision logic.
 
 ## 1. Why modularise
 
@@ -77,11 +77,11 @@ The exact split should follow real dependency boundaries found during extraction
 - [x] Extract the 31-entry ACE statin interaction table and pure statin–medicine interaction matching / dose-limit helper into `src/statin-interactions.js` (PR #22, merged).
 - [x] Extract pathway-to-intensity classification, recorded statin dose-intensity thresholds and equivalent-intensity switch filtering into `src/statin-intensity.js` (PR #23, merged).
 - [x] Extract pure ACE primary-prevention and FH LDL-C target resolvers into `src/ace-lipid-targets.js`; keep pathway selection, DOM inputs and rendering in the app layer (PR #24, merged).
-- [ ] Move LDL pathway precedence and remaining TG / renal rules into domain modules.
+- [x] Extract pure LDL pathway precedence into `src/lipid-pathway-resolver.js`; keep pathway-specific target resolution, recommendation wording and DOM rendering in the application layer (PR #66).\n- [ ] Move remaining TG treatment routing / secondary-cause decisions and renal treatment-safety decisions into domain modules, one bounded pure decision at a time.
 - [x] Extract only pure TG numeric classification (empty, invalid, normal, elevated, high and severe); keep treatment routing, secondary-cause checks, pancreatitis history, dialysis handling, CrCl decisions and recommendation wording in the application layer (PR #25, merged).
 - [x] Extract pure FH disclosure expansion-state resolver into `src/fh-disclosure-state.js`; preserve manual clinician override precedence and automatic expansion behaviour (PR #26, merged).
 - [x] Extract pure system/light/dark appearance resolution into `src/theme-appearance.js`; retain theme DOM updates, local-storage handling and media-query listeners in the app (PR #28, merged).
-- [ ] Extract the pure finite-number display formatter into `src/clinical-number-formatting.js`; retain input validation, clinical thresholds and surrounding recommendation wording in the app.
+- [x] Extract the pure finite-number display formatter into `src/clinical-number-formatting.js`; retain input validation, clinical thresholds and surrounding recommendation wording in the app (PR #29, merged).
 - Keep presentation strings and DOM mutation out of clinical decision functions.
 - Return structured decision objects with explicit status, recommendation, rationale, caveat and source key.
 - Preserve exact decimal comparison and missing-data behaviour.
