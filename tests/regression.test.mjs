@@ -1135,7 +1135,7 @@ test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () =
   assert.match(inlineScript, /function isSgFrsNotApplicable[\s\S]*?state\.excl\.ascvd \|\| confirmedFH \|\| fhAssessmentPending \|\| state\.excl\.dm \|\| state\.excl\.ckd/);
   assert.match(inlineScript, /const isFH = Boolean\(state\.excl\.fh \|\| \(possibleOrHigherFH && fhStatusForRouting !== "not-diagnosed"\)\)/);
   assert.match(inlineScript, /setSectionInteractiveHidden\(fhRiskAssessment, !fhPathwayActive \|\| ageMakesAdditionalRiskAssessmentUnnecessary\)/);
-  assert.match(inlineScript, /pathway = fhAssessmentPending \? "Possible \/ suspected FH" : "FH"/);
+  assert.match(lipidPathwayResolverModule, /input\.fhAssessmentPending \? "Possible \/ suspected FH" : "FH"/);
   assert.match(inlineScript, /FH review: \$\{dlcn\.category\}/);
   assert.match(inlineScript, /FH assessment pathway:[\s\S]*?This score does not itself confirm FH/);
   assert.match(inlineScript, /function updatePrimaryMedicationActionHighlight/);
@@ -1168,10 +1168,10 @@ test("dialysis status is treated as CKD for pathway routing and FH/DM risk asses
   assert.match(exclusionSource, /const dialysisDependent = Boolean\(document\.getElementById\("ckdDialysis"\)\?\.checked\)/);
   assert.match(exclusionSource, /const ckdPathway = Boolean\(state\.excl\.ckd \|\| dialysisDependent\)/);
   assert.match(exclusionSource, /if \(ckdPathway\) activeExcls\.push\("CKD"\)/);
-  assert.match(renderSource, /else if \(ckdPathway\)/);
+  assert.match(renderSource, /else if \(pathway === "CKD"\)/);
   assert.match(renderSource, /const dmComplicated = document\.getElementById\("dmAdditionalRisk"\)\.checked \|\| ckdPathway/);
   assert.match(renderSource, /const hasAdditionalRisk = dmPresent \|\| ckdPresent \|\| fhSmoking === "yes"/);
-  assert.match(renderSource, /const recommendationReady = Boolean\(state\.excl\.ascvd \|\| isFH \|\| state\.excl\.dm \|\| ckdPathway/);
+  assert.match(renderSource, /const recommendationReady = pathwayResolution\.recommendationReady/);
   assert.match(renderSource, /if \(dialysisDependent\) \{[\s\S]*?if \(pathway === "CKD"\)[\s\S]*?targetMmol = null/);
 });
 
