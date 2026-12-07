@@ -4,7 +4,7 @@
 **Document owner:** Project maintainer  
 **Audit date:** 8 December 2026  
 **Application release:** v1.9.4  
-**Audit status:** Phase 1 source-to-code-to-test mapping completed for SG-FRS-2023 scoring, endpoint limitations, condition precedence, statin-intensity classification, DLCN scoring, clinician-confirmed FH state transitions, MOH GAC threshold handling, ASCVD subtype targets, primary-prevention/FH LDL-C targets, TG thresholds, fenofibrate renal/formulation safeguards, Cockcroft–Gault calculation, selected statin-specific renal pathways and ACE Table 3 statin-interaction coverage. Remaining clinical domains are not yet source-audited.
+**Audit status:** Phase 1 source-to-code-to-test mapping completed for SG-FRS-2023 scoring, endpoint limitations, condition precedence, statin-intensity classification, DLCN scoring, clinician-confirmed FH state transitions, MOH GAC threshold handling, ASCVD subtype targets, primary-prevention/FH LDL-C targets, TG thresholds, fenofibrate renal/formulation safeguards, Cockcroft–Gault calculation, selected statin-specific renal pathways and ACE Table 3 statin-interaction coverage. The initial SAMS/CK source audit and unintegrated rules-layer tests are recorded; application UI integration remains outstanding. Other clinical domains are not yet source-audited.
 
 ## 1. Evidence and status conventions
 
@@ -422,4 +422,4 @@ When a source or clinical rule changes, identify all affected requirements, code
 
 ## 5. Overall conclusion
 
-The current audit now contains source-to-code-to-test mappings for SG-FRS scoring and endpoint limitations, pathway precedence, statin intensity, FH/DLCN and GAC handling, ASCVD and primary-prevention LDL targets, TG/fenofibrate rules, selected renal/dialysis pathways, and all ACE Supplement 1 Table 3 statin-interaction rows. The additional domains in Section 3 remain unaudited. No independent clinician or pharmacist sign-off, formal clinical validation, regulatory conformity or clinical deployment approval is claimed.
+The current audit now contains source-to-code-to-test mappings for SG-FRS scoring and endpoint limitations, pathway precedence, statin intensity, FH/DLCN and GAC handling, ASCVD and primary-prevention LDL targets, TG/fenofibrate rules, selected renal/dialysis pathways, and all ACE Supplement 1 Table 3 statin-interaction rows. The SAMS source thresholds and an unintegrated pure rules layer are mapped, but no application-level SAMS workflow is complete. Other additional domains in Section 3 remain unaudited. No independent clinician or pharmacist sign-off, formal clinical validation, regulatory conformity or clinical deployment approval is claimed.
