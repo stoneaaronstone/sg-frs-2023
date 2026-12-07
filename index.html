@@ -48,6 +48,7 @@
   <script src="./src/clinical-summary.js"></script>
   <script src="./src/exclusion-status-resolver.js"></script>
   <script src="./src/selected-treatment-summary.js"></script>
+  <script src="./src/clinical-message-text.js"></script>
   <script>
     // Apply the saved theme before styles render to avoid a light/dark flash.
     (function () {
@@ -2409,17 +2410,7 @@
 
   function renderClinicalMessageAsText(target, markup) {
     if (!target) return;
-    const text = String(markup ?? "")
-      .replaceAll("<strong>", "")
-      .replaceAll("</strong>", "")
-      .replaceAll("<br><br>", "\n\n")
-      .replaceAll("<br />", "\n")
-      .replaceAll("<br/>", "\n")
-      .replaceAll("<br>", "\n")
-      .replaceAll("&lt;", "<")
-      .replaceAll("&gt;", ">")
-      .replaceAll("&amp;", "&");
-    target.textContent = text;
+    target.textContent = ClinicalMessageText.toPlainText(markup);
     if (target.style) target.style.whiteSpace = "pre-line";
   }
 
