@@ -51,7 +51,7 @@ The exact split should follow real dependency boundaries found during extraction
 ## 3. Safe extraction sequence
 
 ### Phase 0 — Freeze behaviour and baseline
-- [x] Record the exact source SHA and current test results. Initial historical baseline SHA: `b795cab017f85ddb22be11759963228919834a0c`. Current `main` after PR #92: `1e7dc53fc6fd24919ffcde0e04507f281d164c31`.
+- [x] Record the exact source SHA and current test results. Initial historical baseline SHA: `b795cab017f85ddb22be11759963228919834a0c`. Current `main` after PR #93: `0ea24c94992561ecc33623dedaf3b72863d99429`.
 - [x] Preserve the exhaustive 8,000-combination SG-FRS scoring test and existing clinical regression coverage.
 - Add missing characterization tests for important outputs and state transitions.
 - Identify global state, DOM dependencies, side effects and public IDs.
@@ -116,7 +116,7 @@ The exact split should follow real dependency boundaries found during extraction
 - [x] Add the SG-FRS applicability helper to the app-shell precache and static-asset cache-first allowlist; increment cache v65 to v66 (PR #81, merged).
 - [x] Add the LDL-C/FH/GAC alert resolver to the app-shell precache and static-asset cache-first allowlist; increment cache v66 to v67 (PR #83, merged).
 - [x] Add the CrCl context resolver to the app-shell precache and static-asset cache-first allowlist; increment cache v67 to v68 (PR #86, merged).\n- [x] Add the progressive-disclosure view model to the app-shell precache and static-asset cache-first allowlist; increment cache v68 to v69 (PR #89).
-- [x] Add the LDL workflow view model to the app-shell precache and static-asset cache-first allowlist; increment cache v69 to v70 (PR #91, merged).
+- [x] Add the LDL workflow view model to the app-shell precache and static-asset cache-first allowlist; increment cache v69 to v70 (PR #91, merged).\n- [ ] Extract and characterize the current-statin dose-option lookup; preserve all existing agent-specific choices and leave DOM population/reset behaviour in `index.html`.
 - [ ] Verify offline launch, updates, cache fallback and preview isolation on real browsers/devices. Automated Chromium smoke coverage is not a substitute for real-device offline/PWA verification.
 
 ## 4. Refactor rules
