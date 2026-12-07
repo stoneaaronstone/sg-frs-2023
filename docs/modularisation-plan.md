@@ -1,7 +1,7 @@
 # Application modularisation plan
 
 **Current baseline:** v1.9.4 static single-page application  
-**Status:** PRs #17–#29, #66–#83, #86, #89 and #91 are merged. Documentation follow-ups #84, #85, #87 and #92 are merged; #90 was superseded and closed. PR #88 is a stale duplicate of the work delivered by PR #89 and must not be merged.  Pure calculation helpers, lipid-pathway precedence, TG workflow routing, statin renal dose-selection gates, selected state transitions, clinical-summary text assembly, exclusion-status resolution, selected-treatment summary formatting, clinical-message text formatting, SG-FRS applicability resolution, LDL-C/FH/GAC alert finding resolution, CrCl calculator-context resolution, progressive-disclosure and LDL-workflow view-model decisions and the main stylesheet are externalised. The application remains a static single-page app: DOM collection, most state orchestration, target-specific rendering, renal invalidation side effects and treatment wording remain in `index.html`.
+**Status:** PRs #17–#29, #66–#83, #86, #89, #91 and #94 are merged. Documentation follow-ups #84, #85, #87, #92 and #93 are merged; #90 was superseded and closed. PR #88 is a stale duplicate of the work delivered by PR #89 and must not be merged.  Pure calculation helpers, lipid-pathway precedence, TG workflow routing, statin renal dose-selection gates, selected state transitions, clinical-summary text assembly, exclusion-status resolution, selected-treatment summary formatting, clinical-message text formatting, SG-FRS applicability resolution, LDL-C/FH/GAC alert finding resolution, CrCl calculator-context resolution, progressive-disclosure and LDL-workflow view-model decisions, current-statin dose-option lookup and the main stylesheet are externalised. The application remains a static single-page app: DOM collection, most state orchestration, target-specific rendering, renal invalidation side effects and treatment wording remain in `index.html`.
 
 ## 1. Why modularise
 
@@ -51,7 +51,7 @@ The exact split should follow real dependency boundaries found during extraction
 ## 3. Safe extraction sequence
 
 ### Phase 0 — Freeze behaviour and baseline
-- [x] Record the exact source SHA and current test results. Initial historical baseline SHA: `b795cab017f85ddb22be11759963228919834a0c`. Current `main` after PR #93: `0ea24c94992561ecc33623dedaf3b72863d99429`.
+- [x] Record the exact source SHA and current test results. Initial historical baseline SHA: `b795cab017f85ddb22be11759963228919834a0c`. Current `main` after PR #94: `f5d874cc0dbbdf2abb764552323eb0c6a71abe39`.
 - [x] Preserve the exhaustive 8,000-combination SG-FRS scoring test and existing clinical regression coverage.
 - Add missing characterization tests for important outputs and state transitions.
 - Identify global state, DOM dependencies, side effects and public IDs.
