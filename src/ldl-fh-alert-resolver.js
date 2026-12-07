@@ -18,8 +18,7 @@
     const currentTreatedSevere = currentValid && ldlTreatmentStatus === "treated" && ldl > 4.9;
     const untreatedSevere = untreatedValid && untreated > 4.9;
     const currentGac = currentValid && ldl >= 5.5;
-    const historicalGacCandidate = historicalValue !== null && historicalValue !== undefined
-      && Number.isFinite(historicalValue) && historicalValue >= 5.5 && historicalValue <= 20;
+    const historicalGacCandidate = historicalValue !== null && Number.isFinite(historicalValue) && historicalValue >= 5.5 && historicalValue <= 20;
     const historicalGac = historicalGacCandidate && gacHistoricalVerified;
     return Object.freeze({
       untreated,
