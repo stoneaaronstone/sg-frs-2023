@@ -217,16 +217,42 @@ async function exerciseDlcNFhRoutingInteraction() {
     assert.match(await page.locator("#rxPathwayLabel").innerText(), /Possible \/ suspected FH/,
       "changing untreated LDL-C after a negative assessment must restore suspected-FH routing");
 
-    // Clinician-confirmed FH is an independent route and must suppress SG-FRS.
-    await page.locator("#exclFh").check();
+    // Selecting a clinical diagnosis must synchronise the high-risk checkbox
+    // and move from pending possible FH to the established-FH pathway.
+    await page.locator("#fhAssessmentStatus").selectOption("diagnosed");
     await page.waitForFunction(() =>
-      document.getElementById("rxPathwayLabel")?.textContent.includes("FH") &&
-      document.getElementById("riskOutput")?.textContent.trim() === "N/A"
+      document.getElementById("exclFh")?.checked === true &&
+      document.getElementById("riskOutput")?.textContent.trim() === "N/A" &&
+      document.getElementById("rxPathwayLabel")?.textContent.includes("FH")
     );
     assert.match(await page.locator("#rxHeadline").innerText(), /FH: Intensive Lipid-Lowering Pathway/i,
-      "clinician-confirmed FH should activate the FH treatment pathway");
+      "selecting FH diagnosed clinically should activate the FH treatment pathway");
+
+    // Clearing the high-risk checkbox must undo the diagnosis, return the
+    // assessment to pending, and restore the possible-FH pause and reminder.
+    await page.locator("#exclFh").uncheck();
+    await page.waitForFunction(() =>
+      document.getElementById("fhAssessmentStatus")?.value === "pending" &&
+      document.getElementById("riskOutput")?.textContent.trim() === "Paused" &&
+      document.getElementById("fhReviewAlert")?.textContent.includes("DLCN suggests")
+    );
+    assert.equal(await page.locator("#exclFh").isChecked(), false,
+      "clearing clinician-confirmed FH must clear the high-risk checkbox");
+    assert.match(await page.locator("#rxPathwayLabel").innerText(), /Possible \/ suspected FH/,
+      "clearing clinician-confirmed FH must restore pending possible-FH routing");
+
+    // Reconfirming through the assessment selector must synchronise both
+    // controls again and restore the FH pathway.
+    await page.locator("#fhAssessmentStatus").selectOption("diagnosed");
+    await page.waitForFunction(() =>
+      document.getElementById("exclFh")?.checked === true &&
+      document.getElementById("riskOutput")?.textContent.trim() === "N/A" &&
+      document.getElementById("rxPathwayLabel")?.textContent.includes("FH")
+    );
     assert.equal(await page.locator("#fhAssessmentStatus").inputValue(), "diagnosed",
-      "checking clinician-confirmed FH should synchronise the assessment outcome");
+      "reconfirming FH must keep the clinical assessment outcome synchronised");
+    assert.equal(await page.locator("#exclFh").isChecked(), true,
+      "reconfirming FH must restore the high-risk checkbox");
 
     assert.equal(await page.locator("#calculationErrorBanner").count(), 0,
       "FH assessment transitions must not trigger a calculation-error banner");
