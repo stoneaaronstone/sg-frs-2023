@@ -1,10 +1,10 @@
 # Clinical rule traceability matrix
 
-**Document version:** 1.3  
+**Document version:** 1.4  
 **Document owner:** Project maintainer  
 **Audit date:** 8 December 2026  
 **Application release:** v1.9.4  
-**Audit status:** Phase 1 source-to-code-to-test mapping completed for SG-FRS-2023 scoring, endpoint limitations, condition precedence, statin-intensity classification, DLCN scoring, MOH GAC threshold handling, ASCVD subtype targets and primary-prevention/FH LDL-C targets. Remaining clinical domains are not yet source-audited.
+**Audit status:** Phase 1 source-to-code-to-test mapping completed for SG-FRS-2023 scoring, endpoint limitations, condition precedence, statin-intensity classification, DLCN scoring, MOH GAC threshold handling, ASCVD subtype targets, primary-prevention/FH LDL-C targets, TG thresholds and fenofibrate renal/formulation safeguards. Remaining clinical domains are not yet source-audited.
 
 ## 1. Evidence and status conventions
 
@@ -190,6 +190,59 @@ The figure defines risk enhancers as factors that inform the treatment discussio
 - Browser smoke exercises representative selected pathways; it is not exhaustive clinical pathway validation.
 
 **Assessment:** encoded primary-prevention and FH target boundaries match the current ACE Figure 1 values inspected. Risk enhancers are kept outside the numerical SG-FRS calculation. DM/CKD branch tests establish selected target values and precedence, but do not independently verify every DM complication or CKD phenotype. Dialysis remains a separate individualisation pathway and is not represented as routine non-dialysis statin initiation.
+
+### CLN-TG-001 — Triglyceride classification and clinical action thresholds
+
+**Primary source:** ACE ACG, *Lipid management: focus on cardiovascular risk*, Recommendation 8 and “Managing pancreatitis risk” (current page last updated 4 August 2026):
+- Elevated TG is >1.7 mmol/L.
+- Consider fibrates at TG levels **exceeding 4.5 mmol/L** after assessing and managing lifestyle and secondary causes.
+- Severe TG elevation at **10 mmol/L and above** generally warrants specialist assessment and management.
+- Prior pancreatitis is a recurrence-risk factor even when TG is more modest.
+- When combining a fibrate with a statin, fenofibrate is preferred over gemfibrozil; monitor liver function. Fibrates have not demonstrated significant additional CV risk reduction in patients already optimised on statins.
+
+**Implementation**
+- `src/triglyceride-assessment.js:6-16`: `classifyTriglycerideValue(value)`; ≤1.7 normal, >1.7 to 4.5 elevated, >4.5 to <10 high, and ≥10 severe.
+- `src/triglyceride-decision-router.js:6-32`: `resolveTriglycerideDecision(input)`; high-TG secondary-cause review and fibrate decision gates; severe category routes to specialist-assessment wording rather than the routine high-TG fibrate-choice stage.
+- `index.html:654-659`: prior pancreatitis/statin inputs, secondary-cause reminder, ≥10 specialist warning and formulation non-interchangeability warning.
+- `index.html` `updateTriglycerideDecision()`: clinical copy, secondary-cause review, fibrate selection and renal safety messaging.
+
+**Verification**
+- `tests/regression.test.mjs:359-390`: TG module loading and decision-router stage/renal gate assertions.
+- `tests/regression.test.mjs:392-410`: “Triglyceride classification preserves exact input and clinical threshold boundaries”; includes 1.7, 4.5, just above 4.5, just below 10 and exactly 10.
+- `tests/regression.test.mjs:615-635`: “ACE triglyceride decision boundaries are correct immediately below, at and above thresholds”; confirms no fibrate solely for CV risk at 4.5, higher pancreatitis-priority pathway above 4.5, and specialist assessment at 10.
+- `tests/crcl-context-resolver.test.mjs`: verifies CrCl context only appears for a valid TG/fibrate/secondary-review workflow and is suppressed for dialysis.
+
+**Assessment:** numerical categories and the two action thresholds match ACE Recommendation 8 and the pancreatitis-risk section. The 4.5 mmol/L threshold is strictly exceeded (4.5 itself remains in the elevated category); 10 mmol/L is inclusive for severe TG. The app is a prompt for clinician review, not a standalone pancreatitis risk calculator.
+
+### CLN-TG-002 — Fenofibrate selection, formulation-specific dosing and renal safeguards
+
+**Primary sources**
+- ACE ACG Supplement 1, *Lipid-lowering medications in Singapore*, Table 2, PDF page 15 (current ACG supplementary PDF accessed 8 December 2026): fenofibrate formulations are multiple; capsule dosing varies by product; at CrCl 30–59 mL/min, start with a 100 mg standard capsule if available; if no low-dose formulation is available, fenofibrate is not recommended; CrCl <30 mL/min is contraindicated. The supplement explicitly excludes dialysis dose adjustment from its renal table and directs clinicians to product inserts for full information.
+- ACE ACG Recommendation 8, lines 241–267: secondary causes should be addressed; fenofibrate is preferred over gemfibrozil with statins; liver monitoring is required; product-specific dosing must be checked.
+- Singapore NDF product information, accessed 8 December 2026:
+  - [Trolate 100 mg capsule](https://www.ndf.gov.sg/about-drugs/product-information/sin16947p/) — last updated 9 October 2026; initial dose 100 mg three times daily with meals or 300 mg/day as a single dose; severe CKD and other listed contraindications.
+  - [Trolate 300 mg capsule](https://www.ndf.gov.sg/about-drugs/product-information/sin16946p/) — last updated 16 September 2026; same general dosing text; severe CKD and other listed contraindications.
+  - [EP-Feno 145 mg nanoparticle tablet](https://www.ndf.gov.sg/about-drugs/product-information/sin16155p/) — last updated 9 October 2026; one 145 mg tablet daily; CrCl 30–59 requires low-dose 100 mg standard or 67 mg micronised capsule if available, otherwise not recommended; CrCl <30 contraindicated.
+  - [Lipanthyl Penta 145 mg tablet](https://www.ndf.gov.sg/about-drugs/product-information/sin13615p/) — last updated 20 November 2026; corresponding 145 mg once-daily and renal wording; also lists peanut/arachis-oil or soybean-lecithin allergy as a product-specific contraindication.
+  
+**Implementation**
+- `src/triglyceride-decision-router.js:6-32`: routes high TG through secondary review, fibrate decision, optional CrCl assessment and renal band.
+- `index.html:659`: formulation non-interchangeability and summary renal caveat.
+- `index.html:1690-1730` (approximate range; refresh after code changes): `updateTriglycerideDecision()` renders product-specific contraindication checks, Trolate dosing, CrCl <30 contraindication, CrCl 30–59 low-dose formulation advice and CrCl ≥60 formulation options.
+- `src/crcl-context-resolver.js`: TG CrCl context is shown only when the TG value is valid, fibrate is selected and secondary-cause review is complete; dialysis suppresses the ordinary CrCl context.
+- `src/cockcroft-gault.js`: CrCl arithmetic; separate renal audit row remains open.
+
+**Verification**
+- `tests/regression.test.mjs:636-694`: “fenofibrate renal guidance respects CrCl 30 and 60 boundaries without a CrCl hard gate”; checks no-CrCl state, <30 contraindication, 30 and 59.999 low-dose guidance, ≥60 product information, statin co-administration monitoring, and that application state—not a stale edited DOM field—controls the renal result.
+- `tests/crcl-context-resolver.test.mjs`: TG CrCl context eligibility, priority and dialysis suppression.
+- `tests/regression.test.mjs:615-635`: threshold/action boundary tests.
+
+**Assessment and limitations**
+- The app's renal gates align with ACE's CrCl <30 and 30–59 bands, and it does not hard-block the overall TG pathway merely because CrCl is unassessed.
+- Trolate 100 mg and Trolate 300 mg are separate standard-capsule strengths; EP-Feno and Lipanthyl Penta 145 mg are nanoparticle tablets. Their dosing instructions must not be treated as interchangeable.
+- The ACE supplement explicitly excludes dialysis adjustment from its table. The app suppresses non-dialysis CrCl bands for dialysis; it must not be read as establishing a safe dialysis fenofibrate dose.
+- NDF product information identifies severe CKD as a contraindication, not dialysis as a separately worded blanket contraindication. The clinical implication for dialysis therefore remains individual specialist assessment; do not claim that the cited inserts expressly name dialysis.
+- Product information and the ACE supplement do not create a single universal fenofibrate dosing regimen. The exact stocked formulation and local formulary must be checked before prescribing.
 
 ## 3. Remaining clinical requirements — not yet source-audited
 
