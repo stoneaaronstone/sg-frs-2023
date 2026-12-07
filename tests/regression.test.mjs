@@ -83,6 +83,7 @@ const ldlFhAlertResolverModule = readFileSync(path.join(root, "src/ldl-fh-alert-
 const crclContextResolverModule = readFileSync(path.join(root, "src/crcl-context-resolver.js"), "utf8");
 const progressiveDisclosureViewModelModule = readFileSync(path.join(root, "src/progressive-disclosure-view-model.js"), "utf8");
 const ldlWorkflowViewModelModule = readFileSync(path.join(root, "src/ldl-workflow-view-model.js"), "utf8");
+const currentStatinDoseOptionsModule = readFileSync(path.join(root, "src/current-statin-dose-options.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -4925,4 +4926,26 @@ test("SG-FRS applicability resolver is loaded before the app and precached for o
   assert.match(sw, /sg-frs-2023-v70/);
   assert.equal((sw.match(/\.\/src\/sg-frs-applicability-resolver\.js/g) || []).length, 2, "resolver must be in app-shell precache and cache-first allowlist");
   assert.equal((sw.match(/\.\/src\/ldl-fh-alert-resolver\.js/g) || []).length, 2, "LDL FH alert resolver must be in app-shell precache and cache-first allowlist");
+});
+
+
+test("current statin dose options preserve the existing agent-specific choices", () => {
+  const context = vm.createContext({});
+  vm.runInContext(currentStatinDoseOptionsModule, context);
+  const get = (statin) => Array.from(context.CurrentStatinDoseOptions.getOptions(statin));
+  assert.deepEqual(get("atorvastatin"), ["10 mg", "20 mg", "40 mg", "80 mg"]);
+  assert.deepEqual(get("rosuvastatin"), ["5 mg", "10 mg", "20 mg", "40 mg"]);
+  assert.deepEqual(get("simvastatin"), ["5 mg", "10 mg", "20 mg", "40 mg", "80 mg (long-term use only; not recommended for initiation)"]);
+  assert.deepEqual(get("pravastatin"), ["10 mg", "20 mg", "40 mg", "80 mg (outside ACE Supplement 1 listed dose range; verify)"]);
+  assert.deepEqual(get("pitavastatin"), ["1 mg", "2 mg", "4 mg"]);
+  assert.deepEqual(get("lovastatin"), ["20 mg", "40 mg", "80 mg"]);
+  assert.deepEqual(get("unknown"), []);
+  assert.deepEqual(get(""), []);
+});
+
+test("current statin dose options module loads before the application and is precached", () => {
+  assert.match(html, /<script src="\\.\\/src\\/current-statin-dose-options\\.js"><\\/script>/);
+  assert.ok(html.indexOf('src="./src/current-statin-dose-options.js"') < html.indexOf("function updateCurrentStatinDoseOptions"));
+  assert.equal((sw.match(/\\.\\/src\\/current-statin-dose-options\\.js/g) || []).length, 2);
+  assert.match(sw, /sg-frs-2023-v71/);
 });
