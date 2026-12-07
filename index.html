@@ -2092,6 +2092,7 @@
 <script src="./src/statin-intensity.js"></script>
 <script src="./src/ace-lipid-targets.js"></script>
 <script src="./src/triglyceride-assessment.js"></script>
+<script src="./src/triglyceride-decision-router.js"></script>
 <script src="./src/fh-disclosure-state.js"></script>
  <script src="./src/lipid-pathway-resolver.js"></script>
 <script>
@@ -3012,25 +3013,33 @@
     const onStatin = document.getElementById("tgOnStatin").checked;
     const startFibrate = document.getElementById("tgStartFibrate");
     const fibrateChoice = document.getElementById("tgFibrateChoice");
-    if (tgCategory !== "high" || !secondaryReviewed) {
+    const tgDecision = TriglycerideDecisionRouter.resolveTriglycerideDecision({
+      category: tgCategory,
+      secondaryReviewed,
+      dialysisDependent: document.getElementById("ckdDialysis")?.checked === true,
+      fibrateSelected: Boolean(startFibrate?.checked),
+      crcl,
+      crclBand
+    });
+    if (tgDecision.clearFibrateSelection) {
       if (startFibrate) startFibrate.checked = false;
       if (fibrateChoice) fibrateChoice.hidden = true;
     } else if (fibrateChoice) {
       fibrateChoice.hidden = false;
     }
-    if (tgCategory === "empty") {
+    if (tgDecision.stage === "empty") {
       output.innerHTML = "Enter triglycerides to assess the need for lifestyle intervention, secondary-cause review or fibrate consideration.";
       return;
     }
-    if (tgCategory === "invalid") {
+    if (tgDecision.stage === "invalid") {
       output.innerHTML = "<strong>Invalid TG value.</strong> Enter a value between 0 and 100 mmol/L.";
       return;
     }
-    if (tgCategory === "normal") {
+    if (tgDecision.stage === "normal") {
       output.innerHTML = "<strong>TG is not above the ACE elevated-TG threshold (&gt;1.7 mmol/L).</strong> Continue routine lipid and cardiovascular risk management.";
       return;
     }
-    if (tgCategory === "elevated") {
+    if (tgDecision.stage === "elevated") {
       output.innerHTML = "<strong>Elevated TG (&gt;1.7 to 4.5 mmol/L):</strong> Address lifestyle and secondary causes (dietary sugars / excess calories, weight, glycaemic control, alcohol, hypothyroidism and medicines). Do not add a fibrate solely for cardiovascular risk reduction; ACE notes no significant additional CV benefit from fibrates in patients optimised on statins.";
       if (priorPancreatitis) output.innerHTML += "<br><br><strong>Previous pancreatitis:</strong> This increases recurrence risk even at more modest TG levels. Individualise management and consider specialist advice rather than relying on the usual threshold alone.";
       return;
@@ -3042,7 +3051,7 @@
     } else if (fastingStatus !== "fasting") {
       result += "<br><br><strong>Fasting status not recorded:</strong> Verify the sample status. If uncertain and the result's validity is in doubt, consider a fasting repeat, particularly before pharmacotherapy. Do not delay urgent assessment for very high TG or concerning symptoms.";
     }
-    if (tgCategory === "severe") {
+    if (tgDecision.stage === "severe") {
       result += "<br><br><strong>Severe hypertriglyceridaemia (≥10 mmol/L):</strong> Specialist assessment is generally warranted. Do not use this tool to select or delay urgent management.";
       if (tg > 10) result += " The Healthier SG Lipid Disorders protocol also recommends considering endocrinology referral when TG is >10 mmol/L.";
       output.innerHTML = result;
@@ -3050,24 +3059,24 @@
     }
     if (priorPancreatitis) result += "<br><br><strong>Previous pancreatitis:</strong> Higher recurrence concern; consider prompt specialist assessment and individualise the treatment threshold.";
     if (secondaryReviewed) result += "<br><br><strong>Referral consideration:</strong> If TG remains &gt;4.5 mmol/L despite dietary changes and maximum tolerated drug therapy, consider endocrinology referral under the current Healthier SG Lipid Disorders protocol.";
-    if (document.getElementById("ckdDialysis")?.checked === true) {
+    if (tgDecision.stage === "dialysis") {
       result += "<br><br><strong>Dialysis-dependent CKD:</strong> Do not use this CrCl workflow to authorise fenofibrate. ACE Supplement 1 lists fenofibrate as contraindicated at CrCl &lt;30 mL/min, and relevant Singapore product information identifies dialysis as a contraindication. Do not initiate fenofibrate through this aid; arrange renal / lipid specialist review for severe hypertriglyceridaemia.";
       output.innerHTML = result;
       return;
     }
-    if (!secondaryReviewed) {
+    if (tgDecision.stage === "secondary-review") {
       result += "<br><br><strong>Next step:</strong> Assess and address secondary causes and lifestyle factors before deciding whether to initiate a fibrate.";
       output.innerHTML = result;
       return;
     }
-    if (!startFibrate?.checked) {
+    if (tgDecision.stage === "fibrate-decision") {
       result += "<br><br><strong>Clinical decision:</strong> You may proceed with fenofibrate after considering patient-specific benefits, risks and preferences, or defer pharmacotherapy and continue lifestyle / secondary-cause management. Select “Proceed with fenofibrate initiation” above to open the CrCl assessment and renal-dose guidance.";
       output.innerHTML = result;
       return;
     }
     result += "<br><br><strong>Product-specific contraindication check before prescribing:</strong> Verify the current Singapore package insert for the exact formulation. For Trolate 100 mg specifically, listed contraindications include pregnancy or lactation, hepatic insufficiency (including biliary cirrhosis or unexplained persistent liver-function abnormality), known gallbladder disease, severe chronic kidney disease, chronic or acute pancreatitis (except acute pancreatitis due to severe hypertriglyceridaemia), known fibrate / ketoprofen photoallergy or phototoxicity, and hypersensitivity. Do not assume this list or dosing applies unchanged to other fenofibrate formulations.";
     result += "<br><br><strong>Fenofibrate monitoring:</strong> ACE Supplement 1 advises periodic monitoring of serum transaminases and consideration of renal-function monitoring in patients at risk of renal impairment. The cited guidance does not specify a universal testing interval; use clinical context and the exact product information.";
-    if (crcl === null) {
+    if (tgDecision.stage === "crcl-unassessed") {
       result += "<br><br><strong>Renal function not assessed in this tool:</strong> CrCl is optional and does not block this pathway. Fenofibrate formulation and dose must be checked against current renal function, the exact Singapore product information and local formulary before prescribing. If renal impairment is known or suspected, assess renal function first.";
       result += "<br><br><strong>Standard capsule option:</strong> Fenofibrate 100 mg capsule (e.g. Trolate / Trolip) is a commonly available Singapore formulation. For Trolate 100 mg, the Singapore product information lists an initial dose of 100 mg three times daily with meals or 300 mg/day as a single dose. Follow the exact brand product information and institutional formulary; do not assume all 100 mg capsules share the same regimen. CrCl remains unassessed here, so check renal function before prescribing if impairment is known or suspected.";
       result += "<br><br><strong>Other formulations (not dose-equivalent):</strong> ACE Supplement 1 also lists a 145 mg nanoparticle tablet once daily or micronised 160 mg tablet once daily with food. Verify the exact product information; do not assume renal suitability when CrCl is unknown.";
@@ -3076,16 +3085,16 @@
       output.innerHTML = result;
       return;
     }
-    if (!Number.isFinite(crcl) || crcl < 1 || crcl > 250 || !crclBand) {
+    if (tgDecision.stage === "crcl-invalid") {
       output.innerHTML = result + "<br><br><strong>Invalid CrCl:</strong> Enter a valid Cockcroft–Gault CrCl between 1 and 250 mL/min.";
       return;
     }
-    if (crclBand === "lt30") {
+    if (tgDecision.stage === "crcl-lt30") {
       result += "<br><br><strong>Fenofibrate contraindicated: CrCl &lt;30 mL/min.</strong> Do not start fenofibrate. Seek specialist advice for severe hypertriglyceridaemia.";
       output.innerHTML = result;
       return;
     }
-    if (crclBand === "30to59") {
+    if (tgDecision.stage === "crcl-30to59") {
       result += "<br><br><strong>Renal impairment (CrCl 30–59 mL/min):</strong> ACE Supplement 1 advises starting with a 100 mg standard capsule if available. If a low-dose formulation is not available, fenofibrate is not recommended. Do not substitute a 145 mg nanoparticle tablet or 160 mg micronised formulation without checking its specific Singapore product information.";
     } else {
       result += "<br><br><strong>CrCl ≥60 mL/min — standard capsule option:</strong> Fenofibrate 100 mg capsule (e.g. Trolate / Trolip) is a commonly available Singapore formulation. For Trolate 100 mg, the Singapore product information lists an initial dose of 100 mg three times daily with meals or 300 mg/day as a single dose. Follow the exact brand product information and institutional formulary; other 100 mg products may have different instructions. ACE Supplement 1 also lists 145 mg nanoparticle tablet once daily or micronised 160 mg tablet once daily with food. These formulations are not dose-equivalent.";
