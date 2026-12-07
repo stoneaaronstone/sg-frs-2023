@@ -1,5 +1,9 @@
 # Software verification and validation plan
 
+**Document version:** 1.0  
+**Document owner:** Project maintainer  
+**Last reviewed:** 7 December 2026  
+
 **Status:** current working plan; acceptance evidence is recorded separately  
 **Application release:** v1.9.4  
 **Test environment:** GitHub Actions, Node.js 24, pinned Playwright/Chromium and axe-core dependencies
