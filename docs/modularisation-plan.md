@@ -1,7 +1,7 @@
 # Application modularisation plan
 
 **Current baseline:** v1.9.4 static single-page application  
-**Status:** PRs #17–#29 and #66–#79 are merged. Pure calculation helpers, lipid-pathway precedence, TG workflow routing, statin renal dose-selection gates, selected state transitions, clinical-summary text assembly, exclusion-status resolution, selected-treatment summary formatting, clinical-message text formatting and the main stylesheet are extracted. The application remains a static single-page app: DOM collection, most state orchestration, target-specific rendering, renal invalidation side effects and treatment wording remain in `index.html`.
+**Status:** PRs #17–#29 and #66–#81 are merged. Pure calculation helpers, lipid-pathway precedence, TG workflow routing, statin renal dose-selection gates, selected state transitions, clinical-summary text assembly, exclusion-status resolution, selected-treatment summary formatting, clinical-message text formatting, SG-FRS applicability resolution and the main stylesheet are extracted. The application remains a static single-page app: DOM collection, most state orchestration, target-specific rendering, renal invalidation side effects and treatment wording remain in `index.html`.
 
 ## 1. Why modularise
 
@@ -92,7 +92,7 @@ The exact split should follow real dependency boundaries found during extraction
 - [x] Extract the canonical cleared-treatment-proposal state into `src/treatment-proposal-state.js`; retain DOM control updates and current-regimen safety-panel refresh in the application layer (PR #70, merged).
 - [x] Extract the pure negative-FH-assessment invalidation transition into `src/fh-assessment-state.js`; retain DOM access and assessment-input event wiring in the application layer (PR #71, merged).
 - [x] Extract the dialysis/CKD auto-selection ownership transition into `src/dialysis-ckd-state.js`; retain checkbox and FH-risk field updates in the application layer (this PR).
-- [ ] Continue centralising only demonstrably shared state transitions and stale-proposal invalidation; the extracted modules cover selected transitions, not all application state.
+- [x] Extract the pure SG-FRS applicability / high-risk exclusion resolver into `src/sg-frs-applicability-resolver.js`; retain DLCN calculation, state reads and DOM rendering in the application layer (PR #81).\n- [ ] Continue centralising only demonstrably shared state transitions and stale-proposal invalidation; the extracted modules cover selected transitions, not all application state.
 - [x] Extract deterministic clinical-summary text assembly into `src/clinical-summary.js`; keep DOM collection, validation, value formatting and current timestamp generation in `index.html` (PR #75, merged).
 - [x] Extract exclusion-status flag resolution into `src/exclusion-status-resolver.js`; retain all DOM rendering and accessibility updates in the app layer (PR #76, merged).
 - [x] Extract pure clinical-message markup-to-text formatting into `src/clinical-message-text.js`; retain target selection and DOM text/whitespace updates in the application layer (PR #79, merged).
