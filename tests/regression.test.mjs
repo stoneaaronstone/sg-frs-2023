@@ -1137,7 +1137,8 @@ test("shared age edits defer CrCl invalidation until change is committed", () =>
 });
 
 test("CrCl summary uses the same formatted value as the main CrCl record", () => {
-  assert.match(clinicalSummaryModule, /`CrCl: \$\{patient\.crcl\}`/);\n  assert.match(inlineScript, /crcl: crclRecord/);
+  assert.match(clinicalSummaryModule, /`CrCl: \$\{patient\.crcl\}`/);
+  assert.match(inlineScript, /crcl: crclRecord/);
 });
 
 test("shared CrCl card preserves focus during host relocation and has no dead apply control", () => {
@@ -1178,7 +1179,8 @@ test("pending FH has distinct paused SG-FRS header messaging", () => {
 test("copied summary records ASCVD subtype and FH clinical assessment outcome", () => {
   assert.match(inlineScript, /ascvdSubtypeRecord = !state\.excl\.ascvd \? "Not applicable"/);
   assert.match(inlineScript, /"Other established ASCVD" : "Subtype pending"/);
-  assert.match(clinicalSummaryModule, /FH clinical assessment: \$\{patient\.fhAssessment\}/);\n  assert.match(inlineScript, /fhAssessment: fhAssessmentRecord/);
+  assert.match(clinicalSummaryModule, /FH clinical assessment: \$\{patient\.fhAssessment\}/);
+  assert.match(inlineScript, /fhAssessment: fhAssessmentRecord/);
   assert.match(inlineScript, /"FH not diagnosed after clinical assessment"/);
   assert.match(inlineScript, /"Pending clinical assessment"/);
 });
@@ -2489,8 +2491,10 @@ test("treatment dropdown contains no patient free-text fields or clinician decis
   assert.doesNotMatch(html, /id="treatmentRationale"|id="treatmentMonitoring"|id="treatmentFrequency"|id="treatmentDecision"/);
   assert.match(html, /id="treatmentMedication"[^>]*>/);
   assert.match(html, /id="treatmentDose"[^>]*>/);
-  assert.match(clinicalSummaryModule, /Selected statin: \$\{assessment\.selectedStatin\}/);\n  assert.match(inlineScript, /selectedStatin: selectedOptionSummary\("treatmentMedication"\)/);
-  assert.match(clinicalSummaryModule, /Selected dose: \$\{assessment\.selectedDose\}/);\n  assert.match(inlineScript, /selectedDose: selectedOptionSummary\("treatmentDose"\)/);
+  assert.match(clinicalSummaryModule, /Selected statin: \$\{assessment\.selectedStatin\}/);
+  assert.match(inlineScript, /selectedStatin: selectedOptionSummary\("treatmentMedication"\)/);
+  assert.match(clinicalSummaryModule, /Selected dose: \$\{assessment\.selectedDose\}/);
+  assert.match(inlineScript, /selectedDose: selectedOptionSummary\("treatmentDose"\)/);
   assert.doesNotMatch(inlineScript, /treatmentRationale|treatmentMonitoring|treatmentFrequency|treatmentDecision/);
 });
 
@@ -3058,7 +3062,8 @@ test("TG secondary-cause checklist documents ACE Recommendation 8 factors and re
   for (const factor of ["Diet high in saturated fat", "Overweight or obesity", "Poorly controlled diabetes", "Alcohol intake", "TG-raising medicines", "Hypothyroidism"]) {
     assert.ok(checklist.includes(factor), "Missing TG secondary factor: " + factor);
   }
-  assert.match(clinicalSummaryModule, /TG secondary factors reviewed: \$\{assessment\.tgSecondaryFactors\}/);\n  assert.match(inlineScript, /tgSecondaryFactors: Array\.from\(document\.querySelectorAll\("\.tg-secondary-cause:checked"\)\)/);
+  assert.match(clinicalSummaryModule, /TG secondary factors reviewed: \$\{assessment\.tgSecondaryFactors\}/);
+  assert.match(inlineScript, /tgSecondaryFactors: Array\.from\(document\.querySelectorAll\("\.tg-secondary-cause:checked"\)\)/);
   const resetStart = inlineScript.indexOf('document.getElementById("resetBtn").addEventListener("click"');
   const resetEnd = inlineScript.indexOf('document.getElementById("copyBtn").addEventListener("click"', resetStart);
   assert.match(inlineScript.slice(resetStart, resetEnd), /querySelectorAll\("\.tg-secondary-cause"\)\.forEach/);
@@ -3145,7 +3150,8 @@ test("interaction dose rule uses the proposed statin or current-regimen fallback
 test("invalid LDL summary reports invalid input after clinical value is normalized to null", () => {
   assert.match(inlineScript, /const rawLdl = state\.ldlMmol;[\s\S]*?const invalidLdlInput = rawLdl !== null && !Number\.isFinite\(rawLdl\);[\s\S]*?const ldl = Number\.isFinite\(rawLdl\) \? rawLdl : null;/);
   assert.match(inlineScript, /if \(invalidLdlInput\)[\s\S]*?Invalid LDL-C input/);
-  assert.match(inlineScript, /measuredLdl: rawLdl !== null && !Number\.isFinite\(rawLdl\) \? "Invalid — correct input"/);\n  assert.match(clinicalSummaryModule, /Measured LDL-C: \$\{patient\.measuredLdl\}/);
+  assert.match(inlineScript, /measuredLdl: rawLdl !== null && !Number\.isFinite\(rawLdl\) \? "Invalid — correct input"/);
+  assert.match(clinicalSummaryModule, /Measured LDL-C: \$\{patient\.measuredLdl\}/);
   assert.match(inlineScript, /updateLdlTreatmentDecision\(ldl, targetMmol/);
 });
 
