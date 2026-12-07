@@ -1,10 +1,10 @@
 # Clinical rule traceability matrix
 
-**Document version:** 1.5  
+**Document version:** 1.6  
 **Document owner:** Project maintainer  
 **Audit date:** 8 December 2026  
 **Application release:** v1.9.4  
-**Audit status:** Phase 1 source-to-code-to-test mapping completed for SG-FRS-2023 scoring, endpoint limitations, condition precedence, statin-intensity classification, DLCN scoring, MOH GAC threshold handling, ASCVD subtype targets, primary-prevention/FH LDL-C targets, TG thresholds, fenofibrate renal/formulation safeguards, Cockcroft–Gault calculation and selected statin-specific renal pathways. Remaining clinical domains are not yet source-audited.
+**Audit status:** Phase 1 source-to-code-to-test mapping completed for SG-FRS-2023 scoring, endpoint limitations, condition precedence, statin-intensity classification, DLCN scoring, MOH GAC threshold handling, ASCVD subtype targets, primary-prevention/FH LDL-C targets, TG thresholds, fenofibrate renal/formulation safeguards, Cockcroft–Gault calculation and selected statin-specific renal pathways and ACE Table 3 statin-interaction coverage. Remaining clinical domains are not yet source-audited.
 
 ## 1. Evidence and status conventions
 
@@ -309,6 +309,38 @@ The figure defines risk enhancers as factors that inform the treatment discussio
 
 **Assessment:** suppressing the non-dialysis calculator context is consistent with the app's intended workflow and ACE's exclusion of dialysis from the table. It does not establish that any specific statin is safe or appropriate in dialysis; product-specific contraindications and specialist judgement remain controlling.
 
+### CLN-STATIN-002 — Selected statin–medicine interactions and dose constraints
+
+**Primary source:** ACE, *Lipid management: focus on cardiovascular risk*, version 1.1 (amended June 2025), Supplement 1, Table 3, PDF page 17. [Official ACE guideline page](https://www.ace-hta.gov.sg/healthcare-professionals/ace-repository-for-clinical-guidelines/lipid-management-focus-on-cardiovascular-risk/), [direct v1.1 PDF](https://isomer-user-content.by.gov.sg/68/f441c966-179e-4e28-90eb-fdc3f5aa74ad/Lipid%20management%20focus%20on%20cardiovascular%20risk%20(Dec%202023)%20-%20v1.1%20%5BPDF%5D.pdf), accessed 8 December 2026.
+
+**Source requirements and interpretation**
+- Table 3 contains 31 selected rows across all statins and statin-specific combinations: colchicine, gemfibrozil and fenofibrate for all statins; six atorvastatin rows; nine lovastatin rows; one pitavastatin row; one pravastatin row; one rosuvastatin row; and ten simvastatin rows.
+- Recommendations comprise monitoring for myopathy, dose limits, and avoid/temporary-stop advice. These categories must not be conflated: for example, lovastatin with amlodipine says *consider limiting* to 20 mg/day, whereas lovastatin with itraconazole is contraindicated during treatment and for two weeks after.
+- The simvastatin–diltiazem recommendation is conditional on diltiazem dose (>240 mg/day) and simvastatin dose (>10 mg/day). The app does not capture diltiazem dose, so its dose-rule helper applies a conservative 10 mg simvastatin ceiling and explicitly discloses this assumption.
+- ACE's all-statin gemfibrozil row says avoid the combination; if gemfibrozil must be used, rosuvastatin 10 mg daily may be considered. The app presents a high-risk warning for non-rosuvastatin combinations and a 10 mg rosuvastatin ceiling. This remains an advisory and does not independently establish that the combination is appropriate for a patient.
+- ACE states Table 3 is selected guidance and directs clinicians to a drug-interaction checker for full details and other medicines. The app correctly labels its quick-check as limited and explicitly says that no displayed entry does not confirm absence of an interaction.
+
+**Implementation**
+- `src/statin-interactions.js:4-34`: 31 source-mapped interaction rows, including three `all`-statin entries.
+- `src/statin-interactions.js:38-60`: 16 explicit numeric dose-rule entries and seven avoid/stop pairs; conditional lovastatin–amlodipine advice remains a caution, not an unconditional hard ceiling.
+- `src/statin-interactions.js:62-82`: `getStatinInteractionDoseRule()`; intersects applicable dose ceilings, resolves explicit avoid/stop pairs and emits the gemfibrozil caution.
+- `src/statin-interactions.js:84-89`: `getApplicableInteractions()`; matches selected medicines only to all-statin or exact-statin rows.
+- `index.html:901-903`: app adapter; `index.html:905-960`: quick-check rendering for current/proposed statin, selected medicines and limited-checker disclaimer.
+- `index.html:2001-2046`: treatment strategy applies explicit avoid/stop state, dose limits and advisory warnings; the interaction review is not a medication-reconciliation attestation.
+
+**Verification**
+- `tests/statin-interactions.test.mjs`: independent expected-row list transcribed from ACE Table 3; exact 31-row comparison; all-statin applicability across all six supported statins; no cross-statin leakage; all 16 explicit dose ceilings; lowest-ceiling intersection; conditional amlodipine advice; and all seven avoid/stop pairs.
+- `tests/regression.test.mjs:213-221`: module load and selected matching semantics.
+- `tests/regression.test.mjs:1541-1556`: limited-checker disclosure and source-entry count.
+- `tests/regression.test.mjs:2567-2594`: selected dose caps, avoid/stop behaviour, advisory status and absence of an interaction-attestation gate.
+- Browser smoke covers representative workflows only; it does not exhaustively exercise every statin–medicine combination in the rendered UI.
+
+**Assessment and limitations**
+- The 31-row source inventory and the 16 numeric dose ceilings are now covered by exact data-driven assertions rather than an entry count and a few spot checks.
+- The seven explicit avoid/stop pairs are tested separately from dose-limited and monitor-only rows.
+- ACE's conditional lovastatin–amlodipine advice is intentionally not encoded as a mandatory maximum dose.
+- This is not a comprehensive interaction checker, does not perform medication reconciliation, and cannot establish absence of an interaction. Verify current local product information and a full interaction resource before prescribing, particularly for medicines not listed in ACE Table 3.
+
 ## 3. Remaining clinical requirements — not yet source-audited
 
 The following entries remain inventory-level mappings only. They must not be represented as fully verified until each has an exact current source section, implementation branch/function, named test and boundary vector reviewed:
@@ -320,7 +352,6 @@ The following entries remain inventory-level mappings only. They must not be rep
 | CLN-GAC-001 | MOH GAC subsidy eligibility | GAC workflow in `index.html`; regression lines 509–554 | Current MOH criteria, report requirements, historic LDL verification and subsidy wording |
 | CLN-ASCVD-001 | ACS versus other ASCVD targets | ASCVD rendering branch in `index.html`; regression lines 1299–1302 | Exact Figure 1/target source image and all target qualifiers |
 | CLN-LDL-001 | Primary-prevention and FH LDL-C targets | `src/ace-lipid-targets.js`; regression lines 478–508, 750–782 | Map each risk band and FH risk modifier to the exact current ACE figure/table |
-| CLN-STATIN-002 | Selected interaction prompts | `src/statin-interactions.js`; regression suite | Match each prompt to ACE Supplement 1 and local product information; preserve limited-checker disclaimer |
 | CLN-RENAL-001 | Cockcroft–Gault CrCl | `src/cockcroft-gault.js`; regression lines 1026–1083 | Verify equation, unit conversion, sex coefficient, weight convention and boundary vectors against source |
 | CLN-RENAL-002 | Rosuvastatin renal/Asian dosing | `src/rosuvastatin-renal.js`; `tests/rosuvastatin-renal.test.mjs`; regression lines 1084–1092 | ACE supplement and current Singapore product information, including all dose limits |
 | CLN-RENAL-003 | Pitavastatin renal dosing | `src/pitavastatin-renal.js`; `tests/pitavastatin-renal.test.mjs` | Reconcile ACE renal supplement and local product information at every CrCl boundary |
