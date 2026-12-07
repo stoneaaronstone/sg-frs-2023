@@ -1003,8 +1003,7 @@
       crcl: state.crcl,
       crclBand: state.crclBand
     });
-    const { currentNeedsCrcl, proposedNeedsCrcl, crclAlreadyValid, showCurrentCrclSummary,
-      context, hostId, valid, contextKey } = contextState;
+    const { crclAlreadyValid, showCurrentCrclSummary, context, hostId, valid, contextKey } = contextState;
     const currentCrclSummary = document.getElementById("currentCrclSummary");
     if (currentCrclSummary) {
       currentCrclSummary.hidden = !showCurrentCrclSummary;
@@ -1021,7 +1020,7 @@
       card.hidden = true;
       card.dataset.context = "";
       card.dataset.contextKey = "";
-      card.dataset.hasValid = String(Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null);
+      card.dataset.hasValid = String(valid);
       document.getElementById("crclPanel").classList.remove("open");
       return;
     }
@@ -1040,8 +1039,6 @@
       }
     }
     card.hidden = false;
-    const valid = Number.isFinite(state.crcl) && state.crcl > 0 && state.crclBand !== null;
-    const contextKey = [context, drug, proposedDose, current, currentDose].join("|");
     const previousContext = card.dataset.context || "";
     const previousContextKey = card.dataset.contextKey || "";
     const previousValid = card.dataset.hasValid === "true";
