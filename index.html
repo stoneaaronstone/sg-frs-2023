@@ -53,6 +53,7 @@
   <script src="./src/ldl-fh-alert-resolver.js"></script>
   <script src="./src/crcl-context-resolver.js"></script>
   <script src="./src/progressive-disclosure-view-model.js"></script>
+  <script src="./src/ldl-workflow-view-model.js"></script>
   <script>
     // Apply the saved theme before styles render to avoid a light/dark flash.
     (function () {
@@ -1608,26 +1609,28 @@
 
 
   function updateLdlWorkflowDisclosure() {
-    const raw = document.getElementById("ldlInput").value.trim();
-    const value = raw === "" ? null : Number(raw);
-    const valid = value !== null && Number.isFinite(value) && value >= 0.2 && value <= 20;
-    const statusCard = document.getElementById("ldlTreatmentStatus");
-    statusCard.hidden = !(valid || fhExpanded);
+    const view = LdlWorkflowViewModel.resolve({
+      rawLdl: document.getElementById("ldlInput").value,
+      ldlTreatmentStatus,
+      fhExpanded,
+      historicalLdlExpanded,
+      fhSelected: state.excl.fh,
+      currentTherapyDuration
+    });
+    document.getElementById("ldlTreatmentStatus").hidden = view.treatmentStatusCardHidden;
     const previousLdlPanel = document.getElementById("previousUntreatedLdlPanel");
-    const showHistoricalButton = valid && ldlTreatmentStatus === "untreated" && value < 5.5;
+    if (previousLdlPanel) previousLdlPanel.hidden = view.previousUntreatedLdlPanelHidden;
     const historicalButton = document.getElementById("showHistoricalLdlBtn");
-    if (historicalButton) historicalButton.hidden = !showHistoricalButton || historicalLdlExpanded || fhExpanded;
-    if (previousLdlPanel) previousLdlPanel.hidden = !((valid && (ldlTreatmentStatus === "treated" || historicalLdlExpanded)) || fhExpanded);
+    if (historicalButton) historicalButton.hidden = view.historicalButtonHidden;
     const openFhButton = document.getElementById("openFhAssessmentBtn");
-    if (openFhButton) openFhButton.hidden = Boolean(state.excl.fh || fhExpanded);
-    const buttons = document.querySelectorAll("#ldlTreatmentStatusGroup .seg-btn");
-    buttons.forEach(button => {
-      const active = button.dataset.val === ldlTreatmentStatus;
+    if (openFhButton) openFhButton.hidden = view.openFhAssessmentButtonHidden;
+    document.querySelectorAll("#ldlTreatmentStatusGroup .seg-btn").forEach(button => {
+      const active = button.dataset.val === view.ldlTreatmentStatusActiveValue;
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", active ? "true" : "false");
     });
     document.querySelectorAll("#currentTherapyDurationGroup .seg-btn").forEach(button => {
-      const active = button.dataset.val === currentTherapyDuration;
+      const active = button.dataset.val === view.currentTherapyDurationActiveValue;
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", active ? "true" : "false");
     });
