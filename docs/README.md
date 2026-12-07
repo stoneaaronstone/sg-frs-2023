@@ -1,33 +1,40 @@
 # Project documentation
 
-This index lists the canonical documents for SG-FRS-2023. The published application release is **v1.9.4**; post-release maintenance is tracked separately and does not change that release record.
+This index is the navigation authority for the SG-FRS-2023 project records. The published application release remains **v1.9.4**; post-release maintenance commits do not silently change that release.
 
 ## Start here
 
 - [Project overview](../README.md) — purpose, intended context, safety boundary and local testing.
-- [Clinical source register](../SOURCES.md) — authoritative references and source hierarchy.
-- [Clinical workflow](./clinical-workflow.md) — pathway precedence, thresholds and important distinctions.
-- [Validation record](./validation.md) — automated evidence and limitations.
+- [Document control](./document-control.md) — document status, ownership, review and change-control rules.
+- [Software requirements](./software-requirements.md) — intended use, system scope and requirement baseline.
+- [Clinical source register](../SOURCES.md) — primary-source hierarchy and source maintenance.
+- [Clinical rule traceability](./clinical-rule-traceability.md) — selected requirement-to-source-to-code-to-test mappings.
+- [Clinical workflow](./clinical-workflow.md) — pathway precedence and key clinical distinctions.
 
-## Clinical and governance
+## Engineering assurance
 
-- [Clinical hazard analysis](./clinical-hazard-analysis.md)
-- [Clinical review and usability plan](./clinical-review-and-usability-plan.md)
-- [Accessibility review](./accessibility-audit.md)
-- [Privacy and security](./privacy-security.md)
-- [Public privacy notice](https://stoneaaronstone.github.io/sg-frs-2023/privacy.html)
+- [Architecture](./architecture.md) — runtime components, module responsibilities, data flow and PWA design.
+- [Software verification plan](./software-verification-plan.md) — test strategy, evidence requirements and release gates.
+- [Verification and validation record](./validation.md) — commit-specific automated evidence and limitations.
+- [Modularisation boundary](./modularisation-plan.md) — completed extraction boundary and deferred work.
+- [Privacy and security](./privacy-security.md) — data flows and security boundaries.
+- [Security policy](../SECURITY.md) — vulnerability reporting.
 
-## Engineering and release
+## Clinical governance and safety
 
-- [Architecture](./architecture.md)
-- [Modularisation boundary](./modularisation-plan.md)
-- [Release process](./release-process.md)
-- [Changelog](../CHANGELOG.md)
-- [Security reporting](../SECURITY.md)
+- [Clinical hazard analysis](./clinical-hazard-analysis.md) — concise hazard overview.
+- [Risk-management file](./risk-management-file.md) — preliminary hazard/control register and outstanding risk work.
+- [Clinical review and usability plan](./clinical-review-and-usability-plan.md) — independent review and usability activities.
+- [Accessibility review](./accessibility-audit.md) — automated scope and outstanding manual checks.
+- [Public privacy notice](https://stoneaaronstone.github.io/sg-frs-2023/privacy.html) — rendered privacy policy.
 
-## Historical release records
+## Change and release records
 
+- [Release process](./release-process.md) — change control and release gates.
+- [Changelog](../CHANGELOG.md) — published versions and maintenance history.
 - [v1.9.4 release notes](./release-notes-v1.9.4.md)
 - [v1.9.3 release notes](./release-notes-v1.9.3.md)
 
-Clinical thresholds and product-specific dosing must be checked against the current primary sources in [SOURCES.md](../SOURCES.md). These documents describe selected implementation behaviour; they do not replace guidelines, product information or clinical judgement.
+## Authority and limitations
+
+The source register identifies the primary references. The clinical traceability matrix records how selected requirements map to implementation and tests. The code and tests show current software behaviour; neither alone proves clinical correctness. Independent clinical/pharmacist review and formal risk acceptance remain outstanding. Do not use these documents as a substitute for current guidelines, product information or clinical judgement.
