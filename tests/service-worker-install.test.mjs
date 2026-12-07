@@ -61,10 +61,18 @@ test("every local script and stylesheet referenced by the app shell is declared 
   const required = swSource.match(/const REQUIRED_APP_ASSETS = \[([\s\S]*?)\];/);
   assert.ok(required, "required app asset list must exist");
   const requiredPaths = new Set(Array.from(required[1].matchAll(/"([^"]+)"/g), match => match[1]));
+  const appShell = swSource.match(/const APP_SHELL = \[([\s\S]*?)\];/);
+  const staticAssets = swSource.match(/const STATIC_ASSET_URLS = new Set\(\s*\[([\s\S]*?)\]\.map/);
+  assert.ok(appShell, "app-shell manifest must exist");
+  assert.ok(staticAssets, "static-asset allowlist must exist");
   const localScripts = Array.from(html.matchAll(/<script src="(\.\/[^"]+)"><\/script>/g), match => match[1]);
   const localStyles = Array.from(html.matchAll(/<link rel="stylesheet" href="(\.\/[^"]+)"\s*\/>/g), match => match[1]);
   for (const asset of [...localScripts, ...localStyles]) {
     assert.ok(requiredPaths.has(asset), asset + " must be a required offline asset");
+  }
+  for (const asset of requiredPaths) {
+    assert.ok(appShell[1].includes('"' + asset + '"'), asset + " must be in the app-shell manifest");
+    assert.ok(staticAssets[1].includes('"' + asset + '"'), asset + " must be in the cache-first allowlist");
   }
   assert.match(swSource, /sg-frs-2023-v73/);
 });
