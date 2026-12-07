@@ -3457,7 +3457,7 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.ok(html.includes('rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1.9.11"'));
   assert.ok(html.includes("social-preview.png?v=1.9.11"));
   assert.ok(html.includes('<link rel="manifest" href="./manifest.json?v=1.9.11" />'));
-  assert.match(deployWorkflow, /uses: actions\/setup-node@v5[\s\S]*node-version: 24/);
+  assert.match(deployWorkflow, /uses: actions\/setup-node@v6[\s\S]*node-version: 24/);
   assert.match(deployWorkflow, /name: Run regression tests[\s\S]*node --test tests\/\*\.test\.mjs/);
   assert.ok(deployWorkflow.indexOf("Run regression tests") < deployWorkflow.indexOf("Prepare static site"));
   assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.11");
