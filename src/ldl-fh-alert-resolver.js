@@ -1,0 +1,40 @@
+/* Pure LDL-C / FH / MOH GAC alert finding resolver. Presentation remains in index.html. */
+(function (root) {
+  "use strict";
+
+  function resolve(input = {}) {
+    const ldlTreatmentStatus = input.ldlTreatmentStatus || "";
+    const ldl = input.ldl;
+    const currentValue = input.currentValue;
+    const historicalValue = input.historicalValue;
+    const historicalIsUntreated = input.historicalIsUntreated === true;
+    const gacHistoricalVerified = input.gacHistoricalVerified === true;
+    const untreated = historicalValue !== null && historicalValue !== undefined && historicalIsUntreated
+      ? historicalValue
+      : (ldlTreatmentStatus === "untreated" && currentValue !== null && currentValue !== undefined ? currentValue : null);
+    const currentValid = ldl !== null && Number.isFinite(ldl) && ldl >= 0.2 && ldl <= 20;
+    const untreatedValid = untreated !== null && Number.isFinite(untreated) && untreated >= 0 && untreated <= 20;
+    const currentSevere = currentValid && ldlTreatmentStatus === "untreated" && ldl > 4.9;
+    const currentTreatedSevere = currentValid && ldlTreatmentStatus === "treated" && ldl > 4.9;
+    const untreatedSevere = untreatedValid && untreated > 4.9;
+    const currentGac = currentValid && ldl >= 5.5;
+    const historicalGacCandidate = historicalValue !== null && historicalValue !== undefined
+      && Number.isFinite(historicalValue) && historicalValue >= 5.5 && historicalValue <= 20;
+    const historicalGac = historicalGacCandidate && gacHistoricalVerified;
+    return Object.freeze({
+      untreated,
+      currentValid,
+      untreatedValid,
+      currentSevere,
+      currentTreatedSevere,
+      untreatedSevere,
+      currentGac,
+      historicalGacCandidate,
+      historicalGac,
+      clinicallyDiagnosedFH: input.clinicallyDiagnosedFH === true || input.fhAssessmentStatus === "diagnosed",
+      hasRelevantFinding: currentSevere || currentTreatedSevere || untreatedSevere || currentGac || historicalGacCandidate
+    });
+  }
+
+  root.LdlFhAlertResolver = Object.freeze({ resolve });
+})(typeof globalThis !== "undefined" ? globalThis : this);
