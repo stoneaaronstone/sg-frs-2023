@@ -19,7 +19,7 @@ A browser-based tool combining the 2023 Singapore-modified Framingham Risk Score
 - **Live application:** https://stoneaaronstone.github.io/sg-frs-2023/
 - **Archived v1.9.4 test snapshot:** https://stoneaaronstone.github.io/sg-frs-2023/preview/v1.9.4/ (historical preview; not the current main deployment)
 - **Repository:** https://github.com/stoneaaronstone/sg-frs-2023
-- **Privacy notice:** [privacy.html](./privacy.html)
+- **Privacy notice:** [Privacy notice](https://stoneaaronstone.github.io/sg-frs-2023/privacy.html)
 
 The published release remains v1.9.4. Later maintenance commits do not silently change the release tag or constitute a new release.
 
