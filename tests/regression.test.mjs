@@ -5001,3 +5001,22 @@ test("proposed statin dose resolver is loaded before the app and precached for o
   assert.equal((sw.match(/\.\/src\/proposed-statin-dose-options\.js/g) || []).length, 2);
   assert.match(sw, /sg-frs-2023-v72/);
 });
+
+
+test("dynamic clinical outputs and validation/disclosure controls retain accessible announcement contracts", () => {
+  // Result regions announce recalculated clinical content without interrupting the user.
+  for (const id of ["ldlDecisionOutput", "treatmentStrategyOutput", "selectedTreatmentSummary", "tgDecisionOutput"]) {
+    assert.match(html, new RegExp(`id="${id}"[^>]*aria-live="polite"`), id + " must be a polite live region");
+  }
+
+  // FH review status, CrCl stale-state notice and validation errors are exposed to assistive technology.
+  assert.match(html, /id="fhReviewAlert"[^>]*role="status"/);
+  assert.match(html, /id="crclStaleNotice"[^>]*role="status"/);
+  assert.match(html, /id="crclError"[^>]*role="status"[^>]*aria-live="polite"[^>]*aria-atomic="true"/);
+  assert.match(html, /id="ldlError"[^>]*role="status"[^>]*aria-live="polite"[^>]*aria-atomic="true"/);
+
+  // The FH/DLCN disclosure exposes its state and relationship to the controlled panel.
+  assert.match(html, /id="fhToggleBtn"[^>]*aria-expanded="false"[^>]*aria-controls="fhAssessmentBody"/);
+  assert.match(html, /fhToggleBtn\.setAttribute\("aria-expanded", disclosure\.fhToggleAriaExpanded\)/);
+  assert.match(html, /id="toggleCrclCalcBtn"[^>]*aria-expanded="false"[^>]*aria-controls="crclPanel"/);
+});
