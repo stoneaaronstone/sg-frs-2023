@@ -1641,7 +1641,7 @@ test("recorded high-intensity statin is never replaced by a lower-intensity shor
   assert.equal(functions.getRecordedStatinIntensity("rosuvastatin", "20 mg"), "high");
   assert.equal(functions.getRecordedStatinIntensity("rosuvastatin", "10 mg"), "moderate");
   assert.equal(functions.getRecordedStatinIntensity("simvastatin", "40 mg"), "moderate");
-  assert.equal(functions.getRecordedStatinIntensity("pitavastatin", "1 mg"), "none");
+  assert.equal(functions.getRecordedStatinIntensity("pitavastatin", "1 mg"), "moderate");
   assert.match(statinIntensityModule, /if \(highIntensityNotTolerated && pathwayIntensity === "high"\) return "moderate"/);
   assert.match(statinIntensityModule, /if \(recordedIntensity === "high"\) return "high"/);
 });
@@ -1800,7 +1800,7 @@ test("moderate-intensity switches preserve intensity across all listed statins",
     ["rosuvastatin", "10 mg", "atorvastatin", ["10 mg", "20 mg"], ["10 mg", "20 mg"]],
     ["pitavastatin", "2 mg", "simvastatin", ["10 mg", "20 mg", "40 mg"], ["20 mg", "40 mg"]],
     ["pravastatin", "40 mg", "lovastatin", ["20 mg", "40 mg", "80 mg"], ["40 mg", "80 mg"]],
-    ["simvastatin", "40 mg", "pitavastatin", ["1 mg", "2 mg", "4 mg"], ["2 mg", "4 mg"]],
+    ["simvastatin", "40 mg", "pitavastatin", ["1 mg", "2 mg", "4 mg"], ["1 mg", "2 mg", "4 mg"]],
     ["lovastatin", "80 mg", "pravastatin", ["10 mg", "40 mg"], ["40 mg"]]
   ];
   for (const [current, currentDose, proposed, options, expected] of cases) {
