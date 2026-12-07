@@ -77,6 +77,7 @@ const clinicalNumberFormattingModule = readFileSync(path.join(root, "src/clinica
 const clinicalSummaryModule = readFileSync(path.join(root, "src/clinical-summary.js"), "utf8");
 const exclusionStatusResolverModule = readFileSync(path.join(root, "src/exclusion-status-resolver.js"), "utf8");
 const selectedTreatmentSummaryModule = readFileSync(path.join(root, "src/selected-treatment-summary.js"), "utf8");
+const clinicalMessageTextModule = readFileSync(path.join(root, "src/clinical-message-text.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -3494,6 +3495,25 @@ test("theme appearance resolver preserves system, light and dark selection", () 
   assert.ok(html.includes('media.addEventListener("change", onSystemChange)'));
 });
 
+
+test("clinical message text formatter is loaded before the app and precached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/clinical-message-text.js"') < html.indexOf("function renderUnsafe"));
+  assert.match(clinicalMessageTextModule, /root\\.ClinicalMessageText = Object\\.freeze/);
+  assert.equal((sw.match(/"\\.\\/src\\/clinical-message-text\\.js"/g) || []).length, 2);
+  assert.match(sw, /sg-frs-2023-v65/);
+  assert.match(inlineScript, /ClinicalMessageText\\.toPlainText\\(markup\\)/);
+});
+
+test("clinical message text formatter preserves supported markup and entity conversion", () => {
+  const context = vm.createContext({});
+  vm.runInContext(clinicalMessageTextModule, context);
+  const format = context.ClinicalMessageText.toPlainText;
+  assert.equal(format("<strong>Recommended:</strong> dose<br><br>LDL &lt; 2.0 &amp; safe"), "Recommended: dose\\n\\nLDL < 2.0 & safe");
+  assert.equal(format("Line one<br />Line two<br/>Line three<br>Line four"), "Line one\\nLine two\\nLine three\\nLine four");
+  assert.equal(format("5 &gt; 3"), "5 > 3");
+  assert.equal(format(null), "");
+  assert.equal(format(0), "0");
+});
 
 test("selected-treatment summary builder is loaded before the app and precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/selected-treatment-summary.js"') < html.indexOf("function renderUnsafe"));
