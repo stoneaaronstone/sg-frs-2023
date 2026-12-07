@@ -1,5 +1,9 @@
 # Clinical software risk-management file
 
+**Document version:** 1.0  
+**Document owner:** Project maintainer  
+**Last reviewed:** 7 December 2026  
+
 **Status:** preliminary qualitative register; not a completed ISO 14971 risk-management file or safety case  
 **Application release:** v1.9.4  
 **Owner:** project maintainer; independent clinical safety reviewer not assigned
