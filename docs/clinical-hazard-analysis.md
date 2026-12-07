@@ -32,3 +32,12 @@ These controls address identified software and content failure modes; they do no
 ## Governance and limitations
 
 No formal severity/probability scoring, independent risk acceptability decision, clinical safety officer sign-off or comprehensive hazard-management process is claimed. Independent clinician and pharmacist review remains outstanding. Use [clinical review plan](./clinical-review-and-usability-plan.md) and [validation](./validation.md) to track the required work.
+
+
+## Audit remediation — dialysis-dependent severe hypertriglyceridaemia
+
+**Finding:** CLN-TG-001 (moderate). The TG decision router previously exposed the routine fenofibrate initiation choice whenever TG was high and secondary causes had been reviewed, including dialysis-dependent patients. The application’s dialysis pathway instead requires individual renal/lipid specialist assessment and must not offer the routine initiation control.
+
+**Control implemented:** `src/triglyceride-decision-router.js` now suppresses `showFibrateChoice` and sets `clearFibrateSelection` for dialysis-dependent patients. `updateTriglycerideDecision()` uses `clearFibrateSelection` to uncheck and hide the control. The service-worker cache version was incremented to v74.
+
+**Verification:** `tests/regression.test.mjs` covers dialysis with secondary-cause review both incomplete and complete, asserting the dialysis stage, hidden choice and cleared selection. This is a targeted regression control, not independent clinical validation of fenofibrate use in dialysis.

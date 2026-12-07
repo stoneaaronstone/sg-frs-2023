@@ -393,3 +393,14 @@ When a source or clinical rule changes, identify all affected requirements, code
 ## 5. Overall conclusion
 
 The current audit now contains source-to-code-to-test mappings for SG-FRS scoring and endpoint limitations, pathway precedence, statin intensity, FH/DLCN and GAC handling, ASCVD and primary-prevention LDL targets, TG/fenofibrate rules, selected renal/dialysis pathways, and all ACE Supplement 1 Table 3 statin-interaction rows. The additional domains in Section 3 remain unaudited. No independent clinician or pharmacist sign-off, formal clinical validation, regulatory conformity or clinical deployment approval is claimed.
+
+
+### Audit remediation — CLN-TG-001 dialysis fibrate-choice visibility
+
+**Requirement:** A dialysis-dependent patient in the high-TG pathway must be routed to the dialysis-specific specialist-assessment message. The routine fenofibrate initiation checkbox must not be displayed or remain selected, regardless of whether secondary-cause review is complete.
+
+**Implementation:** `src/triglyceride-decision-router.js` now sets `showFibrateChoice: false` and `clearFibrateSelection: true` whenever `dialysisDependent` is true. The existing `index.html` renderer already clears the checkbox and hides the choice when `clearFibrateSelection` is true; no presentation-code change was required.
+
+**Regression evidence:** `tests/regression.test.mjs` tests dialysis with secondary-cause review both incomplete and complete, and confirms `stage === "dialysis"`, `showFibrateChoice === false`, and `clearFibrateSelection === true`. The service-worker cache was advanced to v74 to invalidate the previously cached router module.
+
+**Clinical limitation:** This correction prevents a contradictory routine initiation control. It does not establish that fenofibrate is categorically contraindicated in every dialysis patient; the existing specialist-assessment wording and product-specific review requirement remain in force.

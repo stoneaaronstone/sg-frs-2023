@@ -28,8 +28,8 @@
 
     return Object.freeze({
       stage,
-      showFibrateChoice: category === "high" && secondaryReviewed,
-      clearFibrateSelection: category !== "high" || !secondaryReviewed
+      showFibrateChoice: category === "high" && secondaryReviewed && !dialysisDependent,
+      clearFibrateSelection: category !== "high" || !secondaryReviewed || dialysisDependent
     });
   }
 
