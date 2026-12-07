@@ -15,7 +15,7 @@ The application provides selected SG-FRS-2023 and lipid-management calculations/
 | SG-FRS endpoint misunderstood | CHD estimate mistaken for total ASCVD/stroke risk | Explicit endpoint limitation in app/docs | Confirm comprehension during clinician review |
 | FH status or DLCN score misinterpreted | Missed FH assessment or inappropriate reassurance | Separate clinician-recorded FH outcome, untreated LDL handling, pending-state controls | Independent FH pathway review |
 | Renal function misapplied | Inappropriate statin/fenofibrate option | Cockcroft–Gault distinction, CrCl-specific boundaries, dialysis-specific routing | Pharmacist/renal review of exact product information |
-| Statin intensity or dose option incorrect | Under- or over-treatment | Intensity/dose helper tests and ACE source review | Independent medication review |
+| Statin intensity or dose option incorrect | Under- or over-treatment | Intensity/dose helper tests, ACE source review, simvastatin 80 mg restriction, agent-specific renal prompts | Add rosuvastatin 40 mg specialist/renal-monitoring prompt after clinical review; clarify pravastatin range and product-specific simvastatin 80 mg duration |
 | Incomplete baseline statin safety review or missed contraindication | Statin may be considered without identifying relevant hepatic disease, muscle symptoms, myopathy predisposition or interacting medicines | General safety reminder, selected interaction checker and agent-specific renal prompts | Structured pre-treatment review, explicit hepatic contraindication wording, source reconciliation and independent clinician/pharmacist review |
 | Non-statin escalation or access criteria misunderstood | Injectable therapy considered too early, MAF eligibility incorrectly assumed, or rare HoFH pathway not recognised | Statin/ezetimibe sequence, specialist-only PCSK9/inclisiran prompt, explicit non-automatic wording | Clarify ACE vs MAF criteria, inclisiran outcome-evidence distinction and HoFH exception after lipid-specialist/pharmacist review |\n| Severe TG pathway incomplete | Pancreatitis risk or inappropriate fibrate prompt | Separate TG workflow; severe-TG and dialysis-specific wording | Specialist review of escalation and local practice |
 | Stale or incomplete offline app shell | Missing clinical code or stylesheet after update | Required core assets must precache before service-worker activation | Continue offline/update acceptance testing |
@@ -68,3 +68,18 @@ This is a preliminary qualitative hazard record, not a formal risk score or a de
 **Verification gap:** Existing regression tests cover statin optimisation before injectable escalation, ASCVD/FH routing and selected thresholds. They do not verify MAF eligibility, product-specific registration, HoFH handling or communication of the inclisiran outcome-evidence distinction.
 
 This is a preliminary qualitative hazard record, not a determination of subsidy eligibility, product-label compliance or acceptable residual risk.
+
+
+## Audit finding — CLN-STATIN-005 high-dose and agent-specific statin exceptions
+
+**Finding:** The app correctly classifies the reviewed ACE statin intensity bands, treats lovastatin 80 mg as moderate-intensity, restricts simvastatin 80 mg to an existing long-term regimen rather than routine initiation/titration, and applies selected agent-specific renal cautions. A confirmed workflow gap remains: ACE Supplement 1 recommends regular renal-function monitoring and specialist supervision for rosuvastatin 40 mg generally, but the app's high-dose specialist prompt is currently displayed only for Asian patients. A non-Asian patient with CrCl ≥60 mL/min can select 40 mg without the general ACE reminder.
+
+**Additional source clarification:** The ACE main Table 1 lists pravastatin 40–80 mg as moderate-intensity, while ACE Supplement 1 Table 2 lists 10–40 mg. The app conservatively limits routine proposed pravastatin to 40 mg and labels a recorded 80 mg as outside the routine dose ceiling. For simvastatin 80 mg, ACE says long-term use without myopathy; one current Singapore product insert (Kardak) gives chronic use, e.g. 12 months or more. The app asks the clinician to verify duration but does not record a specific duration. Product-specific confirmation is required before turning the example into a universal rule.
+
+**Potential hazard:** A clinician may select rosuvastatin 40 mg for a non-Asian patient without seeing the ACE-recommended specialist-supervision and renal-monitoring reminder. Conflicting pravastatin dose ranges or a vague “long-term” simvastatin exception could also lead to inconsistent interpretation if not checked against the selected product insert.
+
+**Control status:** Open for independent lipid-specialist/pharmacist review. No dose ceiling, intensity classification or treatment recommendation has been changed. The existing renal cap/contraindication and Asian-patient cautions remain. Clarify the exact approved wording and source interpretation before changing the interface.
+
+**Verification gap:** Current tests cover rosuvastatin renal limits and Asian high-dose cautions, simvastatin 80 mg restricted handling, lovastatin renal caution, and pravastatin 80 mg warnings. They do not assert a general rosuvastatin 40 mg specialist-supervision warning for non-Asian patients with CrCl ≥60, nor do they capture a product-specific simvastatin 80 mg duration.
+
+This is a preliminary qualitative hazard record, not a formal risk score or a determination that residual risk is acceptable.
