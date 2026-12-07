@@ -49,8 +49,8 @@ const expectedRows = [
 ];
 
 test("ACE Supplement 1 Table 3 is represented by the exact 31 statin–medicine rows", () => {
-  const actualRows = api.interactions
-    .flatMap((item) => item.statins.map((statin) => `${statin}|${item.medicine}|${item.level}`))
+  const actualRows = Array.from(api.interactions)
+    .flatMap((item) => Array.from(item.statins, (statin) => `${statin}|${item.medicine}|${item.level}`))
     .sort();
   assert.equal(api.interactions.length, 31, "one object per ACE table row");
   assert.deepEqual(actualRows, [...expectedRows].sort());
@@ -61,7 +61,7 @@ test("ACE all-statin rows apply to every supported statin without cross-statin l
   for (const statin of statins) {
     const rows = api.getApplicableInteractions(statin, ["colchicine", "gemfibrozil", "fenofibrate", "clarithromycin"]);
     assert.deepEqual(
-      rows.map((item) => `${item.medicine}|${item.level}`),
+      Array.from(rows, (item) => `${item.medicine}|${item.level}`),
       [
         "colchicine|monitor",
         "gemfibrozil|avoid",
@@ -72,8 +72,8 @@ test("ACE all-statin rows apply to every supported statin without cross-statin l
       ]
     );
   }
-  assert.deepEqual(api.getApplicableInteractions("atorvastatin", ["nirmatrelvir-ritonavir"]), []);
-  assert.deepEqual(api.getApplicableInteractions("rosuvastatin", ["itraconazole"]), []);
+  assert.equal(api.getApplicableInteractions("atorvastatin", ["nirmatrelvir-ritonavir"]).length, 0);
+  assert.equal(api.getApplicableInteractions("rosuvastatin", ["itraconazole"]).length, 0);
 });
 
 test("all explicit ACE dose ceilings are applied and simultaneous limits use the lowest ceiling", () => {
