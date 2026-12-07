@@ -102,9 +102,27 @@ The exact split should follow real dependency boundaries found during extraction
 - [x] Extract progressive-disclosure visibility and FH-panel presentation decisions into `src/progressive-disclosure-view-model.js`; retain DOM reads, state synchronization and DOM updates in `index.html` (PR #89).
 - [x] Extract deterministic LDL workflow disclosure visibility and segmented-control selection state into `src/ldl-workflow-view-model.js`; retain DOM reads, hidden-state updates, class changes and ARIA updates in `index.html` (PR #91).
 - [x] Extract treated-regimen dose-option filtering, intensity-preserving statin switching and interaction dose caps into `src/proposed-statin-dose-options.js`; retain renal selection, DOM population and reset behaviour in `index.html` (PR #96, merged).
-- [ ] Continue reviewing state orchestration and rendering boundaries; avoid moving DOM-heavy rendering solely to reduce `index.html` line count.
+- [x] Review the remaining state-orchestration and rendering boundaries (7 Dec 2026); retain DOM-heavy workflows in `index.html` where extraction would only relocate tightly coupled rendering and side effects. See the boundary-review record below.
 - [x] Add focused module-level tests for the extracted CrCl, FH, dialysis/CKD and treatment-proposal transitions; assert accessible live-region, status and disclosure-state contracts in the regression suite.
 - [x] Keep layout and clinical wording unchanged during the completed state-transition extractions.
+
+
+#### State-orchestration and rendering boundary review — 7 December 2026
+
+The remaining large workflows were reviewed against the extraction rules above. The review used the current `main` source at `944e0fc9ba693f30a0a3302ed50163a3de02f84d`.
+
+| Workflow | Approximate size | Boundary assessment |
+|---|---:|---|
+| `updateTreatmentControls()` | 334 lines | Retain as the DOM adapter/orchestrator. It coordinates control population, current/proposed regimen state, renal eligibility, interaction caps, CrCl context, status messaging and summary refresh. The pure dose-option and interaction rules are already extracted. |
+| `updateLdlTreatmentDecision()` | 340 lines | Retain pathway-specific treatment orchestration and rendering. It coordinates current therapy, proposal invalidation, target comparison, dose/intensity constraints and clinical recommendation output. Extracting a fragment without a stable independent contract would create another layer of indirection. |
+| `renderUnsafe()` | 391 lines | Retain as the application render coordinator. It collects and validates DOM inputs, invokes the extracted clinical/state helpers, applies pathway precedence, updates multiple result regions and triggers dependent workflows. It is not a pure rendering function and is not a safe single-module extraction target. |
+| `updateTriglycerideDecision()` | 108 lines | Retain the DOM workflow adapter. Numeric classification and decision routing are already separate; the remaining function collects inputs, handles secondary-cause and formulation context, and renders the resulting clinical guidance. |
+
+The smaller primary-medication highlight and workflow-panel visibility functions are DOM presentation adapters; moving them alone would not establish a meaningful module boundary.
+
+**Decision:** no further extraction was justified by this review. This is an intentional stopping point for the reviewed functions, not a declaration that all modularisation work or all completion criteria are finished. Revisit only when a demonstrably shared transition, independently testable decision, or stable UI adapter contract emerges. Do not split functions solely to reduce line count.
+
+The separate checklist item to centralise additional shared transitions remains open until a concrete duplicated transition or stale-proposal invalidation boundary is identified and tested.
 
 ### Phase 4 — Externalise styles and finalize static delivery
 - [x] Move the main application CSS from the inline `<style>` block to root `styles.css` (PR #73).
