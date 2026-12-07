@@ -1,5 +1,9 @@
 # Application architecture
 
+**Document version:** 1.0  
+**Document owner:** Project maintainer  
+**Last reviewed:** 7 December 2026  
+
 **Application:** SG-FRS-2023 Calculator & ACE Lipid Guide  
 **Published application release:** v1.9.4  
 **Runtime model:** static browser application / Progressive Web App  
