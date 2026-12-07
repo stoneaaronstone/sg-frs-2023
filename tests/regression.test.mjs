@@ -1812,7 +1812,7 @@ test("moderate-intensity switches preserve intensity across all listed statins",
 test("cross-statin alternatives preserve at least the recorded intensity tier for every statin", () => {
   assert.match(statinIntensityModule, /const TIER_RANK = Object.freeze\(\{ none: 0, moderate: 1, high: 2 \}\)/);
   assert.match(statinIntensityModule, /TIER_RANK\[getRecordedStatinIntensity\(proposedStatin, dose\)\] >= TIER_RANK\[currentTier\]/);
-  assert.match(proposedStatinDoseOptionsModule, /atorvastatin \/ rosuvastatin switch floor/);
+  assert.match(proposedStatinDoseOptionsModule, /equipotent high-intensity/);
   assert.match(proposedStatinDoseOptionsModule, /const equivalentDose = currentRegimenStatin === "atorvastatin"/);
   assert.match(inlineScript, /adding ezetimibe 10 mg once daily as the preferred next oral step/i);
   for (const statin of ["pitavastatin", "pravastatin", "simvastatin", "lovastatin"]) {
