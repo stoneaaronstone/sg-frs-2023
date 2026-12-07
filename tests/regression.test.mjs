@@ -137,11 +137,13 @@ function loadFunctions(names, globals = {}) {
   vm.runInContext(aceLipidTargetsModule, aceLipidTargetsContext);
   const triglycerideAssessmentContext = vm.createContext({});
   vm.runInContext(triglycerideAssessmentModule, triglycerideAssessmentContext);
+  const triglycerideDecisionRouterContext = vm.createContext({});
+  vm.runInContext(triglycerideDecisionRouterModule, triglycerideDecisionRouterContext);
   const fhDisclosureStateContext = vm.createContext({});
   vm.runInContext(fhDisclosureStateModule, fhDisclosureStateContext);
   const lipidPathwayResolverContext = vm.createContext({});
   vm.runInContext(lipidPathwayResolverModule, lipidPathwayResolverContext);
-  const context = vm.createContext({ SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, LipidPathwayResolver: lipidPathwayResolverContext.LipidPathwayResolver, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ClinicalNumberFormatting: (() => { const c = vm.createContext({}); vm.runInContext(clinicalNumberFormattingModule, c); return c.ClinicalNumberFormatting; })(), StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
+  const context = vm.createContext({ SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, LipidPathwayResolver: lipidPathwayResolverContext.LipidPathwayResolver, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, TriglycerideDecisionRouter: triglycerideDecisionRouterContext.TriglycerideDecisionRouter, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ClinicalNumberFormatting: (() => { const c = vm.createContext({}); vm.runInContext(clinicalNumberFormattingModule, c); return c.ClinicalNumberFormatting; })(), StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
   const declarations = ordered.map(extractFunction).join("\n");
   const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
@@ -272,9 +274,10 @@ test("TG decision router preserves workflow precedence and renal safety gates", 
   assert.equal(stage({ crcl: 20, crclBand: "lt30" }), "crcl-lt30");
   assert.equal(stage({ crcl: 45, crclBand: "30to59" }), "crcl-30to59");
   assert.equal(stage({ crcl: 60, crclBand: "gte60" }), "crcl-ge60");
-  assert.deepEqual({ ...resolve({ category: "high", secondaryReviewed: true }) }, {
-    stage: "crcl-unassessed", showFibrateChoice: true, clearFibrateSelection: false
-  });
+  const unassessed = resolve({ category: "high", secondaryReviewed: true });
+  assert.equal(unassessed.stage, "crcl-unassessed");
+  assert.equal(unassessed.showFibrateChoice, true);
+  assert.equal(unassessed.clearFibrateSelection, false);
   assert.equal(resolve({ category: "elevated", secondaryReviewed: true }).clearFibrateSelection, true);
 });
 
@@ -1221,7 +1224,9 @@ test("dialysis suppresses non-dialysis CrCl prompts and rosuvastatin contraindic
   const tgStart = inlineScript.indexOf("function updateTriglycerideDecision()");
   const tgEnd = inlineScript.indexOf("function updateCurrentStatinDoseOptions", tgStart);
   const tgSource = inlineScript.slice(tgStart, tgEnd);
-  assert.match(tgSource, /if \(document\.getElementById\("ckdDialysis"\)\?\.checked === true\)[\s\S]*?Do not use this CrCl workflow to authorise fenofibrate[\s\S]*?return;/);
+  assert.match(tgSource, /dialysisDependent: document\.getElementById\("ckdDialysis"\)\?\.checked === true/);
+  assert.match(triglycerideDecisionRouterModule, /else if \(dialysisDependent\) stage = "dialysis"/);
+  assert.match(tgSource, /Do not use this CrCl workflow to authorise fenofibrate[\s\S]*?return;/);
 });
 
 test("FH and severe-LDL thresholds remain explicitly represented", () => {
@@ -1288,7 +1293,7 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.ok(privacyHtml.includes('inline QR code embedded in the app'));
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v1.9.4'));
-  assert.ok(sw.includes('Service worker version: v54'));
+  assert.ok(sw.includes('Service worker version: v55'));
   assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v55"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -2983,8 +2988,8 @@ test("TG assessment reads the canonical state CrCl and flags fenofibrate contrai
   const tgStart = inlineScript.indexOf("function updateTriglycerideDecision()");
   const tgEnd = inlineScript.indexOf("\n  function ", tgStart + 10);
   const tgSource = inlineScript.slice(tgStart, tgEnd);
-  assert.ok(tgSource.indexOf("if (!secondaryReviewed)") < tgSource.indexOf("if (!startFibrate?.checked)"));
-  assert.ok(tgSource.indexOf("if (!startFibrate?.checked)") < tgSource.indexOf('crclBand === "lt30"'));
+  assert.match(tgSource, /TriglycerideDecisionRouter\.resolveTriglycerideDecision/);
+  assert.match(triglycerideDecisionRouterModule, /!secondaryReviewed[\s\S]*?!fibrateSelected[\s\S]*?crclBand === "lt30"/);
   assert.match(tgSource, /Fenofibrate contraindicated: CrCl &lt;30 mL\/min/);
 });
 
