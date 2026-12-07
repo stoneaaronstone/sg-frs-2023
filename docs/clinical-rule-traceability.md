@@ -1,10 +1,10 @@
 # Clinical rule traceability matrix
 
-**Document version:** 1.6  
+**Document version:** 1.7  
 **Document owner:** Project maintainer  
 **Audit date:** 8 December 2026  
 **Application release:** v1.9.4  
-**Audit status:** Phase 1 source-to-code-to-test mapping completed for SG-FRS-2023 scoring, endpoint limitations, condition precedence, statin-intensity classification, DLCN scoring, MOH GAC threshold handling, ASCVD subtype targets, primary-prevention/FH LDL-C targets, TG thresholds, fenofibrate renal/formulation safeguards, Cockcroft–Gault calculation and selected statin-specific renal pathways and ACE Table 3 statin-interaction coverage. Remaining clinical domains are not yet source-audited.
+**Audit status:** Phase 1 source-to-code-to-test mapping completed for SG-FRS-2023 scoring, endpoint limitations, condition precedence, statin-intensity classification, DLCN scoring, clinician-confirmed FH state transitions, MOH GAC threshold handling, ASCVD subtype targets, primary-prevention/FH LDL-C targets, TG thresholds, fenofibrate renal/formulation safeguards, Cockcroft–Gault calculation, selected statin-specific renal pathways and ACE Table 3 statin-interaction coverage. Remaining clinical domains are not yet source-audited.
 
 ## 1. Evidence and status conventions
 
@@ -341,23 +341,48 @@ The figure defines risk enhancers as factors that inform the treatment discussio
 - ACE's conditional lovastatin–amlodipine advice is intentionally not encoded as a mandatory maximum dose.
 - This is not a comprehensive interaction checker, does not perform medication reconciliation, and cannot establish absence of an interaction. Verify current local product information and a full interaction resource before prescribing, particularly for medicines not listed in ACE Table 3.
 
+### CLN-FH-002 — Suspected, assessed and clinician-confirmed FH state transitions
+
+**Primary sources**
+- ACE ACG v1.1, Figure 1 / clinical approach to LDL-C >4.9 mmol/L (PDF page 3): exclude secondary causes, evaluate for FH, apply clinical diagnostic criteria and consider genetic testing/cascade screening. The current ACE web version states that LDL-C >4.9 mmol/L suggests possible FH and that history-taking may use DLCN or Simon Broome criteria.
+- MOH Circular No. 53/2025, paragraphs 13–14: a pathogenic FH variant is interpreted together with suggestive clinical history, physical examination and/or abnormal non-genetic laboratory findings; DLCN may aid diagnosis. Clinical assessment and management remain the referring physician's responsibility regardless of genetic-test status or result. [Official MOH circular PDF](https://isomer-user-content.by.gov.sg/7/89bcba50-139c-4741-88c3-abd6ed3ae8a5/MOH%20Cir%2057_2025%20Annexes%20Key%20Amendments%20to%20the%20Moratorium%20on%20Genetic%20Testing%20and%20Insurance.pdf), accessed 8 December 2026.
+- MOH Circular No. 53/2025, Annex F, FAQ 1–3: clinical suspicion threshold (>4.9 mmol/L in adults after secondary causes) differs from GAC referral threshold (≥5.5 mmol/L); patients below the GAC threshold should not be referred to GAC for subsidy but may be considered for specialist assessment outside the programme. Historical LDL-C ≥5.5 can be considered when clearly documented in an objective report. This is separately mapped in CLN-GAC-001.
+
+**Clinical/software state contract**
+- A DLCN category is an assessment aid and must not silently become a clinician diagnosis.
+- `pending` means clinical assessment has not yet concluded; possible/probable/definite DLCN findings activate FH assessment and pause general-population SG-FRS until the clinician records an outcome.
+- `diagnosed` means the clinician has recorded FH; the app activates the FH pathway and does not automatically reopen the diagnostic DLCN panel. The clinician can manually open it.
+- `not-diagnosed` means the clinician has assessed FH and not diagnosed it. If the underlying assessment inputs change, that negative conclusion is invalidated back to `pending`; a prior diagnosed state is not automatically erased by changing screening inputs.
+- Manual disclosure override is respected while automatic triggers change; it does not itself diagnose FH.
+
+**Implementation**
+- `src/fh-disclosure-state.js:4-9`: manual override takes precedence over automatic disclosure; automatic disclosure is suppressed when FH is independently confirmed.
+- `src/fh-assessment-state.js:4-9`: only a previous `not-diagnosed` outcome is invalidated to `pending`.
+- `src/exclusion-status-resolver.js:4-31`: distinguishes clinician-confirmed FH from an unresolved FH assessment and preserves the separate active-exclusion state.
+- `src/ldl-fh-alert-resolver.js:6-39`: separates current untreated, current treated and historical untreated LDL findings, GAC candidate/verified states and clinician-confirmed FH.
+- `index.html:839-884`: FH state, manual disclosure and negative-assessment invalidation helpers.
+- `index.html:2945-2955`, `:3043-3085`, `:3128-3134`, `:3325-3326`: automatic trigger refresh, clinician outcome selection, manual override and source-input invalidation wiring.
+
+**Verification**
+- `tests/regression.test.mjs:2773-2794`: confirmed-FH bypass and manual disclosure override behaviour.
+- `tests/regression.test.mjs:4401-4409`: negative assessment invalidation resolver preserves diagnosed and pending states.
+- `tests/regression.test.mjs:4448-4465`: negative assessment DOM state is invalidated when assessment data changes and is wired to DLCN source inputs.
+- `tests/regression.test.mjs:4528-4551`, `:4570-4588`: confirmed, pending and not-diagnosed exclusion-status behaviour.
+- `tests/regression.test.mjs:4870-4927`: progressive-disclosure state model for possible, rejected and confirmed FH, ASCVD precedence, age-dependent target assessment and manual override.
+
+**Assessment:** the state model preserves the distinction between suspicion, clinical assessment and clinician-recorded diagnosis. The app does not diagnose FH from LDL-C or DLCN alone. Clinical confirmation and the decision to order genetic testing remain clinician responsibilities.
+
 ## 3. Remaining clinical requirements — not yet source-audited
 
-The following entries remain inventory-level mappings only. They must not be represented as fully verified until each has an exact current source section, implementation branch/function, named test and boundary vector reviewed:
+The previously listed FH/DLCN, GAC, ASCVD/LDL-target, TG/fenofibrate, selected renal and interaction rows have now been moved into the audited section above. The following additional clinical domains remain outside the completed source-to-code-to-test audit. This is a scoped list, not proof that every clinical rule in the application has been inventoried.
 
 | Requirement ID | Topic | Known implementation / tests | Outstanding audit work |
 |---|---|---|---|
-| CLN-FH-001 | DLCN untreated LDL-C points and categories | `src/dlcn.js`; `tests/dlcn.test.mjs`; regression lines 993–1025 | Verify the accepted DLCN source and exact scoring domains/thresholds; inspect UI interpretation |
-| CLN-FH-002 | Possible/suspected versus clinician-confirmed FH | FH state/disclosure/exclusion modules; regression lines 464–508, 1093–1153 | ACE/MOH wording, referral rules, and all override states |
-| CLN-GAC-001 | MOH GAC subsidy eligibility | GAC workflow in `index.html`; regression lines 509–554 | Current MOH criteria, report requirements, historic LDL verification and subsidy wording |
-| CLN-ASCVD-001 | ACS versus other ASCVD targets | ASCVD rendering branch in `index.html`; regression lines 1299–1302 | Exact Figure 1/target source image and all target qualifiers |
-| CLN-LDL-001 | Primary-prevention and FH LDL-C targets | `src/ace-lipid-targets.js`; regression lines 478–508, 750–782 | Map each risk band and FH risk modifier to the exact current ACE figure/table |
-| CLN-RENAL-001 | Cockcroft–Gault CrCl | `src/cockcroft-gault.js`; regression lines 1026–1083 | Verify equation, unit conversion, sex coefficient, weight convention and boundary vectors against source |
-| CLN-RENAL-002 | Rosuvastatin renal/Asian dosing | `src/rosuvastatin-renal.js`; `tests/rosuvastatin-renal.test.mjs`; regression lines 1084–1092 | ACE supplement and current Singapore product information, including all dose limits |
-| CLN-RENAL-003 | Pitavastatin renal dosing | `src/pitavastatin-renal.js`; `tests/pitavastatin-renal.test.mjs` | Reconcile ACE renal supplement and local product information at every CrCl boundary |
-| CLN-DIALYSIS-001 | Dialysis-specific pathway | `src/dialysis-ckd-state.js`, renal selectors and regression lines 1313–1353 | Separate ACE dialysis evidence from product-specific contraindications; independent renal/pharmacist review |
-| CLN-TG-001 | TG classification and referral thresholds | `src/triglyceride-assessment.js`; regression lines 392–410, 615–635 | Map ACE Recommendation 8 and distinguish >4.5 from ≥10 mmol/L wording and local referral threshold |
-| CLN-TG-002 | Fibrate selection and renal safeguards | `src/triglyceride-decision-router.js`; regression lines 366–390, 636–694 | Product-specific NDF formulation, dose, contraindication and renal adjustment review |
+| CLN-STATIN-003 | Statin-associated muscle symptoms, CK interpretation and intolerance | ACE adverse-effect workflow in index.html; regression coverage for statin intolerance and treatment optimisation | Map the complete ACE Figure 6 algorithm, CK thresholds, rechallenge/withdrawal timing, secondary causes and definition of intolerance to each UI state and test vector |
+| CLN-STATIN-004 | Baseline statin safety assessment and contraindications | Medication safety and treatment guidance in index.html; browser and regression tests | Audit pregnancy/preconception/breastfeeding, hepatic impairment, baseline muscle symptoms/transaminases, renal assessment and monitoring against ACE and current Singapore product information |
+| CLN-THERAPY-001 | Non-statin escalation and treatment sequence | Ezetimibe, PCSK9 monoclonal antibodies and inclisiran guidance in index.html; regression suite | Map indications, target thresholds, treatment order, statin-intolerance exceptions, doses and local product restrictions |
+| CLN-STATIN-005 | High-dose and agent-specific statin exceptions | Dose selectors and treatment strategy in index.html; regression suite | Audit simvastatin 80 mg long-term-use exception, lovastatin dosing, high-intensity thresholds, and all agent-specific maxima against ACE Table 1 and local inserts |
+| CLN-DM-001 | Diabetes-specific risk modifiers and CKD definition | DM/CKD pathway branches in index.html; regression suite | Verify the four ACE DM-specific risk factors, CKD eGFR/ACR criteria, dialysis distinction and exact target/intensity branches |
 
 ## 4. Change-impact and completion rules
 
@@ -367,4 +392,4 @@ When a source or clinical rule changes, identify all affected requirements, code
 
 ## 5. Overall conclusion
 
-Phase 1 provides detailed source-to-code-to-test traceability for the SG-FRS scoring tables and endpoint, pathway precedence, and statin-intensity classification. Other rows remain explicitly incomplete. No independent clinician or pharmacist sign-off, formal clinical validation, regulatory conformity or clinical deployment approval is claimed.
+The current audit now contains source-to-code-to-test mappings for SG-FRS scoring and endpoint limitations, pathway precedence, statin intensity, FH/DLCN and GAC handling, ASCVD and primary-prevention LDL targets, TG/fenofibrate rules, selected renal/dialysis pathways, and all ACE Supplement 1 Table 3 statin-interaction rows. The additional domains in Section 3 remain unaudited. No independent clinician or pharmacist sign-off, formal clinical validation, regulatory conformity or clinical deployment approval is claimed.
