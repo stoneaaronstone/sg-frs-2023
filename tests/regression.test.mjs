@@ -3113,7 +3113,9 @@ test("selected medication and dose produce a concise treatment summary", () => {
   assert.match(html, /id="selectedTreatmentSummary" hidden/);
   assert.match(html, /Recommended treatment option:/);
   assert.match(inlineScript, /function updateSelectedTreatmentSummary\(\)/);
-  assert.match(inlineScript, /Boolean\(medication\?\.value && dose\?\.value\)/);
+  assert.match(inlineScript, /SelectedTreatmentSummary\.buildSelectedTreatmentSummary\(/);
+  assert.match(inlineScript, /card\.hidden = summary\.hidden/);
+  assert.match(inlineScript, /text\.textContent = summary\.text/);
 });
 
 test("clinical recommendation and safety guidance remain visible below treatment selection; general caveats stay collapsed", () => {
