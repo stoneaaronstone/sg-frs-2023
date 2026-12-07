@@ -1,6 +1,6 @@
 # Verification test catalogue
 
-**Document version:** 1.0  
+**Document version:** 1.1  
 **Document owner:** Project maintainer  
 **Last reviewed:** 7 December 2026  
 
@@ -19,6 +19,7 @@ This catalogue explains the responsibility of each test suite and how it contrib
 | `tests/dlcn.test.mjs` | Isolated DLCN scoring behaviour | Untreated LDL-C points, category thresholds, incomplete domains, assessed zero and invalid LDL states |
 | `tests/crcl-context-resolver.test.mjs` | Contextual CrCl placement and workflow eligibility | Proposed/current statin priority, TG eligibility, dialysis suppression, unassessed versus assessed CrCl |
 | `tests/statin-intensity.test.mjs` | Statin intensity and switching rules | Recorded intensity, dose thresholds, switch floor and documented high-intensity intolerance exception |
+| `tests/statin-interactions.test.mjs` | ACE Supplement 1 Table 3 interaction coverage | Exact 31-row source inventory, all-statin matching, dose ceilings, avoid/stop pairs and conditional advice |
 | `tests/pitavastatin-renal.test.mjs` | Pitavastatin renal bands and options | Inclusive CrCl boundaries, exact decimal handling, unassessed and invalid states |
 | `tests/rosuvastatin-renal.test.mjs` | Rosuvastatin renal guidance | CrCl <30, 30–59 and ≥60 bands, Asian dosing caveats and rounded display behaviour |
 | `tests/service-worker-install.test.mjs` | Required app-shell integrity | No partial-shell activation, optional artwork failure tolerance and complete local script/style asset declaration |
