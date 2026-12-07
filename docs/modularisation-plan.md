@@ -99,7 +99,9 @@ The exact split should follow real dependency boundaries found during extraction
 - [x] Extract pure clinical-message markup-to-text formatting into `src/clinical-message-text.js`; retain target selection and DOM text/whitespace updates in the application layer (PR #79, merged).
 - [x] Extract the pure LDL-C/FH/GAC alert finding resolver into `src/ldl-fh-alert-resolver.js`; retain DOM collection and all existing clinician-facing alert wording in `index.html` (PR #83).
 - [x] Extract pure CrCl calculator-context selection into `src/crcl-context-resolver.js`; retain DOM relocation, focus restoration and accessibility updates in `index.html` (PR #86).
-- [x] Extract progressive-disclosure visibility and FH-panel presentation decisions into `src/progressive-disclosure-view-model.js`; retain DOM reads, state synchronization and DOM updates in `index.html` (PR #89).\n- [ ] Continue reviewing state orchestration and rendering boundaries; avoid moving DOM-heavy rendering solely to reduce `index.html` line count.
+- [x] Extract progressive-disclosure visibility and FH-panel presentation decisions into `src/progressive-disclosure-view-model.js`; retain DOM reads, state synchronization and DOM updates in `index.html` (PR #89).
+- [x] Extract deterministic LDL workflow disclosure visibility and segmented-control selection state into `src/ldl-workflow-view-model.js`; retain DOM reads, hidden-state updates, class changes and ARIA updates in `index.html` (PR #91).
+- [ ] Continue reviewing state orchestration and rendering boundaries; avoid moving DOM-heavy rendering solely to reduce `index.html` line count.
 - [ ] Add focused tests for each extracted transition and relevant accessible announcements.
 - [x] Keep layout and clinical wording unchanged during the completed state-transition extractions.
 
