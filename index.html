@@ -2093,6 +2093,7 @@
 <script src="./src/ace-lipid-targets.js"></script>
 <script src="./src/triglyceride-assessment.js"></script>
 <script src="./src/triglyceride-decision-router.js"></script>
+<script src="./src/statin-renal-dose-selector.js"></script>
 <script src="./src/fh-disclosure-state.js"></script>
  <script src="./src/lipid-pathway-resolver.js"></script>
 <script>
@@ -2523,22 +2524,19 @@
     // The shared calculator is placed contextually by updateCrclContext().
     doseCard.hidden = !drug;
 
-    let doses = drug ? (STATIN_DOSE_OPTIONS[currentStatinIntensity]?.[drug] || []) : [];
-    if (pitava) doses = pitavastatinDoseOptionsForCrCl(crclValid ? state.crcl : null, crclValid ? crclExact : null);
-    if (dialysisDependent && pitava) doses = doses.filter((dose) => Number.parseFloat(dose) <= 2);
-    // No CrCl entered: do not force renal testing or block the intensity pathway when no renal impairment is known.
-    // CrCl is optional when unknown. Enforce known rosuvastatin contraindication
-    // and dose cap in the selector; show non-contraindicating renal cautions separately.
-    if (prava) {
-      doses = ["10 mg once daily (renal-impairment starting dose)","40 mg once daily (moderate-intensity dose; not the renal starting dose)"];
-    }
-    // CrCl is optional: retain intensity-based choices when it is not supplied.
-    // Once a contraindication / numeric renal cap is known, enforce it in the selector.
-    if (rosu && crclValid && state.crclBand === "lt30") {
-      doses = [];
-    } else if (rosu && crclValid && state.crclBand === "30to59") {
-      doses = doses.filter((dose) => Number.parseFloat(dose) <= 20);
-    }
+    // Renal dose eligibility is resolved separately from dose-intensity and interaction filtering.
+    // The existing CrCl validation and pitavastatin exact-decimal helper remain authoritative.
+    const renalDoseSelection = StatinRenalDoseSelector.selectStatinRenalDoseOptions({
+      drug,
+      baseDoseOptions: drug ? (STATIN_DOSE_OPTIONS[currentStatinIntensity]?.[drug] || []) : [],
+      pitavastatinDoseOptions: pitava
+        ? pitavastatinDoseOptionsForCrCl(crclValid ? state.crcl : null, crclValid ? crclExact : null)
+        : null,
+      crclValid,
+      crclBand: state.crclBand,
+      dialysisDependent
+    });
+    let doses = Array.from(renalDoseSelection.doseOptions);
     // In a treated patient with LDL-C above target after an adequate trial, never offer the same or a lower dose of the same statin; only a dose increase is a valid same-statin escalation.
     // For high-intensity switching, retain the equipotent starting option and any
     // higher high-intensity dose: atorvastatin 40 → rosuvastatin 20 or 40 mg;
