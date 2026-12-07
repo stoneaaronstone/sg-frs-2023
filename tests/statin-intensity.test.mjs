@@ -21,7 +21,8 @@ test("pathway recommendation preserves incomplete, dialysis and intensity wordin
   assert.equal(rules.recommendedStatinIntensity("Lifestyle-first", "Complete"), "none");
 });
 
-test("recorded statin intensity preserves the existing dose thresholds", () => {
+test("recorded statin intensity preserves the existing dose thresholds and unique drug keys", () => {
+  assert.equal((source.match(/pitavastatin:/g) || []).length, 1, "pitavastatin must have exactly one threshold entry");
   const cases = [
     ["atorvastatin","9.9","none"],["atorvastatin","10","moderate"],["atorvastatin","39.9","moderate"],["atorvastatin","40","high"],
     ["rosuvastatin","4.9","none"],["rosuvastatin","5","moderate"],["rosuvastatin","19.9","moderate"],["rosuvastatin","20","high"],
