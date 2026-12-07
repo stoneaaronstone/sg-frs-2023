@@ -16,8 +16,8 @@
     if (!statin || !Number.isFinite(dose) || dose <= 0) return "none";
     if ((statin === "atorvastatin" && dose >= 40) || (statin === "rosuvastatin" && dose >= 20)) return "high";
     const moderateThresholds = {
-      atorvastatin: 10, rosuvastatin: 5, pitavastatin: 2,
-      pravastatin: 40, pitavastatin: 1, simvastatin: 20, lovastatin: 40
+      atorvastatin: 10, rosuvastatin: 5, pitavastatin: 1,
+      pravastatin: 40, simvastatin: 20, lovastatin: 40
     };
     return dose >= (moderateThresholds[statin] || Infinity) ? "moderate" : "none";
   }
