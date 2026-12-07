@@ -1391,7 +1391,8 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.match(previewHtml, /<div class="subtitle">v1\.8-dev PREVIEW/);
   assert.match(previewHtml, /Independent, unofficial tool · App v1\.8-dev PREVIEW/);
   assert.ok(readme.includes('**Release line:** v1.9.4'));
-  assert.ok(readme.includes('**Deployment status:** GitHub Pages deployment succeeded'));
+  assert.match(readme, /\*\*Deployment status:\*\* latest main-baseline deployment attempt failed/);
+  assert.ok(readme.includes("[verification record](./docs/validation.md)"));
   assert.ok(readme.includes('[![Regression tests]'));
   assert.ok(readme.includes('[![GitHub Pages deployment]'));
   assert.match(readme, /\*\*Latest Pages deployment:\*\* \[\d+\]\(https:\/\/github\.com\/stoneaaronstone\/sg-frs-2023\/actions\/runs\/\d+\)/);
