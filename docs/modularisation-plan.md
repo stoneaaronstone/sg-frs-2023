@@ -1,7 +1,7 @@
 # Application modularisation plan
 
 **Current baseline:** v1.9.4 static single-page application  
-**Status:** PRs #17–#29 and #66–#81 are merged. Pure calculation helpers, lipid-pathway precedence, TG workflow routing, statin renal dose-selection gates, selected state transitions, clinical-summary text assembly, exclusion-status resolution, selected-treatment summary formatting, clinical-message text formatting, SG-FRS applicability resolution, LDL-C/FH/GAC alert finding resolution and the main stylesheet are extracted. The application remains a static single-page app: DOM collection, most state orchestration, target-specific rendering, renal invalidation side effects and treatment wording remain in `index.html`.
+**Status:** PRs #17–#29 and #66–#83 are merged. Pure calculation helpers, lipid-pathway precedence, TG workflow routing, statin renal dose-selection gates, selected state transitions, clinical-summary text assembly, exclusion-status resolution, selected-treatment summary formatting, clinical-message text formatting, SG-FRS applicability resolution, LDL-C/FH/GAC alert finding resolution and the main stylesheet and LDL-C/FH/GAC alert finding resolver are extracted. The application remains a static single-page app: DOM collection, most state orchestration, target-specific rendering, renal invalidation side effects and treatment wording remain in `index.html`.
 
 ## 1. Why modularise
 
@@ -109,7 +109,7 @@ The exact split should follow real dependency boundaries found during extraction
 - [x] Add the exclusion-status resolver to the app-shell precache and static-asset cache-first allowlist; increment cache v62 to v63 (PR #76, merged).
 - [x] Add the selected-treatment summary helper to the app-shell precache and static-asset cache-first allowlist; increment cache v63 to v64 (PR #78, merged).
 - [x] Add the clinical-message text helper to the app-shell precache and static-asset cache-first allowlist; increment cache v64 to v65 (PR #79, merged).
-- [x] Add the SG-FRS applicability helper to the app-shell precache and static-asset cache-first allowlist; increment cache v65 to v66 (PR #81, merged).\n- [x] Add the LDL-C/FH/GAC alert resolver to the app-shell precache and static-asset cache-first allowlist; increment cache v66 to v67 (this PR).
+- [x] Add the SG-FRS applicability helper to the app-shell precache and static-asset cache-first allowlist; increment cache v65 to v66 (PR #81, merged).\n- [x] Add the LDL-C/FH/GAC alert resolver to the app-shell precache and static-asset cache-first allowlist; increment cache v66 to v67 (PR #83, merged).
 - [ ] Verify offline launch, updates, cache fallback and preview isolation on real browsers/devices. Automated Chromium smoke coverage is not a substitute for real-device offline/PWA verification.
 
 ## 4. Refactor rules
