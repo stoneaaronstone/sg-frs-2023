@@ -15,7 +15,7 @@ This index lists the canonical documents for SG-FRS-2023. The published applicat
 - [Clinical review and usability plan](./clinical-review-and-usability-plan.md)
 - [Accessibility review](./accessibility-audit.md)
 - [Privacy and security](./privacy-security.md)
-- [Public privacy notice](../privacy.html)
+- [Public privacy notice](https://stoneaaronstone.github.io/sg-frs-2023/privacy.html)
 
 ## Engineering and release
 
