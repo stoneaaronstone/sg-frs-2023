@@ -4944,8 +4944,8 @@ test("current statin dose options preserve the existing agent-specific choices",
 });
 
 test("current statin dose options module loads before the application and is precached", () => {
-  assert.match(html, /<script src="\\.\\/src\\/current-statin-dose-options\\.js"><\\/script>/);
+  assert.ok(html.includes('<script src="./src/current-statin-dose-options.js"></script>'));
   assert.ok(html.indexOf('src="./src/current-statin-dose-options.js"') < html.indexOf("function updateCurrentStatinDoseOptions"));
-  assert.equal((sw.match(/\\.\\/src\\/current-statin-dose-options\\.js/g) || []).length, 2);
+  assert.equal((sw.match(/\.\/src\/current-statin-dose-options\.js/g) || []).length, 2);
   assert.match(sw, /sg-frs-2023-v71/);
 });
