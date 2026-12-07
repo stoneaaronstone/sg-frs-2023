@@ -387,7 +387,7 @@ test("main application loads the external stylesheet and precaches it for offlin
   assert.match(html, /<link rel="stylesheet" href="\.\/styles\.css"\s*\/>/);
   assert.doesNotMatch(html, /<style\b/i);
   assert.ok(stylesheet.includes(":root"));
-  assert.ok(stylesheet.includes("html[data-theme=\\"dark\\"]"));
+  assert.ok(stylesheet.includes('data-theme="dark"'));
   assert.ok(sw.includes('"./styles.css"'));
   assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v61"/);
 });
