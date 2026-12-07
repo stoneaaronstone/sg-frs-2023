@@ -2,7 +2,7 @@
 
 **Application:** SG-FRS-2023  
 **Published release:** v1.9.4  
-**Public notice:** [privacy.html](../privacy.html)
+**Public notice:** [privacy notice](https://stoneaaronstone.github.io/sg-frs-2023/privacy.html)
 
 ## Data flows
 
