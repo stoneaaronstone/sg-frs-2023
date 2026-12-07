@@ -75,6 +75,7 @@ const fhDisclosureStateModule = readFileSync(path.join(root, "src/fh-disclosure-
 const lipidPathwayResolverModule = readFileSync(path.join(root, "src/lipid-pathway-resolver.js"), "utf8");
 const clinicalNumberFormattingModule = readFileSync(path.join(root, "src/clinical-number-formatting.js"), "utf8");
 const clinicalSummaryModule = readFileSync(path.join(root, "src/clinical-summary.js"), "utf8");
+const exclusionStatusResolverModule = readFileSync(path.join(root, "src/exclusion-status-resolver.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -158,7 +159,9 @@ function loadFunctions(names, globals = {}) {
   vm.runInContext(fhDisclosureStateModule, fhDisclosureStateContext);
   const lipidPathwayResolverContext = vm.createContext({});
   vm.runInContext(lipidPathwayResolverModule, lipidPathwayResolverContext);
-  const context = vm.createContext({ SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, LipidPathwayResolver: lipidPathwayResolverContext.LipidPathwayResolver, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, TriglycerideDecisionRouter: triglycerideDecisionRouterContext.TriglycerideDecisionRouter, StatinRenalDoseSelector: statinRenalDoseSelectorContext.StatinRenalDoseSelector, CrclStateTransitions: crclStateTransitionsContext.CrclStateTransitions, TreatmentProposalState: treatmentProposalStateContext.TreatmentProposalState, FhAssessmentState: fhAssessmentStateContext.FhAssessmentState, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ClinicalNumberFormatting: (() => { const c = vm.createContext({}); vm.runInContext(clinicalNumberFormattingModule, c); return c.ClinicalNumberFormatting; })(), StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
+  const exclusionStatusResolverContext = vm.createContext({});
+  vm.runInContext(exclusionStatusResolverModule, exclusionStatusResolverContext);
+  const context = vm.createContext({ ExclusionStatusResolver: exclusionStatusResolverContext.ExclusionStatusResolver, SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, LipidPathwayResolver: lipidPathwayResolverContext.LipidPathwayResolver, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, TriglycerideDecisionRouter: triglycerideDecisionRouterContext.TriglycerideDecisionRouter, StatinRenalDoseSelector: statinRenalDoseSelectorContext.StatinRenalDoseSelector, CrclStateTransitions: crclStateTransitionsContext.CrclStateTransitions, TreatmentProposalState: treatmentProposalStateContext.TreatmentProposalState, FhAssessmentState: fhAssessmentStateContext.FhAssessmentState, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ClinicalNumberFormatting: (() => { const c = vm.createContext({}); vm.runInContext(clinicalNumberFormattingModule, c); return c.ClinicalNumberFormatting; })(), StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
   const declarations = ordered.map(extractFunction).join("\n");
   const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
@@ -392,7 +395,7 @@ test("main application loads the external stylesheet and precaches it for offlin
   assert.ok(sw.includes('"./styles.css"'));
   const staticAssetList = sw.split("const STATIC_ASSET_URLS = new Set")[1] || "";
   assert.ok(staticAssetList.includes('"./styles.css"'));
-  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v62"/);
+  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v63"/);
 });
 
 test("SG-FRS age-band helper is exposed by the existing calculator module", () => {
@@ -422,7 +425,7 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v62"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v63"'));
   assert.ok(sw.includes('"./index.html"') && sw.includes('"./src/sg-frs-calculator.js"'));
   for (const asset of ["./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/triglyceride-decision-router.js", "./src/statin-renal-dose-selector.js", "./src/crcl-state-transitions.js", "./src/treatment-proposal-state.js", "./src/fh-assessment-state.js", "./src/dialysis-ckd-state.js", "./src/fh-disclosure-state.js", "./src/lipid-pathway-resolver.js", "./src/theme-appearance.js", "./src/clinical-number-formatting.js", "./src/clinical-summary.js"]) {
     assert.ok(sw.includes(`"${asset}"`), `${asset} must be precached`);
@@ -1287,9 +1290,9 @@ test("dialysis status is treated as CKD for pathway routing and FH/DM risk asses
   const exclusionStart = inlineScript.indexOf("function renderExclusionStatus(");
   const exclusionEnd = inlineScript.indexOf("function renderUnsafe()", exclusionStart);
   const exclusionSource = inlineScript.slice(exclusionStart, exclusionEnd);
-  assert.match(exclusionSource, /const dialysisDependent = Boolean\(document\.getElementById\("ckdDialysis"\)\?\.checked\)/);
-  assert.match(exclusionSource, /const ckdPathway = Boolean\(state\.excl\.ckd \|\| dialysisDependent\)/);
-  assert.match(exclusionSource, /if \(ckdPathway\) activeExcls\.push\("CKD"\)/);
+  assert.match(exclusionSource, /ExclusionStatusResolver\.resolveExclusionStatus\(/);
+  assert.match(exclusionSource, /dialysisSelected: document\.getElementById\("ckdDialysis"\)\?\.checked/);
+  assert.match(exclusionStatusResolverModule, /if \(ckdPathway\) activeExclusions\.push\("CKD"\)/);
   assert.match(renderSource, /else if \(pathway === "CKD"\)/);
   assert.match(renderSource, /const dmComplicated = document\.getElementById\("dmAdditionalRisk"\)\.checked \|\| ckdPathway/);
   assert.match(renderSource, /const hasAdditionalRisk = dmPresent \|\| ckdPresent \|\| fhSmoking === "yes"/);
@@ -1386,8 +1389,8 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.ok(privacyHtml.includes('inline QR code embedded in the app'));
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v1.9.4'));
-  assert.ok(sw.includes('Service worker version: v62'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v62"'));
+  assert.ok(sw.includes('Service worker version: v63'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v63"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -3493,7 +3496,7 @@ test("clinical summary builder is loaded before the app and precached for offlin
   assert.ok(html.indexOf('src="./src/clinical-summary.js"') < html.indexOf("function renderUnsafe"));
   assert.match(clinicalSummaryModule, /root\.ClinicalSummary = Object\.freeze/);
   assert.ok(sw.includes('"./src/clinical-summary.js"'));
-  assert.match(sw, /sg-frs-2023-v62/);
+  assert.match(sw, /sg-frs-2023-v63/);
   assert.match(inlineScript, /latestSummary = ClinicalSummary\.buildClinicalSummary\(/);
   assert.doesNotMatch(inlineScript, /latestSummary = \[[\s\S]*?\.join\("\\n"\)/);
 });
@@ -3673,7 +3676,7 @@ test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\) \|\| fhExpanded\)/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.4"/);
-  assert.match(sw, /sg-frs-2023-v62/);
+  assert.match(sw, /sg-frs-2023-v63/);
 });
 
 
@@ -3702,7 +3705,7 @@ test("v1.9.4 does not display default SG-FRS component points before the full sc
   assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
   assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
   assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
-  assert.match(sw, /sg-frs-2023-v62/);
+  assert.match(sw, /sg-frs-2023-v63/);
 });
 
 
@@ -3720,7 +3723,7 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.11");
   assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.11");
   assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.11");
-  assert.match(sw, /sg-frs-2023-v62/);
+  assert.match(sw, /sg-frs-2023-v63/);
   assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
   assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
 });
@@ -4430,6 +4433,42 @@ test("Asian rosuvastatin doses above 20 mg retain the caution during dialysis", 
   assert.match(inlineScript, /currentRegimenRosu40/);
   assert.doesNotMatch(inlineScript, /showRosuAsianCaution = \(proposedRosu40 \|\| currentRegimenRosu40\) &&\s*asianPatientForRosu && !dialysisDependent/);
 });
+test("exclusion-status resolver preserves precedence, pending FH and dialysis-as-CKD flags", () => {
+  const context = vm.createContext({});
+  vm.runInContext(exclusionStatusResolverModule, context);
+  const resolve = context.ExclusionStatusResolver.resolveExclusionStatus;
+  assert.deepEqual(Array.from(resolve({
+    ascvdSelected: true, fhSelected: false, fhAssessmentStatus: "pending",
+    possibleOrHigherFH: true, diabetesSelected: true, ckdSelected: false, dialysisSelected: true
+  }).activeExclusions), ["ASCVD", "FH assessment pending", "DM", "CKD"]);
+  assert.deepEqual(Array.from(resolve({
+    ascvdSelected: false, fhSelected: false, fhAssessmentStatus: "not-diagnosed",
+    possibleOrHigherFH: true, diabetesSelected: false, ckdSelected: false, dialysisSelected: false
+  }).activeExclusions), []);
+  const diagnosed = resolve({
+    ascvdSelected: false, fhSelected: false, fhAssessmentStatus: "diagnosed",
+    possibleOrHigherFH: false, diabetesSelected: false, ckdSelected: false, dialysisSelected: false
+  });
+  assert.equal(diagnosed.clinicianConfirmedFH, true);
+  assert.deepEqual(Array.from(diagnosed.activeExclusions), ["FH"]);
+  const dialysis = resolve({
+    ascvdSelected: false, fhSelected: false, fhAssessmentStatus: "pending",
+    possibleOrHigherFH: false, diabetesSelected: false, ckdSelected: false, dialysisSelected: true
+  });
+  assert.equal(dialysis.ckdPathway, true);
+  assert.deepEqual(Array.from(dialysis.activeExclusions), ["CKD"]);
+});
+
+test("exclusion-status resolver is loaded before the app and precached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/exclusion-status-resolver.js"') < html.indexOf("function renderExclusionStatus("));
+  assert.match(exclusionStatusResolverModule, /root\.ExclusionStatusResolver = Object\.freeze/);
+  assert.ok(sw.includes('"./src/exclusion-status-resolver.js"'));
+  const staticAssetList = sw.split("const STATIC_ASSET_URLS = new Set")[1] || "";
+  assert.ok(staticAssetList.includes('"./src/exclusion-status-resolver.js"'));
+  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v63"/);
+  assert.match(inlineScript, /ExclusionStatusResolver\.resolveExclusionStatus\(/);
+});
+
 test("pending possible-or-higher DLCN FH is reflected in the exclusion status without diagnosing FH", () => {
   const elements = {
     ckdDialysis: { checked: false },
