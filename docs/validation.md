@@ -19,7 +19,7 @@
 | CodeQL Actions | Passed | [Run 47857429823](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47857429823) |
 | GitHub Pages deployment attempt | Failed | [Run 47857429688](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47857429688) |
 
-The successful regression and Chromium checks above are associated with the named main baseline. The Pages deployment attempt on that baseline failed; therefore this record does not claim that deployment from `aa3ec239b27532919e28551d0ce4fc3d8ec2b5cc` succeeded. The last previously recorded successful deployment was run [47853234906](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47853234906), from the earlier maintenance baseline `676665416c53691e8e874b511a472ad80497015a`.
+The successful regression and Chromium checks above are associated with the named main baseline. The Pages deployment attempt on that baseline failed after the Pages artifact had been packaged and uploaded successfully. The `actions/deploy-pages@v5` step then reported that it found zero artifacts with the run-specific name and advised retrying later. This points to an artifact-metadata/API retrieval failure in the deployment step; the logs do not show an application build or artifact-upload failure. The cause has not been independently confirmed and the deployment has not yet been rerun. Therefore this record does not claim that deployment from `aa3ec239b27532919e28551d0ce4fc3d8ec2b5cc` succeeded. The last previously recorded successful deployment was run [47853234906](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47853234906), from the earlier maintenance baseline `676665416c53691e8e874b511a472ad80497015a`.
 
 ## 2. Documentation-branch evidence
 
