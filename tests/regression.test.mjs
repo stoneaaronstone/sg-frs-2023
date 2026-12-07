@@ -400,7 +400,7 @@ test("main application loads the external stylesheet and precaches it for offlin
   assert.ok(sw.includes('"./styles.css"'));
   const staticAssetList = sw.split("const STATIC_ASSET_URLS = new Set")[1] || "";
   assert.ok(staticAssetList.includes('"./styles.css"'));
-  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v65"/);
+  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v66"/);
 });
 
 test("SG-FRS age-band helper is exposed by the existing calculator module", () => {
