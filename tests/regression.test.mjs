@@ -4747,3 +4747,54 @@ test("syncErrorDescription adds and removes only the requested description ID", 
   functions.syncErrorDescription(element, "existingHelp", false);
   assert.equal(attributes.has("aria-describedby"), false);
 });
+
+
+test("SG-FRS applicability resolver preserves pending FH and high-risk exclusion semantics", () => {
+  const context = vm.createContext({});
+  const source = readFileSync(path.join(root, "src/sg-frs-applicability-resolver.js"), "utf8");
+  vm.runInContext(source, context);
+  const resolve = context.SgFrsApplicabilityResolver.resolve;
+
+  assert.deepEqual(JSON.parse(JSON.stringify(resolve({}))), {
+    fhAssessmentPending: false,
+    sgFrsNotApplicable: false
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(resolve({ possibleOrHigherFH: true }))), {
+    fhAssessmentPending: true,
+    sgFrsNotApplicable: true
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(resolve({
+    fhSelected: true,
+    possibleOrHigherFH: true
+  }))), {
+    fhAssessmentPending: false,
+    sgFrsNotApplicable: true
+  });
+  for (const key of ["ascvdSelected", "diabetesSelected", "ckdSelected", "dialysisSelected"]) {
+    const result = resolve({ [key]: true });
+    assert.equal(result.sgFrsNotApplicable, true, key + " must pause SG-FRS");
+    assert.equal(result.fhAssessmentPending, false, key + " must not imply pending FH");
+  }
+  assert.deepEqual(JSON.parse(JSON.stringify(resolve({
+    fhAssessmentStatus: "not-diagnosed",
+    possibleOrHigherFH: true
+  }))), {
+    fhAssessmentPending: false,
+    sgFrsNotApplicable: false
+  });
+  // Applicability continues to follow the canonical clinician-confirmed FH state flag;
+  // the assessment-status select alone is not allowed to silently rewrite it.
+  assert.deepEqual(JSON.parse(JSON.stringify(resolve({
+    fhAssessmentStatus: "diagnosed",
+    possibleOrHigherFH: false
+  }))), {
+    fhAssessmentPending: false,
+    sgFrsNotApplicable: false
+  });
+});
+
+test("SG-FRS applicability resolver is loaded before the app and precached for offline use", () => {
+  assert.match(html, /<script src="\.\/src\/sg-frs-applicability-resolver\.js"><\/script>/);
+  assert.match(sw, /sg-frs-2023-v66/);
+  assert.match(sw, /\.\/src\/sg-frs-applicability-resolver\.js/);
+});
