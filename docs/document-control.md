@@ -21,7 +21,7 @@ The documentation approach is informed by established medical-software lifecycle
 |---|---|---|
 | Project entry point | Users and contributors | `README.md`, public privacy notice, `SECURITY.md`, changelog |
 | Engineering | Software maintainers and reviewers | Architecture, software requirements, verification plan, validation record, security/threat model, release process |
-| Clinical and safety | Clinical reviewers, pharmacists and safety reviewers | Source register, clinical workflow, rule traceability, hazard/risk register, clinical review plan, accessibility evaluation |
+| Clinical and safety | Clinical reviewers, pharmacists and safety reviewers | Source register, clinical workflow, rule traceability, hazard/risk register, clinical review plan, accessibility evaluation |\n| Standards context | Engineering and governance reviewers | Standards reference register; applicability and conformity claims remain unassessed |
 
 The [documentation index](README.md) is the navigation authority. `SOURCES.md` is the source-register authority. The implementation and tests remain the authority for what the current software actually does.
 
