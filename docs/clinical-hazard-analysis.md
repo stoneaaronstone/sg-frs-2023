@@ -17,7 +17,7 @@ The application provides selected SG-FRS-2023 and lipid-management calculations/
 | Renal function misapplied | Inappropriate statin/fenofibrate option | Cockcroft–Gault distinction, CrCl-specific boundaries, dialysis-specific routing | Pharmacist/renal review of exact product information |
 | Statin intensity or dose option incorrect | Under- or over-treatment | Intensity/dose helper tests and ACE source review | Independent medication review |
 | Incomplete baseline statin safety review or missed contraindication | Statin may be considered without identifying relevant hepatic disease, muscle symptoms, myopathy predisposition or interacting medicines | General safety reminder, selected interaction checker and agent-specific renal prompts | Structured pre-treatment review, explicit hepatic contraindication wording, source reconciliation and independent clinician/pharmacist review |
-| Severe TG pathway incomplete | Pancreatitis risk or inappropriate fibrate prompt | Separate TG workflow; severe-TG and dialysis-specific wording | Specialist review of escalation and local practice |
+| Non-statin escalation or access criteria misunderstood | Injectable therapy considered too early, MAF eligibility incorrectly assumed, or rare HoFH pathway not recognised | Statin/ezetimibe sequence, specialist-only PCSK9/inclisiran prompt, explicit non-automatic wording | Clarify ACE vs MAF criteria, inclisiran outcome-evidence distinction and HoFH exception after lipid-specialist/pharmacist review |\n| Severe TG pathway incomplete | Pancreatitis risk or inappropriate fibrate prompt | Separate TG workflow; severe-TG and dialysis-specific wording | Specialist review of escalation and local practice |
 | Stale or incomplete offline app shell | Missing clinical code or stylesheet after update | Required core assets must precache before service-worker activation | Continue offline/update acceptance testing |
 | Accessibility barrier | User misses warning or cannot complete workflow | Labels, validation associations, live regions and automated scans | Manual keyboard, screen-reader and reflow testing |
 
@@ -55,3 +55,16 @@ No formal severity/probability scoring, independent risk acceptability decision,
 **Verification gap:** Existing automated tests cover selected statin interactions and renal guidance, but no dedicated baseline-safety checklist, hepatic contraindication or state-transition test set was identified.
 
 This is a preliminary qualitative hazard record, not a formal risk score or a determination that the residual risk is acceptable.
+
+
+## Audit finding — CLN-THERAPY-001 non-statin escalation and local access
+
+**Finding:** The standard app pathway broadly follows ACE Recommendation 4: optimise maximally tolerated statin, add ezetimibe as needed, then consider PCSK9 monoclonal antibody or inclisiran specialist review at the ASCVD (≥1.8 mmol/L) or FH (≥2.6 mmol/L) thresholds. The app does not automatically prescribe or select an injectable agent. The focused review identified limitations in how the app distinguishes the ACE clinical pathway from MOH subsidy criteria and individual product/evidence differences.
+
+**Potential hazard:** A clinician or patient could mistake the app's ≥4-week operational adequate-trial state or general specialist-escalation prompt as proof of MOH MAF eligibility. The generic FH branch also does not distinguish HoFH, for which MOH's evolocumab funding criteria have a separate LDL-C threshold and genetic-confirmation requirement. Grouping inclisiran with PCSK9 monoclonal antibodies may obscure ACE's note that inclisiran's cardiovascular-outcome trial was ongoing in the ACG.
+
+**Control status:** Open for independent lipid-specialist/pharmacist review. No code or threshold change made. The app's ≥4-week stable-regimen convention is explicitly described as an app convention, not an ACE-mandated interval; it must not be interpreted as the MOH MAF minimum of 12 weeks. MOH MAF funding is specific to evolocumab and has additional subgroup/confirmation criteria; alirocumab and inclisiran are not covered by that MAF guidance. Product registration, local formulary availability, subsidy and clinical suitability must remain distinct.
+
+**Verification gap:** Existing regression tests cover statin optimisation before injectable escalation, ASCVD/FH routing and selected thresholds. They do not verify MAF eligibility, product-specific registration, HoFH handling or communication of the inclisiran outcome-evidence distinction.
+
+This is a preliminary qualitative hazard record, not a determination of subsidy eligibility, product-label compliance or acceptable residual risk.
