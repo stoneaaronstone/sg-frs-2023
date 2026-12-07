@@ -3,6 +3,7 @@
 [![Regression tests](https://github.com/stoneaaronstone/sg-frs-2023/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/stoneaaronstone/sg-frs-2023/actions/workflows/test.yml)
 [![GitHub Pages](https://github.com/stoneaaronstone/sg-frs-2023/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/stoneaaronstone/sg-frs-2023/actions/workflows/deploy.yml)
 
+**Release line:** v1.9.4
 **Published application release:** v1.9.4  
 **Current maintenance baseline:** `676665416c53691e8e874b511a472ad80497015a`  
 **Deployment:** static Progressive Web App hosted on GitHub Pages  
