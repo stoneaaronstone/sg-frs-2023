@@ -3520,10 +3520,10 @@ test("clinical summary builder preserves the established headings, field order a
       clinicalNotes: ["Follow-up and safety note"]
     }
   });
-  assert.equal(summary.split("\\n")[0], "SG-FRS-2023 + ACE Lipid Rx — v-test");
+  assert.equal(summary.split("\n")[0], "SG-FRS-2023 + ACE Lipid Rx — v-test");
   assert.ok(summary.includes("Historical LDL-C (shared DLCN / GAC input): Not entered mmol/L | Confirmed untreated for DLCN: No | Objective report verified for GAC: No"));
-  assert.ok(summary.includes("FH / GAC alert:\\nNone"));
-  assert.ok(summary.endsWith("--- Clinical pathway notes and safety warnings ---\\n- Follow-up and safety note"));
+  assert.ok(summary.includes("FH / GAC alert:\nNone"));
+  assert.ok(summary.endsWith("--- Clinical pathway notes and safety warnings ---\n- Follow-up and safety note"));
   assert.equal(summary.split("\\n").length, 48);
 });
 
