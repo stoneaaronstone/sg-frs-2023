@@ -386,6 +386,18 @@ test("TG decision router preserves workflow precedence and renal safety gates", 
   assert.equal(unassessed.stage, "crcl-unassessed");
   assert.equal(unassessed.showFibrateChoice, true);
   assert.equal(unassessed.clearFibrateSelection, false);
+
+  // Dialysis routes to specialist assessment and must never expose the routine
+  // fenofibrate initiation control, even after secondary-cause review.
+  for (const secondaryReviewed of [false, true]) {
+    const dialysis = resolve({
+      category: "high", secondaryReviewed, dialysisDependent: true,
+      fibrateSelected: true, crcl: 75, crclBand: "gte60"
+    });
+    assert.equal(dialysis.stage, "dialysis");
+    assert.equal(dialysis.showFibrateChoice, false);
+    assert.equal(dialysis.clearFibrateSelection, true);
+  }
   assert.equal(resolve({ category: "elevated", secondaryReviewed: true }).clearFibrateSelection, true);
 });
 
@@ -423,7 +435,7 @@ test("main application loads the external stylesheet and precaches it for offlin
   assert.ok(sw.includes('"./styles.css"'));
   const staticAssetList = sw.split("const STATIC_ASSET_URLS = new Set")[1] || "";
   assert.ok(staticAssetList.includes('"./styles.css"'));
-  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v73"/);
+  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v74"/);
 });
 
 test("SG-FRS age-band helper is exposed by the existing calculator module", () => {
