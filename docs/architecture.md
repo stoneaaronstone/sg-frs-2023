@@ -10,7 +10,8 @@ The application is a static progressive web app (PWA). Its core is a single-page
 
 | Component | Responsibility |
 |---|---|
-| `index.html` | UI, clinical state, DOM input collection, validation, progressive disclosure, pathway-specific presentation and summary actions |\n| `styles.css` | Main application styles, responsive layouts and light/dark theme presentation |
+| `index.html` | UI, clinical state, DOM input collection, validation, progressive disclosure, pathway-specific presentation and summary actions |
+| `styles.css` | Main application styles, responsive layouts and light/dark theme presentation |
 | `src/*.js` | Pure calculation / decision helpers: SG-FRS, DLCN, renal calculations and dose rules, statin interactions / intensity, statin renal dose selection, CrCl, treatment-proposal, FH-assessment and dialysis/CKD state transitions, ACE targets, TG classification / routing, FH disclosure, theme resolution, number formatting and lipid pathway precedence |
 | `manifest.json` | Installable PWA metadata and icon declarations |
 | `sw.js` | App-shell refresh, offline fallback, static-asset caching and connectivity status |
@@ -95,4 +96,4 @@ Release tags and the published GitHub Release must point to the same commit that
 
 ## 8. Modularisation roadmap
 
-The current application remains a single-page static implementation. A staged refactor is underway to separate static score data, pure clinical calculations, pathway decisions, state transitions and UI rendering. The SG-FRS, DLCN, renal calculation / dose-selection, statin, ACE-target, TG-classification / routing, FH-disclosure, theme, clinical-number-formatting and lipid-pathway-precedence helpers are external modules. LDL target selection, renal invalidation side effects, treatment-proposal DOM updates, FH-assessment invalidation wiring, renal guidance presentation, most state transitions and UI rendering are still coordinated by the inline application script. This is intentionally incremental: clinical behaviour must remain unchanged during extraction, with characterization tests and output parity required at each step. See [modularisation plan](./modularisation-plan.md).
+The application remains a single-page static implementation. The SG-FRS, DLCN, renal calculation / dose-selection, statin, ACE-target, TG-classification / routing, FH-disclosure, theme, clinical-number-formatting and lipid-pathway-precedence helpers are external modules; selected CrCl, treatment-proposal, FH-assessment and dialysis/CKD state transitions are also extracted. Main application CSS now lives in `styles.css`. DOM collection, most state orchestration, target-specific rendering, renal invalidation side effects, treatment wording and accessibility-related UI updates remain in the inline application script. Further extraction should follow stable dependency boundaries and preserve clinical behaviour, with characterization tests and output parity required at each step. See [modularisation plan](./modularisation-plan.md).

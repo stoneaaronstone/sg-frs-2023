@@ -1,11 +1,11 @@
 # Application modularisation plan
 
 **Current baseline:** v1.9.4 static single-page application  
-**Status:** PRs #17–#29 and #66–#72 are merged. Pure calculation helpers, lipid-pathway precedence, TG workflow routing, statin renal dose-selection gates and selected state transitions are extracted. The next structural step is externalising the main stylesheet; DOM collection, target-specific rendering, renal invalidation side effects and treatment wording remain in the application layer.
+**Status:** PRs #17–#29 and #66–#73 are merged. Pure calculation helpers, lipid-pathway precedence, TG workflow routing, statin renal dose-selection gates, selected state transitions and the main stylesheet are extracted. The application remains a static single-page app: DOM collection, most state orchestration, target-specific rendering, renal invalidation side effects and treatment wording remain in `index.html`.
 
 ## 1. Why modularise
 
-The current `index.html` contains markup, clinical data, calculation helpers, pathway logic, rendering and event wiring in one large file. Main application styles are being moved to `styles.css`. This keeps deployment simple but increases the cost and risk of future clinical changes.
+The current `index.html` contains markup, clinical data, remaining calculation/orchestration code, rendering and event wiring. Main application styles now live in `styles.css`. The remaining work is to separate only well-defined responsibilities without creating thin wrappers or changing clinical behaviour.
 
 The goal is to separate responsibilities while preserving:
 - Identical clinical outputs for the same inputs.
@@ -92,16 +92,16 @@ The exact split should follow real dependency boundaries found during extraction
 - [x] Extract the canonical cleared-treatment-proposal state into `src/treatment-proposal-state.js`; retain DOM control updates and current-regimen safety-panel refresh in the application layer (PR #70, merged).
 - [x] Extract the pure negative-FH-assessment invalidation transition into `src/fh-assessment-state.js`; retain DOM access and assessment-input event wiring in the application layer (PR #71, merged).
 - [x] Extract the dialysis/CKD auto-selection ownership transition into `src/dialysis-ckd-state.js`; retain checkbox and FH-risk field updates in the application layer (this PR).
-- Centralise state transitions and stale-proposal invalidation.
-- Make renderers consume state/decision objects rather than re-derive clinical rules.
-- Add tests for transitions and accessible announcements.
-- Avoid changing layout and clinical wording in the same extraction pull request.
+- [ ] Continue centralising only demonstrably shared state transitions and stale-proposal invalidation; the extracted modules cover selected transitions, not all application state.
+- [ ] Where a stable boundary exists, make renderers consume state/decision objects rather than re-derive clinical rules.
+- [ ] Add focused tests for each extracted transition and relevant accessible announcements.
+- [x] Keep layout and clinical wording unchanged during the completed state-transition extractions.
 
 ### Phase 4 — Externalise styles and finalize static delivery
-- Move CSS to a versioned stylesheet.
-- Keep a simple static build/deploy pipeline; no framework is required.
-- Update service-worker precache and allowlist for every external module/asset.
-- Verify offline launch, updates, cache fallback and preview isolation on real browsers.
+- [x] Move the main application CSS from the inline `<style>` block to root `styles.css` (PR #73).
+- [x] Keep the static GitHub Pages build/deploy pipeline; no framework or bundler introduced.
+- [x] Add `styles.css` to the service-worker app-shell precache and static-asset cache-first allowlist; increment cache v60 to v61 (PR #73).
+- [ ] Verify offline launch, updates, cache fallback and preview isolation on real browsers/devices. Automated Chromium smoke coverage is not a substitute for real-device offline/PWA verification.
 
 ## 4. Refactor rules
 
