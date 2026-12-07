@@ -3,9 +3,12 @@
 [![Regression tests](https://github.com/stoneaaronstone/sg-frs-2023/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/stoneaaronstone/sg-frs-2023/actions/workflows/test.yml)
 [![GitHub Pages](https://github.com/stoneaaronstone/sg-frs-2023/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/stoneaaronstone/sg-frs-2023/actions/workflows/deploy.yml)
 
-**Release line:** v1.9.4
-**Published application release:** v1.9.4  
+**Release line:** v1.9.4  
+**Deployment status:** GitHub Pages deployment succeeded from current `main` on 7 December 2026.  
 **Current maintenance baseline:** `676665416c53691e8e874b511a472ad80497015a`  
+**Latest Pages deployment:** [47853234906](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47853234906) — succeeded from the current maintenance baseline.  
+**Latest regression workflow:** [47853234681](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47853234681) — 318 Node regression tests passed; Chromium browser smoke succeeded.  
+**Published application release:** v1.9.4  
 **Deployment:** static Progressive Web App hosted on GitHub Pages  
 **Intended context:** Singapore healthcare-professional reference and decision support
 
