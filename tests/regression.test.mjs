@@ -2774,8 +2774,8 @@ test("FH disclosure separates confirmed-FH management from DLCN diagnostic expan
 
 
 test("CrCl remains available for patients already taking rosuvastatin and checks the current dose", () => {
-  assert.match(inlineScript, /const statinNeedsCrcl = renalRelevantStatins\.has\(drug\) \|\| renalRelevantStatins\.has\(current\)/);
-  assert.match(inlineScript, /\["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"\]/);
+  assert.match(crclContextResolverModule, /const currentNeedsCrcl = RENAL_RELEVANT_STATINS\.has\(currentStatin\) && Boolean\(currentDose\)/);
+  assert.match(crclContextResolverModule, /\["rosuvastatin", "pitavastatin", "pravastatin", "lovastatin"\]/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(inlineScript, /Current rosuvastatin regimen/);
   assert.match(inlineScript, /Current pitavastatin regimen/);
@@ -3332,7 +3332,7 @@ test("current rosuvastatin regimen exposes CrCl and flags doses above 20 mg when
   assert.ok(currentCard < crclHost && crclHost < decisionCard, "CrCl host must be available beside the current regimen, not nested in a conditionally hidden card");
   assert.ok(optionsCard < safetyCard && !html.slice(optionsCard, safetyCard).includes('id="crclHostStatin"'));
   assert.match(inlineScript, /const current = document\.getElementById\("currentStatin"\)\?\.value \|\| ""/);
-  assert.match(inlineScript, /const context = dialysisDependent \? "" : proposedNeedsCrcl \? "proposed-statin"/);
+  assert.match(crclContextResolverModule, /const context = dialysisDependent \? "" : proposedNeedsCrcl \? "proposed-statin"/);
   assert.match(inlineScript, /Current rosuvastatin regimen \(" \+ doseLabel \+ "\): renal eligibility is unverified/);
   assert.match(inlineScript, /current dose remains displayed for clinician review without applying a renal restriction/);
   assert.match(inlineScript, /Known CKD with current rosuvastatin:[\s\S]*?Dose options remain available at clinician discretion/);
@@ -3340,8 +3340,8 @@ test("current rosuvastatin regimen exposes CrCl and flags doses above 20 mg when
 });
 
 test("proposed statin CrCl takes priority before dose selection and remains collapsed by default; TG context remains available otherwise", () => {
-  assert.match(inlineScript, /const context = dialysisDependent \? "" : proposedNeedsCrcl \? "proposed-statin"/);
-  assert.match(inlineScript, /tg >= 0 && tgStartFibrate && tgSecondaryReviewed/);
+  assert.match(crclContextResolverModule, /const context = dialysisDependent \? "" : proposedNeedsCrcl \? "proposed-statin"/);
+  assert.match(crclContextResolverModule, /tg >= 0 && tgStartFibrate === true && tgSecondaryReviewed === true/);
   assert.ok(html.indexOf('id="crclHostStatin"') < html.indexOf('id="crclHostTg"'));
   assert.ok(html.indexOf('id="crclHostProposedStatin"') < html.indexOf('id="treatmentDoseCard"'), "proposed CrCl must render before dose options");
   assert.match(crclContextResolverModule, /const proposedNeedsCrcl = RENAL_RELEVANT_STATINS\.has\(proposedStatin\)/);
