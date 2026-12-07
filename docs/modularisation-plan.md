@@ -1,7 +1,7 @@
 # Application modularisation plan
 
 **Current baseline:** v1.9.4 static single-page application  
-**Status:** PRs #17–#29, #66–#83, #86–#89 and #91 are merged; PRs #84–#85 and #87 are documentation-only follow-ups. Pure calculation helpers, lipid-pathway precedence, TG workflow routing, statin renal dose-selection gates, selected state transitions, clinical-summary text assembly, exclusion-status resolution, selected-treatment summary formatting, clinical-message text formatting, SG-FRS applicability resolution, LDL-C/FH/GAC alert finding resolution, CrCl calculator-context resolution, progressive-disclosure and LDL-workflow view-model decisions and the main stylesheet are externalised. The application remains a static single-page app: DOM collection, most state orchestration, target-specific rendering, renal invalidation side effects and treatment wording remain in `index.html`.
+**Status:** PRs #17–#29, #66–#83, #86, #89 and #91 are merged. Documentation follow-ups #84, #85, #87 and #92 are merged; #90 was superseded and closed. PR #88 is a stale duplicate of the work delivered by PR #89 and must not be merged.  Pure calculation helpers, lipid-pathway precedence, TG workflow routing, statin renal dose-selection gates, selected state transitions, clinical-summary text assembly, exclusion-status resolution, selected-treatment summary formatting, clinical-message text formatting, SG-FRS applicability resolution, LDL-C/FH/GAC alert finding resolution, CrCl calculator-context resolution, progressive-disclosure and LDL-workflow view-model decisions and the main stylesheet are externalised. The application remains a static single-page app: DOM collection, most state orchestration, target-specific rendering, renal invalidation side effects and treatment wording remain in `index.html`.
 
 ## 1. Why modularise
 
@@ -51,7 +51,7 @@ The exact split should follow real dependency boundaries found during extraction
 ## 3. Safe extraction sequence
 
 ### Phase 0 — Freeze behaviour and baseline
-- [x] Record the exact source SHA and current test results. Baseline `main` SHA: `b795cab017f85ddb22be11759963228919834a0c`.
+- [x] Record the exact source SHA and current test results. Initial historical baseline SHA: `b795cab017f85ddb22be11759963228919834a0c`. Current `main` after PR #92: `1e7dc53fc6fd24919ffcde0e04507f281d164c31`.
 - [x] Preserve the exhaustive 8,000-combination SG-FRS scoring test and existing clinical regression coverage.
 - Add missing characterization tests for important outputs and state transitions.
 - Identify global state, DOM dependencies, side effects and public IDs.
@@ -116,7 +116,7 @@ The exact split should follow real dependency boundaries found during extraction
 - [x] Add the SG-FRS applicability helper to the app-shell precache and static-asset cache-first allowlist; increment cache v65 to v66 (PR #81, merged).
 - [x] Add the LDL-C/FH/GAC alert resolver to the app-shell precache and static-asset cache-first allowlist; increment cache v66 to v67 (PR #83, merged).
 - [x] Add the CrCl context resolver to the app-shell precache and static-asset cache-first allowlist; increment cache v67 to v68 (PR #86, merged).\n- [x] Add the progressive-disclosure view model to the app-shell precache and static-asset cache-first allowlist; increment cache v68 to v69 (PR #89).
-- [x] Add the LDL workflow view model to the app-shell precache and static-asset cache-first allowlist; increment cache v69 to v70 (PR #91).
+- [x] Add the LDL workflow view model to the app-shell precache and static-asset cache-first allowlist; increment cache v69 to v70 (PR #91, merged).
 - [ ] Verify offline launch, updates, cache fallback and preview isolation on real browsers/devices. Automated Chromium smoke coverage is not a substitute for real-device offline/PWA verification.
 
 ## 4. Refactor rules
