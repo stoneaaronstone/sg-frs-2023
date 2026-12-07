@@ -1,5 +1,9 @@
 # Software requirements specification
 
+**Document version:** 1.0  
+**Document owner:** Project maintainer  
+**Last reviewed:** 7 December 2026  
+
 **Project:** SG-FRS-2023 Calculator & ACE Lipid Guide  
 **Application release:** v1.9.4  
 **Status:** Provisional requirements baseline derived from current implementation and project scope  
