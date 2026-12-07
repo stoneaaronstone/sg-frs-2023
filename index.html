@@ -52,6 +52,7 @@
   <script src="./src/sg-frs-applicability-resolver.js"></script>
   <script src="./src/ldl-fh-alert-resolver.js"></script>
   <script src="./src/crcl-context-resolver.js"></script>
+  <script src="./src/progressive-disclosure-resolver.js"></script>
   <script>
     // Apply the saved theme before styles render to avoid a light/dark flash.
     (function () {
@@ -1547,63 +1548,49 @@
   function updateProgressiveDisclosure(possibleOrHigherFH = deriveDlcNTriggeredFH()) {
     syncFhExpandedState();
     const sgFrsNotApplicable = isSgFrsNotApplicable(possibleOrHigherFH);
+    const fhAssessmentStatus = document.getElementById("fhAssessmentStatus");
+    const view = ProgressiveDisclosureResolver.resolve({
+      sgFrsNotApplicable,
+      currentLdlRaw: document.getElementById("ldlInput").value.trim(),
+      untreatedLdlRaw: document.getElementById("fhUntreatedLdl").value.trim(),
+      historicalWasUntreated: document.getElementById("fhHistoricalUntreated")?.checked === true,
+      ldlTreatmentStatus,
+      fhAssessmentStatus: fhAssessmentStatus?.value || "pending",
+      fhSelected: state.excl.fh,
+      ascvdSelected: state.excl.ascvd,
+      possibleOrHigherFH,
+      fhManualOverride: fhManualOverride === true,
+      exactCurrentAgeRaw: (document.getElementById("sharedCurrentAge")?.value || "").trim(),
+      fhExpanded
+    });
+
     const riskJump = document.getElementById("workflowRiskJump");
-    if (riskJump) riskJump.hidden = sgFrsNotApplicable;
+    if (riskJump) riskJump.hidden = view.hideSgFrsNavigation;
     const enhancersJump = document.getElementById("workflowEnhancersJump");
-    if (enhancersJump) enhancersJump.hidden = sgFrsNotApplicable;
-    const currentLdlRaw = document.getElementById("ldlInput").value.trim();
-    const currentLdl = currentLdlRaw === "" ? null : Number(currentLdlRaw);
-    const untreatedLdlRaw = document.getElementById("fhUntreatedLdl").value.trim();
-    const untreatedLdl = untreatedLdlRaw === "" ? null : Number(untreatedLdlRaw);
-    const historicalWasUntreated = document.getElementById("fhHistoricalUntreated")?.checked === true;
-    const currentLdlValid = Number.isFinite(currentLdl) && currentLdl >= 0.2 && currentLdl <= 20;
-    const historicalLdlValid = Number.isFinite(untreatedLdl) && untreatedLdl >= 0 && untreatedLdl <= 20;
-    const currentUntreatedSevere = ldlTreatmentStatus === "untreated" && currentLdlValid && currentLdl > 4.9;
-    const currentTreatedSevere = ldlTreatmentStatus === "treated" && currentLdlValid && currentLdl > 4.9;
-    const historicalUntreatedSevere = historicalWasUntreated && historicalLdlValid && untreatedLdl > 4.9;
+    if (enhancersJump) enhancersJump.hidden = view.hideSgFrsNavigation;
     // A high on-treatment LDL-C prompts FH / secondary-cause review, but is never
     // substituted for an untreated value in DLCN scoring. Historical GAC eligibility is assessed separately.
-    // The risk-assessment panel currently lives inside the FH assessment card.
-    // Keep that parent mounted and expanded after clinical confirmation; hiding
-    // the screening card here also hides the required FH management fields.
-    const fhOutcomeForTargets = document.getElementById("fhAssessmentStatus")?.value || "pending";
-    const clinicianConfirmedFH = Boolean(state.excl.fh || fhOutcomeForTargets === "diagnosed");
-    const fhScreenTriggered = Boolean(clinicianConfirmedFH || currentUntreatedSevere || currentTreatedSevere || historicalUntreatedSevere || possibleOrHigherFH || fhManualOverride === true);
-    const fhCard = document.getElementById("severeLdlCard");
-    const fhBanner = document.getElementById("fhScreenBanner");
-    setSectionInteractiveHidden(fhCard, !fhScreenTriggered);
-    setSectionInteractiveHidden(fhBanner, !fhScreenTriggered);
+    // Keep the FH target panel mounted and expanded after clinical confirmation.
+    setSectionInteractiveHidden(document.getElementById("severeLdlCard"), view.hideFhScreen);
+    setSectionInteractiveHidden(document.getElementById("fhScreenBanner"), view.hideFhScreen);
     const fhJump = document.getElementById("workflowFhJump");
-    if (fhJump) fhJump.hidden = !fhScreenTriggered;
-    const dlcnSuggestsFH = Boolean(possibleOrHigherFH);
-    const fhPathwayActive = Boolean(!state.excl.ascvd && (state.excl.fh || fhOutcomeForTargets === "diagnosed" || (possibleOrHigherFH && fhOutcomeForTargets !== "not-diagnosed")));
-    const fhRiskAssessment = document.getElementById("fhRiskAssessment");
-    const exactCurrentAge = Number((document.getElementById("sharedCurrentAge")?.value || "").trim());
-    const ageMakesAdditionalRiskAssessmentUnnecessary = Number.isInteger(exactCurrentAge) && exactCurrentAge > 40;
-    // For FH, age >40 independently selects the <1.8 mmol/L target. Do not ask
-    // for additional-risk modifiers that cannot change that age-based target.
-    // Keep the panel for age ≤40, where risk factors determine <1.8 vs <2.6.
-    setSectionInteractiveHidden(fhRiskAssessment, !fhPathwayActive || ageMakesAdditionalRiskAssessmentUnnecessary);
-    const partABanner = document.getElementById("partABanner");
-    const partAGrid = document.getElementById("partAGrid");
-    setSectionInteractiveHidden(partABanner, sgFrsNotApplicable);
-    setSectionInteractiveHidden(partAGrid, sgFrsNotApplicable);
+    if (fhJump) fhJump.hidden = view.hideFhScreen;
+    // For FH, age >40 independently selects the <1.8 mmol/L target; additional
+    // risk modifiers cannot change that age-based target.
+    setSectionInteractiveHidden(document.getElementById("fhRiskAssessment"), view.hideFhRiskAssessment);
+    setSectionInteractiveHidden(document.getElementById("partABanner"), view.hideSgFrsSections);
+    setSectionInteractiveHidden(document.getElementById("partAGrid"), view.hideSgFrsSections);
+    setSectionInteractiveHidden(document.getElementById("enhancersCard"), view.hideSgFrsSections);
+    setSectionInteractiveHidden(document.getElementById("enhancersBanner"), view.hideSgFrsSections);
 
-    const enhancersCard = document.getElementById("enhancersCard");
-    const enhancersBanner = document.getElementById("enhancersBanner");
-    setSectionInteractiveHidden(enhancersCard, sgFrsNotApplicable);
-    setSectionInteractiveHidden(enhancersBanner, sgFrsNotApplicable);
-
-    const fhAssessmentControl = document.getElementById("fhAssessmentStatus");
-    if (fhAssessmentControl) fhAssessmentControl.value = state.excl.fh ? "diagnosed" : (fhAssessmentControl.value || "pending");
+    if (fhAssessmentStatus) fhAssessmentStatus.value = view.fhAssessmentStatusValue;
     const fhExclusionControl = document.getElementById("exclFh");
-    if (fhExclusionControl) fhExclusionControl.checked = Boolean(state.excl.fh);
-    const fhBody = document.getElementById("fhAssessmentBody");
+    if (fhExclusionControl) fhExclusionControl.checked = view.fhExclusionChecked;
+    setSectionInteractiveHidden(document.getElementById("fhAssessmentBody"), view.hideFhAssessmentBody);
     const fhToggleBtn = document.getElementById("fhToggleBtn");
-    setSectionInteractiveHidden(fhBody, !fhExpanded);
     if (fhToggleBtn) {
-      fhToggleBtn.setAttribute("aria-expanded", fhExpanded ? "true" : "false");
-      fhToggleBtn.textContent = fhExpanded ? "Hide FH / DLCN" : "Show FH / DLCN";
+      fhToggleBtn.setAttribute("aria-expanded", view.fhToggleExpanded ? "true" : "false");
+      fhToggleBtn.textContent = view.fhToggleLabel;
     }
   }
 
