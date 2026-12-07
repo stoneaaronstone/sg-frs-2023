@@ -45,6 +45,7 @@
   <link rel="manifest" href="./manifest.json?v=1.9.11" />
   <script src="./src/theme-appearance.js"></script>
   <script src="./src/clinical-number-formatting.js"></script>
+  <script src="./src/clinical-summary.js"></script>
   <script>
     // Apply the saved theme before styles render to avoid a light/dark flash.
     (function () {
@@ -2789,57 +2790,69 @@
       ? `${formatCrclDisplay(state.crcl, state.crclBand)}; source: ${state.crclSource === "calculator" ? "Cockcroft–Gault calculator" : state.crclSource === "manual" ? "manually entered" : "unknown"}`
       : "Not entered";
     const generatedAt = new Date().toLocaleString();
-    latestSummary = [
-      `SG-FRS-2023 + ACE Lipid Rx — ${APP_VERSION}`,
-      `Generated: ${generatedAt}`,
-      "--- Patient inputs ---",
-      `Biological sex: ${state.sex || "Not selected"}`,
-      `Ethnicity: ${state.ethnicity || "Not selected"}`,
-      `Current age (shared): ${selectedText("sharedCurrentAge")}`,
-      `Age band: ${selectedText("ageSelect")}`,
-      `Total cholesterol band: ${selectedText("tcSelect")}`,
-      `HDL-C band: ${selectedText("hdlSelect")}`,
-      `Smoking status: ${state.smoker || "Not selected"}`,
-      `BP treatment: ${state.bpTx || "Not selected"}`,
-      `Systolic BP band: ${selectedText("sbpSelect")}`,
-      `Measured LDL-C: ${rawLdl !== null && !Number.isFinite(rawLdl) ? "Invalid — correct input" : (ldl !== null ? `${formatClinicalNumber(ldl)} mmol/L` : "Not entered")}`,
-      `Current lipid-lowering status: ${ldlTreatmentStatus || "Not selected"}`,
-      `Current statin: ${selectedText("currentStatin")}; dose: ${selectedText("currentStatinDose")}`,
-      `Current ezetimibe: ${yesNo("currentEzetimibe")}`,
-      `High-intensity statin not tolerated / contraindicated: ${yesNo("currentHighIntensityNotTolerated")}`,
-      `Adequate treatment trial confirmed: ${currentTherapyDuration || "Not selected"}`,
-      `LDL-C response: ${htmlToPlainText(document.getElementById("ldlDecisionOutput").innerHTML) || "Not assessed"}`,
-      `Untreated LDL-C for DLCN: ${dlcn.validUntreated && dlcn.untreated !== null ? `${formatClinicalNumber(dlcn.untreated)} mmol/L` : (document.getElementById("fhUntreatedLdl").value.trim() ? "Invalid — correct input" : "Not entered")}`,
-      `Historical LDL-C (shared DLCN / GAC input): ${document.getElementById("fhUntreatedLdl").value.trim() || "Not entered"} mmol/L | Confirmed untreated for DLCN: ${yesNo("fhHistoricalUntreated")} | Objective report verified for GAC: ${yesNo("fhHistoricalGacVerified")}`,
-      `Current age for FH target: ${selectedText("sharedCurrentAge")}`,
-      `FH family history domain: ${selectedText("fhFamily")}`,
-      `FH clinical history domain: ${selectedText("fhClinical")}`,
-      `FH physical examination domain: ${selectedText("fhPhysical")}`,
-      `Pathogenic / likely pathogenic FH variant marked: ${yesNo("fhGenetic")}`,
-      `ASCVD: ${yesNo("exclAscvd")} | Subtype: ${ascvdSubtypeRecord} | FH: ${yesNo("exclFh")} | FH clinical assessment: ${fhAssessmentRecord} | DM: ${yesNo("exclDm")} | CKD: ${yesNo("exclCkd")} | Dialysis: ${yesNo("ckdDialysis")}`,
-      `DM-specific additional risk: ${yesNo("dmAdditionalRisk")}`,
-      `Box A risk enhancers: ${state.enhancers.length ? state.enhancers.join("; ") : "None selected"}`,
-      `Secondary causes reviewed: ${Array.from(document.querySelectorAll(".secondary-cause:checked")).map(x => x.value).join("; ") || "None marked"}`,
-      `CrCl: ${crclRecord}`,
-      `Cockcroft–Gault inputs: age ${selectedText("cgAge")}; sex ${selectedText("cgSex")}; entered body weight ${selectedText("cgWeight")} kg; SCr ${selectedText("cgScr")} ${document.getElementById("cgUnit").value === "umol" ? "µmol/L" : "mg/dL"}`,
-      "--- Calculated assessment ---",
-      `10-Year CAD Risk: ${scoreNotApplicable ? "Not applicable (condition-specific pathway)" : scoreReady ? `${riskStr} (${tierText}) | Score: ${totalPts} pts` : "Incomplete — no risk estimate generated"}`,
-      `Pathway flags: ${activeExcls.length ? activeExcls.join(", ") : "None"}`,
-      `ACE pathway: ${pathway}`,
-      `Guidance: ${headline} — ${targetLabel}`,
-      `Clinician-entered FH flag: ${state.excl.fh ? "Yes" : "No"} | DLCN-derived FH flag: ${possibleOrHigherFH ? `Yes (${dlcn.total}, ${dlcn.category})` : "No"}`,
-      `DLCN: ${dlcn.assessed && dlcn.validUntreated ? `${dlcn.total} (${dlcn.category})${dlcn.complete ? "" : " — minimum known score; incomplete assessment"}` : "Not assessed / invalid input"}`,
-      `Selected statin: ${selectedOptionSummary("treatmentMedication")}`,
-      `Selected dose: ${selectedOptionSummary("treatmentDose")}`,
-      `Renal safety: ${renal.shortNote}`,
-      `FH / GAC alert:
-${htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None"}`,
-      `Triglycerides: ${document.getElementById("tgInput").value.trim() || "Not entered"} mmol/L | Sample: ${{ fasting: "Fasting", "non-fasting": "Non-fasting", unknown: "Not recorded" }[document.getElementById("tgFastingStatus").value] || "Not recorded"} | CrCl: ${state.crcl !== null && Number.isFinite(state.crcl) ? formatCrclDisplay(state.crcl, state.crclBand) : "Not entered"}`,
-      `TG secondary factors reviewed: ${Array.from(document.querySelectorAll(".tg-secondary-cause:checked")).map(x => x.value).join("; ") || "None documented"}`,
-      `TG / fenofibrate assessment: ${htmlToPlainText(document.getElementById("tgDecisionOutput").innerHTML) || "Not assessed"}`,
-      "--- Clinical pathway notes and safety warnings ---",
-      bullets.map(htmlToPlainText).filter(Boolean).map((line) => `- ${line}`).join("\n") || "- None"
-    ].join("\n");
+    latestSummary = ClinicalSummary.buildClinicalSummary({
+      appVersion: APP_VERSION,
+      generatedAt,
+      patient: {
+        biologicalSex: state.sex || "Not selected",
+        ethnicity: state.ethnicity || "Not selected",
+        currentAge: selectedText("sharedCurrentAge"),
+        ageBand: selectedText("ageSelect"),
+        totalCholesterolBand: selectedText("tcSelect"),
+        hdlBand: selectedText("hdlSelect"),
+        smokingStatus: state.smoker || "Not selected",
+        bpTreatment: state.bpTx || "Not selected",
+        systolicBpBand: selectedText("sbpSelect"),
+        measuredLdl: rawLdl !== null && !Number.isFinite(rawLdl) ? "Invalid — correct input" : (ldl !== null ? `${formatClinicalNumber(ldl)} mmol/L` : "Not entered"),
+        lipidLoweringStatus: ldlTreatmentStatus || "Not selected",
+        currentStatin: selectedText("currentStatin"),
+        currentStatinDose: selectedText("currentStatinDose"),
+        currentEzetimibe: yesNo("currentEzetimibe"),
+        highIntensityNotTolerated: yesNo("currentHighIntensityNotTolerated"),
+        adequateTreatmentTrial: currentTherapyDuration || "Not selected",
+        ldlResponse: htmlToPlainText(document.getElementById("ldlDecisionOutput").innerHTML) || "Not assessed",
+        untreatedLdlForDlcn: dlcn.validUntreated && dlcn.untreated !== null ? `${formatClinicalNumber(dlcn.untreated)} mmol/L` : (document.getElementById("fhUntreatedLdl").value.trim() ? "Invalid — correct input" : "Not entered"),
+        historicalLdl: document.getElementById("fhUntreatedLdl").value.trim() || "Not entered",
+        historicalUntreatedForDlcn: yesNo("fhHistoricalUntreated"),
+        historicalGacVerified: yesNo("fhHistoricalGacVerified"),
+        fhTargetAge: selectedText("sharedCurrentAge"),
+        fhFamilyHistory: selectedText("fhFamily"),
+        fhClinicalHistory: selectedText("fhClinical"),
+        fhPhysicalExamination: selectedText("fhPhysical"),
+        pathogenicVariant: yesNo("fhGenetic"),
+        ascvd: yesNo("exclAscvd"),
+        ascvdSubtype: ascvdSubtypeRecord,
+        fh: yesNo("exclFh"),
+        fhAssessment: fhAssessmentRecord,
+        diabetes: yesNo("exclDm"),
+        ckd: yesNo("exclCkd"),
+        dialysis: yesNo("ckdDialysis"),
+        diabetesAdditionalRisk: yesNo("dmAdditionalRisk"),
+        riskEnhancers: state.enhancers.length ? state.enhancers.join("; ") : "None selected",
+        secondaryCausesReviewed: Array.from(document.querySelectorAll(".secondary-cause:checked")).map(x => x.value).join("; ") || "None marked",
+        crcl: crclRecord,
+        cockcroftGaultInputs: `age ${selectedText("cgAge")}; sex ${selectedText("cgSex")}; entered body weight ${selectedText("cgWeight")} kg; SCr ${selectedText("cgScr")} ${document.getElementById("cgUnit").value === "umol" ? "µmol/L" : "mg/dL"}`
+      },
+      assessment: {
+        cadRisk: scoreNotApplicable ? "Not applicable (condition-specific pathway)" : scoreReady ? `${riskStr} (${tierText}) | Score: ${totalPts} pts` : "Incomplete — no risk estimate generated",
+        pathwayFlags: activeExcls.length ? activeExcls.join(", ") : "None",
+        acePathway: pathway,
+        guidance: `${headline} — ${targetLabel}`,
+        clinicianFhFlag: state.excl.fh ? "Yes" : "No",
+        dlcnDerivedFhFlag: possibleOrHigherFH ? `Yes (${dlcn.total}, ${dlcn.category})` : "No",
+        dlcn: dlcn.assessed && dlcn.validUntreated ? `${dlcn.total} (${dlcn.category})${dlcn.complete ? "" : " — minimum known score; incomplete assessment"}` : "Not assessed / invalid input",
+        selectedStatin: selectedOptionSummary("treatmentMedication"),
+        selectedDose: selectedOptionSummary("treatmentDose"),
+        renalSafety: renal.shortNote,
+        fhGacAlert: htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None",
+        triglycerides: document.getElementById("tgInput").value.trim() || "Not entered",
+        triglycerideSample: ({ fasting: "Fasting", "non-fasting": "Non-fasting", unknown: "Not recorded" })[document.getElementById("tgFastingStatus").value] || "Not recorded",
+        triglycerideCrcl: state.crcl !== null && Number.isFinite(state.crcl) ? formatCrclDisplay(state.crcl, state.crclBand) : "Not entered",
+        tgSecondaryFactors: Array.from(document.querySelectorAll(".tg-secondary-cause:checked")).map(x => x.value).join("; ") || "None documented",
+        tgAssessment: htmlToPlainText(document.getElementById("tgDecisionOutput").innerHTML) || "Not assessed",
+        clinicalNotes: bullets.map(htmlToPlainText).filter(Boolean)
+      }
+    });
   }
 
   function updateSelectedTreatmentSummary() {

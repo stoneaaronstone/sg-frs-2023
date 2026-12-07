@@ -74,6 +74,7 @@ const dialysisCkdStateModule = readFileSync(path.join(root, "src/dialysis-ckd-st
 const fhDisclosureStateModule = readFileSync(path.join(root, "src/fh-disclosure-state.js"), "utf8");
 const lipidPathwayResolverModule = readFileSync(path.join(root, "src/lipid-pathway-resolver.js"), "utf8");
 const clinicalNumberFormattingModule = readFileSync(path.join(root, "src/clinical-number-formatting.js"), "utf8");
+const clinicalSummaryModule = readFileSync(path.join(root, "src/clinical-summary.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -391,7 +392,7 @@ test("main application loads the external stylesheet and precaches it for offlin
   assert.ok(sw.includes('"./styles.css"'));
   const staticAssetList = sw.split("const STATIC_ASSET_URLS = new Set")[1] || "";
   assert.ok(staticAssetList.includes('"./styles.css"'));
-  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v61"/);
+  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v62"/);
 });
 
 test("SG-FRS age-band helper is exposed by the existing calculator module", () => {
@@ -421,9 +422,11 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v61"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v62"'));
   assert.ok(sw.includes('"./index.html"') && sw.includes('"./src/sg-frs-calculator.js"'));
-  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/triglyceride-decision-router.js", "./src/statin-renal-dose-selector.js", "./src/crcl-state-transitions.js", "./src/treatment-proposal-state.js", "./src/fh-assessment-state.js", "./src/dialysis-ckd-state.js", "./src/fh-disclosure-state.js", "./src/lipid-pathway-resolver.js", "./src/theme-appearance.js", "./src/clinical-number-formatting.js", "./manifest.json'));
+  for (const asset of ["./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/triglyceride-decision-router.js", "./src/statin-renal-dose-selector.js", "./src/crcl-state-transitions.js", "./src/treatment-proposal-state.js", "./src/fh-assessment-state.js", "./src/dialysis-ckd-state.js", "./src/fh-disclosure-state.js", "./src/lipid-pathway-resolver.js", "./src/theme-appearance.js", "./src/clinical-number-formatting.js", "./src/clinical-summary.js"]) {
+    assert.ok(sw.includes(`"${asset}"`), `${asset} must be precached`);
+  }
   assert.ok(sw.match(/const STATIC_ASSET_URLS = new Set\([\s\S]*?fh-assessment-state\.js/), "FH assessment module must use the static-asset cache allowlist");
 });
 
@@ -1134,7 +1137,8 @@ test("shared age edits defer CrCl invalidation until change is committed", () =>
 });
 
 test("CrCl summary uses the same formatted value as the main CrCl record", () => {
-  assert.match(inlineScript, /\| CrCl: \$\{state\.crcl !== null && Number\.isFinite\(state\.crcl\) \? formatCrclDisplay\(state\.crcl, state\.crclBand\) : "Not entered"\}/);
+  assert.match(clinicalSummaryModule, /`CrCl: \$\{patient\.crcl\}`/);
+  assert.match(inlineScript, /crcl: crclRecord/);
 });
 
 test("shared CrCl card preserves focus during host relocation and has no dead apply control", () => {
@@ -1175,7 +1179,8 @@ test("pending FH has distinct paused SG-FRS header messaging", () => {
 test("copied summary records ASCVD subtype and FH clinical assessment outcome", () => {
   assert.match(inlineScript, /ascvdSubtypeRecord = !state\.excl\.ascvd \? "Not applicable"/);
   assert.match(inlineScript, /"Other established ASCVD" : "Subtype pending"/);
-  assert.match(inlineScript, /FH clinical assessment: \$\{fhAssessmentRecord\}/);
+  assert.match(clinicalSummaryModule, /FH clinical assessment: \$\{patient\.fhAssessment\}/);
+  assert.match(inlineScript, /fhAssessment: fhAssessmentRecord/);
   assert.match(inlineScript, /"FH not diagnosed after clinical assessment"/);
   assert.match(inlineScript, /"Pending clinical assessment"/);
 });
@@ -1381,8 +1386,8 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.ok(privacyHtml.includes('inline QR code embedded in the app'));
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v1.9.4'));
-  assert.ok(sw.includes('Service worker version: v61'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v61"'));
+  assert.ok(sw.includes('Service worker version: v62'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v62"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -2486,8 +2491,10 @@ test("treatment dropdown contains no patient free-text fields or clinician decis
   assert.doesNotMatch(html, /id="treatmentRationale"|id="treatmentMonitoring"|id="treatmentFrequency"|id="treatmentDecision"/);
   assert.match(html, /id="treatmentMedication"[^>]*>/);
   assert.match(html, /id="treatmentDose"[^>]*>/);
-  assert.match(inlineScript, /Selected statin:/);
-  assert.match(inlineScript, /Selected dose:/);
+  assert.match(clinicalSummaryModule, /Selected statin: \$\{assessment\.selectedStatin\}/);
+  assert.match(inlineScript, /selectedStatin: selectedOptionSummary\("treatmentMedication"\)/);
+  assert.match(clinicalSummaryModule, /Selected dose: \$\{assessment\.selectedDose\}/);
+  assert.match(inlineScript, /selectedDose: selectedOptionSummary\("treatmentDose"\)/);
   assert.doesNotMatch(inlineScript, /treatmentRationale|treatmentMonitoring|treatmentFrequency|treatmentDecision/);
 });
 
@@ -3055,7 +3062,8 @@ test("TG secondary-cause checklist documents ACE Recommendation 8 factors and re
   for (const factor of ["Diet high in saturated fat", "Overweight or obesity", "Poorly controlled diabetes", "Alcohol intake", "TG-raising medicines", "Hypothyroidism"]) {
     assert.ok(checklist.includes(factor), "Missing TG secondary factor: " + factor);
   }
-  assert.match(inlineScript, /TG secondary factors reviewed:.*tg-secondary-cause:checked/);
+  assert.match(clinicalSummaryModule, /TG secondary factors reviewed: \$\{assessment\.tgSecondaryFactors\}/);
+  assert.match(inlineScript, /tgSecondaryFactors: Array\.from\(document\.querySelectorAll\("\.tg-secondary-cause:checked"\)\)/);
   const resetStart = inlineScript.indexOf('document.getElementById("resetBtn").addEventListener("click"');
   const resetEnd = inlineScript.indexOf('document.getElementById("copyBtn").addEventListener("click"', resetStart);
   assert.match(inlineScript.slice(resetStart, resetEnd), /querySelectorAll\("\.tg-secondary-cause"\)\.forEach/);
@@ -3142,7 +3150,8 @@ test("interaction dose rule uses the proposed statin or current-regimen fallback
 test("invalid LDL summary reports invalid input after clinical value is normalized to null", () => {
   assert.match(inlineScript, /const rawLdl = state\.ldlMmol;[\s\S]*?const invalidLdlInput = rawLdl !== null && !Number\.isFinite\(rawLdl\);[\s\S]*?const ldl = Number\.isFinite\(rawLdl\) \? rawLdl : null;/);
   assert.match(inlineScript, /if \(invalidLdlInput\)[\s\S]*?Invalid LDL-C input/);
-  assert.match(inlineScript, /Measured LDL-C: \$\{rawLdl !== null && !Number\.isFinite\(rawLdl\) \? "Invalid — correct input"/);
+  assert.match(inlineScript, /measuredLdl: rawLdl !== null && !Number\.isFinite\(rawLdl\) \? "Invalid — correct input"/);
+  assert.match(clinicalSummaryModule, /Measured LDL-C: \$\{patient\.measuredLdl\}/);
   assert.match(inlineScript, /updateLdlTreatmentDecision\(ldl, targetMmol/);
 });
 
@@ -3480,6 +3489,52 @@ test("theme appearance resolver preserves system, light and dark selection", () 
 });
 
 
+test("clinical summary builder is loaded before the app and precached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/clinical-summary.js"') < html.indexOf("function renderUnsafe"));
+  assert.match(clinicalSummaryModule, /root\.ClinicalSummary = Object\.freeze/);
+  assert.ok(sw.includes('"./src/clinical-summary.js"'));
+  assert.match(sw, /sg-frs-2023-v62/);
+  assert.match(inlineScript, /latestSummary = ClinicalSummary\.buildClinicalSummary\(/);
+  assert.doesNotMatch(inlineScript, /latestSummary = \[[\s\S]*?\.join\("\\n"\)/);
+});
+
+test("clinical summary builder preserves the established headings, field order and line formatting", () => {
+  const context = vm.createContext({});
+  vm.runInContext(clinicalSummaryModule, context);
+  const summary = context.ClinicalSummary.buildClinicalSummary({
+    appVersion: "v-test",
+    generatedAt: "7/12/2026, 3:00:00 pm",
+    patient: {
+      biologicalSex: "female", ethnicity: "Chinese", currentAge: "45", ageBand: "45–49",
+      totalCholesterolBand: "5.2–6.1", hdlBand: "1.0–1.2", smokingStatus: "No",
+      bpTreatment: "No", systolicBpBand: "120–129", measuredLdl: "3.8 mmol/L",
+      lipidLoweringStatus: "Untreated", currentStatin: "Not selected", currentStatinDose: "Not selected",
+      currentEzetimibe: "No", highIntensityNotTolerated: "No", adequateTreatmentTrial: "Not selected",
+      ldlResponse: "Not assessed", untreatedLdlForDlcn: "Not entered", historicalLdl: "Not entered",
+      historicalUntreatedForDlcn: "No", historicalGacVerified: "No", fhTargetAge: "45",
+      fhFamilyHistory: "Not selected", fhClinicalHistory: "Not selected", fhPhysicalExamination: "Not selected",
+      pathogenicVariant: "No", ascvd: "No", ascvdSubtype: "Not applicable", fh: "No",
+      fhAssessment: "Pending clinical assessment", diabetes: "No", ckd: "No", dialysis: "No",
+      diabetesAdditionalRisk: "No", riskEnhancers: "None selected", secondaryCausesReviewed: "None marked",
+      crcl: "Not entered", cockcroftGaultInputs: "age Not selected; sex Not selected; entered body weight Not selected kg; SCr Not selected mg/dL"
+    },
+    assessment: {
+      cadRisk: "Incomplete — no risk estimate generated", pathwayFlags: "None", acePathway: "General",
+      guidance: "Guidance — target", clinicianFhFlag: "No", dlcnDerivedFhFlag: "No",
+      dlcn: "Not assessed / invalid input", selectedStatin: "Not selected", selectedDose: "Not selected",
+      renalSafety: "Not assessed", fhGacAlert: "None", triglycerides: "Not entered",
+      triglycerideSample: "Not recorded", triglycerideCrcl: "Not entered",
+      tgSecondaryFactors: "None documented", tgAssessment: "Not assessed",
+      clinicalNotes: ["Follow-up and safety note"]
+    }
+  });
+  assert.equal(summary.split("\n")[0], "SG-FRS-2023 + ACE Lipid Rx — v-test");
+  assert.ok(summary.includes("Historical LDL-C (shared DLCN / GAC input): Not entered mmol/L | Confirmed untreated for DLCN: No | Objective report verified for GAC: No"));
+  assert.ok(summary.includes("FH / GAC alert:\nNone"));
+  assert.ok(summary.endsWith("--- Clinical pathway notes and safety warnings ---\n- Follow-up and safety note"));
+  assert.equal(summary.split("\n").length, 49);
+});
+
 test("clinical number formatting module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/clinical-number-formatting.js"') < html.indexOf("function formatClinicalNumber("));
   assert.match(clinicalNumberFormattingModule, /root\.ClinicalNumberFormatting = Object\.freeze/);
@@ -3618,7 +3673,7 @@ test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\) \|\| fhExpanded\)/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.4"/);
-  assert.match(sw, /sg-frs-2023-v61/);
+  assert.match(sw, /sg-frs-2023-v62/);
 });
 
 
@@ -3647,7 +3702,7 @@ test("v1.9.4 does not display default SG-FRS component points before the full sc
   assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
   assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
   assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
-  assert.match(sw, /sg-frs-2023-v61/);
+  assert.match(sw, /sg-frs-2023-v62/);
 });
 
 
@@ -3665,7 +3720,7 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.11");
   assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.11");
   assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.11");
-  assert.match(sw, /sg-frs-2023-v61/);
+  assert.match(sw, /sg-frs-2023-v62/);
   assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
   assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
 });
@@ -4413,7 +4468,7 @@ test("renderUnsafe receives active exclusion flags for the copied clinical summa
   const renderBody = extractFunction("renderUnsafe");
   const exclusionRenderer = extractFunction("renderExclusionStatus");
   assert.match(renderBody, /const activeExcls = renderExclusionStatus\(fhCandidateFlag\)/);
-  assert.match(renderBody, /Pathway flags: \$\{activeExcls\.length \?/);
+  assert.match(renderBody, /pathwayFlags: activeExcls\.length \? activeExcls\.join\(", "\) : "None"/);
   assert.match(exclusionRenderer, /return activeExcls/);
 });
 

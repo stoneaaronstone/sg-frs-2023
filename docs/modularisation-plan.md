@@ -1,7 +1,7 @@
 # Application modularisation plan
 
 **Current baseline:** v1.9.4 static single-page application  
-**Status:** PRs #17–#29 and #66–#73 are merged. Pure calculation helpers, lipid-pathway precedence, TG workflow routing, statin renal dose-selection gates, selected state transitions and the main stylesheet are extracted. The application remains a static single-page app: DOM collection, most state orchestration, target-specific rendering, renal invalidation side effects and treatment wording remain in `index.html`.
+**Status:** PRs #17–#29 and #66–#74 are merged. Pure calculation helpers, lipid-pathway precedence, TG workflow routing, statin renal dose-selection gates, selected state transitions and the main stylesheet are extracted. The application remains a static single-page app: DOM collection, most state orchestration, target-specific rendering, renal invalidation side effects and treatment wording remain in `index.html`.
 
 ## 1. Why modularise
 
@@ -93,6 +93,7 @@ The exact split should follow real dependency boundaries found during extraction
 - [x] Extract the pure negative-FH-assessment invalidation transition into `src/fh-assessment-state.js`; retain DOM access and assessment-input event wiring in the application layer (PR #71, merged).
 - [x] Extract the dialysis/CKD auto-selection ownership transition into `src/dialysis-ckd-state.js`; retain checkbox and FH-risk field updates in the application layer (this PR).
 - [ ] Continue centralising only demonstrably shared state transitions and stale-proposal invalidation; the extracted modules cover selected transitions, not all application state.
+- [x] Extract deterministic clinical-summary text assembly into `src/clinical-summary.js`; keep DOM collection, validation, value formatting and current timestamp generation in `index.html` (this PR).
 - [ ] Where a stable boundary exists, make renderers consume state/decision objects rather than re-derive clinical rules.
 - [ ] Add focused tests for each extracted transition and relevant accessible announcements.
 - [x] Keep layout and clinical wording unchanged during the completed state-transition extractions.
@@ -101,6 +102,7 @@ The exact split should follow real dependency boundaries found during extraction
 - [x] Move the main application CSS from the inline `<style>` block to root `styles.css` (PR #73).
 - [x] Keep the static GitHub Pages build/deploy pipeline; no framework or bundler introduced.
 - [x] Add `styles.css` to the service-worker app-shell precache and static-asset cache-first allowlist; increment cache v60 to v61 (PR #73).
+- [x] Add the clinical-summary builder to the app-shell precache and static-asset cache-first allowlist; increment cache v61 to v62 (this PR).
 - [ ] Verify offline launch, updates, cache fallback and preview isolation on real browsers/devices. Automated Chromium smoke coverage is not a substitute for real-device offline/PWA verification.
 
 ## 4. Refactor rules
