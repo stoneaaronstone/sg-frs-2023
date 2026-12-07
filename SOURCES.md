@@ -23,7 +23,7 @@ Do not silently blend conflicting thresholds. Preserve the distinction between g
 | ACE supplementary materials | [ACE ACG: Lipids](https://www.ace-hta.gov.sg/healthcare-professionals/acg/lipids-title-test/) |
 | SG-FRS-2023 score sheet | [Additional resource for CV risk assessment using SG-FRS-2023 (PDF)](https://isomer-user-content.by.gov.sg/68/3066782b-f70e-42ef-b950-7e53404631c2/additional-resource-for-CV-risk-assessment-using-SG-FRS-2023.pdf) |
 | MOH GAC subsidy criteria | [MOH: Subsidies for genetic tests](https://www.moh.gov.sg/managing-expenses/schemes-and-subsidies/genetic-testing/subsidies-for-genetic-tests/) |
-| Healthier SG lipid protocol | [Primary Care Pages: Lipid disorders](https://www.primarycarepages.sg/healthier-sg/care-protocols/chronic-care-protocols/lipid-disorders) |
+| Healthier SG lipid protocol | [Primary Care Pages: Lipid disorders](https://www.primarycarepages.sg/healthier-sg/care-protocols/chronic/lipid-disorders) |
 | Trolate 100 mg | [NDF product information](https://www.ndf.gov.sg/about-drugs/product-information/sin16947p/) |
 | Trolate 300 mg | [NDF product information](https://www.ndf.gov.sg/about-drugs/product-information/sin16946p/) |
 | EP-Feno 145 mg | [NDF product information](https://www.ndf.gov.sg/about-drugs/product-information/sin16155p/) |
