@@ -4799,6 +4799,7 @@ test("SG-FRS applicability resolver preserves pending FH and high-risk exclusion
 
 test("SG-FRS applicability resolver is loaded before the app and precached for offline use", () => {
   assert.match(html, /<script src="\.\/src\/sg-frs-applicability-resolver\.js"><\/script>/);
+  assert.ok(html.indexOf('<script src="./src/sg-frs-applicability-resolver.js"></script>') < html.indexOf("function deriveDlcNTriggeredFH"), "resolver must load before inline application code");
   assert.match(sw, /sg-frs-2023-v66/);
   assert.equal((sw.match(/\.\/src\/sg-frs-applicability-resolver\.js/g) || []).length, 2, "resolver must be in app-shell precache and cache-first allowlist");
 });
