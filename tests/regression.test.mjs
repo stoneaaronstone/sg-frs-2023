@@ -2450,7 +2450,7 @@ test("CrCl BMI prompt flags obesity without silently choosing a weight scalar", 
 
 test("recommendation card is withheld until a valid risk or condition-specific pathway exists", () => {
   assert.match(html, /id="rxCard" hidden/);
-  assert.match(inlineScript, /recommendationReady = Boolean\(state\.excl\.ascvd \|\| isFH \|\| state\.excl\.dm \|\| ckdPathway \|\| isSevereLdl \|\| scoreReady\)/);
+  assert.match(inlineScript, /const recommendationReady = pathwayResolution\.recommendationReady/);
   assert.match(inlineScript, /document\.getElementById\("rxCard"\)\.hidden = !recommendationReady/);
 });
 
@@ -4237,7 +4237,7 @@ test("renderUnsafe declares CKD and dialysis routing state in its own scope", ()
   const renderBody = extractFunction("renderUnsafe");
   assert.match(renderBody, /const dialysisDependent = Boolean\(document\.getElementById\("ckdDialysis"\)\?\.checked\)/);
   assert.match(renderBody, /const ckdPathway = Boolean\(state\.excl\.ckd \|\| dialysisDependent\)/);
-  assert.match(renderBody, /else if \(ckdPathway\)/);
+  assert.match(renderBody, /else if \(pathway === "CKD"\)/);
 });
 
 test("renderUnsafe receives active exclusion flags for the copied clinical summary", () => {
