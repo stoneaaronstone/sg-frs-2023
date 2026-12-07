@@ -78,6 +78,7 @@ const clinicalSummaryModule = readFileSync(path.join(root, "src/clinical-summary
 const exclusionStatusResolverModule = readFileSync(path.join(root, "src/exclusion-status-resolver.js"), "utf8");
 const selectedTreatmentSummaryModule = readFileSync(path.join(root, "src/selected-treatment-summary.js"), "utf8");
 const clinicalMessageTextModule = readFileSync(path.join(root, "src/clinical-message-text.js"), "utf8");
+const sgFrsApplicabilityResolverModule = readFileSync(path.join(root, "src/sg-frs-applicability-resolver.js"), "utf8");
 assert.ok(inlineScript, "main application script must exist");
 
 function findBalancedBlock(source, openIndex) {
@@ -166,7 +167,10 @@ function loadFunctions(names, globals = {}) {
   const clinicalMessageTextContext = vm.createContext({});
   vm.runInContext(clinicalMessageTextModule, clinicalMessageTextContext);
   const clinicalMessageText = clinicalMessageTextContext.ClinicalMessageText;
-  const context = vm.createContext({ ClinicalMessageText: clinicalMessageText, renderClinicalMessageAsText: (target, markup) => { if (!target) return; target.textContent = clinicalMessageText.toPlainText(markup); if (target.style) target.style.whiteSpace = "pre-line"; }, ExclusionStatusResolver: exclusionStatusResolverContext.ExclusionStatusResolver, SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, LipidPathwayResolver: lipidPathwayResolverContext.LipidPathwayResolver, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, TriglycerideDecisionRouter: triglycerideDecisionRouterContext.TriglycerideDecisionRouter, StatinRenalDoseSelector: statinRenalDoseSelectorContext.StatinRenalDoseSelector, CrclStateTransitions: crclStateTransitionsContext.CrclStateTransitions, TreatmentProposalState: treatmentProposalStateContext.TreatmentProposalState, FhAssessmentState: fhAssessmentStateContext.FhAssessmentState, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ClinicalNumberFormatting: (() => { const c = vm.createContext({}); vm.runInContext(clinicalNumberFormattingModule, c); return c.ClinicalNumberFormatting; })(), StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
+  const sgFrsApplicabilityContext = vm.createContext({});
+  vm.runInContext(sgFrsApplicabilityResolverModule, sgFrsApplicabilityContext);
+  const sgFrsApplicabilityResolver = sgFrsApplicabilityContext.SgFrsApplicabilityResolver;
+  const context = vm.createContext({ SgFrsApplicabilityResolver: sgFrsApplicabilityResolver, ClinicalMessageText: clinicalMessageText, renderClinicalMessageAsText: (target, markup) => { if (!target) return; target.textContent = clinicalMessageText.toPlainText(markup); if (target.style) target.style.whiteSpace = "pre-line"; }, ExclusionStatusResolver: exclusionStatusResolverContext.ExclusionStatusResolver, SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, LipidPathwayResolver: lipidPathwayResolverContext.LipidPathwayResolver, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, TriglycerideDecisionRouter: triglycerideDecisionRouterContext.TriglycerideDecisionRouter, StatinRenalDoseSelector: statinRenalDoseSelectorContext.StatinRenalDoseSelector, CrclStateTransitions: crclStateTransitionsContext.CrclStateTransitions, TreatmentProposalState: treatmentProposalStateContext.TreatmentProposalState, FhAssessmentState: fhAssessmentStateContext.FhAssessmentState, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ClinicalNumberFormatting: (() => { const c = vm.createContext({}); vm.runInContext(clinicalNumberFormattingModule, c); return c.ClinicalNumberFormatting; })(), StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
   const declarations = ordered.map(extractFunction).join("\n");
   const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
@@ -1262,7 +1266,7 @@ test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () =
   assert.deepEqual([...conditions].sort((a, b) => a - b), conditions);
   assert.match(renderSource, /LipidPathwayResolver\.resolveLipidPathway\(/);
   assert.match(renderSource, /const recommendationReady = pathwayResolution\.recommendationReady/);
-  assert.match(inlineScript, /function isSgFrsNotApplicable[\s\S]*?state\.excl\.ascvd \|\| confirmedFH \|\| fhAssessmentPending \|\| state\.excl\.dm \|\| state\.excl\.ckd/);
+  assert.match(inlineScript, /function isSgFrsNotApplicable[\s\S]*?SgFrsApplicabilityResolver\.resolve/);
   assert.match(inlineScript, /const isFH = Boolean\(state\.excl\.fh \|\| \(possibleOrHigherFH && fhStatusForRouting !== "not-diagnosed"\)\)/);
   assert.match(inlineScript, /setSectionInteractiveHidden\(fhRiskAssessment, !fhPathwayActive \|\| ageMakesAdditionalRiskAssessmentUnnecessary\)/);
   assert.match(lipidPathwayResolverModule, /input\.fhAssessmentPending \? "Possible \/ suspected FH" : "FH"/);
