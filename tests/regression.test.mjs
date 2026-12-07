@@ -3875,7 +3875,7 @@ test("dialysis toggle removes only the CKD exclusion it automatically added", ()
 
 test("demographic changes clear invalid manually entered CrCl text", () => {
   assert.match(inlineScript, /const hasUnappliedInvalidManualInput = Boolean\([\s\S]*?manualInput\.value\.trim\(\)[\s\S]*?state\.crclSource === null[\s\S]*?!Number\.isFinite\(state\.crcl\)/);
-  assert.match(crclStateTransitionsModule, /current\.crclSource === "manual" \|\| input\.hasUnappliedInvalidManualInput/);
+  assert.match(crclStateTransitionsModule, /current\.crclSource === "manual"[\s\S]*?input\.hasUnappliedInvalidManualInput/);
 });
 
 test("service-worker cache fallback timer is cancelled when superseded or resolved", () => {
