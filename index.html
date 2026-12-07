@@ -46,6 +46,7 @@
   <script src="./src/theme-appearance.js"></script>
   <script src="./src/clinical-number-formatting.js"></script>
   <script src="./src/clinical-summary.js"></script>
+  <script src="./src/exclusion-status-resolver.js"></script>
   <script>
     // Apply the saved theme before styles render to avoid a light/dark flash.
     (function () {
@@ -2434,17 +2435,16 @@
   
 
   function renderExclusionStatus(possibleOrHigherFH) {
-    const activeExcls = [];
-    const dialysisDependent = Boolean(document.getElementById("ckdDialysis")?.checked);
-    const ckdPathway = Boolean(state.excl.ckd || dialysisDependent);
-    const fhStatus = document.getElementById("fhAssessmentStatus")?.value || "pending";
-    const clinicianConfirmedFH = Boolean(state.excl.fh || fhStatus === "diagnosed");
-    const fhAssessmentPending = !clinicianConfirmedFH && fhStatus === "pending" && possibleOrHigherFH;
-    if (state.excl.ascvd) activeExcls.push("ASCVD");
-    if (clinicianConfirmedFH) activeExcls.push("FH");
-    else if (fhAssessmentPending) activeExcls.push("FH assessment pending");
-    if (state.excl.dm) activeExcls.push("DM");
-    if (ckdPathway) activeExcls.push("CKD");
+    const resolved = ExclusionStatusResolver.resolveExclusionStatus({
+      ascvdSelected: state.excl.ascvd,
+      fhSelected: state.excl.fh,
+      fhAssessmentStatus: document.getElementById("fhAssessmentStatus")?.value || "pending",
+      possibleOrHigherFH,
+      diabetesSelected: state.excl.dm,
+      ckdSelected: state.excl.ckd,
+      dialysisSelected: document.getElementById("ckdDialysis")?.checked
+    });
+    const activeExcls = resolved.activeExclusions;
 
     const exclPill = document.getElementById("exclStatusPill");
     const exclAlert = document.getElementById("exclusionAlert");
