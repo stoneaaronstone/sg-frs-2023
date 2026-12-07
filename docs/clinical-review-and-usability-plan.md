@@ -1,107 +1,46 @@
-# Independent clinical review and real-world usability plan
+# Clinical review and usability plan
 
-**Purpose:** Obtain independent clinical review and practical user feedback before making stronger claims about clinical readiness.
+## Current governance status
 
-## 1. What this plan is for
+SG-FRS-2023 is maintained as a personal development project and is used for informal testing with a small trusted group of clinicians. It is not represented as broadly deployed. There has been no independent clinician sign-off or independent pharmacist sign-off. Automated tests and maintainer source review are not substitutes for those reviews.
 
-The maintainer's source review and automated tests are not independent clinical validation. The next evidence should come from clinicians and pharmacists who were not responsible for implementing the relevant code, using synthetic scenarios and the deployed candidate build.
+## Independent clinical review
 
-This plan does not ask users to enter real patient data. Do not use identifiable patient records, screenshots or clinical documents.
+Arrange review by clinicians who did not implement the relevant pathways. The minimum review should include a Singapore primary-care/family-medicine clinician. Seek additional lipid/cardiology, endocrinology and renal expertise for the relevant pathways.
 
-## 2. Suggested reviewers
+Use synthetic cases with independently calculated expected outcomes. Include:
 
-Aim for:
-- At least one independent primary-care/family-medicine clinician familiar with Singapore lipid-management workflows.
-- A second clinician with lipid, cardiology, endocrinology or renal expertise for complex pathways.
-- A pharmacist familiar with Singapore formulary and product-specific fenofibrate/statin dosing.
-- A small group of intended end users for usability feedback.
+- SG-FRS age, sex, ethnicity, total cholesterol, HDL, smoking and systolic BP boundaries;
+- high-risk-condition precedence and ASCVD target distinctions;
+- DLCN domains, untreated LDL-C, confirmed/suspected FH and negative genetic-test limitations;
+- MOH GAC eligibility versus clinical FH diagnosis;
+- diabetes and non-dialysis CKD targets;
+- statin intensity, intolerance, interactions and treated-regimen optimisation;
+- Cockcroft–Gault CrCl, renal dose boundaries and dialysis-specific handling;
+- triglyceride thresholds, secondary causes, formulation-specific fenofibrate information and escalation.
 
-Reviewers should disclose relevant conflicts and identify the guideline/product-information versions they use.
+For each case, record the source, expected result, observed result, discrepancy, reviewer and disposition. Resolve discrepancies before considering a clinical release.
 
-## 3. Clinical review protocol
+## Independent medication review
 
-For each synthetic case, ask the reviewer to independently determine the expected pathway and compare it with the application.
+A pharmacist or appropriately experienced prescriber should verify exact Singapore product information for every displayed formulation, strength, renal restriction, contraindication, interaction and monitoring prompt. Do not generalise dosing between fenofibrate formulations or products.
 
-| Case group | Scenarios to review |
-|---|---|
-| SG-FRS | Each sex/ethnicity table, age endpoints, missing values, risk-band boundaries and treated/untreated BP |
-| High-risk routing | Established ASCVD, ACS subtype, diabetes, CKD, dialysis, severe LDL-C and combinations of exclusions |
-| FH | Suspected vs confirmed FH, incomplete DLCN, untreated vs treated LDL-C, historical LDL-C, VUS and negative genetic result |
-| GAC | Current and historical LDL-C, objective report verification, referral criteria and subsidy caveats |
-| LDL-C treatment | Primary/secondary prevention targets, current vs proposed regimen, statin ceiling, ezetimibe and specialist escalation |
-| Renal safety | Missing, invalid and exact-boundary CrCl; CrCl vs eGFR; weight scalar; dialysis; product-specific limits |
-| Fenofibrate | TG indication, exact formulation/strength, normal renal function, CrCl 30–59, CrCl <30, dialysis and statin combination |
-| Triglycerides | >1.7, >4.5, exactly 10 and >10 mmol/L; fasting status; previous pancreatitis; referral thresholds |
-| State transitions | Change patient pathway after selecting treatment; ensure stale proposals and copied summaries are cleared |
+## Usability and accessibility
 
-For each discrepancy record:
-1. Synthetic case identifier (no patient identifier).
-2. Source guideline/product insert and version/date.
-3. Expected pathway and rationale.
-4. Observed application result.
-5. Whether discrepancy could change diagnosis, target, treatment, dose, monitoring or referral.
-6. Severity and recommended correction.
-7. Reviewer name/role and date, if they consent to being identified in the project record.
+Complete the manual protocol in [accessibility review](./accessibility-audit.md). Include clinicians with different levels of familiarity with the pathways. Observe whether users can identify incomplete inputs, understand the SG-FRS endpoint, distinguish clinical FH from GAC subsidy eligibility, recognise CrCl versus eGFR, and interpret dialysis/TG warnings.
 
-Do not ask reviewers to sign off on the whole application if they reviewed only selected pathways.
+## Documentation of evidence
 
-## 4. Desktop manual acceptance protocol
+For every review, record:
+- reviewer role and independence from implementation;
+- date and exact application commit;
+- device, operating system, browser and assistive technology versions where relevant;
+- synthetic scenario and source version;
+- expected and observed output;
+- issue severity, corrective action, retest and sign-off decision.
 
-Record the exact build/commit, device model, operating system, browser and version, display resolution, date and tester.
+Do not publish identifiable patient information or confidential institutional material in test evidence.
 
-- [ ] Open the live application and confirm the displayed application version.
-- [ ] Reload and confirm no calculation-error banner or uncaught error.
-- [ ] Complete one synthetic SG-FRS case and verify score/output against an independent calculation.
-- [ ] Test incomplete and invalid inputs.
-- [ ] Test one high-risk pathway and one FH/DLCN case.
-- [ ] Test current/proposed statin treatment and a known renal boundary.
-- [ ] Test TG 5.2 mmol/L, secondary-cause review and fibrate selection; confirm the CrCl panel appears only after the explicit selection.
-- [ ] Test TG ≥10 mmol/L and confirm specialist warning is prominent.
-- [ ] Test reset, copy, print, theme, share and QR failure fallback.
-- [ ] Navigate using keyboard only; verify logical order, visible focus, no trap and focus restoration.
-- [ ] Test 200% text zoom and narrow window/reflow.
-- [ ] Confirm copied summary contains the current visible values and no stale proposal.
-- [ ] If testing installed PWA: install, close, reopen offline, reconnect and confirm update behaviour.
+## Claims boundary
 
-## 5. Mobile and assistive-technology acceptance
-
-Use actual devices, not only responsive emulation.
-
-- [ ] iPhone/iPad Safari with VoiceOver.
-- [ ] Android Chrome with TalkBack.
-- [ ] Touch target and scrolling behaviour.
-- [ ] Portrait/landscape and browser zoom/text enlargement.
-- [ ] PWA install, offline launch, reconnection and service-worker update.
-- [ ] Dynamic result announcements and dialog focus behaviour.
-
-Desktop screen-reader coverage should include at least one supported browser with NVDA or equivalent. Record versions and any differences.
-
-## 6. Feedback template
-
-Use the repository's [Clinical feedback or bug report issue form](https://github.com/stoneaaronstone/sg-frs-2023/issues/new/choose). Include:
-- Application version and commit (if available).
-- Browser/device/OS.
-- Synthetic scenario and steps to reproduce.
-- Expected vs actual behaviour.
-- Clinical source/product information where relevant.
-- Whether the issue affects calculation, clinical pathway, dose, referral, accessibility or usability.
-
-Never include patient names, NRIC/FIN, dates of birth, medical-record numbers, identifiable screenshots, records, credentials or confidential institutional information. Public GitHub issues are visible to everyone.
-
-## 7. Review record
-
-| Field | Record |
-|---|---|
-| Application version / commit | |
-| Reviewer role | |
-| Date | |
-| Browser / device | |
-| Pathways reviewed | |
-| Synthetic cases reviewed | |
-| Critical discrepancies | |
-| Non-critical discrepancies | |
-| Accessibility/usability observations | |
-| Recommendation | |
-| Follow-up owner / date | |
-
-A review is complete only for the pathways and cases actually assessed. No independent sign-off is implied by the existence of this template.
+Until the work above is completed, describe the project as an informally tested clinical reference aid with automated regression coverage. Do not claim clinical validation, formal usability acceptance, regulatory approval, HSA classification or broad deployment.

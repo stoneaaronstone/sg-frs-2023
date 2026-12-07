@@ -1,99 +1,78 @@
 # Application architecture
 
-**Applies to:** SG-FRS-2023 v1.9.4  
-**Deployment:** GitHub Pages from `main`  
-**Runtime:** browser; no application server
+**Application:** SG-FRS-2023  
+**Published release:** v1.9.4  
+**Runtime:** static browser application; no application server
 
-## 1. System overview
+## System structure
 
-The application is a static progressive web app (PWA). Its core is a single-page `index.html` containing the markup, application state, DOM orchestration and client-side rendering. The main stylesheet is maintained separately in `styles.css`. Pure calculation and decision helpers are loaded from `src/` as classic scripts and exposed through narrow global APIs. Supporting files provide the web-app manifest, service worker, icons, privacy notice and static documentation.
+The application is a static Progressive Web App. `index.html` owns the page markup, central application state, DOM input collection, workflow orchestration and rendering. `styles.css` owns the main presentation layer. Calculation, decision and view-model helpers are extracted into `src/*.js`.
 
-| Component | Responsibility |
+| Area | Responsibility |
 |---|---|
-| `index.html` | UI, clinical state, DOM input collection, validation, progressive disclosure, pathway-specific presentation and DOM snapshot collection for summary actions |
-| `styles.css` | Main application styles, responsive layouts and light/dark theme presentation |
-| `src/*.js` | Pure clinical calculations and decision helpers; deterministic summary / message-formatting helpers; SG-FRS applicability, LDL-C/FH/GAC alert, CrCl-context, progressive-disclosure (PR #89), LDL-workflow disclosure / selection-state view models (PR #91), current-statin dose-option lookup (PR #94), and treated-regimen proposed-statin dose-option filtering (PR #96). DOM reads, rendering, state orchestration and accessibility updates remain in `index.html`. |
-| `manifest.json` | Installable PWA metadata and icon declarations |
-| `sw.js` | App-shell refresh, offline fallback, static-asset caching and connectivity status |
-| `icon*.svg`, generated PNGs and favicons | Browser, installed-app and share-preview artwork |
-| `privacy.html` | User-facing data-handling notice |
-| `tests/*.test.mjs` | Node.js regression and source-to-implementation assertions |
+| `index.html` | UI, state orchestration, validation, DOM updates, progressive disclosure and workflow coordination |
+| `styles.css` | Responsive layout, component styling and themes |
+| `src/*.js` | Deterministic calculations, clinical decision helpers, state-transition helpers, view models and summary formatting |
+| `sw.js` | Navigation handling, app-shell precache, offline fallback and cache lifecycle |
+| `manifest.json`, icons | Installable PWA metadata and artwork |
+| `tests/*.test.mjs` | Node regression, source-contract and browser-supporting assertions |
 | `.github/workflows/*.yml` | Regression checks and GitHub Pages deployment |
 
-There is no application API, patient database, account system or server-side calculation service.
+There is no patient account, application API, server-side clinical calculation service or patient database.
 
-## 2. Runtime data flow
+## Runtime flow
 
-1. The clinician enters demographic, clinical and laboratory inputs.
-2. Input handlers validate values and update the in-memory application state.
-3. Pure calculation helpers derive SG-FRS points, DLCN domains, CrCl fractions, risk bands and medication-specific boundaries.
-4. Workflow functions apply pathway precedence and progressive disclosure.
-5. The UI renders results, warnings, incomplete states and next-step prompts.
-6. Copy / share actions run only after explicit user interaction.
+1. User-entered values are validated and held in page memory.
+2. Deterministic helpers calculate SG-FRS, DLCN, CrCl and medication-specific boundaries.
+3. Workflow orchestration applies pathway precedence and determines which sections are relevant.
+4. The UI presents results, warnings, incomplete states and next-step prompts.
+5. Copy/share operations occur only after explicit user interaction.
 
-Clinical values are not intentionally sent to the application maintainer. The theme preference is stored locally. The service worker caches the static application shell and allowlisted assets, not patient input records.
+Clinical inputs and derived results are not intentionally transmitted to the maintainer. The theme preference is stored locally. The service worker caches application assets, not patient records.
 
-## 3. Clinical state and calculation design
+## Clinical-state safeguards
 
-The application uses a central state object for inputs and exclusions. Derived outputs are recalculated when source inputs change. Important design controls include:
+- Missing or invalid numeric values are not silently treated as valid clinical measurements.
+- Pending FH assessment is distinct from a negative or confirmed clinician-recorded outcome.
+- Relevant source-input changes invalidate stale FH assessment state.
+- Current treated LDL-C and historical untreated LDL-C remain distinct.
+- Dialysis-dependent CKD is not mapped to ordinary non-dialysis CrCl bands.
+- CrCl is calculated using Cockcroft–Gault for selected drug-dosing contexts; it is not eGFR and must not be used to diagnose or stage CKD.
 
-- Invalid or missing numeric inputs are not silently converted into valid clinical values.
-- A pending FH assessment pauses SG-FRS; a clinician-recorded outcome controls the transition.
-- A negative FH assessment is invalidated when relevant source inputs change.
-- Confirmed FH is a clinician-recorded outcome, not an automatic consequence of a score or genetic checkbox.
-- Current treated LDL-C and historical untreated LDL-C are kept distinct. Historical LDL-C has separate GAC-report verification and DLCN untreated-status controls.
-- Dialysis-dependent CKD is not treated as an ordinary non-dialysis CrCl band.
+Renal-sensitive dose options remain provisional when CrCl is unavailable. Known CrCl restrictions are applied when a valid result is entered. Exact decimal-fraction comparisons are used where floating-point rounding could affect clinical boundaries.
 
-### Exact renal boundaries
+## Progressive disclosure
 
-JavaScript floating-point values can round decimal inputs around a clinical threshold. The CrCl workflow therefore retains an exact decimal-fraction representation alongside the display value and band. Pitavastatin's 15 and 60 mL/min boundaries use exact fraction comparisons in dose selection, current-regimen safety and treatment optimisation.
+The interface reveals condition-specific content as relevant. The remaining large functions in `index.html` are DOM/state orchestration adapters. They are intentionally not split into artificial modules while their responsibilities remain tightly coupled to live DOM and workflow state. See [modularisation](./modularisation-plan.md).
 
-Missing or invalid CrCl does not block the usual dose shortlist or treatment-optimisation pathway. Renal-sensitive options are displayed provisionally with an explicit caveat; known CrCl-based restrictions are applied when a valid result is available. Dialysis handling uses the dialysis-specific product information where available and does not reuse non-dialysis bands.
+## PWA caching
 
-CrCl is calculated with Cockcroft–Gault for the selected drug-dosing use case. It is not eGFR and is not used to diagnose or stage CKD.
+The current service-worker cache generation is **`sg-frs-2023-v73`**.
 
-## 4. Progressive disclosure and accessibility
-
-The interface reveals condition-specific sections only when relevant, while preserving a manual FH / DLCN entry path for clinical suspicion or historical LDL-C when current LDL-C is unavailable.
-
-Accessibility-related implementation includes labelled workflow navigation, form labels/fieldsets, selected live regions, reduced-motion handling and responsive input layouts. Earlier accessibility review notes in this document are historical and should be reconciled against the current accessibility audit and merged implementation before being treated as open findings. Automated axe scans do not replace real keyboard, screen-reader, zoom/reflow and device verification. See [accessibility audit](./accessibility-audit.md).
-
-## 5. PWA and caching
-
-The service worker uses cache **`sg-frs-2023-v72`**.
-
-- Network-first handling is used for app-shell navigation and `index.html`.
-- A successful network response refreshes both root and index cache entries.
-- A cached app shell is used when the network is unavailable or the request fails.
+- Navigation and app-shell requests use network-first handling with cached fallback.
+- Core application assets are required during installation; installation fails if a required stylesheet or local JavaScript module cannot be cached.
+- Optional artwork and metadata assets do not block installation.
 - Only explicitly allowlisted static assets use cache-first handling.
-- Other navigations and non-allowlisted GET requests remain network-only.
+- Non-allowlisted requests remain network-only.
 - Old application caches with the `sg-frs-2023-` prefix are removed during activation.
 
-The `?v=1.9.11` query on icon and manifest assets is an asset-revision marker, separate from the application release version. Increment the service-worker cache version whenever a release changes the app shell or cached static resources.
+The required asset list must remain aligned with local scripts and styles referenced by the app shell. Increment the cache generation when app-shell assets change.
 
-## 6. External services and trust boundaries
+## External services
 
-The app uses:
-- **GitHub Pages** for static hosting.
-- **Cloudflare Web Analytics** for aggregate site measurement; no calculator values or generated recommendations are configured as analytics events.
-- The Share dialog renders its QR code locally as inline SVG; it does not send patient inputs or summaries to a QR service.
-- Browser / operating-system clipboard and native-share APIs after explicit user action.
+- **GitHub Pages:** static hosting.
+- **Cloudflare Web Analytics:** aggregate site measurement; clinical input values and recommendations are not configured as analytics events.
+- **QR sharing:** inline SVG generated locally; only the public application URL is encoded.
+- **Clipboard/native share:** browser or operating-system capability invoked after user action.
 
-Treat all user-entered values as untrusted input. Validation occurs before clinical calculations. Do not enter identifiable patient information. See [privacy and security](./privacy-security.md).
+Treat all user-entered values as untrusted input. See [privacy and security](./privacy-security.md).
 
-## 7. Testing and deployment
+## Verification
 
-The regression suite runs with Node.js 24:
+Run the Node suite with:
 
 ```bash
 node --test tests/*.test.mjs
 ```
 
-GitHub Actions runs regression tests on pushes and pull requests. The Pages deployment workflow runs the suite again, prepares the static site and deploys from `main`. A successful feature-branch preview is not a production deployment.
-
-Release tags and the published GitHub Release must point to the same commit that passed regression checks and the Pages deployment. See [release process](./release-process.md).
-
-
-## 8. Modularisation roadmap
-
-The application remains a single-page static implementation. The SG-FRS, DLCN, renal calculation / dose-selection, statin, ACE-target, TG-classification / routing, FH-disclosure, theme, clinical-number-formatting and lipid-pathway-precedence helpers are external modules; selected CrCl, treatment-proposal, FH-assessment, dialysis/CKD and SG-FRS applicability state transitions are also extracted. Main application CSS now lives in `styles.css`. Clinical-summary text assembly lives in `src/clinical-summary.js`; exclusion-status flag resolution lives in `src/exclusion-status-resolver.js`; selected-treatment summary formatting lives in `src/selected-treatment-summary.js`; clinical-message markup-to-text formatting lives in `src/clinical-message-text.js`. The app still owns DOM collection, validation, value formatting, timestamp generation, summary snapshot construction, exclusion-status DOM/accessibility updates and the DOM adapter work for progressive disclosure and LDL workflow visibility. Most state orchestration, target-specific rendering, renal invalidation side effects, treatment wording and accessibility-related UI updates remain in the inline application script. The current-statin dose-option lookup is externalised in `src/current-statin-dose-options.js`; proposed-statin dose-option filtering is externalised in `src/proposed-statin-dose-options.js`. DOM option population, selection reset, renal eligibility selection and wrapper visibility remain in `index.html`. Further extraction should follow stable dependency boundaries and preserve clinical behaviour, with characterization tests and output parity required at each step. See [modularisation plan](./modularisation-plan.md).
+GitHub Actions also runs Chromium browser smoke checks and deploys the static site from `main`. See [validation](./validation.md) for the current evidence and its limits.
