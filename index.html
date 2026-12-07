@@ -47,6 +47,7 @@
   <script src="./src/clinical-number-formatting.js"></script>
   <script src="./src/clinical-summary.js"></script>
   <script src="./src/exclusion-status-resolver.js"></script>
+  <script src="./src/selected-treatment-summary.js"></script>
   <script>
     // Apply the saved theme before styles render to avoid a light/dark flash.
     (function () {
@@ -2861,11 +2862,14 @@
     if (!card || !text) return;
     const medication = document.getElementById("treatmentMedication");
     const dose = document.getElementById("treatmentDose");
-    const medicationName = medication?.selectedOptions?.[0]?.textContent?.trim() || "";
-    const doseName = dose?.selectedOptions?.[0]?.textContent?.trim() || "";
-    const selected = Boolean(medication?.value && dose?.value);
-    card.hidden = !selected;
-    text.textContent = selected ? `${medicationName} ${doseName}${/once daily|twice daily|at night/i.test(doseName) ? "" : " once daily"}` : "";
+    const summary = SelectedTreatmentSummary.buildSelectedTreatmentSummary({
+      medicationSelected: Boolean(medication?.value),
+      doseSelected: Boolean(dose?.value),
+      medicationName: medication?.selectedOptions?.[0]?.textContent?.trim() || "",
+      doseName: dose?.selectedOptions?.[0]?.textContent?.trim() || ""
+    });
+    card.hidden = summary.hidden;
+    text.textContent = summary.text;
   }
 
   function updateClinicalWorkflowPanelVisibility() {
