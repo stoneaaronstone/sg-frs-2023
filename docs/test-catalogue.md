@@ -2,7 +2,7 @@
 
 **Document version:** 1.1  
 **Document owner:** Project maintainer  
-**Last reviewed:** 7 December 2026  
+**Last reviewed:** 8 December 2026  
 
 **Status:** implementation-derived catalogue; test inventory changes with the repository  
 **Runner:** Node.js 24, Playwright/Chromium and axe-core through GitHub Actions
