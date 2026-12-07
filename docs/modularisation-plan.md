@@ -1,7 +1,7 @@
 # Application modularisation plan
 
 **Current baseline:** v1.9.4 static single-page application  
-**Status:** PRs #17–#29 are merged. PR #66 contains the first pure lipid-pathway precedence extraction. Pure calculation helpers and clinical-number formatting are already in place. DOM collection, target-specific rendering and treatment wording remain in the application layer. The TG workflow gate resolver is extracted in PR #67; renal treatment-safety decisions remain the next bounded extraction.
+**Status:** PRs #17–#29, #66 and #67 are merged. Pure calculation helpers, lipid-pathway precedence and TG workflow routing are extracted. DOM collection, target-specific rendering and treatment wording remain in the application layer. The next bounded extraction isolates statin renal dose-selection gates.
 
 ## 1. Why modularise
 
