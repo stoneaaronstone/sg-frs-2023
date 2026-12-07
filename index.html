@@ -2096,6 +2096,7 @@
 <script src="./src/statin-renal-dose-selector.js"></script>
 <script src="./src/crcl-state-transitions.js"></script>
 <script src="./src/treatment-proposal-state.js"></script>
+<script src="./src/fh-assessment-state.js"></script>
 <script src="./src/fh-disclosure-state.js"></script>
  <script src="./src/lipid-pathway-resolver.js"></script>
 <script>
@@ -2233,7 +2234,7 @@
   // Re-open it whenever an input contributing to DLCN changes.
   function invalidateNegativeFhAssessment() {
     const status = document.getElementById("fhAssessmentStatus");
-    if (status?.value === "not-diagnosed") status.value = "pending";
+    if (status) status.value = FhAssessmentState.resolveNegativeAssessmentInvalidation(status.value);
   }
 
   const DEFAULT_INTERACTION_GUIDANCE = "Select a current or proposed statin and any concomitant medicines to view the corresponding ACE interaction notes.";
