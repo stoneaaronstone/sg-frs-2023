@@ -3526,7 +3526,7 @@ test("clinical summary builder preserves the established headings, field order a
   assert.ok(summary.includes("Historical LDL-C (shared DLCN / GAC input): Not entered mmol/L | Confirmed untreated for DLCN: No | Objective report verified for GAC: No"));
   assert.ok(summary.includes("FH / GAC alert:\nNone"));
   assert.ok(summary.endsWith("--- Clinical pathway notes and safety warnings ---\n- Follow-up and safety note"));
-  assert.equal(summary.split("\n").length, 47);
+  assert.equal(summary.split("\n").length, 49);
 });
 
 test("clinical number formatting module loads before the app and is precached for offline use", () => {
