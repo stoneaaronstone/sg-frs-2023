@@ -11,7 +11,7 @@ The application is a static progressive web app (PWA). Its core is a single-page
 | Component | Responsibility |
 |---|---|
 | `index.html` | UI, clinical state, DOM input collection, validation, progressive disclosure, pathway-specific presentation and summary actions |
-| `src/*.js` | Pure calculation / decision helpers: SG-FRS, DLCN, renal calculations and dose rules, statin interactions / intensity, ACE targets, TG classification, FH disclosure, theme resolution, number formatting and lipid pathway precedence |
+| `src/*.js` | Pure calculation / decision helpers: SG-FRS, DLCN, renal calculations and dose rules, statin interactions / intensity, statin renal dose selection, ACE targets, TG classification / routing, FH disclosure, theme resolution, number formatting and lipid pathway precedence |
 | `manifest.json` | Installable PWA metadata and icon declarations |
 | `sw.js` | App-shell refresh, offline fallback, static-asset caching and connectivity status |
 | `icon*.svg`, generated PNGs and favicons | Browser, installed-app and share-preview artwork |
@@ -59,7 +59,7 @@ Accessibility-related implementation includes labelled workflow navigation, form
 
 ## 5. PWA and caching
 
-The service worker uses cache **`sg-frs-2023-v54`**.
+The service worker uses cache **`sg-frs-2023-v56`**.
 
 - Network-first handling is used for app-shell navigation and `index.html`.
 - A successful network response refreshes both root and index cache entries.
@@ -95,4 +95,4 @@ Release tags and the published GitHub Release must point to the same commit that
 
 ## 8. Modularisation roadmap
 
-The current application remains a single-page static implementation. A staged refactor is underway to separate static score data, pure clinical calculations, pathway decisions, state transitions and UI rendering. The SG-FRS, DLCN, renal, statin, ACE-target, TG-classification, FH-disclosure, theme, clinical-number-formatting and initial lipid-pathway-precedence helpers are external modules. LDL target selection, remaining TG/renal treatment decisions, most state transitions and UI rendering are still coordinated by the inline application script. This is intentionally incremental: clinical behaviour must remain unchanged during extraction, with characterization tests and output parity required at each step. See [modularisation plan](./modularisation-plan.md).
+The current application remains a single-page static implementation. A staged refactor is underway to separate static score data, pure clinical calculations, pathway decisions, state transitions and UI rendering. The SG-FRS, DLCN, renal calculation / dose-selection, statin, ACE-target, TG-classification / routing, FH-disclosure, theme, clinical-number-formatting and lipid-pathway-precedence helpers are external modules. LDL target selection, renal guidance presentation, most state transitions and UI rendering are still coordinated by the inline application script. This is intentionally incremental: clinical behaviour must remain unchanged during extraction, with characterization tests and output parity required at each step. See [modularisation plan](./modularisation-plan.md).

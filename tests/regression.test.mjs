@@ -65,6 +65,7 @@ const statinIntensityModule = readFileSync(path.join(root, "src/statin-intensity
 const aceLipidTargetsModule = readFileSync(path.join(root, "src/ace-lipid-targets.js"), "utf8");
 const triglycerideAssessmentModule = readFileSync(path.join(root, "src/triglyceride-assessment.js"), "utf8");
 const triglycerideDecisionRouterModule = readFileSync(path.join(root, "src/triglyceride-decision-router.js"), "utf8");
+const statinRenalDoseSelectorModule = readFileSync(path.join(root, "src/statin-renal-dose-selector.js"), "utf8");
 const fhDisclosureStateModule = readFileSync(path.join(root, "src/fh-disclosure-state.js"), "utf8");
 const lipidPathwayResolverModule = readFileSync(path.join(root, "src/lipid-pathway-resolver.js"), "utf8");
 const clinicalNumberFormattingModule = readFileSync(path.join(root, "src/clinical-number-formatting.js"), "utf8");
@@ -139,11 +140,13 @@ function loadFunctions(names, globals = {}) {
   vm.runInContext(triglycerideAssessmentModule, triglycerideAssessmentContext);
   const triglycerideDecisionRouterContext = vm.createContext({});
   vm.runInContext(triglycerideDecisionRouterModule, triglycerideDecisionRouterContext);
+  const statinRenalDoseSelectorContext = vm.createContext({});
+  vm.runInContext(statinRenalDoseSelectorModule, statinRenalDoseSelectorContext);
   const fhDisclosureStateContext = vm.createContext({});
   vm.runInContext(fhDisclosureStateModule, fhDisclosureStateContext);
   const lipidPathwayResolverContext = vm.createContext({});
   vm.runInContext(lipidPathwayResolverModule, lipidPathwayResolverContext);
-  const context = vm.createContext({ SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, LipidPathwayResolver: lipidPathwayResolverContext.LipidPathwayResolver, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, TriglycerideDecisionRouter: triglycerideDecisionRouterContext.TriglycerideDecisionRouter, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ClinicalNumberFormatting: (() => { const c = vm.createContext({}); vm.runInContext(clinicalNumberFormattingModule, c); return c.ClinicalNumberFormatting; })(), StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
+  const context = vm.createContext({ SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, LipidPathwayResolver: lipidPathwayResolverContext.LipidPathwayResolver, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, TriglycerideDecisionRouter: triglycerideDecisionRouterContext.TriglycerideDecisionRouter, StatinRenalDoseSelector: statinRenalDoseSelectorContext.StatinRenalDoseSelector, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ClinicalNumberFormatting: (() => { const c = vm.createContext({}); vm.runInContext(clinicalNumberFormattingModule, c); return c.ClinicalNumberFormatting; })(), StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, ...globals });
   const declarations = ordered.map(extractFunction).join("\n");
   const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
@@ -211,6 +214,31 @@ test("Rosuvastatin renal guidance module loads before the app and is precached f
   assert.match(rosuvastatinRenalModule, /root\.RosuvastatinRenalGuidance = Object\.freeze/);
   assert.ok(sw.includes('"./src/rosuvastatin-renal.js"'));
   assert.ok(sw.indexOf('const STATIC_ASSET_URLS') < sw.indexOf('"./src/rosuvastatin-renal.js"', sw.indexOf('const STATIC_ASSET_URLS')));
+});
+
+test("Statin renal dose selector module loads before the app and is precached for offline use", () => {
+  assert.ok(html.indexOf('src="./src/statin-renal-dose-selector.js"') < html.indexOf("function updateTreatmentControls("));
+  assert.match(statinRenalDoseSelectorModule, /root\.StatinRenalDoseSelector = Object\.freeze/);
+  assert.ok(sw.includes('"./src/statin-renal-dose-selector.js"'));
+  assert.ok(sw.indexOf('const STATIC_ASSET_URLS') < sw.indexOf('"./src/statin-renal-dose-selector.js"', sw.indexOf('const STATIC_ASSET_URLS')));
+});
+
+test("statin renal dose selector preserves existing renal and dialysis dose gates", () => {
+  const context = vm.createContext({});
+  vm.runInContext(statinRenalDoseSelectorModule, context);
+  const select = context.StatinRenalDoseSelector.selectStatinRenalDoseOptions;
+  const base = ["5 mg once daily", "10 mg once daily", "20 mg once daily", "40 mg once daily"];
+  assert.deepEqual(Array.from(select({ drug: "rosuvastatin", baseDoseOptions: base, crclValid: false }).doseOptions), base);
+  assert.deepEqual(Array.from(select({ drug: "rosuvastatin", baseDoseOptions: base, crclValid: true, crclBand: "lt30" }).doseOptions), []);
+  assert.deepEqual(Array.from(select({ drug: "rosuvastatin", baseDoseOptions: base, crclValid: true, crclBand: "30to59" }).doseOptions), ["5 mg once daily", "10 mg once daily", "20 mg once daily"]);
+  assert.deepEqual(Array.from(select({ drug: "rosuvastatin", baseDoseOptions: base, crclValid: true, crclBand: "ge60" }).doseOptions), base);
+  assert.deepEqual(Array.from(select({ drug: "pitavastatin", pitavastatinDoseOptions: ["1 mg once daily", "2 mg once daily", "4 mg once daily"], dialysisDependent: true }).doseOptions), ["1 mg once daily", "2 mg once daily"]);
+  assert.deepEqual(Array.from(select({ drug: "pitavastatin", pitavastatinDoseOptions: ["1 mg once daily", "2 mg once daily", "4 mg once daily"], dialysisDependent: false }).doseOptions), ["1 mg once daily", "2 mg once daily", "4 mg once daily"]);
+  assert.deepEqual(Array.from(select({ drug: "pravastatin", baseDoseOptions: ["40 mg once daily"] }).doseOptions), [
+    "10 mg once daily (renal-impairment starting dose)",
+    "40 mg once daily (moderate-intensity dose; not the renal starting dose)"
+  ]);
+  assert.deepEqual(Array.from(select({ drug: "atorvastatin", baseDoseOptions: base, crclValid: true, crclBand: "lt30" }).doseOptions), base);
 });
 
 test("DLCN scoring module loads before the app and is precached for offline use", () => {
@@ -334,9 +362,9 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v55"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v56"'));
   assert.ok(sw.includes('"./index.html", "./src/sg-frs-calculator.js"'));
-  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/triglyceride-decision-router.js", "./src/fh-disclosure-state.js", "./src/lipid-pathway-resolver.js", "./src/theme-appearance.js", "./src/clinical-number-formatting.js", "./manifest.json'));
+  assert.ok(sw.includes('"./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/triglyceride-decision-router.js", "./src/statin-renal-dose-selector.js", "./src/fh-disclosure-state.js", "./src/lipid-pathway-resolver.js", "./src/theme-appearance.js", "./src/clinical-number-formatting.js", "./manifest.json'));
 });
 
 test("FH pathway explains specialist referral, GAC genetic-testing criteria and cascade testing", () => {
@@ -1293,8 +1321,8 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.ok(privacyHtml.includes('inline QR code embedded in the app'));
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v1.9.4'));
-  assert.ok(sw.includes('Service worker version: v55'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v55"'));
+  assert.ok(sw.includes('Service worker version: v56'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v56"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -2555,8 +2583,8 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
   assert.match(inlineScript, /if eGFR &lt;60 mL\/min\/1\.73m² and simvastatin is used with ezetimibe, use caution with simvastatin doses &gt;20 mg\/day/);
   assert.match(inlineScript, /eGFR is not captured here; do not infer it from Cockcroft–Gault CrCl/);
   assert.match(inlineScript, /currentEzetimibe/);
-  assert.match(inlineScript, /if \(rosu && crclValid && state\.crclBand === "lt30"\) \{\s*doses = \[\];/);
-  assert.match(inlineScript, /state\.crclBand === "30to59"[\s\S]*?Number\.parseFloat\(dose\) <= 20/);
+  assert.match(statinRenalDoseSelectorModule, /drug === "rosuvastatin" && crclValid[\s\S]*?input\.crclBand === "lt30"[\s\S]*?doseOptions = \[\]/);
+  assert.match(statinRenalDoseSelectorModule, /input\.crclBand === "30to59"[\s\S]*?Number\.parseFloat\(dose\) <= 20/);
   assert.doesNotMatch(inlineScript, /if \(lova\) doses = doses\.filter/);
   assert.match(inlineScript, /lovastatin: 80/);
   assert.match(inlineScript, /const statinNeedsCrcl = renalRelevantStatins\.has\(drug\) \|\| renalRelevantStatins\.has\(current\)/);
@@ -3195,12 +3223,12 @@ test("rosuvastatin dose selector remains available when CrCl is unassessed", () 
 test("proposed rosuvastatin retains unassessed options and enforces known renal contraindication and dose cap", () => {
   assert.match(inlineScript, /const pitavaBelow15 = crclValid && compareFractionToInteger\(crclExact, 15\) < 0[\s\S]*?const pitavaRenalDoseBand = pitava && !pitavaBelow15 && pitavaAtOrBelow60/);
   assert.doesNotMatch(inlineScript, /renalBlocked/);
-  assert.match(inlineScript, /if \(rosu && crclValid && state\.crclBand === "lt30"\)/);
-  assert.match(inlineScript, /else if \(rosu && crclValid && state\.crclBand === "30to59"\)/);
+  assert.match(statinRenalDoseSelectorModule, /input\.crclBand === "lt30"/);
+  assert.match(statinRenalDoseSelectorModule, /input\.crclBand === "30to59"/);
   assert.match(inlineScript, /CrCl not entered: dose options remain available without applying renal restrictions/);
   assert.match(inlineScript, /CrCl &lt;30 mL\/min — ACE Supplement 1 lists rosuvastatin as contraindicated[\s\S]*?No rosuvastatin dose options are offered/);
   assert.match(inlineScript, /CrCl 30–59 mL\/min — ACE Supplement 1 advises not to use doses above 20 mg\/day/);
-  assert.match(inlineScript, /state\.crclBand === "30to59"[\s\S]*?Number\.parseFloat\(dose\) <= 20/);
+  assert.match(statinRenalDoseSelectorModule, /input\.crclBand === "30to59"[\s\S]*?Number\.parseFloat\(dose\) <= 20/);
   assert.doesNotMatch(inlineScript, /Renal assessment needed:<\/strong> Enter or calculate CrCl before assessing rosuvastatin dose optimisation/);
 });
 
@@ -3529,7 +3557,7 @@ test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance
   assert.match(inlineScript, /previousLdlPanel\.hidden = !\(\(valid && \(ldlTreatmentStatus === "treated" \|\| historicalLdlExpanded\)\) \|\| fhExpanded\)/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.4"/);
-  assert.match(sw, /sg-frs-2023-v55/);
+  assert.match(sw, /sg-frs-2023-v56/);
 });
 
 
@@ -3558,7 +3586,7 @@ test("v1.9.4 does not display default SG-FRS component points before the full sc
   assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
   assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
   assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
-  assert.match(sw, /sg-frs-2023-v55/);
+  assert.match(sw, /sg-frs-2023-v56/);
 });
 
 
@@ -3576,7 +3604,7 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.11");
   assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.11");
   assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.11");
-  assert.match(sw, /sg-frs-2023-v55/);
+  assert.match(sw, /sg-frs-2023-v56/);
   assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
   assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
 });
@@ -3731,7 +3759,7 @@ test("current-regimen optimiser respects ACE interaction caps, avoid advice and 
   const pravastatinAt80 = runCase({ statin: "pravastatin", dose: 80 });
   assert.match(pravastatinAt80.ldlDecisionOutput.innerHTML, /above this tool's routine dose ceiling/i);
 
-  assert.match(inlineScript, /if \(prava\) \{\s*doses = \["10 mg once daily \(renal-impairment starting dose\)","40 mg once daily \(moderate-intensity dose; not the renal starting dose\)"\]/);
+  assert.match(statinRenalDoseSelectorModule, /drug === "pravastatin"[\s\S]*?10 mg once daily \(renal-impairment starting dose\)/);
   assert.match(inlineScript, /Table 2 lists 10–40 mg\/day, although Table 1 lists 40–80 mg as moderate-intensity/);
 
 
