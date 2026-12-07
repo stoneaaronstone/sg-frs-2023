@@ -3874,10 +3874,11 @@ test("Cockcroft-Gault weight and SCr edits invalidate applied CrCl only on commi
   assert.doesNotMatch(inlineScript, /\["cgWeight", "cgScr"\]\.forEach\(\(id\) => \{\s*document\.getElementById\(id\)\.addEventListener\("input", invalidateAppliedCrclForCalculatorChange\)/);
 });
 
-test("dialysis toggle removes only the CKD exclusion it automatically added", () => {
+test("dialysis toggle delegates CKD ownership transitions to the pure resolver", () => {
   assert.match(inlineScript, /let dialysisAutoSetCkd = false/);
-  assert.match(inlineScript, /dialysisAutoSetCkd = !ckdControl\.checked/);
-  assert.match(inlineScript, /else if \(dialysisAutoSetCkd\) \{\s*ckdControl\.checked = false;\s*state\.excl\.ckd = false;\s*document\.getElementById\("fhRiskCkd"\)\.value = "";\s*dialysisAutoSetCkd = false;/);
+  assert.match(inlineScript, /DialysisCkdState\.resolveDialysisCkdTransition\(/);
+  assert.match(inlineScript, /ckdControl\.checked = transition\.ckdSelected/);
+  assert.match(inlineScript, /if \(transition\.fhRiskCkdValue !== null\)[\s\S]*?fhRiskCkd/);
   assert.match(inlineScript, /dialysisAutoSetCkd = false;[\s\S]*?resetBtn/);
 });
 
