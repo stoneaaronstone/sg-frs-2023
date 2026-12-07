@@ -109,6 +109,7 @@ The exact split should follow real dependency boundaries found during extraction
 - [x] Add the exclusion-status resolver to the app-shell precache and static-asset cache-first allowlist; increment cache v62 to v63 (PR #76, merged).
 - [x] Add the selected-treatment summary helper to the app-shell precache and static-asset cache-first allowlist; increment cache v63 to v64 (PR #78, merged).
 - [x] Add the clinical-message text helper to the app-shell precache and static-asset cache-first allowlist; increment cache v64 to v65 (PR #79, merged).
+- [ ] Add the SG-FRS applicability helper to the app-shell precache and static-asset cache-first allowlist; increment cache v65 to v66 (PR #81; pending merge).
 - [ ] Verify offline launch, updates, cache fallback and preview isolation on real browsers/devices. Automated Chromium smoke coverage is not a substitute for real-device offline/PWA verification.
 
 ## 4. Refactor rules
