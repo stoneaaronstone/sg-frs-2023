@@ -1,5 +1,9 @@
 # Application security threat model
 
+**Document version:** 1.0  
+**Document owner:** Project maintainer  
+**Last reviewed:** 7 December 2026  
+
 **Status:** preliminary design-level threat model; not a penetration-test report  
 **Application:** static browser-based SG-FRS-2023 PWA  
 **Scope:** repository code, browser execution, static hosting, service worker, analytics and user-initiated sharing
