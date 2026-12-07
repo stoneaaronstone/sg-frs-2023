@@ -1,6 +1,6 @@
 # Clinical rule traceability matrix
 
-**Document version:** 1.7  
+**Document version:** 1.8  
 **Document owner:** Project maintainer  
 **Audit date:** 8 December 2026  
 **Application release:** v1.9.4  
@@ -372,13 +372,43 @@ The figure defines risk enhancers as factors that inform the treatment discussio
 
 **Assessment:** the state model preserves the distinction between suspicion, clinical assessment and clinician-recorded diagnosis. The app does not diagnose FH from LDL-C or DLCN alone. Clinical confirmation and the decision to order genetic testing remain clinician responsibilities.
 
+### CLN-STATIN-003 — Statin-associated muscle symptoms, CK interpretation and intolerance (audit in progress)
+
+**Primary source:** ACE ACG v1.1, amended June 2025, Recommendation 9 and Figure 6 (PDF pages 13–14), plus Supplement 1, Table 2 (PDF page 15). The current ACE web page was last updated 4 August 2026. [Current ACE ACG page](https://www.ace-hta.gov.sg/healthcare-professionals/acg/lipids-title-test/) and [official ACE ACG PDF](https://isomer-user-content.by.gov.sg/68/b568a2f3-25a5-4658-84a3-fef705567c18/Lipid%20management-%20focus%20on%20cardiovascular%20risk%20ACG%20%28Dec%202023%29%20v1.1.pdf), accessed 8 December 2026.
+
+**Source requirements**
+
+- Before statin initiation, identify myopathy risk factors (older age, thyroid disorders, excessive alcohol, family history of statin myopathy, renal/hepatic impairment); investigate baseline muscle symptoms or unexplained transaminase elevation; review concomitant medicines and interactions.
+- Baseline CK >5 times ULN: investigate the cause before considering statin initiation (Supplement 1, Table 2).
+- New muscle symptoms require history, pattern and temporality, impact on activities of daily living, CK measurement and assessment of the clinical need for statin.
+- CK ≤3 times ULN: tolerable symptoms → reassurance/education and continue; intolerable symptoms → exclude other causes, temporary withdrawal for about 2–4 weeks and monitor. If symptoms resolve, consider lower dose, different statin or alternate-day atorvastatin/rosuvastatin and monitor recurrence; if not, investigate non-statin causes.
+- CK >3 to ≤10 times ULN, regardless of symptom severity: exclude other causes, temporarily stop for about 6 weeks, monitor symptoms and repeat CK. If symptoms resolve and CK normalises, consider lower dose/different statin/alternate-day atorvastatin or rosuvastatin, consider non-statin therapy and monitor recurrence. If not improved, consider autoimmune myositis or other causes and seek specialist advice.
+- CK >10 times ULN, regardless of symptom severity: exclude other causes, stop statin and check eGFR; refer immediately if rhabdomyolysis is suspected.
+- The ACE footnote selects 3 times ULN as the conservative threshold and recommends age- and sex-specific laboratory reference ranges where available.
+- Typical SAMS pattern: symmetric, large muscle groups, onset commonly within 4–12 weeks, resolves after withdrawal and recurs on rechallenge.
+- ACE statin-intolerance definition: significant symptoms or abnormal laboratory markers with at least two different statins, resolution on withdrawal and recurrence on restart, not explained by drug interactions or secondary causes, and resulting in failure to meet treatment goals or a barrier to adherence. Complete intolerance is uncommon. This is a clinician assessment, not a score-generated diagnosis.
+
+**Implementation audit finding SAMS-GAP-001**
+
+The existing application does **not** contain an integrated CK-stratified Figure 6 workflow or structured statin-intolerance assessment. The current UI has a single clinician-assessed checkbox, `currentHighIntensityNotTolerated` (`index.html:454`), which is used to alter high-intensity dose selection (`index.html:1074`, `:1942` and downstream treatment-option logic). It does not capture CK/ULN, symptom severity, symptom reassessment, repeat CK, eGFR action, rhabdomyolysis suspicion, number of statins tried, dechallenge/rechallenge response, drug-interaction exclusion or secondary-cause exclusion. Existing explanatory text about complete intolerance is present in the ezetimibe-monotherapy pathway (`index.html:1977`), but this is not a structured clinical assessment.
+
+**Rules-layer work added in this audit branch**
+
+- `src/statin-muscle-symptoms.js`: pure, deterministic resolver for baseline CK >5× ULN, the three ACE Figure 6 CK bands, reassessment outcomes, and the ACE intolerance criteria.
+- `tests/statin-muscle-symptoms.test.mjs`: boundary and state tests for CK =3, >3, =10, >10, baseline CK =5/>5, invalid/missing CK, symptom tolerability, withdrawal/rechallenge outcomes, specialist escalation and the two-different-statin intolerance criteria.
+- The new resolver is **not yet loaded or called by `index.html`**. It is a tested rules foundation only; it does not yet provide a user-facing clinical workflow. Do not represent this requirement as fully implemented until UI integration and browser verification are completed.
+
+**Verification status:** automated test suite added; CI not yet run on this branch at the time of this document revision. No independent clinical review or sign-off has been performed.
+
+**Assessment:** ACE source thresholds and state transitions are mapped into a separately testable rules layer. The application-level gap remains open: integrate the resolver into a clinician-controlled UI, then verify the complete interaction in Chromium and update this traceability record with final line references and CI evidence.
+
 ## 3. Remaining clinical requirements — not yet source-audited
 
 The previously listed FH/DLCN, GAC, ASCVD/LDL-target, TG/fenofibrate, selected renal and interaction rows have now been moved into the audited section above. The following additional clinical domains remain outside the completed source-to-code-to-test audit. This is a scoped list, not proof that every clinical rule in the application has been inventoried.
 
 | Requirement ID | Topic | Known implementation / tests | Outstanding audit work |
 |---|---|---|---|
-| CLN-STATIN-003 | Statin-associated muscle symptoms, CK interpretation and intolerance | ACE adverse-effect workflow in index.html; regression coverage for statin intolerance and treatment optimisation | Map the complete ACE Figure 6 algorithm, CK thresholds, rechallenge/withdrawal timing, secondary causes and definition of intolerance to each UI state and test vector |
+| CLN-STATIN-003 | Statin-associated muscle symptoms, CK interpretation and intolerance | Source-to-rules-layer mapping and dedicated unit tests added; no integrated UI yet | Integrate the resolver into a clinician-controlled UI; add browser tests; audit baseline risk-factor and monitoring prompts; obtain independent clinical review |
 | CLN-STATIN-004 | Baseline statin safety assessment and contraindications | Medication safety and treatment guidance in index.html; browser and regression tests | Audit pregnancy/preconception/breastfeeding, hepatic impairment, baseline muscle symptoms/transaminases, renal assessment and monitoring against ACE and current Singapore product information |
 | CLN-THERAPY-001 | Non-statin escalation and treatment sequence | Ezetimibe, PCSK9 monoclonal antibodies and inclisiran guidance in index.html; regression suite | Map indications, target thresholds, treatment order, statin-intolerance exceptions, doses and local product restrictions |
 | CLN-STATIN-005 | High-dose and agent-specific statin exceptions | Dose selectors and treatment strategy in index.html; regression suite | Audit simvastatin 80 mg long-term-use exception, lovastatin dosing, high-intensity thresholds, and all agent-specific maxima against ACE Table 1 and local inserts |
