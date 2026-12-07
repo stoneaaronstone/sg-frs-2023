@@ -1071,6 +1071,7 @@
     // Only a full calculator render may refresh the recommendation and rebuild
     // the statin shortlist. User selection events update downstream controls only.
     const refreshRecommendation = treatmentPill !== undefined;
+    const highIntensityNotTolerated = document.getElementById("currentHighIntensityNotTolerated")?.checked === true;
     if (refreshRecommendation) {
       const pathwayIntensity = recommendedStatinIntensity(treatmentPill, pathway);
       const currentStatin = document.getElementById("currentStatin")?.value || "";
@@ -1078,7 +1079,6 @@
       const recordedIntensity = ldlTreatmentStatus === "treated"
         ? getRecordedStatinIntensity(currentStatin, currentDose)
         : "none";
-      const highIntensityNotTolerated = document.getElementById("currentHighIntensityNotTolerated")?.checked === true;
       // Never offer a lower-intensity alternative than the patient's recorded
       // regimen. A documented high-intensity intolerance is the exception.
       currentStatinIntensity = StatinIntensityRules.resolveStatinIntensity(
@@ -1184,6 +1184,7 @@
       proposedStatin: drug,
       currentStatinIntensity,
       treated: typeof ldlTreatmentStatus !== "undefined" && ldlTreatmentStatus === "treated",
+      highIntensityNotTolerated,
       interactionRule
     });
 

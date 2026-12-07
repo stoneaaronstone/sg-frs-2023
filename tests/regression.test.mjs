@@ -1821,6 +1821,7 @@ test("cross-statin alternatives preserve at least the recorded intensity tier fo
   assert.match(statinIntensityModule, /const TIER_RANK = Object.freeze\(\{ none: 0, moderate: 1, high: 2 \}\)/);
   assert.match(statinIntensityModule, /TIER_RANK\[getRecordedStatinIntensity\(proposedStatin, dose\)\] >= TIER_RANK\[currentTier\]/);
   assert.match(proposedStatinDoseOptionsModule, /equipotent high-intensity/);
+  assert.match(inlineScript, /highIntensityNotTolerated,\s*interactionRule/);
   assert.match(proposedStatinDoseOptionsModule, /const equivalentDose = currentRegimenStatin === "atorvastatin"/);
   assert.match(inlineScript, /adding ezetimibe 10 mg once daily as the preferred next oral step/i);
   for (const statin of ["pitavastatin", "pravastatin", "simvastatin", "lovastatin"]) {
@@ -4995,6 +4996,20 @@ test("proposed statin dose resolver preserves treated-regimen escalation and int
     baseDoseOptions: ["10 mg", "20 mg", "40 mg"], proposedStatin: "simvastatin",
     interactionRule: { blocked: false, maxDoseMg: 20 }
   }), ["10 mg", "20 mg"], "interaction maximum must cap proposed dose options");
+
+  assert.deepEqual(run({
+    baseDoseOptions: ["10 mg", "20 mg"], currentRegimenStatin: "atorvastatin",
+    currentDoseMg: 40, proposedStatin: "atorvastatin", currentStatinIntensity: "moderate",
+    highIntensityNotTolerated: true, treated: true,
+    interactionRule: { blocked: false, maxDoseMg: null }
+  }), ["10 mg", "20 mg"], "documented high-intensity intolerance must allow a same-statin step-down to moderate intensity");
+
+  assert.deepEqual(run({
+    baseDoseOptions: ["5 mg", "10 mg"], currentRegimenStatin: "atorvastatin",
+    currentDoseMg: 40, proposedStatin: "rosuvastatin", currentStatinIntensity: "moderate",
+    highIntensityNotTolerated: true, treated: true,
+    interactionRule: { blocked: false, maxDoseMg: null }
+  }), ["5 mg", "10 mg"], "documented high-intensity intolerance must allow a moderate-intensity alternative");
 
   assert.deepEqual(run({
     baseDoseOptions: ["10 mg", "20 mg"], proposedStatin: "simvastatin",
