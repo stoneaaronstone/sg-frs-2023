@@ -97,7 +97,7 @@ The exact split should follow real dependency boundaries found during extraction
 - [x] Extract deterministic clinical-summary text assembly into `src/clinical-summary.js`; keep DOM collection, validation, value formatting and current timestamp generation in `index.html` (PR #75, merged).
 - [x] Extract exclusion-status flag resolution into `src/exclusion-status-resolver.js`; retain all DOM rendering and accessibility updates in the app layer (PR #76, merged).
 - [x] Extract pure clinical-message markup-to-text formatting into `src/clinical-message-text.js`; retain target selection and DOM text/whitespace updates in the application layer (PR #79, merged).
-- [x] Extract the pure LDL-C/FH/GAC alert finding resolver into `src/ldl-fh-alert-resolver.js`; retain DOM collection and all existing clinician-facing alert wording in `index.html` (this PR).\n- [ ] Where a stable boundary exists, make renderers consume state/decision objects rather than re-derive clinical rules.
+- [x] Extract the pure LDL-C/FH/GAC alert finding resolver into `src/ldl-fh-alert-resolver.js`; retain DOM collection and all existing clinician-facing alert wording in `index.html` (PR #83).\n- [x] Extract pure CrCl calculator-context selection into `src/crcl-context-resolver.js`; retain DOM relocation, focus restoration and accessibility updates in `index.html` (PR #86).\n- [ ] Where a stable boundary exists, make renderers consume state/decision objects rather than re-derive clinical rules.
 - [ ] Add focused tests for each extracted transition and relevant accessible announcements.
 - [x] Keep layout and clinical wording unchanged during the completed state-transition extractions.
 
