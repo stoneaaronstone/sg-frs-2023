@@ -1,7 +1,7 @@
 # Application modularisation plan
 
 **Current baseline:** v1.9.4 static single-page application  
-**Status:** PRs #17–#29, #66–#83 and #86–#87 are merged; PRs #84–#85 were documentation-only follow-ups. Pure calculation helpers, lipid-pathway precedence, TG workflow routing, statin renal dose-selection gates, selected state transitions, clinical-summary text assembly, exclusion-status resolution, selected-treatment summary formatting, clinical-message text formatting, SG-FRS applicability resolution, LDL-C/FH/GAC alert finding resolution, CrCl calculator-context resolution, progressive-disclosure view-model decisions and the main stylesheet are externalised. The application remains a static single-page app: DOM collection, most state orchestration, target-specific rendering, renal invalidation side effects and treatment wording remain in `index.html`.
+**Status:** PRs #17–#29, #66–#83, #86–#89 and #91 are merged; PRs #84–#85 and #87 are documentation-only follow-ups. Pure calculation helpers, lipid-pathway precedence, TG workflow routing, statin renal dose-selection gates, selected state transitions, clinical-summary text assembly, exclusion-status resolution, selected-treatment summary formatting, clinical-message text formatting, SG-FRS applicability resolution, LDL-C/FH/GAC alert finding resolution, CrCl calculator-context resolution, progressive-disclosure and LDL-workflow view-model decisions and the main stylesheet are externalised. The application remains a static single-page app: DOM collection, most state orchestration, target-specific rendering, renal invalidation side effects and treatment wording remain in `index.html`.
 
 ## 1. Why modularise
 
@@ -99,7 +99,9 @@ The exact split should follow real dependency boundaries found during extraction
 - [x] Extract pure clinical-message markup-to-text formatting into `src/clinical-message-text.js`; retain target selection and DOM text/whitespace updates in the application layer (PR #79, merged).
 - [x] Extract the pure LDL-C/FH/GAC alert finding resolver into `src/ldl-fh-alert-resolver.js`; retain DOM collection and all existing clinician-facing alert wording in `index.html` (PR #83).
 - [x] Extract pure CrCl calculator-context selection into `src/crcl-context-resolver.js`; retain DOM relocation, focus restoration and accessibility updates in `index.html` (PR #86).
-- [x] Extract progressive-disclosure visibility and FH-panel presentation decisions into `src/progressive-disclosure-view-model.js`; retain DOM reads, state synchronization and DOM updates in `index.html` (PR #89).\n- [ ] Continue reviewing state orchestration and rendering boundaries; avoid moving DOM-heavy rendering solely to reduce `index.html` line count.
+- [x] Extract progressive-disclosure visibility and FH-panel presentation decisions into `src/progressive-disclosure-view-model.js`; retain DOM reads, state synchronization and DOM updates in `index.html` (PR #89).
+- [x] Extract deterministic LDL workflow disclosure visibility and segmented-control selection state into `src/ldl-workflow-view-model.js`; retain DOM reads, hidden-state updates, class changes and ARIA updates in `index.html` (PR #91).
+- [ ] Continue reviewing state orchestration and rendering boundaries; avoid moving DOM-heavy rendering solely to reduce `index.html` line count.
 - [ ] Add focused tests for each extracted transition and relevant accessible announcements.
 - [x] Keep layout and clinical wording unchanged during the completed state-transition extractions.
 
@@ -114,6 +116,7 @@ The exact split should follow real dependency boundaries found during extraction
 - [x] Add the SG-FRS applicability helper to the app-shell precache and static-asset cache-first allowlist; increment cache v65 to v66 (PR #81, merged).
 - [x] Add the LDL-C/FH/GAC alert resolver to the app-shell precache and static-asset cache-first allowlist; increment cache v66 to v67 (PR #83, merged).
 - [x] Add the CrCl context resolver to the app-shell precache and static-asset cache-first allowlist; increment cache v67 to v68 (PR #86, merged).\n- [x] Add the progressive-disclosure view model to the app-shell precache and static-asset cache-first allowlist; increment cache v68 to v69 (PR #89).
+- [x] Add the LDL workflow view model to the app-shell precache and static-asset cache-first allowlist; increment cache v69 to v70 (PR #91).
 - [ ] Verify offline launch, updates, cache fallback and preview isolation on real browsers/devices. Automated Chromium smoke coverage is not a substitute for real-device offline/PWA verification.
 
 ## 4. Refactor rules
