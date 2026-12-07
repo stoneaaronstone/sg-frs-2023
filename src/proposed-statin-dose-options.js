@@ -8,14 +8,25 @@
     const proposedStatin = String(input.proposedStatin ?? "");
     const currentDoseMg = Number(input.currentDoseMg);
 
-    // For an established treated regimen, same-statin options must be a true
-    // dose increase. Switching must preserve the recorded intensity tier.
+    // For an established treated regimen, same-statin options normally require
+    // a dose increase and switches preserve the recorded intensity tier.
+    // A documented high-intensity intolerance is the explicit exception:
+    // moderate-intensity options (including a step-down of the same statin)
+    // must remain selectable when the pathway falls back to moderate intensity.
+    const moderateFallbackAfterIntolerance =
+      input.highIntensityNotTolerated === true && input.currentStatinIntensity === "moderate";
     if (input.treated === true &&
       currentRegimenStatin &&
       currentRegimenStatin !== "none" &&
       Number.isFinite(currentDoseMg)) {
       if (proposedStatin === currentRegimenStatin) {
-        doses = doses.filter((dose) => Number.parseFloat(dose) > currentDoseMg);
+        doses = moderateFallbackAfterIntolerance
+          ? doses.filter((dose) => Number.parseFloat(dose) <= currentDoseMg)
+          : doses.filter((dose) => Number.parseFloat(dose) > currentDoseMg);
+      } else if (moderateFallbackAfterIntolerance) {
+        doses = doses.filter((dose) =>
+          root.StatinIntensityRules.getRecordedStatinIntensity(proposedStatin, dose) !== "none"
+        );
       } else {
         doses = root.StatinIntensityRules.filterStatinSwitchOptions(
           currentRegimenStatin,
