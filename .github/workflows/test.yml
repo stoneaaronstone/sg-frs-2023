@@ -47,7 +47,17 @@ jobs:
           done
           cat /tmp/sg-frs-http.log
           exit 1
+      - name: Run responsive header layout checks and capture screenshots
+        run: node tests/header-layout.mjs
       - name: Run Chromium smoke test
         run: node tests/browser-smoke.mjs
+      - name: Upload responsive header screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: responsive-header-layout-${{ github.run_number }}
+          path: artifacts/header-layout/*.png
+          if-no-files-found: warn
+          retention-days: 14
       - name: Run WCAG 2.2 automated accessibility scan
         run: node tests/accessibility-audit.mjs
