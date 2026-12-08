@@ -6093,3 +6093,144 @@ html[data-theme="light"] header h1 .version-pill{
   }
 }
 
+
+
+/* iPad header: use the laptop's two-column composition without letting the
+   enlarged summary intrude into the action area. Phones remain unchanged. */
+@media (min-width: 768px) and (max-width: 899px) {
+  header {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    align-items: center !important;
+    column-gap: 14px !important;
+    padding: 12px 16px !important;
+  }
+
+  header .header-top {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    gap: 9px !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+
+  header .header-brand {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  header .header-meta-row {
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+  }
+
+  header .header-meta-row .subtitle {
+    flex: 0 1 auto !important;
+    white-space: normal !important;
+  }
+
+  header .header-actions {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-wrap: wrap !important;
+    align-self: flex-start !important;
+    justify-content: flex-start !important;
+    gap: 6px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+  }
+
+  header .header-actions .btn-sm {
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    padding: 6px 8px !important;
+    font-size: .68rem !important;
+  }
+
+  header .header-top > #swStatus {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    align-self: flex-start !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    width: auto !important;
+    max-width: 100% !important;
+    margin: -3px 0 0 !important;
+    gap: 5px !important;
+  }
+
+  header .header-top > #swStatus .status-chip {
+    white-space: nowrap !important;
+  }
+
+  header .summary-card {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 10px 11px !important;
+  }
+
+  header .summary-side {
+    min-width: 0 !important;
+    height: auto !important;
+    gap: 6px !important;
+  }
+
+  header .summary-target {
+    width: 100% !important;
+  }
+
+  header .risk-label { font-size: .64rem !important; }
+  header .risk-value { font-size: clamp(1.12rem, 3vw, 1.35rem) !important; }
+  header .risk-meta { font-size: .58rem !important; }
+  header .summary-target-label { font-size: .56rem !important; }
+  header .summary-target-value { font-size: .82rem !important; }
+  header .summary-pathway { font-size: .56rem !important; }
+  header #tierBadge { font-size: .56rem !important; }
+}
+
+/* On smaller laptop widths (including iPad landscape), keep the laptop
+   side-by-side layout but disable the 185px visual extension that would
+   otherwise overlap the action buttons. Full extension resumes on wide laptops. */
+@media (min-width: 900px) and (max-width: 1199px) {
+  header .summary-card {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+
+  header {
+    column-gap: 14px !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+
+  header .header-actions {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+
+  header .header-actions .btn-sm {
+    padding: 6px 8px !important;
+    font-size: .7rem !important;
+  }
+
+  header .summary-card {
+    gap: 10px !important;
+    padding: 11px 12px !important;
+  }
+
+  header .summary-side { gap: 7px !important; }
+}
