@@ -45,7 +45,7 @@ test("validation errors are programmatically associated with their fields", () =
 
 
 test("dark-theme low-risk badge uses a contrast-safe foreground/background pair", () => {
-  assert.match(stylesheet, /html\[data-theme="dark"\][\s\S]*?--low:\s*#047857;/);
+  assert.match(stylesheet, /html\[data-theme="dark"\][\s\S]*?--low:\s*#36b37e;/);
 });
 
 test("shared age validation is visible and programmatically associated", () => {
@@ -69,35 +69,35 @@ test("dark-theme share primary button uses a contrast-safe dark foreground", () 
 
 
 test("visual guidance disclosures stay in the left heading slot and never use obsolete right-aligned card rules", () => {
-  assert.match(stylesheet, /section\\.card > \\.field-header > \\.section-guide\\s*\\{[^}]*width:\\s*max-content/);
-  assert.match(stylesheet, /section\\.card > \\.field-header > \\.section-guide\\s*\\{[^}]*margin:\\s*0/);
-  assert.match(stylesheet, /section\\.card > \\.field-header > \\.section-guide > summary\\s*\\{[^}]*justify-content:\\s*flex-start/);
-  assert.doesNotMatch(stylesheet, /section\\.card > \\.section-guide/);
-  assert.match(stylesheet, /main\\s*\\{[^}]*width:\\s*min\\(860px, calc\\(100% - 24px\\)\\)/);
-  assert.match(stylesheet, /\\.card\\s*\\{[^}]*padding:\\s*16px 18px/);
+  assert.match(stylesheet, /section\.card > \.field-header > \.section-guide\s*\{[^}]*width:\s*max-content/);
+  assert.match(stylesheet, /section\.card > \.field-header > \.section-guide\s*\{[^}]*margin:\s*0/);
+  assert.match(stylesheet, /section\.card > \.field-header > \.section-guide > summary\s*\{[^}]*justify-content:\s*flex-start/);
+  assert.doesNotMatch(stylesheet, /section\.card > \.section-guide/);
+  assert.match(stylesheet, /main\s*\{[^}]*width:\s*min\(860px, calc\(100% - 24px\)\)/);
+  assert.match(stylesheet, /\.card\s*\{[^}]*padding:\s*16px 18px/);
 });
 
 
 test("header is compact across mobile and desktop and AMOLED dark mode is true black", () => {
-  assert.match(stylesheet, /header \\.header-actions \\.btn-sm\\s*\\{[^}]*min-height:\\s*34px/);
-  assert.match(stylesheet, /html\\[data-theme="dark"\\]\\s*\\{[^}]*--bg:\\s*#000000/);
-  assert.match(stylesheet, /--visual-page-bg:\\s*#000000/);
-  assert.match(stylesheet, /--visual-card-bg:\\s*#090909/);
+  assert.match(stylesheet, /header \.header-actions \.btn-sm\s*\{[^}]*min-height:\s*34px/);
+  assert.match(stylesheet, /html\[data-theme="dark"\]\s*\{[^}]*--bg:\s*#000000/);
+  assert.match(stylesheet, /--visual-page-bg:\s*#000000/);
+  assert.match(stylesheet, /--visual-card-bg:\s*#090909/);
 });
 
 
 test("responsive layout keeps guidance anchored, controls uniform, and references compact", () => {
-  assert.match(stylesheet, /section\\.card > \\.field-header > \\.section-guide\\s*\\{[^}]*width:\\s*max-content/);
-  assert.match(stylesheet, /section\\.card > \\.field-header > \\.section-guide > summary\\s*\\{[^}]*justify-content:\\s*flex-start/);
-  assert.match(stylesheet, /\\.seg-group \\.seg-btn\\s*\\{[^}]*width:\\s*100%/);
-  assert.match(stylesheet, /\\.part-a-grid\\s*\\{[^}]*grid-template-columns:\\s*repeat\\(2, minmax\\(0, 1fr\\)\\)/);
-  assert.match(stylesheet, /#referenceNotes\\s*\\{[^}]*max-width:\\s*680px/);
-  assert.match(stylesheet, /@media \\(max-width: 767px\\)[\\s\\S]*?\\.part-a-grid\\s*\\{[^}]*grid-template-columns:\\s*minmax\\(0, 1fr\\)/);
+  assert.match(stylesheet, /section\.card > \.field-header > \.section-guide\s*\{[^}]*width:\s*max-content/);
+  assert.match(stylesheet, /section\.card > \.field-header > \.section-guide > summary\s*\{[^}]*justify-content:\s*flex-start/);
+  assert.match(stylesheet, /\.seg-group \.seg-btn\s*\{[^}]*width:\s*100%/);
+  assert.match(stylesheet, /\.part-a-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(stylesheet, /#referenceNotes\s*\{[^}]*max-width:\s*680px/);
+  assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?\.part-a-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/);
 });
 
 test("sticky header uses opaque theme surfaces and no obsolete header layout selectors", () => {
-  assert.ok(stylesheet.includes("header {\\n  background-color: var(--primary) !important;\\n  background-image: none !important;"));
-  assert.ok(stylesheet.includes('html[data-theme="dark"] header {\\n  background-color: #000000 !important;'));
+  assert.ok(stylesheet.includes("header {\n  background-color: var(--primary) !important;\n  background-image: none !important;"));
+  assert.ok(stylesheet.includes('html[data-theme="dark"] header {\n  background-color: #000000 !important;'));
   assert.ok(stylesheet.includes("background-image: linear-gradient(112deg, #000000 0%, #020807 52%, #07050c 100%) !important;"));
-  assert.doesNotMatch(stylesheet, /header-subtitle-row|header-brand-row\\s+#swStatus|header-brand-row\\s+\\.subtitle|header-brand\\s*>\\s*#swStatus/);
+  assert.doesNotMatch(stylesheet, /header-subtitle-row|header-brand-row\s+#swStatus|header-brand-row\s+\.subtitle|header-brand\s*>\s*#swStatus/);
 });
