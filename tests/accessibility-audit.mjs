@@ -50,15 +50,19 @@ try {
   await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
   console.log("SEGMENT STYLE DIAGNOSTICS", JSON.stringify(await page.evaluate(() => {
     const rules = [];
-    const walk = (list) => Array.from(list || []).forEach((rule) => {
-      if (rule.selectorText && rule.selectorText.includes(".seg-btn")) rules.push({ selector: rule.selectorText, style: rule.style.cssText });
-      if (rule.cssRules && rule.cssRules.length) walk(rule.cssRules);
+    const walk = (list, context = []) => Array.from(list || []).forEach((rule) => {
+      if (rule.selectorText && rule.selectorText.includes(".seg-btn")) rules.push({ selector: rule.selectorText, style: rule.style.cssText, context });
+      if (rule.cssRules && rule.cssRules.length) walk(rule.cssRules, [...context, rule.conditionText || rule.name || rule.cssText.slice(0, 80)]);
     });
-    Array.from(document.styleSheets).forEach((sheet) => { try { walk(sheet.cssRules); } catch (_) {} });
+    const sheets = Array.from(document.styleSheets).map((sheet) => {
+      try { walk(sheet.cssRules); return { href: sheet.href, media: sheet.media.mediaText, rules: sheet.cssRules.length }; }
+      catch (_) { return { href: sheet.href, error: "inaccessible" }; }
+    });
     return {
       theme: document.documentElement.dataset.theme,
       rootSurface: getComputedStyle(document.documentElement).getPropertyValue("--surface"),
       rootAccent: getComputedStyle(document.documentElement).getPropertyValue("--accent"),
+      sheets,
       rules,
       buttons: Array.from(document.querySelectorAll("#sexGroup .seg-btn")).map((el) => {
         const style = getComputedStyle(el);
