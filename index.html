@@ -243,7 +243,7 @@
     <details class="section-guide"><summary>ⓘ Guidance</summary><div class="section-guide-panel"><div class="section-guide-item"><div class="helper-note">An LDL-C &gt;4.9 mmol/L triggers this FH assessment. Exclude secondary causes and evaluate clinically; LDL-C alone does not diagnose FH. An LDL-C value &le;4.9 mmol/L does not exclude FH, especially in patients already on lipid-lowering therapy. Complete this screen before SG-FRS where possible; it supports clinical assessment and does not establish or exclude FH.</div></div><div class="section-guide-item"><div class="field-note">Use the highest applicable score within each clinical domain. Mark each domain as assessed only after reviewing it; leave it as “Not assessed” if information is unavailable. Enter an untreated / pre-treatment LDL-C; do not use an on-treatment value for LDL scoring. Premature coronary disease: men &lt;55 years, women &lt;60 years. Premature cerebral / peripheral vascular disease: men &lt;55 years, women &lt;60 years.</div></div><div class="section-guide-item"><div class="field-note">Select only when a clinical genetic report classifies the variant as pathogenic or likely pathogenic. Do not score a variant of uncertain significance (VUS), likely benign or benign variant. A VUS does not confirm FH, but a clinical FH diagnosis may still be made from the phenotype and validated diagnostic criteria. A negative genetic panel likewise does not exclude clinical FH; manage as FH if clinically diagnosed.</div></div><div class="section-guide-item"><div class="field-note">If DLCN suggests possible, probable or definite FH, complete the clinical assessment before proceeding. Select “FH diagnosed clinically” to activate FH management and suppress SG-FRS; genetic confirmation is not required. Select “FH not diagnosed” only after clinical review — declining or deferring treatment alone does not rule out FH. Consider specialist input where necessary, particularly for complex FH.</div></div><div class="section-guide-item"><div class="helper-note"><strong>Referral and genetic-testing pathway (Singapore):</strong><ul><li><strong>Clinical suspicion:</strong> LDL-C &gt;4.9 mmol/L after excluding secondary causes, or a DLCN score suggesting possible / probable / definite FH, warrants clinical FH assessment. Consider referral to a lipid specialist / relevant SOC for further evaluation.</li><li><strong>MOH National FH Genetic Testing Programme (GAC):</strong> Consider GAC referral only if the patient is a Singapore Citizen / PR and has a current or objectively documented historical LDL-C ≥5.5 mmol/L. A historical result remains relevant even if the current LDL-C is lower and regardless of the patient's current lipid-lowering treatment status. Verify the report and current programme eligibility before referral.</li><li><strong>Below GAC threshold:</strong> Do not refer to GAC if LDL-C is &gt;4.9 but &lt;5.5 mmol/L; this does not meet the MOH GAC referral criteria. If clinical suspicion remains and genetic testing may change management, consider referral to a relevant specialist outside the GAC for further evaluation.</li><li><strong>After a pathogenic / likely pathogenic variant:</strong> discuss cascade testing of first-degree biological relatives through the appropriate pathway.</li></ul><strong>Important:</strong> A high on-treatment LDL-C triggers assessment but must not be entered as untreated LDL-C for DLCN scoring. Verify the actual documented LDL result and eligibility before referral.</div></div><div class="section-guide-item"><div class="field-note">Complete these FH-specific fields even when the SG-FRS section is hidden. A positive additional risk factor is sufficient for the more intensive FH target. The less intensive target is considered when age is ≤40 and no additional cardiovascular risk factors are identified. Assess smoking, hypertension, DM and CKD. Unknown status is not treated as absent or present; the app will show a provisional target pathway until clarified. Count subclinical atherosclerosis if already identified, but routine imaging is not required.</div></div></div></details></div>
     <div id="fhAssessmentBody" class="fh-body" hidden>
       
-      <div class="fh-panel">
+      <div class="fh-panel" id="dlcnPanel">
         <strong style="font-size:0.84rem;">Dutch Lipid Clinic Network (DLCN) estimate</strong>
         
         <div class="fh-grid">
@@ -1604,6 +1604,15 @@
       fhSelected: state.excl.fh,
       fhAssessmentStatus: fhOutcomeForTargets,
       exactCurrentAge: Number((document.getElementById("sharedCurrentAge")?.value || "").trim()),
+      additionalRiskFactorPresent: Boolean(
+        state.excl.ascvd || state.excl.dm || state.excl.ckd ||
+        document.getElementById("ckdDialysis")?.checked ||
+        document.getElementById("fhRiskSmoking")?.value === "yes" ||
+        document.getElementById("fhRiskHypertension")?.value === "yes" ||
+        document.getElementById("fhRiskAtherosclerosis")?.value === "yes" ||
+        document.getElementById("fhRiskDm")?.value === "yes" ||
+        document.getElementById("fhRiskCkd")?.value === "yes"
+      ),
       fhExpanded
     });
 
@@ -1612,6 +1621,7 @@
     const fhJump = document.getElementById("workflowFhJump");
     if (fhJump) fhJump.hidden = disclosure.fhJumpHidden;
     setSectionInteractiveHidden(document.getElementById("fhRiskAssessment"), disclosure.fhRiskAssessmentHidden);
+    setSectionInteractiveHidden(document.getElementById("dlcnPanel"), disclosure.fhDiagnosticScoringHidden);
     setSectionInteractiveHidden(document.getElementById("partABanner"), disclosure.partABannerHidden);
     setSectionInteractiveHidden(document.getElementById("partAGrid"), disclosure.partAGridHidden);
     setSectionInteractiveHidden(document.getElementById("enhancersCard"), disclosure.enhancersCardHidden);
