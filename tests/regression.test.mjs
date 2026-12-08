@@ -22,6 +22,7 @@ const manifest = JSON.parse(readFileSync(path.join(root, "manifest.json"), "utf8
 const readme = readFileSync(path.join(root, "README.md"), "utf8");
 const feedbackForm = readFileSync(path.join(root, ".github/ISSUE_TEMPLATE/clinical_feedback.yml"), "utf8");
 const changelog = readFileSync(path.join(root, "CHANGELOG.md"), "utf8");
+const validation = readFileSync(path.join(root, "docs/validation.md"), "utf8");
 const sources = readFileSync(path.join(root, "SOURCES.md"), "utf8");
 function extractInlineScripts(source) {
   const scripts = [];
