@@ -319,7 +319,7 @@
       <option value="8">70 – 74 years</option>
       <option value="9">75 – 79 years</option>
     </select>
-    <div class="helper-note">Note: Direct evidence for intensive primary-prevention lipid lowering in age &gt;75 without ASCVD is limited; individualise based on frailty, life expectancy, and preferences.</div>
+    <div class="helper-note">When an exact patient age is entered above, its matching SG-FRS band is applied automatically and this selector is locked. Leave exact age blank to select a band manually. Note: Direct evidence for intensive primary-prevention lipid lowering in age &gt;75 without ASCVD is limited; individualise based on frailty, life expectancy, and preferences.</div>
   </section>
 
   <section class="card risk-input-card">
@@ -1479,12 +1479,16 @@
   function syncSgFrsAgeBandFromCurrentAge() {
     const ageInput = document.getElementById("sharedCurrentAge");
     const rawAge = (ageInput?.value || "").trim();
-    // Preserve a manually selected band when no exact age has been entered.
-    if (rawAge === "" || isSgFrsNotApplicable()) return;
+    const ageSelect = document.getElementById("ageSelect");
+
+    // An entered exact age is authoritative: lock the manual selector and
+    // derive the score band from that age. Manual selection remains available
+    // only when the exact-age field is blank.
+    if (ageSelect) ageSelect.disabled = rawAge !== "";
+    if (rawAge === "") return;
 
     const ageBandIndex = getSgFrsAgeBandIndex(Number(rawAge));
     state.ageIdx = ageBandIndex;
-    const ageSelect = document.getElementById("ageSelect");
     if (ageSelect) ageSelect.value = ageBandIndex === null ? "" : String(ageBandIndex);
   }
 
@@ -3179,7 +3183,16 @@
     el.addEventListener("change", render);
   });
 
-  document.getElementById("ageSelect").addEventListener("change", (e) => { state.ageIdx = Number(e.target.value); render(); });
+  document.getElementById("ageSelect").addEventListener("change", (e) => {
+    const exactAge = (document.getElementById("sharedCurrentAge")?.value || "").trim();
+    if (exactAge !== "") {
+      syncSgFrsAgeBandFromCurrentAge();
+      render();
+      return;
+    }
+    state.ageIdx = Number(e.target.value);
+    render();
+  });
   document.getElementById("tcSelect").addEventListener("change", (e) => { state.tcIdx = Number(e.target.value); render(); });
   document.getElementById("hdlSelect").addEventListener("change", (e) => { state.hdlIdx = Number(e.target.value); render(); });
   document.getElementById("sbpSelect").addEventListener("change", (e) => { state.sbpIdx = Number(e.target.value); render(); });

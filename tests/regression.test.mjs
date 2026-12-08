@@ -809,52 +809,55 @@ test("exact patient age maps to the correct SG-FRS age band", () => {
   }
 });
 
-test("exact-age changes sync SG-FRS band, but unrelated renders preserve manual band selection", () => {
-  const elements = { sharedCurrentAge: { value: "40" }, ageSelect: { value: "" } };
-  let notApplicable = false;
+test("exact age is authoritative for SG-FRS band; manual selection is available only when exact age is blank", () => {
+  const elements = { sharedCurrentAge: { value: "40" }, ageSelect: { value: "", disabled: false } };
   const globals = {
     state: { ageIdx: null },
-    document: { getElementById: (id) => elements[id] },
-    isSgFrsNotApplicable: () => notApplicable
+    document: { getElementById: (id) => elements[id] }
   };
   const { functions, context } = loadFunctions(
     ["getSgFrsAgeBandIndex", "syncSgFrsAgeBandFromCurrentAge"], globals
   );
-  // The shared-age input handler performs this sync when exact age changes.
+
   functions.syncSgFrsAgeBandFromCurrentAge();
   assert.equal(context.state.ageIdx, 2);
   assert.equal(elements.ageSelect.value, "2");
-  assert.match(inlineScript, /sharedCurrentAge"\)\.addEventListener\("input", \(\) => \{[\s\S]*?syncCgDemographics\(\);[\s\S]*?syncSgFrsAgeBandFromCurrentAge\(\);[\s\S]*?render\(\);/);
-  assert.match(inlineScript, /sharedCurrentAge"\)\.addEventListener\("change", \(\) => \{[\s\S]*?syncCgDemographics\(\);[\s\S]*?syncSgFrsAgeBandFromCurrentAge\(\);[\s\S]*?invalidateAppliedCrclForCalculatorChange\(\);/);
-  assert.doesNotMatch(inlineScript, /function render\(\) \{\s*try \{\s*syncSgFrsAgeBandFromCurrentAge\(\);/);
+  assert.equal(elements.ageSelect.disabled, true);
 
-  // A clinician can deliberately select a different validated age band.
+  // Even if a stale or programmatically changed selection exists, exact age wins.
   context.state.ageIdx = 4;
   elements.ageSelect.value = "4";
-  elements.sharedCurrentAge.value = "40";
-  // render() no longer calls the sync function, so unrelated re-renders
-  // cannot overwrite the clinician's selection.
-  assert.equal(context.state.ageIdx, 4);
-  assert.equal(elements.ageSelect.value, "4");
+  functions.syncSgFrsAgeBandFromCurrentAge();
+  assert.equal(context.state.ageIdx, 2);
+  assert.equal(elements.ageSelect.value, "2");
+  assert.equal(elements.ageSelect.disabled, true);
 
-  // Changing the exact age explicitly re-synchronises the band.
+  // Exact-age changes recompute the band, rather than retaining an earlier band.
   elements.sharedCurrentAge.value = "50";
   functions.syncSgFrsAgeBandFromCurrentAge();
   assert.equal(context.state.ageIdx, 4);
   assert.equal(elements.ageSelect.value, "4");
 
+  // Out-of-range SG-FRS ages cannot be overridden with a manually chosen band.
   elements.sharedCurrentAge.value = "80";
   functions.syncSgFrsAgeBandFromCurrentAge();
   assert.equal(context.state.ageIdx, null);
   assert.equal(elements.ageSelect.value, "");
+  assert.equal(elements.ageSelect.disabled, true);
 
+  // Clearing exact age re-enables manual selection and preserves the user's
+  // existing manual choice when there is no exact age to derive from.
+  elements.sharedCurrentAge.value = "";
   context.state.ageIdx = 4;
   elements.ageSelect.value = "4";
-  elements.sharedCurrentAge.value = "50";
-  notApplicable = true;
   functions.syncSgFrsAgeBandFromCurrentAge();
   assert.equal(context.state.ageIdx, 4);
   assert.equal(elements.ageSelect.value, "4");
+  assert.equal(elements.ageSelect.disabled, false);
+
+  assert.match(inlineScript, /ageSelect"\)\.addEventListener\("change", \(e\) => \{[\s\S]*?if \(exactAge !== ""\) \{[\s\S]*?syncSgFrsAgeBandFromCurrentAge\(\);[\s\S]*?return;[\s\S]*?state\.ageIdx = Number\(e\.target\.value\);/);
+  assert.match(inlineScript, /sharedCurrentAge"\)\.addEventListener\("input", \(\) => \{[\s\S]*?syncSgFrsAgeBandFromCurrentAge\(\);/);
+  assert.match(inlineScript, /sharedCurrentAge"\)\.addEventListener\("change", \(\) => \{[\s\S]*?syncSgFrsAgeBandFromCurrentAge\(\);/);
 });
 
 test("SG-FRS score tables cover every encoded input combination and ethnicity", () => {
