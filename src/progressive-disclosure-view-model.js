@@ -15,11 +15,11 @@
     fhSelected = false,
     fhAssessmentStatus = "pending",
     exactCurrentAge = 0,
+    additionalRiskFactorPresent = false,
     fhExpanded = false
   } = {}) {
     const fhScreenTriggered = Boolean(
-      clinicianConfirmedFH
-      || currentUntreatedSevere
+      currentUntreatedSevere
       || currentTreatedSevere
       || historicalUntreatedSevere
       || possibleOrHigherFH
@@ -48,7 +48,7 @@
       fhJumpHidden: !fhScreenTriggered,
       fhPathwayActive,
       ageMakesAdditionalRiskAssessmentUnnecessary,
-      fhRiskAssessmentHidden: !fhPathwayActive || ageMakesAdditionalRiskAssessmentUnnecessary,
+      fhRiskAssessmentHidden: !fhPathwayActive || ageMakesAdditionalRiskAssessmentUnnecessary || Boolean(additionalRiskFactorPresent),
       fhAssessmentStatusValue: fhSelected ? "diagnosed" : (fhAssessmentStatus || "pending"),
       fhExclusionChecked: Boolean(fhSelected),
       fhBodyHidden: !fhExpanded,
