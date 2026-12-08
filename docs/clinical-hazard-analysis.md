@@ -359,3 +359,44 @@ Singapore NDF product information reviewed: ezetimibe products (e.g. Ezzicad, SI
 **Positive controls / limitations:** The reset handler is broad and resets the main clinical inputs and derived controls. Dialysis transitions invalidate CrCl; dialysis does not erase independently selected CKD; FH negative assessments are invalidated when contributing inputs change; TG fibrate choice is cleared when its eligibility gate is no longer met; and several LDL branches already clear superseded statin proposals. Static inspection cannot prove all runtime transition sequences, browser behavior or all combinations of flags.
 
 **Disposition:** One confirmed stale treatment-proposal transition gap and a corresponding regression-test gap. Other reviewed state-transition safeguards are present in source and have selected regression coverage. No application code, clinical thresholds, doses or treatment recommendations changed in this audit PR. Recommend a focused remediation that clears only superseded proposed statin/dose state when entering a lifestyle-led pathway, while preserving the recorded current regimen and not erasing clinician-entered patient history. Add a behavioral regression test covering the high-risk-to-lifestyle-led transition and copied summary. Verify in the actual app after remediation. This audit is not clinical validation or sign-off.
+
+
+## CLN-SGFRS-001 — SG-FRS-2023 scoring integrity and age-input consistency
+
+**Scope:** Static review of the SG-FRS-2023 point tables, age-stratum mapping, risk lookup tables, score calculation, user input controls and regression coverage. This review does not independently recalibrate or clinically validate the underlying prediction model.
+
+**Reference standard:** The Singapore ACE/MOH SG-FRS-2023 supplementary score sheets (published with the ACE lipid and hypertension guidance, December 2023), Tables A1–A4, specify sex-specific age, total-cholesterol, HDL, smoking and systolic-BP point allocations, followed by ethnicity-specific 10-year CAD risk lookup tables. The document states that SG-FRS-2023 applies to ages 20–79 and is not applicable in established CVD, FH, DM or CKD; it estimates non-fatal MI or coronary death and does not predict ischaemic stroke or total ASCVD. Source: https://isomer-user-content.by.gov.sg/68/3066782b-f70e-42ef-b950-7e53404631c2/additional-resource-for-CV-risk-assessment-using-SG-FRS-2023.pdf (accessed 8 December 2026).
+
+**Implementation inspected:**
+- `src/sg-frs-calculator.js`: sex-specific point arrays, age-stratum map, ethnicity-specific risk tables, score summation, lower/upper table bounds and risk-tier mapping.
+- `index.html:300–405`: visible SG-FRS age, total cholesterol, HDL, smoking, BP and BP-treatment inputs. Total cholesterol and HDL are entered as discrete source-defined bands; BP treatment and smoking are separate selections.
+- `index.html:132–135`: exact current age is described as the single age input used for the SG-FRS age band; helper text says the matching band is selected automatically and ages outside 20–79 are not assigned a band.
+- `index.html:1479–1489`: `syncSgFrsAgeBandFromCurrentAge()` maps exact age to the appropriate band when exact age changes.
+- `index.html:3180–3183`: the age-band select's change handler directly updates `state.ageIdx` and renders, without checking consistency against a populated exact age.
+- `index.html:3087–3098`: exact-age input/change handlers synchronise the age band when exact age is edited.
+- `index.html:2764–2775`: copied summary records both exact current age and selected SG-FRS age band, so a mismatch can be carried into handover text.
+
+**Positive scoring-integrity findings:**
+1. The encoded male and female point allocations and ethnic risk lookup values inspected match the published ACE score sheets, including the male 70–79 smoker point of 1 and the female BP-treatment point allocations.
+2. The age-stratum map groups ages 20–39, 40–49, 50–59, 60–69 and 70–79 for cholesterol and smoking point allocation, while the age points use the ten published age bands.
+3. The score helper sums age, cholesterol, HDL, smoking and treated/untreated systolic-BP points; risk is then looked up by sex-specific total points and ethnicity. Scores below/above the published table range are bounded to the table endpoints, with an explicit ≥ prefix for totals above the top row.
+4. Risk tiers are derived from the returned risk string using the app's stated cut-offs (<5%, 5–<10%, 10–20%, >20%). Risk enhancers are not added to the numerical score; existing regression coverage asserts this separation.
+5. The score module is loaded before the app and included in the service-worker precache list.
+
+**Regression coverage inspected:**
+- `tests/regression.test.mjs:795–809`: exact-age-to-band boundaries from 20 through 79 and invalid/out-of-range ages.
+- `tests/regression.test.mjs:811–850`: exact-age synchronisation and deliberate manual age-band override behavior.
+- `tests/regression.test.mjs:855–889`: all 8,000 encoded combinations produce valid table rows.
+- `tests/regression.test.mjs:891–926`: all 24,000 sex/age/cholesterol/HDL/smoking/BP/ethnicity combinations are exercised through the assessment helper.
+- `tests/regression.test.mjs:928–987`: hard-coded reference arrays compare the implementation's point allocations and risk rows with the official ACE score sheets.
+- `tests/regression.test.mjs:989–1001`: risk lookup values are checked for monotonic non-decrease as points rise.
+- These tests provide strong table-conformance and combinatorial regression coverage, but the 24,000-case helper test derives its expected result from the same encoded score data. It is not an independent recalibration study, validation against patient-level outcomes or proof of predictive performance.
+
+**Confirmed age-input integrity defect:**
+- When an exact current age is entered, the app synchronises the SG-FRS age band correctly. However, the age-band select remains manually editable; its change handler can set a different band even while a valid exact age remains populated.
+- The existing test at `tests/regression.test.mjs:811–850` explicitly preserves a deliberately different manually selected band after exact age is populated. This behavior conflicts with the input label/helper text stating that the exact patient age is used and the matching band is selected automatically.
+- The calculator then uses the manually overridden `state.ageIdx` to calculate age points and cholesterol/smoking strata, while the copied summary records both the exact age and the mismatched selected band. This can produce a different 10-year CAD risk estimate from the one corresponding to the stated patient age.
+- If exact age is intentionally unavailable, manual selection of a validated age band may be a reasonable fallback. The defect is the absence of a consistency guard when exact age is present and valid, not the existence of a manual band control in all circumstances.
+- This is an input-integrity/traceability defect; no claim is made that the underlying score tables or point allocations are wrong.
+
+**Disposition:** The published score tables and core calculation structure are concordant with the official ACE sheets, with substantial existing regression coverage. One confirmed age-band consistency defect and associated test-design gap are recorded. Recommended focused remediation: when a valid exact age is present and SG-FRS applies, prevent or reject a manually selected band that differs from the age-derived band; preserve manual band selection only when exact age is genuinely absent, if that fallback is retained. Update regression tests to assert that a mismatched band cannot be used or copied alongside an exact age. No application code, score table, risk threshold or treatment recommendation changed in this audit PR. Static inspection is not live end-to-end verification, independent model validation or clinical sign-off.
