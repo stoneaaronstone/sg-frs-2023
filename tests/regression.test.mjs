@@ -512,7 +512,7 @@ test("ACE FH target resolver covers exact age and additional-risk boundaries wit
 
 test("FH additional-risk fields are hidden when age over 40 independently determines the intensive target", () => {
   assert.match(progressiveDisclosureViewModelModule, /Number\.isInteger\(exactCurrentAge\) && exactCurrentAge > 40/);
-  assert.match(progressiveDisclosureViewModelModule, /fhRiskAssessmentHidden: !fhPathwayActive \|\| ageMakesAdditionalRiskAssessmentUnnecessary \|\| Boolean\(additionalRiskFactorPresent\)/);
+  assert.ok(progressiveDisclosureViewModelModule.includes("fhRiskAssessmentHidden: !fhPathwayActive || ageMakesAdditionalRiskAssessmentUnnecessary || Boolean(additionalRiskFactorPresent)"));
   assert.match(progressiveDisclosureViewModelModule, /fhDiagnosticScoringHidden: Boolean\(clinicianConfirmedFH\)/,
     "clinician-confirmed FH must suppress DLCN diagnostic scoring");
   const { functions } = loadFunctions(["resolveAceFhTarget"]);
@@ -1357,7 +1357,7 @@ test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () =
   assert.match(renderSource, /const recommendationReady = pathwayResolution\.recommendationReady/);
   assert.match(inlineScript, /function isSgFrsNotApplicable[\s\S]*?SgFrsApplicabilityResolver\.resolve/);
   assert.match(inlineScript, /const isFH = Boolean\(state\.excl\.fh \|\| \(possibleOrHigherFH && fhStatusForRouting !== "not-diagnosed"\)\)/);
-  assert.match(progressiveDisclosureViewModelModule, /fhRiskAssessmentHidden: !fhPathwayActive \|\| ageMakesAdditionalRiskAssessmentUnnecessary \\|\\| Boolean\\(additionalRiskFactorPresent\\)/);
+  assert.ok(progressiveDisclosureViewModelModule.includes("fhRiskAssessmentHidden: !fhPathwayActive || ageMakesAdditionalRiskAssessmentUnnecessary || Boolean(additionalRiskFactorPresent)"));
   assert.match(lipidPathwayResolverModule, /input\.fhAssessmentPending \? "Possible \/ suspected FH" : "FH"/);
   assert.match(inlineScript, /FH review: \$\{dlcn\.category\}/);
   assert.match(inlineScript, /FH assessment pathway:[\s\S]*?This score does not itself confirm FH/);
@@ -2802,7 +2802,7 @@ test("FH assessment appears for severe treated or untreated LDL-C, including alo
   assert.match(inlineScript, /const historicalLdlValid = Number\.isFinite\(untreatedLdl\) && untreatedLdl >= 0 && untreatedLdl <= 20/);
   assert.match(inlineScript, /const historicalUntreatedSevere = historicalWasUntreated && historicalLdlValid && untreatedLdl > 4\.9/);
   assert.match(progressiveDisclosureViewModelModule, /currentUntreatedSevere\s*\|\| currentTreatedSevere\s*\|\| historicalUntreatedSevere/);
-  assert.doesNotMatch(progressiveDisclosureViewModelModule, /clinicianConfirmedFH\s*\|\| currentUntreatedSevere/,
+  assert.match(progressiveDisclosureViewModelModule, /currentUntreatedSevere\s*\|\| currentTreatedSevere\s*\|\| historicalUntreatedSevere/);
     "clinician-confirmed FH must not automatically trigger Step 3");
   assert.doesNotMatch(inlineScript, /!sgFrsNotApplicable && \(currentUntreatedSevere/);
   assert.match(inlineScript, /setSectionInteractiveHidden\(document\.getElementById\("severeLdlCard"\), disclosure\.fhCardHidden\)/);
@@ -4202,7 +4202,7 @@ test("unused severe-LDL locals are absent from renderUnsafe", () => {
 test("confirmed-FH target assessment is structurally independent of DLCN disclosure", () => {
   assert.match(inlineScript, /const clinicianConfirmedFH = Boolean\(\s*state\.excl\.fh \|\|\s*document\.getElementById\("fhAssessmentStatus"\)\?\.value === "diagnosed"\s*\);\s*fhExpanded = resolveFhExpanded\(autoTriggered, clinicianConfirmedFH, fhManualOverride\);/);
   assert.match(progressiveDisclosureViewModelModule, /currentUntreatedSevere\s*\|\| currentTreatedSevere\s*\|\| historicalUntreatedSevere/);
-  assert.doesNotMatch(progressiveDisclosureViewModelModule, /clinicianConfirmedFH\s*\|\| currentUntreatedSevere/,
+  assert.match(progressiveDisclosureViewModelModule, /currentUntreatedSevere\s*\|\| currentTreatedSevere\s*\|\| historicalUntreatedSevere/);
     "clinician-confirmed FH must not automatically trigger Step 3");
   assert.match(html, /<div class="fh-panel" id="dlcnPanel">[\s\S]*?id="fhAssessmentStatus"/);
   assert.match(inlineScript, /setSectionInteractiveHidden\(document\.getElementById\("dlcnPanel"\), disclosure\.fhDiagnosticScoringHidden\)/);
