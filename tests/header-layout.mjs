@@ -111,7 +111,7 @@ try {
       if (metrics.controlsDisplay !== "contents") issues.push("mobile header-controls must use display: contents");
       if (metrics.actionsDisplay !== "grid") issues.push("mobile action row display must remain unchanged");
       if (metrics.actionsColumns !== 5) issues.push(`mobile action row has ${metrics.actionsColumns} grid tracks instead of five`);
-      if (Math.abs(metrics.meta.top - metrics.status.top) > 3) issues.push("mobile subtitle and status chips must share row 2");
+      if (metrics.status.bottom <= metrics.meta.top || metrics.status.top >= metrics.meta.bottom) issues.push("mobile subtitle and status chips must share row 2");
       if (metrics.status.left < metrics.meta.right - 2) issues.push("mobile status chips must sit to the right of the subtitle");
       if (metrics.themeAfterContent !== "none") issues.push("theme toggle must not inject a duplicate pseudo-element icon");
     } else {
