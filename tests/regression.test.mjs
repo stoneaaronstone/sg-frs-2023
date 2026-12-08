@@ -1470,7 +1470,7 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.ok(privacyHtml.includes('inline QR code embedded in the app'));
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v1.9.4'));
-  assert.ok(sw.includes('Service worker version: v75'));
+  assert.ok(sw.includes('Service worker version: v76'));
   assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v76"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -3588,7 +3588,7 @@ test("clinical message text formatter is loaded before the app and precached for
   assert.ok(html.indexOf('src="./src/clinical-message-text.js"') < html.indexOf("function renderUnsafe"));
   assert.match(clinicalMessageTextModule, /root\.ClinicalMessageText = Object\.freeze/);
   assert.equal(sw.split('"./src/clinical-message-text.js"').length - 1, 3);
-  assert.match(sw, /sg-frs-2023-v75/);
+  assert.match(sw, /sg-frs-2023-v76/);
   assert.match(inlineScript, /ClinicalMessageText\.toPlainText\(markup\)/);
 });
 
@@ -3607,7 +3607,7 @@ test("selected-treatment summary builder is loaded before the app and precached 
   assert.ok(html.indexOf('src="./src/selected-treatment-summary.js"') < html.indexOf("function renderUnsafe"));
   assert.match(selectedTreatmentSummaryModule, /root\.SelectedTreatmentSummary = Object\.freeze/);
   assert.equal((sw.match(/"\.\/src\/selected-treatment-summary\.js"/g) || []).length, 3);
-  assert.match(sw, /sg-frs-2023-v75/);
+  assert.match(sw, /sg-frs-2023-v76/);
   assert.match(inlineScript, /SelectedTreatmentSummary\.buildSelectedTreatmentSummary\(/);
 });
 
@@ -3639,7 +3639,7 @@ test("clinical summary builder is loaded before the app and precached for offlin
   assert.ok(html.indexOf('src="./src/clinical-summary.js"') < html.indexOf("function renderUnsafe"));
   assert.match(clinicalSummaryModule, /root\.ClinicalSummary = Object\.freeze/);
   assert.ok(sw.includes('"./src/clinical-summary.js"'));
-  assert.match(sw, /sg-frs-2023-v75/);
+  assert.match(sw, /sg-frs-2023-v76/);
   assert.match(inlineScript, /latestSummary = ClinicalSummary\.buildClinicalSummary\(/);
   assert.doesNotMatch(inlineScript, /latestSummary = \[[\s\S]*?\.join\("\\n"\)/);
 });
@@ -3819,7 +3819,7 @@ test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance
   assert.match(inlineScript, /previousLdlPanel\.hidden = view\.previousUntreatedLdlPanelHidden/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
   assert.match(html, /const APP_VERSION = "v1\.9\.4"/);
-  assert.match(sw, /sg-frs-2023-v75/);
+  assert.match(sw, /sg-frs-2023-v76/);
 });
 
 
@@ -3848,7 +3848,7 @@ test("v1.9.4 does not display default SG-FRS component points before the full sc
   assert.match(inlineScript, /const pointDisplay = scoreReady \? fmtPts : \(\) => "—"/);
   assert.match(inlineScript, /document\.getElementById\("tcPtsPill"\)\.textContent = pointDisplay\(tcPts\)/);
   assert.match(inlineScript, /document\.getElementById\("sbpPtsPill"\)\.textContent = pointDisplay\(sbpPts\)/);
-  assert.match(sw, /sg-frs-2023-v75/);
+  assert.match(sw, /sg-frs-2023-v76/);
 });
 
 
@@ -3866,7 +3866,7 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.11");
   assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.11");
   assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.11");
-  assert.match(sw, /sg-frs-2023-v75/);
+  assert.match(sw, /sg-frs-2023-v76/);
   assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
   assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
 });
@@ -5036,7 +5036,7 @@ test("progressive-disclosure view model loads before the app and is precached fo
 test("SG-FRS applicability resolver is loaded before the app and precached for offline use", () => {
   assert.match(html, /<script src="\.\/src\/sg-frs-applicability-resolver\.js"><\/script>/);
   assert.ok(html.indexOf('<script src="./src/sg-frs-applicability-resolver.js"></script>') < html.indexOf("function deriveDlcNTriggeredFH"), "resolver must load before inline application code");
-  assert.match(sw, /sg-frs-2023-v75/);
+  assert.match(sw, /sg-frs-2023-v76/);
   assert.equal((sw.match(/\.\/src\/sg-frs-applicability-resolver\.js/g) || []).length, 3, "resolver must be in app-shell precache and cache-first allowlist");
   assert.equal((sw.match(/\.\/src\/ldl-fh-alert-resolver\.js/g) || []).length, 3, "LDL FH alert resolver must be in app-shell precache and cache-first allowlist");
 });
@@ -5060,7 +5060,7 @@ test("current statin dose options module loads before the application and is pre
   assert.ok(html.includes('<script src="./src/current-statin-dose-options.js"></script>'));
   assert.ok(html.indexOf('src="./src/current-statin-dose-options.js"') < html.indexOf("function updateCurrentStatinDoseOptions"));
   assert.equal((sw.match(/\.\/src\/current-statin-dose-options\.js/g) || []).length, 3);
-  assert.match(sw, /sg-frs-2023-v75/);
+  assert.match(sw, /sg-frs-2023-v76/);
 });
 
 test("proposed statin dose resolver preserves treated-regimen escalation and interaction constraints", () => {
@@ -5121,7 +5121,7 @@ test("proposed statin dose resolver is loaded before the app and precached for o
   assert.ok(html.indexOf('src="./src/proposed-statin-dose-options.js"') < html.indexOf("function updateTreatmentControls"));
   assert.match(proposedStatinDoseOptionsModule, /root\.ProposedStatinDoseOptions = Object\.freeze/);
   assert.equal((sw.match(/\.\/src\/proposed-statin-dose-options\.js/g) || []).length, 3);
-  assert.match(sw, /sg-frs-2023-v75/);
+  assert.match(sw, /sg-frs-2023-v76/);
 });
 
 
