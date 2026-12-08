@@ -8,11 +8,11 @@
 
 ## 1. Versioning and configuration identity
 
-The v2.0.0 release candidate is prepared on `release/v2.0.0` from the latest `main` on 9 December 2026. It remains unpublished until the maintainer reviews and merges the release PR, creates the `v2.0.0` Git tag/GitHub Release, and approves deployment. The previous published release history remains unchanged until that publication event.
+The v2.0.0 release branch release/v2.0.0 was merged through PR #139 on 9 December 2026. The merge commit c1dea26d9e4e956a08fff7400bc7f8f96e176300 was successfully deployed to GitHub Pages. The formal v2.0.0 Git tag/GitHub Release remains unpublished pending maintainer approval. The previous published release history remains unchanged until that publication event.
 
-The candidate base commit is `7ad0a3d8e546b487783297163a9feaafa605fae4`. Candidate verification evidence must be recorded against the final release branch commit in [validation](./validation.md).
+The tested PR head was 7157fb7056ccaa19d252ad1d69233ceaffe2166d; it passed the recorded regression, responsive header, Chromium smoke and configured axe-core workflow. Post-merge Node regression and Pages deployment also passed. Exact evidence is recorded in [validation](./validation.md).
 
-A release tag, a maintenance branch, a pull-request merge and a successful deployment are distinct configuration events. Records must identify which event occurred. Do not describe a maintenance commit as a new published release.
+A release tag, a maintenance branch, a pull-request merge and a successful deployment are distinct configuration events. Records must identify which event occurred. The v2.0.0 merge and deployment are complete, but do not describe the formal GitHub Release as published until the tag and release entry exist.
 
 ## 2. Change classification
 
@@ -75,4 +75,4 @@ Review new issues, source changes, dependency alerts and hosting/PWA behaviour p
 
 ## 7. Current baseline and limitations
 
-The v2.0.0 release remains a candidate until maintainer publication. The exact candidate baseline and automated evidence are documented in [validation](./validation.md). Independent clinical and pharmacist sign-off, formal risk acceptance, HSA classification determination and WCAG conformance certification are not established. This process document does not establish a certified quality-management system.
+The v2.0.0 build is merged and deployed; the formal GitHub Release remains pending tag creation and maintainer publication. The exact candidate baseline and automated evidence are documented in [validation](./validation.md). Independent clinical and pharmacist sign-off, formal risk acceptance, HSA classification determination and WCAG conformance certification are not established. This process document does not establish a certified quality-management system.
