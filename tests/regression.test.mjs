@@ -512,8 +512,9 @@ test("ACE FH target resolver covers exact age and additional-risk boundaries wit
 
 test("FH additional-risk fields are hidden when age over 40 independently determines the intensive target", () => {
   assert.match(progressiveDisclosureViewModelModule, /Number\.isInteger\(exactCurrentAge\) && exactCurrentAge > 40/);
-  assert.match(progressiveDisclosureViewModelModule, /fhRiskAssessmentHidden: !fhPathwayActive \|\| ageMakesAdditionalRiskAssessmentUnnecessary/);
-  assert.match(progressiveDisclosureViewModelModule, /fhAssessmentStatus === "diagnosed"/, "clinician-confirmed FH must independently activate the FH risk assessment");
+  assert.match(progressiveDisclosureViewModelModule, /fhRiskAssessmentHidden: !fhPathwayActive \|\| ageMakesAdditionalRiskAssessmentUnnecessary \|\| Boolean\(additionalRiskFactorPresent\)/);
+  assert.match(progressiveDisclosureViewModelModule, /fhDiagnosticScoringHidden: Boolean\(clinicianConfirmedFH\)/,
+    "clinician-confirmed FH must suppress DLCN diagnostic scoring");
   const { functions } = loadFunctions(["resolveAceFhTarget"]);
   assert.equal(functions.resolveAceFhTarget("41", false, false).target, 1.8);
   assert.equal(functions.resolveAceFhTarget("40", false, false).target, null);
@@ -5024,8 +5025,38 @@ test("progressive-disclosure view model preserves FH and SG-FRS visibility decis
   assert.equal(confirmedFh.fhAssessmentStatusValue, "diagnosed");
   assert.equal(confirmedFh.fhExclusionChecked, true);
   assert.equal(confirmedFh.fhPathwayActive, true);
+  assert.equal(confirmedFh.fhScreenTriggered, false,
+    "clinician-confirmed FH must not automatically open Step 3");
+  assert.equal(confirmedFh.fhDiagnosticScoringHidden, true,
+    "clinician-confirmed FH must suppress DLCN scoring even if the assessment is expanded");
   assert.equal(confirmedFh.fhRiskAssessmentHidden, true,
     "age above 40 makes the additional FH risk-assessment panel unnecessary");
+  const confirmedFhYounger = resolve({
+    clinicianConfirmedFH: true,
+    fhSelected: true,
+    exactCurrentAge: 40,
+    fhExpanded: true
+  });
+  assert.equal(confirmedFhYounger.fhScreenTriggered, false);
+  assert.equal(confirmedFhYounger.fhDiagnosticScoringHidden, true);
+  assert.equal(confirmedFhYounger.fhRiskAssessmentHidden, false,
+    "age 40 without additional risk must retain the additional cardiovascular risk assessment");
+  const confirmedFhAgeUnknown = resolve({
+    clinicianConfirmedFH: true,
+    fhSelected: true,
+    exactCurrentAge: 0
+  });
+  assert.equal(confirmedFhAgeUnknown.fhRiskAssessmentHidden, false,
+    "unknown age must retain the additional cardiovascular risk assessment");
+  const confirmedFhWithRisk = resolve({
+    clinicianConfirmedFH: true,
+    fhSelected: true,
+    exactCurrentAge: 40,
+    additionalRiskFactorPresent: true
+  });
+  assert.equal(confirmedFhWithRisk.fhRiskAssessmentHidden, true,
+    "a confirmed additional cardiovascular risk factor makes the intensive target applicable without Step 3");
+  assert.equal(confirmedFhWithRisk.fhPathwayActive, true);
 
   const ascvd = resolve({
     ascvdSelected: true,
@@ -5047,7 +5078,31 @@ test("progressive-disclosure view model preserves FH and SG-FRS visibility decis
   assert.equal(resolve({ exactCurrentAge: 41, possibleOrHigherFH: true }).fhRiskAssessmentHidden, true);
   assert.equal(resolve({ currentTreatedSevere: true }).fhScreenTriggered, true);
   assert.equal(resolve({ historicalUntreatedSevere: true }).fhScreenTriggered, true);
+  assert.equal(resolve({ clinicianConfirmedFH: true }).fhScreenTriggered, false);
+  assert.equal(resolve({ clinicianConfirmedFH: true, fhManualOverride: true }).fhScreenTriggered, true);
   assert.equal(resolve({ fhManualOverride: true }).fhScreenTriggered, true);
+});
+
+test("clinician-confirmed FH suppresses DLCN scoring while retaining FH target risk assessment", () => {
+  assert.match(html, /<div class="fh-panel" id="dlcnPanel">[\s\S]*?id="fhFamily"[\s\S]*?id="fhClinical"[\s\S]*?id="fhPhysical"[\s\S]*?id="fhGenetic"[\s\S]*?id="fhAssessmentStatus"/);
+  assert.match(inlineScript, /setSectionInteractiveHidden\(document\.getElementById\("dlcnPanel"\), disclosure\.fhDiagnosticScoringHidden\)/);
+  assert.match(inlineScript, /additionalRiskFactorPresent: Boolean\([\s\S]*?state\.excl\.ascvd \|\| state\.excl\.dm \|\| state\.excl\.ckd/);
+  assert.match(progressiveDisclosureViewModelModule, /fhDiagnosticScoringHidden: Boolean\(clinicianConfirmedFH\)/);
+  const context = vm.createContext({});
+  vm.runInContext(progressiveDisclosureViewModelModule, context);
+  const resolve = context.ProgressiveDisclosureViewModel.resolve;
+  const confirmed = resolve({ clinicianConfirmedFH: true, fhSelected: true, exactCurrentAge: 40, fhExpanded: true });
+  assert.equal(confirmed.fhScreenTriggered, false);
+  assert.equal(confirmed.fhPathwayActive, true);
+  assert.equal(confirmed.fhDiagnosticScoringHidden, true);
+  assert.equal(confirmed.fhRiskAssessmentHidden, false);
+  const riskConfirmed = resolve({ clinicianConfirmedFH: true, fhSelected: true, exactCurrentAge: 40, additionalRiskFactorPresent: true });
+  assert.equal(riskConfirmed.fhRiskAssessmentHidden, true);
+  const older = resolve({ clinicianConfirmedFH: true, fhSelected: true, exactCurrentAge: 41 });
+  assert.equal(older.fhRiskAssessmentHidden, true);
+  const manual = resolve({ clinicianConfirmedFH: true, fhSelected: true, fhManualOverride: true });
+  assert.equal(manual.fhScreenTriggered, true);
+  assert.equal(manual.fhDiagnosticScoringHidden, true);
 });
 
 test("progressive-disclosure view model loads before the app and is precached for offline use", () => {
