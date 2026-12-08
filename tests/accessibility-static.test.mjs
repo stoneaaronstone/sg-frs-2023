@@ -126,3 +126,13 @@ test("wide-screen layout uses the viewport and preserves calculator header hiera
   assert.match(header, /<div class="summary-card"[\s\S]*?<\/div>\s*<div class="header-actions" aria-label="Calculator actions">/);
   assert.match(stylesheet, /grid-template-columns: minmax\(0, 1\.45fr\) minmax\(300px, 1fr\)/);
 });
+
+
+test("desktop header places utility actions under product identity beside the risk summary", () => {
+  const header = html.slice(html.indexOf("<header>"), html.indexOf("</header>"));
+  assert.match(header, /<div class="header-brand">[\s\S]*?<div class="header-actions" aria-label="Calculator actions">[\s\S]*?<div class="summary-card"/);
+  assert.doesNotMatch(header, /<\/div>\s*<div class="summary-card"[\s\S]*?<div class="header-actions"/);
+  assert.match(stylesheet, /grid-template-columns: minmax\(340px, \.78fr\) minmax\(0, 1\.55fr\)/);
+  assert.match(stylesheet, /#referenceNotes\s*\{[\s\S]*?max-width:none !important;/);
+  assert.match(stylesheet, /\.app-footer\s*\{[\s\S]*?max-width:1800px !important;/);
+});
