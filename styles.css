@@ -3308,3 +3308,105 @@ html[data-theme="dark"] header::after {
     rgba(0, 0, 0, 0)
   );
 }
+
+/* Compact the sticky header by ~20% vertically without reducing the title's
+   reading size or sacrificing the one-row action controls. */
+header {
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+}
+header .header-top {
+  margin-bottom: 6px !important;
+  gap: 7px !important;
+}
+header .summary-card {
+  padding: 7px 9px !important;
+  gap: 8px !important;
+}
+header .app-status,
+header #swStatus {
+  margin-top: 5px !important;
+  gap: 4px !important;
+}
+header .status-chip {
+  min-height: 20px !important;
+  padding: 2px 7px !important;
+}
+@media (max-width: 600px) {
+  header {
+    padding: 6px 9px 6px !important;
+  }
+  header .header-top {
+    gap: 6px !important;
+    margin-bottom: 6px !important;
+  }
+  header h1 {
+    font-size: clamp(1.08rem, 4.9vw, 1.24rem) !important;
+    line-height: 1.16 !important;
+  }
+  header .subtitle {
+    margin-top: 2px !important;
+    font-size: .70rem !important;
+    line-height: 1.2 !important;
+  }
+  header .header-actions {
+    gap: 3px !important;
+  }
+  header .header-actions .btn-sm {
+    min-height: 34px !important;
+    padding-block: 4px !important;
+  }
+  header .summary-card {
+    padding: 7px 8px !important;
+    gap: 7px !important;
+  }
+  header .risk-label {
+    margin-bottom: 1px !important;
+    font-size: .61rem !important;
+  }
+  header .risk-value {
+    font-size: clamp(1.20rem, 5.6vw, 1.48rem) !important;
+    margin: 0 0 2px !important;
+  }
+  header .risk-meta {
+    font-size: .58rem !important;
+    line-height: 1.18 !important;
+    -webkit-line-clamp: 2 !important;
+  }
+  header .summary-target-label {
+    font-size: .55rem !important;
+  }
+  header .summary-target-value {
+    font-size: .86rem !important;
+    line-height: 1.1 !important;
+  }
+  header .summary-pathway {
+    font-size: .56rem !important;
+    line-height: 1.15 !important;
+  }
+  header #tierBadge {
+    padding: 2px 5px !important;
+    font-size: .55rem !important;
+  }
+  header .app-status,
+  header #swStatus {
+    margin-top: 4px !important;
+    gap: 4px !important;
+  }
+  header .status-chip {
+    min-height: 18px !important;
+    padding: 2px 6px !important;
+    font-size: .52rem !important;
+    line-height: 1.1 !important;
+  }
+}
+@media (max-width: 360px) {
+  header .header-actions .btn-sm {
+    min-height: 34px !important;
+    font-size: .52rem !important;
+  }
+  header .summary-card {
+    gap: 6px !important;
+    padding: 6px 7px !important;
+  }
+}
