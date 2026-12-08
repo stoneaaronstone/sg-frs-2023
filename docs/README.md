@@ -1,16 +1,21 @@
 # Project documentation
 
-This index is the navigation authority for the SG-FRS-2023 project records. The published application release remains **v1.9.4**; post-release maintenance commits do not silently change that release.
+**Navigation authority:** this index  
+**Published application release:** v1.9.4  
+**Current maintenance baseline documented:** `fbfaea8712015c753ee1fd0d61d8fe51c38594f2` (8 December 2026)  
+**Document status:** maintained project index; individual records retain their own status and limitations
+
+The repository separates published release history, current implementation behaviour, engineering verification evidence, clinical-source traceability and external governance work. A document being present or current does not imply independent approval or regulatory conformity.
 
 ## Start here
 
-- [Project overview](../README.md) — purpose, intended context, safety boundary and local testing.
-- [Document control](./document-control.md) — document status, ownership, review and change-control rules.
-- [Standards reference register](./standards-reference.md) — Singapore and international engineering standards used as non-conformity benchmarks.
-- [Software requirements](./software-requirements.md) — intended use, system scope and requirement baseline.
+- [Project overview](../README.md) — purpose, intended context, limitations and local testing.
+- [Document control](./document-control.md) — document lifecycle, ownership, review and change control.
+- [Standards reference register](./standards-reference.md) — standards/regulatory context and explicit applicability boundaries.
+- [Software requirements](./software-requirements.md) — intended use, system scope, constraints and requirements.
 - [Clinical source register](../SOURCES.md) — primary-source hierarchy and source maintenance.
 - [Clinical rule traceability](./clinical-rule-traceability.md) — selected requirement-to-source-to-code-to-test mappings.
-- [Clinical workflow](./clinical-workflow.md) — pathway precedence and key clinical distinctions.
+- [Clinical workflow](./clinical-workflow.md) — pathway precedence and important clinical distinctions.
 
 ## Engineering assurance
 
@@ -18,26 +23,36 @@ This index is the navigation authority for the SG-FRS-2023 project records. The 
 - [Software verification plan](./software-verification-plan.md) — test strategy, evidence requirements and release gates.
 - [Verification test catalogue](./test-catalogue.md) — test-suite responsibilities and coverage boundaries.
 - [Security threat model](./security-threat-model.md) — trust boundaries, threats, controls and security verification.
-- [Verification and validation record](./validation.md) — commit-specific automated evidence and limitations.
+- [Verification and validation record](./validation.md) — exact maintenance commit, workflow evidence, test results and limitations.
 - [Modularisation boundary](./modularisation-plan.md) — completed extraction boundary and deferred work.
-- [Privacy and security](./privacy-security.md) — data flows and security boundaries.
-- [Security policy](../SECURITY.md) — vulnerability reporting.
+- [Privacy and security](./privacy-security.md) — data flows and privacy/security boundaries.
+- [Security policy](../SECURITY.md) — vulnerability reporting and response expectations.
 
 ## Clinical governance and safety
 
-- [Clinical hazard analysis](./clinical-hazard-analysis.md) — concise hazard overview.
-- [Risk-management file](./risk-management-file.md) — preliminary hazard/control register and outstanding risk work.
-- [Clinical review and usability plan](./clinical-review-and-usability-plan.md) — independent review and usability activities.
-- [Accessibility review](./accessibility-audit.md) — automated scope and outstanding manual checks.
-- [Public privacy notice](https://stoneaaronstone.github.io/sg-frs-2023/privacy.html) — rendered privacy policy.
+- [Clinical hazard analysis](./clinical-hazard-analysis.md) — identified clinical hazard scenarios and controls.
+- [Risk-management file](./risk-management-file.md) — preliminary risk register, control status and outstanding risk work.
+- [Clinical review and usability plan](./clinical-review-and-usability-plan.md) — independent clinician/pharmacist review and usability work.
+- [Accessibility review](./accessibility-audit.md) — automated test scope and manual evaluation protocol.
+- [Public privacy notice](https://stoneaaronstone.github.io/sg-frs-2023/privacy.html) — user-facing privacy information.
 
 ## Change and release records
 
-- [Release process](./release-process.md) — change control and release gates.
-- [Changelog](../CHANGELOG.md) — published versions and maintenance history.
+- [Release process](./release-process.md) — change control, verification and publication gates.
+- [Changelog](../CHANGELOG.md) — published releases and post-release maintenance.
 - [v1.9.4 release notes](./release-notes-v1.9.4.md)
 - [v1.9.3 release notes](./release-notes-v1.9.3.md)
+- [Superseded pre-release audit pointer](../PRE_RELEASE_AUDIT.md) — retained for compatibility; not current release evidence.
 
-## Authority and limitations
+## Audit records
 
-The source register identifies the primary references. The clinical traceability matrix records how selected requirements map to implementation and tests. The code and tests show current software behaviour; neither alone proves clinical correctness. Independent clinical/pharmacist review and formal risk acceptance remain outstanding. Do not use these documents as a substitute for current guidelines, product information or clinical judgement.
+- [Cross-pathway combination and precedence audit](./audits/cross-pathway-precedence-review.md) — static review findings, selected test coverage and remaining integration matrix gap.
+- [Offline/service-worker audit](./audits/offline-service-worker-review.md) — static review findings and unclosed runtime verification gap.
+
+## Evidence interpretation and limitations
+
+The source register identifies the references used by the project. The traceability matrix records selected mappings from requirements and sources to implementation and tests. The source code and tests describe implemented behaviour; neither independently proves clinical correctness.
+
+The 8 December 2026 baseline passed the recorded automated regression, Chromium smoke, automated axe-core scan and GitHub Pages deployment workflows. These results apply to the exact commit recorded in [validation](./validation.md). They do not establish exhaustive testing, independent clinical validation, safe routine clinical use, WCAG conformance, penetration-test completion, regulatory classification or approval.
+
+Independent clinician and pharmacist review, formal risk acceptance, regulatory assessment and broader structured usability/manual testing remain outstanding. Do not use these records as a substitute for current guidelines, product information or clinical judgement.

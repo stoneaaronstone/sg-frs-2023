@@ -22,6 +22,7 @@ const manifest = JSON.parse(readFileSync(path.join(root, "manifest.json"), "utf8
 const readme = readFileSync(path.join(root, "README.md"), "utf8");
 const feedbackForm = readFileSync(path.join(root, ".github/ISSUE_TEMPLATE/clinical_feedback.yml"), "utf8");
 const changelog = readFileSync(path.join(root, "CHANGELOG.md"), "utf8");
+const validation = readFileSync(path.join(root, "docs/validation.md"), "utf8");
 const sources = readFileSync(path.join(root, "SOURCES.md"), "utf8");
 function extractInlineScripts(source) {
   const scripts = [];
@@ -1438,17 +1439,21 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.ok(html.includes('App v1.9.4 · Do not enter patient-identifiable information'));
   assert.match(previewHtml, /<div class="subtitle">v1\.8-dev PREVIEW/);
   assert.match(previewHtml, /Independent, unofficial tool · App v1\.8-dev PREVIEW/);
-  assert.ok(readme.includes('**Release line:** v1.9.4'));
-  assert.match(readme, /\*\*Deployment status:\*\* latest main-baseline deployment attempt failed/);
-  assert.ok(readme.includes("[verification record](./docs/validation.md)"));
+  assert.ok(readme.includes('**Published application release:** v1.9.4'));
+  assert.ok(readme.includes('**Maintenance baseline:** `fbfaea8712015c753ee1fd0d61d8fe51c38594f2`'));
+  assert.ok(readme.includes('[47982062046](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47982062046)'));
+  assert.ok(readme.includes('[47982062072](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47982062072)'));
+  assert.ok(readme.includes('[verification and validation](./docs/validation.md)'));
   assert.ok(readme.includes('[![Regression tests]'));
   assert.ok(readme.includes('[![GitHub Pages deployment]'));
-  assert.match(readme, /\*\*Latest regression and browser checks:\*\* \[\d+\]\(https:\/\/github\.com\/stoneaaronstone\/sg-frs-2023\/actions\/runs\/\d+\)/);
-  assert.match(readme, /\*\*Last recorded successful Pages deployment:\*\* \[\d+\]\(https:\/\/github\.com\/stoneaaronstone\/sg-frs-2023\/actions\/runs\/\d+\)/);
+  assert.ok(!readme.includes('latest main-baseline deployment attempt failed'));
+  assert.ok(validation.includes('324 tests, 0 failures, 0 skipped'));
+  assert.ok(validation.includes('47982062046'));
+  assert.ok(validation.includes('47982062072'));
   assert.ok(feedbackForm.includes('Latest deployed application: v1.9.4'));
   assert.ok(feedbackForm.includes('value: "v1.9.4"'));
   assert.ok(!feedbackForm.includes('v1.9.3'));
-  assert.ok(readme.includes('[Documentation index](./docs/README.md)'));
+  assert.ok(readme.includes('The [documentation index](./docs/README.md) is the navigation authority.'));
   assert.ok(existsSync(path.join(root, 'docs/README.md')));
   assert.ok(existsSync(path.join(root, 'docs/architecture.md')));
   assert.ok(existsSync(path.join(root, 'docs/clinical-workflow.md')));

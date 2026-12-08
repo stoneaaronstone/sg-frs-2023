@@ -1,44 +1,39 @@
 # Software verification and validation plan
 
-**Document version:** 1.0  
+**Document ID:** VER-PLAN-001  
+**Document version:** 1.1  
 **Document owner:** Project maintainer  
-**Last reviewed:** 7 December 2026  
-
-**Status:** current working plan; acceptance evidence is recorded separately  
-**Application release:** v1.9.4  
+**Last reviewed:** 8 December 2026  
+**Applicable maintenance baseline:** `fbfaea8712015c753ee1fd0d61d8fe51c38594f2`  
+**Published application release:** v1.9.4  
+**Status:** current maintainer-authored plan; independent approval not established  
 **Test environment:** GitHub Actions, Node.js 24, pinned Playwright/Chromium and axe-core dependencies
 
-## 1. Purpose
+## 1. Purpose and assurance model
 
-Define how software requirements and selected clinical behaviours are verified, how evidence is recorded, and what automated tests cannot establish.
+This plan defines how software requirements and selected clinical behaviours are verified, how evidence is recorded, and what automated tests cannot establish.
 
-This plan separates software verification ("was the software built according to its specified behaviour?") from clinical validation ("does the software meet the intended clinical need in the intended context?"). Passing automated tests is not clinical validation.
+Software verification asks whether the implementation satisfies specified requirements and behaves as expected under tested conditions. Clinical validation asks whether the software meets the clinical needs of intended users in the intended environment. Passing automated tests is not clinical validation.
+
+The plan is informed by lifecycle and risk-based engineering concepts. It is not a declaration of conformity with IEC 62304, ISO 14971, IEC 62366-1, ISO 13485 or any regulatory framework.
 
 ## 2. Verification layers
 
-| Layer | Method | Current repository evidence | Limitations |
+| Layer | Method | Repository evidence | Principal limitation |
 |---|---|---|---|
-| Static/source contracts | Node assertions against HTML, source, manifest, service-worker and documentation contracts | `tests/regression.test.mjs`, `tests/accessibility-static.test.mjs` | Assertions may verify structure without proving clinical correctness |
-| Pure-function unit tests | Node test runner against isolated helper modules | Dedicated tests for DLCN, CrCl context, statin intensity, renal dosing and others | Test vectors must be independently sourced and reviewed |
+| Static/source contracts | Node assertions over HTML, source, manifest, service-worker and documentation contracts | `tests/regression.test.mjs`, `tests/accessibility-static.test.mjs` | Structural assertions do not prove clinical correctness |
+| Pure-function unit tests | Node test runner against isolated helper modules | DLCN, CrCl context, statin intensity, renal dosing and related suites | Expected vectors require independent source review |
 | Integrated regression | `node --test tests/*.test.mjs` | GitHub Actions regression workflow | Coverage is limited to authored cases |
-| Browser workflow | Playwright against local static server | `tests/browser-smoke.mjs` | Representative Chromium scenarios only |
-| Automated accessibility | axe-core scan on selected states | `tests/accessibility-audit.mjs` in CI | Cannot establish WCAG conformance or meaningful assistive-technology usability |
-| PWA/offline | Service-worker install/cache contract tests and browser checks | `tests/service-worker-install.test.mjs`, browser smoke | Device-specific lifecycle and network conditions need manual testing |
-| Deployment | GitHub Pages deployment workflow | `.github/workflows/deploy.yml` | Deployment success is not product acceptance |
+| Browser workflow | Playwright against a local static server | `tests/browser-smoke.mjs` | Representative Chromium scenarios only |
+| Automated accessibility | axe-core scan on selected rendered states | `tests/accessibility-audit.mjs` in CI | Does not establish WCAG conformance or task usability |
+| PWA/offline | Service-worker installation/cache contract tests | `tests/service-worker-install.test.mjs` | Does not execute the full fetch/offline lifecycle |
+| Deployment | GitHub Pages deployment workflow | `.github/workflows/deploy.yml` | Workflow success is not clinical acceptance |
 
-## 3. Current automated execution
+## 3. Baseline evidence
 
-The regression workflow runs:
+The current maintenance baseline and exact workflow evidence are recorded in [VER-BASELINE-2026-12-08](./validation.md). That record identifies the commit, test count, workflow URLs, deployment result, optional-asset warning and outstanding limitations.
 
-```bash
-node --test tests/*.test.mjs
-```
-
-The browser workflow installs the pinned Playwright and axe-core versions, installs Chromium, starts a local static HTTP server, runs `tests/browser-smoke.mjs` and runs the automated accessibility scan.
-
-The deployment workflow runs the Node regression suite before preparing and deploying the static site to GitHub Pages.
-
-Use the workflow run and exact tested commit as the evidence reference. Do not copy a result from an earlier commit into a later validation record.
+Do not copy a result from an earlier commit into a later validation record. Every evidence statement must identify the exact commit and workflow run. If the workflow is rerun, record the run actually inspected.
 
 ## 4. Test design requirements
 
@@ -54,27 +49,27 @@ For every clinically meaningful rule, tests should include as applicable:
 - relevant renal/dialysis and treated/untreated distinctions;
 - regression against previously corrected defects.
 
-For numeric thresholds, test exact equality and adjacent representable values. Where floating-point rounding could alter a clinical boundary, test the exact input representation and the displayed rounded value separately.
+For numeric thresholds, test equality and adjacent values. Where floating-point rounding could alter a clinical boundary, test the exact input representation and displayed rounded value separately. Test expected results should be traceable to the source and should not be described as independent gold standards unless independently reviewed.
 
 ## 5. Clinical test-case record
 
-Use synthetic cases only. Each independently reviewed clinical case should record:
+Use synthetic cases only. Each independently reviewed case should record:
 
 | Field | Required content |
 |---|---|
 | Case ID | Stable identifier |
-| Requirement ID | Link to `clinical-rule-traceability.md` |
-| Source | Exact guideline/product source, version and section |
+| Requirement ID | Link to software requirement / clinical traceability |
+| Source | Exact guideline or product source, version and section |
 | Input vector | Complete synthetic inputs and relevant state |
 | Expected result | Independently calculated result and rationale |
 | Observed result | Exact application output |
 | Commit | Full Git SHA |
 | Test method | Unit, integration, browser or manual |
 | Reviewer | Role and independence from implementation |
-| Disposition | Pass, fail, deferred or not applicable; rationale |
+| Disposition | Pass, fail, deferred or not applicable, with rationale |
 | Defect link | Issue/PR and retest evidence |
 
-Do not use identifiable patient records or clinical screenshots.
+Do not use identifiable patient records, clinical screenshots or confidential institutional material.
 
 ## 6. Manual acceptance protocol
 
@@ -89,24 +84,25 @@ Manual checks must capture exact commit, device model, OS version, browser versi
 - clipboard and native-share behaviour;
 - reset, incomplete input, validation and overlapping clinical pathways.
 
-Owner exploratory testing must be labelled as such. It must not be described as independent acceptance.
+Owner exploratory testing must be labelled as such. It must not be described as independent acceptance or exhaustive compatibility testing.
 
 ## 7. Release verification gate
 
-A release candidate must have:
+A release candidate should have:
 
 1. exact commit and change scope recorded;
 2. all applicable Node regression tests passing;
 3. Chromium smoke tests passing;
-4. accessibility automation reviewed, with failures triaged;
-5. CodeQL/dependency/security checks reviewed;
+4. accessibility automation reviewed and failures triaged;
+5. CodeQL, dependency and workflow-security findings reviewed;
 6. deployment from the exact candidate commit verified;
 7. source and documentation changes reconciled;
-8. manual acceptance limitations recorded;
-9. unresolved clinical hazards and independent-review gaps disclosed.
+8. manual testing and its limitations recorded;
+9. unresolved clinical hazards and independent-review gaps disclosed;
+10. release publication explicitly approved.
 
-A failed or skipped check must be explicitly reported; it must not be treated as a pass.
+A failed, skipped or unavailable check must be reported as such, not treated as a pass.
 
 ## 8. Validation boundary
 
-Current automated evidence demonstrates only that the implemented tests passed for the tested commit and environments. It does not establish independent clinical validity, safe routine clinical use, comprehensive medication safety, WCAG 2.2 AA conformance, penetration-test completion, HSA classification or regulatory approval.
+Automated evidence demonstrates only that the authored tests passed for the tested commit, inputs and environments. It does not establish independent clinical validity, safe routine clinical use, comprehensive medication safety, WCAG 2.2 AA conformance, penetration-test completion, HSA classification or regulatory approval. See the [validation record](./validation.md) for the current disposition.

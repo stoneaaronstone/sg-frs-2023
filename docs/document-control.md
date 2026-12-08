@@ -1,93 +1,124 @@
 # Documentation governance and document control
 
-**Document version:** 1.0  
+**Document ID:** GOV-DOC-001  
+**Document version:** 1.1  
 **Document owner:** Project maintainer  
-**Last reviewed:** 7 December 2026  
-
-**Project:** SG-FRS-2023 Calculator & ACE Lipid Guide  
+**Last reviewed:** 8 December 2026  
+**Applicable maintenance baseline:** `fbfaea8712015c753ee1fd0d61d8fe51c38594f2`  
 **Published application release:** v1.9.4  
-**Documentation baseline:** post-release maintenance; not a new application release  
-**Document status:** initial controlled-document framework
+**Status:** current maintainer-controlled framework; not independently approved
 
-## 1. Purpose
+## 1. Purpose and governing principles
 
-This document defines how project documentation is structured, maintained, reviewed and linked to implementation evidence. It is intended to prevent contradictory clinical rules, stale source links, unsupported readiness claims and undocumented changes.
+This document defines how project documentation is structured, authored, reviewed, approved, versioned and linked to implementation evidence. Its purpose is to reduce contradictory clinical rules, stale source links, unsupported assurance claims and undocumented changes.
 
-The documentation approach is informed by established medical-software lifecycle and risk-management practices, including IEC 62304 and ISO 14971. This is an engineering reference, not a claim of conformity, certification or regulatory classification.
+The framework is informed by concepts in IEC 62304, ISO 14971, IEC 62366-1 and ISO 13485. These are reference frameworks only. This project has not completed a conformity assessment, established a certified quality-management system or determined regulatory classification.
 
-## 2. Document hierarchy
+The governing principles are:
+
+1. **Accuracy:** statements must be supported by current source, code or evidence.
+2. **Traceability:** material requirements and clinical rules should link to source, implementation and verification.
+3. **Configuration identity:** verification claims must identify the exact commit and environment.
+4. **Independence transparency:** maintainer review must not be represented as independent review.
+5. **Risk transparency:** unresolved hazards, assumptions and limitations remain visible.
+6. **Change accountability:** material changes are reviewed, tested and reflected in affected records.
+7. **No implied approval:** polished documentation is not evidence of regulatory or clinical acceptance.
+
+## 2. Document hierarchy and authority
 
 | Layer | Primary audience | Controlled records |
 |---|---|---|
-| Project entry point | Users and contributors | `README.md`, public privacy notice, `SECURITY.md`, changelog |
-| Engineering | Software maintainers and reviewers | Architecture, software requirements, verification plan, validation record, security/threat model, release process |
-| Clinical and safety | Clinical reviewers, pharmacists and safety reviewers | Source register, clinical workflow, rule traceability, hazard/risk register, clinical review plan, accessibility evaluation |\n| Standards context | Engineering and governance reviewers | Standards reference register; applicability and conformity claims remain unassessed |
+| Public project information | Users and contributors | `README.md`, public privacy notice, `SECURITY.md`, changelog |
+| Requirements and design | Maintainers and technical reviewers | Software requirements, architecture, workflow, modularisation plan |
+| Verification | Testers and technical reviewers | Verification plan, test catalogue, validation record, CI workflow definitions |
+| Clinical and safety | Clinicians, pharmacists and safety reviewers | Source register, clinical workflow, traceability, hazard analysis, risk file, clinical review plan |
+| Security and privacy | Maintainers and security/privacy reviewers | Threat model, privacy/security record, security policy |
+| Governance and release | Maintainers and reviewers | This document, standards register, release process and release notes |
 
-The [documentation index](README.md) is the navigation authority. `SOURCES.md` is the source-register authority. The implementation and tests remain the authority for what the current software actually does.
+The [documentation index](README.md) is the navigation authority. `SOURCES.md` is the source-register authority. The current source code and executable tests are the authority for implemented behaviour. The validation record is the authority for the specific verification evidence claimed.
+
+Where records conflict, do not silently choose the more favourable statement. Open a discrepancy, establish the applicable commit/source, correct affected records and preserve the rationale.
 
 ## 3. Document status vocabulary
 
-Use one of these labels consistently:
+Use these terms consistently:
 
 - **Draft:** under active authoring; not approved for operational reliance.
-- **Current:** checked against the named repository baseline.
+- **Current:** checked against the named repository baseline and not known to be superseded.
 - **Provisional:** useful working record with identified gaps or unverified assumptions.
-- **Superseded:** retained only for historical traceability; do not use as current guidance.
-- **Not established:** evidence or review has not been completed.
+- **Superseded:** retained for historical traceability; not current guidance.
+- **Not established:** the required evidence, assessment or approval has not been completed.
+- **Not applicable:** excluded with a documented rationale; do not use merely because evidence is absent.
 
-A document must not be labelled approved, validated, compliant or signed off without a named reviewer, date, scope and retained evidence.
+“Approved”, “validated”, “compliant”, “certified” and “signed off” require a named authorised reviewer, date, scope, decision and retained evidence. Maintainer-authored documents should identify their maintainer status.
 
-## 4. Required document metadata
+## 4. Minimum document metadata
 
-Each controlled engineering or clinical-governance document should identify, as applicable:
+Controlled engineering, clinical and governance records should include, as applicable:
 
-- document title and stable path;
-- status and document version;
-- owner / maintainer role;
-- last reviewed date;
-- repository commit or release to which it applies;
-- scope and exclusions;
-- references and linked evidence;
-- unresolved issues and next review trigger.
+- stable document ID and title;
+- version and status;
+- accountable owner role;
+- author/reviewer role and independence;
+- issue/review date;
+- applicable application release and/or full repository commit;
+- scope, intended audience and exclusions;
+- source references and evidence links;
+- unresolved assumptions, risks and actions;
+- revision history and next review trigger.
 
-Where a named independent reviewer has not been appointed, record the role as unassigned rather than inventing a person.
+Do not invent reviewer names, dates, signatures, approvals or evidence. If an independent reviewer has not been appointed, record the role as unassigned or pending.
 
-## 5. Change control
+## 5. Clinical-source and rule change control
 
-A change to a clinical rule must update, as applicable:
+A material clinical-rule change must update, as applicable:
 
-1. the source register with exact source title, version/date, section/table and access date;
-2. the clinical rule traceability record;
-3. the relevant implementation/design description;
-4. focused unit or regression tests and expected boundary behaviour;
-5. the hazard/risk record where the change affects a known hazard or control;
-6. the changelog and release evidence when the change is published.
+1. the source register with exact source title, issuing body, version/date, section/table and access date;
+2. the requirement and clinical-rule traceability record;
+3. the workflow/architecture description where behaviour or routing changes;
+4. focused tests, including threshold, invalid-input and state-transition cases;
+5. hazard/risk records where a hazard, control or residual risk changes;
+6. changelog, release notes and validation evidence when the change is included in a release.
 
-A behaviour-preserving refactor must be identified separately from a clinical-rule change. A code change is not clinically neutral merely because its stated intent is refactoring; reviewers must consider changed outputs, state transitions and boundary behaviour.
+Guideline recommendations, subsidy eligibility, diagnostic criteria and product-specific prescribing information must remain distinguishable. A behaviour-preserving refactor must be identified separately from a clinical-rule change. A change is not clinically neutral solely because its stated intent is refactoring.
 
-## 6. Evidence integrity
+## 6. Software and documentation change control
 
-Evidence records must identify the exact commit tested. Distinguish:
+Changes should be made on focused branches and submitted through pull requests. Each pull request should state purpose, scope, files affected, evidence, risks, limitations and any manual action required.
 
+For code changes, require focused regression coverage for confirmed defects and review all applicable CI checks. Do not weaken tests or remove assertions to obtain a pass. For documentation-only changes, verify internal links, paths, commit identifiers, dates, workflow references and consistency with the implementation. Documentation must not claim a check passed unless the exact evidence is available.
+
+## 7. Evidence integrity and terminology
+
+Always distinguish:
+
+- software verification from clinical validation;
 - automated test execution from manual testing;
 - maintainer review from independent review;
-- an automated accessibility scan from a conformance audit;
-- a successful static-site deployment from clinical acceptance;
-- documented controls from verified effective controls.
+- static/source inspection from runtime testing;
+- automated accessibility scanning from WCAG conformance assessment;
+- deployment workflow success from live clinical acceptance;
+- documented risk controls from independently verified effective controls;
+- a published release tag from later maintenance commits.
 
-Never backdate a review or infer a reviewer from a GitHub account. Preserve failed checks and their resolution history where relevant.
+Evidence records must identify the exact commit tested. Preserve failed checks and their resolution history where material. A passing test establishes only the behaviour asserted in that test, for the inputs and environment exercised.
 
-## 7. Review triggers
+## 8. Review and maintenance triggers
 
-Review affected documentation when:
+Review affected records when:
 
-- an authoritative guideline or local product insert changes;
-- a clinical rule, threshold, pathway precedence or warning changes;
-- a module or application workflow is added, removed or materially refactored;
-- a third-party service, data flow, hosting arrangement or analytics configuration changes;
-- a security, accessibility or clinical hazard is reported;
-- a new release is published.
+- an authoritative guideline, source document or local product insert changes;
+- a clinical rule, threshold, pathway precedence, warning or dose option changes;
+- a module, workflow, data flow or application capability is added, removed or materially refactored;
+- a third-party service, hosting arrangement, analytics configuration or privacy practice changes;
+- a security, accessibility, clinical or usability hazard is reported;
+- a release is prepared or published;
+- a discrepancy is found between documentation, implementation and tests.
 
-## 8. Current governance limitations
+At minimum, perform a baseline reconciliation before each release and after a material maintenance programme.
 
-This is an independently maintained personal development project used for informal testing with a small trusted clinician group. No independent clinician sign-off, pharmacist sign-off, formal safety-case approval, HSA classification determination, penetration-test certification or WCAG conformance certification is claimed. The documentation must preserve these limitations until appropriate evidence exists.
+## 9. Current governance limitations
+
+This is an independently maintained personal development project that has been used for informal testing with a small trusted clinician group. The repository does not establish an independently approved quality-management system, formal safety-case approval, independent clinical or pharmacist sign-off, HSA classification determination, penetration-test certification or WCAG conformance certification. These remain not established unless separately assessed and evidenced.
+
+This document controls the project's own documentation practices; it does not establish compliance with any external standard or regulatory requirement.
