@@ -3317,24 +3317,8 @@
   calculateCockcroftGault();
   });
 
-  // Position status after the action buttons on desktop; retain its original
-  // subtitle-row position on mobile.
-  (() => {
-    const status = document.getElementById("swStatus");
-    const actions = document.querySelector("header .header-actions");
-    const metaRow = document.querySelector("header .header-meta-row");
-    const desktop = window.matchMedia("(min-width: 768px)");
-    if (!status || !actions || !metaRow) return;
-    const positionStatus = () => {
-      if (desktop.matches) {
-        actions.insertAdjacentElement("afterend", status);
-      } else {
-        metaRow.appendChild(status);
-      }
-    };
-    positionStatus();
-    desktop.addEventListener?.("change", positionStatus);
-  })();
+  // Keep connection status inside the brand block; desktop grid positions
+  // the brand, action row and summary card as three separate header groups.
 
   let previousCgUnit = document.getElementById("cgUnit").value;
 
