@@ -4248,3 +4248,19 @@ header .header-subtitle-row { display: none !important; }
   .tg-section-heading { gap: 7px !important; }
   .tg-section-heading > .pt-pill { max-width: 42vw !important; }
 }
+
+
+/* Keep every disclosure panel inside its own card. Override the older,
+   wider demographics popover placement. */
+#patientDemographicsCard > .field-header > .demographics-guide .section-guide-panel {
+  top: calc(100% + 7px) !important;
+  left: 0 !important; right: auto !important;
+  width: min(100%, 680px) !important; max-width: 100% !important;
+  max-height: min(58vh, 430px) !important; overflow: auto !important;
+  box-sizing: border-box !important;
+}
+.tg-section-heading .section-guide { position: static !important; }
+.tg-section-heading .section-guide .section-guide-panel {
+  left: 0 !important; right: auto !important;
+  width: min(100%, 680px) !important; max-width: 100% !important;
+}
