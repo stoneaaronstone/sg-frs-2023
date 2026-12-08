@@ -4,6 +4,7 @@
 
   function resolve({
     sgFrsNotApplicable = false,
+    riskEnhancersNeeded = false,
     clinicianConfirmedFH = false,
     currentUntreatedSevere = false,
     currentTreatedSevere = false,
@@ -14,11 +15,11 @@
     fhSelected = false,
     fhAssessmentStatus = "pending",
     exactCurrentAge = 0,
+    additionalRiskFactorPresent = false,
     fhExpanded = false
   } = {}) {
     const fhScreenTriggered = Boolean(
-      clinicianConfirmedFH
-      || currentUntreatedSevere
+      currentUntreatedSevere
       || currentTreatedSevere
       || historicalUntreatedSevere
       || possibleOrHigherFH
@@ -34,19 +35,21 @@
       Number.isInteger(exactCurrentAge) && exactCurrentAge > 40;
 
     return Object.freeze({
+      sgFrsNotApplicable: Boolean(sgFrsNotApplicable),
       riskJumpHidden: Boolean(sgFrsNotApplicable),
-      enhancersJumpHidden: Boolean(sgFrsNotApplicable),
+      enhancersJumpHidden: Boolean(sgFrsNotApplicable || !riskEnhancersNeeded),
       partABannerHidden: Boolean(sgFrsNotApplicable),
       partAGridHidden: Boolean(sgFrsNotApplicable),
-      enhancersCardHidden: Boolean(sgFrsNotApplicable),
-      enhancersBannerHidden: Boolean(sgFrsNotApplicable),
+      enhancersCardHidden: Boolean(sgFrsNotApplicable || !riskEnhancersNeeded),
+      enhancersBannerHidden: Boolean(sgFrsNotApplicable || !riskEnhancersNeeded),
       fhScreenTriggered,
       fhCardHidden: !fhScreenTriggered,
       fhBannerHidden: !fhScreenTriggered,
       fhJumpHidden: !fhScreenTriggered,
       fhPathwayActive,
+      fhDiagnosticScoringHidden: Boolean(clinicianConfirmedFH),
       ageMakesAdditionalRiskAssessmentUnnecessary,
-      fhRiskAssessmentHidden: !fhPathwayActive || ageMakesAdditionalRiskAssessmentUnnecessary,
+      fhRiskAssessmentHidden: !fhPathwayActive || ageMakesAdditionalRiskAssessmentUnnecessary || Boolean(additionalRiskFactorPresent),
       fhAssessmentStatusValue: fhSelected ? "diagnosed" : (fhAssessmentStatus || "pending"),
       fhExclusionChecked: Boolean(fhSelected),
       fhBodyHidden: !fhExpanded,
