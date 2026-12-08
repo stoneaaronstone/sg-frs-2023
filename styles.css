@@ -2027,7 +2027,7 @@ details.clinical-note > summary:focus-visible {
 }
 .workflow-nav a {
   min-width: 0;
-  min-height: 42px;
+  min-height: 44px;
   white-space: normal;
   padding: 8px 10px;
   border: 1px solid var(--border);
