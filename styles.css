@@ -6055,10 +6055,20 @@ html[data-theme="light"] header h1 .version-pill{
 }
 
 
-/* Desktop summary card: extend further left horizontally; preserve height and typography. */
+/* Desktop summary card: extend left and increase its text by 2px; preserve height. */
 @media (min-width: 900px) {
   header .summary-card {
     width: calc(100% + 185px) !important;
     margin-left: -185px !important;
   }
+
+  header .risk-label { font-size: calc(.61rem + 2px) !important; }
+  header .risk-value {
+    font-size: clamp(calc(1.20rem + 2px), calc(5.6vw + 2px), calc(1.48rem + 2px)) !important;
+  }
+  header .risk-meta { font-size: calc(.58rem + 2px) !important; }
+  header .summary-target-label { font-size: calc(.55rem + 2px) !important; }
+  header .summary-target-value { font-size: calc(.86rem + 2px) !important; }
+  header .summary-pathway { font-size: calc(.56rem + 2px) !important; }
+  header #tierBadge { font-size: calc(.55rem + 2px) !important; }
 }
