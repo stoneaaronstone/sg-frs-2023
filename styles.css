@@ -2320,3 +2320,8 @@ button { font-family: inherit; }
   #patientDemographicsCard > .helper-note,
   #patientDemographicsCard > .section-guide { grid-column: auto; }
 }
+
+
+/* Keep the compact guidance disclosure label above WCAG AA contrast. */
+.section-guide > summary { color: #526579; }
+html[data-theme="dark"] .section-guide > summary { color: #b6c5d5; }
