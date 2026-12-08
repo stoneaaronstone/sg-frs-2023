@@ -51,8 +51,8 @@ try {
   console.log("SEGMENT STYLE DIAGNOSTICS", JSON.stringify(await page.evaluate(() => {
     const rules = [];
     const walk = (list) => Array.from(list || []).forEach((rule) => {
-      if (rule.cssRules) walk(rule.cssRules);
-      else if (rule.selectorText && rule.selectorText.includes(".seg-btn")) rules.push({ selector: rule.selectorText, style: rule.style.cssText });
+      if (rule.selectorText && rule.selectorText.includes(".seg-btn")) rules.push({ selector: rule.selectorText, style: rule.style.cssText });
+      if (rule.cssRules && rule.cssRules.length) walk(rule.cssRules);
     });
     Array.from(document.styleSheets).forEach((sheet) => { try { walk(sheet.cssRules); } catch (_) {} });
     return {
