@@ -103,6 +103,7 @@ try {
       if (metrics.actionsColumns !== 5) issues.push(`mobile action row has ${metrics.actionsColumns} grid tracks instead of five`);
     } else {
       if (metrics.headerColumns !== 2) issues.push(`tablet/desktop header has ${metrics.headerColumns} columns instead of two`);
+      if (metrics.brand.top > metrics.controls.top + 1) issues.push("tablet/desktop brand must appear above header controls");
       if (metrics.controlsDisplay !== "flex") issues.push("tablet/desktop header-controls must be a flex column");
       if (metrics.actionsDisplay !== "flex") issues.push("tablet/desktop action row must use compact flex layout");
       if (metrics.actionsFlexWrap !== "nowrap") issues.push("tablet/desktop action row must not wrap");
