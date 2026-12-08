@@ -1453,7 +1453,19 @@ h2, h3{
 .demographics-card{
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
   gap: 14px;
+}
+.demographics-card > div:not(.field-header){
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-width: 0;
+  margin-top: 0 !important;
+}
+.demographics-card .mini-lbl{
+  display: block;
+  margin-bottom: 6px;
 }
 #patientDemographicsCard > .field-header, #patientDemographicsCard > .helper-note, #patientDemographicsCard > .section-guide{ grid-column: 1 / -1; }
 #patientDemographicsCard > div:not(.field-header){ min-width: 0; margin-top: 0 !important; }
@@ -1470,13 +1482,13 @@ input, select, textarea{
 button{ font-family: inherit; }
 @media (min-width: 768px) {
   .card{ padding: 16px 18px; }
-  .demographics-card{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .demographics-card{ grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
   #triglycerideCard > .grid-2, .crcl-measurement-grid{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 767px) {
   main{ padding: 10px 0 22px; }
   .card{ padding: 14px; }
-  .demographics-card{ grid-template-columns: minmax(0, 1fr); }
+  .demographics-card{ grid-template-columns: minmax(0, 1fr); align-items: start; }
   #patientDemographicsCard > .field-header, #patientDemographicsCard > .helper-note, #patientDemographicsCard > .section-guide{ grid-column: auto; }
 }
 
@@ -2535,23 +2547,6 @@ section.card > .field-header > .section-guide .section-guide-panel, .tg-section-
   #triglycerideCard > .grid-2 .mini-lbl{ font-size: .68rem !important; }
 }
 
-@media (min-width: 768px) {
-  .demographics-card > .field-header {
-    grid-column: 1 / -1 !important;
-  }
-
-  .demographics-card > div:not(.field-header) {
-    grid-column: auto !important;
-    min-width: 0 !important;
-  }
-
-  .demographics-card > div:not(.field-header) > .mini-lbl {
-    display: flex !important;
-    align-items: flex-end !important;
-    min-height: 2.6em !important;
-    margin-bottom: 4px !important;
-  }
-}
 
 /* Canonical responsive header layout. Mobile rules are intentionally preserved below 768px. */
 header .theme-toggle-btn::before, header .theme-toggle-btn::after { content: none !important; }
@@ -2748,57 +2743,13 @@ header #tierBadge {
   header .summary-target-value { font-size: .84rem; }
   header .risk-meta { font-size: .64rem; }
 }
-
-@media (min-width: 600px) and (max-height: 560px) {
-  header {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    align-items: center; column-gap: 10px; row-gap: 0;
-    padding: 5px 12px;
-  }
-  header > .header-top {
-    grid-column: 1; grid-row: 1;
-    display: flex; flex-direction: column; align-items: flex-start;
-    justify-content: center; gap: 3px; min-width: 0;
-  }
-  header .header-brand { display: block; width: auto; max-width: 100%; }
-  header .header-brand-row { display: flex; }
-  header .header-brand-row h1 { font-size: clamp(1rem, 1.45vw, 1.2rem); }
-  header .header-meta-row { display: flex; margin-top: 2px; }
-  header .header-meta-row .subtitle { font-size: .66rem; white-space: normal; }
-  header .header-controls {
-    display: flex; flex-direction: column; align-items: flex-start;
-    justify-content: center; gap: 0; width: auto; max-width: 100%; min-width: 0;
-  }
-  header .header-actions {
-    display: flex; flex-wrap: nowrap; align-items: center;
-    gap: 4px; width: auto; max-width: 100%; min-width: 0;
-  }
-  header .header-actions .btn-sm {
-    flex: 0 1 auto; width: auto; min-width: 0;
-    min-height: 24px; padding: 2px 7px; font-size: .64rem;
-    line-height: 1.05; white-space: nowrap;
-  }
-  header #swStatus { justify-content: flex-start; align-self: flex-start; margin-top: 2px; gap: 4px; }
-  header .status-chip { min-height: 16px; padding: 1px 6px; font-size: .52rem; }
-  header > .summary-card {
-    grid-column: 2; grid-row: 1; width: 100%; min-width: 0;
-    margin: 0; padding: 5px 10px;
-  }
-  header .risk-value { font-size: 1.1rem; margin: 0; }
-  header .risk-meta { display: none; }
-}
-
-/* Final responsive clinical layout and interaction refinements. */
-:root {
-  --clinical-font: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-}
-body, h1, h2, h3, input, select, textarea, button { font-family: var(--clinical-font); }
+/* Shared interaction and clinical-layout rules */
 #riskOutput, #pointsOutput, #summaryTargetOutput, .pt-pill, .rx-target, .crcl-result-bar, input[type="number"] {
   font-variant-numeric: tabular-nums lining-nums;
 }
 .card { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
 input:not([type="checkbox"]):not([type="radio"]), select, textarea, .seg-btn, .chk-item { min-height: 44px; }
-.part-a-grid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: 12px; }
+.part-a-grid { align-items: stretch; }
 .part-a-grid > .risk-input-card { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
 .part-a-grid > .bp-card { grid-column: 1 / -1; }
 .screen-grid, .fh-grid, .secondary-checks, #triglycerideCard > .grid-2 { align-items: stretch; }
@@ -2806,10 +2757,7 @@ input:not([type="checkbox"]):not([type="radio"]), select, textarea, .seg-btn, .c
 .secondary-checks > label { display: flex; align-items: center; min-height: 44px; }
 #triglycerideCard > .grid-2 > div { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
 .bp-control-label { display: block; min-height: 2.6em; margin: 0 0 6px; font-size: .78rem; line-height: 1.35; font-weight: 600; color: var(--muted); }
-
-.workflow-nav {
-  display: flex !important;
-}
+.workflow-nav { display: flex !important; }
 header { position: sticky; top: 0; z-index: 200; }
 header::after {
   content: "";
@@ -2824,39 +2772,11 @@ header::after {
 html[data-theme="dark"] header::after { background: linear-gradient(to bottom, rgba(0, 0, 0, .5), transparent); }
 @media (min-width: 768px) {
   .part-a-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
-  .part-a-grid > .risk-input-card { display: flex; flex-direction: column; justify-content: space-between; }
-  .part-a-grid > .bp-card { grid-column: 1 / -1; }
-  .demographics-card { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
-  .demographics-card > .field-header { grid-column: 1 / -1; }
-  .demographics-card > div:not(.field-header) { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
-  .demographics-card .mini-lbl { display: flex; align-items: flex-end; min-height: 2.6em; }
 }
-@media (min-width: 600px) and (max-height: 560px) {
-  header { padding: 5px 12px; }
-  header .header-actions .btn-sm { min-height: 24px; padding: 2px 7px; }
-  header .risk-meta { display: none; }
-}
-@media (max-height: 460px) {
-  header { position: static !important; }
-  header::after { display: none !important; }
-}
-
-
-/* Keep the two-column header genuinely compact at high zoom / short heights. */
 @media (max-width: 767px) {
   header #swStatus { align-self: start; }
 }
-@media (min-width: 600px) and (max-height: 560px) {
-  header > .summary-card { gap: 4px; padding: 3px 6px; }
-  header .summary-side { gap: 2px; }
-  header .risk-label { font-size: .52rem; line-height: 1.05; }
-  header .risk-value { margin: 0; font-size: .95rem; }
-  header .summary-target-label { font-size: .46rem; line-height: 1.05; }
-  header .summary-target-value { font-size: .66rem; line-height: 1.05; }
-  header .summary-pathway { display: none; }
-  header #tierBadge { margin: 2px 0 0 auto; padding: 2px 4px; font-size: .45rem; line-height: 1.05; }
-}
-
-@media (min-width: 600px) and (max-height: 560px) {
-  header { padding: 2px 12px; }
+@media (max-height: 440px) {
+  header { position: static !important; }
+  header::after { display: none !important; }
 }
