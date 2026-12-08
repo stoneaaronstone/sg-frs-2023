@@ -2759,3 +2759,225 @@ section.card > .section-guide > summary {
     font-size: .76rem;
   }
 }
+
+
+/* Final polish: legible compact header + coherent true-AMOLED palette. */
+@media (min-width: 0px) {
+  header { padding: 7px 12px 8px !important; }
+  .header-top { gap: 8px !important; margin-bottom: 6px !important; }
+  h1 { font-size: 1.12rem !important; line-height: 1.18 !important; letter-spacing: -.015em; }
+  .version-pill { font-size: .62rem !important; min-height: 18px !important; }
+  .header-actions .btn-sm {
+    min-height: 34px !important;
+    padding: 5px 9px !important;
+    font-size: .68rem !important;
+    line-height: 1.15 !important;
+  }
+}
+@media (max-width: 767px) {
+  header { padding: 6px 9px 7px !important; }
+  .header-top { gap: 7px !important; margin-bottom: 5px !important; }
+  h1 { font-size: 1.02rem !important; line-height: 1.2 !important; gap: 5px !important; }
+  .version-pill { font-size: .57rem !important; min-height: 17px !important; padding: 1px 5px !important; }
+  .header-actions { gap: 4px !important; }
+  .header-actions .btn-sm {
+    min-height: 32px !important;
+    padding: 4px 7px !important;
+    font-size: .64rem !important;
+  }
+  .summary-card { padding: 6px 8px !important; gap: 6px !important; }
+  .risk-label { font-size: .58rem !important; }
+  .risk-value { font-size: 1.12rem !important; }
+  .summary-target-label { font-size: .55rem !important; }
+  .summary-target-value { font-size: .68rem !important; }
+  .summary-card .badge { font-size: .55rem !important; }
+  .status-chip { font-size: .54rem !important; min-height: 18px !important; }
+}
+@media (max-width: 380px) {
+  h1 { font-size: .94rem !important; }
+  .header-actions .btn-sm { font-size: .59rem !important; padding-inline: 5px !important; }
+}
+
+/* AMOLED: black canvas, near-black layered surfaces, restrained teal accent.
+   Semantic green/amber/red are reserved for clinical status only. */
+html[data-theme="dark"] {
+  color-scheme: dark !important;
+  --bg: #000000;
+  --surface: #090909;
+  --surface-2: #111111;
+  --visual-page-bg: #000000;
+  --visual-card-bg: #090909;
+  --primary: #f5f7f7;
+  --text: #e8eded;
+  --muted: #a1adad;
+  --text-muted: #a1adad;
+  --border: #292f2f;
+  --accent: #55d6c2;
+  --accent-soft: #10302c;
+  --low: #36b37e;
+  --borderline: #d6a34a;
+  --intermediate: #e28a4b;
+  --high: #ef6464;
+  --warn-bg: #241b0d;
+  --warn-border: #8a6428;
+  --danger-bg: #281214;
+  --danger-border: #87363c;
+  --ok-bg: #0c2119;
+  --ok-border: #286849;
+}
+html[data-theme="dark"] body,
+html[data-theme="dark"] header { background: #000 !important; color: #e8eded !important; }
+html[data-theme="dark"] header { border-bottom: 1px solid #242929 !important; box-shadow: none !important; }
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .visual-card,
+html[data-theme="dark"] .intro-note,
+html[data-theme="dark"] #referenceNotes {
+  background: #090909 !important;
+  color: #e8eded !important;
+  border-color: #292f2f !important;
+  box-shadow: none !important;
+}
+/* Replace legacy blue rails/bars with a consistent muted teal signal. */
+html[data-theme="dark"] .demographics-card,
+html[data-theme="dark"] .clinical-workflow-panel,
+html[data-theme="dark"] .rx-card,
+html[data-theme="dark"] .risk-input-card,
+html[data-theme="dark"] .section-card,
+html[data-theme="dark"] .install-card {
+  border-left-color: #286d64 !important;
+}
+html[data-theme="dark"] .summary-card {
+  background: #0b1010 !important;
+  border: 1px solid #303939 !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] .risk-label,
+html[data-theme="dark"] .risk-meta,
+html[data-theme="dark"] .summary-target-label,
+html[data-theme="dark"] .summary-pathway,
+html[data-theme="dark"] .subtitle { color: #aab7b6 !important; }
+html[data-theme="dark"] .risk-value,
+html[data-theme="dark"] .summary-target-value { color: #f5f7f7 !important; }
+html[data-theme="dark"] .section-banner,
+html[data-theme="dark"] .tg-section-eyebrow,
+html[data-theme="dark"] .pathway-tag { color: #75d9cb !important; }
+html[data-theme="dark"] .field-title,
+html[data-theme="dark"] .workflow-panel-heading,
+html[data-theme="dark"] .clinical-recommendation-heading,
+html[data-theme="dark"] .rx-heading,
+html[data-theme="dark"] .tg-section-heading h2,
+html[data-theme="dark"] .share-modal h2 { color: #f0f4f3 !important; }
+html[data-theme="dark"] .field-note,
+html[data-theme="dark"] .helper-note,
+html[data-theme="dark"] .workflow-panel-intro,
+html[data-theme="dark"] .clinical-recommendation-details,
+html[data-theme="dark"] .rx-list,
+html[data-theme="dark"] .mini-lbl,
+html[data-theme="dark"] .bp-control-label { color: #b4bfbe !important; }
+html[data-theme="dark"] .section-guide,
+html[data-theme="dark"] .section-guide-item,
+html[data-theme="dark"] .fh-panel,
+html[data-theme="dark"] .crcl-inline,
+html[data-theme="dark"] .crcl-panel,
+html[data-theme="dark"] .crcl-context-summary,
+html[data-theme="dark"] .medication-options,
+html[data-theme="dark"] .medication-results,
+html[data-theme="dark"] .disclaimer,
+html[data-theme="dark"] .chk-item {
+  background: #111515 !important;
+  border-color: #303838 !important;
+  color: #dce5e3 !important;
+}
+html[data-theme="dark"] .section-guide > summary { color: #b9c6c4 !important; }
+html[data-theme="dark"] .seg-group { background: transparent !important; }
+html[data-theme="dark"] .seg-group .seg-btn,
+html[data-theme="dark"] .seg-btn {
+  background: #111515 !important;
+  border: 1px solid #343d3c !important;
+  color: #e1e9e7 !important;
+  -webkit-text-fill-color: #e1e9e7 !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] .seg-group .seg-btn.active,
+html[data-theme="dark"] .seg-btn.active {
+  background: #123a34 !important;
+  border-color: #55bbaa !important;
+  color: #aaf3e8 !important;
+  -webkit-text-fill-color: #aaf3e8 !important;
+  box-shadow: inset 0 0 0 1px rgba(85,214,194,.22) !important;
+}
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] input[type="number"] {
+  background: #101414 !important;
+  border-color: #343d3c !important;
+  color: #f0f4f3 !important;
+  color-scheme: dark;
+}
+html[data-theme="dark"] select option { background: #101414; color: #f0f4f3; }
+html[data-theme="dark"] .workflow-nav a {
+  background: #0c1010 !important;
+  border-color: #303838 !important;
+  color: #dce5e3 !important;
+}
+html[data-theme="dark"] .workflow-nav a:hover,
+html[data-theme="dark"] .workflow-nav a:focus-visible {
+  background: #12332e !important;
+  border-color: #55bbaa !important;
+  color: #aaf3e8 !important;
+}
+html[data-theme="dark"] .btn-sm,
+html[data-theme="dark"] .header-actions .btn-sm,
+html[data-theme="dark"] .fh-toggle-btn,
+html[data-theme="dark"] .crcl-toggle-btn,
+html[data-theme="dark"] .share-modal-actions button {
+  background: #121717 !important;
+  border-color: #394342 !important;
+  color: #e8eded !important;
+}
+html[data-theme="dark"] .btn-copy,
+html[data-theme="dark"] .btn-apply,
+html[data-theme="dark"] .share-modal-actions .share-primary {
+  background: #55bbaa !important;
+  border-color: #55bbaa !important;
+  color: #001b18 !important;
+}
+html[data-theme="dark"] .pt-pill,
+html[data-theme="dark"] .rx-target,
+html[data-theme="dark"] .share-modal-url {
+  background: #12332e !important;
+  border-color: #285e55 !important;
+  color: #b8f2e9 !important;
+}
+html[data-theme="dark"] .fh-result {
+  background: #102722 !important;
+  border-color: #286d64 !important;
+  color: #c5f3e9 !important;
+}
+html[data-theme="dark"] .crcl-result-bar {
+  background: #111b1a !important;
+  border: 1px solid #334542 !important;
+  color: #edf5f3 !important;
+}
+html[data-theme="dark"] .renal-box { background: #0c2119 !important; border-color: #286849 !important; color: #c2f0d6 !important; }
+html[data-theme="dark"] .renal-box.pending { background: #111515 !important; border-color: #394342 !important; color: #d5dfdd !important; }
+html[data-theme="dark"] .renal-box.warn,
+html[data-theme="dark"] .exclusion-alert,
+html[data-theme="dark"] .ascvd-subtype-prompt { background: #241b0d !important; border-color: #8a6428 !important; color: #f0d7a7 !important; }
+html[data-theme="dark"] .renal-box.danger,
+html[data-theme="dark"] .med-alert-danger { background: #281214 !important; border-color: #87363c !important; color: #ffd0d2 !important; }
+html[data-theme="dark"] .status-chip { background: #111515 !important; border-color: #343d3c !important; color: #dce5e3 !important; }
+html[data-theme="dark"] .status-chip[data-state="good"] { background: #0c2119 !important; border-color: #286849 !important; color: #c2f0d6 !important; }
+html[data-theme="dark"] .status-chip[data-state="bad"] { background: #281214 !important; border-color: #87363c !important; color: #ffd0d2 !important; }
+html[data-theme="dark"] .status-chip[data-state="warning"] { background: #241b0d !important; border-color: #8a6428 !important; color: #f0d7a7 !important; }
+html[data-theme="dark"] .text-link,
+html[data-theme="dark"] .app-footer a { color: #75d9cb !important; }
+html[data-theme="dark"] .toast { background: #e8eded !important; color: #07100f !important; }
+html[data-theme="dark"] .share-modal { background: #090909 !important; border-color: #303838 !important; color: #e8eded !important; }
+html[data-theme="dark"] .share-modal p { color: #b4bfbe !important; }
+html[data-theme="dark"] .share-modal-qr { background: #fff !important; }
+html[data-theme="dark"] .skip-link { background: #101414 !important; color: #e8eded !important; }
+html[data-theme="dark"] :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline-color: #75d9cb !important;
+}
