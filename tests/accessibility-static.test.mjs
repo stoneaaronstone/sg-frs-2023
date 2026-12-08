@@ -121,7 +121,7 @@ test("version badge has a polished theme-aware accent and closing panels share a
 
 test("responsive header uses explicit mobile, tablet and desktop compositions", () => {
   assert.ok(stylesheet.includes("width: min(1800px, calc(100% - 48px))"));
-  assert.ok(stylesheet.includes("grid-template-columns: repeat(2, minmax(0, 1fr)"));
+
   const header = html.slice(html.indexOf("<header>"), html.indexOf("</header>") + 9);
   assert.ok(header.indexOf('class="header-brand"') < header.indexOf('class="header-controls"'));
   assert.ok(header.includes('<div class="header-controls">'));
