@@ -5994,6 +5994,25 @@ html[data-theme="light"] header h1 .version-pill{
     min-width: 0 !important;
   }
 
+  /* The status row is a sibling placed after .header-actions by the
+     desktop-only position handler. Keep it directly underneath, left aligned. */
+  header .header-top > #swStatus {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    align-self: flex-start !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    width: auto !important;
+    max-width: 100% !important;
+    margin: -5px 0 0 !important;
+    gap: 6px !important;
+  }
+
+  header .header-top > #swStatus .status-chip {
+    white-space: nowrap !important;
+  }
+
   header .summary-card {
     width: 100% !important;
     max-width: none !important;
