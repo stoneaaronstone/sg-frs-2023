@@ -3965,6 +3965,41 @@
     });
   })();
 
+
+  // Add an explicit, keyboard-accessible dismiss control to each guidance popover.
+  document.querySelectorAll(".section-guide-panel").forEach((panel) => {
+    if (panel.querySelector(".section-guide-close")) return;
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "section-guide-close";
+    closeBtn.setAttribute("aria-label", "Close guidance");
+    closeBtn.textContent = "×";
+    panel.prepend(closeBtn);
+  });
+
+  // Delegate close actions so dynamically added guidance panels behave identically.
+  document.addEventListener("click", (e) => {
+    const closeBtn = e.target.closest(".section-guide-close");
+    if (!closeBtn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const details = closeBtn.closest("details.section-guide");
+    if (details) {
+      details.open = false;
+      details.querySelector("summary")?.focus();
+    }
+  });
+
+  // Escape dismisses an open guidance popover when focus is within it.
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const details = e.target.closest?.("details.section-guide[open]");
+    if (!details) return;
+    e.preventDefault();
+    details.open = false;
+    details.querySelector("summary")?.focus();
+  });
+
   calculateCockcroftGault();
   render();
   updateLdlWorkflowDisclosure();
