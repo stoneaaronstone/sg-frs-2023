@@ -57,41 +57,33 @@ async function verifyInstallCardContrast(page, theme) {
 
 
 async function verifySectionGuideCloseContrast(page, theme) {
-  const results = await page.locator("details.section-guide[open] .section-guide-close").evaluateAll((buttons) =>
-    buttons.map((button) => {
+  // Check every guidance disclosure that is actually rendered. Some guides live
+  // inside progressive-disclosure sections that remain hidden in the initial
+  // workflow state; their controls have no layout box until that section is shown.
+  const results = await page.locator("details.section-guide[open]").evaluateAll((guides) =>
+    guides.flatMap((details) => {
+      if (details.getClientRects().length === 0) return [];
+      const button = details.querySelector(".section-guide-close");
+      if (!button || button.offsetParent === null || button.getClientRects().length === 0) {
+        return [{ missingOrUnrendered: true }];
+      }
       const style = getComputedStyle(button);
       const rect = button.getBoundingClientRect();
-      return {
+      return [{
         label: button.getAttribute("aria-label"),
         type: button.getAttribute("type"),
         color: style.color,
         background: style.backgroundColor,
         width: rect.width,
-        height: rect.height,
-        offsetWidth: button.offsetWidth,
-        offsetHeight: button.offsetHeight,
-        computed: {
-          display: style.display,
-          width: style.width,
-          height: style.height,
-          minWidth: style.minWidth,
-          minHeight: style.minHeight,
-          flex: style.flex,
-          boxSizing: style.boxSizing,
-          padding: style.padding,
-          margin: style.margin
-        },
-        parent: {
-          display: getComputedStyle(button.parentElement).display,
-          width: button.parentElement.getBoundingClientRect().width,
-          height: button.parentElement.getBoundingClientRect().height
-        }
-      };
+        height: rect.height
+      }];
     })
   );
-  console.log(JSON.stringify({ guidanceCloseMeasurements: theme, results }, null, 2));
-  assert.ok(results.length > 0, theme + ": guidance close controls should be present");
+
+  assert.ok(results.length > 0, theme + ": visible expanded guidance panels should be present");
   for (const [index, item] of results.entries()) {
+    assert.equal(item.missingOrUnrendered, undefined,
+      theme + ": every visible expanded guidance panel must have a rendered close control");
     assert.equal(item.label, "Close guidance", theme + ": close button must have an accessible name");
     assert.equal(item.type, "button", theme + ": close control must not submit a form");
     assert.ok(item.width >= 32 && item.height >= 32, theme + ": close control must meet the 32px tap target");
