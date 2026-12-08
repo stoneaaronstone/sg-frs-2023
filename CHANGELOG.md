@@ -2,9 +2,9 @@
 
 This record distinguishes published application releases from post-release maintenance. A merged maintenance change does not create a new release unless a release is explicitly versioned and published.
 
-## v2.0.0 — 9 December 2026 (release candidate; pending publication)
+## v2.0.0 — 9 December 2026 (merged and deployed; GitHub Release pending)
 
-Prepared on `release/v2.0.0` from `main` after PR #138 was merged. This section records the proposed release scope; the application is not published under the v2.0.0 tag until the maintainer approves and publishes the GitHub Release.
+Prepared on release/v2.0.0 and merged to main through PR #139. The tested PR head was 7157fb7056ccaa19d252ad1d69233ceaffe2166d; merge commit c1dea26d9e4e956a08fff7400bc7f8f96e176300 was successfully deployed to GitHub Pages. The formal v2.0.0 Git tag and GitHub Release remain to be published.
 
 See [v2.0.0 release notes](./docs/release-notes-v2.0.0.md). The intended GitHub Release tag is [`v2.0.0`](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v2.0.0) (not yet created).
 
@@ -21,9 +21,9 @@ See [v2.0.0 release notes](./docs/release-notes-v2.0.0.md). The intended GitHub 
 
 ### PWA, verification and governance
 
-- Updated application metadata and service-worker cache generation to v2.0.0 / cache v102, with required local app-shell modules represented in the precache manifest.
+- Updated application metadata and service-worker cache generation to v2.0.0 / cache v108, with required local app-shell modules represented in the precache manifest.
 - Updated release, requirements, architecture, traceability, hazard, risk, security, privacy and verification documentation to the v2.0.0 candidate baseline.
-- Automated verification results are recorded only after candidate workflows complete. No independent clinical validation, pharmacist sign-off, regulatory approval, medical-device certification, penetration-test certification or WCAG conformance is claimed.
+- The PR-head Node regression, responsive header, Chromium smoke and configured axe-core workflows passed (run [48182728226](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48182728226)); post-merge Node regression and Pages deployment also passed (runs [48183277963](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48183277963) and [48183278222](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48183278222)). No independent clinical validation, pharmacist sign-off, regulatory approval, medical-device certification, penetration-test certification or WCAG conformance is claimed.
 
 ## Unreleased maintenance after v1.9.4
 

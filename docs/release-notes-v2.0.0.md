@@ -1,14 +1,15 @@
 # v2.0.0 release notes
 
 **Release date:** 9 December 2026  
-**Release status:** Candidate — pending maintainer review, merge, Git tag/GitHub Release creation and deployment  
-**Branch:** `release/v2.0.0`  
-**Base:** `main` at `7ad0a3d8e546b487783297163a9feaafa605fae4`  
+**Release status:** Merged and deployed; formal Git tag/GitHub Release publication pending  
+**Merged branch:** `release/v2.0.0` → `main`  
+**Tested PR head:** `7157fb7056ccaa19d252ad1d69233ceaffe2166d`  
+**Merge commit:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300`  
 **Application:** SG-FRS-2023 Calculator & ACE Lipid Guide
 
 ## 1. Release overview
 
-v2.0.0 consolidates the extensive interface, application-architecture, clinical-workflow and engineering-governance work completed after v1.9.4. The release candidate is prepared as a controlled pull request against `main`. It is not a published release until the maintainer approves and merges the PR, creates the `v2.0.0` tag/GitHub Release and approves deployment.
+v2.0.0 consolidates the extensive interface, application-architecture, clinical-workflow and engineering-governance work completed after v1.9.4. The release branch was merged through PR #139. The tested PR head passed the recorded Node regression, responsive layout, Chromium smoke and configured axe-core checks. The merge triggered a successful GitHub Pages deployment. The formal v2.0.0 Git tag and GitHub Release have not yet been created.
 
 The release preserves the existing SG-FRS-2023 calculation implementation and stable DOM integration contracts. This release preparation does not intentionally change clinical scoring formulas. The final diff and regression results must be reviewed against the exact candidate commit before approval.
 
@@ -64,7 +65,7 @@ These are descriptions of software behaviour and intended controls. They do not 
 ## 5. PWA and release metadata
 
 - Application display/version metadata is aligned to v2.0.0.
-- The service-worker cache generation is `sg-frs-2023-v103`.
+- The service-worker cache generation is `sg-frs-2023-v108`.
 - The required app-shell asset list is reconciled against the 31 active `src/*.js` script imports and stylesheet.
 - Optional artwork remains optional; a missing optional image must not be represented as a missing required clinical module.
 - The manifest, application footer, issue feedback template and privacy/release metadata identify the v2.0.0 candidate.
@@ -72,7 +73,7 @@ These are descriptions of software behaviour and intended controls. They do not 
 
 ## 6. Verification evidence
 
-Candidate verification is recorded in [validation](./validation.md). The intended verification commands are:
+Verification evidence for the exact tested PR head and merged deployment is recorded in [validation](./validation.md). The PR-head workflow passed the Node regression suite, responsive header checks, Chromium browser smoke test and configured axe-core scan. The post-merge Node regression job and GitHub Pages deployment also passed. The intended local verification commands are:
 
 ```bash
 node --test tests/*.test.mjs

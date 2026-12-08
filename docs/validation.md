@@ -4,24 +4,27 @@
 **Document version:** 1.1  
 **Record owner:** Project maintainer  
 **Verification date:** 9 December 2026  
-**Release candidate base:** `7ad0a3d8e546b487783297163a9feaafa605fae4` (`main`)  
-**Release candidate:** v2.0.0 (pending maintainer approval, merge, tag and deployment)  
-**Record status:** candidate verification record; CI results pending; clinical validation not established
+**Merged release baseline:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300` (`main`, merge commit)  
+**Release status:** v2.0.0 merged and deployed; Git tag/GitHub Release publication pending  
+**Record status:** engineering verification recorded for merged/deployed build; clinical validation not established
 
 ## 1. Purpose and scope
 
-The v2.0.0 candidate branch is `release/v2.0.0`, created from `main` commit `7ad0a3d8e546b487783297163a9feaafa605fae4`. The exact commit tested and associated workflow run IDs will be recorded once the consolidated candidate run completes.
+The v2.0.0 release branch release/v2.0.0 was merged by PR #139. The tested PR head was 7157fb7056ccaa19d252ad1d69233ceaffe2166d; the resulting main merge commit is c1dea26d9e4e956a08fff7400bc7f8f96e176300. The PR-head verification run completed successfully before merge; the post-merge Pages deployment also completed successfully.
 
-| Candidate check | Current evidence status |
-|---|---|
-| `node --test tests/*.test.mjs` | Pending consolidated candidate CI |
-| `node tests/header-layout.mjs` | Pending candidate CI |
-| `node tests/browser-smoke.mjs` | Pending candidate CI |
-| `node tests/accessibility-audit.mjs` | Pending candidate CI |
-| Markdown relative-link audit | **Passed: 0 broken relative links across 28 checked Markdown records** | Repository-tree/path audit on candidate branch |
-| Deployment | Not run; maintainer publication gate |
+| Verification activity | Result | Evidence |
+|---|---|---|
+| Node.js regression suite | **Passed** | [PR-head workflow run 48182728226](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48182728226) |
+| Responsive header layout checks | **Passed** | [PR-head workflow run 48182728226](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48182728226) |
+| Chromium browser smoke test | **Passed** | [PR-head workflow run 48182728226](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48182728226) |
+| axe-core automated accessibility scan | **Passed for configured rendered states** | [PR-head workflow run 48182728226](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48182728226) |
+| Markdown relative-link audit | **Passed: 0 broken relative links across 28 checked Markdown records** | Candidate-branch repository-tree/path audit |
+| Post-merge Node.js regression suite | **Passed** | [Post-merge workflow run 48183277963](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48183277963) |
+| GitHub Pages deployment | **Passed** | [Post-merge deployment run 48183278222](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48183278222) |
 
-Do not treat a pending check as a pass. The historical 8 December maintenance evidence below remains attributable only to its original commit.
+The PR-head workflow tested exact source commit 7157fb7056ccaa19d252ad1d69233ceaffe2166d, which is the parent of merge commit c1dea26d9e4e956a08fff7400bc7f8f96e176300. The PR-head workflow completed both Node and Chromium jobs successfully, including responsive layout checks, browser smoke tests and the configured axe-core scan. After merge, the Node regression job and GitHub Pages deployment completed successfully. The post-merge Chromium workflow was still running when this record was updated; the successful exact-head PR workflow is the recorded Chromium/axe evidence.
+
+The GitHub Pages workflow completed regression execution, static-site preparation, artifact upload and deployment. This confirms workflow deployment success, not exhaustive live-site, CDN-edge or installed-PWA cache verification.
 
 This record identifies the automated verification and deployment evidence associated with the named `main` commit. It supersedes earlier baseline summaries for current-maintenance status; historical failed and successful runs remain in GitHub Actions for auditability.
 
@@ -106,7 +109,7 @@ Use the repository's GitHub Actions workflows for Chromium smoke, axe-core and d
 
 ## 9. Overall disposition
 
-**Engineering disposition:** the historical 8 December maintenance baseline passed its recorded automated regression, Chromium smoke, configured axe-core scan and GitHub Pages deployment workflows. The v2.0.0 candidate disposition remains pending.
+**Engineering disposition:** the v2.0.0 PR-head commit passed the recorded Node regression, responsive header, Chromium smoke and configured axe-core workflows. The merged main commit was successfully deployed to GitHub Pages. Formal Git tag/GitHub Release publication remains pending.
 
 **Clinical/regulatory disposition:** not established. Independent clinical and pharmacist review, formal risk acceptance and regulatory assessment remain outstanding.
 
