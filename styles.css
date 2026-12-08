@@ -3026,3 +3026,143 @@ html[data-theme="dark"] .app-footer a {
   color: #75d9cb !important;
   text-decoration-color: #397f75;
 }
+
+
+/* Android-first header reflow: prevent any horizontal scrolling on phones.
+   Keep the desktop header unchanged; stack identity, actions and summary on narrow screens. */
+@media (max-width: 600px) {
+  html, body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  body > header,
+  header {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding: 10px 12px 9px !important;
+    overflow: visible !important;
+  }
+  header .header-top {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    align-items: start !important;
+    gap: 9px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 auto 9px !important;
+  }
+  header .header-top > div:first-child {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  header h1 {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 5px 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    font-size: clamp(1.12rem, 5.1vw, 1.32rem) !important;
+    line-height: 1.2 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+  header h1 .version-pill {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    font-size: .66rem !important;
+  }
+  header .subtitle {
+    display: block !important;
+    margin-top: 3px !important;
+    font-size: .76rem !important;
+    line-height: 1.3 !important;
+    white-space: normal !important;
+  }
+  header .header-actions {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+  header .header-actions .btn-sm {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 40px !important;
+    padding: 7px 5px !important;
+    font-size: .76rem !important;
+    line-height: 1.15 !important;
+    text-align: center !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+  header .summary-card {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 9px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  header .summary-card > *,
+  header .summary-side,
+  header .summary-target {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  header .summary-side {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 7px 10px !important;
+  }
+  header .summary-target {
+    flex: 1 1 145px !important;
+  }
+  header #tierBadge {
+    max-width: 100% !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+  header .app-status,
+  header #swStatus {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 5px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  header .status-chip {
+    max-width: 100% !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+}
+@media (max-width: 360px) {
+  header .header-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  header .header-actions .btn-sm {
+    min-height: 42px !important;
+    font-size: .78rem !important;
+  }
+}
