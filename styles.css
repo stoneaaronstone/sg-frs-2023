@@ -2188,3 +2188,7 @@ html[data-theme="dark"] .workflow-nav a {
 @media (prefers-reduced-motion: reduce) {
   .seg-group .seg-btn { transition: none; }
 }
+
+/* Small secondary-cause disclosure hint: maintain AA contrast on its tinted track. */
+#triglycerideCard .tg-secondary-hint { color: #526579; }
+html[data-theme="dark"] #triglycerideCard .tg-secondary-hint { color: #b6c5d5; }
