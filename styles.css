@@ -4111,118 +4111,140 @@ header .header-subtitle-row #swStatus {
 }
 
 
-/* Compact guidance: reserve no separate row. Each help control is anchored
-   in the card corner; opening it overlays the card without reflowing content. */
-section.card { position: relative !important; }
-section.card > .section-guide,
-#patientDemographicsCard .demographics-guide {
-  position: absolute !important;
-  top: 10px !important;
-  right: 12px !important;
-  z-index: 40 !important;
-  display: block !important;
-  width: auto !important;
-  max-width: calc(100% - 24px) !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-section.card > .section-guide > summary,
-#patientDemographicsCard .demographics-guide > summary {
-  display: inline-flex !important;
+
+
+/* Unified section heading: title and help button form a compact left stack;
+   status pills sit on the right, vertically centred against both lines. */
+section.card > .field-header {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  grid-template-rows: auto auto !important;
   align-items: center !important;
-  justify-content: center !important;
-  min-height: 24px !important;
-  padding: 3px 8px !important;
-  border: 1px solid #344b48 !important;
-  border-radius: 999px !important;
-  background: #101817 !important;
-  color: #a7b8b2 !important;
-  font-size: .64rem !important;
-  line-height: 1 !important;
-  white-space: nowrap !important;
-  cursor: pointer !important;
+  column-gap: 12px !important;
+  row-gap: 3px !important;
+  min-width: 0 !important;
 }
-section.card > .section-guide[open],
-#patientDemographicsCard .demographics-guide[open] {
-  width: min(560px, calc(100vw - 28px)) !important;
-  max-width: calc(100vw - 28px) !important;
-  padding: 7px 10px 10px !important;
-  border: 1px solid #31534c !important;
-  border-radius: 12px !important;
-  background: #101817 !important;
-  box-shadow: 0 14px 38px rgba(0,0,0,.72), 0 0 0 1px rgba(78,190,165,.08) !important;
+section.card > .field-header > .field-title {
+  grid-column: 1 !important; grid-row: 1 !important;
+  min-width: 0 !important; align-self: end !important;
 }
-section.card > .section-guide[open] > summary,
-#patientDemographicsCard .demographics-guide[open] > summary {
-  float: right !important;
-  margin: 0 0 7px 10px !important;
+section.card > .field-header > .pt-pill,
+section.card > .field-header > .fh-header-actions {
+  grid-column: 2 !important; grid-row: 1 / span 2 !important;
+  align-self: center !important; justify-self: end !important; margin: 0 !important;
 }
-section.card > .section-guide[open] > .section-guide-item,
-#patientDemographicsCard .demographics-guide[open] > .section-guide-item {
-  position: static !important;
-  clear: both !important;
-  width: 100% !important;
-  max-height: none !important;
-  overflow: visible !important;
-  box-sizing: border-box !important;
-  padding: 7px 2px 2px !important;
-  border: 0 !important;
-  border-top: 1px solid rgba(110,160,148,.2) !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  color: #d5e3de !important;
-  box-shadow: none !important;
+section.card > .field-header > .fh-header-actions {
+  display: flex !important; align-items: center !important; gap: 7px !important;
 }
-html[data-theme="light"] section.card > .section-guide[open],
-html[data-theme="light"] #patientDemographicsCard .demographics-guide[open] {
-  background: #fff !important;
-  border-color: #cbded9 !important;
-  box-shadow: 0 12px 32px rgba(20,45,38,.18) !important;
+section.card > .field-header > .section-guide {
+  grid-column: 1 !important; grid-row: 2 !important;
+  justify-self: start !important; align-self: start !important;
+  position: relative !important; display: block !important;
+  width: max-content !important; max-width: 100% !important;
+  margin: 0 !important; padding: 0 !important;
+  border: 0 !important; background: transparent !important; box-shadow: none !important;
+  z-index: 50 !important;
 }
-html[data-theme="light"] section.card > .section-guide[open] > .section-guide-item,
-html[data-theme="light"] #patientDemographicsCard .demographics-guide[open] > .section-guide-item {
-  color: #24332f !important;
-  border-top-color: #e3ece9 !important;
+section.card > .field-header > .section-guide > summary,
+.tg-section-heading .section-guide > summary {
+  display: inline-flex !important; align-items: center !important;
+  min-height: 20px !important; padding: 2px 7px !important;
+  border: 1px solid rgba(120,155,146,.28) !important; border-radius: 6px !important;
+  background: rgba(110,150,140,.07) !important;
+  color: var(--muted, #91a39e) !important;
+  font-size: .65rem !important; font-weight: 600 !important;
+  line-height: 1.1 !important; cursor: pointer !important; white-space: nowrap !important;
 }
-#patientDemographicsCard > .field-header { padding-right: 88px !important; }
-@media (max-width: 600px) {
-  section.card > .section-guide,
-  #patientDemographicsCard .demographics-guide { top: 8px !important; right: 9px !important; }
-  section.card > .section-guide > summary,
-  #patientDemographicsCard .demographics-guide > summary { min-height: 22px !important; padding: 3px 7px !important; font-size: .61rem !important; }
-  section.card > .section-guide[open],
-  #patientDemographicsCard .demographics-guide[open] { width: min(520px, calc(100vw - 20px)) !important; max-width: calc(100vw - 20px) !important; }
-  #patientDemographicsCard > .field-header { padding-right: 78px !important; }
+section.card > .field-header > .section-guide > summary::-webkit-details-marker,
+.tg-section-heading .section-guide > summary::-webkit-details-marker { display: none; }
+section.card > .field-header > .section-guide .section-guide-panel {
+  position: absolute !important; top: calc(100% + 7px) !important;
+  left: 0 !important; right: auto !important;
+  width: min(100%, 680px) !important; max-width: 100% !important;
+  max-height: min(58vh, 430px) !important; overflow: auto !important;
+  box-sizing: border-box !important; padding: 12px 14px !important;
+  border: 1px solid var(--border, #344b48) !important; border-radius: 10px !important;
+  background: var(--card-bg, #101817) !important; color: var(--text, #d5e3de) !important;
+  box-shadow: 0 12px 28px rgba(0,0,0,.35) !important; z-index: 90 !important;
+}
+section.card > .field-header > .section-guide .section-guide-item + .section-guide-item {
+  margin-top: 9px !important; padding-top: 8px !important;
+  border-top: 1px solid rgba(120,155,146,.2) !important;
+}
+html[data-theme="dark"] section.card > .field-header > .section-guide .section-guide-panel {
+  background: linear-gradient(145deg, #111b1a, #090d10 90%) !important;
+  border-color: #35534c !important; color: #d5e3de !important;
+  box-shadow: 0 14px 34px rgba(0,0,0,.78), 0 0 14px rgba(28,145,123,.08) !important;
+}
+html[data-theme="light"] section.card > .field-header > .section-guide .section-guide-panel {
+  background: #fff !important; border-color: #d3e0dc !important;
+  color: #263b35 !important; box-shadow: 0 12px 28px rgba(20,45,38,.16) !important;
 }
 
-/* Status indicators sit on the calculator subtitle line, not the product-name line. */
-header .header-subtitle-row {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 8px !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  margin-top: 2px !important;
+/* TG custom heading uses the same title/help stack and right-hand pill. */
+.tg-section-heading {
+  position: relative !important; display: grid !important;
+  grid-template-columns: minmax(0,1fr) auto !important;
+  align-items: center !important; gap: 10px 14px !important;
 }
-header .header-subtitle-row .subtitle { flex: 0 1 auto !important; min-width: 0 !important; }
-header .header-subtitle-row #swStatus {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: flex-end !important;
-  gap: 5px !important;
-  flex: 0 0 auto !important;
-  margin: 0 0 0 auto !important;
+.tg-section-heading > div:first-child {
+  grid-column: 1 !important; grid-row: 1 !important; min-width: 0 !important;
+  display: flex !important; flex-direction: column !important;
+  align-items: flex-start !important; gap: 3px !important;
 }
-header .header-brand-row #swStatus { display: none !important; }
+.tg-section-heading > .pt-pill {
+  grid-column: 2 !important; grid-row: 1 !important;
+  align-self: center !important; margin: 0 !important;
+}
+.tg-section-heading .section-guide { position: relative !important; display: block !important; width: max-content !important; max-width: 100% !important; margin: 0 !important; }
+.tg-section-heading .section-guide .section-guide-panel {
+  position: absolute !important; top: calc(100% + 7px) !important;
+  left: 0 !important; right: auto !important;
+  width: min(680px, calc(100vw - 48px)) !important; max-width: calc(100vw - 48px) !important;
+  max-height: min(58vh, 430px) !important; overflow: auto !important;
+  box-sizing: border-box !important; padding: 12px 14px !important;
+  border: 1px solid var(--border, #344b48) !important; border-radius: 10px !important;
+  background: var(--card-bg, #101817) !important; box-shadow: 0 12px 28px rgba(0,0,0,.35) !important;
+  z-index: 90 !important;
+}
+html[data-theme="dark"] .tg-section-heading .section-guide .section-guide-panel {
+  background: linear-gradient(145deg, #111b1a, #090d10 90%) !important; border-color: #35534c !important; color: #d5e3de !important;
+}
+html[data-theme="light"] .tg-section-heading .section-guide .section-guide-panel {
+  background: #fff !important; border-color: #d3e0dc !important; color: #263b35 !important;
+}
+
+/* One-line product identity: app name, calculator descriptor and status. */
+header .header-brand { width: 100% !important; min-width: 0 !important; }
+header .header-brand-row {
+  display: flex !important; align-items: center !important; flex-wrap: nowrap !important;
+  gap: 9px !important; width: 100% !important; min-width: 0 !important;
+}
+header .header-brand-row h1 { flex: 0 0 auto !important; margin: 0 !important; white-space: nowrap !important; }
+header .header-brand-row .subtitle {
+  display: inline-block !important; flex: 0 1 auto !important; min-width: 0 !important;
+  margin: 0 !important; font-size: .82rem !important; line-height: 1.15 !important; white-space: nowrap !important;
+}
+header .header-brand-row #swStatus {
+  display: inline-flex !important; flex: 0 0 auto !important; align-items: center !important;
+  gap: 5px !important; margin: 0 0 0 auto !important;
+}
+header .header-subtitle-row { display: none !important; }
 @media (max-width: 600px) {
-  header .header-subtitle-row { gap: 5px !important; }
-  header .header-subtitle-row #swStatus { gap: 3px !important; }
-  header .header-subtitle-row .status-chip { min-height: 20px !important; font-size: .53rem !important; padding: 3px 5px !important; }
+  header .header-brand-row { gap: 6px !important; }
+  header .header-brand-row h1 { font-size: 1.02rem !important; }
+  header .header-brand-row .subtitle { font-size: .67rem !important; }
+  header .header-brand-row .status-chip { min-height: 18px !important; padding: 2px 4px !important; font-size: .48rem !important; }
 }
-@media (max-width: 360px) {
-  header .header-subtitle-row .status-chip { font-size: .48rem !important; padding-inline: 4px !important; }
+@media (max-width: 390px) {
+  header .header-brand-row { flex-wrap: wrap !important; row-gap: 3px !important; }
+  header .header-brand-row #swStatus { margin-left: 0 !important; }
+}
+@media (max-width: 767px) {
+  section.card > .field-header { column-gap: 7px !important; }
+  section.card > .field-header > .pt-pill,
+  section.card > .field-header > .fh-header-actions { max-width: 48vw !important; }
+  .tg-section-heading { gap: 7px !important; }
+  .tg-section-heading > .pt-pill { max-width: 42vw !important; }
 }
