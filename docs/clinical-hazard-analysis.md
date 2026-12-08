@@ -148,3 +148,32 @@ This is a preliminary qualitative hazard record, not a formal risk score or a de
 **Verification gap:** Existing regression coverage asserts the Trolate 100 mg pregnancy/lactation wording. No dedicated test was identified for the general statin reproductive-safety reminder, a reproductive-status state, other non-statin therapies or severe-TG pregnancy handling.
 
 This is a preliminary qualitative hazard record, not a formal risk score or a determination that residual risk is acceptable.
+
+
+## Audit finding — CLN-ELDERLY-001 lipid management in older adults (>75 years)
+
+**Finding:** The application accepts exact ages 18–120 for demographics and Cockcroft–Gault, while SG-FRS is correctly limited to ages 20–79. The age-specific SG-FRS note states that direct evidence for intensive primary-prevention lipid lowering after age 75 without ASCVD is limited and advises individualisation based on frailty, life expectancy and preferences. However, this note is placed inside the SG-FRS risk-score section. That section is hidden for higher-risk condition pathways (ASCVD, FH, DM and CKD), even though ACE Recommendation 2's older-adult considerations apply to lipid-management decisions generally, not only to SG-FRS primary prevention.
+
+**Potential hazard / limitation:** A clinician using an ASCVD/FH/DM/CKD pathway for a patient aged >75 may not see the app's only explicit age-related reminder. The generic follow-up note mentions renal function, myopathy risks and drug interactions, but the app does not capture frailty, functional status, life expectancy, multimorbidity, polypharmacy or patient preferences as structured considerations. It also does not provide a distinct older-adult review prompt for statin initiation versus continuation. This is a workflow/safeguard and verification gap, not evidence that the app automatically prescribes intensive treatment or that age alone is used as an indication.
+
+**Source reconciliation:** Current ACE ACG, *Lipid management: focus on cardiovascular risk*, Recommendation 2 (web version last updated 4 August 2026), says poor functional status or short life expectancy can make pill burden and competing goals relevant to starting pharmacotherapy. It states that age >75 alone is not a contraindication to statin use, but potential benefit, adverse effects, renal/hepatic impairment, drug interactions, patient preference and functional status should be considered. In its high-10-year-risk discussion, ACE separately notes that direct evidence for intensive lipid lowering is lacking in patients >75 without ASCVD and highlights frailty, polypharmacy and life expectancy. [ACE ACG](https://www.ace-hta.gov.sg/healthcare-professionals/acg/lipids-title-test/), accessed 8 December 2026.
+
+**Older national guidance:** MOH *Lipids Clinical Practice Guidelines* 2/2016, Recommendations 56–58 (pp.55–56), also advises individualising treatment initiation after age 75, considering lower starting doses/titration and avoiding automatic reduction of a well-tolerated statin solely because a patient crosses age 75. This is historical guidance and should not be substituted for the current ACE ACG without source-owner review. [MOH Lipids CPG 2/2016](https://www.moh.gov.sg/docs/librariesprovider4/guidelines/moh-lipids-cpg---booklet.pdf), accessed 8 December 2026.
+
+**Implementation inspected**
+- `index.html:132–135`: exact age input accepts 18–120; the helper says SG-FRS bands are assigned only from 20–79.
+- `index.html:302–322`: SG-FRS primary-prevention section contains bands through 75–79 and a note about limited intensive primary-prevention evidence >75 without ASCVD, frailty, life expectancy and preferences.
+- `src/sg-frs-calculator.js:102–105`: age-band resolver returns no SG-FRS band outside 20–79.
+- `index.html:1515–1527` and the progressive-disclosure logic: SG-FRS is not applicable in ASCVD/FH/DM/CKD pathways; `index.html:1569–1570` hides the SG-FRS banner and grid when not applicable. Consequently, the age-related note in the SG-FRS card is not shown for those condition-specific pathways.
+- `index.html:2611–2617`: SG-FRS >20% primary-prevention pathway displays “Consider Intensive Lipid Lowering” and “Consider high-intensity or maximally-tolerated statin ± ezetimibe”. The age-specific note remains in the score card for ages 76–79, but is not repeated in the generated treatment recommendation.
+- `index.html:2736`: generic follow-up/safety note covers renal function, myopathy risks and interactions but does not name frailty, functional status, life expectancy, multimorbidity, polypharmacy or patient preferences.
+- The shared age also feeds Cockcroft–Gault; this is a separate renal-dose calculation and does not provide an older-adult benefit-risk assessment.
+
+**Verification reviewed**
+- `tests/regression.test.mjs:795–809` verifies age-to-band mapping, including 75→band 9, 79→band 9 and 80→no band. Earlier helper tests also cover 75, 79 and 80.
+- Tests verify exact-age synchronization and SG-FRS scoring boundaries, but no dedicated scenario asserts that the >75 primary-prevention caution accompanies a >20% risk recommendation, that an older-adult prompt remains visible in ASCVD/FH/DM/CKD pathways, or that initiation and continuation considerations are clearly distinguished.
+- No dedicated age >75 functional-status/frailty/life-expectancy/polypharmacy workflow or summary test was identified.
+
+**Disposition:** No incorrect age boundary or confirmed clinical-rule mismatch was identified. Record a confirmed visibility/workflow gap and a targeted verification gap. No application code, risk-score coefficient, LDL-C target, statin intensity, treatment recommendation or test was changed. Before implementation, obtain independent Singapore lipid/geriatric/primary-care/pharmacy review to agree the content and placement of a concise older-adult decision prompt, including initiation versus continuation, and test visibility across both SG-FRS and condition-specific pathways. This audit is not clinical validation or sign-off.
+
+This is a preliminary qualitative hazard record, not a formal risk score or a determination that residual risk is acceptable.
