@@ -7,7 +7,7 @@ const context = await browser.newContext({ serviceWorkers: "block" });
 
 
 function rgbChannels(value) {
-  const match = value.match(/rgba?\\((\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)/i);
+  const match = value.match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
   assert.ok(match, "Expected a computed RGB color, received: " + value);
   return match.slice(1, 4).map(Number);
 }
