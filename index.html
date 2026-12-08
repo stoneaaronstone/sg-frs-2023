@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v1.9.4: pending-first LDL recommendation and Step 6 priority for shared CrCl. -->
+<!-- v2.0.0 release baseline: modular clinical decision support, workflow safeguards and responsive interface. -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=1.9.11" sizes="any" />
-  <link rel="icon" type="image/png" sizes="48x48" href="./favicon-48.png?v=1.9.11" />
-  <link rel="icon" href="./favicon.ico?v=1.9.11" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2.0.0" sizes="any" />
+  <link rel="icon" type="image/png" sizes="48x48" href="./favicon-48.png?v=2.0.0" />
+  <link rel="icon" href="./favicon.ico?v=2.0.0" sizes="any" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SG-FRS 2023" />
   <title>SG-FRS-2023 Calculator | Singapore Cardiovascular Risk &amp; Lipid Management</title>
@@ -20,14 +20,14 @@
   <meta property="og:description" content="Free independent SG-FRS-2023 cardiovascular risk calculator with ACE lipid management guidance, familial hypercholesterolaemia (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance and statin-specific renal dosing guidance." />
   <meta property="og:url" content="https://stoneaaronstone.github.io/sg-frs-2023/" />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="https://stoneaaronstone.github.io/sg-frs-2023/social-preview.png?v=1.9.11" />
-  <meta property="og:image:secure_url" content="https://stoneaaronstone.github.io/sg-frs-2023/social-preview.png?v=1.9.11" />
+  <meta property="og:image" content="https://stoneaaronstone.github.io/sg-frs-2023/social-preview.png?v=2.0.0" />
+  <meta property="og:image:secure_url" content="https://stoneaaronstone.github.io/sg-frs-2023/social-preview.png?v=2.0.0" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:site_name" content="SG-FRS-2023 Clinical Calculator" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://stoneaaronstone.github.io/sg-frs-2023/social-preview.png?v=1.9.11" />
+  <meta name="twitter:image" content="https://stoneaaronstone.github.io/sg-frs-2023/social-preview.png?v=2.0.0" />
   <meta name="twitter:title" content="SG-FRS-2023 Calculator | Singapore Cardiovascular Risk &amp; Lipid Management" />
   <meta name="twitter:description" content="Free independent SG-FRS-2023 cardiovascular risk calculator with ACE lipid management guidance, familial hypercholesterolaemia (FH/DLCN) assessment, Cockcroft–Gault creatinine clearance and statin-specific renal dosing guidance." />
   <script type="application/ld+json">
@@ -42,7 +42,7 @@
     "description": "Free independent web-based clinical calculator and reference toolkit for Singapore Framingham Risk Score 2023 (SG-FRS-2023) 10-year cardiovascular risk estimation, ACE lipid management guidance, familial hypercholesterolaemia assessment, statin treatment optimisation, and triglyceride / fenofibrate renal-dose decision support."
   }
   </script>
-  <link rel="manifest" href="./manifest.json?v=1.9.11" />
+  <link rel="manifest" href="./manifest.json?v=2.0.0" />
   <script src="./src/theme-appearance.js"></script>
   <script src="./src/clinical-number-formatting.js"></script>
   <script src="./src/clinical-summary.js"></script>
@@ -72,7 +72,7 @@
       if (themeMeta) themeMeta.setAttribute("content", resolved === "dark" ? "#0b1220" : "#0f172a");
     })();
   </script>
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1.9.11" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2.0.0" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -83,7 +83,7 @@
   <div class="header-top">
     <div class="header-brand">
       <div class="header-brand-row">
-        <h1>SG-FRS-2023 <span class="version-pill">v1.9.4</span></h1>
+        <h1>SG-FRS-2023 <span class="version-pill">v2.0.0</span></h1>
       </div>
       <div class="header-meta-row">
         <span class="subtitle">Cardiovascular Risk Calculator</span>
@@ -714,7 +714,7 @@
       <p><strong>Disclaimer:</strong> Independent, unofficial clinical decision-support tool. It does not replace clinical judgement, secondary-cause evaluation, full drug-interaction screening, current Singapore product information or local formulary checks. Confirm indication, patient factors, contraindications and monitoring before prescribing. Do not enter patient identifiers.</p>
       <p><strong>Interaction checker limitation:</strong> The interaction panel covers selected ACE-listed interactions only. Reconcile the full medication list and check a comprehensive interaction resource; medicines not listed may still interact. It is not a medication-reconciliation attestation or prescribing gate.</p>
       <p><strong>Browser compatibility:</strong> Safari 14+ (iOS/iPadOS 14+), Chrome 67+, Edge 79+, or Firefox 68+. Older browsers may not support the exact-decimal Cockcroft–Gault calculation.</p>
-      <p>App v1.9.4 · Do not enter patient-identifiable information.</p>
+      <p>App v2.0.0 · Do not enter patient-identifiable information.</p>
       <button type="button" class="install-footer-link" id="showInstallHelpBtn" style="display:none;">Install this app</button>
     </div>
   </details>
@@ -788,7 +788,7 @@
     new ResizeObserver(syncStickyHeaderOffset).observe(stickyHeader);
   }
 
-  const APP_VERSION = "v1.9.4";
+  const APP_VERSION = "v2.0.0";
 
   (function initialiseThemeControl() {
     const root = document.documentElement;
@@ -3964,6 +3964,41 @@
       card.scrollIntoView({ behavior: "smooth", block: "center" });
     });
   })();
+
+
+  // Add an explicit, keyboard-accessible dismiss control to each guidance popover.
+  document.querySelectorAll(".section-guide-panel").forEach((panel) => {
+    if (panel.querySelector(".section-guide-close")) return;
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "section-guide-close";
+    closeBtn.setAttribute("aria-label", "Close guidance");
+    closeBtn.textContent = "×";
+    panel.prepend(closeBtn);
+  });
+
+  // Delegate close actions so dynamically added guidance panels behave identically.
+  document.addEventListener("click", (e) => {
+    const closeBtn = e.target.closest(".section-guide-close");
+    if (!closeBtn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const details = closeBtn.closest("details.section-guide");
+    if (details) {
+      details.open = false;
+      details.querySelector("summary")?.focus();
+    }
+  });
+
+  // Escape dismisses an open guidance popover when focus is within it.
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const details = e.target.closest?.("details.section-guide[open]");
+    if (!details) return;
+    e.preventDefault();
+    details.open = false;
+    details.querySelector("summary")?.focus();
+  });
 
   calculateCockcroftGault();
   render();

@@ -3,14 +3,14 @@
 **Document ID:** REL-CTRL-001  
 **Document version:** 1.1  
 **Owner:** Project maintainer  
-**Last reviewed:** 8 December 2026  
+**Last reviewed:** 9 December 2026  
 **Status:** current maintainer-authored process; independent quality-system approval not established
 
 ## 1. Versioning and configuration identity
 
-The published application release remains **v1.9.4**. Post-release maintenance commits do not change the release tag. Do not create or imply a new release version unless publication is explicitly approved.
+The v2.0.0 release candidate is prepared on `release/v2.0.0` from the latest `main` on 9 December 2026. It remains unpublished until the maintainer reviews and merges the release PR, creates the `v2.0.0` Git tag/GitHub Release, and approves deployment. The previous published release history remains unchanged until that publication event.
 
-The current documented maintenance baseline is `fbfaea8712015c753ee1fd0d61d8fe51c38594f2`. Its automated verification and Pages deployment evidence is recorded in [validation](./validation.md).
+The candidate base commit is `7ad0a3d8e546b487783297163a9feaafa605fae4`. Candidate verification evidence must be recorded against the final release branch commit in [validation](./validation.md).
 
 A release tag, a maintenance branch, a pull-request merge and a successful deployment are distinct configuration events. Records must identify which event occurred. Do not describe a maintenance commit as a new published release.
 
@@ -75,4 +75,4 @@ Review new issues, source changes, dependency alerts and hosting/PWA behaviour p
 
 ## 7. Current baseline and limitations
 
-The published release remains v1.9.4. The current maintenance baseline and its exact automated evidence are documented in [validation](./validation.md). Independent clinical and pharmacist sign-off, formal risk acceptance, HSA classification determination and WCAG conformance certification are not established. This process document does not establish a certified quality-management system.
+The v2.0.0 release remains a candidate until maintainer publication. The exact candidate baseline and automated evidence are documented in [validation](./validation.md). Independent clinical and pharmacist sign-off, formal risk acceptance, HSA classification determination and WCAG conformance certification are not established. This process document does not establish a certified quality-management system.

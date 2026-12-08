@@ -2,7 +2,7 @@
 
 **Document version:** 1.1  
 **Document owner:** Project maintainer  
-**Last reviewed:** 8 December 2026  
+**Last reviewed:** 9 December 2026  
 
 **Status:** implementation-derived catalogue; test inventory changes with the repository  
 **Runner:** Node.js 24, Playwright/Chromium and axe-core through GitHub Actions
@@ -27,6 +27,8 @@ This catalogue explains the responsibility of each test suite and how it contrib
 | `tests/browser-smoke.mjs` | Integrated browser workflow | Initial state, validation, selected CKD medication workflow, unassessed CrCl caveat, QR dialog, pathway precedence and runtime errors |
 | `tests/accessibility-audit.mjs` | Automated accessibility scan | axe-core evaluation of selected rendered application states |
 | `tests/issue-template.test.mjs` | Repository feedback-form contract | GitHub issue form description constraints |
+
+| `tests/header-layout.mjs` | Responsive header/layout regression | Desktop/tablet/mobile viewport layout and header geometry; candidate CI evidence must be checked for the exact commit |
 
 ## 3. Coverage interpretation
 
@@ -56,7 +58,11 @@ node --test tests/*.test.mjs
 
 The GitHub Actions regression workflow also runs Chromium smoke and the axe-core scan. Inspect workflow logs for the exact commit. The deployment workflow separately runs the Node suite before packaging the static site.
 
-## 6. Evidence gaps
+## 6. v2.0.0 candidate verification scope
+
+The release candidate verification set includes `node --test tests/*.test.mjs`, `node tests/header-layout.mjs`, `node tests/browser-smoke.mjs` and `node tests/accessibility-audit.mjs`. The GitHub Actions workflow may run some of these as sequential steps within the Chromium job. Record each result from the candidate commit; do not infer a pass from a prior run or from a pending job.
+
+## 7. Evidence gaps
 
 The repository currently has broad automated regression coverage, but the following remain distinct work:
 
@@ -67,3 +73,10 @@ The repository currently has broad automated regression coverage, but the follow
 - structured manual desktop/mobile/PWA acceptance;
 - independent medication review;
 - manual keyboard and assistive-technology acceptance.
+
+
+### Guidance disclosure dismissal coverage
+
+`tests/browser-smoke.mjs` verifies that each `.section-guide-panel` receives one `.section-guide-close` control, that activating the control closes its containing guidance disclosure, and that focus returns to the disclosure's `summary`. It also verifies that pressing `Escape` while focus is inside an open `details.section-guide` closes the disclosure and restores focus to the summary.
+
+`tests/accessibility-audit.mjs` includes the rendered guidance close controls in its selected accessibility checks. These are targeted automated assertions; they do not replace manual keyboard, screen-reader, mobile/iPad touch-target and zoom/reflow testing.

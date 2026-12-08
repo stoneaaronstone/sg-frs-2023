@@ -1,11 +1,11 @@
 # Application architecture
 
-**Document version:** 1.0  
+**Document version:** 2.0.0  
 **Document owner:** Project maintainer  
-**Last reviewed:** 7 December 2026  
+**Last reviewed:** 9 December 2026  
 
 **Application:** SG-FRS-2023 Calculator & ACE Lipid Guide  
-**Published application release:** v1.9.4  
+**Release candidate:** v2.0.0 (9 December 2026; pending publication)  
 **Runtime model:** static browser application / Progressive Web App  
 **Architecture status:** implementation-derived description; review against code whenever the module graph changes
 
@@ -45,6 +45,8 @@ The application does not intentionally send clinical inputs or calculated recomm
 
 ## 4. Module responsibility catalogue
 
+The current repository contains 31 active local JavaScript modules under `src/`: `ace-lipid-targets.js`, `clinical-message-text.js`, `clinical-number-formatting.js`, `clinical-summary.js`, `cockcroft-gault.js`, `crcl-context-resolver.js`, `crcl-state-transitions.js`, `current-statin-dose-options.js`, `dialysis-ckd-state.js`, `dlcn.js`, `dm-risk-factor-state.js`, `exclusion-status-resolver.js`, `fh-assessment-state.js`, `fh-disclosure-state.js`, `ldl-fh-alert-resolver.js`, `ldl-workflow-view-model.js`, `lipid-pathway-resolver.js`, `pitavastatin-renal.js`, `progressive-disclosure-view-model.js`, `proposed-statin-dose-options.js`, `rosuvastatin-renal.js`, `selected-treatment-summary.js`, `sg-frs-applicability-resolver.js`, `sg-frs-calculator.js`, `statin-intensity.js`, `statin-interactions.js`, `statin-renal-dose-selector.js`, `theme-appearance.js`, `treatment-proposal-state.js`, `triglyceride-assessment.js` and `triglyceride-decision-router.js`.
+
 The extracted modules are deliberately narrow. Their current responsibilities are summarised below; implementation remains authoritative.
 
 | Module group | Current files |
@@ -81,7 +83,7 @@ These are selected software invariants, not a complete formal state-machine spec
 
 ## 7. PWA and cache lifecycle
 
-The service-worker cache generation in the current implementation is `sg-frs-2023-v73`.
+The v2.0.0 candidate service-worker cache generation is `sg-frs-2023-v102`.
 
 - Required local JavaScript and stylesheet assets must cache successfully before installation completes.
 - Optional artwork does not block installation.

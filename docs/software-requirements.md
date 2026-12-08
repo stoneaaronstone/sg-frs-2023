@@ -2,10 +2,10 @@
 
 **Document version:** 1.0  
 **Document owner:** Project maintainer  
-**Last reviewed:** 7 December 2026  
+**Last reviewed:** 9 December 2026  
 
 **Project:** SG-FRS-2023 Calculator & ACE Lipid Guide  
-**Application release:** v1.9.4  
+**Release candidate:** v2.0.0 (9 December 2026; pending publication)  
 **Status:** Provisional requirements baseline derived from current implementation and project scope  
 **Applies to:** static browser application in this repository
 
@@ -68,12 +68,22 @@ The identifiers below are stable documentation identifiers. They are not yet for
 - CrCl and eGFR are not interchangeable.
 - Dose options are prompts for clinician review, not prescriptions.
 
-## 6. Requirements traceability and acceptance
+## 6. Responsive and state-routing requirements added for v2.0.0 candidate
+
+| ID | Requirement | Implementation boundary | Verification |
+|---|---|---|---|
+| NFR-009 | The interface shall reflow between compact mobile and wider tablet/desktop layouts, retaining usable controls at supported zoom levels and short viewport heights. | `styles.css`, header layout logic in `index.html` | `tests/header-layout.mjs`, Chromium smoke; manual zoom/device acceptance remains separate |
+| NFR-010 | Hidden or inapplicable workflow content shall not remain visibly exposed because of conflicting author CSS. | `[hidden]` handling in `styles.css` and state/rendering logic | Static accessibility/regression assertions and browser state checks |
+| SFR-016 | Selecting DM-specific risk factors shall synchronize the DM exclusion and associated FH-risk status according to the explicit ownership transition; manual DM selections must not be silently cleared. | `src/dm-risk-factor-state.js` and `index.html` | Unit/regression and Chromium state-transition tests |
+| SFR-017 | Dialysis-dependent CKD selection shall synchronize CKD state and prevent assignment to non-dialysis CrCl bands. | `src/dialysis-ckd-state.js`, CrCl context/resolver modules and `index.html` | Focused unit/regression and browser pathway tests |
+| SFR-018 | A clinician-confirmed FH state shall suppress redundant DLCN diagnostic scoring while preserving applicable FH lipid-target stratification. | FH assessment/disclosure and lipid pathway modules | Regression and browser FH workflow tests |
+
+## 7. Requirements traceability and acceptance
 
 The [clinical rule traceability matrix](clinical-rule-traceability.md) links selected clinical requirements to sources, code and tests. The [software verification plan](software-verification-plan.md) defines verification methods.
 
 A requirement is not considered independently clinically accepted merely because its corresponding automated test passes. Any future formal acceptance record must identify reviewer, role, date, exact commit, source version, scenario and disposition.
 
-## 7. Change history
+## 8. Change history
 
 This is the initial documented requirements baseline. It must be reconciled against future source-code and workflow changes. Changes to clinical meaning require source review and clinical-impact assessment, not just a requirements-text edit.

@@ -1,5 +1,7 @@
 # Clinical workflow reference
 
+**Release candidate baseline:** v2.0.0 (9 December 2026; pending publication)
+
 This document summarises selected application routing and important clinical distinctions. The current primary-source register is [SOURCES.md](../SOURCES.md). Always consult the live ACE guideline and exact Singapore product information before clinical use.
 
 ## Pathway precedence
@@ -43,6 +45,22 @@ ACE uses TG >4.5 mmol/L as a threshold to consider fibrate therapy after assessm
 
 Fenofibrate information is formulation- and product-specific. The cited NDF product information lists severe chronic kidney disease as a contraindication for the relevant products; it should not be paraphrased as though every insert explicitly names dialysis as a contraindication. Dialysis-dependent patients require individual renal/lipid specialist assessment. Check the exact product insert.
 
+## v2.0.0 state-routing clarifications
+
+- **Clinician-confirmed FH:** `#exclFh` represents a clinician-recorded FH exclusion/pathway state. When FH is confirmed, the application suppresses redundant DLCN diagnostic scoring while retaining FH-related LDL-C target stratification where applicable. A calculated DLCN category, pending assessment and clinician-confirmed diagnosis remain distinct concepts.
+- **DM-specific risk factors:** selecting `#dmAdditionalRisk` synchronizes the DM exclusion `#exclDm` and the associated FH-risk DM field. The state transition tracks whether DM was automatically selected by this control so clearing it does not erase a separately/manual-selected DM state. The relevant pure transition is in `src/dm-risk-factor-state.js`.
+- **Dialysis-dependent CKD:** selecting `#ckdDialysis` synchronizes CKD state and invalidates non-dialysis CrCl bands. Dialysis-dependent status is not treated as an ordinary non-dialysis CrCl category; see `src/dialysis-ckd-state.js` and the CrCl context modules.
+- **Disclosure:** inapplicable or collapsed content must remain hidden in the rendered UI; CSS must not override the semantic `[hidden]` state. Automated assertions cover selected states only.
+
+These are implementation descriptions, not independent clinical approval of the pathways. See [clinical rule traceability](./clinical-rule-traceability.md) and [validation](./validation.md).
+
 ## Clinical responsibility
 
 The calculator is a structured reference aid, not an autonomous decision-maker or comprehensive interaction checker. Confirm clinical data, current medicines, contraindications, patient preferences and current Singapore guidance before acting.
+
+
+## Guidance panel interaction
+
+Guidance content is presented in native `details.section-guide` disclosures. When a disclosure is expanded, its `.section-guide-panel` receives a `×` close button with the accessible name **“Close guidance”**. Selecting it closes the containing disclosure and returns focus to its `summary`. Pressing `Escape` while focus is within an open guidance disclosure performs the same close-and-focus-restoration behaviour.
+
+This is a presentation and keyboard/touch usability enhancement only. It does not change clinical calculations, pathway precedence, entered patient data or the content of the guidance. The behaviour is covered by the Chromium browser smoke test; manual testing on supported mobile and assistive-technology combinations remains necessary.

@@ -509,7 +509,53 @@ async function exerciseRosuvastatinCrClLiveRevalidation() {
   }
 }
 
+
+async function exerciseSectionGuideDismissal() {
+  const page = await context.newPage({ viewport: { width: 390, height: 844 } });
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+
+  try {
+    await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "load" });
+    await page.waitForFunction(() => Boolean(document.querySelector(".section-guide-panel .section-guide-close")));
+
+    const panels = page.locator(".section-guide-panel");
+    const panelCount = await panels.count();
+    assert.ok(panelCount > 0, "application should contain section guidance panels");
+    assert.equal(await page.locator(".section-guide-panel .section-guide-close").count(), panelCount,
+      "every guidance panel should receive exactly one close button");
+
+    const firstDetails = page.locator("details.section-guide").first();
+    const firstSummary = firstDetails.locator(":scope > summary");
+    const closeButton = firstDetails.locator(".section-guide-close");
+    await firstDetails.locator(":scope > summary").click();
+    assert.equal(await firstDetails.evaluate((details) => details.open), true,
+      "guidance details should open from its summary");
+    assert.equal(await closeButton.getAttribute("aria-label"), "Close guidance");
+    const tapTarget = await closeButton.boundingBox();
+    assert.ok(tapTarget && tapTarget.width >= 32 && tapTarget.height >= 32,
+      "guidance close button should provide a minimum 32 by 32 CSS-pixel tap target");
+    await closeButton.click();
+    assert.equal(await firstDetails.evaluate((details) => details.open), false,
+      "close button should collapse its guidance details");
+    assert.equal(await firstSummary.evaluate((summary) => document.activeElement === summary), true,
+      "close button should return focus to its summary");
+
+    await firstSummary.click();
+    await closeButton.focus();
+    await page.keyboard.press("Escape");
+    assert.equal(await firstDetails.evaluate((details) => details.open), false,
+      "Escape should collapse an open guidance panel when focus is inside it");
+    assert.equal(await firstSummary.evaluate((summary) => document.activeElement === summary), true,
+      "Escape should return focus to the guidance summary");
+    assert.deepEqual(pageErrors, [], "guidance dismissal interactions should not throw JavaScript errors");
+  } finally {
+    await page.close();
+  }
+}
+
 try {
+  await exerciseSectionGuideDismissal();
   await exercisePage("/index.html", false);
   await exercisePage("/preview/v1.9.4/index.html", true);
   await exerciseDmRiskFactorAutoSelection();

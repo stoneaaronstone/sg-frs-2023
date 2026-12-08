@@ -2,6 +2,29 @@
 
 This record distinguishes published application releases from post-release maintenance. A merged maintenance change does not create a new release unless a release is explicitly versioned and published.
 
+## v2.0.0 — 9 December 2026 (release candidate; pending publication)
+
+Prepared on `release/v2.0.0` from `main` after PR #138 was merged. This section records the proposed release scope; the application is not published under the v2.0.0 tag until the maintainer approves and publishes the GitHub Release.
+
+See [v2.0.0 release notes](./docs/release-notes-v2.0.0.md). The intended GitHub Release tag is [`v2.0.0`](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v2.0.0) (not yet created).
+
+### Responsive interface and visual architecture
+
+- Reworked responsive header and toolbar hierarchy, compact mobile presentation, risk/LDL target summary separation, reading-column width, card alignment and theme parity.
+- Added viewport-height-aware sticky-header behaviour and maintained responsive reflow/zoom safeguards; exact browser/viewport acceptance remains dependent on candidate CI and manual review.
+
+### Clinical workflow and software architecture
+
+- Consolidated the modular clinical calculation, pathway, state-transition, view-model, medication-safety, summary and presentation-preference layer under `src/`, while retaining DOM composition and orchestration in `index.html`.
+- Included clinician-confirmed FH and DLCN workflow separation, DM-specific risk-factor auto-activation and FH-risk synchronization, dialysis-dependent CKD synchronization, renal context safeguards and treatment-state protections represented by the current implementation.
+- Preserved the existing clinical scoring formulas and stable DOM integration contracts in this release preparation; this statement is subject to final diff review and automated regression evidence.
+
+### PWA, verification and governance
+
+- Updated application metadata and service-worker cache generation to v2.0.0 / cache v102, with required local app-shell modules represented in the precache manifest.
+- Updated release, requirements, architecture, traceability, hazard, risk, security, privacy and verification documentation to the v2.0.0 candidate baseline.
+- Automated verification results are recorded only after candidate workflows complete. No independent clinical validation, pharmacist sign-off, regulatory approval, medical-device certification, penetration-test certification or WCAG conformance is claimed.
+
 ## Unreleased maintenance after v1.9.4
 
 The following maintenance work is merged into `main` after publication of v1.9.4. The application release tag remains v1.9.4.

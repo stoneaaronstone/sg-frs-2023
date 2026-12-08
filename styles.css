@@ -1248,6 +1248,11 @@ html[data-theme="dark"] .seg-group{
   color: #0f766e;
   box-shadow: 0 2px 5px rgba(15, 35, 55, .12), 0 1px 2px rgba(15, 35, 55, .08);
 }
+/* Disabled segmented choices remain readable against their muted track. */
+.seg-group .seg-btn:disabled{
+  color: #334155;
+  -webkit-text-fill-color: #334155;
+}
 
 html[data-theme="dark"] .seg-group .seg-btn.active{
   border: 1px solid #5bd0bd !important;
@@ -2925,6 +2930,30 @@ html[data-theme="light"] .seg-group .seg-btn.active {
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
 }
 
+/* Give every unselected light-theme segmented choice its own opaque surface.
+   This avoids low-contrast compositing against the segmented-control track. */
+html[data-theme="light"] .seg-group .seg-btn:not(.active) {
+  -webkit-appearance: none;
+  appearance: none;
+  opacity: 1;
+  filter: none;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #1e293b;
+  -webkit-text-fill-color: #1e293b;
+}
+
+/* Keep disabled light-theme segmented choices readable even when native
+   disabled-button rendering would otherwise wash out their text and surface. */
+html[data-theme="light"] .seg-group .seg-btn:disabled{
+  opacity: 1 !important;
+  filter: none !important;
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+}
+
 select,
 input[type="number"],
 input[type="text"] {
@@ -3024,3 +3053,104 @@ input[type="number"]:focus-visible {
     height: 40px !important;
   }
 }
+
+
+/* Light mode install card: match elevated clinical card palette */
+html[data-theme="light"] .install-card {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 16px !important;
+  color: var(--text) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02) !important;
+}
+html[data-theme="light"] .install-card .install-copy {
+  color: var(--muted) !important;
+}
+html[data-theme="light"] .install-card .install-copy strong {
+  color: var(--primary) !important;
+}
+html[data-theme="light"] .install-card .install-btn {
+  background: var(--accent) !important;
+  border: 1px solid var(--accent) !important;
+  color: #ffffff !important;
+}
+html[data-theme="light"] .install-card .install-dismiss {
+  background: var(--surface-2) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text) !important;
+}
+html[data-theme="light"] .install-card .install-instructions {
+  border-top-color: var(--border) !important;
+  color: var(--muted) !important;
+}
+
+/* Dark mode install card: match full AMOLED black/charcoal card palette */
+html[data-theme="dark"] .install-card {
+  background: linear-gradient(155deg, #0b1110 0%, #080c0c 58%, #09090f 100%) !important;
+  border: 1px solid #263431 !important;
+  border-radius: 16px !important;
+  color: #e8eded !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] .install-card .install-copy,
+html[data-theme="dark"] .install-card .install-copy strong {
+  color: #e8eded !important;
+}
+html[data-theme="dark"] .install-card .install-btn {
+  background: #55bbaa !important;
+  border: 1px solid #55bbaa !important;
+  color: #001b18 !important;
+}
+html[data-theme="dark"] .install-card .install-dismiss {
+  background: #121717 !important;
+  border: 1px solid #394342 !important;
+  color: #dce5e3 !important;
+}
+html[data-theme="dark"] .install-card .install-instructions {
+  border-top-color: #263431 !important;
+  color: #b4bfbe !important;
+}
+
+
+/* Dismiss control for expanded clinical guidance panels */
+.section-guide-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  flex: 0 0 32px;
+  box-sizing: border-box;
+  margin: 0 0 8px 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.section-guide-close:hover,
+.section-guide-close:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+html[data-theme="dark"] .section-guide-close {
+  background: #141c1a;
+  border-color: #2f423e;
+  color: #a9bab6;
+}
+html[data-theme="dark"] .section-guide-close:hover,
+html[data-theme="dark"] .section-guide-close:focus-visible {
+  border-color: #68cbbb;
+  color: #68cbbb;
+}
+
+
+
+
+

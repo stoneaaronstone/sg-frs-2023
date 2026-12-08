@@ -1,9 +1,11 @@
-# Clinical rule traceability matrix
+# Clinical rule traceability
 
-**Document version:** 1.7  
+**Release candidate baseline:** v2.0.0 (9 December 2026; pending publication)
+
+**Document version:** 2.0.0  
 **Document owner:** Project maintainer  
 **Audit date:** 8 December 2026  
-**Application release:** v1.9.4  
+**Release candidate:** v2.0.0 (9 December 2026; pending publication)  
 **Audit status:** Phase 1 source-to-code-to-test mapping completed for SG-FRS-2023 scoring, endpoint limitations, condition precedence, statin-intensity classification, DLCN scoring, clinician-confirmed FH state transitions, MOH GAC threshold handling, ASCVD subtype targets, primary-prevention/FH LDL-C targets, TG thresholds, fenofibrate renal/formulation safeguards, Cockcroft–Gault calculation, selected statin-specific renal pathways and ACE Table 3 statin-interaction coverage. Remaining clinical domains are not yet source-audited.
 
 ## 1. Evidence and status conventions
@@ -824,3 +826,15 @@ Confirmed hepatic safety workflow and verification gaps; no demonstrated prescri
 **Scope/result:** Reviewed the current snapshot construction in `index.html` against the 49-line template in `src/clinical-summary.js`, spanning patient inputs, calculated risk/pathway state, FH/DLCN, therapy, renal context, TG and safety notes. No additional confirmed output defect was established beyond the TG validation-state defect recorded in CLN-INPUT-001 and historical LDL-C validation-state defect recorded in CLN-SUMMARY-001.
 
 **Residual verification gap:** Existing tests cover builder formatting and selected fields but do not exhaustively exercise the end-to-end mapping from every live UI state/pathway transition into the copied summary. A future integration matrix should cover representative ASCVD, FH/DLCN, DM/CKD/dialysis, statin/ezetimibe, renal and TG pathways and transitions. No application code, clinical rules or tests changed in this review. Static inspection is not clinical validation or sign-off.
+
+
+## v2.0.0 candidate: workflow and UI state-transition traceability
+
+| Rule / requirement | Source-to-code mapping | Verification mapping | Evidence boundary |
+|---|---|---|---|
+| Clinician-confirmed FH suppresses redundant DLCN scoring while preserving FH LDL-C target stratification | `#exclFh`; `src/fh-assessment-state.js`, `src/fh-disclosure-state.js`, `src/lipid-pathway-resolver.js`, `src/ace-lipid-targets.js` and orchestration in `index.html` | `tests/regression.test.mjs` FH/DLCN/exclusion assertions and `tests/browser-smoke.mjs` FH-routing scenarios | Test assertions verify selected software states, not independent diagnosis validity |
+| DM-specific risk factors synchronize DM exclusion and FH-risk status; manual DM ownership is preserved | `#dmAdditionalRisk`, `#exclDm`, `#fhRiskDm`; `src/dm-risk-factor-state.js` and orchestration in `index.html` | `tests/regression.test.mjs` pure transition/DOM contracts and `tests/browser-smoke.mjs` auto-set, manual-retain and manual-clear scenarios | Does not independently validate ACE clinical thresholds or patient suitability |
+| Dialysis-dependent CKD synchronizes CKD and suppresses non-dialysis CrCl classification | `#ckdDialysis`, `#exclCkd`; `src/dialysis-ckd-state.js`, `src/crcl-context-resolver.js`, `src/crcl-state-transitions.js` and orchestration in `index.html` | `tests/regression.test.mjs` dialysis/CrCl state tests and `tests/browser-smoke.mjs` CKD/dialysis workflow scenarios | Requires independent renal/pharmacist review of product-specific prescribing implications |
+| Progressive disclosure respects semantic hidden state | `[hidden]` attributes, `src/progressive-disclosure-view-model.js`, `styles.css` and rendering orchestration in `index.html` | `tests/accessibility-static.test.mjs`, `tests/regression.test.mjs` and `tests/browser-smoke.mjs` | Automated checks cover encoded cases; manual accessibility acceptance remains outstanding |
+
+For each rule, the exact clinical source, version, section and reviewer disposition must be confirmed before independent clinical acceptance. The presence of a code-to-test mapping is not evidence that the source interpretation has been independently validated.

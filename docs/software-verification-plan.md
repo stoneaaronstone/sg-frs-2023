@@ -3,9 +3,9 @@
 **Document ID:** VER-PLAN-001  
 **Document version:** 1.1  
 **Document owner:** Project maintainer  
-**Last reviewed:** 8 December 2026  
-**Applicable maintenance baseline:** `fbfaea8712015c753ee1fd0d61d8fe51c38594f2`  
-**Published application release:** v1.9.4  
+**Last reviewed:** 9 December 2026  
+**Release candidate base:** `7ad0a3d8e546b487783297163a9feaafa605fae4` (`main`, 9 December 2026)  
+**Release candidate:** v2.0.0 (9 December 2026; pending publication)  
 **Status:** current maintainer-authored plan; independent approval not established  
 **Test environment:** GitHub Actions, Node.js 24, pinned Playwright/Chromium and axe-core dependencies
 
@@ -31,7 +31,7 @@ The plan is informed by lifecycle and risk-based engineering concepts. It is not
 
 ## 3. Baseline evidence
 
-The current maintenance baseline and exact workflow evidence are recorded in [VER-BASELINE-2026-12-08](./validation.md). That record identifies the commit, test count, workflow URLs, deployment result, optional-asset warning and outstanding limitations.
+The v2.0.0 candidate verification record is maintained in [validation](./validation.md). It must identify the final candidate commit, exact test counts, workflow URLs, failures/skips, deployment status and outstanding limitations. Do not carry forward results from the previous maintenance baseline.
 
 Do not copy a result from an earlier commit into a later validation record. Every evidence statement must identify the exact commit and workflow run. If the workflow is rerun, record the run actually inspected.
 

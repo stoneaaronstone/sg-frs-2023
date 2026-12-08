@@ -1,5 +1,9 @@
 # Clinical review and usability plan
 
+**Release candidate baseline:** v2.0.0 (9 December 2026; pending publication)
+
+**Status:** independent clinical/pharmacist review remains outstanding; no sign-off is implied by the release-candidate documentation.
+
 ## Current governance status
 
 SG-FRS-2023 is maintained as a personal development project and is used for informal testing with a small trusted group of clinicians. It is not represented as broadly deployed. There has been no independent clinician sign-off or independent pharmacist sign-off. Automated tests and maintainer source review are not substitutes for those reviews.
@@ -17,6 +21,8 @@ Use synthetic cases with independently calculated expected outcomes. Include:
 - diabetes and non-dialysis CKD targets;
 - statin intensity, intolerance, interactions and treated-regimen optimisation;
 - Cockcroft–Gault CrCl, renal dose boundaries and dialysis-specific handling;
+- clinician-confirmed FH/DLCN disclosure, DM-specific risk-factor ownership transitions, FH-risk synchronization and dialysis/CKD state synchronization;
+- responsive workflow usability at mobile/tablet/desktop widths, 200%–300% zoom, short viewport heights (≤440 CSS px), semantic disclosure and Light/Dark/Auto themes;
 - triglyceride thresholds, secondary causes, formulation-specific fenofibrate information and escalation.
 
 For each case, record the source, expected result, observed result, discrepancy, reviewer and disposition. Resolve discrepancies before considering a clinical release.
