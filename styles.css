@@ -4819,3 +4819,164 @@ header > .header-actions .btn-sm {
 @media (max-width: 767px) {
   /* Keep the established compact mobile treatment unchanged. */
 }
+
+
+/* Final desktop tuning: reduce CAD card height, use a rounded-rectangle tier
+   treatment, and lighten the product wordmark. Explicit mobile reset below
+   prevents desktop identity styling from leaking into the phone header. */
+@media (min-width: 768px) {
+  header {
+    padding-top: 12px !important;
+    padding-bottom: 14px !important;
+  }
+  header .header-top {
+    top: 0 !important;
+    align-items: center !important;
+  }
+  header .summary-card {
+    align-self: center !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 12px 17px !important;
+    gap: 13px !important;
+    border-radius: 17px !important;
+  }
+  header .summary-card > div:first-child { justify-content: center !important; }
+  header .risk-label { font-size: .78rem !important; }
+  header .risk-value {
+    font-size: clamp(1.75rem, 2.25vw, 2.35rem) !important;
+    margin: 3px 0 !important;
+  }
+  header .risk-meta { font-size: .82rem !important; }
+  header .summary-target-label { font-size: .72rem !important; }
+  header .summary-target-value {
+    font-size: clamp(1rem, 1.15vw, 1.2rem) !important;
+    line-height: 1.16 !important;
+  }
+  header .summary-pathway { font-size: .78rem !important; }
+  header .summary-side #tierBadge {
+    align-self: center !important;
+    min-height: 82px !important;
+    height: 100% !important;
+    padding: 11px 13px !important;
+    border-radius: 13px !important;
+    font-size: clamp(.82rem, .92vw, .94rem) !important;
+    line-height: 1.25 !important;
+    font-weight: 750 !important;
+  }
+  header .header-brand h1 {
+    font-weight: 620 !important;
+    letter-spacing: -.045em !important;
+  }
+  header .header-brand .version-pill {
+    font-weight: 650 !important;
+    box-shadow: 0 1px 4px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.2) !important;
+  }
+}
+
+/* Restore the compact mobile header independently of desktop refinements. */
+@media (max-width: 767px) {
+  header {
+    padding: 9px 12px 10px !important;
+    gap: 6px !important;
+  }
+  header .header-top {
+    position: static !important;
+    top: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 7px !important;
+    width: 100% !important;
+  }
+  header .header-brand {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    gap: 5px !important;
+    width: 100% !important;
+    padding: 0 !important;
+  }
+  header .header-brand h1 {
+    display: block !important;
+    font-size: clamp(1.2rem, 5.2vw, 1.55rem) !important;
+    font-weight: 700 !important;
+    line-height: 1.15 !important;
+    letter-spacing: -.025em !important;
+    white-space: normal !important;
+  }
+  header .header-brand .version-pill {
+    display: inline-flex !important;
+    font-size: .58em !important;
+    font-weight: 700 !important;
+    padding: .25em .55em !important;
+  }
+  header .header-meta-row {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 5px 8px !important;
+    width: 100% !important;
+  }
+  header .header-meta-row .subtitle {
+    font-size: .78rem !important;
+    font-weight: 500 !important;
+    white-space: normal !important;
+  }
+  header .header-meta-row .status-chip {
+    min-height: 21px !important;
+    padding: 3px 7px !important;
+    font-size: .62rem !important;
+  }
+  header .header-brand > .header-actions {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    gap: 5px !important;
+    width: 100% !important;
+    overflow-x: auto !important;
+    padding: 1px 0 3px !important;
+    scrollbar-width: none !important;
+  }
+  header .header-brand > .header-actions::-webkit-scrollbar { display: none !important; }
+  header .header-brand > .header-actions .btn-sm {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 32px !important;
+    padding: 6px 10px !important;
+    font-size: .68rem !important;
+    font-weight: 600 !important;
+    border-radius: 8px !important;
+  }
+  header .summary-card {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr) !important;
+    align-self: stretch !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 8px 10px !important;
+    gap: 8px !important;
+    border-radius: 12px !important;
+  }
+  header .risk-value { font-size: clamp(1.2rem, 5vw, 1.65rem) !important; }
+  header .summary-side {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 4px !important;
+  }
+  header .summary-side #tierBadge {
+    width: auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+    border-radius: 10px !important;
+    padding: 6px 8px !important;
+    font-size: .68rem !important;
+  }
+}
+@media (max-width: 380px) {
+  header .header-brand h1 { font-size: 1.12rem !important; }
+  header .header-meta-row .subtitle { font-size: .68rem !important; }
+  header .summary-card { padding: 6px 7px !important; gap: 5px !important; }
+}
