@@ -73,3 +73,10 @@ The repository currently has broad automated regression coverage, but the follow
 - structured manual desktop/mobile/PWA acceptance;
 - independent medication review;
 - manual keyboard and assistive-technology acceptance.
+
+
+### Guidance disclosure dismissal coverage
+
+`tests/browser-smoke.mjs` verifies that each `.section-guide-panel` receives one `.section-guide-close` control, that activating the control closes its containing guidance disclosure, and that focus returns to the disclosure's `summary`. It also verifies that pressing `Escape` while focus is inside an open `details.section-guide` closes the disclosure and restores focus to the summary.
+
+`tests/accessibility-audit.mjs` includes the rendered guidance close controls in its selected accessibility checks. These are targeted automated assertions; they do not replace manual keyboard, screen-reader, mobile/iPad touch-target and zoom/reflow testing.
