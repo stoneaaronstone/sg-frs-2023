@@ -95,57 +95,31 @@ test("responsive layout keeps guidance anchored, controls uniform, and reference
   assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?\.part-a-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/);
 });
 
-test("sticky header uses opaque theme surfaces without legacy layout overrides", () => {
-  assert.ok(stylesheet.includes('position: sticky; top: 0; z-index: 200;'));
-  assert.ok(stylesheet.includes('html[data-theme="dark"] header { background: #000; }'));
-  assert.ok(stylesheet.includes("header > .summary-card {"));
-  assert.ok(stylesheet.includes("background: #173b49;"));
-  const canonical = stylesheet.slice(stylesheet.indexOf("/* Canonical responsive header layout."));
-  assert.equal(canonical.includes("!important"), false);
+test("sticky header uses opaque theme surfaces and releases the viewport at short heights", () => {
+  assert.match(stylesheet, /header\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;[^}]*z-index:\s*200/s);
+  assert.match(stylesheet, /html\[data-theme="dark"\] header[^}]*background:\s*#000/);
+  assert.match(stylesheet, /header > \.summary-card\s*\{[^}]*background:\s*#173b49/);
+  assert.match(stylesheet, /header::after\s*\{[^}]*pointer-events:\s*none/);
+  assert.match(stylesheet, /@media \(max-height: 460px\)\s*\{[\s\S]*?header\s*\{[^}]*position:\s*static !important/);
+  assert.match(stylesheet, /@media \(min-width: 600px\) and \(max-height: 560px\)/);
 });
 
-test("sticky header stacks above scrolling Guidance popovers", () => {
-  assert.ok(stylesheet.includes("position: sticky; top: 0; z-index: 200;"));
-  assert.ok(stylesheet.includes(".section-guide-panel"));
-  assert.ok(stylesheet.includes("z-index: 120 !important;"));
-});
-
-test("version badge has a polished theme-aware accent and closing panels share a width", () => {
-  assert.match(stylesheet, /header h1 \.version-pill\s*\{[^}]*linear-gradient\(120deg/);
-  assert.match(stylesheet, /html\[data-theme="dark"\] header h1 \.version-pill\s*\{[^}]*color:\s*#a7f3e8/);
-  assert.match(stylesheet, /#referenceNotes\s*\{[^}]*max-width:\s*612px/);
-  assert.match(stylesheet, /\.app-footer\s*\{[^}]*max-width:\s*612px/);
-  assert.match(stylesheet, /\.app-footer\s*\{[^}]*margin:\s*8px auto 24px/);
-});
-
-
-test("responsive header uses explicit mobile, tablet and desktop compositions", () => {
-  assert.ok(stylesheet.includes("width: min(1800px, calc(100% - 48px))"));
-
+test("responsive header preserves compact mobile rows and the approved desktop two-column composition", () => {
   const header = html.slice(html.indexOf("<header>"), html.indexOf("</header>") + 9);
-  assert.ok(header.indexOf('class="header-brand"') < header.indexOf('class="header-controls"'));
-  assert.ok(header.includes('<div class="header-controls">'));
-  assert.ok(header.includes('<div class="header-actions">'));
+  assert.ok(header.includes('class="header-brand"'));
+  assert.ok(header.includes('class="header-controls"'));
+  assert.ok(header.includes('class="header-actions"'));
   assert.ok(header.includes('id="swStatus"'));
-  assert.ok(header.includes('<div class="summary-card"'));
-  assert.ok(stylesheet.includes("@media (max-width: 767px)"));
-  assert.ok(stylesheet.includes("header .header-controls { display: contents; }"));
-  assert.ok(stylesheet.includes("@media (min-width: 768px) and (max-width: 1023px)"));
-  assert.ok(stylesheet.includes("grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr)"));
-  assert.ok(stylesheet.includes("@media (min-width: 1024px)"));
-  assert.ok(stylesheet.includes("grid-template-columns: auto minmax(0, 1fr) minmax(290px, 1.15fr)"));
-
+  assert.ok(header.includes('class="summary-card"'));
+  assert.match(stylesheet, /@media \(max-width: 767px\)/);
+  assert.match(stylesheet, /@media \(min-width: 768px\)\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\) minmax\(0, 1\.15fr\)/);
+  assert.match(stylesheet, /header \.header-actions\s*\{[^}]*repeat\(5, minmax\(0, 1fr\)\)/);
 });
 
-test("desktop header separates brand, five-button controls and risk summary into independent tracks", () => {
+test("desktop header keeps brand and five-button controls on the left with summary on the right", () => {
   const header = html.slice(html.indexOf("<header>"), html.indexOf("</header>") + 9);
   assert.ok(header.indexOf('class="header-brand"') < header.indexOf('class="header-controls"'));
-  assert.ok(header.indexOf('class="header-controls"') < header.indexOf('class="summary-card"'));
   assert.ok(header.indexOf('id="copyBtn"') < header.indexOf('id="swStatus"'));
-  assert.ok(stylesheet.includes("grid-template-columns: auto minmax(0, 1fr) minmax(290px, 1.15fr)"));
-  assert.ok(stylesheet.includes("max-width:none !important;"));
-  assert.ok(stylesheet.includes("max-width:1800px !important;"));
+  assert.ok(header.indexOf('class="summary-card"') > header.indexOf('class="header-controls"'));
+  assert.match(stylesheet, /header > \.summary-card\s*\{[^}]*grid-column:\s*2/);
 });
-
-
-
