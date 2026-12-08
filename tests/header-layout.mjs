@@ -62,6 +62,7 @@ try {
       return {
         viewport: { width: window.innerWidth, height: window.innerHeight },
         header: rect(header),
+        headerPosition: getComputedStyle(header).position,
         brand: rect(brand),
         controls: rect(controls),
         actions: rect(actions),
@@ -102,6 +103,7 @@ try {
     if (overlaps(metrics.brand, metrics.controls) || overlaps(metrics.brand, metrics.summary) || overlaps(metrics.controls, metrics.summary)) issues.push("header columns overlap");
     if (metrics.summary.left < metrics.header.left - 1 || metrics.summary.right > metrics.header.right + 1) issues.push("summary card extends outside the header");
     if (metrics.documentWidth > metrics.clientWidth + 1) issues.push("page has horizontal overflow");
+    if (metrics.viewport.height <= 460 && metrics.headerPosition !== "static") issues.push("short viewport header must unstick to preserve access to clinical inputs");
     if (metrics.viewport.width >= 600 && metrics.viewport.height <= 560 && metrics.header.height > metrics.viewport.height * 0.25) issues.push("short-viewport header exceeds 25% of viewport height");
 
     const compactShortViewport = metrics.viewport.width >= 600 && metrics.viewport.height <= 560;
