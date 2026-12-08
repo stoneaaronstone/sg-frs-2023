@@ -3313,8 +3313,12 @@
     const panel = document.getElementById("crclPanel");
     panel.classList.toggle("open");
     document.getElementById("toggleCrclCalcBtn").setAttribute("aria-expanded", String(panel.classList.contains("open")));
-    // Keep connection status beneath the action buttons on desktop, while
-  // restoring its original subtitle-row position on mobile.
+
+  calculateCockcroftGault();
+  });
+
+  // Position status after the action buttons on desktop; retain its original
+  // subtitle-row position on mobile.
   (() => {
     const status = document.getElementById("swStatus");
     const actions = document.querySelector("header .header-actions");
@@ -3331,9 +3335,6 @@
     positionStatus();
     desktop.addEventListener?.("change", positionStatus);
   })();
-
-  calculateCockcroftGault();
-  });
 
   let previousCgUnit = document.getElementById("cgUnit").value;
 
