@@ -95,15 +95,17 @@ test("responsive layout keeps guidance anchored, controls uniform, and reference
   assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?\.part-a-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/);
 });
 
-test("sticky header uses opaque theme surfaces and no obsolete header layout selectors", () => {
-  assert.ok(stylesheet.includes("header {\n  background-color: var(--primary) !important;\n  background-image: none !important;"));
-  assert.ok(stylesheet.includes('html[data-theme="dark"] header {\n  background-color: #000000 !important;'));
-  assert.ok(stylesheet.includes("background-image: linear-gradient(112deg, #000000 0%, #020807 52%, #07050c 100%) !important;"));
-  assert.doesNotMatch(stylesheet, /header-subtitle-row|header-brand-row\s+#swStatus|header-brand-row\s+\.subtitle|header-brand\s*>\s*#swStatus/);
+test("sticky header uses opaque theme surfaces without legacy layout overrides", () => {
+  assert.match(stylesheet, /header\\s*\\{[^}]*position:\\s*sticky;[^}]*background:\\s*var\\(--primary\\)/);
+  assert.match(stylesheet, /html\\[data-theme="dark"\\] header\\s*\\{\\s*background:\\s*#000;/);
+  assert.match(stylesheet, /header > \\.summary-card\\s*\\{[^}]*background:\\s*#173b49/);
+  assert.doesNotMatch(stylesheet, /header-subtitle-row|header-brand-row\\s+#swStatus|header-brand-row\\s+\\.subtitle|header-brand\\s*>\\s*#swStatus|header \\.header-top\\s*>\\s*#swStatus/);
+  const canonical = stylesheet.slice(stylesheet.indexOf("/* Canonical responsive header layout."));
+  assert.doesNotMatch(canonical, /!important/);
 });
 
 test("sticky header stacks above scrolling Guidance popovers", () => {
-  assert.match(stylesheet, /header\\s*\\{[^}]*position:\\s*sticky\\s*!important;[^}]*top:\\s*0\\s*!important;[^}]*z-index:\\s*200\\s*!important;/);
+  assert.match(stylesheet, /header\\s*\\{[^}]*position:\\s*sticky;[^}]*top:\\s*0;[^}]*z-index:\\s*200;/);
   assert.match(stylesheet, /section\\.card > \\.field-header > \\.section-guide \\.section-guide-panel\\s*\\{[^}]*z-index:\\s*120\\s*!important;/);
   assert.match(stylesheet, /\\.tg-section-heading > div:first-child > \\.section-guide \\.section-guide-panel\\s*\\{[^}]*z-index:\\s*120\\s*!important;/);
 });
@@ -118,21 +120,25 @@ test("version badge has a polished theme-aware accent and closing panels share a
 });
 
 
-test("wide-screen layout uses the viewport and preserves compact two-column header", () => {
-  assert.match(stylesheet, /@media \(min-width: 768px\)[\s\S]*?width: min\(1800px, calc\(100% - 48px\)\)/);
-  assert.match(stylesheet, /\.part-a-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)/);
-  const header = html.slice(html.indexOf("<header>"), html.indexOf("</header>"));
-  assert.match(header, /<span class="subtitle">Cardiovascular Risk Calculator<\/span>\s*<div id="swStatus"/);
-  assert.match(header, /<div class="header-brand">[\s\S]*?<div class="header-actions" aria-label="Calculator actions">[\s\S]*?<div class="summary-card"/);
-  assert.match(stylesheet, /grid-template-columns: minmax\(340px, \.78fr\) minmax\(0, 1\.55fr\)/);
+test("responsive header uses explicit mobile, tablet and desktop compositions", () => {
+  assert.match(stylesheet, /@media \\(min-width: 768px\\)[\\s\\S]*?width: min\\(1800px, calc\\(100% - 48px\\)\\)/);
+  assert.match(stylesheet, /\\.part-a-grid\\s*\\{[^}]*grid-template-columns:\\s*repeat\\(2, minmax\\(0, 1fr\\)/);
+  const header = html.match(/<header>[\\s\\S]*?<\\/header>/)?.[0] ?? "";
+  assert.match(header, /<div class="header-brand">[\\s\\S]*?<span class="subtitle">Cardiovascular Risk Calculator<\\/span>[\\s\\S]*?<div class="header-controls">[\\s\\S]*?<div class="header-actions">[\\s\\S]*?<div id="swStatus"/);
+  assert.match(header, /<div class="summary-card"/);
+  assert.match(stylesheet, /@media \\(max-width: 767px\\)[\\s\\S]*?header \\.header-controls \\{ display: contents; \\}/);
+  assert.match(stylesheet, /@media \\(min-width: 768px\\) and \\(max-width: 1023px\\)[\\s\\S]*?grid-template-columns: minmax\\(0, 1\\.08fr\\) minmax\\(0, \\.92fr\\)/);
+  assert.match(stylesheet, /@media \\(min-width: 1024px\\)[\\s\\S]*?grid-template-columns: auto minmax\\(0, 1fr\\) minmax\\(290px, 1\\.15fr\\)/);
+  assert.match(stylesheet, /grid-template-columns: minmax\\(340px, \\.78fr\\) minmax\\(0, 1\\.55fr\\)/);
+});
+
+test("desktop header separates brand, five-button controls and risk summary into independent tracks", () => {
+  const header = html.match(/<header>[\\s\\S]*?<\\/header>/)?.[0] ?? "";
+  assert.match(header, /<div class="header-brand">[\\s\\S]*?<div class="header-controls">[\\s\\S]*?<div class="header-actions">[\\s\\S]*?id="copyBtn"[\\s\\S]*?id="swStatus"[\\s\\S]*?<div class="summary-card"/);
+  assert.match(stylesheet, /@media \\(min-width: 1024px\\)[\\s\\S]*?grid-template-columns: auto minmax\\(0, 1fr\\) minmax\\(290px, 1\\.15fr\\)/);
+  assert.match(stylesheet, /#referenceNotes\\s*\\{[\\s\\S]*?max-width:none !important;/);
+  assert.match(stylesheet, /\\.app-footer\\s*\\{[\\s\\S]*?max-width:1800px !important;/);
 });
 
 
-test("desktop header places utility actions under product identity beside the risk summary", () => {
-  const header = html.slice(html.indexOf("<header>"), html.indexOf("</header>"));
-  assert.match(header, /<div class="header-brand">[\s\S]*?<div class="header-actions" aria-label="Calculator actions">[\s\S]*?<div class="summary-card"/);
-  assert.doesNotMatch(header, /<\/div>\s*<div class="summary-card"[\s\S]*?<div class="header-actions"/);
-  assert.match(stylesheet, /grid-template-columns: minmax\(340px, \.78fr\) minmax\(0, 1\.55fr\)/);
-  assert.match(stylesheet, /#referenceNotes\s*\{[\s\S]*?max-width:none !important;/);
-  assert.match(stylesheet, /\.app-footer\s*\{[\s\S]*?max-width:1800px !important;/);
-});
+
