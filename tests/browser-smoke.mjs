@@ -130,6 +130,23 @@ async function exerciseClinicalPathwayPrecedence() {
     await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "load" });
     await page.waitForFunction(() => document.getElementById("riskOutput")?.textContent.trim() === "Incomplete");
 
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const demographicRects = await page.evaluate(() => {
+      const elements = [
+        document.getElementById("sharedCurrentAge"),
+        document.getElementById("sexGroup"),
+        document.getElementById("ethnicityGroup")
+      ];
+      return elements.map((element) => {
+        const rect = element.getBoundingClientRect();
+        return { top: rect.top, height: rect.height };
+      });
+    });
+    assert.ok(demographicRects.every((rect) => rect.top === demographicRects[0].top),
+      `Demographics controls must share one top coordinate: ${JSON.stringify(demographicRects)}`);
+    assert.ok(demographicRects.every((rect) => rect.height === demographicRects[0].height),
+      `Demographics controls must share one height: ${JSON.stringify(demographicRects)}`);
+
     // ASCVD must outrank FH-independent DM and CKD flags when all coexist.
     await page.locator("#exclCkd").check();
     await page.locator("#exclDm").check();
@@ -137,6 +154,9 @@ async function exerciseClinicalPathwayPrecedence() {
     await page.waitForFunction(() => [
       "partABanner", "partAGrid", "enhancersBanner", "enhancersCard", "workflowRiskJump"
     ].every((id) => document.getElementById(id)?.hidden === true));
+    assert.equal(await page.locator("#partAGrid").evaluate((element) =>
+      getComputedStyle(element).display), "none",
+      "Established ASCVD must hide the SG-FRS grid despite its important grid display rule");
     await page.locator("#ascvdAcs").check();
     await page.waitForFunction(() => [
       "partABanner", "partAGrid", "enhancersBanner", "enhancersCard", "workflowRiskJump"
