@@ -6354,3 +6354,55 @@ html[data-theme="light"] header h1 .version-pill{
     height: auto !important;
   }
 }
+
+
+/* Final desktop/tablet header containment: five actions share the left
+   half equally, so their intrinsic label widths cannot push into the
+   live-risk summary on Windows browser zoom. */
+@media (min-width: 768px) {
+  header {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    column-gap: 14px !important;
+  }
+
+  header .header-top {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  header .header-actions {
+    display: flex !important;
+    flex: 0 1 auto !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    gap: 4px !important;
+  }
+
+  header .header-actions .btn-sm {
+    display: inline-flex !important;
+    flex: 1 1 0 !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+    justify-content: center !important;
+    padding-left: 3px !important;
+    padding-right: 3px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: clip !important;
+  }
+
+  header .summary-card {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+}
