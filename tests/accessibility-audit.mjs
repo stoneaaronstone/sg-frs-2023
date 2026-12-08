@@ -55,6 +55,31 @@ async function verifyInstallCardContrast(page, theme) {
   assertContrast(colors.instructions.color, colors.card.background, theme + " install instructions");
 }
 
+
+async function verifySectionGuideCloseContrast(page, theme) {
+  const results = await page.locator("details.section-guide[open] .section-guide-close").evaluateAll((buttons) =>
+    buttons.map((button) => {
+      const style = getComputedStyle(button);
+      const rect = button.getBoundingClientRect();
+      return {
+        label: button.getAttribute("aria-label"),
+        type: button.getAttribute("type"),
+        color: style.color,
+        background: style.backgroundColor,
+        width: rect.width,
+        height: rect.height
+      };
+    })
+  );
+  assert.ok(results.length > 0, theme + ": guidance close controls should be present");
+  for (const [index, item] of results.entries()) {
+    assert.equal(item.label, "Close guidance", theme + ": close button must have an accessible name");
+    assert.equal(item.type, "button", theme + ": close control must not submit a form");
+    assert.ok(item.width >= 32 && item.height >= 32, theme + ": close control must meet the 32px tap target");
+    assertContrast(item.color, item.background, theme + " guidance close button " + (index + 1));
+  }
+}
+
 async function scan(page, label) {
   const result = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
@@ -109,7 +134,24 @@ try {
     card.classList.remove("show");
     card.querySelector("#installInstructions").classList.remove("show");
   });
-  await page.evaluate(() => { document.documentElement.dataset.theme = "light"; });
+
+  await page.evaluate(() => {
+    document.querySelectorAll("details.section-guide").forEach((details) => { details.open = true; });
+    document.documentElement.dataset.theme = "light";
+  });
+  await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+  await verifySectionGuideCloseContrast(page, "light");
+  await scan(page, "light theme expanded guidance close controls");
+
+  await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
+  await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+  await verifySectionGuideCloseContrast(page, "AMOLED dark");
+  await scan(page, "AMOLED dark theme expanded guidance close controls");
+
+  await page.evaluate(() => {
+    document.querySelectorAll("details.section-guide").forEach((details) => { details.open = false; });
+    document.documentElement.dataset.theme = "light";
+  });
   await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
 
   await page.locator("#ldlInput").fill("0.1");
