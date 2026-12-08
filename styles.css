@@ -3451,3 +3451,43 @@ header .header-brand-row .status-chip {
   header .header-brand-row { column-gap: 4px; }
   header .header-brand-row .status-chip { font-size: .47rem !important; }
 }
+
+
+/* Park connection state in the otherwise unused top edge of the header,
+   above the brand, so it no longer occupies the logo/action row. */
+header { position: sticky; }
+header > #swStatus {
+  position: absolute !important;
+  top: 2px !important;
+  right: 12px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap !important;
+  width: auto !important;
+  margin: 0 !important;
+  gap: 4px !important;
+  z-index: 3;
+}
+header > #swStatus .status-chip {
+  min-height: 16px !important;
+  padding: 1px 6px !important;
+  font-size: .52rem !important;
+  line-height: 1.1 !important;
+}
+header .header-brand-row { column-gap: 0 !important; }
+@media (max-width: 600px) {
+  header > #swStatus {
+    top: 2px !important;
+    right: 9px !important;
+    gap: 3px !important;
+  }
+  header > #swStatus .status-chip {
+    min-height: 15px !important;
+    padding: 1px 5px !important;
+    font-size: .47rem !important;
+  }
+}
+@media (max-width: 360px) {
+  header > #swStatus .status-chip { font-size: .44rem !important; padding-inline: 4px !important; }
+}
