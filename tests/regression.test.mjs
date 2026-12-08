@@ -1357,7 +1357,7 @@ test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () =
   assert.match(renderSource, /const recommendationReady = pathwayResolution\.recommendationReady/);
   assert.match(inlineScript, /function isSgFrsNotApplicable[\s\S]*?SgFrsApplicabilityResolver\.resolve/);
   assert.match(inlineScript, /const isFH = Boolean\(state\.excl\.fh \|\| \(possibleOrHigherFH && fhStatusForRouting !== "not-diagnosed"\)\)/);
-  assert.match(progressiveDisclosureViewModelModule, /fhRiskAssessmentHidden: !fhPathwayActive \|\| ageMakesAdditionalRiskAssessmentUnnecessary/);
+  assert.match(progressiveDisclosureViewModelModule, /fhRiskAssessmentHidden: !fhPathwayActive \|\| ageMakesAdditionalRiskAssessmentUnnecessary \\|\\| Boolean\\(additionalRiskFactorPresent\\)/);
   assert.match(lipidPathwayResolverModule, /input\.fhAssessmentPending \? "Possible \/ suspected FH" : "FH"/);
   assert.match(inlineScript, /FH review: \$\{dlcn\.category\}/);
   assert.match(inlineScript, /FH assessment pathway:[\s\S]*?This score does not itself confirm FH/);
