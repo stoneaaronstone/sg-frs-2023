@@ -1816,6 +1816,12 @@
     const strategy = document.getElementById("treatmentStrategyOutput");
     const validLdl = ldl !== null && Number.isFinite(ldl) && ldl >= 0.2 && ldl <= 20;
     const targetValid = targetMmol !== null && Number.isFinite(targetMmol);
+    const statinRecommended = ["ASCVD", "FH", "Possible / suspected FH", "DM", "CKD", "SG-FRS >20%", "SG-FRS 10–20%", "LDL-C >4.9"].includes(pathway);
+    const statinDiscussion = pathway === "SG-FRS 5–<10%" && treatmentPill === "Risk-benefit discussion";
+    const lifestyleLed = pathway === "SG-FRS <5%" || (pathway === "SG-FRS 5–<10%" && !statinDiscussion);
+    // A lifestyle-led pathway supersedes any earlier statin proposal. Clear only
+    // the proposed medication/dose; the recorded current regimen is preserved.
+    if (lifestyleLed) clearSupersededTreatmentProposal();
     strategy.innerHTML = "";
     decisionCard.hidden = true;
     therapyCard.hidden = ldlTreatmentStatus !== "treated";
@@ -1838,10 +1844,6 @@
     }
 
     const aboveTarget = targetValid && ldl >= targetMmol;
-    const statinRecommended = ["ASCVD", "FH", "Possible / suspected FH", "DM", "CKD", "SG-FRS >20%", "SG-FRS 10–20%", "LDL-C >4.9"].includes(pathway);
-    const statinDiscussion = pathway === "SG-FRS 5–<10%" && treatmentPill === "Risk-benefit discussion";
-    const lifestyleLed = pathway === "SG-FRS <5%" || (pathway === "SG-FRS 5–<10%" && !statinDiscussion);
-
     // For untreated patients, pharmacotherapy eligibility comes from the risk
     // pathway, not from whether LDL-C happens to be above the target value.
     // Keep the recommended shortlist visible while separately reporting LDL-C.
