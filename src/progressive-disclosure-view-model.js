@@ -47,6 +47,7 @@
       fhBannerHidden: !fhScreenTriggered,
       fhJumpHidden: !fhScreenTriggered,
       fhPathwayActive,
+      fhDiagnosticScoringHidden: Boolean(clinicianConfirmedFH),
       ageMakesAdditionalRiskAssessmentUnnecessary,
       fhRiskAssessmentHidden: !fhPathwayActive || ageMakesAdditionalRiskAssessmentUnnecessary || Boolean(additionalRiskFactorPresent),
       fhAssessmentStatusValue: fhSelected ? "diagnosed" : (fhAssessmentStatus || "pending"),
