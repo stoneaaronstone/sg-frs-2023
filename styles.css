@@ -2977,17 +2977,50 @@ input[type="number"]:focus-visible {
 }
 
 
-/* Keep desktop demographic labels on a shared baseline so all controls align. */
 @media (min-width: 768px) {
-  #patientDemographicsCard > div:not(.field-header) {
-    justify-content: flex-start !important;
+  #patientDemographicsCard.demographics-card {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: 16px !important;
   }
-  #patientDemographicsCard > div:not(.field-header) > .mini-lbl {
+
+  #patientDemographicsCard > .field-header,
+  #patientDemographicsCard > .demographics-intro,
+  #patientDemographicsCard > .helper-note,
+  #patientDemographicsCard > .section-guide {
+    grid-column: 1 / -1 !important;
+  }
+
+  #patientDemographicsCard > div:not(.field-header) {
     display: flex !important;
-    align-items: flex-end !important;
-    height: 4.2em !important;
-    min-height: 4.2em !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+
+  #patientDemographicsCard > div:not(.field-header) > .mini-lbl {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    flex: 0 0 auto !important;
+    margin: 0 0 8px 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+  }
+
+  #patientDemographicsCard > div:not(.field-header) > input,
+  #patientDemographicsCard > div:not(.field-header) > .seg-group {
+    margin: 0 !important;
+    height: 48px !important;
+    min-height: 48px !important;
     box-sizing: border-box !important;
-    flex: 0 0 4.2em !important;
+  }
+
+  #patientDemographicsCard > div:not(.field-header) > .seg-group .seg-btn {
+    min-height: 40px !important;
+    height: 40px !important;
   }
 }
