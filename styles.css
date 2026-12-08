@@ -2983,7 +2983,11 @@ input[type="number"]:focus-visible {
     justify-content: flex-start !important;
   }
   #patientDemographicsCard > div:not(.field-header) > .mini-lbl {
-    min-height: 2.6em !important;
+    display: flex !important;
+    align-items: flex-end !important;
+    height: 4.2em !important;
+    min-height: 4.2em !important;
     box-sizing: border-box !important;
+    flex: 0 0 4.2em !important;
   }
 }
