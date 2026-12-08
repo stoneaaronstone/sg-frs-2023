@@ -83,11 +83,13 @@
     <div class="header-brand">
       <div class="header-brand-row">
         <h1>SG-FRS-2023 <span class="version-pill">v1.9.4</span></h1>
-        <span class="subtitle">Cardiovascular Risk Calculator</span>
       </div>
-      <div id="swStatus" class="app-status" role="status" aria-live="polite" aria-label="Connection and offline availability">
-        <span id="networkStatus" class="status-chip" data-state="checking" title="Online means the app server responded; Offline means the app server could not be reached or the device reports no connection.">Checking…</span>
-        <span id="cacheStatus" class="status-chip" data-state="checking" title="Offline-ready means the service worker has confirmed an app-shell cache outcome.">Checking…</span>
+      <div class="header-meta-row">
+        <span class="subtitle">Cardiovascular Risk Calculator</span>
+        <div id="swStatus" class="app-status" role="status" aria-live="polite" aria-label="Connection and offline availability">
+          <span id="networkStatus" class="status-chip" data-state="checking" title="Online means the app server responded; Offline means the app server could not be reached or the device reports no connection.">Checking…</span>
+          <span id="cacheStatus" class="status-chip" data-state="checking" title="Offline-ready means the service worker has confirmed an app-shell cache outcome.">Checking…</span>
+        </div>
       </div>
     </div>
     <div class="header-actions">
@@ -133,16 +135,14 @@
   <h2 class="section-banner">Patient demographics</h2>
   <section class="card demographics-card" id="patientDemographicsCard" aria-labelledby="patientDemographicsHeading">
     <div class="field-header">
-      <span class="field-title" id="patientDemographicsHeading">Age, biological sex and ethnicity</span>
-      <span class="pt-pill">Patient details</span>
-      <details class="section-guide demographics-guide"><summary>ⓘ Guidance</summary><div class="section-guide-panel"><div class="section-guide-item"><div class="helper-note"><strong>Other / mixed ethnicity:</strong> SG-FRS-2023 tables in this tool are validated only for Chinese, Malay and Indian groups. Do not select a proxy ethnicity to force a score; use an appropriate alternative risk assessment and clinical judgement. The ethnicity selection also remains available in established ASCVD / other pathways for statin-dose safety guidance.</div></div></div></details>
+      <span class="field-title" id="patientDemographicsHeading">Patient details</span>
+      <span class="pt-pill">Core inputs</span>
+      <details class="section-guide demographics-guide"><summary>ⓘ Guidance</summary><div class="section-guide-panel"><div class="section-guide-item"><div class="helper-note">Enter the patient’s exact age, biological sex and ethnicity once. Age is used for the FH target and, when applicable, the automatic SG-FRS age band; sex is also used in Cockcroft–Gault. SG-FRS bands run from 20–34 through five-year bands to 75–79. Ages outside 20–79 are not assigned an SG-FRS band. Age itself does not contribute points to DLCN.</div></div><div class="section-guide-item"><div class="helper-note"><strong>Other / mixed ethnicity:</strong> SG-FRS-2023 tables in this tool are validated only for Chinese, Malay and Indian groups. Do not select a proxy ethnicity to force a score; use an appropriate alternative risk assessment and clinical judgement. The ethnicity selection also remains available in established ASCVD / other pathways for statin-dose safety guidance.</div></div></div></details>
     </div>
-    <p class="helper-note demographics-intro">Enter these core patient details separately from the high-risk conditions below. They are used by the relevant risk and dosing calculations.</p>
     <div style="margin-top:10px;">
       <label class="mini-lbl" for="sharedCurrentAge">Current patient age (years; used for FH target and SG-FRS age band)</label>
       <input type="number" id="sharedCurrentAge" min="18" max="120" step="1" placeholder="Enter exact patient age" />
       <div class="error-text" id="sharedAgeError" role="status" aria-live="polite" aria-atomic="true">Enter a whole-number age between 18 and 120 years.</div>
-      <div class="helper-note">Enter the patient’s exact age once. When SG-FRS applies, the matching age band is selected automatically (20–34, then five-year bands through 75–79). Ages outside 20–79 are not assigned an SG-FRS band. Age itself does not contribute points to the DLCN score.</div>
     </div>
     <div style="margin-top:10px;">
       <div class="mini-lbl">Biological sex (also used for Cockcroft–Gault)</div>
