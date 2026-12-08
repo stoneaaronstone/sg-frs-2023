@@ -67,10 +67,29 @@ async function verifySectionGuideCloseContrast(page, theme) {
         color: style.color,
         background: style.backgroundColor,
         width: rect.width,
-        height: rect.height
+        height: rect.height,
+        offsetWidth: button.offsetWidth,
+        offsetHeight: button.offsetHeight,
+        computed: {
+          display: style.display,
+          width: style.width,
+          height: style.height,
+          minWidth: style.minWidth,
+          minHeight: style.minHeight,
+          flex: style.flex,
+          boxSizing: style.boxSizing,
+          padding: style.padding,
+          margin: style.margin
+        },
+        parent: {
+          display: getComputedStyle(button.parentElement).display,
+          width: button.parentElement.getBoundingClientRect().width,
+          height: button.parentElement.getBoundingClientRect().height
+        }
       };
     })
   );
+  console.log(JSON.stringify({ guidanceCloseMeasurements: theme, results }, null, 2));
   assert.ok(results.length > 0, theme + ": guidance close controls should be present");
   for (const [index, item] of results.entries()) {
     assert.equal(item.label, "Close guidance", theme + ": close button must have an accessible name");
