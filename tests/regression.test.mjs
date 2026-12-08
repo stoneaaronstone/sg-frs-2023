@@ -5172,6 +5172,14 @@ test("dynamic clinical outputs and validation/disclosure controls retain accessi
 
 
 test("clinical UI refinement preserves touch targets, responsive workflow navigation and severity styling", () => {
+  assert.match(stylesheet, /\.part-a-grid\[hidden\],\s*#partABanner\[hidden\],\s*#partAGrid\[hidden\]\s*\{[^}]*display:\s*none !important/s);
+  assert.ok(stylesheet.endsWith("#part-a-grid[hidden], #partABanner[hidden], #partAGrid[hidden] {\n  display: none !important;\n}\n") ||
+    stylesheet.endsWith(".part-a-grid[hidden], #partABanner[hidden], #partAGrid[hidden] {\n  display: none !important;\n}\n"));
+  assert.doesNotMatch(stylesheet, /\.workflow-nav \{\\n/);
+  assert.match(stylesheet, /#patientDemographicsCard\s*\{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)[^}]*align-items:\s*stretch/s);
+  assert.match(stylesheet, /#patientDemographicsCard > div:not\(\.field-header\)\s*\{[^}]*justify-content:\s*space-between/s);
+  assert.match(stylesheet, /#patientDemographicsCard \.mini-lbl\s*\{[^}]*background:\s*transparent !important/s);
+
   assert.match(stylesheet, /--accent:\s*#0f766e/);
   assert.match(stylesheet, /--accent:\s*#68cbbb/);
   assert.match(stylesheet, /--low:\s*#36b37e/);
