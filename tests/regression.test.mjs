@@ -1397,13 +1397,14 @@ test("DM risk-factor selection owns only the DM exclusion it automatically adds"
   const manualDmRetained = resolve({ riskFactorsSelected: false, dmSelected: true, dmRiskAutoSetDm: false });
   assert.deepEqual(JSON.parse(JSON.stringify(manualDmRetained)), { dmSelected: true, dmRiskAutoSetDm: false });
 
-  assert.match(html, /<script src="\\.\\/src\\/dm-risk-factor-state\\.js"><\\/script>/);
-  assert.match(inlineScript, /DmRiskFactorState\\.resolveDmRiskFactorTransition/);
-  assert.match(inlineScript, /dmControl\\.checked = transition\\.dmSelected/);
-  assert.match(inlineScript, /fhDmControl\\.value = "yes"/);
-  assert.match(inlineScript, /id === "exclDm" && !e\\.target\\.checked && document\\.getElementById\\("dmAdditionalRisk"\\)\\.checked/);
-  assert.match(inlineScript, /dmRiskAutoSetDm = false;[\\s\\S]*?dmRiskPreviousFhDmValue = ""/);
-  assert.equal((sw.match(/\\.\\/src\\/dm-risk-factor-state\\.js/g) || []).length, 3,
+  assert.ok(html.includes('<script src="./src/dm-risk-factor-state.js"></script>'));
+  assert.ok(inlineScript.includes("DmRiskFactorState.resolveDmRiskFactorTransition"));
+  assert.ok(inlineScript.includes("dmControl.checked = transition.dmSelected"));
+  assert.ok(inlineScript.includes('fhDmControl.value = "yes"'));
+  assert.ok(inlineScript.includes('id === "exclDm" && !e.target.checked && document.getElementById("dmAdditionalRisk").checked'));
+  assert.ok(inlineScript.includes('dmRiskAutoSetDm = false;'));
+  assert.ok(inlineScript.includes('dmRiskPreviousFhDmValue = ""'));
+  assert.equal(sw.split("./src/dm-risk-factor-state.js").length - 1, 3,
     "DM transition module must be in app-shell precache, cache-first allowlist and required assets");
   assert.match(sw, /sg-frs-2023-v100/);
 });
