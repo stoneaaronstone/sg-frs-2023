@@ -4264,3 +4264,8 @@ header .header-subtitle-row { display: none !important; }
   left: 0 !important; right: auto !important;
   width: min(100%, 680px) !important; max-width: 100% !important;
 }
+
+
+/* Disclosure panels anchor to the full field-header width, not the tiny
+   summary button, so their outline stays within the card's content width. */
+section.card > .field-header > .section-guide { position: static !important; }
