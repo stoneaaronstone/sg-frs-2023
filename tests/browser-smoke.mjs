@@ -189,6 +189,59 @@ async function exerciseClinicalPathwayPrecedence() {
   }
 }
 
+async function exerciseDmRiskFactorAutoSelection() {
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+
+  try {
+    await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "load" });
+    await page.waitForFunction(() => document.getElementById("riskOutput")?.textContent.trim() === "Incomplete");
+
+    // DM-specific risk factors imply DM and select the intensive DM target.
+    await page.locator("#dmAdditionalRisk").check();
+    await page.waitForFunction(() =>
+      document.getElementById("exclDm")?.checked === true &&
+      document.getElementById("rxPathwayLabel")?.textContent.includes("DM")
+    );
+    assert.match(await page.locator("#rxTarget").innerText(), /< 1\.8 mmol\/L/i,
+      "DM-specific risk factors must select the ACE DM target <1.8 mmol/L");
+    assert.equal(await page.locator("#partABanner").isVisible(), false,
+      "automatic DM selection must suppress the SG-FRS workflow");
+
+    // If DM was introduced by the risk-factor checkbox, clearing it reverses both.
+    await page.locator("#dmAdditionalRisk").uncheck();
+    await page.waitForFunction(() =>
+      document.getElementById("exclDm")?.checked === false &&
+      document.getElementById("rxPathwayLabel")?.textContent.includes("SG-FRS")
+    );
+    assert.equal(await page.locator("#partABanner").isVisible(), true,
+      "clearing auto-selected DM must restore SG-FRS");
+
+    // A manually selected DM flag remains when the additional-risk checkbox is cleared.
+    await page.locator("#exclDm").check();
+    await page.waitForFunction(() => document.getElementById("rxPathwayLabel")?.textContent.includes("DM"));
+    assert.match(await page.locator("#rxTarget").innerText(), /< 2\.6 mmol\/L/i,
+      "DM without additional risk factors must use the <2.6 mmol/L target");
+    await page.locator("#dmAdditionalRisk").check();
+    await page.waitForFunction(() => /< 1\.8 mmol\/L/i.test(document.getElementById("rxTarget")?.textContent || ""));
+    await page.locator("#dmAdditionalRisk").uncheck();
+    await page.waitForFunction(() => document.getElementById("exclDm")?.checked === true);
+    assert.match(await page.locator("#rxTarget").innerText(), /< 2\.6 mmol\/L/i,
+      "clearing risk factors must retain manually selected DM and return to <2.6 mmol/L");
+
+    // Directly clearing DM while risk factors are selected clears the dependent flag.
+    await page.locator("#dmAdditionalRisk").check();
+    await page.locator("#exclDm").uncheck();
+    assert.equal(await page.locator("#dmAdditionalRisk").isChecked(), false,
+      "manual DM deselection must clear the dependent DM risk-factor checkbox");
+    assert.equal(await page.locator("#exclDm").isChecked(), false);
+    assert.deepEqual(pageErrors, [], "DM risk-factor transitions must not throw uncaught JavaScript errors");
+  } finally {
+    await page.close();
+  }
+}
+
 async function exerciseDlcNFhRoutingInteraction() {
   const page = await context.newPage();
   const pageErrors = [];
@@ -462,6 +515,7 @@ async function exerciseRosuvastatinCrClLiveRevalidation() {
 try {
   await exercisePage("/index.html", false);
   await exercisePage("/preview/v1.9.4/index.html", true);
+  await exerciseDmRiskFactorAutoSelection();
   await exerciseClinicalPathwayPrecedence();
   await exerciseDlcNFhRoutingInteraction();
   await exerciseBoxAEnhancerInteraction();
