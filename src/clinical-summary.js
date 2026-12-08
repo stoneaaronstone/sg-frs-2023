@@ -3,7 +3,7 @@
 
   function formatValidatedMeasurement(value, minimum, maximum) {
     const raw = value === null || value === undefined ? "" : String(value).trim();
-    if (raw === "") return "Not entered";
+    if (raw === "" || raw === "Not entered") return "Not entered";
     const numeric = Number(raw);
     if (!Number.isFinite(numeric) || numeric < minimum || numeric > maximum) {
       return "Invalid — correct input";
