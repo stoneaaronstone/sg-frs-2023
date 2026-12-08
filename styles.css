@@ -6096,6 +6096,28 @@ html[data-theme="light"] header h1 .version-pill{
   }
 }
 
+/* Never expand the live summary outside its grid track. Browser zoom changes
+   the effective CSS viewport unpredictably, so a width-based exception cannot
+   reliably identify zoom; keep the desktop header genuinely 50:50 instead. */
+@media (min-width: 900px) {
+  header {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  }
+
+  header .header-top,
+  header .summary-card {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  header .summary-card {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+}
+
 /* Laptop/desktop patient details: align the age, sex and ethnicity controls. */
 @media (min-width: 768px) {
   .demographics-card > .field-header {
