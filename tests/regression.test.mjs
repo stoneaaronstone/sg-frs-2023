@@ -2801,7 +2801,9 @@ test("FH assessment appears for severe treated or untreated LDL-C, including alo
   assert.match(inlineScript, /const currentTreatedSevere = ldlTreatmentStatus === "treated"[\s\S]*?currentLdl > 4\.9/);
   assert.match(inlineScript, /const historicalLdlValid = Number\.isFinite\(untreatedLdl\) && untreatedLdl >= 0 && untreatedLdl <= 20/);
   assert.match(inlineScript, /const historicalUntreatedSevere = historicalWasUntreated && historicalLdlValid && untreatedLdl > 4\.9/);
-  assert.match(progressiveDisclosureViewModelModule, /clinicianConfirmedFH\s*\|\| currentUntreatedSevere\s*\|\| currentTreatedSevere\s*\|\| historicalUntreatedSevere/);
+  assert.match(progressiveDisclosureViewModelModule, /currentUntreatedSevere\s*\|\| currentTreatedSevere\s*\|\| historicalUntreatedSevere/);
+  assert.doesNotMatch(progressiveDisclosureViewModelModule, /clinicianConfirmedFH\s*\|\| currentUntreatedSevere/,
+    "clinician-confirmed FH must not automatically trigger Step 3");
   assert.doesNotMatch(inlineScript, /!sgFrsNotApplicable && \(currentUntreatedSevere/);
   assert.match(inlineScript, /setSectionInteractiveHidden\(document\.getElementById\("severeLdlCard"\), disclosure\.fhCardHidden\)/);
   assert.match(inlineScript, /if \(fhJump\) fhJump\.hidden = disclosure\.fhJumpHidden/);
@@ -4199,7 +4201,11 @@ test("unused severe-LDL locals are absent from renderUnsafe", () => {
 
 test("confirmed-FH target assessment is structurally independent of DLCN disclosure", () => {
   assert.match(inlineScript, /const clinicianConfirmedFH = Boolean\(\s*state\.excl\.fh \|\|\s*document\.getElementById\("fhAssessmentStatus"\)\?\.value === "diagnosed"\s*\);\s*fhExpanded = resolveFhExpanded\(autoTriggered, clinicianConfirmedFH, fhManualOverride\);/);
-  assert.match(progressiveDisclosureViewModelModule, /clinicianConfirmedFH\s*\|\| currentUntreatedSevere\s*\|\| currentTreatedSevere\s*\|\| historicalUntreatedSevere/);
+  assert.match(progressiveDisclosureViewModelModule, /currentUntreatedSevere\s*\|\| currentTreatedSevere\s*\|\| historicalUntreatedSevere/);
+  assert.doesNotMatch(progressiveDisclosureViewModelModule, /clinicianConfirmedFH\s*\|\| currentUntreatedSevere/,
+    "clinician-confirmed FH must not automatically trigger Step 3");
+  assert.match(html, /<div class="fh-panel" id="dlcnPanel">[\s\S]*?id="fhAssessmentStatus"/);
+  assert.match(inlineScript, /setSectionInteractiveHidden\(document\.getElementById\("dlcnPanel"\), disclosure\.fhDiagnosticScoringHidden\)/);
   const dlcnBodyStart = html.indexOf('id="fhAssessmentBody"');
   const targetPanelStart = html.indexOf('id="fhRiskAssessment"');
   const bodyClose = html.indexOf('</div>', html.indexOf('id="fhAssessmentStatus"'));
@@ -5018,6 +5024,7 @@ test("progressive-disclosure view model preserves FH and SG-FRS visibility decis
   assert.equal(rejectedFh.fhPathwayActive, false);
 
   const confirmedFh = resolve({
+    clinicianConfirmedFH: true,
     fhSelected: true,
     fhAssessmentStatus: "pending",
     exactCurrentAge: 41
