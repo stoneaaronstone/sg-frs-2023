@@ -642,3 +642,43 @@ Confirmed workflow and verification gap, not a demonstrated drug-selection error
 
 **Disposition**
 Confirmed visibility/workflow and verification gaps; no confirmed age-boundary or clinical-rule defect. No code, target, intensity, recommendation or test changed. Obtain independent Singapore lipid/geriatric/primary-care/pharmacy review before adding a shared older-adult prompt or initiation/continuation workflow. This audit is not clinical validation or sign-off.
+
+
+### CLN-HEPATIC-001 — Hepatic safety in lipid-lowering therapy
+
+**Primary Singapore sources**
+- ACE ACG, *Lipid management: focus on cardiovascular risk*, web version last updated 4 August 2026:
+  - Pre-statin check: investigate unexplained elevated liver transaminases; statin use is contraindicated in decompensated cirrhosis and acute liver failure.
+  - Asymptomatic transaminases >3× ULN: reduce statin dose temporarily or withhold until normalisation, consider other causes, then consider restart at reduced dose/different intensity or non-daily atorvastatin/rosuvastatin.
+  - Concomitant bilirubin elevation or clinical hepatotoxicity symptoms: stop statin and evaluate underlying causes.
+  - Ezetimibe: liver-function testing when added to a statin; manufacturer does not advise use in moderate-to-severe hepatic impairment (Child-Pugh B/C).
+  [ACE ACG](https://www.ace-hta.gov.sg/healthcare-professionals/acg/lipids-title-test/), accessed 8 December 2026.
+- Healthier SG, *Lipid Disorders — Care Protocol*, last updated 14 August 2026: baseline ALT/AST before statins and repeat when clinically indicated (symptoms, dose increase, combination therapy); stop statin/fibrate if symptomatic or transaminases >3× ULN. For chronic liver disease with ALT and/or AST <3× ULN, it allows low-starting-dose statin or fibrate with careful transaminase and CK monitoring. [Healthier SG protocol](https://www.primarycarepages.sg/healthier-sg/care-protocols/chronic-care-protocols/lipid-disorders), accessed 8 December 2026.
+- MOH *Lipids Clinical Practice Guidelines* 2/2016, section 8.5 (p.57; Recommendations 61–64): chronic liver disease assessment includes liver function on two occasions; statins may be used at low starting dose for ALT/AST <1.5× ULN and cautiously at 1.5–3× ULN with monitoring; fibrates may be used below 3× ULN at lower starting dose with monitoring. Historical guidance only; not silently substituted for current ACE/Healthier SG. [MOH Lipids CPG 2/2016](https://www.moh.gov.sg/docs/librariesprovider4/guidelines/moh-lipids-cpg---booklet.pdf), accessed 8 December 2026.
+
+**Important source distinction**
+ACE's current ACG separates asymptomatic transaminases >3× ULN (temporarily reduce/withhold and consider causes) from bilirubin elevation or symptomatic hepatotoxicity (stop and evaluate). Healthier SG's protocol says stop statin/fibrate if symptomatic or transaminases exceed 3× ULN. The chronic-liver-disease low-dose recommendations are broadly compatible but the monitoring/stop language is not identical. This requires clinical adjudication; do not collapse the statements into an unqualified universal stop rule.
+
+**Implementation inspected**
+- `index.html:2736`: the generated recommendation includes a generic instruction to check baseline liver transaminases, but no values or abnormal-result response.
+- `index.html:277–280`: secondary-cause checklist includes cholestatic liver disease/PBC (ALP, bilirubin) and other hepatic/systemic causes. It does not assess statin safety or establish a hepatic diagnosis.
+- `index.html:659`, `1701–1708`, `1726–1728`: fenofibrate pathway has periodic transaminase monitoring, Trolate 100 mg-specific hepatic-insufficiency contraindications, and a chronic-liver-disease <3× ULN note. The app explicitly warns not to generalise the Trolate insert to other formulations.
+- Ezetimibe escalation does not surface ACE's Child-Pugh B/C manufacturer warning or the liver-function test instruction when adding it to a statin.
+- No structured hepatic status, ALT/AST, bilirubin, Child-Pugh class, decompensated cirrhosis, acute liver failure or hepatotoxicity symptom capture was found. No statin/ezetimibe selection pathway is conditioned on those states.
+
+**Findings**
+1. **Baseline assessment:** A generic baseline transaminase reminder exists, but the app does not record whether the test was done or whether unexplained elevation was investigated.
+2. **Statin contraindications:** ACE's decompensated cirrhosis and acute liver failure contraindications are not explicit in the statin selection/recommendation workflow.
+3. **Abnormal transaminases:** No ACE-aligned pathway exists for asymptomatic >3× ULN, including temporary dose reduction/withholding, other-cause evaluation and possible rechallenge after normalisation.
+4. **Clinical liver injury:** No separate bilirubin-rise or symptomatic hepatotoxicity action prompt exists.
+5. **Chronic liver disease:** The app includes a limited chronic-liver-disease statement in the fenofibrate branch, but no equivalent statin pathway; avoid treating all chronic liver disease or mild enzyme elevation as a blanket statin contraindication.
+6. **Ezetimibe:** The app does not reproduce the ACE Child-Pugh B/C manufacturer caution or liver-function test instruction when added to statin therapy.
+7. **Fenofibrate:** Monitoring and the product-specific Trolate 100 mg hepatic contraindication are represented; formulation-specific wording is appropriately not generalized.
+8. **Guideline reconciliation:** Current ACE, Healthier SG and older MOH 2016 differ in their exact action wording. Retain source/date distinctions pending local clinical review.
+
+**Verification reviewed**
+- Existing regression tests cover fenofibrate transaminase monitoring and Trolate-specific hepatic contraindication text.
+- No dedicated tests cover statin hepatic contraindications, baseline unexplained enzyme elevation, >3× ULN asymptomatic response, bilirubin/symptomatic hepatotoxicity, ezetimibe Child-Pugh B/C, or hepatic status transitions.
+
+**Disposition**
+Confirmed hepatic safety workflow and verification gaps; no demonstrated prescribing error. No code, dose, threshold, treatment recommendation or test changed. Independent Singapore lipid/hepatology/pharmacy review is required before implementing a structured hepatic assessment or action algorithm.
