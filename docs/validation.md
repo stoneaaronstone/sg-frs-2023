@@ -1,70 +1,87 @@
-# Verification and validation record
+# Software verification and validation record
 
-**Document version:** 1.0  
-**Document owner:** Project maintainer  
-**Last reviewed:** 7 December 2026  
-
+**Record ID:** VER-BASELINE-2026-12-08  
+**Document version:** 1.1  
+**Record owner:** Project maintainer  
+**Verification date:** 8 December 2026  
+**Applicable maintenance baseline:** `fbfaea8712015c753ee1fd0d61d8fe51c38594f2`  
 **Published application release:** v1.9.4  
-**Latest main baseline inspected:** `aa3ec239b27532919e28551d0ce4fc3d8ec2b5cc`  
-**Verification date:** 7 December 2026  
-**Record status:** commit-specific automated evidence; clinical validation remains outstanding
+**Record status:** current commit-specific automated evidence; clinical validation not established
 
-## 1. Latest main-baseline evidence
+## 1. Purpose and scope
 
-| Check | Result | Evidence |
+This record identifies the automated verification and deployment evidence associated with the named `main` commit. It supersedes earlier baseline summaries for current-maintenance status; historical failed and successful runs remain in GitHub Actions for auditability.
+
+This is a software verification record. It is not an independent clinical validation report, formal safety-case approval, regulatory assessment, usability acceptance report or certification.
+
+## 2. Exact-baseline evidence
+
+| Verification activity | Result | Evidence |
 |---|---|---|
-| Node.js regression suite | Passed | [Run 47858510422](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47858510422) |
-| Chromium browser smoke | Passed | [Run 47858510422](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47858510422) |
-| CodeQL JavaScript/TypeScript | Passed | [Run 47857429823](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47857429823) |
-| CodeQL Actions | Passed | [Run 47857429823](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47857429823) |
-| GitHub Pages deployment attempt | Failed | [Run 47857429688](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47857429688) |
+| Node.js regression suite | **Passed: 324 tests, 0 failures, 0 skipped** | [Run 47982062046](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47982062046) |
+| Chromium browser smoke | **Passed** | [Run 47982062046](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47982062046) |
+| Automated axe-core accessibility scan | **Passed for configured scan states** | [Run 47982062046](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47982062046) |
+| GitHub Pages deployment | **Passed** | [Run 47982062072](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47982062072) |
 
-The successful regression and Chromium checks above are associated with the named main baseline. The Pages deployment attempt on that baseline failed after the Pages artifact had been packaged and uploaded successfully. The `actions/deploy-pages@v5` step then reported that it found zero artifacts with the run-specific name and advised retrying later. This points to an artifact-metadata/API retrieval failure in the deployment step; the logs do not show an application build or artifact-upload failure. The cause has not been independently confirmed and the deployment has not yet been rerun. Therefore this record does not claim that deployment from `aa3ec239b27532919e28551d0ce4fc3d8ec2b5cc` succeeded. The last previously recorded successful deployment was run [47853234906](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47853234906), from the earlier maintenance baseline `676665416c53691e8e874b511a472ad80497015a`.
+The regression workflow completed both the Node.js regression job and Chromium browser smoke job. The Chromium job also completed the configured axe-core scan. The Node log records 324 tests, 324 passed, zero failed, zero skipped.
 
-## 2. Documentation-branch evidence
+The deployment workflow on the same commit completed regression execution, static-site preparation, Pages artifact upload and GitHub Pages deployment. This establishes workflow success for the named commit; it does not by itself establish that every browser, CDN edge, installed PWA cache or user environment is serving the expected content.
 
-The privacy-link correction branch was checked separately. At commit `65e040976bd9fa06ebc10fc2c4a1e7bae13df198`, GitHub reported successful Node regression, Chromium browser smoke, CodeQL, and both CodeQL language/workflow analyses. Subsequent documentation commits in the current PR have not yet been verified; do not extend that pass status to later commits.
+One optional service-worker artwork asset returned HTTP 503 during the regression run. The test log records that optional artwork precaching was skipped; required app-shell assets remained successful and the relevant service-worker install tests passed. This is not evidence that all optional artwork is always available.
 
-## 3. Test architecture
+## 3. Maintenance corrections represented in the baseline
 
-The repository uses several complementary test layers:
+The current maintenance history includes, among other changes, the following focused corrections:
 
-- **Node unit/regression:** `node --test tests/*.test.mjs`.
-- **Pure helper tests:** focused tests for DLCN, CrCl context, statin intensity, pitavastatin/rosuvastatin renal rules and service-worker installation.
-- **Source-contract tests:** assertions over HTML, source modules, manifests, documentation and service-worker asset declarations.
-- **Browser smoke:** Playwright/Chromium exercises initial render, validation, selected clinical pathways, medication option availability, QR sharing and runtime errors.
-- **Accessibility automation:** axe-core scan of selected rendered states plus static assertions for semantic markup and validation associations.
-- **Deployment:** GitHub Pages workflow runs regression tests before packaging and deployment.
+- PR #132: validate measurement values in copied clinical summaries, distinguishing blank/sentinel, invalid/out-of-range and valid values.
+- PR #133: clear superseded proposed medication and dose outputs on lifestyle-led LDL pathways, including LDL-C-unavailable handling, while preserving the current recorded regimen.
+- PR #134: make exact age authoritative for SG-FRS age-band selection; manual band selection is available only when exact age is blank.
 
-A test passing demonstrates only the asserted behaviour for the inputs and environment actually tested.
+These changes were merged before the named baseline. The published release tag remains v1.9.4; this maintenance baseline is not a new release tag. See the [changelog](../CHANGELOG.md) and individual pull requests for change history.
 
-## 4. Manual testing status
+## 4. Verification architecture and interpretation
 
-The project owner has reported exploratory checks on Android, iPadOS and Windows, including selected TalkBack announcements and PWA/offline behaviours. These checks were informal and were not consistently recorded as a structured acceptance protocol with exact device/OS/browser versions, commit, scenarios and reproducible evidence. They are not independent acceptance testing.
+The repository's automated evidence includes:
 
-## 5. Not established
+- Node.js unit, regression and source-contract tests;
+- isolated tests for selected clinical calculation and resolver modules;
+- Playwright/Chromium representative browser workflows;
+- axe-core automated accessibility evaluation of configured rendered states;
+- service-worker installation contract tests;
+- GitHub Actions deployment workflow.
+
+A passing test proves only the assertion exercised for the tested input, state and environment. The service-worker installation tests do not amount to full runtime verification of offline navigation, fetch timeout/error fallback, cache metadata, connectivity-probe classification, activation cleanup or multi-version update behaviour. The Chromium smoke test blocks service workers; it therefore does not verify the live worker lifecycle.
+
+## 5. Manual testing reported by the project owner
+
+The project owner has previously reported exploratory testing on Android, iPadOS and Windows. This is useful informal feedback, but it is not a structured acceptance record: exact device/OS/browser versions, commit, test scenarios, expected/observed results and reproducible evidence were not consistently captured. It is not independent testing and must not be represented as exhaustive cross-platform verification.
+
+## 6. Not established / outstanding assurance
 
 The current evidence does not establish:
 
 - independent clinical validation or clinician sign-off;
 - independent pharmacist review of formulation-specific prescribing information;
-- HSA classification, regulatory approval or SaMD conformity;
+- formal HSA classification, regulatory approval or SaMD conformity;
+- a completed and independently accepted medical-device risk-management process;
 - penetration-test completion or formal security certification;
-- WCAG 2.2 AA conformance;
-- complete keyboard, screen-reader, zoom/reflow or cross-device usability;
-- safe adoption in routine clinical practice or absence of latent defects;
-- a successful Pages deployment from the latest main baseline named above.
+- WCAG 2.2 AA conformance or complete assistive-technology usability;
+- complete keyboard, screen-reader, zoom/reflow or cross-device acceptance;
+- full runtime service-worker/offline lifecycle reliability;
+- exhaustive condition-combination testing through the live renderer and copied-summary pathways;
+- safe adoption in routine clinical practice, absence of latent defects or broad clinical deployment.
 
-## 6. Required next verification
+## 7. Required follow-up assurance activities
 
-1. Diagnose and resolve the failed Pages deployment attempt before claiming current-main deployment success.
-2. Run the full CI suite against the final documentation PR head SHA.
-3. Complete the source-to-code-to-test review in [clinical rule traceability](./clinical-rule-traceability.md).
-4. Complete independent clinician and pharmacist review as described in the [clinical review plan](./clinical-review-and-usability-plan.md).
-5. Complete manual keyboard, screen-reader, reflow and device/PWA acceptance using the [accessibility review protocol](./accessibility-audit.md).
-6. Record exact commit, device, OS, browser, scenario, expected/observed result, reviewer and disposition.
+1. Complete independent clinical review using synthetic cases with independently calculated expected outcomes.
+2. Complete independent pharmacist/prescriber review of exact Singapore product information, formulations, renal restrictions, contraindications, interactions and monitoring.
+3. Complete the service-worker runtime test matrix described in [the offline audit](./audits/offline-service-worker-review.md).
+4. Complete cross-pathway integration tests described in [the pathway audit](./audits/cross-pathway-precedence-review.md).
+5. Complete structured manual accessibility and device/PWA acceptance, recording exact environment, commit, scenario, expected/observed result and tester.
+6. Obtain competent regulatory advice/assessment if the intended purpose, claims or distribution require it.
+7. Reconcile risk controls and residual risks with independent reviewers before making stronger safety or release-readiness claims.
 
-## 7. Reproduction
+## 8. Reproduction and evidence rules
 
 Use Node.js 24:
 
@@ -72,4 +89,12 @@ Use Node.js 24:
 node --test tests/*.test.mjs
 ```
 
-For browser checks, use the repository's GitHub Actions workflow and inspect the complete run logs. Never substitute a feature-branch preview or an earlier successful run for evidence from the exact commit under review.
+Use the repository's GitHub Actions workflows for Chromium smoke, axe-core and deployment. For every future validation update, record the full commit SHA, run URL, workflow/job result, environment, failures and exclusions. Never copy a result from an earlier commit to a later baseline.
+
+## 9. Overall disposition
+
+**Engineering disposition:** the named maintenance baseline passed its recorded automated regression, Chromium smoke, configured axe-core scan and GitHub Pages deployment workflows.
+
+**Clinical/regulatory disposition:** not established. Independent clinical and pharmacist review, formal risk acceptance and regulatory assessment remain outstanding.
+
+The engineering pass must not be interpreted as clinical validation, certification, regulatory approval or proof that the application is safe for autonomous or routine treatment decisions.
