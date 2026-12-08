@@ -4620,3 +4620,137 @@ header .header-meta-row .status-chip {
   header .header-meta-row .subtitle { font-size: .62rem !important; }
   header .header-meta-row .status-chip { font-size: .48rem !important; padding-inline: 4px !important; }
 }
+
+
+/* Stable, shared Guidance behaviour across every calculator section.
+   Keep the trigger in the same heading slot; render the content as a
+   full-card-width overlay anchored to the heading, never to the tiny button. */
+section.card > .field-header {
+  position: relative !important;
+  overflow: visible !important;
+}
+section.card > .field-header > .section-guide {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  position: static !important;
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  justify-self: start !important;
+  align-self: start !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+section.card > .field-header > .section-guide > summary {
+  display: inline-flex !important;
+  width: max-content !important;
+  max-width: 100% !important;
+  min-height: 22px !important;
+  margin: 0 !important;
+  padding: 3px 8px !important;
+  white-space: nowrap !important;
+}
+section.card > .field-header > .section-guide[open] > summary {
+  margin: 0 !important;
+}
+section.card > .field-header > .section-guide .section-guide-panel {
+  position: absolute !important;
+  z-index: 120 !important;
+  top: calc(100% + 7px) !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  max-height: min(62vh, 520px) !important;
+  overflow: auto !important;
+  box-sizing: border-box !important;
+  padding: 14px 16px !important;
+  border-radius: 12px !important;
+  line-height: 1.5 !important;
+  overflow-wrap: anywhere !important;
+}
+section.card > .field-header > .section-guide .section-guide-item {
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+  padding: 9px 2px !important;
+  line-height: 1.5 !important;
+}
+section.card > .field-header > .section-guide .section-guide-item:first-child {
+  padding-top: 0 !important;
+}
+section.card > .field-header > .section-guide .section-guide-item:last-child {
+  padding-bottom: 0 !important;
+}
+section.card > .field-header > .section-guide .section-guide-item p,
+section.card > .field-header > .section-guide .section-guide-item .helper-note,
+section.card > .field-header > .section-guide .section-guide-item .field-note {
+  max-width: none !important;
+  font-size: .82rem !important;
+  line-height: 1.55 !important;
+  overflow-wrap: anywhere !important;
+}
+
+/* Triglyceride heading follows the same left title/help, right status layout. */
+.tg-section-heading {
+  position: relative !important;
+  overflow: visible !important;
+}
+.tg-section-heading > div:first-child {
+  min-width: 0 !important;
+}
+.tg-section-heading > div:first-child > .section-guide {
+  position: static !important;
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+.tg-section-heading > div:first-child > .section-guide > summary {
+  display: inline-flex !important;
+  width: max-content !important;
+  margin: 0 !important;
+}
+.tg-section-heading > div:first-child > .section-guide .section-guide-panel {
+  position: absolute !important;
+  z-index: 120 !important;
+  top: calc(100% + 7px) !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  max-height: min(62vh, 520px) !important;
+  overflow: auto !important;
+  box-sizing: border-box !important;
+  padding: 14px 16px !important;
+  border-radius: 12px !important;
+}
+.tg-section-heading > div:first-child > .section-guide .section-guide-item,
+.tg-section-heading > div:first-child > .section-guide .section-guide-item p,
+.tg-section-heading > div:first-child > .section-guide .section-guide-item .helper-note,
+.tg-section-heading > div:first-child > .section-guide .section-guide-item .field-note {
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+  font-size: .82rem !important;
+  line-height: 1.55 !important;
+}
+@media (max-width: 600px) {
+  section.card > .field-header > .section-guide .section-guide-panel,
+  .tg-section-heading > div:first-child > .section-guide .section-guide-panel {
+    max-height: 65vh !important;
+    padding: 12px 13px !important;
+  }
+  section.card > .field-header > .section-guide .section-guide-item p,
+  section.card > .field-header > .section-guide .section-guide-item .helper-note,
+  section.card > .field-header > .section-guide .section-guide-item .field-note,
+  .tg-section-heading > div:first-child > .section-guide .section-guide-item p,
+  .tg-section-heading > div:first-child > .section-guide .section-guide-item .helper-note,
+  .tg-section-heading > div:first-child > .section-guide .section-guide-item .field-note {
+    font-size: .8rem !important;
+  }
+}
