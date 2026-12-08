@@ -431,3 +431,16 @@ Singapore NDF product information reviewed: ezetimibe products (e.g. Ezzicad, SI
 - Recommend focused summary remediation: use a validation-aware TG display (“Not entered”, “Invalid — correct input”, or the validated numeric value with mmol/L); do not append a unit to empty/invalid values. Add tests for empty, >100 and valid TG summary output.
 - Separately obtain local laboratory / clinical owner confirmation for supported LDL-C and TG reportable ranges, including very low LDL-C reporting, before changing the 0.2 or 100 limits. Do not widen clinical ranges based on assumption alone.
 - No application code, threshold, dose, recommendation or test changed in this documentation PR. Static inspection is not laboratory validation, clinical validation or sign-off.
+
+
+## Audit finding — CLN-SUMMARY-001 historical LDL-C summary validity
+
+**Finding:** The copied clinical summary records the raw value from the “Previous / historical LDL-C” field and the summary template unconditionally appends “mmol/L”. The field permits an empty value and accepts a numeric range of 0–20 mmol/L, while the DLCN assessment separately validates whether the value is usable. Consequently, an empty historical LDL-C is copied as “Not entered mmol/L”; an out-of-range or otherwise invalid value can be copied as though it were a measured LDL-C, even though the separate DLCN field reports “Invalid — correct input”. The summary also records the DLCN untreated confirmation and objective-report verification flags, but those flags do not correct the misleading measurement line.
+
+**Potential hazard:** A recipient reading or forwarding the copied summary could mistake an invalid or absent historical LDL-C for a documented laboratory measurement, or overlook the separate invalid-state line. This is a summary traceability/presentation defect; no evidence was found that the invalid historical value is accepted for DLCN scoring or GAC referral by the underlying resolver.
+
+**Control status:** Open for focused remediation. Display “Not entered” for an empty value, “Invalid — correct input” for a non-valid value, and append mmol/L only to a validated numeric result. Preserve the separate untreated-for-DLCN and objective-report-verification attestations. Add builder/integration regression tests for empty, valid and out-of-range historical LDL-C values.
+
+**Verification:** Static inspection of the historical LDL-C input and summary snapshot construction in index.html, the template in src/clinical-summary.js, and tests/regression.test.mjs. Existing summary tests explicitly assert the empty-value output “Not entered mmol/L”; they do not test invalid and valid historical LDL-C display variants. No application code, test, threshold or clinical rule changed in this audit.
+
+This is not a finding that DLCN or MOH GAC eligibility thresholds are incorrect, and it is not clinical validation or sign-off.
