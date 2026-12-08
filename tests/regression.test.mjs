@@ -1453,7 +1453,7 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.ok(feedbackForm.includes('Latest deployed application: v1.9.4'));
   assert.ok(feedbackForm.includes('value: "v1.9.4"'));
   assert.ok(!feedbackForm.includes('v1.9.3'));
-  assert.ok(readme.includes('[Documentation index](./docs/README.md)'));
+  assert.ok(readme.includes('The [documentation index](./docs/README.md) is the navigation authority.'));
   assert.ok(existsSync(path.join(root, 'docs/README.md')));
   assert.ok(existsSync(path.join(root, 'docs/architecture.md')));
   assert.ok(existsSync(path.join(root, 'docs/clinical-workflow.md')));
