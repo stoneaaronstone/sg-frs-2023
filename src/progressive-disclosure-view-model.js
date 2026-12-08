@@ -36,7 +36,7 @@
 
     return Object.freeze({
       riskJumpHidden: Boolean(sgFrsNotApplicable),
-      enhancersJumpHidden: Boolean(sgFrsNotApplicable),
+      enhancersJumpHidden: Boolean(sgFrsNotApplicable || !riskEnhancersNeeded),
       partABannerHidden: Boolean(sgFrsNotApplicable),
       partAGridHidden: Boolean(sgFrsNotApplicable),
       enhancersCardHidden: Boolean(sgFrsNotApplicable || !riskEnhancersNeeded),
