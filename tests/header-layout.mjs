@@ -8,6 +8,7 @@ await mkdir(outputDir, { recursive: true });
 
 const cases = [
   { label: "mobile-375x812", width: 375, height: 812 },
+  { label: "mobile-390x844", width: 390, height: 844 },
   { label: "ipad-portrait-768x1024", width: 768, height: 1024 },
   { label: "ipad-portrait-820x1180", width: 820, height: 1180 },
   { label: "ipad-landscape-1024x768", width: 1024, height: 768 }
@@ -73,6 +74,11 @@ try {
         headerColumns: getComputedStyle(header).gridTemplateColumns.split(" ").filter(Boolean).length,
         actionsDisplay: getComputedStyle(actions).display,
         actionsFlexWrap: getComputedStyle(actions).flexWrap,
+        actionsColumns: getComputedStyle(actions).gridTemplateColumns.split(" ").filter(Boolean).length,
+        brandDisplay: getComputedStyle(brand).display,
+        statusRight: rect(status).right,
+        meta: rect(header.querySelector(".header-meta-row")),
+        themeAfterContent: getComputedStyle(header.querySelector(".theme-toggle-btn"), "::after").content,
         actionsWidth: rect(actions).width,
         documentWidth: document.documentElement.scrollWidth,
         clientWidth: document.documentElement.clientWidth
@@ -91,7 +97,7 @@ try {
     const yValues = metrics.buttons.map(button => button.top);
     if (yValues.length && Math.max(...yValues) - Math.min(...yValues) > 2) issues.push("the five action buttons are not on one horizontal row");
     if (metrics.subtitle.width <= 0 || metrics.subtitle.height <= 0) issues.push("calculator subtitle is not visible");
-    if (metrics.status.top < metrics.actions.bottom - 2) issues.push("status indicators are not below the action buttons");
+    if (metrics.viewport.width > 767 && metrics.status.top < metrics.actions.bottom - 2) issues.push("tablet/desktop status indicators are not below the action buttons");
     if (overlaps(metrics.actions, metrics.summary)) issues.push("summary card overlaps the action buttons");
     if (overlaps(metrics.brand, metrics.controls) || overlaps(metrics.brand, metrics.summary) || overlaps(metrics.controls, metrics.summary)) issues.push("header columns overlap");
     if (metrics.summary.left < metrics.header.left - 1 || metrics.summary.right > metrics.header.right + 1) issues.push("summary card extends outside the header");
@@ -101,6 +107,9 @@ try {
       if (metrics.controlsDisplay !== "contents") issues.push("mobile header-controls must use display: contents");
       if (metrics.actionsDisplay !== "grid") issues.push("mobile action row display must remain unchanged");
       if (metrics.actionsColumns !== 5) issues.push(`mobile action row has ${metrics.actionsColumns} grid tracks instead of five`);
+      if (Math.abs(metrics.meta.top - metrics.status.top) > 3) issues.push("mobile subtitle and status chips must share row 2");
+      if (metrics.status.left < metrics.meta.right - 2) issues.push("mobile status chips must sit to the right of the subtitle");
+      if (metrics.themeAfterContent !== "none") issues.push("theme toggle must not inject a duplicate pseudo-element icon");
     } else {
       if (metrics.headerColumns !== 2) issues.push(`tablet/desktop header has ${metrics.headerColumns} columns instead of two`);
       if (metrics.brand.top > metrics.controls.top + 1) issues.push("tablet/desktop brand must appear above header controls");
