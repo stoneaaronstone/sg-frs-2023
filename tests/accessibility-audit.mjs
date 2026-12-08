@@ -48,7 +48,24 @@ try {
   await page.locator("#themeToggleBtn").click();
   await page.locator("#themeToggleBtn").click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
-  console.log("SEGMENT STYLE DIAGNOSTICS", JSON.stringify(await page.evaluate(() => ({ theme: document.documentElement.dataset.theme, rootSurface: getComputedStyle(document.documentElement).getPropertyValue("--surface"), rootAccent: getComputedStyle(document.documentElement).getPropertyValue("--accent"), buttons: Array.from(document.querySelectorAll("#sexGroup .seg-btn")).map((el) => { const style = getComputedStyle(el); const parent = getComputedStyle(el.parentElement); return { disabled: el.disabled, ariaDisabled: el.getAttribute("aria-disabled"), color: style.color, background: style.backgroundColor, opacity: style.opacity, filter: style.filter, appearance: style.appearance, parentOpacity: parent.opacity, parentFilter: parent.filter }; }) }))));
+  console.log("SEGMENT STYLE DIAGNOSTICS", JSON.stringify(await page.evaluate(() => {
+    const rules = [];
+    const walk = (list) => Array.from(list || []).forEach((rule) => {
+      if (rule.cssRules) walk(rule.cssRules);
+      else if (rule.selectorText && rule.selectorText.includes(".seg-btn")) rules.push({ selector: rule.selectorText, style: rule.style.cssText });
+    });
+    Array.from(document.styleSheets).forEach((sheet) => { try { walk(sheet.cssRules); } catch (_) {} });
+    return {
+      theme: document.documentElement.dataset.theme,
+      rootSurface: getComputedStyle(document.documentElement).getPropertyValue("--surface"),
+      rootAccent: getComputedStyle(document.documentElement).getPropertyValue("--accent"),
+      rules,
+      buttons: Array.from(document.querySelectorAll("#sexGroup .seg-btn")).map((el) => {
+        const style = getComputedStyle(el);
+        return { disabled: el.disabled, parentClass: el.parentElement.className, matchesDarkSelector: el.matches('html[data-theme="dark"] .seg-group .seg-btn'), color: style.color, background: style.backgroundColor, opacity: style.opacity, appearance: style.appearance };
+      })
+    };
+  })));
   await scan(page, "dark theme initial application");
   const tierBadge = page.locator("#tierBadge");
   for (const tier of ["badge-low", "badge-borderline", "badge-intermediate", "badge-high"]) {
