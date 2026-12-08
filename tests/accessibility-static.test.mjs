@@ -100,8 +100,8 @@ test("sticky header uses opaque theme surfaces and releases the viewport at shor
   assert.match(stylesheet, /html\[data-theme="dark"\] header[^}]*background:\s*#000/);
   assert.match(stylesheet, /header > \.summary-card\s*\{[^}]*background:\s*#173b49/);
   assert.match(stylesheet, /header::after\s*\{[^}]*pointer-events:\s*none/);
-  assert.match(stylesheet, /@media \(max-height: 460px\)\s*\{[\s\S]*?header\s*\{[^}]*position:\s*static !important/);
-  assert.match(stylesheet, /@media \(min-width: 600px\) and \(max-height: 560px\)/);
+  assert.match(stylesheet, /@media \(max-height: 440px\)\s*\{[\s\S]*?header\s*\{[^}]*position:\s*static !important/);
+  assert.match(stylesheet, /@media \(min-width: 768px\) and \(min-width: 768px\)/);
 });
 
 test("responsive header preserves compact mobile rows and the approved desktop two-column composition", () => {
