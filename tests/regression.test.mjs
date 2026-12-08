@@ -4769,6 +4769,30 @@ test("stale proposed treatment is cleared on below-target, unassessed-trial and 
   assert.match(decision, /optionsCard\.hidden = true;\s*clearSupersededTreatmentProposal\(\);\s*decisionOutput\.innerHTML = pcsk9Eligible/);
 });
 
+test("lifestyle-led LDL pathways clear stale proposed statin and dose without changing current regimen", () => {
+  const elements = {
+    ldlDecisionCard: { hidden: false },
+    ldlDecisionOutput: { innerHTML: "" },
+    ldlDecisionPill: { textContent: "" },
+    currentTherapyCard: { hidden: false },
+    treatmentOptionsCard: { hidden: false },
+    treatmentStrategyOutput: { innerHTML: "" }
+  };
+  let clears = 0;
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
+    document: { getElementById: id => elements[id] || null },
+    ldlTreatmentStatus: "untreated",
+    clearSupersededTreatmentProposal: () => { clears += 1; }
+  });
+
+  functions.updateLdlTreatmentDecision(4.5, 3.4, "SG-FRS <5%", false, "Lifestyle");
+  assert.equal(clears, 1);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /Lifestyle and review/);
+
+  functions.updateLdlTreatmentDecision(null, 3.4, "SG-FRS <5%", false, "Lifestyle");
+  assert.equal(clears, 2, "proposal is cleared even while LDL-C is unavailable");
+});
+
 test("text-link buttons have authored styling and BP select has one associated label", () => {
   assert.match(stylesheet, /\.text-link \{[\s\S]*?text-decoration: underline/);
   assert.doesNotMatch(html, /\.untreated-ldl-link/);
