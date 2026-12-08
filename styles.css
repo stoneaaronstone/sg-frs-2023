@@ -3926,9 +3926,12 @@ section.card > .field-header > .section-guide .section-guide-panel,
 /* Canonical sticky header surfaces: fully opaque in both themes.
    The dark gradient uses only opaque colour stops; the soft fade sits below it. */
 header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 200 !important;
   background-color: var(--primary) !important;
   background-image: none !important;
-  isolation: isolate;
+  isolation: isolate !important;
 }
 html[data-theme="dark"] header {
   background-color: #000000 !important;
