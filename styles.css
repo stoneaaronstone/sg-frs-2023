@@ -2192,3 +2192,131 @@ html[data-theme="dark"] .workflow-nav a {
 /* Small secondary-cause disclosure hint: maintain AA contrast on its tinted track. */
 #triglycerideCard .tg-secondary-hint { color: #526579; }
 html[data-theme="dark"] #triglycerideCard .tg-secondary-hint { color: #b6c5d5; }
+
+
+/* Visual regression repair — cohesive clinical UI system */
+:root {
+  --visual-page-bg: #f1f5f9;
+  --visual-card-bg: #ffffff;
+}
+html[data-theme="dark"] {
+  --visual-page-bg: #0b0f19;
+  --visual-card-bg: #111827;
+}
+body, h1, h2, h3, button, input, select, textarea {
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+}
+body {
+  background: var(--visual-page-bg);
+  font-variant-numeric: tabular-nums;
+}
+main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 18px 18px 32px;
+  gap: 14px;
+}
+h1 {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 1.375rem;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+h2, h3 {
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  letter-spacing: -0.015em;
+}
+.version-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 2px 8px;
+  border: 1px solid rgba(148,163,184,.38);
+  border-radius: 999px;
+  background: rgba(148,163,184,.14);
+  color: #dbeafe;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .015em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.card {
+  background: var(--visual-card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 24px;
+  box-shadow: 0 1px 3px rgba(15,23,42,.045);
+}
+.section-banner {
+  font-size: .78rem;
+  letter-spacing: .045em;
+}
+.helper-note, .field-note {
+  font-size: .8rem;
+  color: var(--text-muted, var(--muted));
+  line-height: 1.48;
+}
+.helper-note { margin-top: 4px; }
+.section-guide {
+  margin: 8px 0 12px auto;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: .8rem;
+}
+.section-guide > summary {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 6px 10px;
+  color: var(--muted);
+  font-size: .76rem;
+  font-weight: 650;
+  cursor: pointer;
+  list-style-position: inside;
+}
+.section-guide[open] > summary { border-bottom: 1px solid var(--border); }
+.section-guide-item { padding: 10px 12px; }
+.section-guide-item + .section-guide-item { border-top: 1px solid var(--border); }
+.section-guide-item p, .section-guide-item .helper-note, .section-guide-item .field-note { margin: 0; }
+.demographics-card {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+#patientDemographicsCard > .field-header,
+#patientDemographicsCard > .helper-note,
+#patientDemographicsCard > .section-guide { grid-column: 1 / -1; }
+#patientDemographicsCard > div:not(.field-header) { min-width: 0; margin-top: 0 !important; }
+input, select, textarea {
+  font-variant-numeric: tabular-nums;
+}
+.seg-group { gap: 6px; }
+.seg-btn {
+  min-height: 42px;
+  height: 42px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+button { font-family: inherit; }
+@media (min-width: 768px) {
+  .card { padding: 20px 24px; }
+  .demographics-card { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #triglycerideCard > .grid-2,
+  .crcl-measurement-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  main { padding: 12px 12px 26px; }
+  .card { padding: 16px; }
+  .demographics-card { grid-template-columns: minmax(0, 1fr); }
+  #patientDemographicsCard > .field-header,
+  #patientDemographicsCard > .helper-note,
+  #patientDemographicsCard > .section-guide { grid-column: auto; }
+}
