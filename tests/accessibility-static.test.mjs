@@ -69,9 +69,9 @@ test("dark-theme share primary button uses a contrast-safe dark foreground", () 
 
 
 test("visual guidance disclosures stay in the left heading slot and never use obsolete right-aligned card rules", () => {
-  assert.match(stylesheet, /section\.card > \.field-header > \.section-guide\s*\{[^}]*width:\s*max-content/);
+  assert.match(stylesheet, /section\.card > \.field-header > \.section-guide,\s*\.tg-section-heading \.section-guide\s*\{[^}]*width:\s*max-content/);
   assert.match(stylesheet, /section\.card > \.field-header > \.section-guide\s*\{[^}]*margin:\s*0/);
-  assert.match(stylesheet, /section\.card > \.field-header > \.section-guide > summary\s*\{[^}]*justify-content:\s*flex-start/);
+  assert.match(stylesheet, /section\.card > \.field-header > \.section-guide > summary,\s*\.tg-section-heading \.section-guide > summary\s*\{[^}]*justify-content:\s*flex-start/);
   assert.doesNotMatch(stylesheet, /section\.card > \.section-guide/);
   assert.match(stylesheet, /main\s*\{[^}]*width:\s*min\(860px, calc\(100% - 24px\)\)/);
   assert.match(stylesheet, /\.card\s*\{[^}]*padding:\s*16px 18px/);
@@ -87,8 +87,8 @@ test("header is compact across mobile and desktop and AMOLED dark mode is true b
 
 
 test("responsive layout keeps guidance anchored, controls uniform, and references compact", () => {
-  assert.match(stylesheet, /section\.card > \.field-header > \.section-guide\s*\{[^}]*width:\s*max-content/);
-  assert.match(stylesheet, /section\.card > \.field-header > \.section-guide > summary\s*\{[^}]*justify-content:\s*flex-start/);
+  assert.match(stylesheet, /section\.card > \.field-header > \.section-guide,\s*\.tg-section-heading \.section-guide\s*\{[^}]*width:\s*max-content/);
+  assert.match(stylesheet, /section\.card > \.field-header > \.section-guide > summary,\s*\.tg-section-heading \.section-guide > summary\s*\{[^}]*justify-content:\s*flex-start/);
   assert.match(stylesheet, /\.seg-group \.seg-btn\s*\{[^}]*width:\s*100%/);
   assert.match(stylesheet, /\.part-a-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
   assert.match(stylesheet, /#referenceNotes\s*\{[^}]*max-width:\s*680px/);
