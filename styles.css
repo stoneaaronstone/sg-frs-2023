@@ -3597,3 +3597,18 @@ html[data-theme="dark"] select,
 html[data-theme="dark"] textarea {
   accent-color: #68cbbb;
 }
+
+
+/* Persistent Results panel: keep a useful empty state visible before calculation. */
+.workflow-pending-state {
+  margin: 12px 0 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--border, #334155);
+  border-left: 3px solid var(--accent, #14b8a6);
+  border-radius: 10px;
+  background: var(--surface-soft, rgba(127, 127, 127, .08));
+  color: var(--text, inherit);
+}
+.workflow-pending-state[hidden] { display: none !important; }
+.workflow-pending-state strong { display: block; margin-bottom: 6px; }
+.workflow-pending-state p { margin: 4px 0 0; color: var(--muted, inherit); line-height: 1.5; }
