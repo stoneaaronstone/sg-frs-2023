@@ -3282,3 +3282,29 @@ html[data-theme="dark"] .app-footer a {
     font-size: .53rem !important;
   }
 }
+
+/* AMOLED sticky-header separation: retain pure black while adding a quiet edge
+   and a soft teal-tinted lift shadow against the black page canvas. */
+html[data-theme="dark"] header {
+  position: sticky !important;
+  isolation: isolate;
+  background: #000000 !important;
+  border-bottom: 1px solid #1b302d !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .92),
+              0 1px 0 rgba(85, 214, 194, .07) !important;
+}
+html[data-theme="dark"] header::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-inline: 0;
+  bottom: -10px;
+  height: 10px;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(39, 83, 75, .22),
+    rgba(20, 42, 38, .09) 45%,
+    rgba(0, 0, 0, 0)
+  );
+}
