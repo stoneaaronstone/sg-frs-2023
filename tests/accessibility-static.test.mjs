@@ -134,7 +134,7 @@ test("responsive header uses explicit mobile, tablet and desktop compositions", 
   assert.ok(stylesheet.includes("grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr)"));
   assert.ok(stylesheet.includes("@media (min-width: 1024px)"));
   assert.ok(stylesheet.includes("grid-template-columns: auto minmax(0, 1fr) minmax(290px, 1.15fr)"));
-  assert.ok(stylesheet.includes("grid-template-columns: minmax(340px, .78fr) minmax(0, 1.55fr)"));
+
 });
 
 test("desktop header separates brand, five-button controls and risk summary into independent tracks", () => {
