@@ -26,11 +26,11 @@ const validation = readFileSync(path.join(root, "docs/validation.md"), "utf8");
 const sources = readFileSync(path.join(root, "SOURCES.md"), "utf8");
 function extractInlineScripts(source) {
   const scripts = [];
-  const tags = [...source.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+  const tags = [...source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
 
   for (const [, attributes, inlineSource] of tags) {
-    if (/\\btype\\s*=\\s*["'](?:application\\/ld\\+json|module)["']/i.test(attributes)) continue;
-    const src = attributes.match(/\\bsrc\\s*=\\s*["']([^"']+)["']/i);
+    if (/\btype\s*=\s*["'](?:application\/ld\+json|module)["']/i.test(attributes)) continue;
+    const src = attributes.match(/\bsrc\s*=\s*["']([^"']+)["']/i);
     if (src) {
       const assetPath = src[1];
       if (!assetPath.startsWith("./src/")) continue;
