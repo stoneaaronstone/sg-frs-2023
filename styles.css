@@ -2522,3 +2522,8 @@ html[data-theme="dark"] .fh-result {
   color: #c8f2eb;
 }
 html[data-theme="dark"] .crcl-result-bar { background: #10201f; }
+
+@media (max-width: 899px) {
+  .header-top { flex-direction: row; align-items: center; }
+  .header-actions { width: auto; }
+}
