@@ -110,3 +110,12 @@ Publication is a separate maintainer-controlled event:
 5. Create the `v2.0.0` Git tag and GitHub Release using these notes.
 6. Approve and verify GitHub Pages deployment from the intended release commit.
 7. Update this record and [validation](./validation.md) with the published tag, deployment run and exact commit.
+
+
+## Guidance disclosure usability
+
+- Added a clearly labelled `×` close control to each expanded guidance panel, with light- and dark-theme styling and a comfortable touch target.
+- Closing a guidance panel returns focus to its disclosure summary. Pressing `Escape` while focus is inside an open guidance disclosure provides the same dismissal and focus-restoration behaviour.
+- Added Chromium regression assertions for control insertion, click dismissal, Escape dismissal and focus restoration, plus accessibility-audit coverage for the rendered controls.
+
+This is a user-interface accessibility/usability improvement; it does not alter clinical decision logic or guidance content. Automated checks are not a claim of WCAG conformance or completed manual device/assistive-technology acceptance.
