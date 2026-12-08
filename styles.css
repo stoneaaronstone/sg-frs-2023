@@ -2981,3 +2981,48 @@ html[data-theme="dark"] .skip-link { background: #101414 !important; color: #e8e
 html[data-theme="dark"] :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline-color: #75d9cb !important;
 }
+
+
+/* Readability and footer alignment refinement (PR #138). */
+header .header-top { align-items: center; }
+header h1 {
+  font-size: 1.28rem !important;
+  line-height: 1.22 !important;
+  letter-spacing: -.01em;
+}
+header .subtitle { font-size: .76rem !important; line-height: 1.3; }
+header .version-pill { font-size: .68rem !important; min-height: 20px !important; padding: 2px 6px !important; }
+header .header-actions .btn-sm {
+  font-size: .74rem !important;
+  min-height: 36px !important;
+  padding: 6px 9px !important;
+}
+@media (max-width: 767px) {
+  header h1 { font-size: 1.16rem !important; line-height: 1.24 !important; }
+  header .subtitle { font-size: .70rem !important; }
+  header .version-pill { font-size: .62rem !important; }
+  header .header-actions .btn-sm { font-size: .68rem !important; min-height: 34px !important; }
+}
+@media (max-width: 380px) {
+  header h1 { font-size: 1.08rem !important; }
+  header .header-actions .btn-sm { font-size: .63rem !important; }
+}
+
+/* Keep the project-links panel visually attached to the references section. */
+#referenceNotes { margin-bottom: 0 !important; }
+.app-footer {
+  margin-top: 6px !important;
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+}
+html[data-theme="dark"] .app-footer {
+  background: #090909 !important;
+  border-color: #292f2f !important;
+  color: #e8eded !important;
+}
+html[data-theme="dark"] .app-footer-title { color: #f0f4f3 !important; }
+html[data-theme="dark"] .app-footer-note { color: #a1adad !important; }
+html[data-theme="dark"] .app-footer a {
+  color: #75d9cb !important;
+  text-decoration-color: #397f75;
+}
