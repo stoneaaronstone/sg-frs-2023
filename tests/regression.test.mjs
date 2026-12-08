@@ -73,6 +73,7 @@ const crclStateTransitionsModule = readFileSync(path.join(root, "src/crcl-state-
 const treatmentProposalStateModule = readFileSync(path.join(root, "src/treatment-proposal-state.js"), "utf8");
 const fhAssessmentStateModule = readFileSync(path.join(root, "src/fh-assessment-state.js"), "utf8");
 const dialysisCkdStateModule = readFileSync(path.join(root, "src/dialysis-ckd-state.js"), "utf8");
+const dmRiskFactorStateModule = readFileSync(path.join(root, "src/dm-risk-factor-state.js"), "utf8");
 const fhDisclosureStateModule = readFileSync(path.join(root, "src/fh-disclosure-state.js"), "utf8");
 const lipidPathwayResolverModule = readFileSync(path.join(root, "src/lipid-pathway-resolver.js"), "utf8");
 const clinicalNumberFormattingModule = readFileSync(path.join(root, "src/clinical-number-formatting.js"), "utf8");
@@ -1379,6 +1380,32 @@ test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () =
   assert.match(ckdBranch, /targetMmol = 2\.6/);
   assert.match(ckdBranch, /treatmentPill = "Moderate intensity"/);
   assert.match(ckdBranch, /Individualise \(dialysis\)/);
+});
+
+test("DM risk-factor selection owns only the DM exclusion it automatically adds", () => {
+  const context = vm.createContext({});
+  vm.runInContext(dmRiskFactorStateModule, context);
+  const resolve = context.DmRiskFactorState.resolveDmRiskFactorTransition;
+
+  const autoSelected = resolve({ riskFactorsSelected: true, dmSelected: false, dmRiskAutoSetDm: false });
+  assert.deepEqual(JSON.parse(JSON.stringify(autoSelected)), { dmSelected: true, dmRiskAutoSetDm: true });
+  const autoCleared = resolve({ riskFactorsSelected: false, dmSelected: true, dmRiskAutoSetDm: true });
+  assert.deepEqual(JSON.parse(JSON.stringify(autoCleared)), { dmSelected: false, dmRiskAutoSetDm: false });
+
+  const manuallySelected = resolve({ riskFactorsSelected: true, dmSelected: true, dmRiskAutoSetDm: false });
+  assert.deepEqual(JSON.parse(JSON.stringify(manuallySelected)), { dmSelected: true, dmRiskAutoSetDm: false });
+  const manualDmRetained = resolve({ riskFactorsSelected: false, dmSelected: true, dmRiskAutoSetDm: false });
+  assert.deepEqual(JSON.parse(JSON.stringify(manualDmRetained)), { dmSelected: true, dmRiskAutoSetDm: false });
+
+  assert.match(html, /<script src="\\.\\/src\\/dm-risk-factor-state\\.js"><\\/script>/);
+  assert.match(inlineScript, /DmRiskFactorState\\.resolveDmRiskFactorTransition/);
+  assert.match(inlineScript, /dmControl\\.checked = transition\\.dmSelected/);
+  assert.match(inlineScript, /fhDmControl\\.value = "yes"/);
+  assert.match(inlineScript, /id === "exclDm" && !e\\.target\\.checked && document\\.getElementById\\("dmAdditionalRisk"\\)\\.checked/);
+  assert.match(inlineScript, /dmRiskAutoSetDm = false;[\\s\\S]*?dmRiskPreviousFhDmValue = ""/);
+  assert.equal((sw.match(/\\.\\/src\\/dm-risk-factor-state\\.js/g) || []).length, 3,
+    "DM transition module must be in app-shell precache, cache-first allowlist and required assets");
+  assert.match(sw, /sg-frs-2023-v100/);
 });
 
 test("dialysis status is treated as CKD for pathway routing and FH/DM risk assessment", () => {
