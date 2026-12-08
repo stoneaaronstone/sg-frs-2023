@@ -1,0 +1,115 @@
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { chromium } from "playwright";
+
+const baseUrl = "http://127.0.0.1:4173/index.html";
+const outputDir = "artifacts/header-layout";
+await mkdir(outputDir, { recursive: true });
+
+const cases = [
+  { label: "mobile-375x812", width: 375, height: 812 },
+  { label: "ipad-portrait-768x1024", width: 768, height: 1024 },
+  { label: "ipad-portrait-820x1180", width: 820, height: 1180 },
+  { label: "ipad-landscape-1024x768", width: 1024, height: 768 }
+];
+
+for (const [width, height, name] of [
+  [1920, 1080, "windows-1920x1080"],
+  [1366, 768, "windows-1366x768"]
+]) {
+  for (const zoom of [100, 125, 150, 175, 200]) {
+    cases.push({
+      label: `${name}-${zoom}pct`,
+      width: Math.max(320, Math.round(width / (zoom / 100))),
+      height: Math.max(320, Math.round(height / (zoom / 100)))
+    });
+  }
+}
+
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage({ deviceScaleFactor: 1 });
+const failures = [];
+
+function overlaps(a, b) {
+  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+}
+
+try {
+  await page.goto(baseUrl, { waitUntil: "load" });
+  await page.waitForFunction(() => {
+    const header = document.querySelector("body > header");
+    return header && header.querySelector("#copyBtn") && header.querySelector("#swStatus");
+  });
+  await page.evaluate(() => document.fonts?.ready);
+
+  for (const item of cases) {
+    await page.setViewportSize({ width: item.width, height: item.height });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const metrics = await page.evaluate(() => {
+      const rect = (element) => {
+        const r = element.getBoundingClientRect();
+        return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
+      };
+      const header = document.querySelector("body > header");
+      const brand = header.querySelector(".header-brand");
+      const controls = header.querySelector(".header-controls");
+      const actions = header.querySelector(".header-actions");
+      const status = header.querySelector("#swStatus");
+      const summary = header.querySelector(".summary-card");
+      const subtitle = header.querySelector(".subtitle");
+      const buttons = Array.from(header.querySelectorAll(".header-actions .btn-sm"));
+      return {
+        viewport: { width: window.innerWidth, height: window.innerHeight },
+        header: rect(header),
+        brand: rect(brand),
+        controls: rect(controls),
+        actions: rect(actions),
+        status: rect(status),
+        summary: rect(summary),
+        subtitle: rect(subtitle),
+        buttons: buttons.map(rect),
+        buttonCount: buttons.length,
+        controlsDisplay: getComputedStyle(controls).display,
+        actionsColumns: getComputedStyle(actions).gridTemplateColumns.split(" ").filter(Boolean).length,
+        documentWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth
+      };
+    });
+
+    await page.screenshot({
+      path: `${outputDir}/${item.label}.png`,
+      fullPage: false
+    });
+
+    const issues = [];
+    if (metrics.buttonCount !== 5) issues.push(`expected 5 buttons, found ${metrics.buttonCount}`);
+    if (metrics.buttons.some(button => button.width <= 0 || button.height <= 0)) issues.push("one or more action buttons are not visible");
+    if (metrics.buttons.some(button => button.left < metrics.actions.left - 1 || button.right > metrics.actions.right + 1)) issues.push("an action button extends outside the action row");
+    const yValues = metrics.buttons.map(button => button.top);
+    if (yValues.length && Math.max(...yValues) - Math.min(...yValues) > 2) issues.push("the five action buttons are not on one horizontal row");
+    if (metrics.subtitle.width <= 0 || metrics.subtitle.height <= 0) issues.push("calculator subtitle is not visible");
+    if (metrics.status.top < metrics.actions.bottom - 2) issues.push("status indicators are not below the action buttons");
+    if (overlaps(metrics.actions, metrics.summary)) issues.push("summary card overlaps the action buttons");
+    if (overlaps(metrics.brand, metrics.controls) || overlaps(metrics.brand, metrics.summary) || overlaps(metrics.controls, metrics.summary)) issues.push("header columns overlap");
+    if (metrics.summary.left < metrics.header.left - 1 || metrics.summary.right > metrics.header.right + 1) issues.push("summary card extends outside the header");
+    if (metrics.documentWidth > metrics.clientWidth + 1) issues.push("page has horizontal overflow");
+
+    if (metrics.viewport.width <= 767 && metrics.controlsDisplay !== "contents") issues.push("mobile header-controls must use display: contents");
+    if (metrics.viewport.width >= 768 && metrics.controlsDisplay !== "flex") issues.push("tablet/desktop header-controls must be a flex column");
+    if (metrics.actionsColumns !== 5) issues.push(`action row has ${metrics.actionsColumns} grid tracks instead of five`);
+
+    const result = { case: item.label, viewport: metrics.viewport, issues };
+    console.log(JSON.stringify(result));
+    if (issues.length) failures.push(result);
+  }
+} finally {
+  await browser.close();
+}
+
+if (failures.length) {
+  console.error("Responsive header layout failures:");
+  for (const failure of failures) console.error(JSON.stringify(failure));
+  process.exitCode = 1;
+} else {
+  console.log(`Responsive header passed all ${cases.length} viewport/zoom cases. Screenshots: ${outputDir}`);
+}
