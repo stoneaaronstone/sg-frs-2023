@@ -3323,7 +3323,7 @@
     const status = document.getElementById("swStatus");
     const actions = document.querySelector("header .header-actions");
     const metaRow = document.querySelector("header .header-meta-row");
-    const desktop = window.matchMedia("(min-width: 900px)");
+    const desktop = window.matchMedia("(min-width: 768px)");
     if (!status || !actions || !metaRow) return;
     const positionStatus = () => {
       if (desktop.matches) {
