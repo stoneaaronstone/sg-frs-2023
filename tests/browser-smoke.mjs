@@ -134,7 +134,13 @@ async function exerciseClinicalPathwayPrecedence() {
     await page.locator("#exclCkd").check();
     await page.locator("#exclDm").check();
     await page.locator("#exclAscvd").check();
+    await page.waitForFunction(() => [
+      "partABanner", "partAGrid", "enhancersBanner", "enhancersCard", "workflowRiskJump"
+    ].every((id) => document.getElementById(id)?.hidden === true));
     await page.locator("#ascvdAcs").check();
+    await page.waitForFunction(() => [
+      "partABanner", "partAGrid", "enhancersBanner", "enhancersCard", "workflowRiskJump"
+    ].every((id) => document.getElementById(id)?.hidden === true));
     await page.waitForFunction(() => document.getElementById("rxPathwayLabel")?.textContent.includes("ASCVD"));
     assert.match(await page.locator("#rxTarget").innerText(), /< 1\.4 mmol\/L/i,
       "ASCVD with prior ACS must retain the post-ACS target when DM and CKD coexist");
