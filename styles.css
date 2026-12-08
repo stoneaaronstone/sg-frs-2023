@@ -2975,3 +2975,15 @@ input[type="number"]:focus-visible {
     border-radius: 14px !important;
   }
 }
+
+
+/* Keep desktop demographic labels on a shared baseline so all controls align. */
+@media (min-width: 768px) {
+  #patientDemographicsCard > div:not(.field-header) {
+    justify-content: flex-start !important;
+  }
+  #patientDemographicsCard > div:not(.field-header) > .mini-lbl {
+    min-height: 2.6em !important;
+    box-sizing: border-box !important;
+  }
+}
