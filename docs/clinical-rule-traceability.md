@@ -756,3 +756,29 @@ Confirmed hepatic safety workflow and verification gaps; no demonstrated prescri
 - No dedicated test covers Singapore ezetimibe hepatic warnings/LFT workflow, injectable adverse-effect/administration counselling or BAS safety. The first gap is already documented in CLN-HEPATIC-001.
 
 **Assessment and disposition:** The ezetimibe treatment sequence and restricted monotherapy language broadly align with ACE; the missing ezetimibe hepatic safety prompts remain an open previously documented workflow gap. PCSK9 mAb/inclisiran outputs remain specialist referrals rather than prescribing instructions, which is an appropriate boundary. Preserve ACE's distinction in outcome evidence and current NDF product-specific special-population instructions if future details are added. BAS are outside current app scope; any future implementation would need TG and medication-absorption/timing safeguards. No new prescribing-rule mismatch or harmful outcome was demonstrated. No code, dose, threshold, recommendation or test changed. Independent Singapore lipid-specialist/pharmacist review is required before expanding non-statin prescribing logic. This audit is not clinical validation or sign-off.
+
+
+## CLN-TRANSITION-001 — cross-pathway transitions and stale clinical state
+
+**Current implementation inspected:**
+- `index.html:1505–1527`: SG-FRS applicability resolver receives current ASCVD/FH/DM/CKD/dialysis flags, FH assessment status and possible DLCN-derived FH.
+- `index.html:3020–3070`: parent ASCVD clearing resets ACS/other subtype; DM/CKD state is synchronised with FH risk assessment; dialysis transition delegates CKD ownership to `src/dialysis-ckd-state.js`.
+- `src/dialysis-ckd-state.js:5–27`: CKD is auto-selected by dialysis only when not independently selected and removed on dialysis exit only when the dialysis workflow owned the selection.
+- `index.html:3190–3225`: changes to DLCN-contributing fields invalidate a prior negative FH assessment.
+- `index.html:3290–3318` and `src/crcl-state-transitions.js`: demographic/calculator and dialysis changes invalidate stale applied CrCl.
+- `src/triglyceride-decision-router.js:5–34`: fibrate choice clears when TG is no longer high, secondary-cause review is not attested, or dialysis is selected.
+- `index.html:1775–1805`: canonical superseded-treatment cleanup clears proposed drug/dose, dose panel, rosuvastatin caution and selected-treatment summary.
+- `index.html:3310–3385`: Reset clears clinical inputs, pathway flags, TG/fibrate selections, current/proposed regimen, interactions, CrCl and calculator inputs.
+- `index.html:2736–2810`: copied summary is rebuilt during render and records selected statin/dose and current pathway outputs.
+
+**Confirmed gap:** In `updateLdlTreatmentDecision()`, the lifestyle-led branch for SG-FRS <5% or SG-FRS 5–<10% without a risk-benefit discussion returns after replacing the strategy text but does not call `clearSupersededTreatmentProposal()`. A proposed statin/dose selected in a previous higher-risk pathway can therefore remain visible and be copied into the clinical summary after the pathway changes. This is a stale proposal/traceability issue, not evidence the dose calculation is wrong or a prescription is generated.
+
+**Verification inspected:**
+- `tests/regression.test.mjs:3110–3133`: TG checklist reset.
+- `3184–3200`: ASCVD subtype reset.
+- `4050–4064`, `4511–4529`: dialysis/CKD ownership and CrCl invalidation.
+- `4626–4677`: dialysis pathway stale-proposal cleanup.
+- `4708–4740`: proposal cleanup helper and tests for below-target, unassessed-trial and maximised-oral branches.
+- No behavioral test covers a selected higher-risk proposal transitioning into a lifestyle-led low-risk branch or checks copied-summary consistency for that transition.
+
+**Assessment and disposition:** A confirmed transition-state defect and regression-test gap. Reset, dialysis/CKD, FH invalidation, CrCl invalidation and TG fibrate-choice clearing have corresponding implementation safeguards; static inspection does not replace live end-to-end testing. Recommend focused remediation and a regression test that clears only superseded proposal state while preserving the recorded current regimen and patient history. No code, dose, threshold or treatment recommendation changed in this documentation audit. This is not clinical validation or sign-off.
