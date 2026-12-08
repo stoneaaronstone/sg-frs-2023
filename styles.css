@@ -5923,50 +5923,114 @@ html[data-theme="light"] header h1 .version-pill{
 
 
 
-/* Desktop only: place the action buttons directly below the calculator
-   descriptor, aligned to the left edge. Mobile header rules remain untouched. */
+/* Desktop header composition: two equal halves. The left half contains
+   identity, subtitle/status and actions; the right half is the live summary.
+   All rules are desktop-only so the established mobile layout is unchanged. */
 @media (min-width: 900px) {
-  header .header-top {
-    flex-wrap: wrap !important;
-    justify-content: flex-start !important;
+  header {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    align-items: center !important;
+    column-gap: 22px !important;
+    padding: 14px 22px !important;
   }
-  header .header-brand {
-    flex: 0 0 100% !important;
-    width: 100% !important;
-  }
-  header .header-actions {
-    align-self: flex-start !important;
-    justify-content: flex-start !important;
-    width: auto !important;
-    margin: 6px 0 0 !important;
-  }
-}
 
-/* Desktop only: status is moved directly after the action controls by the
-   small header-layout handler. Mobile keeps the original subtitle-row markup. */
-@media (min-width: 900px) {
   header .header-top {
     display: flex !important;
-    flex-wrap: wrap !important;
-    justify-content: flex-start !important;
-    align-items: flex-start !important;
-  }
-  header .header-brand {
-    flex: 0 0 100% !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    gap: 12px !important;
     width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
   }
+
+  header .header-brand {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  header .header-meta-row {
+    justify-content: space-between !important;
+    gap: 12px !important;
+  }
+
+  header .header-meta-row .subtitle {
+    flex: 0 1 auto !important;
+  }
+
+  header .header-meta-row #swStatus {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    margin: 0 !important;
+    justify-content: flex-end !important;
+  }
+
+  header .header-meta-row .status-chip {
+    color: #f0fdf4 !important;
+    background: #14532d !important;
+    border: 1px solid rgba(134, 239, 172, .34) !important;
+    border-radius: 999px !important;
+    white-space: nowrap !important;
+  }
+
   header .header-actions {
-    order: 2 !important;
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-wrap: nowrap !important;
     align-self: flex-start !important;
     justify-content: flex-start !important;
+    gap: 8px !important;
     width: auto !important;
-    margin: 6px 0 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
   }
-  header #swStatus {
-    order: 3 !important;
-    flex: 0 0 100% !important;
+
+  header .header-actions .btn-sm {
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+  }
+
+  header .summary-card {
     width: 100% !important;
-    justify-content: flex-start !important;
-    margin: 6px 0 0 !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    margin: 0 !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    align-items: center !important;
+    gap: 18px !important;
+    padding: 16px 18px !important;
+    background: #173b49 !important;
+    border: 1px solid rgba(148, 210, 210, .22) !important;
+    border-radius: 16px !important;
+  }
+
+  header .summary-card > div:first-child {
+    min-width: 0 !important;
+  }
+
+  header .summary-side {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-end !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    min-width: 0 !important;
+    height: 100% !important;
+  }
+
+  header .summary-target {
+    width: 100% !important;
+    text-align: right !important;
+  }
+
+  header #tierBadge {
+    align-self: flex-end !important;
+    max-width: 100% !important;
+    white-space: normal !important;
   }
 }
