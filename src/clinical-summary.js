@@ -1,6 +1,16 @@
 (function (root) {
   "use strict";
 
+  function formatValidatedMeasurement(value, minimum, maximum) {
+    const raw = value === null || value === undefined ? "" : String(value).trim();
+    if (raw === "" || raw === "Not entered") return "Not entered";
+    const numeric = Number(raw);
+    if (!Number.isFinite(numeric) || numeric < minimum || numeric > maximum) {
+      return "Invalid — correct input";
+    }
+    return raw + " mmol/L";
+  }
+
   function buildClinicalSummary(snapshot) {
     const patient = snapshot.patient;
     const assessment = snapshot.assessment;
@@ -25,7 +35,7 @@
       `Adequate treatment trial confirmed: ${patient.adequateTreatmentTrial}`,
       `LDL-C response: ${patient.ldlResponse}`,
       `Untreated LDL-C for DLCN: ${patient.untreatedLdlForDlcn}`,
-      `Historical LDL-C (shared DLCN / GAC input): ${patient.historicalLdl} mmol/L | Confirmed untreated for DLCN: ${patient.historicalUntreatedForDlcn} | Objective report verified for GAC: ${patient.historicalGacVerified}`,
+      `Historical LDL-C (shared DLCN / GAC input): ${formatValidatedMeasurement(patient.historicalLdl, 0, 20)} | Confirmed untreated for DLCN: ${patient.historicalUntreatedForDlcn} | Objective report verified for GAC: ${patient.historicalGacVerified}`,
       `Current age for FH target: ${patient.fhTargetAge}`,
       `FH family history domain: ${patient.fhFamilyHistory}`,
       `FH clinical history domain: ${patient.fhClinicalHistory}`,
@@ -49,7 +59,7 @@
       `Renal safety: ${assessment.renalSafety}`,
       `FH / GAC alert:
 ${assessment.fhGacAlert}`,
-      `Triglycerides: ${assessment.triglycerides} mmol/L | Sample: ${assessment.triglycerideSample} | CrCl: ${assessment.triglycerideCrcl}`,
+      `Triglycerides: ${formatValidatedMeasurement(assessment.triglycerides, 0, 100)} | Sample: ${assessment.triglycerideSample} | CrCl: ${assessment.triglycerideCrcl}`,
       `TG secondary factors reviewed: ${assessment.tgSecondaryFactors}`,
       `TG / fenofibrate assessment: ${assessment.tgAssessment}`,
       "--- Clinical pathway notes and safety warnings ---",
