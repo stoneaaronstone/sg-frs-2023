@@ -4383,3 +4383,47 @@ header > .header-actions .btn-sm {
   #triglycerideCard > .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
   #triglycerideCard > .grid-2 .mini-lbl { font-size: .68rem !important; }
 }
+
+
+/* Desktop header: true 50/50 split and content-driven height. */
+@media (min-width: 768px) {
+  header {
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+  }
+  header .header-top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    align-items: start !important;
+    gap: 20px !important;
+  }
+  header .header-brand {
+    align-self: start !important;
+    justify-content: flex-start !important;
+    gap: 7px !important;
+  }
+  header .summary-card {
+    align-self: start !important;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 10px 14px !important;
+    gap: 12px !important;
+  }
+  header .summary-card > div:first-child { min-width: 0 !important; }
+  header .summary-side {
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    min-width: 0 !important;
+    gap: 8px !important;
+  }
+  header .summary-target { min-width: 0 !important; }
+  header .summary-target-value,
+  header .summary-pathway { line-height: 1.2 !important; }
+  header .summary-side #tierBadge {
+    max-width: 190px !important;
+    white-space: normal !important;
+  }
+}
+@media (min-width: 1200px) {
+  header .header-top { gap: 24px !important; }
+  header .summary-card { padding: 10px 16px !important; }
+}
