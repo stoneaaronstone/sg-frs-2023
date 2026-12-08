@@ -290,6 +290,8 @@ async function exerciseBoxAEnhancerInteraction() {
       "borderline 5% pathway without enhancers should remain lifestyle-led");
     const baselineRisk = await page.locator("#riskOutput").innerText();
     const enhancer = page.locator(".enh-chk").first();
+    await page.locator(".enhancers-disclosure > summary").click();
+    await page.locator(".enhancers-disclosure[open]").waitFor();
 
     await enhancer.check();
     await page.waitForFunction(() =>
