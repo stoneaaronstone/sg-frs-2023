@@ -5921,3 +5921,23 @@ html[data-theme="light"] header h1 .version-pill{
 
 
 
+
+
+/* Desktop only: place the action buttons directly below the calculator
+   descriptor, aligned to the left edge. Mobile header rules remain untouched. */
+@media (min-width: 900px) {
+  header .header-top {
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+  }
+  header .header-brand {
+    flex: 0 0 100% !important;
+    width: 100% !important;
+  }
+  header .header-actions {
+    align-self: flex-start !important;
+    justify-content: flex-start !important;
+    width: auto !important;
+    margin: 6px 0 0 !important;
+  }
+}
