@@ -95,7 +95,7 @@
     }
     
     /* Keep the secondary systolic-range prompt aligned with other form labels. */
-    .bp-control-label{ display: block; margin: 0 0 6px; font-size: 0.78rem; line-height: 1.35; font-weight: 600; color: var(--muted); }
+    
     .pt-pill{
       white-space: nowrap;
       flex-shrink: 0;
@@ -1262,7 +1262,7 @@ html[data-theme="dark"] .section-banner{ color: #72d6c5; }
 
 .field-header{ margin-bottom: 10px; gap: 8px; }
 .field-title{ color: var(--primary); font-size: .98rem; font-weight: 800; }
-.mini-lbl, .bp-control-label{ color: var(--muted); font-size: .75rem; font-weight: 750; }
+.mini-lbl, 
 
 .pt-pill{
   border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
@@ -1862,7 +1862,7 @@ html[data-theme="dark"] .card, html[data-theme="dark"] .visual-card, html[data-t
 
 
 html[data-theme="dark"] .field-title, html[data-theme="dark"] .workflow-panel-heading, html[data-theme="dark"] .clinical-recommendation-heading, html[data-theme="dark"] .rx-heading, html[data-theme="dark"] .tg-section-heading h2, html[data-theme="dark"] .share-modal h2{ color: #f0f4f3 !important; }
-html[data-theme="dark"] .field-note, html[data-theme="dark"] .helper-note, html[data-theme="dark"] .workflow-panel-intro, html[data-theme="dark"] .clinical-recommendation-details, html[data-theme="dark"] .rx-list, html[data-theme="dark"] .mini-lbl, html[data-theme="dark"] .bp-control-label{ color: #b4bfbe !important; }
+html[data-theme="dark"] .field-note, html[data-theme="dark"] .helper-note, html[data-theme="dark"] .workflow-panel-intro, html[data-theme="dark"] .clinical-recommendation-details, html[data-theme="dark"] .rx-list, html[data-theme="dark"] .mini-lbl, html[data-theme="dark"] html[data-theme="dark"] .bp-control-label { color: #b4bfbe !important; }
 html[data-theme="dark"] .section-guide, html[data-theme="dark"] .section-guide-item, html[data-theme="dark"] .fh-panel, html[data-theme="dark"] .crcl-inline, html[data-theme="dark"] .crcl-panel, html[data-theme="dark"] .crcl-context-summary, html[data-theme="dark"] .medication-options, html[data-theme="dark"] .medication-results, html[data-theme="dark"] .disclaimer, html[data-theme="dark"] .chk-item{
   background: #111515 !important;
   border-color: #303838 !important;
@@ -1924,7 +1924,7 @@ html[data-theme="dark"] .crcl-result-bar{
 }
 html[data-theme="dark"] .renal-box{ background: #0c2119 !important; border-color: #286849 !important; color: #c2f0d6 !important; }
 html[data-theme="dark"] .renal-box.pending{ background: #111515 !important; border-color: #394342 !important; color: #d5dfdd !important; }
-html[data-theme="dark"] .renal-box.warn, html[data-theme="dark"] .exclusion-alert, html[data-theme="dark"] html[data-theme="dark"] .ascvd-subtype-prompt { background: #241b0d !important; border-color: #8a6428 !important; color: #f0d7a7 !important; }
+html[data-theme="dark"] .renal-box.warn, html[data-theme="dark"] .exclusion-alert, html[data-theme="dark"] html[data-theme="dark"] html[data-theme="dark"] .ascvd-subtype-prompt { background: #241b0d !important; border-color: #8a6428 !important; color: #f0d7a7 !important; }
 html[data-theme="dark"] .renal-box.danger, html[data-theme="dark"] .med-alert-danger{ background: #281214 !important; border-color: #87363c !important; color: #ffd0d2 !important; }
 
 
@@ -4048,7 +4048,7 @@ input:not([type="checkbox"]):not([type="radio"]), select, textarea, .seg-btn, .c
 .secondary-checks > label { display: flex; align-items: center; min-height: 44px; }
 #triglycerideCard > .grid-2 > div { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
 .bp-control-label { display: block; min-height: 2.6em; margin: 0 0 6px; font-size: .78rem; line-height: 1.35; font-weight: 600; color: var(--muted); }
-.text-link { text-decoration: underline; text-underline-offset: 3px; }
+
 .workflow-nav {
   display: flex !important;
 }
