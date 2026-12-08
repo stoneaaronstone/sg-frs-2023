@@ -52,7 +52,6 @@ function extractInlineScripts(source) {
 
 const inlineScript = extractInlineScripts(htmlDocument).join("\n");
 const html = htmlDocument + "\n" + inlineScript;
-const inlineScript = extractInlineScripts(htmlDocument).join("\n");
 const calculatorModule = readFileSync(path.join(root, "src/sg-frs-calculator.js"), "utf8");
 const dlcnModule = readFileSync(path.join(root, "src/dlcn.js"), "utf8");
 const pitavastatinRenalModule = readFileSync(path.join(root, "src/pitavastatin-renal.js"), "utf8");
