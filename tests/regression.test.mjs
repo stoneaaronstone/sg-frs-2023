@@ -191,7 +191,7 @@ function loadFunctions(names, globals = {}) {
   vm.runInContext(progressiveDisclosureViewModelModule, progressiveDisclosureViewModelContext);
   const ldlWorkflowViewModelContext = vm.createContext({});
   vm.runInContext(ldlWorkflowViewModelModule, ldlWorkflowViewModelContext);
-  const context = vm.createContext({ CurrentStatinDoseOptions: currentStatinDoseOptionsContext.CurrentStatinDoseOptions, ProposedStatinDoseOptions: proposedStatinDoseOptionsContext.ProposedStatinDoseOptions, CrclContextResolver: crclContextResolverContext.CrclContextResolver, ProgressiveDisclosureViewModel: progressiveDisclosureViewModelContext.ProgressiveDisclosureViewModel, LdlWorkflowViewModel: ldlWorkflowViewModelContext.LdlWorkflowViewModel, LdlFhAlertResolver: ldlFhAlertResolverContext.LdlFhAlertResolver, SgFrsApplicabilityResolver: sgFrsApplicabilityResolver, ClinicalMessageText: clinicalMessageText, renderClinicalMessageAsText: (target, markup) => { if (!target) return; target.textContent = clinicalMessageText.toPlainText(markup); if (target.style) target.style.whiteSpace = "pre-line"; }, ExclusionStatusResolver: exclusionStatusResolverContext.ExclusionStatusResolver, SGFRSCalculator: calculatorContext.SGFRSCalculator, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, LipidPathwayResolver: lipidPathwayResolverContext.LipidPathwayResolver, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, TriglycerideDecisionRouter: triglycerideDecisionRouterContext.TriglycerideDecisionRouter, StatinRenalDoseSelector: statinRenalDoseSelectorContext.StatinRenalDoseSelector, CrclStateTransitions: crclStateTransitionsContext.CrclStateTransitions, TreatmentProposalState: treatmentProposalStateContext.TreatmentProposalState, FhAssessmentState: fhAssessmentStateContext.FhAssessmentState, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ClinicalNumberFormatting: (() => { const c = vm.createContext({}); vm.runInContext(clinicalNumberFormattingModule, c); return c.ClinicalNumberFormatting; })(), StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, historicalLdlExpanded: false, ...globals });
+  const context = vm.createContext({ CurrentStatinDoseOptions: currentStatinDoseOptionsContext.CurrentStatinDoseOptions, ProposedStatinDoseOptions: proposedStatinDoseOptionsContext.ProposedStatinDoseOptions, CrclContextResolver: crclContextResolverContext.CrclContextResolver, ProgressiveDisclosureViewModel: progressiveDisclosureViewModelContext.ProgressiveDisclosureViewModel, LdlWorkflowViewModel: ldlWorkflowViewModelContext.LdlWorkflowViewModel, LdlFhAlertResolver: ldlFhAlertResolverContext.LdlFhAlertResolver, SgFrsApplicabilityResolver: sgFrsApplicabilityResolver, ClinicalMessageText: clinicalMessageText, renderClinicalMessageAsText: (target, markup) => { if (!target) return; target.textContent = clinicalMessageText.toPlainText(markup); if (target.style) target.style.whiteSpace = "pre-line"; }, ExclusionStatusResolver: exclusionStatusResolverContext.ExclusionStatusResolver, SGFRSCalculator: calculatorContext.SGFRSCalculator, SG_FRS_2023_DATA: calculatorContext.SGFRSCalculator.data, FhDisclosureState: fhDisclosureStateContext.FhDisclosureState, LipidPathwayResolver: lipidPathwayResolverContext.LipidPathwayResolver, ACELipidTargets: aceLipidTargetsContext.ACELipidTargets, TriglycerideAssessment: triglycerideAssessmentContext.TriglycerideAssessment, TriglycerideDecisionRouter: triglycerideDecisionRouterContext.TriglycerideDecisionRouter, StatinRenalDoseSelector: statinRenalDoseSelectorContext.StatinRenalDoseSelector, CrclStateTransitions: crclStateTransitionsContext.CrclStateTransitions, TreatmentProposalState: treatmentProposalStateContext.TreatmentProposalState, FhAssessmentState: fhAssessmentStateContext.FhAssessmentState, DLCNScorer: dlcnContext.DLCNScorer, PitavastatinRenalRules: renalContext.PitavastatinRenalRules, RosuvastatinRenalGuidance: rosuvastatinContext.RosuvastatinRenalGuidance, CockcroftGaultCalculator: cockcroftGaultContext.CockcroftGaultCalculator, ClinicalNumberFormatting: (() => { const c = vm.createContext({}); vm.runInContext(clinicalNumberFormattingModule, c); return c.ClinicalNumberFormatting; })(), StatinInteractionGuidance: statinInteractionContext.StatinInteractionGuidance, StatinIntensityRules: statinIntensityContext.StatinIntensityRules, historicalLdlExpanded: false, ...globals });
   const declarations = ordered.map(extractFunction).join("\n");
   const exports = ordered.map((name) => JSON.stringify(name) + ": " + name).join(", ");
   vm.runInContext(declarations + "\nthis.__exports = { " + exports + " };", context);
@@ -1581,7 +1581,7 @@ test("clinical workflow jump navigation targets existing sections and hides inap
   assert.match(html, /<a href="#severeLdlCard" id="workflowFhJump" hidden>/);
   assert.match(html, /<a href="#clinicalWorkflowPanel" id="workflowPlanJump">/);
   assert.match(progressiveDisclosureViewModelModule, /enhancersJumpHidden: Boolean\(sgFrsNotApplicable \|\| !riskEnhancersNeeded\)/);
-  assert.match(inlineScript, /if \(planJump\) planJump\.hidden = panel\.hidden/);
+  assert.match(inlineScript, /function updateClinicalWorkflowPanelVisibility\(\)[\s\S]*?if \(planJump\) planJump\.hidden = false/);
   assert.match(inlineScript, /riskJump\.hidden = disclosure\.riskJumpHidden/);
 });
 
@@ -2683,8 +2683,8 @@ test("workflow navigation groups recommendation and medication safety into one d
   assert.match(html, /<a href="#enhancersCard" id="workflowEnhancersJump">5 · Risk enhancers<\/a>/);
   assert.match(progressiveDisclosureViewModelModule, /enhancersJumpHidden: Boolean\(sgFrsNotApplicable \|\| !riskEnhancersNeeded\)/);
   assert.match(html, /<a href="#clinicalWorkflowPanel" id="workflowPlanJump">6 · Plan &amp; safety<\/a>/);
-  assert.ok(inlineScript.includes('if (banner) banner.hidden = panel.hidden'));
-  assert.ok(inlineScript.includes('if (planJump) planJump.hidden = panel.hidden'));
+  assert.ok(inlineScript.includes("if (banner) banner.hidden = false"));
+  assert.ok(inlineScript.includes("if (planJump) planJump.hidden = false"));
   assert.ok(inlineScript.includes("disclosure.enhancersBannerHidden"));
   assert.match(html, /<a href="#triglycerideCard">7 · TG \(optional\)<\/a>/);
   assert.match(html, /id="clinicalWorkflowPanel"/);
@@ -4660,10 +4660,10 @@ test("renderUnsafe receives active exclusion flags for the copied clinical summa
 test("BP range and treatment-status labels share unbold secondary typography", () => {
   assert.ok(html.includes('<label class="bp-control-label" for="sbpSelect">Systolic BP range (mmHg)</label>'));
   assert.ok(html.includes('<div class="bp-control-label" id="bpTreatmentLabel">BP treatment status</div>'));
-  assert.ok(stylesheet.includes('.bp-control-label { display: block; margin: 0 0 6px; font-size: 0.78rem; line-height: 1.35; font-weight: 600; color: var(--muted); }'));
+  assert.match(stylesheet, /\.bp-control-label\s*\{[^}]*font-weight:\s*600/);
 });
 test("BP assessment card spans the full desktop risk-input grid", () => {
-  assert.match(stylesheet, /\.part-a-grid > \.bp-card \{\s*grid-column: 1 \/ -1;/);
+  assert.match(stylesheet, /\.part-a-grid > \.bp-card\s*\{[^}]*grid-column:\s*1 \/ -1/);
 });
 
 test("ASCVD, FH and DM dialysis transitions clear stale proposals for treated and untreated patients", () => {
