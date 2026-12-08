@@ -27,7 +27,7 @@ The published release remains v1.9.4. Subsequent maintenance commits, including 
 - SG-FRS-2023 10-year coronary heart disease risk estimation for supported adults.
 - Condition-first routing for established ASCVD, familial hypercholesterolaemia (FH), diabetes, CKD and severe LDL-C.
 - Dutch Lipid Clinic Network (DLCN) scoring and clinician-recorded FH assessment outcomes.
-- Government Assistance for Cancer (GAC) referral prompts, with eligibility and documentation caveats.
+- GAC referral prompts, with eligibility and documentation caveats.
 - Selected ACE-aligned LDL-C targets, statin-intensity review and medicine-interaction checks.
 - Cockcroft–Gault creatinine-clearance (CrCl) context and selected statin / fenofibrate renal safeguards.
 - A separate triglyceride and pancreatitis-risk workflow.
