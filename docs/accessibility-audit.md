@@ -36,3 +36,12 @@ Candidate checks include mobile reflow, iPad portrait/landscape and Windows desk
 ## Current conclusion
 
 Automated checks are useful regression controls, not a substitute for manual evaluation. No independent audit, WCAG conformance claim or comprehensive assistive-technology acceptance is claimed.
+
+
+## Guidance disclosure dismissal
+
+Each expanded `details.section-guide` guidance disclosure now includes a visible `×` close button at the start of its `.section-guide-panel`. The button has the accessible name **“Close guidance”**, a touch-sized target and theme-specific styling for light and dark appearance modes. Activating it collapses the containing disclosure and returns keyboard focus to its `summary`.
+
+When focus is within an open `details.section-guide`, pressing `Escape` also collapses that disclosure and restores focus to its `summary`. The Escape handler is scoped to guidance disclosures and does not claim to provide a general dialog interaction.
+
+The Chromium smoke test checks button insertion for all guidance panels, click dismissal, Escape dismissal and focus restoration. The automated accessibility audit checks the rendered close controls in its selected theme/state scans. These automated checks do not establish full WCAG conformance; manual keyboard, screen-reader and touch-device acceptance remains required.
