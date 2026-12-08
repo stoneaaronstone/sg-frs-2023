@@ -733,3 +733,26 @@ Confirmed hepatic safety workflow and verification gaps; no demonstrated prescri
 7. The checker does not purport to cover all interactions involving non-statin lipid drugs or all other patient medicines.
 
 **Disposition:** Confirmed workflow and verification gaps, plus a conservative conditional dose-rule limitation; no demonstrated prescribing error. No code, dose, threshold, treatment recommendation or test changed. Independent Singapore pharmacist/lipid-specialist review is required before altering dose rules or adding hard stops. Preserve the explicit “not comprehensive” scope warning. This audit is not clinical validation or sign-off.
+
+
+## CLN-NONSTATIN-001 — non-statin LDL-lowering therapy safety and workflow boundaries
+
+**Sources:** ACE ACG, *Lipid management: focus on cardiovascular risk*, updated 4 August 2026, Recommendation 4 and Tables 3–4; Singapore NDF product information for ezetimibe (Ezzicad SIN16429P / Ezetimibe Sandoz SIN15179P), Repatha (evolocumab SIN15223P, updated 20 November 2026), Leqvio (inclisiran SIN16295P, updated 20 November 2026), and PMS-cholestyramine (SIN07426P, updated 9 October 2026). ACE describes ezetimibe 10 mg once daily, LFT testing when added to statin and no manufacturer advice for use in Child-Pugh B/C. ACE distinguishes PCSK9 mAb outcome evidence from the ongoing inclisiran outcome trial, and lists injectable adverse effects and administration considerations. NDF product information provides product-specific hepatic, hypersensitivity, administration, renal and drug-spacing details.
+
+**Current implementation inspected:**
+- `index.html:453`: binary current ezetimibe 10 mg once-daily checkbox.
+- `index.html:1764`, `2116–2134`: preferred ezetimibe add-on after statin optimisation; LDL-C/adherence reassessment language.
+- `index.html:1974–1977`: monotherapy distinguished from no therapy; systematic intolerance assessment and two-statin definition reminder.
+- `index.html:1260`, `1299–1301`, `2052–2078`: conditional simvastatin/ezetimibe eGFR caution; app explicitly does not infer eGFR from Cockcroft–Gault CrCl.
+- `index.html:2140–2148`, `2533–2534`, `2560`: PCSK9 mAb/inclisiran appears only as specialist/shared-care consideration for ACE ASCVD/FH thresholds; no agent or dose is selected.
+- No BAS option or recommendation exists.
+- Prior CLN-HEPATIC-001 already records the missing ezetimibe Child-Pugh B/C and add-on LFT prompts. Prior CLN-PREG-001 already records the lack of non-statin-specific pregnancy/lactation workflow. These are cross-referenced and not double-counted as new findings.
+
+**Tests inspected:**
+- `tests/regression.test.mjs:1870–1907`: PCSK9/inclisiran specialist thresholds and exclusion of unconfirmed FH.
+- `tests/regression.test.mjs:1924–1955`: high-intensity statin optimisation before injectable escalation.
+- `tests/regression.test.mjs:2657–2704`, `3834–3915`: conditional simvastatin/ezetimibe eGFR caution and selected regimen behavior.
+- `tests/regression.test.mjs:3296–3306`: ezetimibe monotherapy and intolerance safeguards.
+- No dedicated test covers Singapore ezetimibe hepatic warnings/LFT workflow, injectable adverse-effect/administration counselling or BAS safety. The first gap is already documented in CLN-HEPATIC-001.
+
+**Assessment and disposition:** The ezetimibe treatment sequence and restricted monotherapy language broadly align with ACE; the missing ezetimibe hepatic safety prompts remain an open previously documented workflow gap. PCSK9 mAb/inclisiran outputs remain specialist referrals rather than prescribing instructions, which is an appropriate boundary. Preserve ACE's distinction in outcome evidence and current NDF product-specific special-population instructions if future details are added. BAS are outside current app scope; any future implementation would need TG and medication-absorption/timing safeguards. No new prescribing-rule mismatch or harmful outcome was demonstrated. No code, dose, threshold, recommendation or test changed. Independent Singapore lipid-specialist/pharmacist review is required before expanding non-statin prescribing logic. This audit is not clinical validation or sign-off.
