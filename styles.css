@@ -4833,3 +4833,97 @@ section.card > .field-header > .section-guide[open] > summary,
   margin: 6px 0 0 auto !important;
   text-align: right !important;
 }
+
+
+/* Guidance disclosure must not change its grid position or alignment when
+   opened. The panel floats over the card; the trigger stays in its slot. */
+section.card > .field-header > .section-guide,
+.tg-section-heading .section-guide {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  justify-self: start !important;
+  align-self: start !important;
+  position: static !important;
+  display: block !important;
+  width: max-content !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  flex: 0 0 auto !important;
+}
+section.card > .field-header > .section-guide[open],
+.tg-section-heading .section-guide[open] {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  justify-self: start !important;
+  align-self: start !important;
+  width: max-content !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  flex: 0 0 auto !important;
+}
+section.card > .field-header > .section-guide > summary,
+.tg-section-heading .section-guide > summary {
+  display: inline-flex !important;
+  width: max-content !important;
+  margin: 0 !important;
+  justify-content: flex-start !important;
+}
+section.card > .field-header > .section-guide[open] > summary,
+.tg-section-heading .section-guide[open] > summary {
+  margin: 0 !important;
+  justify-self: start !important;
+}
+section.card > .field-header > .section-guide .section-guide-panel,
+.tg-section-heading .section-guide .section-guide-panel {
+  left: 0 !important;
+  right: auto !important;
+  width: min(680px, calc(100vw - 36px)) !important;
+  max-width: calc(100vw - 36px) !important;
+}
+
+/* TG recommendation badge shares the eyebrow line. The clinical title and
+   explanatory sentence below retain the full card width. */
+.tg-section-heading {
+  display: block !important;
+  width: 100% !important;
+}
+.tg-section-heading > div:first-child {
+  display: block !important;
+  width: 100% !important;
+}
+.tg-heading-topline {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.tg-heading-topline .tg-section-eyebrow {
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+.tg-heading-topline > .pt-pill {
+  flex: 0 0 auto !important;
+  max-width: 55% !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+}
+.tg-section-heading > .pt-pill { display: none !important; }
+.tg-section-heading > div:first-child > h2 {
+  width: 100% !important;
+  max-width: none !important;
+  margin-top: 5px !important;
+}
+.tg-section-heading > div:first-child > p {
+  width: 100% !important;
+  max-width: none !important;
+}
+@media (max-width: 420px) {
+  .tg-heading-topline { gap: 6px !important; }
+  .tg-heading-topline > .pt-pill {
+    font-size: .58rem !important;
+    padding: 3px 6px !important;
+  }
+}
