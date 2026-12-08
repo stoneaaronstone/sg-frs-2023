@@ -3410,3 +3410,44 @@ header .status-chip {
     padding: 6px 7px !important;
   }
 }
+
+
+/* Keep connection/offline indicators on the brand line to remove a full
+   status row from the sticky header without hiding their live state. */
+header .header-brand { min-width: 0; }
+header .header-brand-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 9px;
+  row-gap: 3px;
+}
+header .header-brand-row h1 { margin: 0 !important; }
+header .header-brand-row #swStatus {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  width: auto !important;
+  margin: 0 !important;
+  gap: 4px !important;
+}
+header .header-brand-row .status-chip {
+  min-height: 18px !important;
+  padding: 2px 6px !important;
+  font-size: .56rem !important;
+  line-height: 1.1 !important;
+}
+@media (max-width: 600px) {
+  header .header-brand-row { column-gap: 6px; row-gap: 2px; }
+  header .header-brand-row #swStatus { gap: 3px !important; }
+  header .header-brand-row .status-chip {
+    min-height: 17px !important;
+    padding: 2px 5px !important;
+    font-size: .50rem !important;
+  }
+}
+@media (max-width: 360px) {
+  header .header-brand-row { column-gap: 4px; }
+  header .header-brand-row .status-chip { font-size: .47rem !important; }
+}
