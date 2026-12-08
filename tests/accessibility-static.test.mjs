@@ -101,3 +101,9 @@ test("sticky header uses opaque theme surfaces and no obsolete header layout sel
   assert.ok(stylesheet.includes("background-image: linear-gradient(112deg, #000000 0%, #020807 52%, #07050c 100%) !important;"));
   assert.doesNotMatch(stylesheet, /header-subtitle-row|header-brand-row\s+#swStatus|header-brand-row\s+\.subtitle|header-brand\s*>\s*#swStatus/);
 });
+
+test("sticky header stacks above scrolling Guidance popovers", () => {
+  assert.match(stylesheet, /header\\s*\\{[^}]*position:\\s*sticky\\s*!important;[^}]*top:\\s*0\\s*!important;[^}]*z-index:\\s*200\\s*!important;/);
+  assert.match(stylesheet, /section\\.card > \\.field-header > \\.section-guide \\.section-guide-panel\\s*\\{[^}]*z-index:\\s*120\\s*!important;/);
+  assert.match(stylesheet, /\\.tg-section-heading > div:first-child > \\.section-guide \\.section-guide-panel\\s*\\{[^}]*z-index:\\s*120\\s*!important;/);
+});
