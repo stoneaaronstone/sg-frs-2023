@@ -1351,6 +1351,24 @@ select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-
   .ldl-card #ldlTreatmentStatus > .clinical-note, .ldl-card #previousUntreatedLdlPanel, .ldl-card #showHistoricalLdlBtn{ grid-column: 1 / -1; }
   .crcl-measurement-grid{ grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 
+  #patientDemographicsCard {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 14px;
+  }
+  #patientDemographicsCard > div:not(.field-header) {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+  }
+  #patientDemographicsCard .mini-lbl {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    margin: 0 0 6px 0 !important;
+  }
 }
 @media (max-width: 767px) {
 
@@ -1604,6 +1622,9 @@ main > section.card, main .part-a-grid > .risk-input-card{
   align-items: stretch;
   gap: 12px !important;
   width: 100%;
+}
+.part-a-grid[hidden], #partABanner[hidden], #partAGrid[hidden] {
+  display: none !important;
 }
 .part-a-grid > .risk-input-card{
   display: flex;
@@ -2757,7 +2778,9 @@ input:not([type="checkbox"]):not([type="radio"]), select, textarea, .seg-btn, .c
 .secondary-checks > label { display: flex; align-items: center; min-height: 44px; }
 #triglycerideCard > .grid-2 > div { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
 .bp-control-label { display: block; min-height: 2.6em; margin: 0 0 6px; font-size: .78rem; line-height: 1.35; font-weight: 600; color: var(--muted); }
-.workflow-nav {\n  display: flex !important;\n}
+.workflow-nav {
+  display: flex !important;
+}
 header { position: sticky; top: 0; z-index: 200; }
 header::after {
   content: "";
@@ -2779,4 +2802,8 @@ html[data-theme="dark"] header::after { background: linear-gradient(to bottom, r
 @media (max-height: 440px) {
   header { position: static !important; }
   header::after { display: none !important; }
+}
+
+.part-a-grid[hidden], #partABanner[hidden], #partAGrid[hidden] {
+  display: none !important;
 }
