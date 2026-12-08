@@ -324,3 +324,38 @@ Singapore NDF product information reviewed: ezetimibe products (e.g. Ezzicad, SI
 7. **Verification:** Existing tests exercise the decision sequence and selected eGFR caution, but do not establish a complete safety check for ezetimibe or specialist injectable therapies. No new treatment-rule mismatch or harmful prescribing outcome was demonstrated.
 
 **Disposition:** Confirmed open ezetimibe hepatic-safety workflow gap (already recorded under CLN-HEPATIC-001), plus specialist-only injectable information boundaries and future BAS design considerations. The PCSK9/inclisiran pathway remains a referral prompt, not a prescribing workflow. No application code, dose, threshold, treatment recommendation or test changed. Do not add non-statin hard stops or product-specific prescribing logic without independent Singapore lipid-specialist/pharmacist review and current local product information. This audit is not clinical validation or sign-off.
+
+
+## CLN-TRANSITION-001 — cross-pathway transitions and stale clinical state
+
+**Scope:** Review of pathway changes, stale treatment proposals, renal-context invalidation, dialysis/CKD ownership, FH assessment invalidation, triglyceride fibrate-choice transitions, reset behavior and copied-summary consistency. Static source and regression-test inspection only; no live-browser interaction or clinical simulation was performed.
+
+**Current implementation inspected:**
+- `index.html:1505–1527`: SG-FRS applicability and high-risk pathway state are resolved from current ASCVD/FH/DM/CKD/dialysis inputs; FH assessment status and possible DLCN-derived FH are considered.
+- `index.html:1580–1600`: progressive disclosure synchronises FH state and pathway-dependent visibility.
+- `index.html:160–181` and associated event handlers around `index.html:3020–3070`: ASCVD subtype selection promotes the parent ASCVD flag; clearing parent ASCVD clears both subtype selections. DM/CKD high-risk flags are synchronised with the FH risk-assessment fields. Dialysis selection delegates CKD ownership to `src/dialysis-ckd-state.js`.
+- `src/dialysis-ckd-state.js:5–27`: dialysis automatically selects CKD only when CKD was not already independently selected; clearing dialysis removes CKD only if dialysis had auto-set it.
+- `index.html:3190–3225`: changes to relevant DLCN inputs invalidate a prior negative FH assessment; changes to LDL-C and historical untreated LDL-C refresh FH disclosure and assessment.
+- `index.html:3290–3318` and `src/crcl-state-transitions.js`: changes to age/sex/weight/SCr and dialysis transitions invalidate applied CrCl so a value calculated for a previous demographic/renal context is not silently reused.
+- `src/triglyceride-decision-router.js:5–34`: fibrate selection is cleared if TG is no longer in the high category, secondary-cause review is no longer attested, or dialysis-dependent status is selected.
+- `index.html:1775–1805`: `clearSupersededTreatmentProposal()` clears proposed statin/dose, dose card, rosuvastatin caution and selected-treatment summary, then rebuilds safety controls against the current regimen.
+- `index.html:2850–2868`: a render exception hides clinical workflow and medication outputs, replaces prominent outputs with unavailable/error wording and replaces the copied summary with a calculation-error warning.
+- `index.html:3310–3385`: Reset clears pathway flags, FH inputs, LDL/TG inputs and TG review/fibrate controls, current/proposed statin and dose, ezetimibe/intolerance selections, interaction medicines, CrCl and calculator inputs, then recalculates and renders.
+- `index.html:2736–2810`: copied summary is rebuilt during render and includes current pathway, selected proposed statin/dose, current therapy, renal safety, FH/GAC alert and TG assessment.
+
+**Confirmed transition gap:**
+- In `updateLdlTreatmentDecision()` (`index.html:1808–1895`), the lifestyle-led branch for `SG-FRS <5%` or non-discussion `SG-FRS 5–<10%` sets a generic “do not automatically increase medication” strategy and returns. Unlike the below-target, unassessed-trial, dialysis and maximised-oral branches, this branch does not call `clearSupersededTreatmentProposal()`.
+- If a clinician first selects a proposed statin/dose in a higher-risk pathway and then changes the risk inputs so the patient enters a lifestyle-led pathway, the previous proposed statin/dose and selected-treatment summary can remain visible. The copied clinical summary reads the still-selected controls and can retain that proposal alongside the new lifestyle-led guidance.
+- This is a stale-state and handover/traceability defect. It does not establish that the dose itself is clinically incorrect or that a prescription was generated. A clinician may still independently choose treatment for another reason; the concern is that an old pathway-generated proposal is not clearly distinguished from a newly supported recommendation.
+
+**Regression tests inspected:**
+- `tests/regression.test.mjs:3110–3133`: TG secondary-cause selection and reset assertions.
+- `tests/regression.test.mjs:3184–3200`: ASCVD subtype parent/child reset behavior.
+- `tests/regression.test.mjs:4050–4064`, `4511–4529`: dialysis/CKD ownership and CrCl invalidation.
+- `tests/regression.test.mjs:4626–4677`: stale proposal cleanup on ASCVD/FH/DM dialysis pathways and proposal-state reset.
+- `tests/regression.test.mjs:4708–4740`: stale proposal clearing helper and selected non-escalation branches (below-target, unassessed trial and maximised oral therapy).
+- No behavioral test was identified for transition from a previously selected high-risk statin proposal into the lifestyle-led low-risk branch, including copied-summary consistency. Existing tests verify adjacent branches but do not cover this transition.
+
+**Positive controls / limitations:** The reset handler is broad and resets the main clinical inputs and derived controls. Dialysis transitions invalidate CrCl; dialysis does not erase independently selected CKD; FH negative assessments are invalidated when contributing inputs change; TG fibrate choice is cleared when its eligibility gate is no longer met; and several LDL branches already clear superseded statin proposals. Static inspection cannot prove all runtime transition sequences, browser behavior or all combinations of flags.
+
+**Disposition:** One confirmed stale treatment-proposal transition gap and a corresponding regression-test gap. Other reviewed state-transition safeguards are present in source and have selected regression coverage. No application code, clinical thresholds, doses or treatment recommendations changed in this audit PR. Recommend a focused remediation that clears only superseded proposed statin/dose state when entering a lifestyle-led pathway, while preserving the recorded current regimen and not erasing clinician-entered patient history. Add a behavioral regression test covering the high-risk-to-lifestyle-led transition and copied summary. Verify in the actual app after remediation. This audit is not clinical validation or sign-off.
