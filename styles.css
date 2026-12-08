@@ -2930,6 +2930,19 @@ html[data-theme="light"] .seg-group .seg-btn.active {
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
 }
 
+/* Give every unselected light-theme segmented choice its own opaque surface.
+   This avoids low-contrast compositing against the segmented-control track. */
+html[data-theme="light"] .seg-group .seg-btn:not(.active) {
+  -webkit-appearance: none;
+  appearance: none;
+  opacity: 1;
+  filter: none;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #1e293b;
+  -webkit-text-fill-color: #1e293b;
+}
+
 /* Keep disabled light-theme segmented choices readable even when native
    disabled-button rendering would otherwise wash out their text and surface. */
 html[data-theme="light"] .seg-group .seg-btn:disabled{
@@ -3140,20 +3153,4 @@ html[data-theme="dark"] .section-guide-close:focus-visible {
 
 
 
-/* Explicit light-theme rendering for disabled smoking and BP-treatment choices.
-   These controls remain visible for context, but must retain readable contrast. */
-html[data-theme="light"] #smokeGroup .seg-btn:disabled,
-html[data-theme="light"] #bpTxGroup .seg-btn:disabled,
-html[data-theme="light"] #smokeGroup .seg-btn[disabled],
-html[data-theme="light"] #bpTxGroup .seg-btn[disabled] {
-  -webkit-appearance: none !important;
-  appearance: none !important;
-  opacity: 1 !important;
-  filter: none !important;
-  color: #1e293b !important;
-  -webkit-text-fill-color: #1e293b !important;
-  background: #ffffff !important;
-  background-color: #ffffff !important;
-  border: 1px solid #64748b !important;
-  box-shadow: none !important;
-}
+
