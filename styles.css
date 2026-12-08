@@ -138,7 +138,7 @@
     .error-text{ font-size: 0.75rem; color: var(--high); font-weight: 600; margin-top: 6px; display: none; }
     .error-text.show{ display: block; }
 
-    .text-link{
+    .text-link {
       display: inline-block;
       margin-top: 6px;
       min-height: 32px;
@@ -150,6 +150,8 @@
       line-height: 1.35;
       text-align: left;
       text-decoration: underline;
+      text-underline-offset: 3px;
+      padding: 8px 2px;
       cursor: pointer;
       max-width: 100%;
     }
@@ -162,7 +164,7 @@
 
     .screen-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .ascvd-option-group{ grid-column: 1 / -1; min-width: 0; }
-    .ascvd-subtype-prompt{
+    .ascvd-subtype-prompt {
       margin-top: 10px;
       padding: 11px 12px;
       border: 1px solid var(--warn-border);
@@ -1922,7 +1924,7 @@ html[data-theme="dark"] .crcl-result-bar{
 }
 html[data-theme="dark"] .renal-box{ background: #0c2119 !important; border-color: #286849 !important; color: #c2f0d6 !important; }
 html[data-theme="dark"] .renal-box.pending{ background: #111515 !important; border-color: #394342 !important; color: #d5dfdd !important; }
-html[data-theme="dark"] .renal-box.warn, html[data-theme="dark"] .exclusion-alert, html[data-theme="dark"] .ascvd-subtype-prompt{ background: #241b0d !important; border-color: #8a6428 !important; color: #f0d7a7 !important; }
+html[data-theme="dark"] .renal-box.warn, html[data-theme="dark"] .exclusion-alert, html[data-theme="dark"] html[data-theme="dark"] .ascvd-subtype-prompt { background: #241b0d !important; border-color: #8a6428 !important; color: #f0d7a7 !important; }
 html[data-theme="dark"] .renal-box.danger, html[data-theme="dark"] .med-alert-danger{ background: #281214 !important; border-color: #87363c !important; color: #ffd0d2 !important; }
 
 
@@ -4025,4 +4027,58 @@ header #tierBadge {
   }
   header .risk-value { font-size: 1.1rem; margin: 0; }
   header .risk-meta { display: none; }
+}
+
+
+/* Final responsive clinical layout and interaction refinements. */
+:root {
+  --clinical-font: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+}
+body, h1, h2, h3, input, select, textarea, button { font-family: var(--clinical-font); }
+#riskOutput, #pointsOutput, #summaryTargetOutput, .pt-pill, .rx-target, .crcl-result-bar, input[type="number"] {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.card { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+input:not([type="checkbox"]):not([type="radio"]), select, textarea, .seg-btn, .chk-item { min-height: 44px; }
+.part-a-grid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: 12px; }
+.part-a-grid > .risk-input-card { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+.part-a-grid > .bp-card { grid-column: 1 / -1; }
+.screen-grid, .fh-grid, .secondary-checks, #triglycerideCard > .grid-2 { align-items: stretch; }
+.chk-item { display: flex; align-items: center; }
+.secondary-checks > label { display: flex; align-items: center; min-height: 44px; }
+#triglycerideCard > .grid-2 > div { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+.bp-control-label { display: block; min-height: 2.6em; margin: 0 0 6px; font-size: .78rem; line-height: 1.35; font-weight: 600; color: var(--muted); }
+.text-link { text-decoration: underline; text-underline-offset: 3px; }
+.workflow-nav {
+  display: flex !important;
+}
+header { position: sticky; top: 0; z-index: 200; }
+header::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 12px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(15, 23, 42, .14), transparent);
+}
+html[data-theme="dark"] header::after { background: linear-gradient(to bottom, rgba(0, 0, 0, .5), transparent); }
+@media (min-width: 768px) {
+  .part-a-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  .part-a-grid > .risk-input-card { display: flex; flex-direction: column; justify-content: space-between; }
+  .part-a-grid > .bp-card { grid-column: 1 / -1; }
+  .demographics-card { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
+  .demographics-card > .field-header { grid-column: 1 / -1; }
+  .demographics-card > div:not(.field-header) { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
+  .demographics-card .mini-lbl { display: flex; align-items: flex-end; min-height: 2.6em; }
+}
+@media (min-width: 600px) and (max-height: 560px) {
+  header { padding: 5px 12px; }
+  header .header-actions .btn-sm { min-height: 24px; padding: 2px 7px; }
+  header .risk-meta { display: none; }
+}
+@media (max-height: 460px) {
+  header { position: static !important; }
+  header::after { display: none !important; }
 }
