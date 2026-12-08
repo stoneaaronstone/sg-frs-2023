@@ -1701,45 +1701,15 @@ html[data-theme="dark"] .section-guide > summary, html[data-theme="dark"] #trigl
 
 
 
-/* Android-first compact sticky header: preserve the clinical summary without
-   letting the header consume the first screen. */
-@media (max-width: 600px) {
-  
-  
-  
-  h1{
-    font-size: .82rem !important;
-    line-height: 1 !important;
-    gap: 4px !important;
-  }
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  .summary-pathway{ display: none !important; }
-  
-  .app-status{
-    flex-wrap: nowrap !important;
-    gap: 4px !important;
-    margin: 3px 0 0 !important;
-    min-height: 14px;
-  }
-  
-}
 
 
 
-/* Layout correction: one predictable page grid, with only intentional form
-   groups using columns. Disclosures must never become a stray first-column tile. */
+
+
+
+
+
+
 main{
   display: flex !important;
   flex-direction: column !important;
@@ -1855,36 +1825,17 @@ main > section.card, main .part-a-grid > .risk-input-card{
 }
 
 
-/* Final polish: legible compact header + coherent true-AMOLED palette. */
-@media (min-width: 0px) {
-  
-  
-  h1{ font-size: 1.12rem !important; line-height: 1.18 !important; letter-spacing: -.015em; }
-  
-  
-}
-@media (max-width: 767px) {
-  
-  
-  h1{ font-size: 1.02rem !important; line-height: 1.2 !important; gap: 5px !important; }
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-}
-@media (max-width: 380px) {
-  h1{ font-size: .94rem !important; }
-  
-}
 
-/* AMOLED: black canvas, near-black layered surfaces, restrained teal accent.
-   Semantic green/amber/red are reserved for clinical status only. */
+
+
+
+
+
+
+
+
+
+
 html[data-theme="dark"]{
   color-scheme: dark !important;
   --bg: #000000;
@@ -1910,10 +1861,7 @@ html[data-theme="dark"] .card, html[data-theme="dark"] .visual-card, html[data-t
   border-color: #292f2f !important;
   box-shadow: none !important;
 }
-/* Replace legacy blue rails/bars with a consistent muted teal signal. */
 
-
-html[data-theme="dark"] .summary-pathway{ color: #aab7b6 !important; }
 
 
 html[data-theme="dark"] .field-title, html[data-theme="dark"] .workflow-panel-heading, html[data-theme="dark"] .clinical-recommendation-heading, html[data-theme="dark"] .rx-heading, html[data-theme="dark"] .tg-section-heading h2, html[data-theme="dark"] .share-modal h2{ color: #f0f4f3 !important; }
@@ -1996,7 +1944,6 @@ html[data-theme="dark"] :where(a, button, input, select, textarea, summary, [tab
 }
 
 
-/* Readability and footer alignment refinement (PR #138). */
 
 
 
@@ -2005,7 +1952,10 @@ html[data-theme="dark"] :where(a, button, input, select, textarea, summary, [tab
 
 
 
-/* Keep the project-links panel visually attached to the references section. */
+
+
+
+
 #referenceNotes{ margin-bottom: 0 !important; }
 .app-footer{
   margin-top: 6px !important;
@@ -2025,8 +1975,8 @@ html[data-theme="dark"] .app-footer a{
 }
 
 
-/* Android-first header reflow: prevent any horizontal scrolling on phones.
-   Keep the desktop header unchanged; stack identity, actions and summary on narrow screens. */
+
+
 @media (max-width: 600px) {
   html, body{
     max-width: 100%;
@@ -2051,22 +2001,6 @@ html[data-theme="dark"] .app-footer a{
 
 
 
-/* Compact clinical result strip on mobile: risk and LDL target share the row. */
-
-
-
-
-/* Keep all five header actions on one line on Android, including narrow phones. */
-
-
-
-/* AMOLED sticky-header separation: retain pure black while adding a quiet edge
-   and a soft teal-tinted lift shadow against the black page canvas. */
-
-
-
-/* Compact the sticky header by ~20% vertically without reducing the title's
-   reading size or sacrificing the one-row action controls. */
 
 
 
@@ -2076,8 +2010,6 @@ html[data-theme="dark"] .app-footer a{
 
 
 
-/* Keep live connection indicators directly beside the app wordmark.
-   They share the brand row and do not create a separate header row. */
 
 
 
@@ -2087,8 +2019,28 @@ html[data-theme="dark"] .app-footer a{
 
 
 
-/* Progressive disclosure for ACE risk enhancers. Native details keeps the
-   controls accessible and closed by default without changing their state logic. */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 .enhancers-disclosure{
   margin-top: 2px;
   border: 1px solid var(--border);
@@ -2139,8 +2091,8 @@ html[data-theme="dark"] .app-footer a{
   .enhancers-summary-hint{ font-size: .65rem; }
 }
 
-/* AMOLED typography: keep the black canvas, but soften the all-white effect.
-   Use a restrained hierarchy rather than colouring every label. */
+
+
 html[data-theme="dark"]{
   --text: #c7d2ce;
   --muted: #91a39e;
@@ -2187,7 +2139,8 @@ html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="
 }
 
 
-/* Persistent Results panel: keep a useful empty state visible before calculation. */
+
+
 .workflow-pending-state{
   margin: 12px 0 4px;
   padding: 14px 16px;
@@ -2202,8 +2155,8 @@ html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="
 .workflow-pending-state p{ margin: 4px 0 0; color: var(--muted, inherit); line-height: 1.5; }
 
 
-/* Calm, compact section navigation: horizontally scrollable rather than a
-   multi-row directory that competes with the clinical form. */
+
+
 .workflow-nav{
   display: flex !important;
   flex-wrap: nowrap !important;
@@ -2237,25 +2190,6 @@ html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="
   .workflow-nav a{ min-height: 27px !important; padding: 4px 8px !important; font-size: .64rem !important; }
 }
 
-/* Guidance is available on demand, but should read as a quiet help affordance,
-   not another full-width form control that attracts accidental taps. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* Header status: use the available horizontal space instead of clustering
-   connection badges beside the wordmark. Keep the indicators legible and
-   unmistakably stateful without adding another header row. */
 
 
 
@@ -2276,13 +2210,31 @@ html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="
 
 
 
-/* The guidance affordance stays close to its card heading, so the empty
-   spacer no longer reads like a separate, accidental row. */
 
 
 
-/* Demographics: keep the help affordance in the heading row so it no longer
-   creates a blank band between the section title and its short instruction. */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #patientDemographicsCard > .field-header{
   display: flex !important;
   flex-wrap: wrap !important;
@@ -2327,9 +2279,8 @@ html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="
   #patientDemographicsCard > .demographics-intro{ margin-bottom: 0 !important; }
 }
 
-/* AMOLED refinement: keep the canvas genuinely black while giving the sticky
-   header a layered, softly coloured edge and the cards a restrained surface
-   texture. The colour is atmospheric, not a bright neon wash. */
+
+
 html[data-theme="dark"] body{
   background: #000000 !important;
 }
@@ -2368,9 +2319,8 @@ html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([ty
 
 
 
-/* Guidance controls now live in each card heading. The popover is anchored
-   below the control, not laid out as a new flex row; the summary never shifts
-   when opened, so it can be tapped again to close it. */
+
+
 section.card > .field-header{
   flex-wrap: nowrap !important;
   gap: 7px 10px !important;
@@ -2402,8 +2352,6 @@ section.card > .field-header > .section-guide .section-guide-panel{
   }
 }
 
-/* Connection indicators sit beside the calculator subtitle, below the product
-   name. They no longer compete with the SG-FRS title on narrow screens. */
 
 
 
@@ -2411,8 +2359,10 @@ section.card > .field-header > .section-guide .section-guide-panel{
 
 
 
-/* The demographics disclosure follows the same anchored popover behaviour;
-   override its earlier one-row expansion rule. */
+
+
+
+
 #patientDemographicsCard > .field-header > .demographics-guide[open]{
   flex: 0 0 auto !important;
   width: auto !important;
@@ -2426,8 +2376,8 @@ section.card > .field-header > .section-guide .section-guide-panel{
 
 
 
-/* Unified section heading: title and help button form a compact left stack;
-   status pills sit on the right, vertically centred against both lines. */
+
+
 section.card > .field-header{
   min-width: 0 !important;
 }
@@ -2468,7 +2418,8 @@ html[data-theme="light"] section.card > .field-header > .section-guide .section-
   color: #263b35 !important; box-shadow: 0 12px 28px rgba(20,45,38,.16) !important;
 }
 
-/* TG custom heading uses the same title/help stack and right-hand pill. */
+
+
 .tg-section-heading{
   align-items: center !important;
 }
@@ -2492,7 +2443,8 @@ html[data-theme="light"] .tg-section-heading .section-guide .section-guide-panel
   background: #fff !important; border-color: #d3e0dc !important; color: #263b35 !important;
 }
 
-/* One-line product identity: app name, calculator descriptor and status. */
+
+
 
 
 
@@ -2509,8 +2461,8 @@ html[data-theme="light"] .tg-section-heading .section-guide .section-guide-panel
 }
 
 
-/* Keep every disclosure panel inside its own card. Override the older,
-   wider demographics popover placement. */
+
+
 #patientDemographicsCard > .field-header > .demographics-guide .section-guide-panel{
   top: calc(100% + 7px) !important; max-width: 100% !important;
   max-height: min(58vh, 430px) !important; overflow: auto !important;
@@ -2523,13 +2475,6 @@ html[data-theme="light"] .tg-section-heading .section-guide .section-guide-panel
 }
 
 
-/* Disclosure panels anchor to the full field-header width, not the tiny
-   summary button, so their outline stays within the card's content width. */
-
-
-
-/* Header identity has priority; connection state is secondary metadata.
-   Keep the title/descriptor clear and give status its own non-overlapping row. */
 
 
 
@@ -2545,8 +2490,6 @@ html[data-theme="light"] .tg-section-heading .section-guide .section-guide-panel
 
 
 
-/* Android header refinement: keep the complete identity on one line and
-   reserve the second line for quiet connection metadata. */
 
 
 
@@ -2554,8 +2497,6 @@ html[data-theme="light"] .tg-section-heading .section-guide .section-guide-panel
 
 
 
-/* Replace the hard rectangular sticky-header edge with a soft, fading lift.
-   No border or box-shadow stripe: a blurred gradient dissipates into the page. */
 
 
 
@@ -2563,8 +2504,19 @@ html[data-theme="light"] .tg-section-heading .section-guide .section-guide-panel
 
 
 
-/* Final heading hierarchy: one strong section title, a quiet Guidance
-   control directly beneath it, and the live status pill aligned at right. */
+
+
+
+
+
+
+
+
+
+
+
+
+
 section.card > .field-header{
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) auto !important;
@@ -2630,8 +2582,6 @@ section.card > .field-header > .section-guide > summary, .tg-section-heading .se
   }
 }
 
-/* Header identity is two deliberate rows: app name above, descriptor and
-   connection state sharing one line beneath it. */
 
 
 
@@ -2643,9 +2593,10 @@ section.card > .field-header > .section-guide > summary, .tg-section-heading .se
 
 
 
-/* Stable, shared Guidance behaviour across every calculator section.
-   Keep the trigger in the same heading slot; render the content as a
-   full-card-width overlay anchored to the heading, never to the tiny button. */
+
+
+
+
 section.card > .field-header{
   position: relative !important;
   overflow: visible !important;
@@ -2713,7 +2664,8 @@ section.card > .field-header > .section-guide .section-guide-item p, section.car
   overflow-wrap: anywhere !important;
 }
 
-/* Triglyceride heading follows the same left title/help, right status layout. */
+
+
 .tg-section-heading{
   position: relative !important;
   overflow: visible !important;
@@ -2764,7 +2716,8 @@ section.card > .field-header > .section-guide .section-guide-item p, section.car
 }
 
 
-/* Final alignment cleanup: guidance is a quiet control, not a nested card. */
+
+
 section.card > .field-header > .section-guide, .tg-section-heading > div:first-child > .section-guide{
   border: 0 !important;
   border-radius: 0 !important;
@@ -2776,8 +2729,8 @@ section.card > .field-header > .section-guide[open] > summary, .tg-section-headi
   border-bottom: 0 !important;
 }
 
-/* The demographics disclosure had a higher-specificity legacy rule that
-   pushed it to the right only when opened. Keep it in the shared left slot. */
+
+
 #patientDemographicsCard > .field-header > .demographics-guide, #patientDemographicsCard > .field-header > .demographics-guide[open]{
   grid-column: 1 !important;
   grid-row: 2 !important;
@@ -2793,8 +2746,8 @@ section.card > .field-header > .section-guide[open] > summary, .tg-section-headi
   width: auto !important;
 }
 
-/* Give the TG heading the full card width; keep its recommendation label
-   separate from the title column so it cannot squeeze the title. */
+
+
 .tg-section-heading{
   grid-template-columns: minmax(0, 1fr) !important;
   gap: 6px !important;
@@ -2817,15 +2770,15 @@ section.card > .field-header > .section-guide[open] > summary, .tg-section-headi
   max-width: none !important;
 }
 
-/* Align the incomplete/result status chip to the same right edge as the
-   summary target above it, without changing the left-hand risk explanation. */
 
 
 
 
 
-/* Guidance disclosure must not change its grid position or alignment when
-   opened. The panel floats over the card; the trigger stays in its slot. */
+
+
+
+
 section.card > .field-header > .section-guide, .tg-section-heading .section-guide{
   grid-column: 1 !important;
   grid-row: 2 !important;
@@ -2866,8 +2819,8 @@ section.card > .field-header > .section-guide .section-guide-panel, .tg-section-
   max-width: calc(100vw - 36px) !important;
 }
 
-/* TG recommendation badge shares the eyebrow line. The clinical title and
-   explanatory sentence below retain the full card width. */
+
+
 .tg-section-heading{
   display: block !important;
   width: 100% !important;
@@ -2913,14 +2866,14 @@ section.card > .field-header > .section-guide .section-guide-panel, .tg-section-
 }
 
 
-/* Canonical sticky header surfaces: fully opaque in both themes.
-   The dark gradient uses only opaque colour stops; the soft fade sits below it. */
 
 
 
 
-/* Product identity and closing panels: a restrained premium version accent,
-   with the references and project-links panels sharing one compact width. */
+
+
+
+
 
 
 
@@ -2951,7 +2904,8 @@ section.card > .field-header > .section-guide .section-guide-panel, .tg-section-
 }
 
 
-/* Cross-platform wide-screen layout: use the available canvas deliberately. */
+
+
 @media (min-width: 768px) {
   main{
     display: flex !important;
@@ -2982,7 +2936,6 @@ section.card > .field-header > .section-guide .section-guide-panel, .tg-section-
   .part-a-grid{ gap: 18px !important; }
 }
 
-/* Header hierarchy: identity/status, risk summary, then its action controls. */
 
 
 
@@ -3006,8 +2959,10 @@ section.card > .field-header > .section-guide .section-guide-panel, .tg-section-
 
 
 
-/* Final compact two-column header and full-width clinical canvas. The identity
-   and utility actions form the left rail; live CAD/LDL result stays to the right. */
+
+
+
+
 
 
 
@@ -3038,11 +2993,12 @@ section.card > .field-header > .section-guide .section-guide-panel, .tg-section-
 }
 
 
-/* Final spacing refinement: keep the desktop header compact and balance the
-   risk summary against the identity/actions column without a blank tail. */
 
 
-/* TG value and sample status share the full row evenly on every device. */
+
+
+
+
 #triglycerideCard > .grid-2{
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -3057,70 +3013,32 @@ section.card > .field-header > .section-guide .section-guide-panel, .tg-section-
 }
 
 
-/* Desktop header: true 50/50 split and content-driven height. */
 
 
 
 
-/* Desktop proportion refinement: bring the CAD panel left and give both
-   header halves stronger, balanced visual weight. Mobile layout is untouched. */
 
 
 
 
-/* Optical alignment and tighter use of the CAD summary card. */
-@media (min-width: 768px) {
-  /* The current header has more visual weight above the row than below it.
-     Shift the complete title/actions + risk row down to optical centre. */
-  
-  /* Bring LDL target and pathway closer to the risk result, then give the
-     target and status badge balanced room instead of leaving a wide gutter. */
-  
-  
-  
-  
-  
-  
-}
 
 
 
-/* Header-only optical adjustment: keep the approved desktop design and
-   original responsive rules, but align the CAD summary to the top edge of
-   the identity rail. Content sizing and column proportions remain unchanged. */
 
 
 
-/* Header repair: restore the approved mobile DOM arrangement from 8448b80.
-   The action row is a sibling of the brand, not nested inside it. */
 
 
 
-/* Desktop: identity/actions occupy the left rail; CAD summary occupies the
-   right rail. Keep the action labels regular-weight and compact. */
 
 
 
 
-/* Header-only restoration based on 8448b80.
-   The clinical calculator body and all non-header styles remain untouched. */
 
 
-@media (max-width: 767px) {
-  /* Keep the approved 8448b80 mobile header arrangement; do not affect main. */
-  
-  
-  
-  
-  
-  
-  
-  
-}
 
 
 
-/* Exact header-only style restoration from approved reference 8448b809. */
 
 
 
@@ -3143,21 +3061,14 @@ section.card > .field-header > .section-guide .section-guide-panel, .tg-section-
 
 
 
-@media (max-width: 600px) {
-/* Phone header: clear two-line identity and roomy,
-labelled controls. */
-      
 
 
-/* Keep all five phone controls together in one balanced row. */
-      
 
 
 
 
 
 
-}
 
 
 
@@ -3183,90 +3094,21 @@ labelled controls. */
 
 
 
-/* Compact header + true AMOLED dark theme */
-@media (min-width: 0px)
-{
 
-  
-  
-  
-  h1{
-    gap: 6px;
-  }
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  .summary-pathway{ font-size: .62rem; }
-  
-  .app-status{ margin: 5px auto 0; gap: 5px; }
-  
 
-}
 
 
 
 
 
 
-/* Android-first compact sticky header: preserve the clinical summary without
-   letting the header consume the first screen. */
-@media (max-width: 600px)
-{
 
-  
-  
-  
-  h1{
-    font-size: .82rem !important;
-    line-height: 1 !important;
-    gap: 4px !important;
-  }
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  .summary-pathway{ display: none !important; }
-  
-  .app-status{
-    flex-wrap: nowrap !important;
-    gap: 4px !important;
-    margin: 3px 0 0 !important;
-    min-height: 14px;
-  }
-  
 
-}
-/* Final polish: legible compact header + coherent true-AMOLED palette. */
-@media (min-width: 0px)
-{
 
-  
-  
-  h1{ font-size: 1.12rem !important; line-height: 1.18 !important; letter-spacing: -.015em; }
-  
-  
 
-}
 
 
 
-/* Replace legacy blue rails/bars with a consistent muted teal signal. */
 
 
 
@@ -3276,7 +3118,6 @@ labelled controls. */
 
 
 
-/* Readability and footer alignment refinement (PR #138). */
 
 
 
@@ -3284,172 +3125,16 @@ labelled controls. */
 
 
 
-/* Android-first header reflow: prevent any horizontal scrolling on phones.
-   Keep the desktop header unchanged; stack identity
-{
 
-  html, body {
-    max-width: 100%;
-    overflow-x: clip;
-  }
-  body > header,
-  header {
-    box-sizing: border-box !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    padding: 10px 12px 9px !important;
-    overflow: visible !important;
-  }
-  header .header-top {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    align-items: start !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    margin: 0 auto 9px !important;
-  }
-  header .header-top > div:first-child {
-    display: block !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-  }
-  header h1 {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 5px 8px !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    margin: 0 !important;
-    white-space: normal !important;
-    overflow-wrap: anywhere !important;
-  }
-  header h1 .version-pill {
-    flex: 0 0 auto !important;
-    white-space: nowrap !important;
-    font-size: .66rem !important;
-  }
-  header .subtitle {
-    display: block !important;
-    white-space: normal !important;
-  }
-  header .header-actions {
-    margin: 0 !important;
-  }
-  header .header-actions .btn-sm {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    box-sizing: border-box !important;
-    text-align: center !important;
-  }
-  header .summary-card {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    box-sizing: border-box !important;
-  }
-  header .summary-card > *,
-  header .summary-side,
-  header .summary-target {
-    min-width: 0 !important;
-    max-width: 100% !important;
-  }
-  header .summary-side {
-    flex-wrap: wrap !important;
-  }
-  
-  header #tierBadge {
-    max-width: 100% !important;
-    white-space: normal !important;
-    overflow-wrap: anywhere !important;
-  }
-  header .app-status,
-  header #swStatus {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    box-sizing: border-box !important;
-  }
-  header .status-chip {
-    max-width: 100% !important;
-    white-space: normal !important;
-    overflow-wrap: anywhere !important;
-  }
 
-}
-@media (max-width: 360px) {
-header .summary-card
-{
 
-    grid-template-columns: minmax(0, 1fr) minmax(0, .9fr) !important;
-  
-}
-header .risk-value
-{
- font-size: 1.24rem !important; 
-}
-header .summary-target-value
-{
- font-size: .84rem !important; 
-}
-header .risk-meta
-{
- font-size: .57rem !important; 
-}
-}
-/* Keep all five header actions on one line on Android
-{
 
-  header .header-actions {
-    display: grid !important;
-    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-  }
-  header .header-actions .btn-sm {
-    width: 100% !important;
-    min-width: 0 !important;
-    padding: 5px 2px !important;
-    font-size: clamp(.54rem, 2.5vw, .68rem) !important;
-    line-height: 1.1 !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: clip !important;
-    overflow-wrap: normal !important;
-  }
 
-}
-@media (max-width: 360px) {
-header .header-actions
-{
 
-    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-    gap: 3px !important;
-  
-}
-header .header-actions .btn-sm
-{
 
-    padding-inline: 1px !important;
-  
-}
-}
-/* AMOLED sticky-header separation: retain pure black while adding a quiet edge
-   and a soft teal-tinted lift shadow against the black page canvas. */
 
 
 
-/* Compact the sticky header by ~20% vertically without reducing the title's
-   reading size or sacrificing the one-row action controls. */
 
 
 
@@ -3457,8 +3142,6 @@ header .header-actions .btn-sm
 
 
 
-/* Keep live connection indicators directly beside the app wordmark.
-   They share the brand row and do not create a separate header row. */
 
 
 
@@ -3466,390 +3149,32 @@ header .header-actions .btn-sm
 
 
 
-/* Header status: use the available horizontal space instead of clustering
-   connection badges beside the wordmark. Keep the indicators legible and
-   unmistakably stateful without adding another header row. */
 
 
 
-/* AMOLED refinement: keep the canvas genuinely black while giving the sticky
-   header a layered
-{
 
-  background: #000000 !important;
 
-}
-@media (prefers-reduced-motion: no-preference) {
-html[data-theme="dark"] header
-{
- transition: box-shadow .22s ease, border-color .22s ease; 
-}
-}
-calculator descriptor and status. */
 
 
 
-so their outline stays within the card's content width. */
 
 
 
-/* Header identity has priority; connection state is secondary metadata.
-   Keep the title/descriptor clear and give status its own non-overlapping row. */
-header .header-brand
-{
-
-  flex: 1 1 auto !important;
-
-}
-header .header-brand-row
-{
-
-  justify-content: flex-start !important;
-  min-width: 0 !important;
-
-}
-header .header-brand-row h1
-{
-
-  margin: 0 !important;
-
-}
-/* Android header refinement: keep the complete identity on one line and
-   reserve the second line for quiet connection metadata. */
-header .header-brand-row
-{
-
-  gap: 4px 8px !important;
-
-}
-header .header-brand-row h1
-{
-
-  flex: 0 0 auto !important;
-
-}
-@media (max-width: 600px) {
-header .header-brand-row
-{
-
-    flex-wrap: nowrap !important;
-    align-items: baseline !important;
-    gap: 4px 7px !important;
-  
-}
-header .header-brand-row h1
-{
-
-    letter-spacing: -.025em !important;
-  
-}
-}
-@media (max-width: 360px) {
-header .header-brand-row
-{
- gap: 3px 5px !important; 
-}
-header .header-brand-row h1
-{
- font-size: .90rem !important; 
-}
-}
-fading lift.
-   No border or box-shadow stripe: a blurred gradient dissipates into the page. */
-
-
-html[data-theme="light"] header
-{
-
-  border-bottom: 0 !important;
-  box-shadow: none !important;
-  position: sticky !important;
-  isolation: isolate !important;
-
-}
-html[data-theme="light"] header::after
-{
-
-  content: "" !important;
-  position: absolute !important;
-  z-index: -1 !important;
-  left: -3% !important;
-  right: -3% !important;
-  bottom: -22px !important;
-  height: 27px !important;
-  pointer-events: none !important;
-  background: linear-gradient(
-    to bottom,
-    rgba(30, 55, 75, .13) 0%,
-    rgba(30, 55, 75, .065) 42%,
-    rgba(30, 55, 75, 0) 100%
-  ) !important;
-  filter: blur(8px) !important;
-  opacity: .72 !important;
-
-}
-@media (prefers-reduced-motion: no-preference) {
-header::after
-{
- transition: opacity .28s ease, filter .28s ease; 
-}
-}
-descriptor and
-   connection state sharing one line beneath it. */
-header .header-brand
-{
- min-width: 0 !important; 
-}
-header .header-brand-row
-{
-
-  display: flex !important;
-  align-items: baseline !important;
-  flex-wrap: nowrap !important;
-  width: 100% !important;
-
-}
-header .header-brand-row h1
-{
-
-  font-size: clamp(1.28rem, 2.3vw, 1.52rem) !important;
-  line-height: 1.08 !important;
-  letter-spacing: -.035em !important;
-  white-space: nowrap !important;
-
-}
-header .header-meta-row
-{
-
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 10px !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  margin-top: 4px !important;
-
-}
-header .header-meta-row .subtitle
-{
-
-  flex: 0 1 auto !important;
-  min-width: 0 !important;
-  margin: 0 !important;
-  font-size: .82rem !important;
-  line-height: 1.15 !important;
-  white-space: nowrap !important;
-
-}
-header .header-meta-row #swStatus
-{
-
-  display: flex !important;
-  flex: 0 0 auto !important;
-  align-items: center !important;
-  justify-content: flex-end !important;
-  gap: 5px !important;
-  width: auto !important;
-  margin: 0 !important;
-
-}
-header .header-meta-row .status-chip
-{
-
-  min-height: 20px !important;
-  padding: 3px 7px !important;
-  font-size: .59rem !important;
-  white-space: nowrap !important;
-
-}
-@media (max-width: 600px) {
-header .header-brand-row h1
-{
- font-size: 1.22rem !important; 
-}
-header .header-meta-row
-{
- gap: 6px !important; 
-}
-header .header-meta-row .subtitle
-{
- font-size: .68rem !important; 
-}
-header .header-meta-row .status-chip
-{
-
-    min-height: 18px !important;
-    padding: 2px 5px !important;
-    font-size: .53rem !important;
-  
-}
-}
-@media (max-width: 380px) {
-header .header-brand-row h1
-{
- font-size: 1.12rem !important; 
-}
-header .header-meta-row
-{
- gap: 4px !important; 
-}
-header .header-meta-row .subtitle
-{
- font-size: .62rem !important; 
-}
-header .header-meta-row .status-chip
-{
- font-size: .48rem !important; padding-inline: 4px !important; 
-}
-}
-without changing the left-hand risk explanation. */
-.summary-side
-{
-
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-end !important;
-  min-width: 0 !important;
-
-}
-.summary-side .summary-target
-{
-
-  width: 100% !important;
-  text-align: right !important;
-
-}
-.summary-side #tierBadge
-{
-
-  align-self: flex-end !important;
-  margin: 6px 0 0 auto !important;
-  text-align: right !important;
-
-}
-/* Canonical sticky header surfaces: fully opaque in both themes.
-   The dark gradient uses only opaque colour stops; the soft fade sits below it. */
-header
-{
-
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 200 !important;
-  background-color: var(--primary) !important;
-  background-image: none !important;
-  isolation: isolate !important;
-
-}
-html[data-theme="dark"] header
-{
-
-  background-color: #000000 !important;
-  background-image: linear-gradient(112deg, #000000 0%, #020807 52%, #07050c 100%) !important;
-  border-bottom: 0 !important;
-  box-shadow: none !important;
-
-}
-html[data-theme="dark"] header::after
-{
-
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: -3%;
-  right: -3%;
-  bottom: -25px;
-  height: 30px;
-  pointer-events: none;
-  background: linear-gradient(to bottom,
-    rgba(20, 48, 43, .42) 0%,
-    rgba(12, 28, 26, .23) 28%,
-    rgba(5, 13, 13, .09) 62%,
-    rgba(0, 0, 0, 0) 100%);
-  filter: blur(7px);
-  opacity: .8;
-
-}
-with the references and project-links panels sharing one compact width. */
-header h1 .version-pill
-{
 
-  border: 1px solid rgba(94, 234, 212, .48) !important;
-  border-radius: 999px !important;
-  background: linear-gradient(120deg, #155e75 0%, #0f766e 52%, #1d4ed8 100%) !important;
-  color: #f0fdfa !important;
-  box-shadow: 0 2px 10px rgba(13, 148, 136, .22), inset 0 1px 0 rgba(255,255,255,.14) !important;
-  font-weight: 800 !important;
-  letter-spacing: .025em !important;
-  vertical-align: .12em !important;
 
-}
-html[data-theme="dark"] header h1 .version-pill
-{
 
-  border-color: rgba(94, 234, 212, .42) !important;
-  background: linear-gradient(120deg, #103a43 0%, #075e58 55%, #172f67 100%) !important;
-  color: #a7f3e8 !important;
-  box-shadow: 0 0 0 1px rgba(45, 212, 191, .08), 0 2px 12px rgba(13, 148, 136, .2) !important;
 
-}
-html[data-theme="light"] header h1 .version-pill
-{
 
-  border-color: rgba(29, 78, 216, .22) !important;
-  background: linear-gradient(120deg, #1d4ed8 0%, #0f766e 100%) !important;
-  color: #ffffff !important;
 
-}
 
 
-/* Header restored from reference commit 8448b8091de211395fac89bd3dd4ec9d8d7bc932. */
-    
-    
-    
-    
-    
-    header{
-      color: #fff;
-      position: sticky;
-      top: 0;
-      z-index: 30;
-    }
-    .header-top{
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      min-width: 0;
-    }
-    .header-top > div{ min-width: 0; }
-    
-    .subtitle{ font-size: 0.68rem; margin-top: 2px; }
-    .header-actions{ display: flex; flex-wrap: nowrap; flex-shrink: 0; }
-    
-    
-    
 
-    .summary-card{
-      display: grid;
-      align-items: center;
-      min-width: 0;
-    }
-    .summary-card > div{ min-width: 0; }
-    .risk-label{ font-size: 0.68rem; text-transform: uppercase; font-weight: 600; }
-    .risk-value{ font-weight: 800; line-height: 1.1; margin: 2px 0; color: #ffffff; }
-    .risk-meta{ line-height: 1.35; }
-    
-    
-    
-    
-    
-    
-    .status-chip{ display:inline-flex; align-items:center; border:1px solid #475569; border-radius:999px; background:#1e293b; color:#e2e8f0; line-height:1.2; font-weight:650; white-space:nowrap; }
-    .status-chip[data-state="good"]{ border-color:#166534; background:#14532d; color:#dcfce7; }
-    .status-chip[data-state="bad"]{ border-color:#991b1b; background:#7f1d1d; color:#fee2e2; }
-    .status-chip[data-state="warning"]{ border-color:#92400e; background:#78350f; color:#fef3c7; }
-    .status-chip[data-state="checking"]{ border-color:#475569; background:#1e293b; color:#cbd5e1; }
 
+
+
+
+
+
     
     
     
@@ -3882,7 +3207,8 @@ html[data-theme="light"] header h1 .version-pill
 
     
     
-    /* Keep the secondary systolic-range prompt aligned with other form labels. */
+    
+
     
     
     
@@ -3897,8 +3223,9 @@ html[data-theme="light"] header h1 .version-pill
     
     
     
-    /* The endpoint note sits on the page background, not a white card. */
     
+
+    
     
     
     
@@ -4005,109 +3332,16 @@ html[data-theme="light"] header h1 .version-pill
     
 
     
-
-    @media (max-width: 899px) {
-      
-      
-      .header-actions .btn-sm{ flex:1 1 0; }
-      .summary-card{ gap:8px; }
-      .risk-label{ font-size:.64rem; }
-      
-    }
-
-    @media (min-width: 900px) {
-      header{
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        grid-template-rows: auto auto;
-        align-items: center;
-        column-gap: 20px;
-        row-gap: 6px;
-        padding: 12px 28px;
-      }
-      header > *{
-        width: 100%;
-        max-width: 1360px;
-        margin-left: auto;
-        margin-right: auto;
-        min-width: 0;
-      }
-      .header-top{
-        grid-column: 1;
-        grid-row: 1;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin: 0;
-        gap: 12px;
-      }
-      
-      .subtitle{ font-size: 0.7rem; }
-      #swStatus{
-        grid-column: 1;
-        grid-row: 2;
-        width: fit-content;
-        max-width: 100%;
-        margin-top: 0 !important;
-        margin-left: 0;
-        margin-right: auto;
-      }
-      
-      .status-chip{ min-height: 22px; padding: 2px 8px; font-size: 0.64rem; }
-      .header-actions{ flex-shrink: 0; gap: 6px; }
-      .summary-card{
-        width: 100%;
-        grid-column: 2;
-        grid-row: 1 / 3;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-self: stretch;
-        padding: 12px 16px;
-        gap: 16px;
-        border-radius: var(--radius);
-      }
-      .risk-label{ font-size: 0.68rem; }
-      .risk-value{ font-size: 1.8rem; margin: 2px 0; }
-      .risk-meta{ font-size: 0.72rem; }
-      
 
-      
-      
+    
 
-      
-      
-      
-      
-      
-      
 
-      
-      
+    
 
-      
-      
-      
 
-      
-      
-      
-      
-      
-    }
+    
 
-    @media (min-width: 900px) and (max-width: 1050px) {
-      header{
-        column-gap: 14px;
-        padding-left: 20px;
-        padding-right: 20px;
-      }
-      
-      .header-actions{ gap: 4px; }
-      
-      
-      
-    }
 
-    
     
     
     
@@ -4123,28 +3357,12 @@ html[data-theme="light"] header h1 .version-pill
     
     
     
-    @media print {
-      .header-actions{ display: none !important; }
-      header{ display: block; break-inside: avoid; }
-      
-      .summary-card{ print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-      
-      
-    }
-
-    /* Accessible dark palette. System preference is resolved by the early theme bootstrap. */
-    
-    
-    
-    
-    
-    html[data-theme="dark"] .subtitle, html[data-theme="dark"] .risk-label{ color: #a7b7cb; }
-    
     
     
-    
-    html[data-theme="dark"] .risk-value{ color: #fff; }
-    html[data-theme="dark"] .risk-meta{ color: #cbd5e1; }
+
+
+
+
     
     
     
@@ -4186,222 +3404,18 @@ html[data-theme="light"] header h1 .version-pill
     
     
 
-        /* Let the TG value field use the full card width; keep this scoped to
-       the first, direct-child input grid (not the CrCl calculator grids). */
-    
+        
 
-    /* Keep the TG review checklist in one consistent full-width column.
-       The conditional fibrate panel should not leave an orphaned checkbox beside it. */
-    
-    
     
 
-    /* Keep optional secondary-cause documentation out of the initial TG scan path. */
     
-    
-    
-    
+
     
     
     
 
-/* Responsive layout refinement: consistent full-width sections, balanced
-       internal grids, and a compact sticky summary at high browser zoom. */
     
-
-    @media (min-width: 900px) {
-      
-
-      /* Each clinical step gets the same page width and alignment. */
-      
-
-      
-      
-      /* Keep the BP assessment full-width on laptop/desktop, not stranded in the left half-column. */
-      
 
-      
-      
-      /* Override the earlier desktop span-1 rules: these are full-width
-         workflow steps, not side-by-side dashboard tiles. */
-      
-      
-      
-      /* The TG value input is the direct-child grid; keep it full-width.
-         Nested CrCl calculator grids retain their two-column layout. */
-      
-      
-      
-      
-    }
-
-    /* At 200% zoom the effective viewport is often tablet-sized. Keep the
-       risk summary beside the title/actions and reduce its vertical footprint. */
-    @media (max-width: 1100px) {
-      header{
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(220px, 0.85fr);
-        grid-template-rows: auto auto;
-        align-items: center;
-        column-gap: 10px;
-        row-gap: 5px;
-        padding: 6px 10px;
-      }
-      .header-top{
-        grid-column: 1;
-        grid-row: 1;
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        justify-content: center;
-        gap: 5px;
-        margin: 0;
-        min-width: 0;
-      }
-      
-      .subtitle{
-        display: none;
-      }
-      .header-actions{
-        width: 100%;
-        display: flex;
-        flex-wrap: nowrap;
-        gap: 4px;
-      }
-      .header-actions .btn-sm{
-        flex: 1 1 0;
-        min-width: 0;
-        min-height: 28px;
-        padding: 4px 5px;
-        border-radius: 7px;
-        font-size: 0.64rem;
-        white-space: nowrap;
-      }
-      
-      .summary-card{
-        grid-column: 2;
-        grid-row: 1;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 6px;
-        min-height: 0;
-        padding: 6px 8px;
-        border-radius: 9px;
-      }
-      .risk-label{
-        font-size: 0.55rem;
-        line-height: 1.15;
-      }
-      .risk-value{
-        font-size: 1.12rem;
-        line-height: 1.05;
-        margin: 1px 0;
-      }
-      .risk-meta{
-        display: none;
-      }
-      
-      #swStatus{
-        grid-column: 1 / -1;
-        grid-row: 2;
-        display: flex;
-        align-items: center;
-        flex-wrap: nowrap;
-        gap: 5px;
-        margin: 0 !important;
-      }
-      .app-status .status-chip{
-        min-height: 17px;
-        padding: 1px 6px;
-        font-size: 0.55rem;
-        line-height: 1.1;
-      }
-    }
-
-    @media (max-width: 600px) {
-      /* Phone header: clear two-line identity and roomy, labelled controls. */
-      header{
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto auto auto;
-        row-gap: 10px;
-      }
-      .header-top{
-        grid-column: 1;
-        grid-row: 1;
-        flex-direction: column;
-        align-items: stretch;
-        justify-content: flex-start;
-      }
-      
-      .subtitle{
-        margin-top: 3px;
-        font-size: 0.88rem;
-        line-height: 1.3;
-        color: #cbd5e1;
-      }
-      /* Keep all five phone controls together in one balanced row. */
-      .header-actions{
-        width: 100%;
-        display: flex;
-        flex-wrap: nowrap;
-        justify-content: space-between;
-        align-items: center;
-      }
-      .header-actions .btn-sm{
-        flex: 1 1 0;
-        width: auto;
-        min-width: 0;
-        line-height: 1.15;
-        white-space: nowrap;
-        text-align: center;
-      }
-      .header-actions .theme-toggle-btn{
-        min-width: 0;
-        width: auto;
-        padding-left: 4px;
-        padding-right: 4px;
-        font-size: 0.68rem;
-      }
-      .header-actions .theme-toggle-btn::before, .header-actions .theme-toggle-btn::after{
-        content: none !important;
-      }
-      .summary-card{
-        grid-column: 1;
-        grid-row: 2;
-      }
-      
-      
-      .risk-meta{
-        font-size: 0.64rem;
-        line-height: 1.3;
-      }
-      
-      #swStatus{
-        grid-column: 1;
-        grid-row: 3;
-      }
-      
-      
-      
-      
-    }
-
-    @media (max-height: 600px) and (min-width: 601px) {
-      header{
-        padding-top: 4px;
-        padding-bottom: 4px;
-        row-gap: 3px;
-      }
-      .summary-card{
-        padding-top: 4px;
-        padding-bottom: 4px;
-      }
-      .app-status .status-chip{
-        min-height: 15px;
-      }
-    }
-  
     
     
     
@@ -4409,544 +3423,23 @@ html[data-theme="light"] header h1 .version-pill
     
     
     
-
-
-/* -------------------------------------------------------------------------
-   Clinical workflow UI refinement
-   Presentation-only layer: no clinical state, selectors, or runtime contracts
-   are changed by this stylesheet.
-   ------------------------------------------------------------------------- */
-
-
-
-
-
-
-
-
-.header-top{ gap: 10px; }
-
-.subtitle{ color: #b5c5d5; }
-.header-actions{ gap: 7px; }
-
-
-
-
-.summary-card{
-  background: linear-gradient(125deg, #174b58 0%, #17364e 58%, #142b40 100%);
-  border: 1px solid rgba(177, 220, 218, .28);
-  box-shadow: 0 5px 16px rgba(4, 26, 40, .18);
-  min-height: 82px;
-}
-
-.risk-label{ color: #b9d8d8; letter-spacing: .075em; }
-.risk-value{ font-size: clamp(1.55rem, 4vw, 2rem); letter-spacing: -.035em; }
-.risk-meta{ color: #d5e4eb; font-size: .72rem; }
-
-
-.status-chip{ min-height: 26px; padding: 4px 9px; font-size: .68rem; }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-.risk-value{
-  font-variant-numeric: tabular-nums lining-nums;
-}
-
-/* Alert semantics are conveyed by the existing runtime classes only. */
-
-
-
-
-
-
-
-
-
-
-@media (max-width: 899px) {
-  header{
-    padding: 9px 12px;
-    position: sticky;
-    top: 0;
-  }
-  .header-top{
-    gap: 8px;
-    margin-bottom: 8px;
-  }
-  .header-actions{
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 6px;
-  }
-  .header-actions .btn-sm{
-    width: 100%;
-    min-width: 0;
-    min-height: 44px;
-    padding: 6px 3px;
-    font-size: .7rem;
-  }
-  .summary-card{ min-height: 78px; padding: 10px 12px; }
-  .risk-value{ font-size: 1.65rem; }
-  
-}
-@media (min-width: 900px) {
-  .header-actions{ display: flex; width: auto; }
-  .header-actions .btn-sm{ min-height: 44px; }
-  
-}
-@media (max-width: 360px) {
-  .header-actions{ gap: 4px; }
-  .header-actions .btn-sm{ font-size: .66rem; padding-inline: 2px; }
-  .summary-card{ gap: 8px; }
-  
-}
-
-@media print {
-  header{ position: static !important; box-shadow: none !important; }
-  
-  
-  
-}
-
-/* Disabled choices remain legible: disabled state must not be communicated
-   through browser-default opacity alone. */
 
 
 
-
-/* Explicitly set the dark-theme segmented control surfaces. This prevents
-   browser disabled-control rendering from washing out the control text. */
-
-
-
-
-/* -------------------------------------------------------------------------
-   Clinical workflow layout overhaul — presentation only
-   Compact-first information architecture; clinical notes are disclosure-led.
-   ------------------------------------------------------------------------- */
-
-
-
-
-header{
-  padding: 10px 16px 12px;
-  background: #10263a;
-  border-bottom: 1px solid rgba(148, 180, 202, .22);
-  box-shadow: 0 8px 28px rgba(7, 20, 35, .22);
-}
-
-.header-top{ max-width: 1240px; margin: 0 auto 8px; }
-
-
-
-
-
-
-
-
-
-
-
-
-/* Short, consistent disclosure row; all wrapped clinical explanations start closed. */
-
-
-
-
-
-
-
-
-
-
-/* iOS-style segmented choice tracks: selected choices read as controls, not notes. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-.summary-card{
-  max-width: 1240px;
-  margin: 0 auto;
-  grid-template-columns: minmax(180px, .8fr) minmax(0, 1.2fr);
-  gap: 18px;
-  padding: 12px 16px;
-  border-radius: 16px;
-}
-.summary-side{
-  justify-content: flex-end;
-  gap: 16px;
-}
-.summary-target{
-  min-width: 0;
-  text-align: right;
-}
-.summary-target-label{
-  color: #b8d4d7;
-  font-size: .62rem;
-  font-weight: 850;
-  letter-spacing: .1em;
-}
-.summary-target-value{
-  color: #ffffff;
-  font-size: .88rem;
-  font-weight: 850;
-  line-height: 1.25;
-}
-
-.summary-card .badge{ max-width: 180px; }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-@media (min-width: 768px) {
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  .summary-card{
-    grid-template-columns: minmax(220px, .8fr) minmax(0, 1.2fr);
-    align-items: center;
-  }
-  .risk-value{ font-size: 1.85rem; }
-  .summary-side{ gap: 22px; }
-}
-@media (max-width: 767px) {
-  
-  
-  
-  
-  
-  .summary-side{
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-}
-
-
-/* Small secondary-cause disclosure hint: maintain AA contrast on its tinted track. */
-
-
-
-
-/* Visual regression repair — cohesive clinical UI system */
-
-
-
-
-
-
-
-.version-pill{
-  display: inline-flex;
-  align-items: center;
-  min-height: 22px;
-  padding: 2px 8px;
-  border: 1px solid rgba(148,163,184,.38);
-  border-radius: 999px;
-  background: rgba(148,163,184,.14);
-  color: #dbeafe;
-  font-size: .68rem;
-  font-weight: 700;
-  letter-spacing: .015em;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* Keep the compact guidance disclosure label above WCAG AA contrast. */
-
-
-
-
-/* Compact header + true AMOLED dark theme */
-@media (min-width: 0px) {
-  header{
-    box-shadow: 0 1px 4px rgba(15, 23, 42, .10);
-  }
-  .header-top{
-    max-width: 1240px;
-    margin: 0 auto 6px;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .header-top > div:first-child{ min-width: 0; }
-  
-  .subtitle{ margin-top: 1px; font-size: .64rem; line-height: 1.2; }
-  .version-pill{ padding: 1px 6px; }
-  .header-actions{
-    width: auto;
-    display: flex;
-    flex: 0 0 auto;
-    flex-wrap: nowrap;
-    gap: 4px;
-  }
-  
-  .summary-card{
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: 7px 12px;
-    gap: 8px;
-  }
-  .risk-value{ font-size: 1.35rem; line-height: 1.1; }
-  .risk-label{ font-size: .61rem; line-height: 1.2; }
-  .risk-meta{ margin-top: 2px; font-size: .64rem; line-height: 1.25; }
-  .summary-target-label{ font-size: .58rem; }
-  .summary-target-value{ font-size: .76rem; }
-  
-  .summary-card .badge{ max-width: 160px; padding: 4px 7px; font-size: .62rem; }
-  
-  .status-chip{ min-height: 19px; padding: 2px 7px; font-size: .58rem; }
-}
-@media (min-width: 768px) {
-  header{ padding: 7px 20px 8px; }
-  .header-top{ margin-bottom: 5px; }
-  .summary-card{ padding: 7px 14px; }
-}
-@media (max-width: 767px) {
-  
-  .header-top{
-    flex-direction: row;
-    align-items: center;
-  }
-  
-  .subtitle{ font-size: .58rem; }
-  
-  
-  
-  .summary-card{
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-  }
-  .summary-side{
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-    min-width: 0;
-  }
-  .summary-target{ text-align: left; }
-  
-  
-  .summary-card .badge{ max-width: 100%; padding: 3px 6px; }
-  
-  .risk-meta{ font-size: .58rem; }
-  
-  
-}
-@media (max-width: 380px) {
-  
-  .subtitle{ font-size: .54rem; }
-  
-  .header-top{ gap: 3px; }
-}
-
-/* OLED/AMOLED: absolute black canvas with subtly lifted content surfaces. */
-
-
-
-
-html[data-theme="dark"] .summary-card{
-  border-color: #303030;
-}
-
-html[data-theme="dark"] .header-actions .btn-sm{
-  background: #111111;
-  border-color: #333333;
-  color: #f2f2f2;
-}
-
-
-
-
-
-
-
-
-@media (max-width: 899px) {
-  .header-top{ flex-direction: row; align-items: center; }
-  .header-actions{ width: auto; }
-}
-
+    
 
-/* Android-first compact sticky header: preserve the clinical summary without
-   letting the header consume the first screen. */
-@media (max-width: 600px) {
-  
-  .header-top{
-    min-height: 28px;
-    margin: 0 auto 4px !important;
-    gap: 4px !important;
-  }
-  .header-top > div:first-child{
-    flex: 0 1 auto;
-    min-width: 0;
-  }
-  
-  .subtitle{ display: none !important; }
-  .version-pill{
-    min-height: 14px;
-    padding: 1px 4px;
-    font-size: .48rem;
-  }
-  .header-actions{
-    flex: 0 0 auto;
-    gap: 2px !important;
-  }
-  .header-actions .btn-sm{
-    min-height: 26px !important;
-    padding: 2px 4px !important;
-    border-radius: 6px;
-    font-size: .53rem !important;
-  }
-  .summary-card{
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-    align-items: center;
-    gap: 5px !important;
-    padding: 5px 7px !important;
-    border-radius: 9px;
-  }
-  .summary-card > div:first-child{ min-width: 0; }
-  .risk-label{
-    font-size: .51rem !important;
-    line-height: 1.1;
-    letter-spacing: .025em;
-  }
-  .risk-value{
-    margin: 1px 0 !important;
-    font-size: 1rem !important;
-    line-height: 1 !important;
-  }
-  .risk-meta{ display: none !important; }
-  .summary-side{
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 2px !important;
-    align-items: center;
-  }
-  .summary-target{ text-align: right !important; }
-  .summary-target-label{ font-size: .48rem !important; line-height: 1; }
-  .summary-target-value{ font-size: .62rem !important; line-height: 1.1; }
-  
-  .summary-card .badge{
-    justify-self: end;
-    max-width: 100%;
-    padding: 2px 5px !important;
-    font-size: .49rem !important;
-    line-height: 1.1;
-  }
-  
-  .status-chip{
-    min-height: 14px !important;
-    padding: 1px 5px !important;
-    font-size: .48rem !important;
-    line-height: 1 !important;
-  }
-}
+    
 
 
+    
 
-/* Layout correction: one predictable page grid, with only intentional form
-   groups using columns. Disclosures must never become a stray first-column tile. */
+    
 
 
+    
 
 
+    
 
 
 
@@ -4962,58 +3455,11 @@ html[data-theme="dark"] .header-actions .btn-sm{
 
 
 
-/* Final polish: legible compact header + coherent true-AMOLED palette. */
-@media (min-width: 0px) {
-  header{ padding: 7px 12px 8px !important; }
-  .header-top{ gap: 8px !important; margin-bottom: 6px !important; }
-  
-  .version-pill{ font-size: .62rem !important; min-height: 18px !important; }
-  .header-actions .btn-sm{
-    min-height: 34px !important;
-    padding: 5px 9px !important;
-    font-size: .68rem !important;
-    line-height: 1.15 !important;
-  }
-}
-@media (max-width: 767px) {
-  header{ padding: 6px 9px 7px !important; }
-  .header-top{ gap: 7px !important; margin-bottom: 5px !important; }
-  
-  .version-pill{ font-size: .57rem !important; min-height: 17px !important; padding: 1px 5px !important; }
-  .header-actions{ gap: 4px !important; }
-  .header-actions .btn-sm{
-    min-height: 32px !important;
-    padding: 4px 7px !important;
-    font-size: .64rem !important;
-  }
-  .summary-card{ padding: 6px 8px !important; gap: 6px !important; }
-  .risk-label{ font-size: .58rem !important; }
-  .risk-value{ font-size: 1.12rem !important; }
-  .summary-target-label{ font-size: .55rem !important; }
-  .summary-target-value{ font-size: .68rem !important; }
-  .summary-card .badge{ font-size: .55rem !important; }
-  .status-chip{ font-size: .54rem !important; min-height: 18px !important; }
-}
-@media (max-width: 380px) {
-  
-  .header-actions .btn-sm{ font-size: .59rem !important; padding-inline: 5px !important; }
-}
 
-/* AMOLED: black canvas, near-black layered surfaces, restrained teal accent.
-   Semantic green/amber/red are reserved for clinical status only. */
 
-html[data-theme="dark"] header{ background: #000 !important; color: #e8eded !important; }
 
 
-/* Replace legacy blue rails/bars with a consistent muted teal signal. */
 
-html[data-theme="dark"] .summary-card{
-  background: #0b1010 !important;
-  border: 1px solid #303939 !important;
-  box-shadow: none !important;
-}
-html[data-theme="dark"] .risk-label, html[data-theme="dark"] .risk-meta, html[data-theme="dark"] .summary-target-label, html[data-theme="dark"] .subtitle{ color: #aab7b6 !important; }
-html[data-theme="dark"] .risk-value, html[data-theme="dark"] .summary-target-value{ color: #f5f7f7 !important; }
 
 
 
@@ -5026,11 +3472,6 @@ html[data-theme="dark"] .risk-value, html[data-theme="dark"] .summary-target-val
 
 
 
-html[data-theme="dark"] .header-actions .btn-sm{
-  background: #121717 !important;
-  border-color: #394342 !important;
-  color: #e8eded !important;
-}
 
 
 
@@ -5039,10 +3480,6 @@ html[data-theme="dark"] .header-actions .btn-sm{
 
 
 
-html[data-theme="dark"] .status-chip{ background: #111515 !important; border-color: #343d3c !important; color: #dce5e3 !important; }
-html[data-theme="dark"] .status-chip[data-state="good"]{ background: #0c2119 !important; border-color: #286849 !important; color: #c2f0d6 !important; }
-html[data-theme="dark"] .status-chip[data-state="bad"]{ background: #281214 !important; border-color: #87363c !important; color: #ffd0d2 !important; }
-html[data-theme="dark"] .status-chip[data-state="warning"]{ background: #241b0d !important; border-color: #8a6428 !important; color: #f0d7a7 !important; }
 
 
 
@@ -5052,32 +3489,7 @@ html[data-theme="dark"] .status-chip[data-state="warning"]{ background: #241b0d 
 
 
 
-/* Readability and footer alignment refinement (PR #138). */
-header .header-top{ align-items: center; }
-header h1{
-  font-size: 1.28rem !important;
-  line-height: 1.22 !important;
-  letter-spacing: -.01em;
-}
-header .subtitle{ font-size: .76rem !important; line-height: 1.3; }
-header .version-pill{ font-size: .68rem !important; min-height: 20px !important; padding: 2px 6px !important; }
-header .header-actions .btn-sm{
-  font-size: .74rem !important;
-  min-height: 36px !important;
-  padding: 6px 9px !important;
-}
-@media (max-width: 767px) {
-  header h1{ font-size: 1.16rem !important; line-height: 1.24 !important; }
-  header .subtitle{ font-size: .70rem !important; }
-  header .version-pill{ font-size: .62rem !important; }
-  header .header-actions .btn-sm{ font-size: .68rem !important; min-height: 34px !important; }
-}
-@media (max-width: 380px) {
-  header h1{ font-size: 1.08rem !important; }
-  header .header-actions .btn-sm{ font-size: .63rem !important; }
-}
 
-/* Keep the project-links panel visually attached to the references section. */
 
 
 
@@ -5086,334 +3498,23 @@ header .header-actions .btn-sm{
 
 
 
-/* Android-first header reflow: prevent any horizontal scrolling on phones.
-   Keep the desktop header unchanged; stack identity, actions and summary on narrow screens. */
-@media (max-width: 600px) {
-  
-  body > header, header{
-    box-sizing: border-box !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    padding: 10px 12px 9px !important;
-    overflow: visible !important;
-  }
-  header .header-top{
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    align-items: start !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    margin: 0 auto 9px !important;
-  }
-  header .header-top > div:first-child{
-    display: block !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-  }
-  header h1{
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 5px 8px !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    margin: 0 !important;
-    white-space: normal !important;
-    overflow-wrap: anywhere !important;
-  }
-  header h1 .version-pill{
-    flex: 0 0 auto !important;
-    white-space: nowrap !important;
-    font-size: .66rem !important;
-  }
-  header .subtitle{
-    display: block !important;
-    white-space: normal !important;
-  }
-  header .header-actions{
-    margin: 0 !important;
-  }
-  header .header-actions .btn-sm{
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    box-sizing: border-box !important;
-    text-align: center !important;
-  }
-  header .summary-card{
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    box-sizing: border-box !important;
-  }
-  header .summary-card > *, header .summary-side, header .summary-target{
-    min-width: 0 !important;
-    max-width: 100% !important;
-  }
-  header .summary-side{
-    flex-wrap: wrap !important;
-  }
-  
-  header #tierBadge{
-    max-width: 100% !important;
-    white-space: normal !important;
-    overflow-wrap: anywhere !important;
-  }
-  header .app-status, header #swStatus{
-    display: flex !important;
-    flex-wrap: wrap !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    box-sizing: border-box !important;
-  }
-  header .status-chip{
-    max-width: 100% !important;
-    white-space: normal !important;
-    overflow-wrap: anywhere !important;
-  }
-}
 
 
 
-/* Compact clinical result strip on mobile: risk and LDL target share the row. */
-@media (max-width: 600px) {
-  header .summary-card{
-    display: grid !important;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr) !important;
-    align-items: stretch !important;
-  }
-  header .summary-card > div:first-child{
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: center !important;
-    min-width: 0 !important;
-    padding-right: 8px !important;
-    border-right: 1px solid var(--border, #d5dce2) !important;
-  }
-  header .risk-label{
-    line-height: 1.2 !important;
-  }
-  header .risk-value{
-    line-height: 1.05 !important;
-  }
-  header .risk-meta{
-    display: -webkit-box !important;
-    -webkit-box-orient: vertical !important;
-    overflow: hidden !important;
-  }
-  header .summary-side{
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    justify-content: center !important;
-    gap: 5px !important;
-    min-width: 0 !important;
-  }
-  header .summary-target{
-    flex: 0 1 auto !important;
-    min-width: 0 !important;
-  }
-  header .summary-target-label{
-    line-height: 1.15 !important;
-  }
-  header .summary-target-value{
-    overflow-wrap: anywhere !important;
-  }
-  header .summary-pathway{
-    overflow-wrap: anywhere !important;
-  }
-  header #tierBadge{
-    align-self: flex-start !important;
-    line-height: 1.2 !important;
-  }
-}
-@media (max-width: 360px) {
-  header .summary-card{
-    grid-template-columns: minmax(0, 1fr) minmax(0, .9fr) !important;
-  }
-  header .risk-value{ font-size: 1.24rem !important; }
-  header .summary-target-value{ font-size: .84rem !important; }
-  header .risk-meta{ font-size: .57rem !important; }
-}
 
 
-/* Keep all five header actions on one line on Android, including narrow phones. */
-@media (max-width: 600px) {
-  header .header-actions{
-    display: grid !important;
-    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-  }
-  header .header-actions .btn-sm{
-    width: 100% !important;
-    min-width: 0 !important;
-    padding: 5px 2px !important;
-    font-size: clamp(.54rem, 2.5vw, .68rem) !important;
-    line-height: 1.1 !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: clip !important;
-    overflow-wrap: normal !important;
-  }
-}
-@media (max-width: 360px) {
-  header .header-actions{
-    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-    gap: 3px !important;
-  }
-  header .header-actions .btn-sm{
-    padding-inline: 1px !important;
-  }
-}
 
-/* AMOLED sticky-header separation: retain pure black while adding a quiet edge
-   and a soft teal-tinted lift shadow against the black page canvas. */
 
 
 
-/* Compact the sticky header by ~20% vertically without reducing the title's
-   reading size or sacrificing the one-row action controls. */
-header{
-  padding-top: 6px !important;
-  padding-bottom: 6px !important;
-}
-header .header-top{
-  margin-bottom: 6px !important;
-  gap: 7px !important;
-}
-header .summary-card{
-  padding: 7px 9px !important;
-  gap: 8px !important;
-}
-header .app-status, header #swStatus{
-  margin-top: 5px !important;
-  gap: 4px !important;
-}
-header .status-chip{
-  min-height: 20px !important;
-  padding: 2px 7px !important;
-}
-@media (max-width: 600px) {
-  header{
-    padding: 6px 9px 6px !important;
-  }
-  header .header-top{
-    gap: 6px !important;
-    margin-bottom: 6px !important;
-  }
-  header h1{
-    font-size: clamp(1.08rem, 4.9vw, 1.24rem) !important;
-    line-height: 1.16 !important;
-  }
-  header .subtitle{
-    margin-top: 2px !important;
-    font-size: .70rem !important;
-    line-height: 1.2 !important;
-  }
-  header .header-actions{
-    gap: 3px !important;
-  }
-  header .header-actions .btn-sm{
-    min-height: 34px !important;
-    padding-block: 4px !important;
-  }
-  header .summary-card{
-    padding: 7px 8px !important;
-    gap: 7px !important;
-  }
-  header .risk-label{
-    margin-bottom: 1px !important;
-    font-size: .61rem !important;
-  }
-  header .risk-value{
-    font-size: clamp(1.20rem, 5.6vw, 1.48rem) !important;
-    margin: 0 0 2px !important;
-  }
-  header .risk-meta{
-    font-size: .58rem !important;
-    line-height: 1.18 !important;
-    -webkit-line-clamp: 2 !important;
-  }
-  header .summary-target-label{
-    font-size: .55rem !important;
-  }
-  header .summary-target-value{
-    font-size: .86rem !important;
-    line-height: 1.1 !important;
-  }
-  header .summary-pathway{
-    font-size: .56rem !important;
-    line-height: 1.15 !important;
-  }
-  header #tierBadge{
-    padding: 2px 5px !important;
-    font-size: .55rem !important;
-  }
-  header .app-status, header #swStatus{
-    margin-top: 4px !important;
-    gap: 4px !important;
-  }
-  header .status-chip{
-    min-height: 18px !important;
-    padding: 2px 6px !important;
-    font-size: .52rem !important;
-    line-height: 1.1 !important;
-  }
-}
-@media (max-width: 360px) {
-  header .header-actions .btn-sm{
-    min-height: 34px !important;
-    font-size: .52rem !important;
-  }
-  header .summary-card{
-    gap: 6px !important;
-    padding: 6px 7px !important;
-  }
-}
 
 
-/* Keep live connection indicators directly beside the app wordmark.
-   They share the brand row and do not create a separate header row. */
 
 
-header .header-brand-row h1{
-  width: auto !important;
-  max-width: none !important;
-}
 
 
-@media (max-width: 600px) {
-  header .header-brand-row{
-    width: 100% !important;
-  }
-  header .header-brand-row h1{
-    width: auto !important;
-    max-width: max-content !important;
-    line-height: 1.16 !important;
-  }
-  
-  
-  header .header-top > .header-brand{
-    width: auto !important;
-    max-width: 100% !important;
-  }
-}
-@media (max-width: 380px) {
-  header .header-brand-row{ gap: 5px !important; }
-  
-}
 
 
-/* Progressive disclosure for ACE risk enhancers. Native details keeps the
-   controls accessible and closed by default without changing their state logic. */
 
 
 
@@ -5424,42 +3525,29 @@ header .header-brand-row h1{
 
 
 
-/* AMOLED typography: keep the black canvas, but soften the all-white effect.
-   Use a restrained hierarchy rather than colouring every label. */
 
 
 
 
 
-html[data-theme="dark"] .subtitle, html[data-theme="dark"] .risk-label{
-  color: #91a39e !important;
-}
 
 
 
 
 
-html[data-theme="dark"] .risk-meta{
-  color: #b2c0bb !important;
-}
 
 
 
-/* Persistent Results panel: keep a useful empty state visible before calculation. */
 
 
 
 
 
 
-/* Calm, compact section navigation: horizontally scrollable rather than a
-   multi-row directory that competes with the clinical form. */
 
 
 
 
-/* Guidance is available on demand, but should read as a quiet help affordance,
-   not another full-width form control that attracts accidental taps. */
 
 
 
@@ -5474,14 +3562,8 @@ html[data-theme="dark"] .risk-meta{
 
 
 
-/* Header status: use the available horizontal space instead of clustering
-   connection badges beside the wordmark. Keep the indicators legible and
-   unmistakably stateful without adding another header row. */
 
 
-header .header-brand-row h1{
-  min-width: 0 !important;
-}
 
 
 
@@ -5499,13 +3581,9 @@ header .header-brand-row h1{
 
 
 
-/* The guidance affordance stays close to its card heading, so the empty
-   spacer no longer reads like a separate, accidental row. */
 
 
 
-/* Demographics: keep the help affordance in the heading row so it no longer
-   creates a blank band between the section title and its short instruction. */
 
 
 
@@ -5516,9 +3594,6 @@ header .header-brand-row h1{
 
 
 
-/* AMOLED refinement: keep the canvas genuinely black while giving the sticky
-   header a layered, softly coloured edge and the cards a restrained surface
-   texture. The colour is atmospheric, not a bright neon wash. */
 
 
 
@@ -5528,14 +3603,8 @@ header .header-brand-row h1{
 
 
 
-@media (prefers-reduced-motion: no-preference) {
-  html[data-theme="dark"] header{ transition: box-shadow .22s ease, border-color .22s ease; }
-}
 
 
-/* Guidance controls now live in each card heading. The popover is anchored
-   below the control, not laid out as a new flex row; the summary never shifts
-   when opened, so it can be tapped again to close it. */
 
 
 
@@ -5546,8 +3615,6 @@ header .header-brand-row h1{
 
 
 
-/* Connection indicators sit beside the calculator subtitle, below the product
-   name. They no longer compete with the SG-FRS title on narrow screens. */
 
 
 
@@ -5555,16 +3622,12 @@ header .header-brand-row h1{
 
 
 
-/* The demographics disclosure follows the same anchored popover behaviour;
-   override its earlier one-row expansion rule. */
 
 
 
 
 
 
-/* Unified section heading: title and help button form a compact left stack;
-   status pills sit on the right, vertically centred against both lines. */
 
 
 
@@ -5577,7 +3640,6 @@ header .header-brand-row h1{
 
 
 
-/* TG custom heading uses the same title/help stack and right-hand pill. */
 
 
 
@@ -5586,50 +3648,22 @@ header .header-brand-row h1{
 
 
 
-/* One-line product identity: app name, calculator descriptor and status. */
-header .header-brand{ width: 100% !important; }
 
 
 
 
 
-@media (max-width: 600px) {
-  
-  
-  
-  header .header-brand-row .status-chip{ min-height: 18px !important; padding: 2px 4px !important; font-size: .48rem !important; }
-}
-@media (max-width: 390px) {
-  header .header-brand-row{ flex-wrap: wrap !important; row-gap: 3px !important; }
-  
-}
 
 
 
-/* Keep every disclosure panel inside its own card. Override the older,
-   wider demographics popover placement. */
 
 
 
 
 
-/* Disclosure panels anchor to the full field-header width, not the tiny
-   summary button, so their outline stays within the card's content width. */
 
 
 
-/* Header identity has priority; connection state is secondary metadata.
-   Keep the title/descriptor clear and give status its own non-overlapping row. */
-header .header-brand{
-  flex: 1 1 auto !important;
-}
-header .header-brand-row{
-  justify-content: flex-start !important;
-  min-width: 0 !important;
-}
-header .header-brand-row h1{
-  margin: 0 !important;
-}
 
 
 
@@ -5642,69 +3676,13 @@ header .header-brand-row h1{
 
 
 
-/* Android header refinement: keep the complete identity on one line and
-   reserve the second line for quiet connection metadata. */
-header .header-brand-row{
-  gap: 4px 8px !important;
-}
-header .header-brand-row h1{
-  flex: 0 0 auto !important;
-}
 
 
-@media (max-width: 600px) {
-  header .header-brand-row{
-    flex-wrap: nowrap !important;
-    align-items: baseline !important;
-    gap: 4px 7px !important;
-  }
-  header .header-brand-row h1{
-    letter-spacing: -.025em !important;
-  }
-  
-  
-}
-@media (max-width: 360px) {
-  header .header-brand-row{ gap: 3px 5px !important; }
-  header .header-brand-row h1{ font-size: .90rem !important; }
-  
-}
 
-/* Replace the hard rectangular sticky-header edge with a soft, fading lift.
-   No border or box-shadow stripe: a blurred gradient dissipates into the page. */
 
 
-html[data-theme="light"] header{
-  border-bottom: 0 !important;
-  box-shadow: none !important;
-  position: sticky !important;
-  isolation: isolate !important;
-}
-html[data-theme="light"] header::after{
-  content: "" !important;
-  position: absolute !important;
-  z-index: -1 !important;
-  left: -3% !important;
-  right: -3% !important;
-  bottom: -22px !important;
-  height: 27px !important;
-  pointer-events: none !important;
-  background: linear-gradient(
-    to bottom,
-    rgba(30, 55, 75, .13) 0%,
-    rgba(30, 55, 75, .065) 42%,
-    rgba(30, 55, 75, 0) 100%
-  ) !important;
-  filter: blur(8px) !important;
-  opacity: .72 !important;
-}
-@media (prefers-reduced-motion: no-preference) {
-  header::after{ transition: opacity .28s ease, filter .28s ease; }
-}
 
 
-/* Final heading hierarchy: one strong section title, a quiet Guidance
-   control directly beneath it, and the live status pill aligned at right. */
 
 
 
@@ -5716,74 +3694,8 @@ html[data-theme="light"] header::after{
 
 
 
-/* Header identity is two deliberate rows: app name above, descriptor and
-   connection state sharing one line beneath it. */
-header .header-brand{ min-width: 0 !important; }
-header .header-brand-row{
-  display: flex !important;
-  align-items: baseline !important;
-  flex-wrap: nowrap !important;
-  width: 100% !important;
-}
-header .header-brand-row h1{
-  font-size: clamp(1.28rem, 2.3vw, 1.52rem) !important;
-  line-height: 1.08 !important;
-  letter-spacing: -.035em !important;
-  white-space: nowrap !important;
-}
-header .header-meta-row{
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 10px !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  margin-top: 4px !important;
-}
-header .header-meta-row .subtitle{
-  flex: 0 1 auto !important;
-  min-width: 0 !important;
-  margin: 0 !important;
-  font-size: .82rem !important;
-  line-height: 1.15 !important;
-  white-space: nowrap !important;
-}
-header .header-meta-row #swStatus{
-  display: flex !important;
-  flex: 0 0 auto !important;
-  align-items: center !important;
-  justify-content: flex-end !important;
-  gap: 5px !important;
-  width: auto !important;
-  margin: 0 !important;
-}
-header .header-meta-row .status-chip{
-  min-height: 20px !important;
-  padding: 3px 7px !important;
-  font-size: .59rem !important;
-  white-space: nowrap !important;
-}
-@media (max-width: 600px) {
-  header .header-brand-row h1{ font-size: 1.22rem !important; }
-  header .header-meta-row{ gap: 6px !important; }
-  header .header-meta-row .subtitle{ font-size: .68rem !important; }
-  header .header-meta-row .status-chip{
-    min-height: 18px !important;
-    padding: 2px 5px !important;
-    font-size: .53rem !important;
-  }
-}
-@media (max-width: 380px) {
-  header .header-brand-row h1{ font-size: 1.12rem !important; }
-  header .header-meta-row{ gap: 4px !important; }
-  header .header-meta-row .subtitle{ font-size: .62rem !important; }
-  header .header-meta-row .status-chip{ font-size: .48rem !important; padding-inline: 4px !important; }
-}
 
 
-/* Stable, shared Guidance behaviour across every calculator section.
-   Keep the trigger in the same heading slot; render the content as a
-   full-card-width overlay anchored to the heading, never to the tiny button. */
 
 
 
@@ -5794,7 +3706,6 @@ header .header-meta-row .status-chip{
 
 
 
-/* Triglyceride heading follows the same left title/help, right status layout. */
 
 
 
@@ -5804,51 +3715,25 @@ header .header-meta-row .status-chip{
 
 
 
-/* Final alignment cleanup: guidance is a quiet control, not a nested card. */
 
 
 
-/* The demographics disclosure had a higher-specificity legacy rule that
-   pushed it to the right only when opened. Keep it in the shared left slot. */
 
 
 
-/* Give the TG heading the full card width; keep its recommendation label
-   separate from the title column so it cannot squeeze the title. */
 
 
 
 
 
-/* Align the incomplete/result status chip to the same right edge as the
-   summary target above it, without changing the left-hand risk explanation. */
-.summary-side{
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-end !important;
-  min-width: 0 !important;
-}
-.summary-side .summary-target{
-  width: 100% !important;
-  text-align: right !important;
-}
-.summary-side #tierBadge{
-  align-self: flex-end !important;
-  margin: 6px 0 0 auto !important;
-  text-align: right !important;
-}
 
 
-/* Guidance disclosure must not change its grid position or alignment when
-   opened. The panel floats over the card; the trigger stays in its slot. */
 
 
 
 
 
 
-/* TG recommendation badge shares the eyebrow line. The clinical title and
-   explanatory sentence below retain the full card width. */
 
 
 
@@ -5860,265 +3745,38 @@ header .header-meta-row .status-chip{
 
 
 
-/* Canonical sticky header surfaces: fully opaque in both themes.
-   The dark gradient uses only opaque colour stops; the soft fade sits below it. */
-header{
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 200 !important;
-  background-color: var(--primary) !important;
-  background-image: none !important;
-  isolation: isolate !important;
-}
-html[data-theme="dark"] header{
-  background-color: #000000 !important;
-  background-image: linear-gradient(112deg, #000000 0%, #020807 52%, #07050c 100%) !important;
-  border-bottom: 0 !important;
-  box-shadow: none !important;
-}
-html[data-theme="dark"] header::after{
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: -3%;
-  right: -3%;
-  bottom: -25px;
-  height: 30px;
-  pointer-events: none;
-  background: linear-gradient(to bottom,
-    rgba(20, 48, 43, .42) 0%,
-    rgba(12, 28, 26, .23) 28%,
-    rgba(5, 13, 13, .09) 62%,
-    rgba(0, 0, 0, 0) 100%);
-  filter: blur(7px);
-  opacity: .8;
-}
 
-/* Product identity and closing panels: a restrained premium version accent,
-   with the references and project-links panels sharing one compact width. */
-header h1 .version-pill{
-  border: 1px solid rgba(94, 234, 212, .48) !important;
-  border-radius: 999px !important;
-  background: linear-gradient(120deg, #155e75 0%, #0f766e 52%, #1d4ed8 100%) !important;
-  color: #f0fdfa !important;
-  box-shadow: 0 2px 10px rgba(13, 148, 136, .22), inset 0 1px 0 rgba(255,255,255,.14) !important;
-  font-weight: 800 !important;
-  letter-spacing: .025em !important;
-  vertical-align: .12em !important;
-}
-html[data-theme="dark"] header h1 .version-pill{
-  border-color: rgba(94, 234, 212, .42) !important;
-  background: linear-gradient(120deg, #103a43 0%, #075e58 55%, #172f67 100%) !important;
-  color: #a7f3e8 !important;
-  box-shadow: 0 0 0 1px rgba(45, 212, 191, .08), 0 2px 12px rgba(13, 148, 136, .2) !important;
-}
-html[data-theme="light"] header h1 .version-pill{
-  border-color: rgba(29, 78, 216, .22) !important;
-  background: linear-gradient(120deg, #1d4ed8 0%, #0f766e 100%) !important;
-  color: #ffffff !important;
-}
 
 
 
 
 
 
-/* Desktop header composition: two equal halves. The left half contains
-   identity, subtitle/status and actions; the right half is the live summary.
-   All rules are desktop-only so the established mobile layout is unchanged. */
-@media (min-width: 900px) {
-  header {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-    align-items: center !important;
-    column-gap: 22px !important;
-    padding: 14px 22px !important;
-  }
 
-  header .header-top {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    justify-content: center !important;
-    gap: 12px !important;
-    width: 100% !important;
-    max-width: none !important;
-    min-width: 0 !important;
-    margin: 0 !important;
-  }
 
-  header .header-brand {
-    flex: 0 0 auto !important;
-    width: 100% !important;
-    min-width: 0 !important;
-  }
 
-  header .header-meta-row {
-    justify-content: space-between !important;
-    gap: 12px !important;
-  }
 
-  header .header-meta-row .subtitle {
-    flex: 0 1 auto !important;
-  }
 
-  header .header-meta-row #swStatus {
-    flex: 0 0 auto !important;
-    width: auto !important;
-    margin: 0 !important;
-    justify-content: flex-end !important;
-  }
 
-  header .header-meta-row .status-chip {
-    color: #f0fdf4 !important;
-    background: #14532d !important;
-    border: 1px solid rgba(134, 239, 172, .34) !important;
-    border-radius: 999px !important;
-    white-space: nowrap !important;
-  }
 
-  header .header-actions {
-    display: flex !important;
-    flex: 0 0 auto !important;
-    flex-wrap: nowrap !important;
-    align-self: flex-start !important;
-    justify-content: flex-start !important;
-    gap: 8px !important;
-    width: auto !important;
-    max-width: 100% !important;
-    margin: 0 !important;
-  }
 
-  header .header-actions .btn-sm {
-    flex: 0 0 auto !important;
-    min-width: 0 !important;
-  }
 
-  /* The status row is a sibling placed after .header-actions by the
-     desktop-only position handler. Keep it directly underneath, left aligned. */
-  header .header-top > #swStatus {
-    display: flex !important;
-    flex: 0 0 auto !important;
-    align-self: flex-start !important;
-    justify-content: flex-start !important;
-    align-items: center !important;
-    flex-wrap: nowrap !important;
-    width: auto !important;
-    max-width: 100% !important;
-    margin: -5px 0 0 !important;
-    gap: 6px !important;
-  }
 
-  header .header-top > #swStatus .status-chip {
-    white-space: nowrap !important;
-  }
 
-  header .summary-card {
-    width: 100% !important;
-    max-width: none !important;
-    min-width: 0 !important;
-    height: 100% !important;
-    margin: 0 !important;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-    align-items: center !important;
-    gap: 18px !important;
-    padding: 16px 18px !important;
-    background: #173b49 !important;
-    border: 1px solid rgba(148, 210, 210, .22) !important;
-    border-radius: 16px !important;
-  }
 
-  header .summary-card > div:first-child {
-    min-width: 0 !important;
-  }
 
-  header .summary-side {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: flex-end !important;
-    justify-content: space-between !important;
-    gap: 10px !important;
-    min-width: 0 !important;
-    height: 100% !important;
-  }
 
-  header .summary-target {
-    width: 100% !important;
-    text-align: right !important;
-  }
 
-  header #tierBadge {
-    align-self: flex-end !important;
-    max-width: 100% !important;
-    white-space: normal !important;
-  }
-}
 
 
-/* Desktop summary card: extend left and increase its text by 2px; preserve height. */
-@media (min-width: 900px) {
-  header .summary-card {
-    width: calc(100% + 185px) !important;
-    margin-left: -185px !important;
-  }
 
-  header .risk-label { font-size: calc(.61rem + 2px) !important; }
-  header .risk-value {
-    font-size: clamp(calc(1.20rem + 2px), calc(5.6vw + 2px), calc(1.48rem + 2px)) !important;
-  }
-  header .risk-meta { font-size: calc(.58rem + 2px) !important; }
-  header .summary-target-label { font-size: calc(.55rem + 2px) !important; }
-  header .summary-target-value { font-size: calc(.86rem + 2px) !important; }
-  header .summary-pathway { font-size: calc(.56rem + 2px) !important; }
-  header #tierBadge { font-size: calc(.55rem + 2px) !important; }
-}
 
-/* Browser zoom can leave a wide CSS viewport even at 175–200%.
-   Keep the summary inside its own 50% grid track until the viewport is
-   genuinely wide; never let the 185px desktop expansion cover the controls. */
-@media (min-width: 900px) and (max-width: 1799px) {
-  header {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-    column-gap: 14px !important;
-  }
 
-  header .header-top {
-    min-width: 0 !important;
-    max-width: 100% !important;
-  }
 
-  header .summary-card {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-  }
-}
 
-/* Never expand the live summary outside its grid track. Browser zoom changes
-   the effective CSS viewport unpredictably, so a width-based exception cannot
-   reliably identify zoom; keep the desktop header genuinely 50:50 instead. */
-@media (min-width: 900px) {
-  header {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-  }
 
-  header .header-top,
-  header .summary-card {
-    min-width: 0 !important;
-    max-width: 100% !important;
-  }
 
-  header .summary-card {
-    box-sizing: border-box !important;
-    width: 100% !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-  }
-}
 
-/* Laptop/desktop patient details: align the age, sex and ethnicity controls. */
 @media (min-width: 768px) {
   .demographics-card > .field-header {
     grid-column: 1 / -1 !important;
@@ -6129,7 +3787,8 @@ html[data-theme="light"] header h1 .version-pill{
     min-width: 0 !important;
   }
 
-  /* Equal label height keeps Male/Female level with the age and ethnicity controls. */
+  
+
   .demographics-card > div:not(.field-header) > .mini-lbl {
     display: flex !important;
     align-items: flex-end !important;
@@ -6138,398 +3797,191 @@ html[data-theme="light"] header h1 .version-pill{
   }
 }
 
-
-
-/* iPad header: use the laptop's two-column composition without letting the
-   enlarged summary intrude into the action area. Phones remain unchanged. */
-@media (min-width: 768px) and (max-width: 899px) {
-  header {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-    align-items: center !important;
-    column-gap: 14px !important;
-    padding: 12px 16px !important;
-  }
-
-  header .header-top {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    justify-content: center !important;
-    gap: 9px !important;
-    width: 100% !important;
-    max-width: none !important;
-    min-width: 0 !important;
-    margin: 0 !important;
-  }
-
-  header .header-brand {
-    flex: 0 0 auto !important;
-    width: 100% !important;
-    min-width: 0 !important;
-  }
-
-  header .header-meta-row {
-    justify-content: flex-start !important;
-    gap: 8px !important;
-    flex-wrap: wrap !important;
-  }
-
-  header .header-meta-row .subtitle {
-    flex: 0 1 auto !important;
-    white-space: normal !important;
-  }
-
-  header .header-actions {
-    display: flex !important;
-    flex: 0 0 auto !important;
-    flex-wrap: wrap !important;
-    align-self: flex-start !important;
-    justify-content: flex-start !important;
-    gap: 6px !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    margin: 0 !important;
-  }
-
-  header .header-actions .btn-sm {
-    flex: 0 1 auto !important;
-    min-width: 0 !important;
-    padding: 6px 8px !important;
-    font-size: .68rem !important;
-  }
-
-  header .header-top > #swStatus {
-    display: flex !important;
-    flex: 0 0 auto !important;
-    align-self: flex-start !important;
-    justify-content: flex-start !important;
-    align-items: center !important;
-    flex-wrap: wrap !important;
-    width: auto !important;
-    max-width: 100% !important;
-    margin: -3px 0 0 !important;
-    gap: 5px !important;
-  }
-
-  header .header-top > #swStatus .status-chip {
-    white-space: nowrap !important;
-  }
-
-  header .summary-card {
-    width: 100% !important;
-    max-width: none !important;
-    min-width: 0 !important;
-    height: auto !important;
-    margin: 0 !important;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-    align-items: center !important;
-    gap: 8px !important;
-    padding: 10px 11px !important;
-  }
-
-  header .summary-side {
-    min-width: 0 !important;
-    height: auto !important;
-    gap: 6px !important;
-  }
-
-  header .summary-target {
-    width: 100% !important;
-  }
-
-  header .risk-label { font-size: .64rem !important; }
-  header .risk-value { font-size: clamp(1.12rem, 3vw, 1.35rem) !important; }
-  header .risk-meta { font-size: .58rem !important; }
-  header .summary-target-label { font-size: .56rem !important; }
-  header .summary-target-value { font-size: .82rem !important; }
-  header .summary-pathway { font-size: .56rem !important; }
-  header #tierBadge { font-size: .56rem !important; }
+/* Canonical responsive header layout. Mobile stays compact; tablet and desktop use isolated tracks. */
+header {
+  position: sticky; top: 0; z-index: 200;
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  gap: 8px; padding: 10px 12px 9px;
+  color: #fff; background: var(--primary);
+  isolation: isolate; box-sizing: border-box; min-width: 0;
 }
-
-/* On smaller laptop widths (including iPad landscape), keep the laptop
-   side-by-side layout but disable the 185px visual extension that would
-   otherwise overlap the action buttons. Full extension resumes on wide laptops. */
-@media (min-width: 900px) and (max-width: 1199px) {
-  header .summary-card {
-    width: 100% !important;
-    margin-left: 0 !important;
-  }
-
-  header {
-    column-gap: 14px !important;
-    padding-left: 16px !important;
-    padding-right: 16px !important;
-  }
-
-  header .header-actions {
-    flex-wrap: wrap !important;
-    gap: 6px !important;
-  }
-
-  header .header-actions .btn-sm {
-    padding: 6px 8px !important;
-    font-size: .7rem !important;
-  }
-
-  header .summary-card {
-    gap: 10px !important;
-    padding: 11px 12px !important;
-  }
-
-  header .summary-side { gap: 7px !important; }
+header > .header-top {
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  gap: 8px; min-width: 0; margin: 0;
 }
-
-
-/* Keep the desktop header's 50:50 composition at tablet widths and
-   Windows browser zoom. Constrain the action row to its own half so the
-   live-risk card can never intrude over the controls. */
-@media (min-width: 768px) and (max-width: 1199px) {
-  header {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-    column-gap: 14px !important;
-  }
-
-  header .header-top {
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-  }
-
-  header .header-meta-row {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    flex-wrap: nowrap !important;
-    min-width: 0 !important;
-    width: 100% !important;
-    gap: 8px !important;
-  }
-
-  header .header-meta-row .subtitle {
-    display: block !important;
-    visibility: visible !important;
-    flex: 0 1 auto !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    white-space: nowrap !important;
-    overflow: visible !important;
-    font-size: .78rem !important;
-    line-height: 1.25 !important;
-  }
-
-  header .header-actions {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    align-self: flex-start !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    gap: 4px !important;
-    margin: 0 !important;
-  }
-
-  header .header-actions .btn-sm {
-    display: inline-flex !important;
-    flex: 1 1 0 !important;
-    width: 0 !important;
-    min-width: 0 !important;
-    max-width: none !important;
-    min-height: 30px !important;
-    justify-content: center !important;
-    padding: 5px 3px !important;
-    font-size: .59rem !important;
-    line-height: 1.1 !important;
-    white-space: nowrap !important;
-  }
-
-  header .summary-card {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    margin: 0 !important;
-    height: auto !important;
-  }
+header .header-brand, header .header-controls, header > .summary-card, header .header-meta-row {
+  min-width: 0; max-width: 100%;
 }
-
-
-/* Explicit five-cell action grid: intrinsic button widths cannot
-   extend into the adjacent 10-year CAD summary column at browser zoom. */
-@media (min-width: 768px) {
+header .header-brand { order: 1; }
+header .header-brand-row {
+  display: flex; align-items: baseline; flex-wrap: nowrap;
+  gap: 4px 8px; min-width: 0;
+}
+header .header-brand-row h1 {
+  display: flex; align-items: baseline; flex: 0 1 auto; min-width: 0;
+  margin: 0; font-size: 1.22rem; line-height: 1.08;
+  letter-spacing: -.035em; white-space: nowrap;
+}
+header h1 .version-pill {
+  flex: 0 0 auto; border: 1px solid rgba(94, 234, 212, .48);
+  border-radius: 999px; padding: 3px 8px;
+  background: linear-gradient(120deg, #155e75 0%, #0f766e 52%, #1d4ed8 100%);
+  color: #f0fdfa; font-size: .66rem; font-weight: 800;
+  letter-spacing: .025em; line-height: 1.2; white-space: nowrap;
+}
+html[data-theme="dark"] header h1 .version-pill {
+  border-color: rgba(94, 234, 212, .42);
+  background: linear-gradient(120deg, #103a43 0%, #075e58 55%, #172f67 100%);
+  color: #a7f3e8;
+}
+html[data-theme="light"] header h1 .version-pill {
+  border-color: rgba(29, 78, 216, .22);
+  background: linear-gradient(120deg, #1d4ed8 0%, #0f766e 100%); color: #fff;
+}
+header .header-meta-row { display: flex; align-items: center; min-width: 0; margin-top: 4px; }
+header .header-meta-row .subtitle {
+  display: block; min-width: 0; margin: 0; color: inherit;
+  font-size: .68rem; line-height: 1.2; white-space: normal;
+}
+header .header-actions {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px; width: 100%; min-width: 0; margin: 0;
+}
+header .header-actions .btn-sm {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 100%; min-width: 0; min-height: 34px; padding: 5px 2px;
+  border-radius: 9px; font-size: clamp(.54rem, 2.5vw, .68rem);
+  line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: clip;
+}
+header #swStatus {
+  display: flex; align-items: center; justify-content: flex-start;
+  flex-wrap: nowrap; gap: 5px; width: auto; min-width: 0; margin: 0;
+}
+header .status-chip {
+  display: inline-flex; align-items: center; min-height: 18px;
+  padding: 2px 5px; border: 1px solid #166534; border-radius: 999px;
+  background: #14532d; color: #dcfce7; font-size: .53rem;
+  font-weight: 650; line-height: 1.2; white-space: nowrap;
+}
+header .status-chip[data-state="bad"] { border-color: #991b1b; background: #7f1d1d; color: #fee2e2; }
+header .status-chip[data-state="warning"] { border-color: #92400e; background: #78350f; color: #fef3c7; }
+header .status-chip[data-state="checking"] { border-color: #475569; background: #1e293b; color: #cbd5e1; }
+header > .summary-card {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+  align-items: center; gap: 8px; width: 100%; min-width: 0; margin: 0;
+  padding: 7px 9px; border: 1px solid rgba(148, 210, 210, .22);
+  border-radius: 13px; background: #173b49; box-sizing: border-box;
+}
+html[data-theme="dark"] header { background: #000; }
+html[data-theme="dark"] header > .summary-card { background: #101b1d; border-color: rgba(94, 234, 212, .18); }
+header .summary-card > div, header .summary-side, header .summary-target { min-width: 0; max-width: 100%; }
+header .summary-side {
+  display: flex; flex-direction: column; align-items: flex-end;
+  justify-content: space-between; gap: 6px;
+}
+header .summary-target { width: 100%; text-align: right; }
+header .risk-label { font-size: .64rem; font-weight: 700; line-height: 1.25; text-transform: uppercase; }
+header .risk-value { margin: 2px 0; color: #fff; font-size: 1.24rem; font-weight: 800; line-height: 1.1; }
+header .risk-meta { font-size: .57rem; line-height: 1.35; }
+header .summary-target-label { font-size: .56rem; font-weight: 800; letter-spacing: .04em; }
+header .summary-target-value { font-size: .84rem; font-weight: 750; line-height: 1.25; overflow-wrap: anywhere; }
+header .summary-pathway { font-size: .56rem; line-height: 1.3; }
+header #tierBadge {
+  align-self: flex-end; max-width: 100%; margin: 6px 0 0 auto;
+  padding: 3px 6px; font-size: .55rem; text-align: right;
+  white-space: normal; overflow-wrap: anywhere;
+}
+@media (max-width: 767px) {
+  header .header-controls { display: contents; }
+  header .header-brand { order: 1; }
+  header .header-actions { order: 2; }
+  header #swStatus { order: 3; }
+}
+@media (max-width: 380px) {
+  header .header-brand-row { gap: 3px 5px; }
+  header .header-brand-row h1 { font-size: 1.12rem; }
+  header .header-meta-row .subtitle { font-size: .62rem; }
+  header .status-chip { font-size: .48rem; padding-inline: 4px; }
+  header .header-actions { gap: 3px; }
+  header .header-actions .btn-sm { padding-inline: 1px; }
+}
+@media (min-width: 601px) and (max-width: 767px) {
+  header { padding: 12px 16px; }
+  header .header-brand-row h1 { font-size: 1.28rem; }
+  header .header-meta-row .subtitle { font-size: .78rem; }
+  header .header-actions .btn-sm { font-size: .66rem; min-height: 38px; }
+  header .status-chip { min-height: 20px; padding: 3px 7px; font-size: .59rem; }
+  header > .summary-card { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
   header {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-    grid-template-rows: auto !important;
-    column-gap: 14px !important;
-    align-items: center !important;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+    gap: 12px; padding: 12px 16px;
   }
-
   header > .header-top {
-    grid-column: 1 !important;
-    grid-row: 1 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    margin: 0 !important;
+    grid-column: 1; display: flex; flex-direction: column;
+    align-items: stretch; gap: 10px; min-width: 0;
   }
-
-  header > .summary-card {
-    grid-column: 2 !important;
-    grid-row: 1 !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    margin: 0 !important;
-    box-sizing: border-box !important;
+  header .header-brand-row h1 { font-size: clamp(1.18rem, 2.1vw, 1.4rem); }
+  header .header-meta-row .subtitle { font-size: .78rem; }
+  header .header-controls {
+    display: flex; flex-direction: column; align-items: flex-start;
+    gap: 6px; min-width: 0; width: 100%;
   }
-
   header .header-actions {
-    display: grid !important;
-    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-    grid-auto-flow: column !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    gap: 4px !important;
-    margin: 0 !important;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px; width: 100%;
   }
-
-  header .header-actions .btn-sm {
-    display: flex !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-    justify-content: center !important;
-    padding: 5px 2px !important;
-    font-size: clamp(.48rem, .7vw, .66rem) !important;
-    line-height: 1.1 !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: clip !important;
+  header .header-actions .btn-sm { min-height: 34px; padding: 5px 2px; font-size: clamp(.56rem, 1vw, .68rem); }
+  header #swStatus { align-self: flex-start; }
+  header > .summary-card {
+    grid-column: 2; grid-row: 1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px; padding: 10px 11px;
   }
+  header .risk-value { font-size: clamp(1.12rem, 2.2vw, 1.35rem); }
+  header .risk-meta { font-size: .58rem; }
+  header .summary-target-label { font-size: .56rem; }
+  header .summary-target-value { font-size: .82rem; }
+  header .summary-pathway { font-size: .56rem; }
+  header #tierBadge { font-size: .56rem; }
 }
-
-
-/* Desktop header: three independent tracks with enough reserved space.
-   Natural-width action buttons stay in their own middle track; the summary
-   card has a separate right track. At narrower effective widths (including
-   Windows browser zoom), the summary moves below instead of overlapping. */
-@media (min-width: 1100px) {
+@media (min-width: 1024px) {
   header {
-    display: grid !important;
-    grid-template-columns: minmax(170px, 1fr) max-content minmax(300px, 1fr) !important;
-    grid-template-rows: auto !important;
-    align-items: center !important;
-    column-gap: clamp(10px, 1.1vw, 16px) !important;
+    grid-template-columns: auto minmax(0, 1fr) minmax(290px, 1.15fr);
+    gap: 14px; padding: 12px 24px;
   }
-
-  header > .header-top { display: contents !important; }
-
+  header > .header-top { display: contents; }
   header .header-brand {
-    grid-column: 1 !important;
-    grid-row: 1 !important;
-    min-width: 0 !important;
-    width: 100% !important;
-    max-width: 100% !important;
+    grid-column: 1; grid-row: 1; align-self: center;
+    width: auto; max-width: 100%;
   }
-
-  header .header-brand .header-meta-row { min-width: 0 !important; }
-
+  header .header-brand-row h1 { font-size: clamp(1.28rem, 1.8vw, 1.52rem); }
+  header .header-meta-row .subtitle { font-size: .82rem; }
+  header .header-controls {
+    grid-column: 2; grid-row: 1; display: flex;
+    flex-direction: column; align-items: flex-start;
+    justify-content: center; gap: 6px; min-width: 0; width: 100%;
+  }
   header .header-actions {
-    grid-column: 2 !important;
-    grid-row: 1 !important;
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: max-content !important;
-    max-width: none !important;
-    min-width: max-content !important;
-    gap: 5px !important;
-    margin: 0 !important;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: 100%; gap: 5px;
   }
-
   header .header-actions .btn-sm {
-    flex: 0 0 auto !important;
-    width: auto !important;
-    min-width: max-content !important;
-    max-width: none !important;
-    white-space: nowrap !important;
-    padding: 6px 8px !important;
-    font-size: clamp(.58rem, .68vw, .72rem) !important;
+    min-height: 40px; padding: 6px 4px;
+    font-size: clamp(.58rem, .68vw, .72rem);
   }
-
+  header #swStatus { align-self: flex-start; }
   header > .summary-card {
-    grid-column: 3 !important;
-    grid-row: 1 !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    margin: 0 !important;
-    box-sizing: border-box !important;
+    grid-column: 3; grid-row: 1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px; padding: 14px 16px; min-width: 0;
   }
-}
-
-@media (min-width: 768px) and (max-width: 1099px) {
-  header {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-    grid-template-rows: auto auto !important;
-    column-gap: 14px !important;
-    row-gap: 8px !important;
-    align-items: center !important;
-  }
-
-  header > .header-top {
-    grid-column: 1 / -1 !important;
-    grid-row: 1 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    margin: 0 !important;
-  }
-
-  header .header-brand { min-width: 0 !important; }
-  header .header-brand .header-meta-row { min-width: 0 !important; }
-
-  header .header-actions {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    gap: 5px !important;
-    margin: 6px 0 0 !important;
-  }
-
-  header .header-actions .btn-sm {
-    flex: 1 1 0 !important;
-    width: 0 !important;
-    min-width: 0 !important;
-    max-width: none !important;
-    white-space: nowrap !important;
-    justify-content: center !important;
-  }
-
-  header > .summary-card {
-    grid-column: 1 / -1 !important;
-    grid-row: 2 !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    margin: 0 !important;
-    box-sizing: border-box !important;
-  }
+  header .risk-label { font-size: calc(.61rem + 2px); }
+  header .risk-value { font-size: clamp(1.2rem, 1.45vw, 1.48rem); }
+  header .risk-meta { font-size: calc(.58rem + 2px); }
+  header .summary-target-label { font-size: calc(.55rem + 2px); }
+  header .summary-target-value { font-size: calc(.86rem + 2px); }
+  header .summary-pathway { font-size: calc(.56rem + 2px); }
+  header #tierBadge { font-size: calc(.55rem + 2px); }
 }
