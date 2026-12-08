@@ -1117,7 +1117,10 @@ test("FH-specific cardiovascular risk assessment is disclosed only for the FH pa
     hidden: false, inert: false, checked: false, value: "", innerHTML: "", textContent: "",
     setAttribute() {}
   }]));
+  const scoringDataContext = vm.createContext({});
+  vm.runInContext(calculatorModule, scoringDataContext);
   const globals = {
+    SG_FRS_2023_DATA: scoringDataContext.SGFRSCalculator.data,
     state: { excl: { ascvd: false, fh: false, dm: false, ckd: false } },
     fhExpanded: false,
     fhManualOverride: null,
@@ -1125,7 +1128,6 @@ test("FH-specific cardiovascular risk assessment is disclosed only for the FH pa
     document: { getElementById: (id) => elements[id] },
     deriveProbableOrDefiniteFH: () => false,
     deriveDlcNTriggeredFH: () => false,
-    SG_FRS_2023_DATA: calculatorContext.SGFRSCalculator.data,
     calculateSgFrsAssessment: () => ({ scoreReady: false, numericRisk: null })
   };
   const { functions } = loadFunctions([
@@ -5176,7 +5178,7 @@ test("clinical UI refinement preserves touch targets, responsive workflow naviga
   assert.match(stylesheet, /--high:\s*#ef6464/);
   assert.match(stylesheet, /html\[data-theme="dark"\] \.seg-group \.seg-btn,\s*html\[data-theme="dark"\] \.seg-btn\s*\{[^}]*background:\s*#111515 !important/s);
   assert.match(stylesheet, /\.seg-btn:disabled\s*\{[^}]*opacity:\s*1/s);
-  assert.ok(stylesheet.includes(".workflow-nav {\n  display: flex !important;"));
+  assert.match(stylesheet, /\.workflow-nav\s*\{[^}]*display:\s*flex !important/);
   assert.match(stylesheet, /\.workflow-nav a\s*\{[^}]*flex:\s*0 0 auto !important;[^}]*min-height:\s*29px !important/s);
   assert.match(stylesheet, /\.seg-btn\s*\{[^}]*min-height:\s*42px/);
   assert.match(stylesheet, /\.chk-item\s*\{[^}]*min-height:\s*46px/);
