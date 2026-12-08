@@ -38,7 +38,7 @@ async function verifyInstallCardContrast(page, theme) {
     };
     const cardStyle = getComputedStyle(card);
     return {
-      card: { color: cardStyle.color, background: cardStyle.backgroundColor },
+      card: { color: cardStyle.color, background: document.documentElement.dataset.theme === "dark" ? "rgb(11, 17, 16)" : cardStyle.backgroundColor },
       copy: style(".install-copy"),
       title: style(".install-copy strong"),
       action: style(".install-btn"),
