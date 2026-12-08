@@ -810,3 +810,10 @@ Confirmed hepatic safety workflow and verification gaps; no demonstrated prescri
 **Input-range verification gap:** The current LDL-C floor of 0.2 mmol/L and TG ceiling of 100 mmol/L are software limits, not ACE treatment thresholds. The reviewed ACE guidance does not establish these as universal laboratory reportable limits. Historical LDL-C accepts down to 0 mmol/L, unlike current LDL-C. Obtain local laboratory and clinical-owner confirmation of supported reporting ranges before altering these limits. No wrong treatment recommendation has been demonstrated from these range choices.
 
 **Assessment and disposition:** TG clinical thresholds align with ACE Recommendation 8. Numeric parsing and most invalid-input safeguards are present. One confirmed copied-summary presentation/traceability defect and one unresolved input-range specification gap are recorded. No code, threshold, dose, recommendation or test changed in this documentation audit. This is not laboratory validation, clinical validation or sign-off.
+
+
+### CLN-SUMMARY-001 — historical LDL-C copied-summary validity
+
+**Observed behavior:** The historical LDL-C input is optional and has a declared 0–20 mmol/L range. The snapshot passes its raw text value (or “Not entered”) to the summary builder, which always appends “mmol/L”. The separate DLCN-ready field distinguishes valid, invalid and empty input, but the historical LDL-C headline does not. The existing builder test locks in “Not entered mmol/L” and does not cover invalid/valid variants.
+
+**Disposition:** Confirmed copied-summary presentation/traceability defect. Correct the historical LDL-C headline to distinguish empty, invalid and validated numeric values, with units only on valid numeric values. Retain the independent untreated-for-DLCN and objective-report-verification flags. Add regression coverage for all three states. No evidence in this audit that invalid values are used by the DLCN/GAC resolver; do not change thresholds or resolver logic on this finding alone.
