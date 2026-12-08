@@ -26,37 +26,24 @@ const validation = readFileSync(path.join(root, "docs/validation.md"), "utf8");
 const sources = readFileSync(path.join(root, "SOURCES.md"), "utf8");
 function extractInlineScripts(source) {
   const scripts = [];
-  const searchable = source.toLowerCase();
-  let cursor = 0;
+  const tags = [...source.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
 
-  while (cursor < source.length) {
-    const openingTag = searchable.indexOf("<script", cursor);
-    if (openingTag === -1) break;
-
-    const boundary = searchable[openingTag + 7];
-    const boundaryCode = boundary?.charCodeAt(0);
-    const isWhitespace = boundaryCode === 32 || boundaryCode === 9 || boundaryCode === 10 || boundaryCode === 13 || boundaryCode === 12;
-    if (boundary !== ">" && !isWhitespace) {
-      cursor = openingTag + 7;
+  for (const [, attributes, inlineSource] of tags) {
+    if (/\\btype\\s*=\\s*["'](?:application\\/ld\\+json|module)["']/i.test(attributes)) continue;
+    const src = attributes.match(/\\bsrc\\s*=\\s*["']([^"']+)["']/i);
+    if (src) {
+      const assetPath = src[1];
+      if (!assetPath.startsWith("./src/")) continue;
+      scripts.push(readFileSync(path.join(root, assetPath.slice(2)), "utf8"));
       continue;
     }
-
-    const openingEnd = searchable.indexOf(">", openingTag + 7);
-    if (openingEnd === -1) break;
-    const closingTag = searchable.indexOf("</script", openingEnd + 1);
-    if (closingTag === -1) break;
-    const closingEnd = searchable.indexOf(">", closingTag + 8);
-    if (closingEnd === -1) break;
-
-    scripts.push(source.slice(openingEnd + 1, closingTag));
-    cursor = closingEnd + 1;
+    if (inlineSource.trim()) scripts.push(inlineSource);
   }
 
   return scripts;
 }
 
-const inlineScript = extractInlineScripts(html)
-  .find((script) => script.includes("function renderUnsafe"));
+const inlineScript = extractInlineScripts(html).join("\n");
 const calculatorModule = readFileSync(path.join(root, "src/sg-frs-calculator.js"), "utf8");
 const dlcnModule = readFileSync(path.join(root, "src/dlcn.js"), "utf8");
 const pitavastatinRenalModule = readFileSync(path.join(root, "src/pitavastatin-renal.js"), "utf8");

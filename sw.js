@@ -15,11 +15,11 @@
  * - Other navigations and non-allowlisted GET requests remain network-only.
  */
 
-const CACHE_NAME = "sg-frs-2023-v108";
+const CACHE_NAME = "sg-frs-2023-v109";
 const APP_ROOT = new URL("./", self.registration.scope).toString();
 const APP_INDEX = new URL("./index.html", self.registration.scope).toString();
 const APP_META = new URL("./.app-shell-meta", self.registration.scope).toString();
-const APP_SHELL = ["./index.html","./styles.css","./src/theme-appearance.js","./src/clinical-number-formatting.js","./src/clinical-summary.js","./src/exclusion-status-resolver.js","./src/selected-treatment-summary.js","./src/clinical-message-text.js","./src/sg-frs-applicability-resolver.js","./src/ldl-fh-alert-resolver.js","./src/crcl-context-resolver.js","./src/progressive-disclosure-view-model.js","./src/ldl-workflow-view-model.js","./src/current-statin-dose-options.js","./src/dm-risk-factor-state.js","./src/sg-frs-calculator.js","./src/dlcn.js","./src/pitavastatin-renal.js","./src/rosuvastatin-renal.js","./src/cockcroft-gault.js","./src/statin-interactions.js","./src/statin-intensity.js","./src/proposed-statin-dose-options.js","./src/ace-lipid-targets.js","./src/triglyceride-assessment.js","./src/triglyceride-decision-router.js","./src/statin-renal-dose-selector.js","./src/crcl-state-transitions.js","./src/treatment-proposal-state.js","./src/fh-assessment-state.js","./src/dialysis-ckd-state.js","./src/fh-disclosure-state.js","./src/lipid-pathway-resolver.js","./manifest.json?v=2.0.0","./favicon.ico?v=2.0.0","./favicon-48.png?v=2.0.0","./apple-touch-icon.png?v=2.0.0","./icon-192.png?v=2.0.0","./icon-512.png?v=2.0.0","./icon-maskable-512.png?v=2.0.0","./social-preview.png?v=2.0.0","./favicon.svg?v=2.0.0","./icon.svg?v=2.0.0","./icon-maskable.svg?v=2.0.0"];
+const APP_SHELL = ["./index.html","./styles.css","./src/theme-appearance.js","./src/clinical-number-formatting.js","./src/clinical-summary.js","./src/exclusion-status-resolver.js","./src/selected-treatment-summary.js","./src/clinical-message-text.js","./src/sg-frs-applicability-resolver.js","./src/ldl-fh-alert-resolver.js","./src/crcl-context-resolver.js","./src/progressive-disclosure-view-model.js","./src/ldl-workflow-view-model.js","./src/current-statin-dose-options.js","./src/dm-risk-factor-state.js","./src/sg-frs-calculator.js","./src/dlcn.js","./src/pitavastatin-renal.js","./src/rosuvastatin-renal.js","./src/cockcroft-gault.js","./src/statin-interactions.js","./src/statin-intensity.js","./src/proposed-statin-dose-options.js","./src/ace-lipid-targets.js","./src/triglyceride-assessment.js","./src/triglyceride-decision-router.js","./src/statin-renal-dose-selector.js","./src/crcl-state-transitions.js","./src/treatment-proposal-state.js","./src/fh-assessment-state.js","./src/dialysis-ckd-state.js","./src/fh-disclosure-state.js","./src/lipid-pathway-resolver.js",""./src/app-state.js"",""./src/ui-treatment-panel.js"",""./src/ui-calculators.js"",""./src/app-controller.js"",""./src/ui-theme-and-pwa.js"","./manifest.json?v=2.0.0","./favicon.ico?v=2.0.0","./favicon-48.png?v=2.0.0","./apple-touch-icon.png?v=2.0.0","./icon-192.png?v=2.0.0","./icon-512.png?v=2.0.0","./icon-maskable-512.png?v=2.0.0","./social-preview.png?v=2.0.0","./favicon.svg?v=2.0.0","./icon.svg?v=2.0.0","./icon-maskable.svg?v=2.0.0"];
 const STATIC_ASSET_URLS = new Set(
   ["./styles.css","./src/theme-appearance.js","./src/clinical-number-formatting.js","./src/clinical-summary.js","./src/exclusion-status-resolver.js","./src/selected-treatment-summary.js","./src/clinical-message-text.js","./src/sg-frs-applicability-resolver.js","./src/ldl-fh-alert-resolver.js","./src/crcl-context-resolver.js","./src/progressive-disclosure-view-model.js","./src/ldl-workflow-view-model.js","./src/current-statin-dose-options.js","./src/dm-risk-factor-state.js","./src/sg-frs-calculator.js","./src/dlcn.js","./src/pitavastatin-renal.js","./src/rosuvastatin-renal.js","./src/cockcroft-gault.js","./src/statin-interactions.js","./src/statin-intensity.js","./src/proposed-statin-dose-options.js","./src/ace-lipid-targets.js","./src/triglyceride-assessment.js","./src/triglyceride-decision-router.js","./src/statin-renal-dose-selector.js","./src/crcl-state-transitions.js","./src/treatment-proposal-state.js","./src/fh-assessment-state.js","./src/dialysis-ckd-state.js","./src/fh-disclosure-state.js","./src/lipid-pathway-resolver.js","./manifest.json?v=2.0.0","./favicon.ico?v=2.0.0","./favicon-48.png?v=2.0.0","./apple-touch-icon.png?v=2.0.0","./icon-192.png?v=2.0.0","./icon-512.png?v=2.0.0","./icon-maskable-512.png?v=2.0.0","./social-preview.png?v=2.0.0","./favicon.svg?v=2.0.0","./icon.svg?v=2.0.0","./icon-maskable.svg?v=2.0.0"].map(path => new URL(path, self.registration.scope).toString())
 );
@@ -56,7 +56,12 @@ const REQUIRED_APP_ASSETS = [
   "./src/dialysis-ckd-state.js",
   "./src/fh-disclosure-state.js",
   "./src/lipid-pathway-resolver.js"
-];
+
+  ""./src/app-state.js"",
+  ""./src/ui-treatment-panel.js"",
+  ""./src/ui-calculators.js"",
+  ""./src/app-controller.js"",
+  ""./src/ui-theme-and-pwa.js"",];
 const OPTIONAL_APP_ASSETS = APP_SHELL.filter(
   asset => asset !== "./index.html" && !REQUIRED_APP_ASSETS.includes(asset)
 );
