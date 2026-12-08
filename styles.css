@@ -4980,3 +4980,36 @@ header > .header-actions .btn-sm {
   header .header-meta-row .subtitle { font-size: .68rem !important; }
   header .summary-card { padding: 6px 7px !important; gap: 5px !important; }
 }
+
+
+/* Desktop finishing pass: restore the wordmark's weight, then let the CAD
+   card share the exact vertical envelope of the identity/actions column.
+   Keep all existing content typography and horizontal proportions intact. */
+@media (min-width: 768px) {
+  header {
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+  }
+  header .header-top {
+    top: 0 !important;
+    align-items: stretch !important;
+  }
+  header .header-brand {
+    align-self: stretch !important;
+  }
+  header .header-brand h1 {
+    font-weight: 760 !important;
+  }
+  header .header-brand .version-pill {
+    font-weight: 700 !important;
+  }
+  header .summary-card {
+    align-self: stretch !important;
+    height: auto !important;
+    min-height: 0 !important;
+    box-sizing: border-box !important;
+    margin-block: 0 !important;
+    padding-top: 12px !important;
+    padding-bottom: 12px !important;
+  }
+}
