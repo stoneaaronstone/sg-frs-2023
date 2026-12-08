@@ -5035,6 +5035,8 @@ test("progressive-disclosure view model preserves FH and SG-FRS visibility decis
   assert.equal(ascvd.fhPathwayActive, false);
 
   const notApplicable = resolve({ sgFrsNotApplicable: true });
+  assert.equal(notApplicable.sgFrsNotApplicable, true,
+    "the view model must expose the resolved SG-FRS applicability state");
   for (const key of ["riskJumpHidden", "enhancersJumpHidden", "partABannerHidden",
     "partAGridHidden", "enhancersCardHidden", "enhancersBannerHidden"]) {
     assert.equal(notApplicable[key], true, key + " must hide when SG-FRS is not applicable");
