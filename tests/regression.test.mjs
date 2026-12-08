@@ -1586,7 +1586,7 @@ test("clinical workflow jump navigation targets existing sections and hides inap
 });
 
 test("workflow jump navigation accounts for the live sticky-header height", () => {
-  assert.match(stylesheet, /html\\s*\\{\\s*scroll-padding-top:\\s*var\\(--sticky-header-offset, 220px\\);\\s*\\}/);
+  assert.ok(stylesheet.includes("html{ scroll-padding-top: var(--sticky-header-offset, 220px); }"));
   assert.match(inlineScript, /const syncStickyHeaderOffset = \(\) => \{[\s\S]*?getBoundingClientRect\(\)\.height[\s\S]*?setProperty\("--sticky-header-offset"/);
   assert.match(inlineScript, /new ResizeObserver\(syncStickyHeaderOffset\)\.observe\(stickyHeader\)/);
   assert.match(inlineScript, /window\.addEventListener\("resize", syncStickyHeaderOffset/);
@@ -3748,7 +3748,7 @@ test("v1.9 preview uses treatment-aware LDL-first FH routing", () => {
 
 
 test("workflow jump navigation accounts for the live sticky-header height", () => {
-  assert.match(stylesheet, /html\\s*\\{\\s*scroll-padding-top:\\s*var\\(--sticky-header-offset, 220px\\);\\s*\\}/);
+  assert.ok(stylesheet.includes("html{ scroll-padding-top: var(--sticky-header-offset, 220px); }"));
   assert.match(inlineScript, /const syncStickyHeaderOffset = \(\) => \{[\s\S]*?getBoundingClientRect\(\)\.height[\s\S]*?setProperty\("--sticky-header-offset"/);
   assert.match(inlineScript, /new ResizeObserver\(syncStickyHeaderOffset\)\.observe\(stickyHeader\)/);
   assert.match(inlineScript, /window\.addEventListener\("resize", syncStickyHeaderOffset/);
