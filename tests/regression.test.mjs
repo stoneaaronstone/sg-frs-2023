@@ -26,6 +26,13 @@ const validation = readFileSync(path.join(root, "docs/validation.md"), "utf8");
 const sources = readFileSync(path.join(root, "SOURCES.md"), "utf8");
 function extractInlineScripts(source) {
   const scripts = [];
+  const appUiScriptPaths = new Set([
+    "./src/app-state.js",
+    "./src/ui-treatment-panel.js",
+    "./src/ui-calculators.js",
+    "./src/app-controller.js",
+    "./src/ui-theme-and-pwa.js"
+  ]);
   const tags = [...source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
 
   for (const [, attributes, inlineSource] of tags) {
@@ -33,7 +40,7 @@ function extractInlineScripts(source) {
     const src = attributes.match(/\bsrc\s*=\s*["']([^"']+)["']/i);
     if (src) {
       const assetPath = src[1];
-      if (!assetPath.startsWith("./src/")) continue;
+      if (!appUiScriptPaths.has(assetPath)) continue;
       scripts.push(readFileSync(path.join(root, assetPath.slice(2)), "utf8"));
       continue;
     }
@@ -43,7 +50,8 @@ function extractInlineScripts(source) {
   return scripts;
 }
 
-const html = htmlDocument + "\n" + extractInlineScripts(htmlDocument).join("\n");
+const inlineScript = extractInlineScripts(htmlDocument).join("\n");
+const html = htmlDocument + "\n" + inlineScript;
 const inlineScript = extractInlineScripts(htmlDocument).join("\n");
 const calculatorModule = readFileSync(path.join(root, "src/sg-frs-calculator.js"), "utf8");
 const dlcnModule = readFileSync(path.join(root, "src/dlcn.js"), "utf8");

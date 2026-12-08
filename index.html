@@ -770,6 +770,33 @@
 <script src="./src/app-state.js"></script>
 <script src="./src/ui-treatment-panel.js"></script>
 <script src="./src/ui-calculators.js"></script>
+<script>
+  function syncAriaInvalid(element, invalid) {
+    if (!element) return;
+    if (invalid) element.setAttribute("aria-invalid", "true");
+    else element.removeAttribute("aria-invalid");
+  }
+
+  function syncErrorDescription(element, descriptionId, include) {
+    if (!element) return;
+    const existing = (element.getAttribute?.("aria-describedby") || "").split(/\s+/).filter((id) => id && id !== descriptionId);
+    if (include) existing.push(descriptionId);
+    if (existing.length) element.setAttribute("aria-describedby", existing.join(" "));
+    else element.removeAttribute("aria-describedby");
+  }
+
+  function updateSharedAgeValidation() {
+    const input = document.getElementById("sharedCurrentAge");
+    const error = document.getElementById("sharedAgeError");
+    const raw = (input?.value || "").trim();
+    const age = Number(raw);
+    const invalid = raw !== "" && (!Number.isInteger(age) || age < 18 || age > 120);
+    if (error) error.classList.toggle("show", invalid);
+    syncAriaInvalid(input, invalid);
+    syncErrorDescription(input, "sharedAgeError", invalid);
+    return !invalid;
+  }
+</script>
 <script src="./src/app-controller.js"></script>
 <script src="./src/ui-theme-and-pwa.js"></script>
 <!-- Cloudflare Web Analytics -->

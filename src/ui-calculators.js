@@ -1,28 +1,3 @@
-  function syncAriaInvalid(element, invalid) {
-    if (!element) return;
-    if (invalid) element.setAttribute("aria-invalid", "true");
-    else element.removeAttribute("aria-invalid");
-  }
-
-  function syncErrorDescription(element, descriptionId, include) {
-    if (!element) return;
-    const existing = (element.getAttribute?.("aria-describedby") || "").split(/\s+/).filter((id) => id && id !== descriptionId);
-    if (include) existing.push(descriptionId);
-    if (existing.length) element.setAttribute("aria-describedby", existing.join(" "));
-    else element.removeAttribute("aria-describedby");
-  }
-
-  function updateSharedAgeValidation() {
-    const input = document.getElementById("sharedCurrentAge");
-    const error = document.getElementById("sharedAgeError");
-    const raw = (input?.value || "").trim();
-    const age = Number(raw);
-    const invalid = raw !== "" && (!Number.isInteger(age) || age < 18 || age > 120);
-    if (error) error.classList.toggle("show", invalid);
-    syncAriaInvalid(input, invalid);
-    syncErrorDescription(input, "sharedAgeError", invalid);
-    return !invalid;
-  }
 
   function calculateDLCN() {
     const historicalRaw = document.getElementById("fhUntreatedLdl").value.trim();
