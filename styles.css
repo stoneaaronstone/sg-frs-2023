@@ -6053,3 +6053,61 @@ html[data-theme="light"] header h1 .version-pill{
     white-space: normal !important;
   }
 }
+
+
+/* Desktop summary card: give the clinical snapshot more presence without
+   changing the established mobile header or the left-side controls. */
+@media (min-width: 900px) {
+  header {
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr) !important;
+    column-gap: 16px !important;
+  }
+
+  header .summary-card {
+    width: calc(100% + 34px) !important;
+    margin-left: -34px !important;
+    padding: 20px 24px !important;
+    background: #1b4654 !important;
+    border: 1px solid rgba(165, 220, 220, .28) !important;
+    border-radius: 18px !important;
+    gap: 22px !important;
+  }
+
+  header .summary-card .risk-label {
+    font-size: .82rem !important;
+    line-height: 1.3 !important;
+    letter-spacing: .045em !important;
+  }
+
+  header .summary-card .risk-value {
+    font-size: 2.35rem !important;
+    line-height: 1.08 !important;
+    margin: 5px 0 !important;
+  }
+
+  header .summary-card .risk-meta {
+    font-size: .78rem !important;
+    line-height: 1.4 !important;
+  }
+
+  header .summary-card .summary-target-label {
+    font-size: .76rem !important;
+    letter-spacing: .11em !important;
+  }
+
+  header .summary-card .summary-target-value {
+    font-size: 1.12rem !important;
+    line-height: 1.3 !important;
+  }
+
+  header .summary-card .summary-pathway {
+    font-size: .78rem !important;
+    line-height: 1.35 !important;
+  }
+
+  header .summary-card #tierBadge {
+    font-size: .76rem !important;
+    line-height: 1.3 !important;
+    padding: 7px 11px !important;
+  }
+}
