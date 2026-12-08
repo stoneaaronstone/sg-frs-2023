@@ -3612,3 +3612,120 @@ html[data-theme="dark"] textarea {
 .workflow-pending-state[hidden] { display: none !important; }
 .workflow-pending-state strong { display: block; margin-bottom: 6px; }
 .workflow-pending-state p { margin: 4px 0 0; color: var(--muted, inherit); line-height: 1.5; }
+
+
+/* Calm, compact section navigation: horizontally scrollable rather than a
+   multi-row directory that competes with the clinical form. */
+.workflow-nav {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  gap: 6px !important;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  padding: 1px 1px 5px !important;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+}
+.workflow-nav a {
+  flex: 0 0 auto !important;
+  min-width: 0 !important;
+  min-height: 29px !important;
+  padding: 5px 9px !important;
+  border-radius: 999px !important;
+  font-size: .67rem !important;
+  font-weight: 650 !important;
+  line-height: 1.1 !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+  scroll-snap-align: start;
+}
+@media (max-width: 600px) {
+  .workflow-nav { gap: 5px !important; padding-bottom: 4px !important; }
+  .workflow-nav a { min-height: 27px !important; padding: 4px 8px !important; font-size: .64rem !important; }
+}
+
+/* Guidance is available on demand, but should read as a quiet help affordance,
+   not another full-width form control that attracts accidental taps. */
+section.card > .section-guide {
+  display: block !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 1px 0 7px auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  justify-self: end;
+}
+section.card > .section-guide > summary {
+  display: inline-flex !important;
+  width: auto !important;
+  min-width: 0 !important;
+  min-height: 25px !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 5px;
+  padding: 3px 2px 3px 8px !important;
+  border: 0 !important;
+  border-radius: 6px;
+  background: transparent !important;
+  color: var(--muted) !important;
+  font-size: .68rem !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  text-align: right !important;
+  cursor: pointer;
+  list-style: none !important;
+  opacity: .78;
+}
+section.card > .section-guide > summary::-webkit-details-marker { display: none; }
+section.card > .section-guide > summary::after {
+  content: "+";
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: .72rem;
+  line-height: 1;
+}
+section.card > .section-guide[open] > summary {
+  opacity: 1;
+  color: var(--accent) !important;
+}
+section.card > .section-guide[open] > summary::after { content: "−"; }
+section.card > .section-guide .section-guide-item {
+  width: min(100%, 760px);
+  margin-top: 5px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-2);
+  text-align: left;
+}
+section.card > .section-guide .section-guide-item + .section-guide-item {
+  margin-top: 0;
+  border-top: 0;
+  border-radius: 0 0 9px 9px;
+}
+section.card > .section-guide[open] { width: 100% !important; }
+section.card > .section-guide[open] > summary { margin-left: auto; }
+html[data-theme="dark"] section.card > .section-guide > summary {
+  color: #91a39e !important;
+}
+html[data-theme="dark"] section.card > .section-guide > summary:focus-visible {
+  outline: 2px solid #68cbbb;
+  outline-offset: 3px;
+}
+@media (max-width: 767px) {
+  section.card > .section-guide { margin-top: 0 !important; margin-bottom: 5px !important; }
+  section.card > .section-guide > summary { min-height: 24px !important; font-size: .66rem !important; }
+}
