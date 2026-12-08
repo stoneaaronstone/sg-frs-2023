@@ -6073,6 +6073,29 @@ html[data-theme="light"] header h1 .version-pill{
   header #tierBadge { font-size: calc(.55rem + 2px) !important; }
 }
 
+/* Browser zoom can leave a wide CSS viewport even at 175–200%.
+   Keep the summary inside its own 50% grid track until the viewport is
+   genuinely wide; never let the 185px desktop expansion cover the controls. */
+@media (min-width: 900px) and (max-width: 1799px) {
+  header {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    column-gap: 14px !important;
+  }
+
+  header .header-top {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  header .summary-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+}
+
 /* Laptop/desktop patient details: align the age, sex and ethnicity controls. */
 @media (min-width: 768px) {
   .demographics-card > .field-header {
