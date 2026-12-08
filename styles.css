@@ -1773,3 +1773,20 @@ html[data-theme="dark"] .seg-btn.active:disabled {
   border-color: #5bd0bd;
   -webkit-text-fill-color: #7ce0d1;
 }
+
+/* Explicitly set the dark-theme segmented control surfaces. This prevents
+   browser disabled-control rendering from washing out the control text. */
+html[data-theme="dark"] .seg-group .seg-btn {
+  background-color: #192b40 !important;
+  color: #b8c7d6 !important;
+  border-color: #43566d !important;
+  opacity: 1 !important;
+  filter: none !important;
+  -webkit-text-fill-color: #b8c7d6 !important;
+}
+html[data-theme="dark"] .seg-group .seg-btn.active {
+  background-color: #173b3b !important;
+  color: #7ce0d1 !important;
+  border-color: #5bd0bd !important;
+  -webkit-text-fill-color: #7ce0d1 !important;
+}
