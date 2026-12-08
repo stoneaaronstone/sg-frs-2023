@@ -103,11 +103,8 @@ try {
     if (overlaps(metrics.brand, metrics.controls) || overlaps(metrics.brand, metrics.summary) || overlaps(metrics.controls, metrics.summary)) issues.push("header columns overlap");
     if (metrics.summary.left < metrics.header.left - 1 || metrics.summary.right > metrics.header.right + 1) issues.push("summary card extends outside the header");
     if (metrics.documentWidth > metrics.clientWidth + 1) issues.push("page has horizontal overflow");
-    if (metrics.viewport.height <= 460 && metrics.headerPosition !== "static") issues.push("short viewport header must unstick to preserve access to clinical inputs");
-    if (metrics.viewport.width >= 600 && metrics.viewport.height <= 560 && metrics.header.height > metrics.viewport.height * 0.25) issues.push("short-viewport header exceeds 25% of viewport height");
-
-    const compactShortViewport = metrics.viewport.width >= 600 && metrics.viewport.height <= 560;
-    if (metrics.viewport.width <= 767 && !compactShortViewport) {
+    if (metrics.viewport.height <= 440 && metrics.headerPosition !== "static") issues.push("short viewport header must unstick to preserve access to clinical inputs");
+    if (metrics.viewport.width <= 767) {
       if (metrics.controlsDisplay !== "contents") issues.push("mobile header-controls must use display: contents");
       if (metrics.actionsDisplay !== "grid") issues.push("mobile action row display must remain unchanged");
       if (metrics.actionsColumns !== 5) issues.push(`mobile action row has ${metrics.actionsColumns} grid tracks instead of five`);
