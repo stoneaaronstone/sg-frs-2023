@@ -4,6 +4,7 @@
 
   function resolve({
     sgFrsNotApplicable = false,
+    riskEnhancersNeeded = false,
     clinicianConfirmedFH = false,
     currentUntreatedSevere = false,
     currentTreatedSevere = false,
@@ -38,8 +39,8 @@
       enhancersJumpHidden: Boolean(sgFrsNotApplicable),
       partABannerHidden: Boolean(sgFrsNotApplicable),
       partAGridHidden: Boolean(sgFrsNotApplicable),
-      enhancersCardHidden: Boolean(sgFrsNotApplicable),
-      enhancersBannerHidden: Boolean(sgFrsNotApplicable),
+      enhancersCardHidden: Boolean(sgFrsNotApplicable || !riskEnhancersNeeded),
+      enhancersBannerHidden: Boolean(sgFrsNotApplicable || !riskEnhancersNeeded),
       fhScreenTriggered,
       fhCardHidden: !fhScreenTriggered,
       fhBannerHidden: !fhScreenTriggered,
