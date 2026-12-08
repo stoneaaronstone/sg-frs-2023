@@ -1664,7 +1664,7 @@ html[data-theme="dark"] .renal-box.warn {
   background: var(--danger-bg);
   color: #8f2034;
 }
-.ascvd-subtype-prompt {
+:where(.ascvd-subtype-prompt) {
   border-left-width: 4px;
   border-left-style: solid;
 }
