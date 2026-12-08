@@ -6234,3 +6234,57 @@ html[data-theme="light"] header h1 .version-pill{
 
   header .summary-side { gap: 7px !important; }
 }
+
+
+/* iPad correction: preserve the calculator descriptor and keep every header
+   action on one compact horizontal row in both orientations. */
+@media (min-width: 768px) and (max-width: 1199px) {
+  header .header-meta-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    flex-wrap: nowrap !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    gap: 8px !important;
+  }
+
+  header .header-meta-row .subtitle {
+    display: block !important;
+    visibility: visible !important;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    font-size: .78rem !important;
+    line-height: 1.25 !important;
+  }
+
+  header .header-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    align-self: flex-start !important;
+    width: max-content !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    gap: 5px !important;
+    margin: 0 !important;
+  }
+
+  header .header-actions .btn-sm {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    min-height: 30px !important;
+    padding: 5px 7px !important;
+    font-size: .64rem !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+  }
+}
