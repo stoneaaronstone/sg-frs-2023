@@ -5166,23 +5166,23 @@ test("clinical UI refinement preserves touch targets, responsive workflow naviga
 
 
 test("clinical layout keeps explanatory notes collapsed and groups key inputs", () => {
-  const clinicalNotes = [...html.matchAll(/<details class="clinical-note">([\\s\\S]*?)<\\/details>/g)];
+  const clinicalNotes = [...html.matchAll(/<details class="clinical-note">([\s\S]*?)<\/details>/g)];
   assert.ok(clinicalNotes.length >= 30, "long clinical explanations must use compact disclosure rows");
-  assert.ok(clinicalNotes.every((match) => !/\\bopen\\b/.test(match[0].slice(0, 80))),
+  assert.ok(clinicalNotes.every((match) => !/\bopen\b/.test(match[0].slice(0, 80))),
     "clinical notes must be collapsed by default");
-  assert.ok(clinicalNotes.every((match) => /<summary>Clinical note &amp; criteria<\\/summary>/.test(match[0])));
-  assert.match(html, /id="exclCkd"[^>]*><span>Chronic kidney disease \\(CKD\\)<\\/span>/);
-  assert.match(html, /<details class="clinical-note">[\\s\\S]*?eGFR &lt;60[\\s\\S]*?ACR &ge;3[\\s\\S]*?<\\/details>/);
-  assert.match(html, /<details class="clinical-note">[\\s\\S]*?DM-specific risk factors include CKD, multiple microvascular complications[\\s\\S]*?<\\/details>/);
-  assert.match(html, /<details class="clinical-note">[\\s\\S]*?at least 4 weeks[\\s\\S]*?<\\/details>/);
-  assert.match(html, /<details class="clinical-note">[\\s\\S]*?Cockcroft–Gault formula[\\s\\S]*?appropriate weight scalar[\\s\\S]*?<\\/details>/);
-  assert.match(html, /<details class="clinical-note">[\\s\\S]*?Fenofibrate formulations are not interchangeable[\\s\\S]*?<\\/details>/);
+  assert.ok(clinicalNotes.every((match) => /<summary>Clinical note &amp; criteria<\/summary>/.test(match[0])));
+  assert.match(html, /id="exclCkd"[^>]*><span>Chronic kidney disease \(CKD\)<\/span>/);
+  assert.match(html, /<details class="clinical-note">[\s\S]*?eGFR &lt;60[\s\S]*?ACR &ge;3[\s\S]*?<\/details>/);
+  assert.match(html, /<details class="clinical-note">[\s\S]*?DM-specific risk factors include CKD, multiple microvascular complications[\s\S]*?<\/details>/);
+  assert.match(html, /<details class="clinical-note">[\s\S]*?at least 4 weeks[\s\S]*?<\/details>/);
+  assert.match(html, /<details class="clinical-note">[\s\S]*?Cockcroft–Gault formula[\s\S]*?appropriate weight scalar[\s\S]*?<\/details>/);
+  assert.match(html, /<details class="clinical-note">[\s\S]*?Fenofibrate formulations are not interchangeable[\s\S]*?<\/details>/);
   assert.match(html, /id="summaryTargetOutput"/);
   assert.match(html, /id="summaryPathwayOutput"/);
   assert.match(html, /class="crcl-measurement-grid"/);
-  assert.match(stylesheet, /\.demographics-card[\\s\\S]*?grid-template-columns: minmax\\(0, 1fr\\) minmax\\(0, 1fr\\) minmax\\(0, 1\\.2fr\\)/);
-  assert.match(stylesheet, /\.crcl-measurement-grid[\\s\\S]*?repeat\\(3, minmax\\(0, 1fr\\)\\)/);
-  assert.match(stylesheet, /details\\.clinical-note > summary/);
+  assert.match(stylesheet, /\.demographics-card[\s\S]*?grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\) minmax\(0, 1\.2fr\)/);
+  assert.match(stylesheet, /\.crcl-measurement-grid[\s\S]*?repeat\(3, minmax\(0, 1fr\)\)/);
+  assert.match(stylesheet, /details\.clinical-note > summary/);
   assert.match(stylesheet, /background: #f1f5f9/);
   assert.match(stylesheet, /background: #1e293b/);
 });
