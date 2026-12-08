@@ -6055,10 +6055,10 @@ html[data-theme="light"] header h1 .version-pill{
 }
 
 
-/* Desktop summary card: horizontal extension only; preserve height and typography. */
+/* Desktop summary card: extend further left horizontally; preserve height and typography. */
 @media (min-width: 900px) {
   header .summary-card {
-    width: calc(100% + 34px) !important;
-    margin-left: -34px !important;
+    width: calc(100% + 185px) !important;
+    margin-left: -185px !important;
   }
 }
