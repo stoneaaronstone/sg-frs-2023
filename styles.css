@@ -4711,3 +4711,111 @@ header > .header-actions .btn-sm {
   }
   header .summary-card { padding: 18px 22px !important; }
 }
+
+
+/* Refined left identity rail: premium product wordmark, quiet descriptor,
+   and compact tactile utility controls. Right CAD panel is intentionally
+   left unchanged. */
+@media (min-width: 768px) {
+  header .header-brand {
+    gap: 12px !important;
+    padding: 3px 0 !important;
+    justify-content: center !important;
+  }
+  header .header-brand-row {
+    display: flex !important;
+    align-items: center !important;
+    width: 100% !important;
+  }
+  header .header-brand h1 {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    gap: 10px !important;
+    font-size: clamp(2rem, 2.65vw, 2.8rem) !important;
+    font-weight: 850 !important;
+    line-height: 1 !important;
+    letter-spacing: -.055em !important;
+    white-space: nowrap !important;
+  }
+  header .header-brand .version-pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 auto !important;
+    font-size: .43em !important;
+    font-weight: 800 !important;
+    letter-spacing: -.01em !important;
+    line-height: 1 !important;
+    padding: .48em .7em !important;
+    border-radius: 999px !important;
+    box-shadow: 0 2px 7px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.24) !important;
+  }
+  header .header-meta-row {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 8px 12px !important;
+  }
+  header .header-meta-row .subtitle {
+    font-size: clamp(.88rem, .98vw, 1.02rem) !important;
+    font-weight: 450 !important;
+    letter-spacing: .005em !important;
+    line-height: 1.3 !important;
+    opacity: .86 !important;
+  }
+  header .header-meta-row .status-chip {
+    min-height: 24px !important;
+    padding: 4px 9px !important;
+    font-size: .68rem !important;
+    font-weight: 700 !important;
+  }
+  header .header-brand > .header-actions {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    align-items: center !important;
+    gap: 7px !important;
+    width: 100% !important;
+    margin-top: 1px !important;
+  }
+  header .header-brand > .header-actions .btn-sm {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 35px !important;
+    padding: 6px 8px !important;
+    border: 1px solid rgba(190, 213, 232, .28) !important;
+    border-radius: 9px !important;
+    background: linear-gradient(180deg, rgba(255,255,255,.085), rgba(255,255,255,.025)) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.12),
+      inset 0 -1px 0 rgba(0,0,0,.12),
+      0 2px 5px rgba(0,0,0,.12) !important;
+    color: inherit !important;
+    font-size: .73rem !important;
+    font-weight: 650 !important;
+    letter-spacing: .005em !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+    transition: background .16s ease, border-color .16s ease, transform .16s ease, box-shadow .16s ease !important;
+  }
+  header .header-brand > .header-actions .btn-sm:hover {
+    border-color: rgba(190, 220, 245, .52) !important;
+    background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.055)) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.16),
+      0 3px 8px rgba(0,0,0,.18) !important;
+    transform: translateY(-1px);
+  }
+  header .header-brand > .header-actions .btn-sm:focus-visible {
+    outline: 2px solid var(--accent, #55b8ff) !important;
+    outline-offset: 2px !important;
+  }
+  header .header-brand > .header-actions .btn-copy {
+    border-color: rgba(45, 190, 170, .48) !important;
+    background: linear-gradient(180deg, rgba(20, 160, 145, .3), rgba(10, 115, 108, .2)) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 2px 6px rgba(0,0,0,.13) !important;
+  }
+}
+@media (max-width: 767px) {
+  /* Keep the established compact mobile treatment unchanged. */
+}
