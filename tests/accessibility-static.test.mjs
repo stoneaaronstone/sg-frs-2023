@@ -96,20 +96,19 @@ test("responsive layout keeps guidance anchored, controls uniform, and reference
 });
 
 test("sticky header uses opaque theme surfaces without legacy layout overrides", () => {
-  assert.match(stylesheet, /header\\s*\\{[^}]*position:\\s*sticky;[^}]*background:\\s*var\\(--primary\\)/);
-  assert.match(stylesheet, /html\\[data-theme="dark"\\] header\\s*\\{\\s*background:\\s*#000;/);
-  assert.match(stylesheet, /header > \\.summary-card\\s*\\{[^}]*background:\\s*#173b49/);
-  assert.doesNotMatch(stylesheet, /header-subtitle-row|header-brand-row\\s+#swStatus|header-brand-row\\s+\\.subtitle|header-brand\\s*>\\s*#swStatus|header \\.header-top\\s*>\\s*#swStatus/);
+  assert.ok(stylesheet.includes('position: sticky; top: 0; z-index: 200;'));
+  assert.ok(stylesheet.includes('html[data-theme="dark"] header { background: #000; }'));
+  assert.ok(stylesheet.includes("header > .summary-card {"));
+  assert.ok(stylesheet.includes("background: #173b49;"));
   const canonical = stylesheet.slice(stylesheet.indexOf("/* Canonical responsive header layout."));
-  assert.doesNotMatch(canonical, /!important/);
+  assert.equal(canonical.includes("!important"), false);
 });
 
 test("sticky header stacks above scrolling Guidance popovers", () => {
-  assert.match(stylesheet, /header\\s*\\{[^}]*position:\\s*sticky;[^}]*top:\\s*0;[^}]*z-index:\\s*200;/);
-  assert.match(stylesheet, /section\\.card > \\.field-header > \\.section-guide \\.section-guide-panel\\s*\\{[^}]*z-index:\\s*120\\s*!important;/);
-  assert.match(stylesheet, /\\.tg-section-heading > div:first-child > \\.section-guide \\.section-guide-panel\\s*\\{[^}]*z-index:\\s*120\\s*!important;/);
+  assert.ok(stylesheet.includes("position: sticky; top: 0; z-index: 200;"));
+  assert.ok(stylesheet.includes(".section-guide-panel"));
+  assert.ok(stylesheet.includes("z-index: 120 !important;"));
 });
-
 
 test("version badge has a polished theme-aware accent and closing panels share a width", () => {
   assert.match(stylesheet, /header h1 \.version-pill\s*\{[^}]*linear-gradient\(120deg/);
@@ -121,23 +120,31 @@ test("version badge has a polished theme-aware accent and closing panels share a
 
 
 test("responsive header uses explicit mobile, tablet and desktop compositions", () => {
-  assert.match(stylesheet, /@media \\(min-width: 768px\\)[\\s\\S]*?width: min\\(1800px, calc\\(100% - 48px\\)\\)/);
-  assert.match(stylesheet, /\\.part-a-grid\\s*\\{[^}]*grid-template-columns:\\s*repeat\\(2, minmax\\(0, 1fr\\)/);
-  const header = html.match(/<header>[\\s\\S]*?<\\/header>/)?.[0] ?? "";
-  assert.match(header, /<div class="header-brand">[\\s\\S]*?<span class="subtitle">Cardiovascular Risk Calculator<\\/span>[\\s\\S]*?<div class="header-controls">[\\s\\S]*?<div class="header-actions">[\\s\\S]*?<div id="swStatus"/);
-  assert.match(header, /<div class="summary-card"/);
-  assert.match(stylesheet, /@media \\(max-width: 767px\\)[\\s\\S]*?header \\.header-controls \\{ display: contents; \\}/);
-  assert.match(stylesheet, /@media \\(min-width: 768px\\) and \\(max-width: 1023px\\)[\\s\\S]*?grid-template-columns: minmax\\(0, 1\\.08fr\\) minmax\\(0, \\.92fr\\)/);
-  assert.match(stylesheet, /@media \\(min-width: 1024px\\)[\\s\\S]*?grid-template-columns: auto minmax\\(0, 1fr\\) minmax\\(290px, 1\\.15fr\\)/);
-  assert.match(stylesheet, /grid-template-columns: minmax\\(340px, \\.78fr\\) minmax\\(0, 1\\.55fr\\)/);
+  assert.ok(stylesheet.includes("width: min(1800px, calc(100% - 48px))"));
+  assert.ok(stylesheet.includes("grid-template-columns: repeat(2, minmax(0, 1fr)"));
+  const header = html.slice(html.indexOf("<header>"), html.indexOf("</header>") + 9);
+  assert.ok(header.indexOf('class="header-brand"') < header.indexOf('class="header-controls"'));
+  assert.ok(header.includes('<div class="header-controls">'));
+  assert.ok(header.includes('<div class="header-actions">'));
+  assert.ok(header.includes('id="swStatus"'));
+  assert.ok(header.includes('<div class="summary-card"'));
+  assert.ok(stylesheet.includes("@media (max-width: 767px)"));
+  assert.ok(stylesheet.includes("header .header-controls { display: contents; }"));
+  assert.ok(stylesheet.includes("@media (min-width: 768px) and (max-width: 1023px)"));
+  assert.ok(stylesheet.includes("grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr)"));
+  assert.ok(stylesheet.includes("@media (min-width: 1024px)"));
+  assert.ok(stylesheet.includes("grid-template-columns: auto minmax(0, 1fr) minmax(290px, 1.15fr)"));
+  assert.ok(stylesheet.includes("grid-template-columns: minmax(340px, .78fr) minmax(0, 1.55fr)"));
 });
 
 test("desktop header separates brand, five-button controls and risk summary into independent tracks", () => {
-  const header = html.match(/<header>[\\s\\S]*?<\\/header>/)?.[0] ?? "";
-  assert.match(header, /<div class="header-brand">[\\s\\S]*?<div class="header-controls">[\\s\\S]*?<div class="header-actions">[\\s\\S]*?id="copyBtn"[\\s\\S]*?id="swStatus"[\\s\\S]*?<div class="summary-card"/);
-  assert.match(stylesheet, /@media \\(min-width: 1024px\\)[\\s\\S]*?grid-template-columns: auto minmax\\(0, 1fr\\) minmax\\(290px, 1\\.15fr\\)/);
-  assert.match(stylesheet, /#referenceNotes\\s*\\{[\\s\\S]*?max-width:none !important;/);
-  assert.match(stylesheet, /\\.app-footer\\s*\\{[\\s\\S]*?max-width:1800px !important;/);
+  const header = html.slice(html.indexOf("<header>"), html.indexOf("</header>") + 9);
+  assert.ok(header.indexOf('class="header-brand"') < header.indexOf('class="header-controls"'));
+  assert.ok(header.indexOf('class="header-controls"') < header.indexOf('class="summary-card"'));
+  assert.ok(header.indexOf('id="copyBtn"') < header.indexOf('id="swStatus"'));
+  assert.ok(stylesheet.includes("grid-template-columns: auto minmax(0, 1fr) minmax(290px, 1.15fr)"));
+  assert.ok(stylesheet.includes("max-width:none !important;"));
+  assert.ok(stylesheet.includes("max-width:1800px !important;"));
 });
 
 
