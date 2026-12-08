@@ -428,9 +428,14 @@
   </section>
 
 <h2 class="section-banner" id="clinicalWorkflowBanner">Step 6: Clinical recommendation and treatment plan</h2>
-<section class="card clinical-workflow-panel" id="clinicalWorkflowPanel" hidden aria-label="Clinical recommendation and medication safety">
+<section class="card clinical-workflow-panel" id="clinicalWorkflowPanel" aria-label="Clinical recommendation and medication safety">
     <div class="workflow-panel-heading">Clinical recommendation &amp; treatment plan</div>
-    <p class="workflow-panel-intro">Review the target, treatment recommendation and medication safety checks below.</p>
+    <p class="workflow-panel-intro">Your results stay visible here. Complete the required details to generate the patient-specific risk assessment, LDL-C target and treatment recommendations.</p>
+    <div class="workflow-pending-state" id="clinicalWorkflowPending" role="status" aria-live="polite">
+      <strong>Results pending — please enter the required details</strong>
+      <p>Start with the patient’s age, biological sex, ethnicity, high-risk conditions and current LDL-C.</p>
+      <p>For SG-FRS, also complete total cholesterol, HDL-C, smoking status, blood-pressure treatment status and systolic blood pressure. The exact requirements may differ when a condition-specific pathway applies.</p>
+    </div>
     <div class="exclusion-alert" id="ldlFhAlert" aria-live="polite"></div>
     <section class="card rx-card" id="rxCard" hidden>
     <div class="field-header">
@@ -2670,6 +2675,8 @@
       bullets.push("<strong>ACE Recommendation 7:</strong> Statin therapy is generally not needed at low 10-year risk. If LDL-C remains >4.1 mmol/L despite intensive lifestyle changes, consider a risk-benefit discussion.");
     }
     const recommendationReady = pathwayResolution.recommendationReady;
+    const pendingResults = document.getElementById("clinicalWorkflowPending");
+    if (pendingResults) pendingResults.hidden = recommendationReady;
     document.getElementById("rxCard").hidden = !recommendationReady;
     document.getElementById("rxIntensityPill").textContent = treatmentPill;
     document.getElementById("rxHeadline").textContent = headline;
@@ -2878,17 +2885,15 @@
   }
 
   function updateClinicalWorkflowPanelVisibility() {
+    // Keep the Results / treatment-plan destination present from first load.
+    // The pending-state message is replaced by calculated outputs when ready.
     const panel = document.getElementById("clinicalWorkflowPanel");
     if (!panel) return;
-    const hasVisibleCard = Array.from(panel.children).some(child =>
-      child.classList?.contains("card") && !child.hidden
-    );
-    const hasVisibleGacPrompt = Boolean(document.getElementById("ldlFhAlert")?.classList.contains("show"));
-    panel.hidden = !(hasVisibleCard || hasVisibleGacPrompt);
+    panel.hidden = false;
     const banner = document.getElementById("clinicalWorkflowBanner");
     const planJump = document.getElementById("workflowPlanJump");
-    if (banner) banner.hidden = panel.hidden;
-    if (planJump) planJump.hidden = panel.hidden;
+    if (banner) banner.hidden = false;
+    if (planJump) planJump.hidden = false;
   }
 
   function render() {
