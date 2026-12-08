@@ -5191,3 +5191,26 @@ test("clinical layout keeps short helper notes inline and consolidates long crit
   assert.match(stylesheet, /background: #f1f5f9/);
   assert.match(stylesheet, /background: #1e293b/);
 });
+
+test("responsive header keeps status with controls and preserves all existing header IDs", () => {
+  const header = html.match(/<header>[\s\S]*?<\/header>/)?.[0];
+  assert.ok(header, "application header exists");
+  assert.match(header, /<div class="header-controls">\s*<div class="header-actions">[\s\S]*?<\/div>\s*<div id="swStatus"/);
+  const metaRow = header.match(/<div class="header-meta-row">([\s\S]*?)<\/div>/)?.[1] ?? "";
+  assert.doesNotMatch(metaRow, /swStatus/);
+
+  for (const id of [
+    "swStatus", "networkStatus", "cacheStatus", "shareAppBtn", "themeToggleBtn",
+    "printBtn", "resetBtn", "copyBtn", "summarySubLabel", "riskOutput",
+    "pointsOutput", "summaryTargetOutput", "summaryPathwayOutput", "tierBadge"
+  ]) {
+    assert.equal((header.match(new RegExp('id="' + id + '"', "g")) ?? []).length, 1, id);
+  }
+
+  assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?header \.header-controls \{ display: contents; \}/);
+  assert.match(stylesheet, /@media \(min-width: 768px\) and \(max-width: 1023px\)[\s\S]*?grid-template-columns: minmax\(0, 1\.08fr\) minmax\(0, \.92fr\)/);
+  assert.match(stylesheet, /@media \(min-width: 1024px\)[\s\S]*?grid-template-columns: auto minmax\(0, 1fr\) minmax\(290px, 1\.15fr\)/);
+  const canonicalHeader = stylesheet.slice(stylesheet.indexOf("/* Canonical responsive header layout."));
+  assert.doesNotMatch(canonicalHeader, /!important/);
+  assert.doesNotMatch(stylesheet, /header\s+\.header-top\s*>\s*#swStatus/);
+});
