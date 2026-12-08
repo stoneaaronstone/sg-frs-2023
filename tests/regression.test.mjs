@@ -6,7 +6,7 @@ import path from "node:path";
 import vm from "node:vm";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const html = readFileSync(path.join(root, "index.html"), "utf8");
+const htmlDocument = readFileSync(path.join(root, "index.html"), "utf8");
 const stylesheet = readFileSync(path.join(root, "styles.css"), "utf8");
 const privacyHtml = readFileSync(path.join(root, "privacy.html"), "utf8");
 const previewHtml = readFileSync(path.join(root, "preview/v1.8/index.html"), "utf8");
@@ -43,7 +43,8 @@ function extractInlineScripts(source) {
   return scripts;
 }
 
-const inlineScript = extractInlineScripts(html).join("\n");
+const html = htmlDocument + "\n" + extractInlineScripts(htmlDocument).join("\n");
+const inlineScript = extractInlineScripts(htmlDocument).join("\n");
 const calculatorModule = readFileSync(path.join(root, "src/sg-frs-calculator.js"), "utf8");
 const dlcnModule = readFileSync(path.join(root, "src/dlcn.js"), "utf8");
 const pitavastatinRenalModule = readFileSync(path.join(root, "src/pitavastatin-renal.js"), "utf8");
