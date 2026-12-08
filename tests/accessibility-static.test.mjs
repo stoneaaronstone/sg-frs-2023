@@ -66,3 +66,14 @@ test("toast motion does not fade text through transient low-contrast states", ()
 test("dark-theme share primary button uses a contrast-safe dark foreground", () => {
   assert.match(stylesheet, /html\[data-theme="dark"\] \.share-modal-actions \.share-primary\s*\{\s*color:\s*#071426;/);
 });
+
+
+test("visual guidance disclosures and workflow cards stay consistently left-aligned and compact", () => {
+  assert.match(stylesheet, /\.section-guide\s*\{[^}]*width:\s*100%/);
+  assert.match(stylesheet, /\.section-guide\s*\{[^}]*margin:\s*6px 0 8px/);
+  assert.match(stylesheet, /\.section-guide > summary\s*\{[^}]*justify-content:\s*flex-start/);
+  assert.match(stylesheet, /\.section-guide > summary\s*\{[^}]*text-align:\s*left/);
+  assert.doesNotMatch(stylesheet, /\.section-guide > summary\s*\{[^}]*justify-content:\s*flex-end/);
+  assert.match(stylesheet, /main\s*\{[^}]*width:\s*min\(860px, calc\(100% - 24px\)\)/);
+  assert.match(stylesheet, /\.card\s*\{[^}]*padding:\s*16px 18px/);
+});
