@@ -3120,3 +3120,18 @@ html[data-theme="dark"] .section-guide-close:focus-visible {
   border-color: #68cbbb;
   color: #68cbbb;
 }
+
+/* Keep guidance dismissal controls at a stable, tappable size in every theme.
+   Explicit dimensions plus a non-shrinking flex basis protect the rendered
+   bounding box from the panel's constrained mobile layout. */
+.section-guide-close{
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 32px !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  box-sizing: border-box !important;
+}
