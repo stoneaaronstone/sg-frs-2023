@@ -6073,7 +6073,7 @@ html[data-theme="light"] header h1 .version-pill{
   header #tierBadge { font-size: calc(.55rem + 2px) !important; }
 }
 
-/* Laptop/desktop patient details: keep age, sex and ethnicity on one aligned row. */
+/* Laptop/desktop patient details: align the age, sex and ethnicity controls. */
 @media (min-width: 768px) {
   .demographics-card > .field-header {
     grid-column: 1 / -1 !important;
@@ -6082,6 +6082,14 @@ html[data-theme="light"] header h1 .version-pill{
   .demographics-card > div:not(.field-header) {
     grid-column: auto !important;
     min-width: 0 !important;
+  }
+
+  /* Equal label height keeps Male/Female level with the age and ethnicity controls. */
+  .demographics-card > div:not(.field-header) > .mini-lbl {
+    display: flex !important;
+    align-items: flex-end !important;
+    min-height: 2.6em !important;
+    margin-bottom: 4px !important;
   }
 }
 
