@@ -4,10 +4,11 @@
 [![GitHub Pages deployment](https://github.com/stoneaaronstone/sg-frs-2023/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/stoneaaronstone/sg-frs-2023/actions/workflows/deploy.yml)
 [![Release candidate](https://img.shields.io/badge/release-v2.0.0--candidate-blue)](./docs/release-notes-v2.0.0.md)
 
-**Release candidate:** v2.0.0 (9 December 2026; pending maintainer approval, merge, tag and deployment)  
-**Release candidate base:** `7ad0a3d8e546b487783297163a9feaafa605fae4` (`main`, 9 December 2026)
-**Candidate verification:** pending CI on `release/v2.0.0`; results will be recorded against the exact candidate commit.
-**Deployment:** not performed; maintainer publication gate remains outstanding.
+**Release build:** v2.0.0 (merged and deployed 9 December 2026; GitHub Release tag pending)  
+**Tested PR head:** `7157fb7056ccaa19d252ad1d69233ceaffe2166d`  
+**Merge commit:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300`  
+**Verification:** Node regression, responsive header, Chromium smoke and configured axe-core checks passed on the PR head; post-merge Node regression passed.  
+**Deployment:** GitHub Pages deployment succeeded (run [48183278222](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48183278222)). Git tag/GitHub Release publication remains pending.
 **Hosting:** static Progressive Web App on GitHub Pages  
 **Intended context:** Singapore healthcare-professional reference and decision support
 
@@ -20,7 +21,7 @@ A browser-based tool combining the 2023 Singapore-modified Framingham Risk Score
 - **Privacy notice:** https://stoneaaronstone.github.io/sg-frs-2023/privacy.html
 - **Feedback:** https://github.com/stoneaaronstone/sg-frs-2023/issues/new/choose
 
-This branch prepares the v2.0.0 release candidate. It is not published or deployed until the maintainer reviews and merges the release PR, creates the `v2.0.0` tag/GitHub Release, and approves deployment.
+The v2.0.0 build is merged and deployed. The formal Git tag/GitHub Release has not yet been published.
 
 ## Scope and capabilities
 
@@ -45,7 +46,7 @@ Use the application as a structured prompt, never as an autonomous decision-make
 - Confirm contraindications, interactions, formulation-specific restrictions and monitoring requirements independently.
 - Do not enter names, NRIC/FIN numbers, dates of birth, contact details or other identifiable patient information.
 
-**Governance and assurance status:** v2.0.0 candidate CI is pending on this branch. Candidate results will be recorded against the final commit in the validation record; historical workflow results are not carried forward. These are software-engineering checks, not clinical validation. Independent clinician sign-off, independent pharmacist sign-off, formal HSA classification determination, penetration testing, WCAG conformance certification and broad clinical deployment are not claimed. The project remains independently maintained and has been used for informal testing with a small trusted group. See [verification and validation](./docs/validation.md), [risk management](./docs/risk-management-file.md) and the [clinical review plan](./docs/clinical-review-and-usability-plan.md).
+**Governance and assurance status:** v2.0.0 engineering verification and Pages deployment evidence are recorded against the exact commits in the validation record. These are software-engineering checks, not clinical validation. Independent clinician sign-off, independent pharmacist sign-off, formal HSA classification determination, penetration testing, WCAG conformance certification and broad clinical deployment are not claimed. The project remains independently maintained and has been used for informal testing with a small trusted group. See [verification and validation](./docs/validation.md), [risk management](./docs/risk-management-file.md) and the [clinical review plan](./docs/clinical-review-and-usability-plan.md).
 
 ## Privacy and data handling
 
