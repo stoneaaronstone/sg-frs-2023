@@ -64,7 +64,7 @@ These are descriptions of software behaviour and intended controls. They do not 
 ## 5. PWA and release metadata
 
 - Application display/version metadata is aligned to v2.0.0.
-- The service-worker cache generation is `sg-frs-2023-v102`.
+- The service-worker cache generation is `sg-frs-2023-v103`.
 - The required app-shell asset list is reconciled against the 31 active `src/*.js` script imports and stylesheet.
 - Optional artwork remains optional; a missing optional image must not be represented as a missing required clinical module.
 - The manifest, application footer, issue feedback template and privacy/release metadata identify the v2.0.0 candidate.
