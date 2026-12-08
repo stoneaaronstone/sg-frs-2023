@@ -400,3 +400,34 @@ Singapore NDF product information reviewed: ezetimibe products (e.g. Ezzicad, SI
 - This is an input-integrity/traceability defect; no claim is made that the underlying score tables or point allocations are wrong.
 
 **Disposition:** The published score tables and core calculation structure are concordant with the official ACE sheets, with substantial existing regression coverage. One confirmed age-band consistency defect and associated test-design gap are recorded. Recommended focused remediation: when a valid exact age is present and SG-FRS applies, prevent or reject a manually selected band that differs from the age-derived band; preserve manual band selection only when exact age is genuinely absent, if that fallback is retained. Update regression tests to assert that a mismatched band cannot be used or copied alongside an exact age. No application code, score table, risk threshold or treatment recommendation changed in this audit PR. Static inspection is not live end-to-end verification, independent model validation or clinical sign-off.
+
+
+## CLN-INPUT-001 — lipid numeric input validation, units and copied-summary integrity
+
+**Scope:** Static review of current LDL-C, historical untreated LDL-C and triglyceride inputs; numeric parsing, accepted ranges, clinical threshold classification, error-state handling, copied-summary representation and regression coverage. This audit does not independently define laboratory reportable ranges.
+
+**Reference standard:** The current ACE Clinical Guideline, *Lipid management: focus on cardiovascular risk* (web version last updated 4 August 2026), expresses relevant lipid thresholds in mmol/L. Recommendation 8 identifies TG >1.7 mmol/L as elevated, advises considering fibrates at levels exceeding 4.5 mmol/L after addressing secondary causes, and notes that severe TG ≥10 mmol/L generally warrants specialist assessment. The guideline does not prescribe a software input floor/ceiling for LDL-C or TG. Source: https://www.ace-hta.gov.sg/healthcare-professionals/acg/lipids-title-test/ (accessed 8 December 2026).
+
+**Implementation inspected:**
+- `index.html:185–205`: current LDL-C input is explicitly labelled mmol/L, HTML min 0.2/max 20, step any; helper says current measured LDL-C. Error text repeats 0.2–20 mmol/L.
+- `index.html:3185–3210`: LDL parser uses `Number(raw)` (not permissive `parseFloat`); blank clears the value; non-finite, <0.2 or >20 sets `state.ldlMmol = NaN`, displays an error and marks the field invalid; valid values populate the clinical state.
+- `index.html:2165–2205` and `src/dlcn.js`: historical untreated LDL-C has a separate validation path accepting finite values from 0 to 20 mmol/L. This differs from the current LDL-C lower bound of 0.2 mmol/L.
+- `index.html:562–563`: TG input is labelled mmol/L and declares HTML min 0/max 100, step any.
+- `index.html:1623–1640` and `src/triglyceride-assessment.js:5–16`: TG is converted using `Number(raw)`; classifier returns empty for null/undefined, invalid for non-finite, negative or >100, normal through 1.7, elevated >1.7 through 4.5, high >4.5 and <10, and severe ≥10 mmol/L.
+- `index.html:2464–2468` and `index.html:2661`: invalid LDL is normalised to no usable LDL value for pathway logic and an explicit invalid-input message is rendered; copied LDL summary has a separate “Invalid — correct input” value.
+- `index.html:2817` and `src/clinical-summary.js:52–54`: copied summary passes the raw TG input string and the summary template unconditionally appends “mmol/L”. The separate TG assessment text reports an invalid value, but the headline measurement field itself does not distinguish invalid from valid input and renders an empty value as “Not entered mmol/L”.
+
+**Positive controls / verification:**
+1. Current LDL-C uses strict numeric parsing and rejects trailing non-numeric characters; regression test `tests/regression.test.mjs:1166–1175` explicitly distinguishes `Number` from `parseFloat`.
+2. LDL invalid-state handling is tested at `tests/regression.test.mjs:3205–3212`, including invalid wording in the copied summary.
+3. TG classifier tests at `tests/regression.test.mjs:405–421` cover empty, NaN, negative, zero, exactly 1.7, just above 1.7, exactly 4.5, just above 4.5, just below 10, exactly 10, 100, just above 100 and string input.
+4. Clinical output boundary tests at `tests/regression.test.mjs:629–647` confirm the 1.7, 4.5 and 10 mmol/L decision boundaries.
+5. Input labels explicitly identify mmol/L; there is no automatic mg/dL conversion. An mg/dL value entered as though it were mmol/L is likely to fail the app's numeric range checks rather than silently being converted or accepted as a plausible mmol/L result.
+
+**Findings and disposition:**
+- No mismatch was identified between the implemented TG clinical decision thresholds and current ACE Recommendation 8.
+- The LDL-C 0.2–20 and TG 0–100 software acceptance ranges are implementation limits, not ACE treatment thresholds. The inspected guideline does not establish these as universal laboratory reportable limits. In particular, the rationale for rejecting current LDL-C values below 0.2 mmol/L is not traceable in the inspected source. Historical untreated LDL-C accepts 0–20 mmol/L, so current and historical LDL validation ranges are not consistent. This is an unresolved laboratory/input-specification verification gap; available evidence does not establish that the lower bound has caused a wrong treatment recommendation.
+- The TG copied-summary headline is not validation-aware: a numeric out-of-range entry is copied as though it were a measurement with mmol/L appended, while the assessment paragraph separately says it is invalid; an empty entry becomes “Not entered mmol/L”. This is a confirmed summary traceability/presentation defect, not a confirmed TG threshold or treatment-rule defect.
+- Recommend focused summary remediation: use a validation-aware TG display (“Not entered”, “Invalid — correct input”, or the validated numeric value with mmol/L); do not append a unit to empty/invalid values. Add tests for empty, >100 and valid TG summary output.
+- Separately obtain local laboratory / clinical owner confirmation for supported LDL-C and TG reportable ranges, including very low LDL-C reporting, before changing the 0.2 or 100 limits. Do not widen clinical ranges based on assumption alone.
+- No application code, threshold, dose, recommendation or test changed in this documentation PR. Static inspection is not laboratory validation, clinical validation or sign-off.
