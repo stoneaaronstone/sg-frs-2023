@@ -2757,7 +2757,7 @@ input:not([type="checkbox"]):not([type="radio"]), select, textarea, .seg-btn, .c
 .secondary-checks > label { display: flex; align-items: center; min-height: 44px; }
 #triglycerideCard > .grid-2 > div { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
 .bp-control-label { display: block; min-height: 2.6em; margin: 0 0 6px; font-size: .78rem; line-height: 1.35; font-weight: 600; color: var(--muted); }
-.workflow-nav { display: flex !important; }
+.workflow-nav {\n  display: flex !important;\n}
 header { position: sticky; top: 0; z-index: 200; }
 header::after {
   content: "";
