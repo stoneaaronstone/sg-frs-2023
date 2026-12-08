@@ -5,6 +5,56 @@ import AxeBuilder from "@axe-core/playwright";
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ serviceWorkers: "block" });
 
+
+function rgbChannels(value) {
+  const match = value.match(/rgba?\\((\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)/i);
+  assert.ok(match, "Expected a computed RGB color, received: " + value);
+  return match.slice(1, 4).map(Number);
+}
+
+function luminance(value) {
+  const channels = rgbChannels(value).map((channel) => {
+    const normalized = channel / 255;
+    return normalized <= 0.04045
+      ? normalized / 12.92
+      : ((normalized + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+function assertContrast(foreground, background, label) {
+  const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+  const ratio = (values[0] + 0.05) / (values[1] + 0.05);
+  assert.ok(ratio >= 4.5, label + " contrast is " + ratio.toFixed(2) + ":1 (minimum 4.5:1)");
+  console.log(JSON.stringify({ contrast: label, ratio: Number(ratio.toFixed(2)) }));
+}
+
+async function verifyInstallCardContrast(page, theme) {
+  const colors = await page.locator("#installCard").evaluate((card) => {
+    const style = (selector) => {
+      const element = card.querySelector(selector);
+      const computed = getComputedStyle(element);
+      return { color: computed.color, background: computed.backgroundColor };
+    };
+    const cardStyle = getComputedStyle(card);
+    return {
+      card: { color: cardStyle.color, background: cardStyle.backgroundColor },
+      copy: style(".install-copy"),
+      title: style(".install-copy strong"),
+      action: style(".install-btn"),
+      dismiss: style(".install-dismiss"),
+      instructions: style(".install-instructions")
+    };
+  });
+
+  assertContrast(colors.card.color, colors.card.background, theme + " install card body");
+  assertContrast(colors.copy.color, colors.card.background, theme + " install card copy");
+  assertContrast(colors.title.color, colors.card.background, theme + " install card title");
+  assertContrast(colors.action.color, colors.action.background, theme + " install action button");
+  assertContrast(colors.dismiss.color, colors.dismiss.background, theme + " install dismiss button");
+  assertContrast(colors.instructions.color, colors.card.background, theme + " install instructions");
+}
+
 async function scan(page, label) {
   const result = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
@@ -39,6 +89,28 @@ try {
   });
 
   await scan(page, "initial application");
+
+  const installCard = page.locator("#installCard");
+  await installCard.evaluate((card) => {
+    card.classList.add("show");
+    card.querySelector("#installInstructions").classList.add("show");
+  });
+
+  await page.evaluate(() => { document.documentElement.dataset.theme = "light"; });
+  await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+  await verifyInstallCardContrast(page, "light");
+  await scan(page, "light theme install card");
+
+  await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
+  await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+  await verifyInstallCardContrast(page, "AMOLED dark");
+  await scan(page, "AMOLED dark theme install card");
+  await installCard.evaluate((card) => {
+    card.classList.remove("show");
+    card.querySelector("#installInstructions").classList.remove("show");
+  });
+  await page.evaluate(() => { document.documentElement.dataset.theme = "light"; });
+  await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
 
   await page.locator("#ldlInput").fill("0.1");
   await page.locator("#ldlError.show").waitFor({ state: "visible" });
