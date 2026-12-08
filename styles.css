@@ -3985,3 +3985,107 @@ html[data-theme="dark"] textarea {
 @media (prefers-reduced-motion: no-preference) {
   html[data-theme="dark"] header { transition: box-shadow .22s ease, border-color .22s ease; }
 }
+
+
+/* Guidance controls now live in each card heading. The popover is anchored
+   below the control, not laid out as a new flex row; the summary never shifts
+   when opened, so it can be tapped again to close it. */
+section.card > .field-header {
+  position: relative !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 7px 10px !important;
+  min-width: 0;
+}
+section.card > .field-header > .field-title { min-width: 0; flex: 0 1 auto; }
+section.card > .field-header > .section-guide {
+  position: relative !important;
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  align-self: center !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 0 0 auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+section.card > .field-header > .section-guide > summary {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 25px !important;
+  padding: 3px 5px 3px 7px !important;
+  white-space: nowrap !important;
+  font-size: .66rem !important;
+  line-height: 1.1 !important;
+  border-radius: 7px;
+}
+section.card > .field-header > .section-guide[open] { flex: 0 0 auto !important; width: auto !important; margin-left: auto !important; }
+section.card > .field-header > .section-guide .section-guide-panel {
+  position: absolute !important;
+  top: calc(100% + 7px) !important;
+  right: 0 !important;
+  left: auto !important;
+  width: min(560px, calc(100vw - 36px)) !important;
+  max-width: calc(100vw - 36px) !important;
+  max-height: min(62vh, 440px) !important;
+  overflow: auto !important;
+  z-index: 80 !important;
+  padding: 12px 14px !important;
+  border: 1px solid var(--border, #334155) !important;
+  border-radius: 11px !important;
+  background: var(--card-bg, #111827) !important;
+  box-shadow: 0 14px 36px rgba(0,0,0,.42), 0 2px 9px rgba(0,0,0,.2) !important;
+  text-align: left !important;
+}
+section.card > .field-header > .section-guide .section-guide-item + .section-guide-item {
+  margin-top: 9px !important;
+  padding-top: 8px !important;
+  border-top: 1px solid var(--border, #334155) !important;
+}
+html[data-theme="dark"] section.card > .field-header > .section-guide .section-guide-panel {
+  background: linear-gradient(145deg, #111b1a, #0b1013 78%) !important;
+  border-color: #35534c !important;
+  box-shadow: 0 16px 40px rgba(0,0,0,.78), 0 0 18px rgba(28,145,123,.10) !important;
+}
+@media (max-width: 600px) {
+  section.card > .field-header { gap: 5px 7px !important; }
+  section.card > .field-header > .field-title { flex: 1 1 auto; }
+  section.card > .field-header > .section-guide { margin-left: auto !important; }
+  section.card > .field-header > .section-guide .section-guide-panel {
+    width: min(560px, calc(100vw - 28px)) !important;
+    max-width: calc(100vw - 28px) !important;
+  }
+}
+
+/* Connection indicators sit beside the calculator subtitle, below the product
+   name. They no longer compete with the SG-FRS title on narrow screens. */
+header .header-brand-row #swStatus { display: none !important; }
+header .header-subtitle-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-width: 0;
+}
+header .header-subtitle-row .subtitle { min-width: 0; }
+header .header-subtitle-row #swStatus {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin: 4px 0 0 auto !important;
+}
+@media (max-width: 600px) {
+  header .header-subtitle-row { gap: 5px !important; }
+  header .header-subtitle-row #swStatus { gap: 4px !important; margin-top: 3px !important; }
+  header .header-subtitle-row .status-chip {
+    min-height: 20px !important;
+    padding: 2px 5px !important;
+    font-size: .54rem !important;
+  }
+}
