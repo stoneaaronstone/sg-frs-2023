@@ -5232,6 +5232,6 @@ test("responsive header keeps status with controls and preserves all existing he
   assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?header \.header-controls \{ display: contents; \}/);
   assert.match(stylesheet, /@media \(min-width: 768px\)[\s\S]*?grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1\.15fr\)/);
   assert.match(stylesheet, /@media \(max-height: 440px\)[\s\S]*?header\s*\{[^}]*position:\s*static !important/);
-  assert.match(stylesheet, /@media \(min-width: 600px\) and \(max-height: 560px\)/);
+  assert.doesNotMatch(stylesheet, /@media \(min-width: 600px\) and \(max-height: 560px\)/);
   assert.doesNotMatch(stylesheet, /header\s+\.header-top\s*>\s*#swStatus/);
 });
