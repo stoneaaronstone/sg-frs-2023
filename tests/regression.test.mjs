@@ -1178,6 +1178,38 @@ test("shared age edits defer CrCl invalidation until change is committed", () =>
   assert.match(inlineScript, /sharedCurrentAge"\)\.addEventListener\("change", \(\) => \{[\s\S]*?syncSgFrsAgeBandFromCurrentAge\(\);[\s\S]*?invalidateAppliedCrclForCalculatorChange\(\)/);
 });
 
+test("copied summary distinguishes empty, invalid and valid historical LDL-C and triglycerides", () => {
+  const context = vm.createContext({});
+  vm.runInContext(clinicalSummaryModule, context);
+  const patient = new Proxy({ historicalLdl: "", historicalUntreatedForDlcn: "No", historicalGacVerified: "No" }, {
+    get(target, key) { return key in target ? target[key] : "Not selected"; }
+  });
+  const assessment = new Proxy({ triglycerides: "", triglycerideSample: "Not recorded", triglycerideCrcl: "Not entered", clinicalNotes: [] }, {
+    get(target, key) { return key in target ? target[key] : "Not assessed"; }
+  });
+  const build = () => context.ClinicalSummary.buildClinicalSummary({
+    appVersion: "test", generatedAt: "test", patient, assessment
+  });
+  let output = build();
+  assert.match(output, /Historical LDL-C \(shared DLCN \/ GAC input\): Not entered \|/);
+  assert.match(output, /Triglycerides: Not entered \|/);
+  patient.historicalLdl = "20.1";
+  assessment.triglycerides = "100.1";
+  output = build();
+  assert.match(output, /Historical LDL-C \(shared DLCN \/ GAC input\): Invalid — correct input \|/);
+  assert.match(output, /Triglycerides: Invalid — correct input \|/);
+  patient.historicalLdl = "5.7";
+  assessment.triglycerides = "4.5";
+  output = build();
+  assert.match(output, /Historical LDL-C \(shared DLCN \/ GAC input\): 5.7 mmol\/L \|/);
+  assert.match(output, /Triglycerides: 4.5 mmol\/L \|/);
+  patient.historicalLdl = "0";
+  assessment.triglycerides = "0";
+  output = build();
+  assert.match(output, /Historical LDL-C \(shared DLCN \/ GAC input\): 0 mmol\/L \|/);
+  assert.match(output, /Triglycerides: 0 mmol\/L \|/);
+});
+
 test("CrCl summary uses the same formatted value as the main CrCl record", () => {
   assert.match(clinicalSummaryModule, /`CrCl: \$\{patient\.crcl\}`/);
   assert.match(inlineScript, /crcl: crclRecord/);
