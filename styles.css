@@ -6417,21 +6417,20 @@ html[data-theme="light"] header h1 .version-pill{
 }
 
 
-/* Desktop header: three independent, non-overlapping groups.
-   Keep the status with the title, place the five natural-width controls in
-   the middle, and reserve a separate track for the live CAD summary. */
-@media (min-width: 768px) {
+/* Desktop header: three independent tracks with enough reserved space.
+   Natural-width action buttons stay in their own middle track; the summary
+   card has a separate right track. At narrower effective widths (including
+   Windows browser zoom), the summary moves below instead of overlapping. */
+@media (min-width: 1100px) {
   header {
     display: grid !important;
-    grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(0, 1fr) !important;
+    grid-template-columns: minmax(170px, 1fr) max-content minmax(300px, 1fr) !important;
     grid-template-rows: auto !important;
     align-items: center !important;
-    column-gap: clamp(8px, 1.1vw, 16px) !important;
+    column-gap: clamp(10px, 1.1vw, 16px) !important;
   }
 
-  header > .header-top {
-    display: contents !important;
-  }
+  header > .header-top { display: contents !important; }
 
   header .header-brand {
     grid-column: 1 !important;
@@ -6441,9 +6440,7 @@ html[data-theme="light"] header h1 .version-pill{
     max-width: 100% !important;
   }
 
-  header .header-brand .header-meta-row {
-    min-width: 0 !important;
-  }
+  header .header-brand .header-meta-row { min-width: 0 !important; }
 
   header .header-actions {
     grid-column: 2 !important;
@@ -6454,16 +6451,16 @@ html[data-theme="light"] header h1 .version-pill{
     align-items: center !important;
     justify-content: center !important;
     width: max-content !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
+    max-width: none !important;
+    min-width: max-content !important;
     gap: 5px !important;
     margin: 0 !important;
   }
 
   header .header-actions .btn-sm {
-    flex: 0 1 auto !important;
+    flex: 0 0 auto !important;
     width: auto !important;
-    min-width: 0 !important;
+    min-width: max-content !important;
     max-width: none !important;
     white-space: nowrap !important;
     padding: 6px 8px !important;
@@ -6473,6 +6470,62 @@ html[data-theme="light"] header h1 .version-pill{
   header > .summary-card {
     grid-column: 3 !important;
     grid-row: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1099px) {
+  header {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    column-gap: 14px !important;
+    row-gap: 8px !important;
+    align-items: center !important;
+  }
+
+  header > .header-top {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+  }
+
+  header .header-brand { min-width: 0 !important; }
+  header .header-brand .header-meta-row { min-width: 0 !important; }
+
+  header .header-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    gap: 5px !important;
+    margin: 6px 0 0 !important;
+  }
+
+  header .header-actions .btn-sm {
+    flex: 1 1 0 !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    white-space: nowrap !important;
+    justify-content: center !important;
+  }
+
+  header > .summary-card {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
