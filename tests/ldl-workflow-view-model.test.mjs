@@ -73,6 +73,6 @@ test("LDL workflow view model preserves FH expansion and treatment selection sta
 test("LDL workflow view model is loaded before app code and precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/ldl-workflow-view-model.js"') < html.indexOf("function renderUnsafe"));
   assert.equal(sw.split('"./src/ldl-workflow-view-model.js"').length - 1, 3);
-  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v74"/);
+  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v75"/);
   assert.match(moduleSource, /root\.LdlWorkflowViewModel = Object\.freeze/);
 });

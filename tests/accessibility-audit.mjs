@@ -48,6 +48,8 @@ try {
   await page.locator("#themeToggleBtn").click();
   await page.locator("#themeToggleBtn").click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+  // Let the theme and segmented-control color transitions settle before contrast analysis.
+  await page.waitForTimeout(200);
   await scan(page, "dark theme initial application");
   const tierBadge = page.locator("#tierBadge");
   for (const tier of ["badge-low", "badge-borderline", "badge-intermediate", "badge-high"]) {
