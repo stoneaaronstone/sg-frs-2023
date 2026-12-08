@@ -91,7 +91,7 @@ test("responsive layout keeps guidance anchored, controls uniform, and reference
   assert.match(stylesheet, /section\.card > \.field-header > \.section-guide > summary,\s*\.tg-section-heading \.section-guide > summary\s*\{[^}]*justify-content:\s*flex-start/);
   assert.match(stylesheet, /\.seg-group \.seg-btn\s*\{[^}]*width:\s*100%/);
   assert.match(stylesheet, /\.part-a-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
-  assert.match(stylesheet, /#referenceNotes\s*\{[^}]*max-width:\s*680px/);
+  assert.match(stylesheet, /#referenceNotes\s*\{[^}]*max-width:\s*612px/);
   assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?\.part-a-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/);
 });
 
@@ -106,4 +106,13 @@ test("sticky header stacks above scrolling Guidance popovers", () => {
   assert.match(stylesheet, /header\\s*\\{[^}]*position:\\s*sticky\\s*!important;[^}]*top:\\s*0\\s*!important;[^}]*z-index:\\s*200\\s*!important;/);
   assert.match(stylesheet, /section\\.card > \\.field-header > \\.section-guide \\.section-guide-panel\\s*\\{[^}]*z-index:\\s*120\\s*!important;/);
   assert.match(stylesheet, /\\.tg-section-heading > div:first-child > \\.section-guide \\.section-guide-panel\\s*\\{[^}]*z-index:\\s*120\\s*!important;/);
+});
+
+
+test("version badge has a polished theme-aware accent and closing panels share a width", () => {
+  assert.match(stylesheet, /header h1 \.version-pill\s*\{[^}]*linear-gradient\(120deg/);
+  assert.match(stylesheet, /html\[data-theme="dark"\] header h1 \.version-pill\s*\{[^}]*color:\s*#a7f3e8/);
+  assert.match(stylesheet, /#referenceNotes\s*\{[^}]*max-width:\s*612px/);
+  assert.match(stylesheet, /\.app-footer\s*\{[^}]*max-width:\s*612px/);
+  assert.match(stylesheet, /\.app-footer\s*\{[^}]*margin:\s*8px auto 24px/);
 });
