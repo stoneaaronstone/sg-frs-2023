@@ -3081,3 +3081,38 @@ html[data-theme="dark"] .install-card .install-instructions {
   border-top-color: #263431 !important;
   color: #b4bfbe !important;
 }
+
+
+/* Dismiss control for expanded clinical guidance panels */
+.section-guide-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 0 0 8px 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.section-guide-close:hover,
+.section-guide-close:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+html[data-theme="dark"] .section-guide-close {
+  background: #141c1a;
+  border-color: #2f423e;
+  color: #a9bab6;
+}
+html[data-theme="dark"] .section-guide-close:hover,
+html[data-theme="dark"] .section-guide-close:focus-visible {
+  border-color: #68cbbb;
+  color: #68cbbb;
+}
