@@ -1,18 +1,15 @@
-    
+
     *{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    
+
     body{
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       padding-bottom: 40px;
     }
     [hidden]{ display: none !important; }
-    
-    
-    
+
     h1{ margin: 0; }
-    
-    
+
     .btn-sm{
       border: 1px solid #334155;
       background: #1e293b;
@@ -23,11 +20,6 @@
     .btn-sm:active{ transform: scale(0.98); }
     .btn-copy{ background: var(--accent); border-color: var(--accent); }
 
-    
-    
-    
-    
-    
     .badge{
       border-radius: 999px;
       line-height: 1.25;
@@ -41,14 +33,7 @@
     .badge-intermediate{ background: var(--intermediate); }
     .badge-high{ background: var(--high); }
     .app-status{ display:flex; align-items:center; flex-wrap:wrap; margin-top:8px; }
-    
-    
-    
-    
-    
 
-    
-    
     .workflow-nav a{
       display: inline-flex;
       align-items: center;
@@ -69,7 +54,7 @@
       text-transform: uppercase;
     }
     .demographics-card{ border-left: 4px solid var(--accent); }
-    
+
     .clinical-workflow-panel{ padding: 14px 16px; border-left: 4px solid var(--accent); }
     .clinical-workflow-panel[hidden]{ display: none !important; }
     .workflow-panel-heading{ font-size: 0.92rem; font-weight: 800; color: var(--primary); margin-bottom: 5px; }
@@ -93,14 +78,14 @@
       justify-content: space-between;
       min-width: 0;
     }
-    
+
     /* Keep the secondary systolic-range prompt aligned with other form labels. */
-    
+
     .pt-pill{
       white-space: nowrap;
       flex-shrink: 0;
     }
-    
+
     .cols-2{ grid-template-columns: 1fr 1fr; }
     .cols-3{ grid-template-columns: 1fr 1fr 1fr; }
     .seg-btn{
@@ -108,7 +93,6 @@
       font-weight: 600;
       cursor: pointer;
     }
-    
 
     select, input[type="number"]{
       width: 100%;
@@ -122,7 +106,7 @@
       border-radius: 10px;
     }
     .helper-note{ font-size: 0.75rem; color: var(--muted); line-height: 1.42; }
-    
+
     .skip-link{
       position: fixed; top: 8px; left: 8px; z-index: 1000;
       transform: translateY(-160%); padding: 10px 14px;
@@ -131,7 +115,7 @@
       text-decoration: none;
     }
     .skip-link:focus{ transform: translateY(0); }
-    
+
     /* The endpoint note sits on the page background, not a white card. */
     #sgFrsEndpointNote{ color: #5f6b7a; }
     html[data-theme="dark"] #sgFrsEndpointNote{ color: #9aabc0; }
@@ -214,8 +198,6 @@
 
     .dose-inline{ margin-top: 12px; padding-top: 12px; border-top: 1px solid #e2e8f0; }
 
-
-
     #treatmentMedicationWrap{ margin-top:10px; }
     #treatmentMedicationWrap select, #treatmentDoseCard select{ width:100%; min-height:42px; }
     #crclCard[hidden], #treatmentDoseCard[hidden], #medicationSafetyCard[hidden], #treatmentMedicationWrap[hidden]{ display:none !important; }
@@ -236,7 +218,7 @@
       background: var(--ok-bg);
       color: #14532d;
     }
-    
+
     .renal-box.warn{ border-color: var(--warn-border); background: var(--warn-bg); color: #78350f; }
     .renal-box.danger{ border-color: var(--danger-border); background: var(--danger-bg); color: #7f1d1d; }
 
@@ -542,28 +524,16 @@
     }
 
     @media (max-width: 899px) {
-      
-      
-      
-      
-      
+
       .app-status{ margin-top:6px; }
     }
 
     @media (min-width: 900px) {
-      
-      
-      
+
       h1{ font-size: 1.08rem; }
-      
-      
+
       .app-status{ gap: 6px; }
-      
-      
-      
-      
-      
-      
+
       .badge{ font-size: 0.7rem; padding: 6px 12px; max-width: 240px; }
 
       main{
@@ -575,8 +545,6 @@
         grid-column: 1 / -1;
       }
 
-      
-      
       .bp-card{
         grid-column: 1 / -1;
         height: auto;
@@ -616,9 +584,9 @@
     }
 
     @media (min-width: 900px) and (max-width: 1050px) {
-      
+
       main{ width: calc(100% - 40px); }
-      
+
       .btn-sm{ padding: 6px 8px; font-size: 0.72rem; }
       .bp-input-layout{ grid-template-columns: minmax(0, 1fr); }
       .ldl-entry-layout{ grid-template-columns: minmax(190px, 1fr) minmax(0, 1.2fr); }
@@ -649,63 +617,48 @@
     @media (max-width:640px) { .med-check-grid{ grid-template-columns:1fr; } .medication-options{ grid-template-columns:1fr; } }
     @media print {
       .crcl-toggle-btn, .crcl-panel, .fh-toggle-btn, .text-link, #resetBtn, #copyBtn, #printBtn, .install-card, .install-footer-link, .toast{ display: none !important; }
-      
+
       main{ display: flex; width: auto; max-width: 580px; }
-      
+
       body{ background: #fff; padding-bottom: 0; }
       .card, .disclaimer{ box-shadow: none; break-inside: avoid; }
     }
 
     /* Accessible dark palette. System preference is resolved by the early theme bootstrap. */
     :root{ color-scheme: light; }
-    
-    
-    
-    
-    
+
     html[data-theme="dark"] .btn-sm{ border-color: #475569; background: #1e293b; color: #f1f5f9; }
-    
+
     html[data-theme="dark"] .share-modal-actions .share-primary{ color: #071426; }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     html[data-theme="dark"] .clinical-workflow-panel > .card:not([hidden]) ~ .card:not([hidden]), html[data-theme="dark"] .clinical-recommendation-details, html[data-theme="dark"] .dose-inline{ border-color: #35445a !important; }
     html[data-theme="dark"] .seg-btn{ color: var(--text); }
-    
+
     html[data-theme="dark"] select, html[data-theme="dark"] input[type="number"], html[data-theme="dark"] textarea, html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]){
       color: var(--text); background: #172337; border-color: #46566d; color-scheme: dark;
     }
-    
+
     html[data-theme="dark"] .ascvd-subtype-prompt, html[data-theme="dark"] .exclusion-alert{ background: var(--warn-bg); color: #fcd99a; }
     html[data-theme="dark"] .ascvd-subtype-prompt .chk-item{ background: rgba(15,23,42,.55); }
-    
+
     html[data-theme="dark"] .rx-target{ background: #263449; color: #e2e8f0; }
     html[data-theme="dark"] .rx-list{ color: #d5deea; }
     html[data-theme="dark"] .crcl-inline, html[data-theme="dark"] .crcl-panel, html[data-theme="dark"] .fh-panel, html[data-theme="dark"] .crcl-toggle-btn{ background: #172337; border-color: #46566d; color: #e2e8f0; }
-    
+
     html[data-theme="dark"] .mini-lbl, html[data-theme="dark"] .field-note{ color: #a9bad0; }
     html[data-theme="dark"] .fh-toggle-btn{ background: #172337; color: #e2e8f0; }
     html[data-theme="dark"] .fh-toggle-btn:hover{ background: #263449; }
-    
+
     html[data-theme="dark"] .pathway-tag{ color: #93c5fd; }
     html[data-theme="dark"] .intro-note{ border-color: #2b3a50; }
     html[data-theme="dark"] .disclaimer{ background: #172337; border-color: #35445a; color: #a9bad0; }
-    
+
     html[data-theme="dark"] .install-card{ background: #172b46; border-color: #355b87; color: #bfdbfe; }
     html[data-theme="dark"] .install-dismiss{ border-color: #355b87; color: #bfdbfe; }
     html[data-theme="dark"] .install-instructions{ border-color: #355b87; }
     html[data-theme="dark"] .med-alert-danger{ color: #fecaca; background: #351b23; border-color: #b91c1c; }
     html[data-theme="dark"] .medication-results.tg-high-risk{ color: #fecaca; }
-    
-    
+
     html[data-theme="dark"] .renal-box.warn{ color: #fcd99a; }
     html[data-theme="dark"] .renal-box.danger{ color: #fecaca; }
     .theme-toggle-btn{ min-width: 76px; padding-left: 8px; padding-right: 8px; }
@@ -717,7 +670,6 @@
 
         /* Let the TG value field use the full card width; keep this scoped to
        the first, direct-child input grid (not the CrCl calculator grids). */
-    
 
     /* Keep the TG review checklist in one consistent full-width column.
        The conditional fibrate panel should not leave an orphaned checkbox beside it. */
@@ -736,7 +688,7 @@
     }
 
     /* Keep optional secondary-cause documentation out of the initial TG scan path. */
-    
+
     #triglycerideCard .tg-secondary-details > summary{
       display: flex;
       align-items: center;
@@ -753,7 +705,7 @@
       font-size: .72rem;
       font-weight: 500;
     }
-    
+
     #triglycerideCard #tgSecondaryCauseChecklist{
       margin: 0;
       padding: 10px;
@@ -850,57 +802,42 @@
     /* At 200% zoom the effective viewport is often tablet-sized. Keep the
        risk summary beside the title/actions and reduce its vertical footprint. */
     @media (max-width: 1100px) {
-      
-      
+
       h1{
         font-size: 0.82rem;
         line-height: 1.15;
       }
-      
-      
-      
+
       .theme-toggle-btn{
         min-width: 0;
       }
-      
-      
-      
-      
+
       .badge{
         max-width: 112px;
         padding: 4px 6px;
         font-size: 0.56rem;
         line-height: 1.15;
       }
-      
-      
+
     }
 
     @media (max-width: 600px) {
       /* Phone header: clear two-line identity and roomy, labelled controls. */
-      
-      
+
       h1{
         max-width: none;
         font-weight: 850;
         letter-spacing: 0;
       }
-      
+
       /* Keep all five phone controls together in one balanced row. */
-      
-      
-      
-      
-      
-      
-      
-      
+
       .badge{
         max-width: 132px;
         padding: 5px 7px;
         font-size: 0.62rem;
       }
-      
+
       main{
         width: calc(100% - 20px);
         padding-top: 10px;
@@ -916,8 +853,6 @@
       }
     }
 
-    
-  
     .app-footer{
       width: min(580px, calc(100% - 28px));
       margin: 18px auto 28px;
@@ -958,8 +893,6 @@
       font-size: .68rem;
       line-height: 1.45;
     }
-    
-
 
 /* -------------------------------------------------------------------------
    Clinical workflow UI refinement
@@ -979,17 +912,9 @@
   --ok-border: #55a58a;
 }
 
-
-
-
 body{
   text-rendering: optimizeLegibility;
 }
-
-
-
-
-
 
 .btn-sm{
   min-height: 44px;
@@ -1000,27 +925,12 @@ body{
 .btn-sm:hover{ border-color: #6f91a8; background: #263f55; }
 .btn-copy:hover{ background: #0d9488; border-color: #0d9488; }
 
-
-
-
-
-
 .badge{ max-width: 160px; padding: 7px 11px; font-size: .7rem; }
 .app-status{ gap: 7px; }
-
-
-
 
 .workflow-nav a{
   border-color: var(--border);
 }
-
-
-
-
-
-
-
 
 .field-header{ align-items: center; }
 .field-title{ letter-spacing: -.01em; }
@@ -1034,8 +944,6 @@ body{
   font-size: .69rem;
   font-weight: 750;
 }
-
-
 
 .seg-btn{
   -webkit-appearance: none;
@@ -1155,30 +1063,22 @@ html[data-theme="dark"] .ascvd-subtype-prompt, html[data-theme="dark"] .renal-bo
   outline-offset: 3px;
 }
 @media (max-width: 899px) {
-  
-  
-  
-  
-  
-  
+
   .workflow-nav{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 900px) {
-  
-  
+
   .workflow-nav{ grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); }
 }
 @media (max-width: 360px) {
-  
-  
-  
+
   .badge{ max-width: 118px; font-size: .64rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .seg-btn{ transition: none; }
 }
 @media print {
-  
+
   .card{ box-shadow: none !important; break-inside: avoid; }
   .workflow-nav{ display: none !important; }
   .btn-sm, .text-link, .fh-toggle-btn, .crcl-toggle-btn{ box-shadow: none !important; }
@@ -1219,7 +1119,6 @@ html[data-theme="dark"] .seg-group .seg-btn.active{
   background-color: #173b3b !important;
 }
 
-
 /* -------------------------------------------------------------------------
    Clinical workflow layout overhaul — presentation only
    Compact-first information architecture; clinical notes are disclosure-led.
@@ -1242,9 +1141,6 @@ body{
   color: var(--text);
 }
 
-
-
-
 .intro-note{
   max-width: 900px;
   color: var(--muted);
@@ -1259,10 +1155,9 @@ body{
 }
 html[data-theme="dark"] .section-banner{ color: #72d6c5; }
 
-
 .field-header{ margin-bottom: 10px; gap: 8px; }
 .field-title{ color: var(--primary); font-size: .98rem; font-weight: 800; }
-.mini-lbl, 
+.mini-lbl,
 
 .pt-pill{
   border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
@@ -1396,10 +1291,6 @@ select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-
   color: var(--accent);
 }
 
-
-
-
-
 .summary-pathway{
   margin-top: 2px;
   color: #d1e0e8;
@@ -1412,7 +1303,6 @@ select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-
 .crcl-creatinine-block select{ margin-bottom: 7px; }
 .crcl-creatinine-block .error-text{ grid-column: 1 / -1; }
 .bp-input-layout{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-
 
 #triglycerideCard > .grid-2{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #triglycerideCard .tg-secondary-details{
@@ -1428,8 +1318,7 @@ select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-
 #crclCard .crcl-result-bar{ background: #123047; }
 
 @media (min-width: 768px) {
-  
-  
+
   main{ width: min(1240px, calc(100% - 48px)); gap: 16px; }
   .card{ border-radius: 20px; }
   .field-header{ margin-bottom: 16px; }
@@ -1461,20 +1350,12 @@ select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-
   .ldl-card #ldlTreatmentStatus > strong{ grid-column: 1 / -1; }
   .ldl-card #ldlTreatmentStatus > .clinical-note, .ldl-card #previousUntreatedLdlPanel, .ldl-card #showHistoricalLdlBtn{ grid-column: 1 / -1; }
   .crcl-measurement-grid{ grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-  
-  
-  
+
 }
 @media (max-width: 767px) {
-  
-  
-  
+
   .btn-sm{ min-height: 40px; padding: 6px 8px; font-size: .68rem; }
-  
-  
-  
-  
-  
+
   main{ padding-top: 12px; }
   .card{ border-radius: 16px; }
   .demographics-card{ display: grid; gap: 10px; }
@@ -1484,7 +1365,7 @@ select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-
     grid-template-columns: minmax(0, 1fr);
   }
   .workflow-nav{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  
+
 }
 @media (prefers-reduced-motion: reduce) {
   .seg-group .seg-btn{ transition: none; }
@@ -1493,7 +1374,6 @@ select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-
 /* Small secondary-cause disclosure hint: maintain AA contrast on its tinted track. */
 #triglycerideCard .tg-secondary-hint{ color: #526579; }
 html[data-theme="dark"] #triglycerideCard .tg-secondary-hint{ color: #b6c5d5; }
-
 
 /* Visual regression repair — cohesive clinical UI system */
 :root{
@@ -1600,60 +1480,33 @@ button{ font-family: inherit; }
   #patientDemographicsCard > .field-header, #patientDemographicsCard > .helper-note, #patientDemographicsCard > .section-guide{ grid-column: auto; }
 }
 
-
 /* Keep the compact guidance disclosure label above WCAG AA contrast. */
 .section-guide > summary{ color: #526579; }
 
-
-
 /* Compact header + true AMOLED dark theme */
 @media (min-width: 0px) {
-  
-  
-  
+
   h1{
     gap: 6px;
   }
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
+
   .summary-pathway{ font-size: .62rem; }
-  
+
   .app-status{ margin: 5px auto 0; gap: 5px; }
-  
+
 }
 
 @media (max-width: 767px) {
-  
-  
+
   h1{ white-space: nowrap; }
-  
-  
-  
-  
-  
-  
-  
-  
+
   .summary-pathway{ font-size: .58rem; }
-  
-  
-  
+
   .app-status{ margin-top: 4px; }
-  
+
 }
 
-
 /* OLED/AMOLED: absolute black canvas with subtly lifted content surfaces. */
-
-
 
 html[data-theme="dark"] .card, html[data-theme="dark"] .visual-card{
   background: #0a0a0a;
@@ -1693,20 +1546,6 @@ html[data-theme="dark"] .section-guide > summary, html[data-theme="dark"] #trigl
   color: #bdbdbd;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 main{
   display: flex !important;
   flex-direction: column !important;
@@ -1724,7 +1563,6 @@ main > *, main > section, main > .part-a-grid, main > .install-card, main > #ref
 main > section.card, main .part-a-grid > .risk-input-card{
   height: auto !important;
 }
-
 
 .seg-group{
   display: grid;
@@ -1821,18 +1659,6 @@ main > section.card, main .part-a-grid > .risk-input-card{
   }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
 html[data-theme="dark"]{
   color-scheme: dark !important;
   --bg: #000000;
@@ -1858,8 +1684,6 @@ html[data-theme="dark"] .card, html[data-theme="dark"] .visual-card, html[data-t
   border-color: #292f2f !important;
   box-shadow: none !important;
 }
-
-
 
 html[data-theme="dark"] .field-title, html[data-theme="dark"] .workflow-panel-heading, html[data-theme="dark"] .clinical-recommendation-heading, html[data-theme="dark"] .rx-heading, html[data-theme="dark"] .tg-section-heading h2, html[data-theme="dark"] .share-modal h2{ color: #f0f4f3 !important; }
 html[data-theme="dark"] .field-note, html[data-theme="dark"] .helper-note, html[data-theme="dark"] .workflow-panel-intro, html[data-theme="dark"] .clinical-recommendation-details, html[data-theme="dark"] .rx-list, html[data-theme="dark"] .mini-lbl, html[data-theme="dark"] html[data-theme="dark"] .bp-control-label { color: #b4bfbe !important; }
@@ -1927,9 +1751,6 @@ html[data-theme="dark"] .renal-box.pending{ background: #111515 !important; bord
 html[data-theme="dark"] .renal-box.warn, html[data-theme="dark"] .exclusion-alert, html[data-theme="dark"] html[data-theme="dark"] html[data-theme="dark"] .ascvd-subtype-prompt { background: #241b0d !important; border-color: #8a6428 !important; color: #f0d7a7 !important; }
 html[data-theme="dark"] .renal-box.danger, html[data-theme="dark"] .med-alert-danger{ background: #281214 !important; border-color: #87363c !important; color: #ffd0d2 !important; }
 
-
-
-
 html[data-theme="dark"] .text-link, html[data-theme="dark"] .app-footer a{ color: #75d9cb !important; }
 html[data-theme="dark"] .toast{ background: #e8eded !important; color: #07100f !important; }
 html[data-theme="dark"] .share-modal{ background: #090909 !important; border-color: #303838 !important; color: #e8eded !important; }
@@ -1939,19 +1760,6 @@ html[data-theme="dark"] .skip-link{ background: #101414 !important; color: #e8ed
 html[data-theme="dark"] :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible{
   outline-color: #75d9cb !important;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 #referenceNotes{ margin-bottom: 0 !important; }
 .app-footer{
@@ -1971,72 +1779,13 @@ html[data-theme="dark"] .app-footer a{
   text-decoration-color: #397f75;
 }
 
-
-
-
 @media (max-width: 600px) {
   html, body{
     max-width: 100%;
     overflow-x: clip;
   }
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 .enhancers-disclosure{
   margin-top: 2px;
@@ -2088,8 +1837,6 @@ html[data-theme="dark"] .app-footer a{
   .enhancers-summary-hint{ font-size: .65rem; }
 }
 
-
-
 html[data-theme="dark"]{
   --text: #c7d2ce;
   --muted: #91a39e;
@@ -2135,9 +1882,6 @@ html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="
   accent-color: #68cbbb;
 }
 
-
-
-
 .workflow-pending-state{
   margin: 12px 0 4px;
   padding: 14px 16px;
@@ -2150,9 +1894,6 @@ html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="
 .workflow-pending-state[hidden]{ display: none !important; }
 .workflow-pending-state strong{ display: block; margin-bottom: 6px; }
 .workflow-pending-state p{ margin: 4px 0 0; color: var(--muted, inherit); line-height: 1.5; }
-
-
-
 
 .workflow-nav{
   display: flex !important;
@@ -2186,51 +1927,6 @@ html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="
   .workflow-nav{ gap: 5px !important; padding-bottom: 4px !important; }
   .workflow-nav a{ min-height: 27px !important; padding: 4px 8px !important; font-size: .64rem !important; }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 #patientDemographicsCard > .field-header{
   display: flex !important;
@@ -2272,16 +1968,13 @@ html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="
   #patientDemographicsCard > .field-header{ gap: 5px 8px !important; }
   #patientDemographicsCard > .field-header > .field-title{ flex: 1 1 auto; }
   #patientDemographicsCard > .field-header > .pt-pill{ margin-left: 0; }
-  
+
   #patientDemographicsCard > .demographics-intro{ margin-bottom: 0 !important; }
 }
-
-
 
 html[data-theme="dark"] body{
   background: #000000 !important;
 }
-
 
 html[data-theme="dark"] .card{
   background:
@@ -2314,10 +2007,6 @@ html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([ty
   box-shadow: inset 0 1px 3px rgba(0,0,0,.42), 0 1px 0 rgba(255,255,255,.025) !important;
 }
 
-
-
-
-
 section.card > .field-header{
   flex-wrap: nowrap !important;
   gap: 7px 10px !important;
@@ -2338,27 +2027,15 @@ section.card > .field-header > .section-guide .section-guide-panel{
   text-align: left !important;
 }
 
-
 @media (max-width: 600px) {
   section.card > .field-header{ gap: 5px 7px !important; }
   section.card > .field-header > .field-title{ flex: 1 1 auto; }
-  
+
   section.card > .field-header > .section-guide .section-guide-panel{
     width: min(560px, calc(100vw - 28px)) !important;
     max-width: calc(100vw - 28px) !important;
   }
 }
-
-
-
-
-
-
-
-
-
-
-
 
 #patientDemographicsCard > .field-header > .demographics-guide[open]{
   flex: 0 0 auto !important;
@@ -2369,11 +2046,6 @@ section.card > .field-header > .section-guide .section-guide-panel{
   position: absolute !important;
   z-index: 80 !important;
 }
-
-
-
-
-
 
 section.card > .field-header{
   min-width: 0 !important;
@@ -2415,8 +2087,6 @@ html[data-theme="light"] section.card > .field-header > .section-guide .section-
   color: #263b35 !important; box-shadow: 0 12px 28px rgba(20,45,38,.16) !important;
 }
 
-
-
 .tg-section-heading{
   align-items: center !important;
 }
@@ -2440,25 +2110,12 @@ html[data-theme="light"] .tg-section-heading .section-guide .section-guide-panel
   background: #fff !important; border-color: #d3e0dc !important; color: #263b35 !important;
 }
 
-
-
-
-
-
-
-
-
-
-
 @media (max-width: 767px) {
   section.card > .field-header{ column-gap: 7px !important; }
   section.card > .field-header > .pt-pill, section.card > .field-header > .fh-header-actions{ max-width: 48vw !important; }
   .tg-section-heading{ gap: 7px !important; }
   .tg-section-heading > .pt-pill{ max-width: 42vw !important; }
 }
-
-
-
 
 #patientDemographicsCard > .field-header > .demographics-guide .section-guide-panel{
   top: calc(100% + 7px) !important; max-width: 100% !important;
@@ -2470,49 +2127,6 @@ html[data-theme="light"] .tg-section-heading .section-guide .section-guide-panel
   left: 0 !important; right: auto !important;
   width: min(100%, 680px) !important; max-width: 100% !important;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 section.card > .field-header{
   display: grid !important;
@@ -2578,21 +2192,6 @@ section.card > .field-header > .section-guide > summary, .tg-section-heading .se
     font-size: .65rem !important;
   }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 section.card > .field-header{
   position: relative !important;
@@ -2661,8 +2260,6 @@ section.card > .field-header > .section-guide .section-guide-item p, section.car
   overflow-wrap: anywhere !important;
 }
 
-
-
 .tg-section-heading{
   position: relative !important;
   overflow: visible !important;
@@ -2712,9 +2309,6 @@ section.card > .field-header > .section-guide .section-guide-item p, section.car
   }
 }
 
-
-
-
 section.card > .field-header > .section-guide, .tg-section-heading > div:first-child > .section-guide{
   border: 0 !important;
   border-radius: 0 !important;
@@ -2725,8 +2319,6 @@ section.card > .field-header > .section-guide, .tg-section-heading > div:first-c
 section.card > .field-header > .section-guide[open] > summary, .tg-section-heading .section-guide[open] > summary{
   border-bottom: 0 !important;
 }
-
-
 
 #patientDemographicsCard > .field-header > .demographics-guide, #patientDemographicsCard > .field-header > .demographics-guide[open]{
   grid-column: 1 !important;
@@ -2742,8 +2334,6 @@ section.card > .field-header > .section-guide[open] > summary, .tg-section-headi
   right: auto !important;
   width: auto !important;
 }
-
-
 
 .tg-section-heading{
   grid-template-columns: minmax(0, 1fr) !important;
@@ -2766,15 +2356,6 @@ section.card > .field-header > .section-guide[open] > summary, .tg-section-headi
   width: 100% !important;
   max-width: none !important;
 }
-
-
-
-
-
-
-
-
-
 
 section.card > .field-header > .section-guide, .tg-section-heading .section-guide{
   grid-column: 1 !important;
@@ -2815,8 +2396,6 @@ section.card > .field-header > .section-guide .section-guide-panel, .tg-section-
   width: min(680px, calc(100vw - 36px)) !important;
   max-width: calc(100vw - 36px) !important;
 }
-
-
 
 .tg-section-heading{
   display: block !important;
@@ -2862,19 +2441,6 @@ section.card > .field-header > .section-guide .section-guide-panel, .tg-section-
   }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 #referenceNotes{
   width: min(612px, 100%) !important;
   max-width: 612px !important;
@@ -2899,9 +2465,6 @@ section.card > .field-header > .section-guide .section-guide-panel, .tg-section-
     margin-top: 8px !important;
   }
 }
-
-
-
 
 @media (min-width: 768px) {
   main{
@@ -2933,36 +2496,6 @@ section.card > .field-header > .section-guide .section-guide-panel, .tg-section-
   .part-a-grid{ gap: 18px !important; }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 @media (min-width: 768px) {
   main{
     width: min(1800px, calc(100% - 48px)) !important;
@@ -2989,13 +2522,6 @@ section.card > .field-header > .section-guide .section-guide-panel, .tg-section-
   .app-footer{ width:min(1800px, calc(100% - 64px)) !important; }
 }
 
-
-
-
-
-
-
-
 #triglycerideCard > .grid-2{
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -3009,771 +2535,6 @@ section.card > .field-header > .section-guide .section-guide-panel, .tg-section-
   #triglycerideCard > .grid-2 .mini-lbl{ font-size: .68rem !important; }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    
-    
-    
-    
-    
-    
-    
-    
-
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-
-    
-    
-    
-
-    
-    
-    
-    
-    
-    
-    
-
-    
-    
-    
-    
-    
-    
-    
-
-    
-    
-    
-    
-
-    
-    
-    
-
-    
-    
-    
-    
-    
-    
-    
-
-    
-    
-    
-    
-    
-    
-    
-
-    
-
-
-
-    
-    
-    
-    
-    
-    
-    
-    
-    
-
-    
-    
-    
-    
-
-    
-    
-    
-    
-    
-    
-    
-
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-
-    
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-
-    
-
-
-    
-
-
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-
-
-
-
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-
-        
-
-    
-
-    
-
-    
-    
-    
-
-    
-
-    
-    
-    
-    
-    
-    
-    
-
-
-
-    
-
-    
-
-
-    
-
-    
-
-
-    
-
-
-    
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 @media (min-width: 768px) {
   .demographics-card > .field-header {
     grid-column: 1 / -1 !important;
@@ -3783,8 +2544,6 @@ section.card > .field-header > .section-guide .section-guide-panel, .tg-section-
     grid-column: auto !important;
     min-width: 0 !important;
   }
-
-  
 
   .demographics-card > div:not(.field-header) > .mini-lbl {
     display: flex !important;
@@ -4028,7 +2787,6 @@ header #tierBadge {
   header .risk-value { font-size: 1.1rem; margin: 0; }
   header .risk-meta { display: none; }
 }
-
 
 /* Final responsive clinical layout and interaction refinements. */
 :root {
