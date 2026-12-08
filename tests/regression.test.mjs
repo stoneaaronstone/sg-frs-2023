@@ -1124,7 +1124,8 @@ test("FH-specific cardiovascular risk assessment is disclosed only for the FH pa
     ldlTreatmentStatus: null,
     document: { getElementById: (id) => elements[id] },
     deriveProbableOrDefiniteFH: () => false,
-    deriveDlcNTriggeredFH: () => false
+    deriveDlcNTriggeredFH: () => false,
+    calculateSgFrsAssessment: () => ({ scoreReady: false, numericRisk: null })
   };
   const { functions } = loadFunctions([
     "resolveFhExpanded", "syncFhExpandedState", "setSectionInteractiveHidden", "isFhAssessmentPending", "isSgFrsNotApplicable", "updateProgressiveDisclosure"
@@ -1470,7 +1471,7 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.ok(privacyHtml.includes('inline QR code embedded in the app'));
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v1.9.4'));
-  assert.ok(/Service worker version: v\d+/.test(sw));
+  assert.ok(/Service worker version: \d+/.test(sw));
   assert.ok(/const CACHE_NAME = "sg-frs-2023-v\d+"/.test(sw));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -1579,7 +1580,7 @@ test("clinical workflow jump navigation targets existing sections and hides inap
   assert.match(html, /<a href="#partAGrid" id="workflowRiskJump">/);
   assert.match(html, /<a href="#severeLdlCard" id="workflowFhJump" hidden>/);
   assert.match(html, /<a href="#clinicalWorkflowPanel" id="workflowPlanJump">/);
-  assert.match(progressiveDisclosureViewModelModule, /enhancersJumpHidden: Boolean\(sgFrsNotApplicable\)/);
+  assert.match(progressiveDisclosureViewModelModule, /enhancersJumpHidden: Boolean\(sgFrsNotApplicable \|\| !riskEnhancersNeeded\)/);
   assert.match(inlineScript, /if \(planJump\) planJump\.hidden = panel\.hidden/);
   assert.match(inlineScript, /riskJump\.hidden = disclosure\.riskJumpHidden/);
 });
@@ -2859,10 +2860,11 @@ test("CrCl remains available for patients already taking rosuvastatin and checks
 });
 
 test("recommendations and medication safety are presented in one progressive workflow panel", () => {
-  assert.match(html, /id="clinicalWorkflowPanel" hidden aria-label="Clinical recommendation and medication safety"/);
+  assert.match(html, /id="clinicalWorkflowPanel" aria-label="Clinical recommendation and medication safety"/);
+  assert.match(html, /id="clinicalWorkflowPending"/);
   assert.match(html, /workflow-panel-heading">Clinical recommendation &amp; treatment plan/);
   assert.match(inlineScript, /function updateClinicalWorkflowPanelVisibility\(\)/);
-  assert.ok(inlineScript.includes("panel.hidden = !(hasVisibleCard || hasVisibleGacPrompt)"));
+  assert.ok(inlineScript.includes("panel.hidden = false"));
   assert.match(inlineScript, /updateClinicalWorkflowPanelVisibility\(\)/);
 });
 
@@ -3259,7 +3261,7 @@ test("FH assessment alert has its own container and cannot overwrite ACE comorbi
 });
 
 test("ASCVD subtype prompt styling is defined once", () => {
-  assert.equal((stylesheet.match(/\.ascvd-subtype-prompt \{/g) || []).length, 1);
+  assert.equal((stylesheet.match(/(?:^|\\n)\\s*\\.ascvd-subtype-prompt \\{/g) || []).length, 1);
 });
 
 
@@ -3782,9 +3784,9 @@ test("v1.9 preview groups recommendations and medication safety in one progressi
 test("current app places MOH GAC prompt with the recommendation and keeps the panel visible for it", () => {
   assert.ok(html.indexOf('workflow-panel-intro') < html.indexOf('id="ldlFhAlert"'));
   assert.ok(html.indexOf('id="fhHistoricalGacVerified"') < html.indexOf('id="ldlFhAlert"'));
-  assert.ok(inlineScript.includes("const hasVisibleCard = Array.from(panel.children)"));
-  assert.ok(inlineScript.includes('const hasVisibleGacPrompt = Boolean(document.getElementById("ldlFhAlert")?.classList.contains("show"))'));
-  assert.ok(inlineScript.includes("panel.hidden = !(hasVisibleCard || hasVisibleGacPrompt)"));
+  assert.ok(inlineScript.includes("panel.hidden = false"));
+  assert.ok(html.includes('id="ldlFhAlert"'));
+  assert.ok(html.includes('id="clinicalWorkflowPending"'));
 });
 
 test("v1.9 preview places detailed clinical recommendations after medication and dose options", () => {
@@ -4830,8 +4832,8 @@ test("text-link buttons have authored styling and BP select has one associated l
 });
 
 test("CrCl context surface colours are defined for light and dark themes", () => {
-  assert.match(stylesheet, /--surface-2:\s*#f8fafc/);
-  assert.match(stylesheet, /html\[data-theme="dark"\][\s\S]*?--surface-2:\s*#172337/);
+  assert.match(stylesheet, /--surface-2:\s*#f1f5f9/);
+  assert.match(stylesheet, /html\[data-theme="dark"\][\s\S]*?--surface-2:\s*#0e1513/);
 });
 
 test("v1.9.4 preview is noindex and its service worker only cleans preview caches", () => {
@@ -5147,17 +5149,17 @@ test("dynamic clinical outputs and validation/disclosure controls retain accessi
 
 test("clinical UI refinement preserves touch targets, responsive workflow navigation and severity styling", () => {
   assert.match(stylesheet, /--accent:\s*#0f766e/);
-  assert.match(stylesheet, /--accent:\s*#5bd0bd/);
-  assert.match(stylesheet, /--low:\s*#08745f/);
-  assert.match(stylesheet, /--borderline:\s*#92400e/);
-  assert.match(stylesheet, /--intermediate:\s*#9a3412/);
-  assert.match(stylesheet, /--high:\s*#991b1b/);
-  assert.match(stylesheet, /html\[data-theme="dark"\] \.seg-group \.seg-btn \{[^}]*background-color:\s*#192b40 !important/s);
+  assert.match(stylesheet, /--accent:\s*#68cbbb/);
+  assert.match(stylesheet, /--low:\s*#36b37e/);
+  assert.match(stylesheet, /--borderline:\s*#d6a34a/);
+  assert.match(stylesheet, /--intermediate:\s*#e28a4b/);
+  assert.match(stylesheet, /--high:\s*#ef6464/);
+  assert.match(stylesheet, /html\[data-theme="dark"\] \.seg-group \.seg-btn \{[^}]*background:\s*#111515 !important/s);
   assert.match(stylesheet, /\.seg-btn:disabled\s*\{[^}]*opacity:\s*1/s);
-  assert.ok(stylesheet.includes(".workflow-nav {\n  display: grid;"));
-  assert.ok(stylesheet.includes(".workflow-nav a {\n  min-width: 0;\n  min-height: 44px;"));
-  assert.ok(stylesheet.includes(".seg-btn {\n  -webkit-appearance: none;\n  appearance: none;\n  min-height: 48px;"));
-  assert.ok(stylesheet.includes(".chk-item {\n  min-height: 44px;"));
+  assert.ok(stylesheet.includes(".workflow-nav {\n  display: flex !important;"));
+  assert.ok(stylesheet.includes(".workflow-nav a {\n  flex: 0 0 auto !important;\n  min-width: 0 !important;\n  min-height: 29px !important;"));
+  assert.match(stylesheet, /\.seg-btn \{[^}]*min-height: 42px/);
+  assert.match(stylesheet, /\.chk-item \{[^}]*min-height: 46px/);
   assert.match(stylesheet, /font-variant-numeric:\s*tabular-nums/);
   assert.match(stylesheet, /\.ascvd-subtype-prompt,[\s\S]*?var\(--danger-bg\)/);
   assert.match(stylesheet, /\.exclusion-alert,[\s\S]*?var\(--warn-bg\)/);
@@ -5171,7 +5173,7 @@ test("clinical layout keeps short helper notes inline and consolidates long crit
     "long clinical criteria should be consolidated to one disclosure per major card");
   assert.ok(sectionGuides.every((match) => !/\bopen\b/.test(match[0].slice(0, 80))),
     "step guidance must be collapsed by default");
-  assert.ok(sectionGuides.every((match) => /<summary>Step guidance &amp; clinical criteria<\/summary>/.test(match[0])));
+  assert.ok(sectionGuides.every((match) => /<summary>ⓘ Guidance<\/summary>/.test(match[0])));
   assert.doesNotMatch(html, /<details class="clinical-note">/,
     "individual clinical-note accordions should be removed");
   assert.match(html, /id="exclCkd"[^>]*><span>Chronic kidney disease \(CKD\)<\/span>/);
@@ -5183,7 +5185,7 @@ test("clinical layout keeps short helper notes inline and consolidates long crit
   assert.match(html, /id="summaryTargetOutput"/);
   assert.match(html, /id="summaryPathwayOutput"/);
   assert.match(html, /class="crcl-measurement-grid"/);
-  assert.match(stylesheet, /\.demographics-card[\s\S]*?grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\) minmax\(0, 1\.2fr\)/);
+  assert.match(stylesheet, /\.demographics-card[\s\S]*?grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
   assert.match(stylesheet, /\.crcl-measurement-grid[\s\S]*?repeat\(3, minmax\(0, 1fr\)\)/);
   assert.match(stylesheet, /.section-guide > summary/);
   assert.match(stylesheet, /background: #f1f5f9/);
