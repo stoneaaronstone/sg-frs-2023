@@ -1,5 +1,6 @@
 # Accessibility review
 
+**Application baseline:** v2.0.0 release candidate (9 December 2026; pending publication)  
 **Status:** preliminary engineering review; not a conformance audit  
 **Reference target:** WCAG 2.2 AA as a design and testing reference
 
@@ -27,6 +28,10 @@ These reports are not an independent accessibility audit or structured device ac
 | PWA | Install, offline launch, reconnect, update prompt and recovery from failed/incomplete cache installation |
 
 Record the tested commit, device, OS, browser and assistive technology versions, date, scenario, expected result, observed result and reviewer. Fix and retest defects before describing the corresponding area as accepted.
+
+## v2.0.0 responsive verification scope
+
+Candidate checks include mobile reflow, iPad portrait/landscape and Windows desktop layouts at 100%–300% zoom, including short viewport heights (≤440 CSS px) and the header's sticky/un-sticking behaviour. `tests/header-layout.mjs` and the Chromium smoke test provide automated coverage only for their encoded viewports and assertions. A passing scan does not replace manual keyboard, screen-reader, touch, zoom/reflow or assistive-technology evaluation.
 
 ## Current conclusion
 

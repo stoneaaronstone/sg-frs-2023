@@ -1,5 +1,9 @@
 # Preliminary clinical hazard analysis
 
+**Release candidate baseline:** v2.0.0 (9 December 2026; pending publication)
+
+**Governance status:** maintainer-authored preliminary hazard analysis; no independent clinical safety sign-off or formal risk acceptance is claimed.
+
 **Purpose:** identify foreseeable hazards in a limited clinical decision-support application.  
 **Status:** qualitative working analysis; not a formal safety case or completed risk-management file.
 
@@ -455,3 +459,16 @@ This is not a finding that DLCN or MOH GAC eligibility thresholds are incorrect,
 **Verification gap:** The current regression coverage tests the summary builder's line formatting and selected individual output behaviors, but does not constitute exhaustive end-to-end state-to-summary coverage across every pathway transition and combination. Recommend a future integration test matrix covering representative ASCVD, FH/DLCN, DM/CKD/dialysis, statin/ezetimibe, renal and TG states, including transitions between them. Existing documented defects should be addressed with focused regression tests. No app code or tests changed in this review.
 
 **Disposition:** No new hazard classification or clinical rule change. Retain the previously logged summary defects as open remediation items. Independent clinical review and real-world workflow testing remain outstanding.
+
+
+## v2.0.0 candidate control reconciliation (9 December 2026)
+
+| Hazard scenario | Candidate software control | Verification evidence expected | Residual / independent action |
+|---|---|---|---|
+| Inapplicable SG-FRS output remains visible after a higher-risk exclusion is selected | Semantic `[hidden]` enforcement and pathway-driven disclosure state | Static regression and Chromium pathway checks | Confirm all overlapping conditions and copied summaries with independent clinical review |
+| Sticky header obscures controls at short viewport height or high zoom | Responsive CSS and height-aware sticky-header behaviour, including un-sticking at viewport heights ≤440 CSS px | `tests/header-layout.mjs` viewport matrix and Chromium checks | Manual keyboard/touch/zoom acceptance across actual devices remains required |
+| DM-specific risk factor state fails to activate or incorrectly clears DM exclusion | Explicit ownership-aware transition in `src/dm-risk-factor-state.js`; FH-risk DM synchronization | Pure transition tests and Chromium interaction checks | Independent clinician review of ACE DM modifier interpretation remains outstanding |
+| Dialysis-dependent CKD is treated as ordinary non-dialysis CrCl | Dialysis/CKD state transition and CrCl context suppression | Unit/regression tests and browser pathway checks | Independent renal pharmacist/clinician review of exact product information remains outstanding |
+| Confirmed FH is double-counted through redundant DLCN scoring or FH target is lost | FH assessment/disclosure state and pathway separation | Regression and browser FH scenarios | Independent FH pathway and target review remains outstanding |
+
+The above are software control descriptions. Control effectiveness, clinical acceptability and residual-risk acceptance have not been independently established. The candidate CI run and exact commit-specific results must be recorded in [validation](./validation.md).

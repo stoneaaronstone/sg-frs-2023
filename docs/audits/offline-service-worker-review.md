@@ -1,5 +1,7 @@
 # Offline, service-worker and safe-failure audit
 
+**v2.0.0 candidate reconciliation:** 9 December 2026. The original v74/previous-application-version statements below are retained as historical audit observations, not current service-worker configuration.
+
 **Audit ID:** TECH-PWA-001  
 **Date:** 8 December 2026  
 **Scope:** Static inspection of service-worker install/activate/fetch/message handlers, app-side connectivity/cache status handling, install tests and browser-smoke configuration. No live offline or multi-version browser test was run.
@@ -53,3 +55,8 @@ Tests should assert both response content and status metadata. Do not treat a ca
 No confirmed new code defect was established in this static review. No application code, tests, service-worker version, cache policy or deployment configuration was changed.
 
 This audit is not a live offline test, cross-browser PWA validation, deployment verification, clinical validation or release sign-off. The runtime verification gap should be closed before making a strong claim of verified offline reliability.
+
+
+## v2.0.0 candidate delta
+
+The candidate uses application version v2.0.0 and service-worker cache generation `sg-frs-2023-v102`. The required app-shell list has been reconciled against the 31 local script imports in `index.html` and the stylesheet; optional manifest/artwork entries remain separate from required clinical modules. The install-contract tests assert that every local script and stylesheet is present in the required list, app-shell list and cache-first allowlist. This does not close the previously identified runtime verification gap: the existing Chromium smoke context blocks service workers, and live offline navigation, timeout/error fallback, interrupted updates and cache lifecycle still require dedicated runtime testing.

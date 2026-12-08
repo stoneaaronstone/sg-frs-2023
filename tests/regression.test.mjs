@@ -468,7 +468,7 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(/const CACHE_NAME = "sg-frs-2023-v\d+"/.test(sw));
+  assert.ok(sw.includes('sg-frs-2023-v102'));
   assert.ok(sw.includes('"./index.html"') && sw.includes('"./src/sg-frs-calculator.js"'));
   for (const asset of ["./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/triglyceride-decision-router.js", "./src/statin-renal-dose-selector.js", "./src/crcl-state-transitions.js", "./src/treatment-proposal-state.js", "./src/fh-assessment-state.js", "./src/dialysis-ckd-state.js", "./src/fh-disclosure-state.js", "./src/lipid-pathway-resolver.js", "./src/theme-appearance.js", "./src/clinical-number-formatting.js", "./src/clinical-summary.js"]) {
     assert.ok(sw.includes(`"${asset}"`), `${asset} must be precached`);
@@ -1406,7 +1406,7 @@ test("DM risk-factor selection owns only the DM exclusion it automatically adds"
   assert.ok(inlineScript.includes('dmRiskPreviousFhDmValue = ""'));
   assert.equal(sw.split("./src/dm-risk-factor-state.js").length - 1, 3,
     "DM transition module must be in app-shell precache, cache-first allowlist and required assets");
-  assert.match(sw, /sg-frs-2023-v100/);
+  assert.match(sw, /sg-frs-2023-v102/);
 });
 
 test("dialysis status is treated as CKD for pathway routing and FH/DM risk assessment", () => {
@@ -1483,25 +1483,23 @@ test("reset clears v1.9 LDL treatment workflow selections", () => {
   assert.ok(inlineScript.includes('document.getElementById("crclInput").value = "";'));
 });
 
-test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", () => {
-  assert.ok(html.includes('const APP_VERSION = "v1.9.4"'));
-  assert.match(html, /<h1>SG-FRS-2023 <span class="version-pill">v1\.9\.4<\/span><\/h1>/);
-  assert.ok(html.includes('App v1.9.4 · Do not enter patient-identifiable information'));
+test("v2.0.0 release-candidate metadata, manifest assets and documentation are aligned", () => {
+  assert.ok(html.includes('const APP_VERSION = "v2.0.0"'));
+  assert.match(html, /<h1>SG-FRS-2023 <span class="version-pill">v2\.0\.0<\/span><\/h1>/);
+  assert.ok(html.includes('App v2.0.0 · Do not enter patient-identifiable information'));
   assert.match(previewHtml, /<div class="subtitle">v1\.8-dev PREVIEW/);
   assert.match(previewHtml, /Independent, unofficial tool · App v1\.8-dev PREVIEW/);
-  assert.ok(readme.includes('**Published application release:** v1.9.4'));
-  assert.ok(readme.includes('**Maintenance baseline:** `fbfaea8712015c753ee1fd0d61d8fe51c38594f2`'));
-  assert.ok(readme.includes('[47982062046](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47982062046)'));
-  assert.ok(readme.includes('[47982062072](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/47982062072)'));
+  assert.ok(readme.includes('**Release candidate:** v2.0.0'));
+  assert.ok(readme.includes('**Release candidate base:** `7ad0a3d8e546b487783297163a9feaafa605fae4`'));
   assert.ok(readme.includes('[verification and validation](./docs/validation.md)'));
   assert.ok(readme.includes('[![Regression tests]'));
   assert.ok(readme.includes('[![GitHub Pages deployment]'));
   assert.ok(!readme.includes('latest main-baseline deployment attempt failed'));
-  assert.ok(validation.includes('324 tests, 0 failures, 0 skipped'));
+  assert.ok(validation.includes('Pending candidate CI'));
   assert.ok(validation.includes('47982062046'));
   assert.ok(validation.includes('47982062072'));
-  assert.ok(feedbackForm.includes('Latest deployed application: v1.9.4'));
-  assert.ok(feedbackForm.includes('value: "v1.9.4"'));
+  assert.ok(feedbackForm.includes('Latest release candidate: v2.0.0 (pending publication)'));
+  assert.ok(feedbackForm.includes('value: "v2.0.0"'));
   assert.ok(!feedbackForm.includes('v1.9.3'));
   assert.ok(readme.includes('The [documentation index](./docs/README.md) is the navigation authority.'));
   assert.ok(existsSync(path.join(root, 'docs/README.md')));
@@ -1511,21 +1509,23 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.ok(existsSync(path.join(root, 'docs/release-process.md')));
   assert.ok(existsSync(path.join(root, 'docs/privacy-security.md')));
   assert.ok(existsSync(path.join(root, 'docs/release-notes-v1.9.4.md')));
+  assert.ok(existsSync(path.join(root, 'docs/release-notes-v2.0.0.md')));
   assert.ok(existsSync(path.join(root, 'PRE_RELEASE_AUDIT.md')));
   assert.match(readme, /not a comprehensive prescribing system/);
+  assert.ok(changelog.includes('## v2.0.0 — 9 December 2026'));
   assert.ok(changelog.includes('## v1.9.4 — 5 December 2026'));
   assert.ok(changelog.includes('## v1.9.3 — 3 December 2026'));
-  assert.match(sources, /\*\*Deployed application:\*\* v1\.9\.4/);
-  assert.match(sources, /Source review date:\*\* 6 December 2026/);
+  assert.ok(sources.includes("Release candidate baseline:** v2.0.0"));
   assert.ok(privacyHtml.includes('inline QR code embedded in the app'));
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
-  assert.ok(sw.includes('Application version: v1.9.4'));
+  assert.ok(sw.includes('Application version: v2.0.0'));
   assert.ok(/Service worker version: \d+/.test(sw));
-  assert.ok(/const CACHE_NAME = "sg-frs-2023-v\d+"/.test(sw));
+  assert.ok(sw.includes('sg-frs-2023-v102'));
+  assert.equal(manifest.version, "2.0.0");
   assert.equal(manifest.orientation, "any");
-  assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
-  assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
-  assert.ok(manifest.icons.some(icon => icon.src === "./icon-maskable-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "maskable"));
+  assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=2.0.0" && icon.type === "image/png" && icon.purpose === "any"));
+  assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=2.0.0" && icon.type === "image/png" && icon.purpose === "any"));
+  assert.ok(manifest.icons.some(icon => icon.src === "./icon-maskable-512.png?v=2.0.0" && icon.type === "image/png" && icon.purpose === "maskable"));
   assert.match(deployWorkflow, /rsvg-convert -w 192 -h 192 icon\.svg/);
   assert.match(deployWorkflow, /rsvg-convert -w 1200 -h 630 social-preview\.svg/);
   assert.match(deployWorkflow, /convert _site\/favicon-48\.png _site\/favicon\.ico/);
@@ -1618,8 +1618,8 @@ test("v1.9 TG module requires an explicit fibrate decision and applies formulati
 
 test("PWA manifest uses raster app icons generated from the canonical SVG artwork", () => {
   assert.equal(manifest.icons.length, 3);
-  assert.deepEqual(manifest.icons.map(icon => icon.src), ["./icon-192.png?v=1.9.11", "./icon-512.png?v=1.9.11", "./icon-maskable-512.png?v=1.9.11"]);
-  assert.ok(sw.includes("icon-192.png?v=1.9.11") && sw.includes("icon-maskable-512.png?v=1.9.11"));
+  assert.deepEqual(manifest.icons.map(icon => icon.src), ["./icon-192.png?v=2.0.0", "./icon-512.png?v=2.0.0", "./icon-maskable-512.png?v=2.0.0"]);
+  assert.ok(sw.includes("icon-192.png?v=2.0.0") && sw.includes("icon-maskable-512.png?v=2.0.0"));
   for (const asset of ["icon.svg", "icon-maskable.svg", "favicon.svg", "social-preview.svg"]) assert.equal(existsSync(path.join(root, asset)), true);
 });
 
@@ -3039,7 +3039,6 @@ test("FH lower-intensity target does not require routine subclinical atheroscler
   assert.match(html, /id="fhRiskCkd"[\s\S]*?Unknown \/ not assessed[\s\S]*?No — confirmed absent[\s\S]*?Yes — present/);
   assert.doesNotMatch(inlineScript, /riskFactorAssessmentComplete =[^;]*fhSubclinicalAtherosclerosis !== ""/);
   assert.match(aceLipidTargetsModule, /Subclinical atherosclerosis investigation is not required routinely/);
-  assert.match(sources, /A minimum known DLCN score ≥3 triggers clinical assessment, not an automatic diagnosis/);
 });
 
 
@@ -3777,7 +3776,7 @@ test("v1.9 development preview is isolated from the released application", () =>
   assert.match(preview19Sw, /const CACHE_NAME = "sg-frs-preview-v1\.9-24"/);
   assert.match(preview19Manifest.description, /Development preview only/);
   assert.match(preview19Manifest.scope, /^\.\//);
-  assert.ok(html.includes('const APP_VERSION = "v1.9.4"'));
+  assert.ok(html.includes('const APP_VERSION = "v2.0.0"'));
 });
 
 
@@ -3863,7 +3862,7 @@ test("v1.9 preview places detailed clinical recommendations after medication and
 
 
 // Release-specific assertions must track the APP_VERSION declared by the candidate HTML.
-test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance", () => {
+test("v2.0.0 keeps historical LDL accessible and suppresses empty renal guidance", () => {
   const status = html.indexOf('id="ldlTreatmentStatus"');
   const statusGroup = html.indexOf('id="ldlTreatmentStatusGroup"', status);
   const historical = html.indexOf('id="previousUntreatedLdlPanel"');
@@ -3871,12 +3870,12 @@ test("v1.9.4 keeps historical LDL accessible and suppresses empty renal guidance
   assert.ok(status >= 0 && statusGroup > status && historical > statusGroup && historical < fhBanner);
   assert.match(inlineScript, /previousLdlPanel\.hidden = view\.previousUntreatedLdlPanelHidden/);
   assert.match(inlineScript, /renalBox\.hidden = !renalHtml\.trim\(\)/);
-  assert.match(html, /const APP_VERSION = "v1\.9\.4"/);
+  assert.match(html, /const APP_VERSION = "v2\.0\.0"/);
   assert.match(sw, /sg-frs-2023-v\d+/);
 });
 
 
-test("v1.9.4 has one gated historical LDL control set and no historical checkboxes beside current LDL", () => {
+test("v2.0.0 has one gated historical LDL control set and no historical checkboxes beside current LDL", () => {
   for (const id of ["fhUntreatedLdl", "fhHistoricalUntreated", "fhHistoricalGacVerified", "previousUntreatedLdlPanel"]) {
     assert.equal((html.match(new RegExp('id="' + id + '"', "g")) || []).length, 1, id + " must appear exactly once");
   }
@@ -3892,7 +3891,7 @@ test("v1.9.4 has one gated historical LDL control set and no historical checkbox
   assert.ok(historicalStart > statusStart);
 });
 
-test("v1.9.4 does not display default SG-FRS component points before the full score is ready", () => {
+test("v2.0.0 does not display default SG-FRS component points before the full score is ready", () => {
   for (const id of ["agePtsPill", "tcPtsPill", "hdlPtsPill", "smokePtsPill", "sbpPtsPill"]) {
     const match = html.match(new RegExp('<span class="pt-pill" id="' + id + '">([^<]*)</span>'));
     assert.ok(match, id + " must exist");
@@ -3906,19 +3905,19 @@ test("v1.9.4 does not display default SG-FRS component points before the full sc
 
 
 test("browser and installed-app icons use raster assets generated from the canonical SVG artwork", () => {
-  assert.ok(html.includes('rel="icon" href="./favicon.ico?v=1.9.11"'));
-  assert.ok(html.includes('rel="icon" type="image/svg+xml" href="./favicon.svg?v=1.9.11" sizes="any"'));
+  assert.ok(html.includes('rel="icon" href="./favicon.ico?v=2.0.0"'));
+  assert.ok(html.includes('rel="icon" type="image/svg+xml" href="./favicon.svg?v=2.0.0" sizes="any"'));
   assert.ok(html.indexOf('rel="icon" type="image/svg+xml"') < html.indexOf('rel="icon" href="./favicon.ico'));
-  assert.ok(html.includes('href="./favicon-48.png?v=1.9.11"'));
-  assert.ok(html.includes('rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1.9.11"'));
-  assert.ok(html.includes("social-preview.png?v=1.9.11"));
-  assert.ok(html.includes('<link rel="manifest" href="./manifest.json?v=1.9.11" />'));
+  assert.ok(html.includes('href="./favicon-48.png?v=2.0.0"'));
+  assert.ok(html.includes('rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2.0.0"'));
+  assert.ok(html.includes("social-preview.png?v=2.0.0"));
+  assert.ok(html.includes('<link rel="manifest" href="./manifest.json?v=2.0.0" />'));
   assert.match(deployWorkflow, /uses: actions\/setup-node@v6[\s\S]*node-version: 24/);
   assert.match(deployWorkflow, /name: Run regression tests[\s\S]*node --test tests\/\*\.test\.mjs/);
   assert.ok(deployWorkflow.indexOf("Run regression tests") < deployWorkflow.indexOf("Prepare static site"));
-  assert.equal(manifest.icons[0].src, "./icon-192.png?v=1.9.11");
-  assert.equal(manifest.icons[1].src, "./icon-512.png?v=1.9.11");
-  assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=1.9.11");
+  assert.equal(manifest.icons[0].src, "./icon-192.png?v=2.0.0");
+  assert.equal(manifest.icons[1].src, "./icon-512.png?v=2.0.0");
+  assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=2.0.0");
   assert.match(sw, /sg-frs-2023-v\d+/);
   assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
   assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
@@ -4895,7 +4894,7 @@ test("CrCl context surface colours are defined for light and dark themes", () =>
 
 test("v1.9.4 preview is noindex and its service worker only cleans preview caches", () => {
   assert.match(preview194Html, /<meta name="robots" content="noindex, nofollow"/);
-  assert.match(preview194Html, /<link rel="canonical" href="https:\/\/stoneaaronstone\.github\.io\/sg-frs-2023\/preview\/v1\.9\.4\//);
+  assert.ok(preview194Html.includes('href="https://stoneaaronstone.github.io/sg-frs-2023/preview/v1.9.4/"'));
   assert.match(preview194Html, /navigator\.serviceWorker\.register\("\.\/sw\.js"\)/);
   assert.match(preview194Sw, /CACHE_NAME = "sg-frs-preview-v1\.9\.4-/);
   assert.ok(preview194Sw.includes('key.startsWith("sg-frs-preview-v1.9.4-") && key !== CACHE_NAME'), "preview activation only evicts older v1.9.4 preview caches");

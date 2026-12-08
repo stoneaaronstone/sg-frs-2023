@@ -1,20 +1,33 @@
 # Software verification and validation record
 
-**Record ID:** VER-BASELINE-2026-12-08  
+**Record ID:** VER-CANDIDATE-2026-12-09  
 **Document version:** 1.1  
 **Record owner:** Project maintainer  
-**Verification date:** 8 December 2026  
-**Applicable maintenance baseline:** `fbfaea8712015c753ee1fd0d61d8fe51c38594f2`  
-**Published application release:** v1.9.4  
-**Record status:** current commit-specific automated evidence; clinical validation not established
+**Verification date:** 9 December 2026  
+**Release candidate base:** `7ad0a3d8e546b487783297163a9feaafa605fae4` (`main`)  
+**Release candidate:** v2.0.0 (pending maintainer approval, merge, tag and deployment)  
+**Record status:** candidate verification record; CI results pending; clinical validation not established
 
 ## 1. Purpose and scope
+
+The v2.0.0 candidate branch is `release/v2.0.0`, created from `main` commit `7ad0a3d8e546b487783297163a9feaafa605fae4`. The exact commit tested and associated workflow run IDs will be recorded once the consolidated candidate run completes.
+
+| Candidate check | Current evidence status |
+|---|---|
+| `node --test tests/*.test.mjs` | Pending consolidated candidate CI |
+| `node tests/header-layout.mjs` | Pending candidate CI |
+| `node tests/browser-smoke.mjs` | Pending candidate CI |
+| `node tests/accessibility-audit.mjs` | Pending candidate CI |
+| Markdown relative-link audit | **Passed: 0 broken relative links across 28 checked Markdown records** | Repository-tree/path audit on candidate branch |
+| Deployment | Not run; maintainer publication gate |
+
+Do not treat a pending check as a pass. The historical 8 December maintenance evidence below remains attributable only to its original commit.
 
 This record identifies the automated verification and deployment evidence associated with the named `main` commit. It supersedes earlier baseline summaries for current-maintenance status; historical failed and successful runs remain in GitHub Actions for auditability.
 
 This is a software verification record. It is not an independent clinical validation report, formal safety-case approval, regulatory assessment, usability acceptance report or certification.
 
-## 2. Exact-baseline evidence
+## 2. Historical 8 December maintenance baseline evidence (not v2.0.0 candidate evidence)
 
 | Verification activity | Result | Evidence |
 |---|---|---|
@@ -31,13 +44,13 @@ One optional service-worker artwork asset returned HTTP 503 during the regressio
 
 ## 3. Maintenance corrections represented in the baseline
 
-The current maintenance history includes, among other changes, the following focused corrections:
+The preceding maintenance history included, among other changes, the following focused corrections:
 
 - PR #132: validate measurement values in copied clinical summaries, distinguishing blank/sentinel, invalid/out-of-range and valid values.
 - PR #133: clear superseded proposed medication and dose outputs on lifestyle-led LDL pathways, including LDL-C-unavailable handling, while preserving the current recorded regimen.
 - PR #134: make exact age authoritative for SG-FRS age-band selection; manual band selection is available only when exact age is blank.
 
-These changes were merged before the named baseline. The published release tag remains v1.9.4; this maintenance baseline is not a new release tag. See the [changelog](../CHANGELOG.md) and individual pull requests for change history.
+These changes were merged before the named baseline. The previous published release tag remains unchanged; this maintenance baseline is not a new release tag. See the [changelog](../CHANGELOG.md) and individual pull requests for change history.
 
 ## 4. Verification architecture and interpretation
 
@@ -58,7 +71,7 @@ The project owner has previously reported exploratory testing on Android, iPadOS
 
 ## 6. Not established / outstanding assurance
 
-The current evidence does not establish:
+The historical maintenance evidence does not establish:
 
 - independent clinical validation or clinician sign-off;
 - independent pharmacist review of formulation-specific prescribing information;
@@ -93,7 +106,7 @@ Use the repository's GitHub Actions workflows for Chromium smoke, axe-core and d
 
 ## 9. Overall disposition
 
-**Engineering disposition:** the named maintenance baseline passed its recorded automated regression, Chromium smoke, configured axe-core scan and GitHub Pages deployment workflows.
+**Engineering disposition:** the historical 8 December maintenance baseline passed its recorded automated regression, Chromium smoke, configured axe-core scan and GitHub Pages deployment workflows. The v2.0.0 candidate disposition remains pending.
 
 **Clinical/regulatory disposition:** not established. Independent clinical and pharmacist review, formal risk acceptance and regulatory assessment remain outstanding.
 

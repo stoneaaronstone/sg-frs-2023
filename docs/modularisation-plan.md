@@ -1,5 +1,9 @@
 # Modularisation status and boundary
 
+**Release candidate baseline:** v2.0.0 (9 December 2026; pending publication)
+
+**Active module inventory:** 31 JavaScript modules under `src/`. The current composition boundary remains `index.html` for DOM access, event wiring and workflow orchestration.
+
 ## Decision
 
 The planned safe extraction work has reached its current practical boundary. Further splitting of `index.html` is not justified solely to reduce file length or function size.

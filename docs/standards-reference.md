@@ -2,7 +2,8 @@
 
 **Document version:** 1.0  
 **Document owner:** Project maintainer  
-**Last reviewed:** 7 December 2026  
+**Last reviewed:** 9 December 2026  
+**Application baseline:** v2.0.0 release candidate (9 December 2026; pending publication)  
 **Status:** reference register only; no conformity assessment performed
 
 ## 1. Purpose

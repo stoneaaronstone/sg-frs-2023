@@ -1,7 +1,7 @@
 # Privacy and security
 
 **Application:** SG-FRS-2023  
-**Published release:** v1.9.4  
+**Release candidate:** v2.0.0 (9 December 2026; pending publication)  
 **Public notice:** [privacy notice](https://stoneaaronstone.github.io/sg-frs-2023/privacy.html)
 
 ## Data flows

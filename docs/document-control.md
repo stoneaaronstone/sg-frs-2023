@@ -3,9 +3,9 @@
 **Document ID:** GOV-DOC-001  
 **Document version:** 1.1  
 **Document owner:** Project maintainer  
-**Last reviewed:** 8 December 2026  
-**Applicable maintenance baseline:** `fbfaea8712015c753ee1fd0d61d8fe51c38594f2`  
-**Published application release:** v1.9.4  
+**Last reviewed:** 9 December 2026  
+**Release candidate base:** `7ad0a3d8e546b487783297163a9feaafa605fae4` (`main`, 9 December 2026)  
+**Release candidate:** v2.0.0 (9 December 2026; pending publication)  
 **Status:** current maintainer-controlled framework; not independently approved
 
 ## 1. Purpose and governing principles
@@ -117,7 +117,11 @@ Review affected records when:
 
 At minimum, perform a baseline reconciliation before each release and after a material maintenance programme.
 
-## 9. Current governance limitations
+## 9. v2.0.0 candidate document baseline
+
+The v2.0.0 release candidate is prepared from `main` on 9 December 2026. Candidate-specific claims must identify the exact candidate commit and completed verification runs. Until maintainer approval, PR merge, tag creation and deployment, the release remains a candidate and must not be described as published. The documentation set is synchronized as a proposed baseline; individual records remain subject to review and retain their stated provisional/current limitations.
+
+## 10. Current governance limitations
 
 This is an independently maintained personal development project that has been used for informal testing with a small trusted clinician group. The repository does not establish an independently approved quality-management system, formal safety-case approval, independent clinical or pharmacist sign-off, HSA classification determination, penetration-test certification or WCAG conformance certification. These remain not established unless separately assessed and evidenced.
 
