@@ -4776,21 +4776,42 @@ test("lifestyle-led LDL pathways clear stale proposed statin and dose without ch
     ldlDecisionPill: { textContent: "" },
     currentTherapyCard: { hidden: false },
     treatmentOptionsCard: { hidden: false },
-    treatmentStrategyOutput: { innerHTML: "" }
+    treatmentStrategyOutput: { innerHTML: "" },
+    treatmentMedication: { value: "rosuvastatin" },
+    treatmentDose: { value: "20 mg once daily" },
+    treatmentDoseCard: { hidden: false },
+    rosuAsianCaution: { hidden: false, innerHTML: "stale caution" },
+    selectedTreatmentSummary: { hidden: false },
+    selectedTreatmentSummaryText: { textContent: "Rosuvastatin 20 mg once daily" },
+    currentStatin: { value: "atorvastatin" },
+    currentStatinDose: { value: "40 mg once daily" },
+    currentEzetimibe: { checked: true }
   };
-  let clears = 0;
   const { functions } = loadFunctions(["updateLdlTreatmentDecision"], {
     document: { getElementById: id => elements[id] || null },
     ldlTreatmentStatus: "untreated",
-    clearSupersededTreatmentProposal: () => { clears += 1; }
+    updateTreatmentControls: () => {}
   });
 
   functions.updateLdlTreatmentDecision(4.5, 3.4, "SG-FRS <5%", false, "Lifestyle");
-  assert.equal(clears, 1);
+  assert.equal(elements.treatmentMedication.value, "");
+  assert.equal(elements.treatmentDose.value, "");
+  assert.equal(elements.treatmentDoseCard.hidden, true);
+  assert.equal(elements.rosuAsianCaution.hidden, true);
+  assert.equal(elements.selectedTreatmentSummary.hidden, true);
   assert.match(elements.treatmentStrategyOutput.innerHTML, /Lifestyle and review/);
+  assert.equal(elements.currentStatin.value, "atorvastatin");
+  assert.equal(elements.currentStatinDose.value, "40 mg once daily");
+  assert.equal(elements.currentEzetimibe.checked, true);
 
+  elements.treatmentMedication.value = "rosuvastatin";
+  elements.treatmentDose.value = "20 mg once daily";
+  elements.treatmentDoseCard.hidden = false;
+  elements.selectedTreatmentSummary.hidden = false;
   functions.updateLdlTreatmentDecision(null, 3.4, "SG-FRS <5%", false, "Lifestyle");
-  assert.equal(clears, 2, "proposal is cleared even while LDL-C is unavailable");
+  assert.equal(elements.treatmentMedication.value, "");
+  assert.equal(elements.treatmentDose.value, "");
+  assert.equal(elements.treatmentDoseCard.hidden, true, "proposal is cleared even while LDL-C is unavailable");
 });
 
 test("text-link buttons have authored styling and BP select has one associated label", () => {
