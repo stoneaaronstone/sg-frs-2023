@@ -3088,8 +3088,13 @@ html[data-theme="dark"] .install-card .install-instructions {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+.section-guide-close {
   width: 32px;
   height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  flex: 0 0 32px;
+  box-sizing: border-box;
   margin: 0 0 8px 0;
   padding: 0;
   border: 1px solid var(--border);
