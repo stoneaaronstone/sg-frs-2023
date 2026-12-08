@@ -4510,3 +4510,60 @@ header > .header-actions .btn-sm {
     gap: 18px !important;
   }
 }
+
+
+/* Optical alignment and tighter use of the CAD summary card. */
+@media (min-width: 768px) {
+  /* The current header has more visual weight above the row than below it.
+     Shift the complete title/actions + risk row down to optical centre. */
+  header .header-top {
+    position: relative !important;
+    top: 10px !important;
+  }
+  /* Bring LDL target and pathway closer to the risk result, then give the
+     target and status badge balanced room instead of leaving a wide gutter. */
+  header .summary-card {
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.18fr) !important;
+    gap: 10px !important;
+    align-items: center !important;
+  }
+  header .summary-side {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr) !important;
+    align-items: center !important;
+    justify-content: stretch !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+  header .summary-target {
+    width: 100% !important;
+    min-width: 0 !important;
+    text-align: left !important;
+  }
+  header .summary-target-value {
+    font-size: clamp(1.05rem, 1.25vw, 1.3rem) !important;
+    overflow-wrap: normal !important;
+  }
+  header .summary-pathway {
+    font-size: .84rem !important;
+  }
+  header .summary-side #tierBadge {
+    width: 100% !important;
+    max-width: none !important;
+    justify-self: stretch !important;
+    box-sizing: border-box !important;
+    padding: 10px 12px !important;
+    font-size: .86rem !important;
+    line-height: 1.25 !important;
+  }
+}
+@media (min-width: 1200px) {
+  header .summary-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) !important;
+    gap: 8px !important;
+  }
+  header .summary-side {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr) !important;
+    gap: 12px !important;
+  }
+}
