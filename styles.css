@@ -4366,3 +4366,106 @@ html[data-theme="dark"] header .header-brand-row .subtitle {
 html[data-theme="light"] header .header-brand-row .subtitle {
   color: #e2e8f0 !important;
 }
+
+
+/* Android header refinement: keep the complete identity on one line and
+   reserve the second line for quiet connection metadata. */
+header .header-brand-row {
+  flex-wrap: nowrap !important;
+  align-items: baseline !important;
+  gap: 4px 8px !important;
+}
+header .header-brand-row h1 {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+header .header-brand-row .subtitle {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  font-size: .78rem !important;
+}
+header .header-brand > #swStatus {
+  justify-content: flex-end !important;
+}
+@media (max-width: 600px) {
+  header .header-brand-row {
+    flex-wrap: nowrap !important;
+    align-items: baseline !important;
+    gap: 4px 7px !important;
+  }
+  header .header-brand-row h1 {
+    font-size: clamp(.94rem, 4.35vw, 1.08rem) !important;
+    letter-spacing: -.025em !important;
+  }
+  header .header-brand-row .subtitle {
+    flex: 1 1 auto !important;
+    font-size: clamp(.60rem, 2.65vw, .69rem) !important;
+    line-height: 1.1 !important;
+    letter-spacing: -.015em !important;
+  }
+  header .header-brand > #swStatus {
+    justify-content: flex-end !important;
+    margin-top: 4px !important;
+  }
+}
+@media (max-width: 360px) {
+  header .header-brand-row { gap: 3px 5px !important; }
+  header .header-brand-row h1 { font-size: .90rem !important; }
+  header .header-brand-row .subtitle { font-size: .56rem !important; }
+}
+
+/* Replace the hard rectangular sticky-header edge with a soft, fading lift.
+   No border or box-shadow stripe: a blurred gradient dissipates into the page. */
+html[data-theme="dark"] header {
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] header::after {
+  content: "" !important;
+  position: absolute !important;
+  z-index: -1 !important;
+  left: -3% !important;
+  right: -3% !important;
+  bottom: -25px !important;
+  height: 30px !important;
+  pointer-events: none !important;
+  background: linear-gradient(
+    to bottom,
+    rgba(20, 48, 43, .42) 0%,
+    rgba(12, 28, 26, .23) 28%,
+    rgba(5, 13, 13, .09) 62%,
+    rgba(0, 0, 0, 0) 100%
+  ) !important;
+  filter: blur(7px) !important;
+  opacity: .8 !important;
+}
+html[data-theme="light"] header {
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+  position: sticky !important;
+  isolation: isolate !important;
+}
+html[data-theme="light"] header::after {
+  content: "" !important;
+  position: absolute !important;
+  z-index: -1 !important;
+  left: -3% !important;
+  right: -3% !important;
+  bottom: -22px !important;
+  height: 27px !important;
+  pointer-events: none !important;
+  background: linear-gradient(
+    to bottom,
+    rgba(30, 55, 75, .13) 0%,
+    rgba(30, 55, 75, .065) 42%,
+    rgba(30, 55, 75, 0) 100%
+  ) !important;
+  filter: blur(8px) !important;
+  opacity: .72 !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  header::after { transition: opacity .28s ease, filter .28s ease; }
+}
