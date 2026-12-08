@@ -91,6 +91,60 @@ async function verifySectionGuideCloseContrast(page, theme) {
   }
 }
 
+async function verifySegmentedControlsContrast(page, theme, state) {
+  // Exercise the rendered selected/unselected CSS states across every visible
+  // segmented group, without changing clinical input values or app state.
+  await page.evaluate((selectedState) => {
+    document.querySelectorAll(".seg-group").forEach((group) => {
+      const visibleButtons = [...group.querySelectorAll(".seg-btn")]
+        .filter((button) => button.getClientRects().length > 0 && !button.disabled);
+      visibleButtons.forEach((button, index) => {
+        const selected = selectedState === "selected" && index === 0;
+        button.classList.toggle("active", selected);
+        button.setAttribute("aria-pressed", String(selected));
+      });
+    });
+  }, state);
+
+  const rendered = await page.locator(".seg-group .seg-btn").evaluateAll((buttons) =>
+    buttons.filter((button) => button.getClientRects().length > 0).map((button) => {
+      const style = getComputedStyle(button);
+      return {
+        id: button.closest(".seg-group")?.id || "unnamed segmented group",
+        value: button.dataset.val || button.textContent.trim(),
+        active: button.classList.contains("active"),
+        color: style.color,
+        background: style.backgroundColor
+      };
+    })
+  );
+
+  assert.ok(rendered.length > 0, theme + " " + state + ": visible segmented controls should exist");
+  for (const button of rendered) {
+    const alpha = button.background.match(/^rgba\\([^,]+,[^,]+,[^,]+,\\s*([^)]+)\\)$/i);
+    assert.ok(button.background !== "transparent" && (!alpha || Number(alpha[1]) === 1),
+      theme + " " + state + " " + button.id + "[" + button.value + "] must have an opaque background; got " + button.background);
+    assertContrast(button.color, button.background,
+      theme + " " + state + " " + button.id + "[" + button.value + "]");
+  }
+
+  const axe = await new AxeBuilder({ page })
+    .include(".seg-group")
+    .withRules(["color-contrast"])
+    .analyze();
+  const violations = axe.violations.filter((violation) => violation.id === "color-contrast");
+  console.log(JSON.stringify({
+    scenario: theme + " segmented controls " + state,
+    visibleButtons: rendered.length,
+    colorContrastViolations: violations.map((violation) => ({
+      impact: violation.impact,
+      nodes: violation.nodes.map((node) => ({ target: node.target, summary: node.failureSummary }))
+    }))
+  }, null, 2));
+  assert.equal(violations.length, 0,
+    theme + " " + state + ": axe color-contrast must report zero segmented-control violations");
+}
+
 async function scan(page, label) {
   const result = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
@@ -161,6 +215,25 @@ try {
 
   await page.evaluate(() => {
     document.querySelectorAll("details.section-guide").forEach((details) => { details.open = false; });
+    document.documentElement.dataset.theme = "light";
+  });
+  await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+
+  // Check all visible segmented groups in both themes, with every control
+  // unselected and then with one selected choice per group.
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate((value) => { document.documentElement.dataset.theme = value; }, theme);
+    await page.waitForFunction((value) => document.documentElement.dataset.theme === value, theme);
+    await page.waitForTimeout(200);
+    await verifySegmentedControlsContrast(page, theme, "unselected");
+    await verifySegmentedControlsContrast(page, theme, "selected");
+  }
+  // Restore the original unselected presentation before the remaining audits.
+  await page.evaluate(() => {
+    document.querySelectorAll(".seg-group .seg-btn").forEach((button) => {
+      button.classList.remove("active");
+      button.setAttribute("aria-pressed", "false");
+    });
     document.documentElement.dataset.theme = "light";
   });
   await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
