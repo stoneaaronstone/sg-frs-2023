@@ -35,6 +35,7 @@
       Number.isInteger(exactCurrentAge) && exactCurrentAge > 40;
 
     return Object.freeze({
+      sgFrsNotApplicable: Boolean(sgFrsNotApplicable),
       riskJumpHidden: Boolean(sgFrsNotApplicable),
       enhancersJumpHidden: Boolean(sgFrsNotApplicable || !riskEnhancersNeeded),
       partABannerHidden: Boolean(sgFrsNotApplicable),
