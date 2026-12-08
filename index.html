@@ -1572,14 +1572,22 @@
     // Keep that parent mounted and expanded after clinical confirmation; hiding
     // the screening card here also hides the required FH management fields.
     const fhOutcomeForTargets = document.getElementById("fhAssessmentStatus")?.value || "pending";
-    const riskAssessmentForDisclosure = calculateSgFrsAssessment(state, SG_FRS_2023_DATA);
+    // High-risk pathways do not use the general-population SG-FRS model.
+    // Do not evaluate it on excluded pathways, and tolerate isolated test/embedding
+    // contexts where the optional scoring data has not been loaded.
+    const riskAssessmentForDisclosure = sgFrsNotApplicable
+      ? null
+      : (typeof SG_FRS_2023_DATA !== "undefined"
+        && typeof calculateSgFrsAssessment === "function"
+        ? calculateSgFrsAssessment(state, SG_FRS_2023_DATA)
+        : null);
     // ACE Box A risk enhancers help refine decisions when statin initiation is
     // uncertain at borderline (5–<10%) or intermediate (10–20%) SG-FRS risk.
     // Do not surface this assessment for incomplete scores or other pathways.
     const riskEnhancersNeeded = Boolean(
       !sgFrsNotApplicable
-      && riskAssessmentForDisclosure.scoreReady
-      && Number.isFinite(riskAssessmentForDisclosure.numericRisk)
+      && riskAssessmentForDisclosure?.scoreReady
+      && Number.isFinite(riskAssessmentForDisclosure?.numericRisk)
       && riskAssessmentForDisclosure.numericRisk >= 5
       && riskAssessmentForDisclosure.numericRisk <= 20
     );
