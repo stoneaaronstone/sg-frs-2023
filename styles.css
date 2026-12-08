@@ -3812,7 +3812,7 @@ header > .header-top {
 header .header-brand, header .header-controls, header > .summary-card, header .header-meta-row {
   min-width: 0; max-width: 100%;
 }
-header .header-brand { order: 1; }
+
 header .header-brand-row {
   display: flex; align-items: baseline; flex-wrap: nowrap;
   gap: 4px 8px; min-width: 0;
