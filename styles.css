@@ -1404,9 +1404,9 @@ html[data-theme="dark"] {
   --muted: #a4b4c5;
   --border: #35495f;
   --low: #08745f;
-  --borderline: #e5ad54;
-  --intermediate: #f09a55;
-  --high: #f07886;
+  --borderline: #92400e;
+  --intermediate: #9a3412;
+  --high: #991b1b;
   --warn-bg: #352b1b;
   --warn-border: #b98535;
   --danger-bg: #3b2029;
