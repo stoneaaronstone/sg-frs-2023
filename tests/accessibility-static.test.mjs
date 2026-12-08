@@ -116,3 +116,13 @@ test("version badge has a polished theme-aware accent and closing panels share a
   assert.match(stylesheet, /\.app-footer\s*\{[^}]*max-width:\s*612px/);
   assert.match(stylesheet, /\.app-footer\s*\{[^}]*margin:\s*8px auto 24px/);
 });
+
+
+test("wide-screen layout uses the viewport and preserves calculator header hierarchy", () => {
+  assert.match(stylesheet, /@media \(min-width: 768px\)[\s\S]*?width: min\(1480px, calc\(100% - 64px\)\)/);
+  assert.match(stylesheet, /\.part-a-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)/);
+  const header = html.slice(html.indexOf("<header>"), html.indexOf("</header>"));
+  assert.match(header, /<span class="subtitle">Cardiovascular Risk Calculator<\/span>\s*<div id="swStatus"/);
+  assert.match(header, /<div class="summary-card"[\s\S]*?<\/div>\s*<div class="header-actions" aria-label="Calculator actions">/);
+  assert.match(stylesheet, /grid-template-columns: minmax\(0, 1\.45fr\) minmax\(300px, 1fr\)/);
+});
