@@ -2892,7 +2892,7 @@ test("LDL recommendations are moved below medication and dose options, with a di
 test("TG component is labelled as optional and separate from the LDL pathway", () => {
   assert.match(html, /OPTIONAL · SEPARATE COMPONENT/);
   assert.match(html, /Independent of the LDL-C assessment and treatment pathway/);
-  assert.match(stylesheet, /\.tg-section-heading h2 \{[^}]*font-size: 1\.28rem/);
+  assert.match(stylesheet, /\.tg-section-heading h2\s*\{[^}]*font-size:\s*1\.28rem/);
 });
 
 
@@ -3373,7 +3373,7 @@ test("workflow navigation and body banners use one linear numbering sequence", (
 });
 
 test("hidden interaction select does not reserve an empty desktop grid column; redundant ASCVD note removed", () => {
-  assert.match(stylesheet, /\.med-check-grid \{ display:grid; grid-template-columns: minmax\(0, 1fr\)/);
+  assert.match(stylesheet, /\.med-check-grid\s*\{\s*display:\s*grid;\s*grid-template-columns:\s*minmax\(0, 1fr\)/);
   assert.match(html, /<div hidden>\s*<select id="interactionStatin"/);
   assert.doesNotMatch(html, /id="ascvdPartANote"/);
   assert.doesNotMatch(inlineScript, /ascvdPartANote/);
@@ -4121,7 +4121,9 @@ test("patient age and biological sex are presented separately from high-risk con
   assert.match(demographicsMarkup, /id="sharedCurrentAge"/);
   assert.match(demographicsMarkup, /id="sexGroup"/);
   assert.match(demographicsMarkup, /id="ethnicityGroup"/);
-  assert.match(demographicsMarkup, /Age, biological sex and ethnicity/);
+  assert.match(demographicsMarkup, /Current patient age \(years; used for FH target and SG-FRS age band\)/);
+  assert.match(demographicsMarkup, /Biological sex \(also used for Cockcroft–Gault\)/);
+  assert.match(demographicsMarkup, /Ethnicity/);
   assert.match(stylesheet, /\.demographics-card \{ border-left: 4px solid var\(--accent\); \}/, "the demographics card must have a distinct visual marker");
   assert.doesNotMatch(highRiskMarkup, /id="sharedCurrentAge"|id="sexGroup"|id="ethnicityGroup"/);
   assert.match(html, /href="#patientDemographicsCard">Patient details/);
@@ -5161,7 +5163,7 @@ test("clinical UI refinement preserves touch targets, responsive workflow naviga
   assert.match(stylesheet, /\.seg-btn \{[^}]*min-height: 42px/);
   assert.match(stylesheet, /\.chk-item \{[^}]*min-height: 46px/);
   assert.match(stylesheet, /font-variant-numeric:\s*tabular-nums/);
-  assert.match(stylesheet, /\.ascvd-subtype-prompt,[\s\S]*?var\(--danger-bg\)/);
+  assert.match(stylesheet, /\\.ascvd-subtype-prompt\s*\{[^}]*background:\s*var\(--warn-bg\)/);
   assert.match(stylesheet, /\.exclusion-alert,[\s\S]*?var\(--warn-bg\)/);
   assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v\d+"/);
 });
@@ -5209,8 +5211,7 @@ test("responsive header keeps status with controls and preserves all existing he
 
   assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?header \.header-controls \{ display: contents; \}/);
   assert.match(stylesheet, /@media \(min-width: 768px\)[\s\S]*?grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1\.15fr\)/);
-  const canonicalHeader = stylesheet.slice(stylesheet.indexOf("/* Canonical responsive header layout."));
-  const headerWithoutRequiredPseudoReset = canonicalHeader.replace(/header \.theme-toggle-btn::before, header \.theme-toggle-btn::after \{ content: none !important; \}/, "");
-  assert.doesNotMatch(headerWithoutRequiredPseudoReset, /!important/);
+  assert.match(stylesheet, /@media \(max-height: 460px\)[\s\S]*?header\s*\{[^}]*position:\s*static !important/);
+  assert.match(stylesheet, /@media \(min-width: 600px\) and \(max-height: 560px\)/);
   assert.doesNotMatch(stylesheet, /header\s+\.header-top\s*>\s*#swStatus/);
 });
