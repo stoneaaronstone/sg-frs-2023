@@ -1112,7 +1112,7 @@ test("FH-specific cardiovascular risk assessment is disclosed only for the FH pa
   const fhRiskAssessmentStart = html.indexOf('id="fhRiskAssessment"');
   assert.ok(fhOutcomeStart < fhRiskAssessmentStart,
     "FH risk-factor assessment must follow the clinician's FH conclusion immediately in the same workflow");
-  const ids = ["partABanner", "partAGrid", "ascvdPartANote", "enhancersCard", "fhBody", "fhToggleBtn", "fhRiskAssessment", "fhAssessmentStatus", "ckdDialysis", "ldlInput", "fhUntreatedLdl", "severeLdlCard", "fhScreenBanner", "workflowFhJump"];
+  const ids = ["partABanner", "partAGrid", "ascvdPartANote", "enhancersCard", "enhancersBanner", "workflowRiskJump", "fhBody", "fhToggleBtn", "fhRiskAssessment", "fhAssessmentStatus", "ckdDialysis", "ldlInput", "fhUntreatedLdl", "severeLdlCard", "fhScreenBanner", "workflowFhJump"];
   const elements = Object.fromEntries(ids.map((id) => [id, {
     hidden: false, inert: false, checked: false, value: "", innerHTML: "", textContent: "",
     setAttribute() {}
@@ -1125,6 +1125,7 @@ test("FH-specific cardiovascular risk assessment is disclosed only for the FH pa
     document: { getElementById: (id) => elements[id] },
     deriveProbableOrDefiniteFH: () => false,
     deriveDlcNTriggeredFH: () => false,
+    SG_FRS_2023_DATA: calculatorContext.SGFRSCalculator.data,
     calculateSgFrsAssessment: () => ({ scoreReady: false, numericRisk: null })
   };
   const { functions } = loadFunctions([
@@ -1167,6 +1168,23 @@ test("FH-specific cardiovascular risk assessment is disclosed only for the FH pa
   functions.updateProgressiveDisclosure(true);
   assert.equal(elements.fhRiskAssessment.hidden, true, "hide when ASCVD takes precedence over the FH target pathway");
   assert.equal(functions.isSgFrsNotApplicable(true), true, "ASCVD remains an SG-FRS exclusion");
+
+  for (const [label, exclusion] of [
+    ["Established ASCVD", "ascvd"],
+    ["Clinician-confirmed FH", "fh"],
+    ["Diabetes", "dm"],
+    ["CKD", "ckd"]
+  ]) {
+    for (const key of ["ascvd", "fh", "dm", "ckd"]) globals.state.excl[key] = false;
+    globals.state.excl[exclusion] = true;
+    const previousCalculator = globals.calculateSgFrsAssessment;
+    globals.calculateSgFrsAssessment = () => { throw new Error("SG-FRS must not run for " + label); };
+    functions.updateProgressiveDisclosure(false);
+    for (const id of ["partABanner", "partAGrid", "enhancersBanner", "enhancersCard", "workflowRiskJump"]) {
+      assert.equal(elements[id].hidden, true, label + " must hide #" + id);
+    }
+    globals.calculateSgFrsAssessment = previousCalculator;
+  }
 });
 
 test("LDL input uses strict numeric parsing and rejects trailing non-numeric characters", () => {
