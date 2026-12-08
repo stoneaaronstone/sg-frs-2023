@@ -48,28 +48,8 @@ try {
   await page.locator("#themeToggleBtn").click();
   await page.locator("#themeToggleBtn").click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
-  console.log("SEGMENT STYLE DIAGNOSTICS", JSON.stringify(await page.evaluate(() => {
-    const rules = [];
-    const walk = (list, context = []) => Array.from(list || []).forEach((rule) => {
-      if (rule.selectorText && rule.selectorText.includes(".seg-btn")) rules.push({ selector: rule.selectorText, style: rule.style.cssText, context });
-      if (rule.cssRules && rule.cssRules.length) walk(rule.cssRules, [...context, rule.conditionText || rule.name || rule.cssText.slice(0, 80)]);
-    });
-    const sheets = Array.from(document.styleSheets).map((sheet) => {
-      try { walk(sheet.cssRules); return { href: sheet.href, media: sheet.media.mediaText, rules: sheet.cssRules.length }; }
-      catch (_) { return { href: sheet.href, error: "inaccessible" }; }
-    });
-    return {
-      theme: document.documentElement.dataset.theme,
-      rootSurface: getComputedStyle(document.documentElement).getPropertyValue("--surface"),
-      rootAccent: getComputedStyle(document.documentElement).getPropertyValue("--accent"),
-      sheets,
-      rules,
-      buttons: Array.from(document.querySelectorAll("#sexGroup .seg-btn")).map((el) => {
-        const style = getComputedStyle(el);
-        return { disabled: el.disabled, parentClass: el.parentElement.className, matchesDarkSelector: el.matches('html[data-theme="dark"] .seg-group .seg-btn'), color: style.color, background: style.backgroundColor, opacity: style.opacity, appearance: style.appearance };
-      })
-    };
-  })));
+  // Let the theme and segmented-control color transitions settle before contrast analysis.
+  await page.waitForTimeout(200);
   await scan(page, "dark theme initial application");
   const tierBadge = page.locator("#tierBadge");
   for (const tier of ["badge-low", "badge-borderline", "badge-intermediate", "badge-high"]) {
