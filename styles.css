@@ -5942,37 +5942,28 @@ html[data-theme="light"] header h1 .version-pill{
   }
 }
 
-/* Desktop only: put the connection / offline-ready chips beneath the action buttons.
-   The mobile header layout is deliberately unchanged. */
+/* Desktop only: status is moved directly after the action controls by the
+   small header-layout handler. Mobile keeps the original subtitle-row markup. */
 @media (min-width: 900px) {
   header .header-top {
     display: flex !important;
-    flex-direction: row !important;
     flex-wrap: wrap !important;
     justify-content: flex-start !important;
     align-items: flex-start !important;
   }
-  header .header-brand,
-  header .header-meta-row {
-    display: contents !important;
-  }
-  header .header-brand-row {
-    order: 1 !important;
-    flex: 0 0 100% !important;
-    width: 100% !important;
-  }
-  header .header-meta-row .subtitle {
-    order: 2 !important;
+  header .header-brand {
     flex: 0 0 100% !important;
     width: 100% !important;
   }
   header .header-actions {
-    order: 3 !important;
-    flex: 0 0 auto !important;
+    order: 2 !important;
+    align-self: flex-start !important;
+    justify-content: flex-start !important;
+    width: auto !important;
     margin: 6px 0 0 !important;
   }
   header #swStatus {
-    order: 4 !important;
+    order: 3 !important;
     flex: 0 0 100% !important;
     width: 100% !important;
     justify-content: flex-start !important;
