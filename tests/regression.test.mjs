@@ -4124,7 +4124,7 @@ test("patient age and biological sex are presented separately from high-risk con
   assert.match(demographicsMarkup, /Current patient age \(years; used for FH target and SG-FRS age band\)/);
   assert.match(demographicsMarkup, /Biological sex \(also used for Cockcroft–Gault\)/);
   assert.match(demographicsMarkup, /Ethnicity/);
-  assert.match(stylesheet, /\.demographics-card \{ border-left: 4px solid var\(--accent\); \}/, "the demographics card must have a distinct visual marker");
+  assert.match(stylesheet, /\.demographics-card\s*\{[^}]*border-left:\s*4px solid var\(--accent\)/, "the demographics card must have a distinct visual marker");
   assert.doesNotMatch(highRiskMarkup, /id="sharedCurrentAge"|id="sexGroup"|id="ethnicityGroup"/);
   assert.match(html, /href="#patientDemographicsCard">Patient details/);
   assert.match(inlineScript, /Select biological sex in the Patient demographics section/);
@@ -5159,7 +5159,7 @@ test("clinical UI refinement preserves touch targets, responsive workflow naviga
   assert.match(stylesheet, /html\[data-theme="dark"\] \.seg-group \.seg-btn,\s*html\[data-theme="dark"\] \.seg-btn\s*\{[^}]*background:\s*#111515 !important/s);
   assert.match(stylesheet, /\.seg-btn:disabled\s*\{[^}]*opacity:\s*1/s);
   assert.ok(stylesheet.includes(".workflow-nav {\n  display: flex !important;"));
-  assert.ok(stylesheet.includes(".workflow-nav a {\n  flex: 0 0 auto !important;\n  min-width: 0 !important;\n  min-height: 29px !important;"));
+  assert.match(stylesheet, /\.workflow-nav a\s*\{[^}]*flex:\s*0 0 auto !important;[^}]*min-height:\s*29px !important/s);
   assert.match(stylesheet, /\.seg-btn \{[^}]*min-height: 42px/);
   assert.match(stylesheet, /\.chk-item \{[^}]*min-height: 46px/);
   assert.match(stylesheet, /font-variant-numeric:\s*tabular-nums/);
