@@ -96,3 +96,9 @@ test("responsive layout keeps guidance full-width, controls uniform, and referen
   assert.match(stylesheet, /#referenceNotes\s*\{[^}]*max-width:\s*680px/);
   assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?\.part-a-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/);
 });
+
+test("sticky header uses opaque theme surfaces and no obsolete header layout selectors", () => {
+  assert.match(stylesheet, /header\\s*\\{[^}]*background-color:\\s*var\\(--primary\\)\\s*!important;[^}]*background-image:\\s*none\\s*!important;/);
+  assert.match(stylesheet, /html\\[data-theme="dark"\\] header\\s*\\{[^}]*background-color:\\s*#000000\\s*!important;[^}]*background-image:\\s*linear-gradient\\(112deg, #000000 0%, #020807 52%, #07050c 100%\\)\\s*!important;/);
+  assert.doesNotMatch(stylesheet, /header-subtitle-row|header-brand-row\\s+#swStatus|header-brand-row\\s+\\.subtitle|header-brand\\s*>\\s*#swStatus/);
+});
