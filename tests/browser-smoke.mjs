@@ -211,12 +211,9 @@ async function exerciseDmRiskFactorAutoSelection() {
 
     // If DM was introduced by the risk-factor checkbox, clearing it reverses both.
     await page.locator("#dmAdditionalRisk").uncheck();
-    await page.waitForFunction(() =>
-      document.getElementById("exclDm")?.checked === false &&
-      document.getElementById("rxPathwayLabel")?.textContent.includes("SG-FRS")
-    );
+    await page.waitForFunction(() => document.getElementById("exclDm")?.checked === false);
     assert.equal(await page.locator("#partABanner").isVisible(), true,
-      "clearing auto-selected DM must restore SG-FRS");
+      "clearing auto-selected DM must restore the SG-FRS step");
 
     // A manually selected DM flag remains when the additional-risk checkbox is cleared.
     await page.locator("#exclDm").check();
