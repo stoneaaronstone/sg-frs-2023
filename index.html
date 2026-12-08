@@ -410,10 +410,10 @@
     </div>
     <details class="enhancers-disclosure">
       <summary>
-        <span>Assess risk enhancers</span>
-        <span class="enhancers-summary-hint">Expand when relevant</span>
+        <span>Consider risk enhancers</span>
+        <span class="enhancers-summary-hint">Borderline / intermediate risk</span>
       </summary>
-      <p class="enhancers-helper">Record applicable features when individualising the assessment. An unselected item should not be interpreted as absent unless it has been assessed.</p>
+      <p class="enhancers-helper">ACE advises considering these features when the decision to start a statin is uncertain in borderline or intermediate risk. An unselected item is not evidence that it is absent.</p>
       <div class="screen-grid">
         <label class="chk-item"><input type="checkbox" class="enh-chk" value="Family history of premature ASCVD" /><span>Family history of premature ASCVD</span></label>
         <label class="chk-item"><input type="checkbox" class="enh-chk" value="Chronic inflammatory/autoimmune disorder (RA, SLE, HIV)" /><span>Autoimmune / inflammatory (RA, SLE, HIV)</span></label>
@@ -1565,8 +1565,20 @@
     // Keep that parent mounted and expanded after clinical confirmation; hiding
     // the screening card here also hides the required FH management fields.
     const fhOutcomeForTargets = document.getElementById("fhAssessmentStatus")?.value || "pending";
+    const riskAssessmentForDisclosure = calculateSgFrsAssessment(state, SG_FRS_2023_DATA);
+    // ACE Box A risk enhancers help refine decisions when statin initiation is
+    // uncertain at borderline (5–<10%) or intermediate (10–20%) SG-FRS risk.
+    // Do not surface this assessment for incomplete scores or other pathways.
+    const riskEnhancersNeeded = Boolean(
+      !sgFrsNotApplicable
+      && riskAssessmentForDisclosure.scoreReady
+      && Number.isFinite(riskAssessmentForDisclosure.numericRisk)
+      && riskAssessmentForDisclosure.numericRisk >= 5
+      && riskAssessmentForDisclosure.numericRisk <= 20
+    );
     const disclosure = ProgressiveDisclosureViewModel.resolve({
       sgFrsNotApplicable,
+      riskEnhancersNeeded,
       clinicianConfirmedFH: Boolean(state.excl.fh || fhOutcomeForTargets === "diagnosed"),
       currentUntreatedSevere,
       currentTreatedSevere,
