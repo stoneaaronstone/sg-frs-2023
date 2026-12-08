@@ -2807,3 +2807,171 @@ html[data-theme="dark"] header::after { background: linear-gradient(to bottom, r
 .part-a-grid[hidden], #partABanner[hidden], #partAGrid[hidden] {
   display: none !important;
 }
+
+/* ==========================================================================
+   GLOBAL LABEL FIX & APPLE HEALTH / LINEAR CLINICAL UI UPGRADE
+   ========================================================================== */
+
+/* 1. Globally strip any unwanted box/border/background from ALL form labels */
+.mini-lbl,
+.bp-control-label,
+label.mini-lbl,
+div.mini-lbl {
+  display: block !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 0 6px 0 !important;
+  min-height: 0 !important;
+  color: var(--muted) !important;
+  font-size: 0.78rem !important;
+  font-weight: 650 !important;
+  line-height: 1.35 !important;
+  letter-spacing: -0.005em;
+}
+
+html[data-theme="dark"] .mini-lbl,
+html[data-theme="dark"] .bp-control-label {
+  color: #9cb0ab !important;
+}
+
+/* 2. Align side-by-side inputs cleanly along the bottom baseline everywhere */
+#patientDemographicsCard > div:not(.field-header),
+#triglycerideCard > .grid-2 > div,
+.crcl-measurement-grid > div,
+.fh-grid > div,
+.bp-input-layout > div {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  min-width: 0 !important;
+}
+
+/* 3. Upgrade Card Surfaces: Replace heavy 4px left stripes with crisp, calm elevation */
+main {
+  width: min(920px, calc(100% - 28px)) !important;
+  max-width: 920px !important;
+  gap: 14px !important;
+  padding-top: 16px !important;
+}
+
+.card,
+.demographics-card,
+.clinical-workflow-panel,
+.rx-card,
+.risk-input-card,
+.section-card {
+  border: 1px solid var(--border) !important;
+  border-left-width: 1px !important;
+  border-radius: 16px !important;
+  padding: 20px 22px !important;
+  background: var(--surface) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02) !important;
+}
+
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .demographics-card,
+html[data-theme="dark"] .clinical-workflow-panel,
+html[data-theme="dark"] .rx-card,
+html[data-theme="dark"] .risk-input-card {
+  border: 1px solid #243330 !important;
+  border-left-width: 1px !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* Highlight the primary recommendation card subtly without thick left borders */
+.rx-card {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border)) !important;
+}
+
+/* 4. Cleaner Section Banners & Step Typography */
+.section-banner {
+  margin: 14px 0 -4px !important;
+  padding: 0 4px !important;
+  font-size: 0.74rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+  color: var(--accent) !important;
+}
+
+section.card > .field-header > .field-title {
+  font-size: 1.08rem !important;
+  font-weight: 750 !important;
+  letter-spacing: -0.02em !important;
+}
+
+/* 5. Tactile iOS/Linear Segmented Controls & Inputs */
+.seg-group {
+  background: var(--surface-2) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important;
+  padding: 3px !important;
+  gap: 4px !important;
+}
+
+.seg-group .seg-btn {
+  min-height: 40px !important;
+  border-radius: 9px !important;
+  font-size: 0.84rem !important;
+  font-weight: 650 !important;
+  transition: all 0.15s ease !important;
+}
+
+html[data-theme="light"] .seg-group .seg-btn.active {
+  background: #ffffff !important;
+  color: var(--accent) !important;
+  border: 1px solid rgba(15, 118, 110, 0.25) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
+}
+
+select,
+input[type="number"],
+input[type="text"] {
+  min-height: 46px !important;
+  border-radius: 11px !important;
+  border: 1px solid var(--border) !important;
+  font-size: 0.92rem !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+select:focus-visible,
+input[type="number"]:focus-visible {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent) !important;
+  outline: none !important;
+}
+
+/* 6. Sleek Interactive Checkboxes */
+.chk-item {
+  min-height: 46px !important;
+  padding: 10px 14px !important;
+  border-radius: 11px !important;
+  border: 1px solid var(--border) !important;
+  background: var(--surface-2) !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease !important;
+}
+
+.chk-item:hover {
+  border-color: var(--accent) !important;
+}
+
+.chk-item:has(input:checked) {
+  border-color: var(--accent) !important;
+  background: var(--accent-soft) !important;
+}
+
+@media (max-width: 767px) {
+  main {
+    width: calc(100% - 20px) !important;
+    gap: 10px !important;
+  }
+  .card,
+  .demographics-card,
+  .clinical-workflow-panel,
+  .rx-card,
+  .risk-input-card {
+    padding: 15px 16px !important;
+    border-radius: 14px !important;
+  }
+}
