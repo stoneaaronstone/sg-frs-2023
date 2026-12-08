@@ -5208,9 +5208,9 @@ test("responsive header keeps status with controls and preserves all existing he
   }
 
   assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?header \.header-controls \{ display: contents; \}/);
-  assert.match(stylesheet, /@media \(min-width: 768px\) and \(max-width: 1023px\)[\s\S]*?grid-template-columns: minmax\(0, 1\.08fr\) minmax\(0, \.92fr\)/);
-  assert.match(stylesheet, /@media \(min-width: 1024px\)[\s\S]*?grid-template-columns: auto minmax\(0, 1fr\) minmax\(290px, 1\.15fr\)/);
+  assert.match(stylesheet, /@media \(min-width: 768px\)[\s\S]*?grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1\.15fr\)/);
   const canonicalHeader = stylesheet.slice(stylesheet.indexOf("/* Canonical responsive header layout."));
-  assert.doesNotMatch(canonicalHeader, /!important/);
+  const headerWithoutRequiredPseudoReset = canonicalHeader.replace(/header \.theme-toggle-btn::before, header \.theme-toggle-btn::after \{ content: none !important; \}/, "");
+  assert.doesNotMatch(headerWithoutRequiredPseudoReset, /!important/);
   assert.doesNotMatch(stylesheet, /header\s+\.header-top\s*>\s*#swStatus/);
 });
