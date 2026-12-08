@@ -4,13 +4,13 @@
 **Document version:** 1.1  
 **Record owner:** Project maintainer  
 **Verification date:** 9 December 2026  
-**Release candidate base:** `7ad0a3d8e546b487783297163a9feaafa605fae4` (`main`)  
-**Release candidate:** v2.0.0 (pending maintainer approval, merge, tag and deployment)  
-**Record status:** candidate verification record; CI results pending; clinical validation not established
+**Merged release baseline:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300` (`main`, merge commit)  
+**Release status:** v2.0.0 merged and deployed; Git tag/GitHub Release publication pending  
+**Record status:** engineering verification recorded for merged/deployed build; clinical validation not established
 
 ## 1. Purpose and scope
 
-The v2.0.0 candidate branch is `release/v2.0.0`, created from `main` commit `7ad0a3d8e546b487783297163a9feaafa605fae4`. The exact commit tested and associated workflow run IDs will be recorded once the consolidated candidate run completes.
+The v2.0.0 release branch release/v2.0.0 was merged by PR #139. The tested PR head was 7157fb7056ccaa19d252ad1d69233ceaffe2166d; the resulting main merge commit is c1dea26d9e4e956a08fff7400bc7f8f96e176300. The PR-head verification run completed successfully before merge; the post-merge Pages deployment also completed successfully.
 
 | Candidate check | Current evidence status |
 |---|---|
@@ -106,7 +106,7 @@ Use the repository's GitHub Actions workflows for Chromium smoke, axe-core and d
 
 ## 9. Overall disposition
 
-**Engineering disposition:** the historical 8 December maintenance baseline passed its recorded automated regression, Chromium smoke, configured axe-core scan and GitHub Pages deployment workflows. The v2.0.0 candidate disposition remains pending.
+**Engineering disposition:** the v2.0.0 PR-head commit passed the recorded Node regression, responsive header, Chromium smoke and configured axe-core workflows. The merged main commit was successfully deployed to GitHub Pages. Formal Git tag/GitHub Release publication remains pending.
 
 **Clinical/regulatory disposition:** not established. Independent clinical and pharmacist review, formal risk acceptance and regulatory assessment remain outstanding.
 
