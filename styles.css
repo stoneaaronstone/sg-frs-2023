@@ -6072,3 +6072,16 @@ html[data-theme="light"] header h1 .version-pill{
   header .summary-pathway { font-size: calc(.56rem + 2px) !important; }
   header #tierBadge { font-size: calc(.55rem + 2px) !important; }
 }
+
+/* Laptop/desktop patient details: keep age, sex and ethnicity on one aligned row. */
+@media (min-width: 768px) {
+  .demographics-card > .field-header {
+    grid-column: 1 / -1 !important;
+  }
+
+  .demographics-card > div:not(.field-header) {
+    grid-column: auto !important;
+    min-width: 0 !important;
+  }
+}
+
