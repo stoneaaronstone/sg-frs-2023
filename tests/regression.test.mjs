@@ -437,7 +437,7 @@ test("main application loads the external stylesheet and precaches it for offlin
   assert.ok(sw.includes('"./styles.css"'));
   const staticAssetList = sw.split("const STATIC_ASSET_URLS = new Set")[1] || "";
   assert.ok(staticAssetList.includes('"./styles.css"'));
-  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v75"/);
+  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v76"/);
 });
 
 test("SG-FRS age-band helper is exposed by the existing calculator module", () => {
@@ -467,7 +467,7 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v75"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v76"'));
   assert.ok(sw.includes('"./index.html"') && sw.includes('"./src/sg-frs-calculator.js"'));
   for (const asset of ["./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/triglyceride-decision-router.js", "./src/statin-renal-dose-selector.js", "./src/crcl-state-transitions.js", "./src/treatment-proposal-state.js", "./src/fh-assessment-state.js", "./src/dialysis-ckd-state.js", "./src/fh-disclosure-state.js", "./src/lipid-pathway-resolver.js", "./src/theme-appearance.js", "./src/clinical-number-formatting.js", "./src/clinical-summary.js"]) {
     assert.ok(sw.includes(`"${asset}"`), `${asset} must be precached`);
@@ -1471,7 +1471,7 @@ test("v1.9.4 deployed metadata, manifest assets and documentation are aligned", 
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v1.9.4'));
   assert.ok(sw.includes('Service worker version: v75'));
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v75"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v76"'));
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=1.9.11" && icon.type === "image/png" && icon.purpose === "any"));
@@ -4609,7 +4609,7 @@ test("exclusion-status resolver is loaded before the app and precached for offli
   assert.ok(sw.includes('"./src/exclusion-status-resolver.js"'));
   const staticAssetList = sw.split("const STATIC_ASSET_URLS = new Set")[1] || "";
   assert.ok(staticAssetList.includes('"./src/exclusion-status-resolver.js"'));
-  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v75"/);
+  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v76"/);
   assert.match(inlineScript, /ExclusionStatusResolver\.resolveExclusionStatus\(/);
 });
 
@@ -5161,5 +5161,28 @@ test("clinical UI refinement preserves touch targets, responsive workflow naviga
   assert.match(stylesheet, /font-variant-numeric:\s*tabular-nums/);
   assert.match(stylesheet, /\.ascvd-subtype-prompt,[\s\S]*?var\(--danger-bg\)/);
   assert.match(stylesheet, /\.exclusion-alert,[\s\S]*?var\(--warn-bg\)/);
-  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v75"/);
+  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v76"/);
+});
+
+
+test("clinical layout keeps explanatory notes collapsed and groups key inputs", () => {
+  const clinicalNotes = [...html.matchAll(/<details class="clinical-note">([\\s\\S]*?)<\\/details>/g)];
+  assert.ok(clinicalNotes.length >= 30, "long clinical explanations must use compact disclosure rows");
+  assert.ok(clinicalNotes.every((match) => !/\\bopen\\b/.test(match[0].slice(0, 80))),
+    "clinical notes must be collapsed by default");
+  assert.ok(clinicalNotes.every((match) => /<summary>Clinical note &amp; criteria<\\/summary>/.test(match[0])));
+  assert.match(html, /id="exclCkd"[^>]*><span>Chronic kidney disease \\(CKD\\)<\\/span>/);
+  assert.match(html, /<details class="clinical-note">[\\s\\S]*?eGFR &lt;60[\\s\\S]*?ACR &ge;3[\\s\\S]*?<\\/details>/);
+  assert.match(html, /<details class="clinical-note">[\\s\\S]*?DM-specific risk factors include CKD, multiple microvascular complications[\\s\\S]*?<\\/details>/);
+  assert.match(html, /<details class="clinical-note">[\\s\\S]*?at least 4 weeks[\\s\\S]*?<\\/details>/);
+  assert.match(html, /<details class="clinical-note">[\\s\\S]*?Cockcroft–Gault formula[\\s\\S]*?appropriate weight scalar[\\s\\S]*?<\\/details>/);
+  assert.match(html, /<details class="clinical-note">[\\s\\S]*?Fenofibrate formulations are not interchangeable[\\s\\S]*?<\\/details>/);
+  assert.match(html, /id="summaryTargetOutput"/);
+  assert.match(html, /id="summaryPathwayOutput"/);
+  assert.match(html, /class="crcl-measurement-grid"/);
+  assert.match(stylesheet, /\.demographics-card[\\s\\S]*?grid-template-columns: minmax\\(0, 1fr\\) minmax\\(0, 1fr\\) minmax\\(0, 1\\.2fr\\)/);
+  assert.match(stylesheet, /\.crcl-measurement-grid[\\s\\S]*?repeat\\(3, minmax\\(0, 1fr\\)\\)/);
+  assert.match(stylesheet, /details\\.clinical-note > summary/);
+  assert.match(stylesheet, /background: #f1f5f9/);
+  assert.match(stylesheet, /background: #1e293b/);
 });
