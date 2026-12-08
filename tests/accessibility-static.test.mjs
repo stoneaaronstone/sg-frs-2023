@@ -16,7 +16,7 @@ test("main workflow provides skip navigation and a focusable main landmark", () 
 test("major clinical workflow steps use semantic level-two headings", () => {
   const headings = [...html.matchAll(/<h2 class="section-banner"/g)];
   assert.equal(headings.length, 8);
-  assert.match(html, /<h1>SG-FRS-2023 <span class="version-pill">v1\.9\.4<\/span><\/h1>/);
+  assert.match(html, /<h1>SG-FRS-2023 <span class="version-pill">v2\.0\.0<\/span><\/h1>/);
 });
 
 test("interactive controls have an authored global focus-visible indicator", () => {
