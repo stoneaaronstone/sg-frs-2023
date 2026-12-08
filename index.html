@@ -86,21 +86,22 @@
       </div>
       <div class="header-meta-row">
         <span class="subtitle">Cardiovascular Risk Calculator</span>
-        <div id="swStatus" class="app-status" role="status" aria-live="polite" aria-label="Connection and offline availability">
-          <span id="networkStatus" class="status-chip" data-state="checking" title="Online means the app server responded; Offline means the app server could not be reached or the device reports no connection.">Checking…</span>
-          <span id="cacheStatus" class="status-chip" data-state="checking" title="Offline-ready means the service worker has confirmed an app-shell cache outcome.">Checking…</span>
-        </div>
       </div>
     </div>
-    <div class="header-actions">
-      <button type="button" class="btn-sm" id="shareAppBtn" aria-haspopup="dialog" aria-controls="shareModal">Share</button>
-      <button type="button" class="btn-sm theme-toggle-btn" id="themeToggleBtn" aria-label="Colour theme: System. Activate to switch to Light." title="Colour theme: System (tap to change)">◐ Auto</button>
-      <button type="button" class="btn-sm" id="printBtn">Print</button>
-      <button type="button" class="btn-sm" id="resetBtn">Reset</button>
-      <button type="button" class="btn-sm btn-copy" id="copyBtn">Copy</button>
+    <div class="header-controls">
+      <div class="header-actions">
+        <button type="button" class="btn-sm" id="shareAppBtn" aria-haspopup="dialog" aria-controls="shareModal">Share</button>
+        <button type="button" class="btn-sm theme-toggle-btn" id="themeToggleBtn" aria-label="Colour theme: System. Activate to switch to Light." title="Colour theme: System (tap to change)">◐ Auto</button>
+        <button type="button" class="btn-sm" id="printBtn">Print</button>
+        <button type="button" class="btn-sm" id="resetBtn">Reset</button>
+        <button type="button" class="btn-sm btn-copy" id="copyBtn">Copy</button>
+      </div>
+      <div id="swStatus" class="app-status" role="status" aria-live="polite" aria-label="Connection and offline availability">
+        <span id="networkStatus" class="status-chip" data-state="checking" title="Online means the app server responded; Offline means the app server could not be reached or the device reports no connection.">Checking…</span>
+        <span id="cacheStatus" class="status-chip" data-state="checking" title="Offline-ready means the service worker has confirmed an app-shell cache outcome.">Checking…</span>
+      </div>
     </div>
   </div>
-
   <div class="summary-card" aria-live="polite">
     <div>
       <div class="risk-label" id="summarySubLabel">10-Year CAD Risk • Complete all required inputs</div>
