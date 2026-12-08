@@ -4269,3 +4269,100 @@ header .header-subtitle-row { display: none !important; }
 /* Disclosure panels anchor to the full field-header width, not the tiny
    summary button, so their outline stays within the card's content width. */
 section.card > .field-header > .section-guide { position: static !important; }
+
+
+/* Header identity has priority; connection state is secondary metadata.
+   Keep the title/descriptor clear and give status its own non-overlapping row. */
+header .header-brand {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+header .header-brand-row {
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: flex-start !important;
+  flex-wrap: wrap !important;
+  gap: 4px 12px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+header .header-brand-row h1 {
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+  line-height: 1.15 !important;
+}
+header .header-brand-row .subtitle {
+  display: inline-block !important;
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  white-space: normal !important;
+  line-height: 1.25 !important;
+  font-size: .88rem !important;
+  font-weight: 550 !important;
+  letter-spacing: .01em !important;
+  color: rgba(238,246,244,.78) !important;
+}
+header .header-brand > #swStatus {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  width: 100% !important;
+  margin: 5px 0 0 !important;
+}
+header .header-brand > #swStatus .status-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  min-height: 21px !important;
+  padding: 3px 8px !important;
+  border-radius: 999px !important;
+  font-size: .62rem !important;
+  line-height: 1.1 !important;
+  font-weight: 650 !important;
+  letter-spacing: .01em !important;
+  white-space: nowrap !important;
+}
+header .header-brand-row #swStatus { display: none !important; }
+header .header-subtitle-row { display: none !important; }
+
+@media (max-width: 600px) {
+  header .header-brand-row {
+    align-items: flex-start !important;
+    gap: 4px 8px !important;
+  }
+  header .header-brand-row h1 {
+    font-size: 1.08rem !important;
+  }
+  header .header-brand-row .subtitle {
+    flex-basis: 100% !important;
+    font-size: .76rem !important;
+    color: rgba(238,246,244,.76) !important;
+  }
+  header .header-brand > #swStatus {
+    justify-content: flex-start !important;
+    gap: 5px !important;
+    margin-top: 6px !important;
+  }
+  header .header-brand > #swStatus .status-chip {
+    min-height: 20px !important;
+    padding: 3px 7px !important;
+    font-size: .59rem !important;
+  }
+}
+@media (max-width: 360px) {
+  header .header-brand-row h1 { font-size: 1rem !important; }
+  header .header-brand-row .subtitle { font-size: .72rem !important; }
+  header .header-brand > #swStatus .status-chip {
+    font-size: .56rem !important;
+    padding-inline: 6px !important;
+  }
+}
+html[data-theme="dark"] header .header-brand-row .subtitle {
+  color: #a9bbb6 !important;
+}
+html[data-theme="light"] header .header-brand-row .subtitle {
+  color: #e2e8f0 !important;
+}
