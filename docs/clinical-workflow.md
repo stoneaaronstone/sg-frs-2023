@@ -57,3 +57,10 @@ These are implementation descriptions, not independent clinical approval of the 
 ## Clinical responsibility
 
 The calculator is a structured reference aid, not an autonomous decision-maker or comprehensive interaction checker. Confirm clinical data, current medicines, contraindications, patient preferences and current Singapore guidance before acting.
+
+
+## Guidance panel interaction
+
+Guidance content is presented in native `details.section-guide` disclosures. When a disclosure is expanded, its `.section-guide-panel` receives a `×` close button with the accessible name **“Close guidance”**. Selecting it closes the containing disclosure and returns focus to its `summary`. Pressing `Escape` while focus is within an open guidance disclosure performs the same close-and-focus-restoration behaviour.
+
+This is a presentation and keyboard/touch usability enhancement only. It does not change clinical calculations, pathway precedence, entered patient data or the content of the guidance. The behaviour is covered by the Chromium browser smoke test; manual testing on supported mobile and assistive-technology combinations remains necessary.
