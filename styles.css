@@ -1081,7 +1081,7 @@ select:focus-visible, input:focus-visible, textarea:focus-visible{
   min-height: 44px;
   border-radius: 10px;
 }
-.text-link{ padding: 8px 2px; text-underline-offset: 3px; }
+
 .fh-toggle-btn{ padding: 8px 12px; border-color: var(--border); }
 .crcl-toggle-btn{
   border-color: var(--border);
