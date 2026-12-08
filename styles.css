@@ -4109,3 +4109,120 @@ header .header-subtitle-row #swStatus {
   overflow: auto !important;
   z-index: 80 !important;
 }
+
+
+/* Compact guidance: reserve no separate row. Each help control is anchored
+   in the card corner; opening it overlays the card without reflowing content. */
+section.card { position: relative !important; }
+section.card > .section-guide,
+#patientDemographicsCard .demographics-guide {
+  position: absolute !important;
+  top: 10px !important;
+  right: 12px !important;
+  z-index: 40 !important;
+  display: block !important;
+  width: auto !important;
+  max-width: calc(100% - 24px) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+section.card > .section-guide > summary,
+#patientDemographicsCard .demographics-guide > summary {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 24px !important;
+  padding: 3px 8px !important;
+  border: 1px solid #344b48 !important;
+  border-radius: 999px !important;
+  background: #101817 !important;
+  color: #a7b8b2 !important;
+  font-size: .64rem !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+}
+section.card > .section-guide[open],
+#patientDemographicsCard .demographics-guide[open] {
+  width: min(560px, calc(100vw - 28px)) !important;
+  max-width: calc(100vw - 28px) !important;
+  padding: 7px 10px 10px !important;
+  border: 1px solid #31534c !important;
+  border-radius: 12px !important;
+  background: #101817 !important;
+  box-shadow: 0 14px 38px rgba(0,0,0,.72), 0 0 0 1px rgba(78,190,165,.08) !important;
+}
+section.card > .section-guide[open] > summary,
+#patientDemographicsCard .demographics-guide[open] > summary {
+  float: right !important;
+  margin: 0 0 7px 10px !important;
+}
+section.card > .section-guide[open] > .section-guide-item,
+#patientDemographicsCard .demographics-guide[open] > .section-guide-item {
+  position: static !important;
+  clear: both !important;
+  width: 100% !important;
+  max-height: none !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+  padding: 7px 2px 2px !important;
+  border: 0 !important;
+  border-top: 1px solid rgba(110,160,148,.2) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #d5e3de !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] section.card > .section-guide[open],
+html[data-theme="light"] #patientDemographicsCard .demographics-guide[open] {
+  background: #fff !important;
+  border-color: #cbded9 !important;
+  box-shadow: 0 12px 32px rgba(20,45,38,.18) !important;
+}
+html[data-theme="light"] section.card > .section-guide[open] > .section-guide-item,
+html[data-theme="light"] #patientDemographicsCard .demographics-guide[open] > .section-guide-item {
+  color: #24332f !important;
+  border-top-color: #e3ece9 !important;
+}
+#patientDemographicsCard > .field-header { padding-right: 88px !important; }
+@media (max-width: 600px) {
+  section.card > .section-guide,
+  #patientDemographicsCard .demographics-guide { top: 8px !important; right: 9px !important; }
+  section.card > .section-guide > summary,
+  #patientDemographicsCard .demographics-guide > summary { min-height: 22px !important; padding: 3px 7px !important; font-size: .61rem !important; }
+  section.card > .section-guide[open],
+  #patientDemographicsCard .demographics-guide[open] { width: min(520px, calc(100vw - 20px)) !important; max-width: calc(100vw - 20px) !important; }
+  #patientDemographicsCard > .field-header { padding-right: 78px !important; }
+}
+
+/* Status indicators sit on the calculator subtitle line, not the product-name line. */
+header .header-subtitle-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin-top: 2px !important;
+}
+header .header-subtitle-row .subtitle { flex: 0 1 auto !important; min-width: 0 !important; }
+header .header-subtitle-row #swStatus {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 5px !important;
+  flex: 0 0 auto !important;
+  margin: 0 0 0 auto !important;
+}
+header .header-brand-row #swStatus { display: none !important; }
+@media (max-width: 600px) {
+  header .header-subtitle-row { gap: 5px !important; }
+  header .header-subtitle-row #swStatus { gap: 3px !important; }
+  header .header-subtitle-row .status-chip { min-height: 20px !important; font-size: .53rem !important; padding: 3px 5px !important; }
+}
+@media (max-width: 360px) {
+  header .header-subtitle-row .status-chip { font-size: .48rem !important; padding-inline: 4px !important; }
+}
