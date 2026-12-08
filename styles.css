@@ -4469,3 +4469,154 @@ html[data-theme="light"] header::after {
 @media (prefers-reduced-motion: no-preference) {
   header::after { transition: opacity .28s ease, filter .28s ease; }
 }
+
+
+/* Final heading hierarchy: one strong section title, a quiet Guidance
+   control directly beneath it, and the live status pill aligned at right. */
+section.card > .field-header {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  grid-template-rows: auto auto !important;
+  align-items: center !important;
+  column-gap: 12px !important;
+  row-gap: 3px !important;
+  margin-bottom: 14px !important;
+}
+section.card > .field-header > .field-title {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  align-self: end !important;
+  display: block !important;
+  margin: 0 !important;
+  font-size: clamp(1.08rem, 1.7vw, 1.2rem) !important;
+  line-height: 1.18 !important;
+  font-weight: 800 !important;
+  letter-spacing: -.025em !important;
+}
+section.card > .field-header > .pt-pill,
+section.card > .field-header > .fh-header-actions {
+  grid-column: 2 !important;
+  grid-row: 1 / span 2 !important;
+  align-self: center !important;
+  justify-self: end !important;
+  margin: 0 !important;
+}
+section.card > .field-header > .section-guide {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  justify-self: start !important;
+  align-self: start !important;
+  position: relative !important;
+  display: block !important;
+  width: max-content !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+section.card > .field-header > .section-guide > summary,
+.tg-section-heading .section-guide > summary {
+  min-height: 22px !important;
+  padding: 3px 8px !important;
+  font-size: .68rem !important;
+  border-radius: 7px !important;
+}
+section.card > .field-header > .section-guide .section-guide-panel {
+  left: 0 !important;
+  right: auto !important;
+  width: min(100%, 680px) !important;
+}
+#patientDemographicsCard > .field-header > .field-title {
+  font-size: clamp(1.12rem, 1.8vw, 1.24rem) !important;
+}
+#patientDemographicsCard > .field-header > .pt-pill {
+  align-self: center !important;
+}
+.tg-section-heading .field-title,
+.tg-section-heading > div:first-child > :first-child {
+  font-size: clamp(1.08rem, 1.7vw, 1.2rem) !important;
+  line-height: 1.18 !important;
+  font-weight: 800 !important;
+}
+@media (max-width: 600px) {
+  section.card > .field-header {
+    column-gap: 8px !important;
+    row-gap: 3px !important;
+    margin-bottom: 12px !important;
+  }
+  section.card > .field-header > .field-title {
+    font-size: 1.06rem !important;
+  }
+  section.card > .field-header > .pt-pill,
+  section.card > .field-header > .fh-header-actions {
+    max-width: 42vw !important;
+    font-size: .62rem !important;
+  }
+  section.card > .field-header > .section-guide > summary {
+    min-height: 21px !important;
+    font-size: .65rem !important;
+  }
+}
+
+/* Header identity is two deliberate rows: app name above, descriptor and
+   connection state sharing one line beneath it. */
+header .header-brand { min-width: 0 !important; }
+header .header-brand-row {
+  display: flex !important;
+  align-items: baseline !important;
+  flex-wrap: nowrap !important;
+  width: 100% !important;
+}
+header .header-brand-row h1 {
+  font-size: clamp(1.28rem, 2.3vw, 1.52rem) !important;
+  line-height: 1.08 !important;
+  letter-spacing: -.035em !important;
+  white-space: nowrap !important;
+}
+header .header-meta-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin-top: 4px !important;
+}
+header .header-meta-row .subtitle {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  font-size: .82rem !important;
+  line-height: 1.15 !important;
+  white-space: nowrap !important;
+}
+header .header-meta-row #swStatus {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 5px !important;
+  width: auto !important;
+  margin: 0 !important;
+}
+header .header-meta-row .status-chip {
+  min-height: 20px !important;
+  padding: 3px 7px !important;
+  font-size: .59rem !important;
+  white-space: nowrap !important;
+}
+@media (max-width: 600px) {
+  header .header-brand-row h1 { font-size: 1.22rem !important; }
+  header .header-meta-row { gap: 6px !important; }
+  header .header-meta-row .subtitle { font-size: .68rem !important; }
+  header .header-meta-row .status-chip {
+    min-height: 18px !important;
+    padding: 2px 5px !important;
+    font-size: .53rem !important;
+  }
+}
+@media (max-width: 380px) {
+  header .header-brand-row h1 { font-size: 1.12rem !important; }
+  header .header-meta-row { gap: 4px !important; }
+  header .header-meta-row .subtitle { font-size: .62rem !important; }
+  header .header-meta-row .status-chip { font-size: .48rem !important; padding-inline: 4px !important; }
+}
