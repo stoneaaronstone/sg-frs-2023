@@ -5163,7 +5163,7 @@ test("clinical UI refinement preserves touch targets, responsive workflow naviga
   assert.match(stylesheet, /\.seg-btn \{[^}]*min-height: 42px/);
   assert.match(stylesheet, /\.chk-item \{[^}]*min-height: 46px/);
   assert.match(stylesheet, /font-variant-numeric:\s*tabular-nums/);
-  assert.match(stylesheet, /\\.ascvd-subtype-prompt\s*\{[^}]*background:\s*var\(--warn-bg\)/);
+  assert.match(stylesheet, /\.ascvd-subtype-prompt\s*\{[^}]*background:\s*var\(--warn-bg\)/);
   assert.match(stylesheet, /\.exclusion-alert,[\s\S]*?var\(--warn-bg\)/);
   assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v\d+"/);
 });
