@@ -3412,82 +3412,68 @@ header .status-chip {
 }
 
 
-/* Keep connection/offline indicators on the brand line to remove a full
-   status row from the sticky header without hiding their live state. */
-header .header-brand { min-width: 0; }
+/* Keep live connection indicators directly beside the app wordmark.
+   They share the brand row and do not create a separate header row. */
+header .header-brand { min-width: 0; width: auto; }
 header .header-brand-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  column-gap: 9px;
-  row-gap: 3px;
-}
-header .header-brand-row h1 { margin: 0 !important; }
-header .header-brand-row #swStatus {
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: flex-start;
-  flex-wrap: wrap;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex-wrap: nowrap !important;
+  gap: 9px !important;
   width: auto !important;
+  min-width: 0 !important;
+}
+header .header-brand-row h1 {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: none !important;
+  white-space: nowrap !important;
+}
+header .header-brand-row #swStatus {
+  position: static !important;
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex-wrap: nowrap !important;
+  width: auto !important;
+  max-width: none !important;
   margin: 0 !important;
   gap: 4px !important;
 }
 header .header-brand-row .status-chip {
   min-height: 18px !important;
   padding: 2px 6px !important;
-  font-size: .56rem !important;
+  font-size: .55rem !important;
   line-height: 1.1 !important;
 }
 @media (max-width: 600px) {
-  header .header-brand-row { column-gap: 6px; row-gap: 2px; }
+  header .header-brand-row {
+    gap: 7px !important;
+    width: 100% !important;
+  }
+  header .header-brand-row h1 {
+    width: auto !important;
+    max-width: max-content !important;
+    font-size: clamp(1.08rem, 4.8vw, 1.24rem) !important;
+    line-height: 1.16 !important;
+  }
   header .header-brand-row #swStatus { gap: 3px !important; }
   header .header-brand-row .status-chip {
     min-height: 17px !important;
     padding: 2px 5px !important;
-    font-size: .50rem !important;
+    font-size: .49rem !important;
+  }
+  header .header-top > .header-brand {
+    width: auto !important;
+    max-width: 100% !important;
   }
 }
-@media (max-width: 360px) {
-  header .header-brand-row { column-gap: 4px; }
-  header .header-brand-row .status-chip { font-size: .47rem !important; }
-}
-
-
-/* Park connection state in the otherwise unused top edge of the header,
-   above the brand, so it no longer occupies the logo/action row. */
-header { position: sticky; }
-header > #swStatus {
-  position: absolute !important;
-  top: 2px !important;
-  right: 12px !important;
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: nowrap !important;
-  width: auto !important;
-  margin: 0 !important;
-  gap: 4px !important;
-  z-index: 3;
-}
-header > #swStatus .status-chip {
-  min-height: 16px !important;
-  padding: 1px 6px !important;
-  font-size: .52rem !important;
-  line-height: 1.1 !important;
-}
-header .header-brand-row { column-gap: 0 !important; }
-@media (max-width: 600px) {
-  header > #swStatus {
-    top: 2px !important;
-    right: 9px !important;
-    gap: 3px !important;
+@media (max-width: 380px) {
+  header .header-brand-row { gap: 5px !important; }
+  header .header-brand-row .status-chip {
+    padding-inline: 4px !important;
+    font-size: .45rem !important;
   }
-  header > #swStatus .status-chip {
-    min-height: 15px !important;
-    padding: 1px 5px !important;
-    font-size: .47rem !important;
-  }
-}
-@media (max-width: 360px) {
-  header > #swStatus .status-chip { font-size: .44rem !important; padding-inline: 4px !important; }
 }
