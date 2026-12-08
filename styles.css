@@ -4346,3 +4346,40 @@ header > .header-actions .btn-sm {
   main { width:min(1800px, calc(100% - 64px)) !important; }
   .app-footer { width:min(1800px, calc(100% - 64px)) !important; }
 }
+
+
+/* Final spacing refinement: keep the desktop header compact and balance the
+   risk summary against the identity/actions column without a blank tail. */
+@media (min-width: 768px) {
+  header .header-top { align-items: center !important; }
+  header .header-brand { gap: 7px !important; }
+  header .header-summary,
+  header .summary-card {
+    min-height: 0 !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+    gap: 12px !important;
+  }
+  header .risk-value {
+    font-size: clamp(1.42rem, 1.8vw, 1.9rem) !important;
+    margin: 1px 0 !important;
+  }
+  header .risk-label { font-size: .7rem !important; }
+  header .risk-meta { font-size: .76rem !important; line-height: 1.25 !important; }
+  header .summary-side { gap: 8px !important; }
+}
+
+/* TG value and sample status share the full row evenly on every device. */
+#triglycerideCard > .grid-2 {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  width: 100% !important;
+  gap: 12px !important;
+}
+#triglycerideCard > .grid-2 > div { min-width: 0 !important; }
+#triglycerideCard > .grid-2 input,
+#triglycerideCard > .grid-2 select { width: 100% !important; min-width: 0 !important; }
+@media (max-width: 480px) {
+  #triglycerideCard > .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  #triglycerideCard > .grid-2 .mini-lbl { font-size: .68rem !important; }
+}
