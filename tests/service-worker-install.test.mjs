@@ -74,5 +74,5 @@ test("every local script and stylesheet referenced by the app shell is declared 
     assert.ok(appShell[1].includes('"' + asset + '"'), asset + " must be in the app-shell manifest");
     assert.ok(staticAssets[1].includes('"' + asset + '"'), asset + " must be in the cache-first allowlist");
   }
-  assert.match(swSource, /sg-frs-2023-v77/);
+  assert.match(swSource, /const CACHE_NAME = "sg-frs-2023-v\\d+"/);
 });
