@@ -77,3 +77,12 @@ test("visual guidance disclosures and workflow cards stay consistently left-alig
   assert.match(stylesheet, /main\s*\{[^}]*width:\s*min\(860px, calc\(100% - 24px\)\)/);
   assert.match(stylesheet, /\.card\s*\{[^}]*padding:\s*16px 18px/);
 });
+
+
+test("header is compact across mobile and desktop and AMOLED dark mode is true black", () => {
+  assert.match(stylesheet, /\.header-top\s*\{[^}]*flex-direction:\s*row/);
+  assert.match(stylesheet, /\.header-actions \.btn-sm\s*\{[^}]*min-height:\s*29px/);
+  assert.match(stylesheet, /html\[data-theme="dark"\]\s*\{[^}]*--bg:\s*#000000/);
+  assert.match(stylesheet, /--visual-page-bg:\s*#000000/);
+  assert.match(stylesheet, /--visual-card-bg:\s*#0a0a0a/);
+});
