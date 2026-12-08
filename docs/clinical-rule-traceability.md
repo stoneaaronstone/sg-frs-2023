@@ -610,3 +610,35 @@ The current audit contains source-to-code-to-test mappings for SG-FRS scoring an
 
 **Disposition**
 Confirmed workflow and verification gap, not a demonstrated drug-selection error. No application code, clinical recommendation, treatment threshold or test was changed. Before implementation, obtain independent Singapore lipid/obstetric/pharmacy review to agree (a) whether a structured reproductive-status attestation is appropriate, (b) exact wording for planned/recognised pregnancy and breastfeeding, (c) product-specific local warnings for non-statin therapies, and (d) management of severe TG during pregnancy. This audit is not clinical validation or sign-off.
+
+
+### CLN-ELDERLY-001 — Lipid management in older adults (>75 years)
+
+**Primary Singapore source**
+- ACE ACG, *Lipid management: focus on cardiovascular risk*, current web version last updated 4 August 2026, Recommendation 2 and the high-10-year-risk discussion. ACE states that age >75 alone is not a contraindication to statin use; assess potential benefit, adverse effects, renal/hepatic impairment, drug interactions, patient preference and functional status. Poor functional status or short life expectancy may make pill burden and competing goals relevant. For primary prevention without ASCVD, direct evidence for intensive lipid lowering after age 75 is limited; frailty, polypharmacy and life expectancy should inform the decision. [ACE ACG](https://www.ace-hta.gov.sg/healthcare-professionals/acg/lipids-title-test/), accessed 8 December 2026.
+- MOH, *Lipids Clinical Practice Guidelines*, 2/2016, Recommendations 56–58 (pp.55–56), provides older national context on individualising initiation after age 75, lower-dose initiation/titration when treatment is used, and not reducing a well-tolerated statin solely because a patient turns >75. It is historical guidance, not silently substituted for current ACE. [MOH Lipids CPG 2/2016](https://www.moh.gov.sg/docs/librariesprovider4/guidelines/moh-lipids-cpg---booklet.pdf), accessed 8 December 2026.
+
+**Implementation inspected**
+- `index.html:132–135`: exact age is accepted from 18–120; SG-FRS age bands apply only to ages 20–79.
+- `src/sg-frs-calculator.js:102–105`: age-band resolver correctly returns null outside 20–79. The 75–79 band is retained; age 80 is not scored.
+- `index.html:302–322`: the SG-FRS card contains a caution that direct evidence for intensive primary-prevention lipid lowering >75 without ASCVD is limited, and says to individualise using frailty, life expectancy and preferences.
+- `index.html:1515–1527`, progressive-disclosure logic and `index.html:1569–1570`: SG-FRS is disabled/hidden for ASCVD, FH, DM and CKD pathways, so the age-specific note inside that card is not visible in those condition-specific pathways.
+- `index.html:2611–2617`: SG-FRS >20% recommends consideration of high-intensity or maximally tolerated statin ± ezetimibe; for ages 76–79 this output is not separately conditioned on age, although the separate score-card note is visible.
+- `index.html:2736`: generic safety reminder includes renal function, myopathy risks and interactions, but does not explicitly surface frailty, functional status, life expectancy, multimorbidity, polypharmacy or patient preferences. No structured older-adult assessment was found.
+- No dedicated older-adult initiation-versus-continuation prompt or input was identified.
+
+**Findings**
+1. **Age boundaries:** SG-FRS age range is correctly enforced at 20–79. Age 75–79 receives the final band; age ≥80 does not receive an SG-FRS estimate. The demographics and renal calculator may still accept older ages; this does not extend SG-FRS validity.
+2. **Primary prevention >75:** The app does include an appropriate caution for limited evidence and individualisation. However, it is confined to the SG-FRS card and is not repeated in the generated >20% recommendation. The recommendation says “consider”, not automatically initiate, so no prescribing-rule mismatch was demonstrated.
+3. **Condition-specific pathways:** Because the SG-FRS card is hidden in ASCVD/FH/DM/CKD pathways, its only explicit older-age caution is absent for older patients in those pathways. ACE Recommendation 2's age/functional-status considerations apply more broadly. This is a confirmed visibility/workflow gap.
+4. **Older-adult factors:** No structured capture or dedicated prompt was found for frailty, functional status, life expectancy, multimorbidity, polypharmacy or patient priorities. Generic renal, myopathy and interaction reminders provide only partial coverage.
+5. **Initiation vs continuation:** No dedicated age >75 logic or explanatory reminder was found to distinguish a new statin decision from reviewing a previously tolerated regimen. Do not add an automatic stop or dose reduction based on age alone.
+6. **Targets and intensity:** No age-specific LDL-C target or intensity threshold is encoded. The general >20% pathway can suggest intensive therapy for ages 76–79; the existing note cautions that evidence is limited without ASCVD. This needs an explicit contextual prompt, not an unreviewed change to numerical thresholds.
+7. **Historical guidance:** MOH 2016 Recommendations 56–58 are broadly consistent with individualisation but are older; retain date/source distinctions pending local review.
+
+**Verification reviewed**
+- Existing tests cover SG-FRS age-band boundaries (75, 79 and 80) and exact-age synchronization.
+- No test asserts visibility of the older-adult caution in condition-specific pathways or the combined age 76–79 / >20% primary-prevention output. No test covers an older-adult functional-status/frailty/life-expectancy/polypharmacy workflow or summary capture.
+
+**Disposition**
+Confirmed visibility/workflow and verification gaps; no confirmed age-boundary or clinical-rule defect. No code, target, intensity, recommendation or test changed. Obtain independent Singapore lipid/geriatric/primary-care/pharmacy review before adding a shared older-adult prompt or initiation/continuation workflow. This audit is not clinical validation or sign-off.
