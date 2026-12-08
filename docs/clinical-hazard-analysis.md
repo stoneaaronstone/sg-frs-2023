@@ -444,3 +444,14 @@ Singapore NDF product information reviewed: ezetimibe products (e.g. Ezzicad, SI
 **Verification:** Static inspection of the historical LDL-C input and summary snapshot construction in index.html, the template in src/clinical-summary.js, and tests/regression.test.mjs. Existing summary tests explicitly assert the empty-value output “Not entered mmol/L”; they do not test invalid and valid historical LDL-C display variants. No application code, test, threshold or clinical rule changed in this audit.
 
 This is not a finding that DLCN or MOH GAC eligibility thresholds are incorrect, and it is not clinical validation or sign-off.
+
+
+## Integrated copied-summary review — CLN-SUMMARY-002
+
+**Scope:** Static end-to-end review of the clinical summary snapshot assembled in `index.html` and the output template in `src/clinical-summary.js`, including patient inputs, calculated risk/pathway state, FH/DLCN, selected therapy, renal context, triglyceride context and safety notes.
+
+**Result:** No additional confirmed clinical-output defect was established in this pass beyond the validation-state presentation issues already recorded under CLN-INPUT-001 (TG) and CLN-SUMMARY-001 (historical LDL-C). The summary carries distinct patient-input and calculated-assessment sections, records the source of CrCl when available, and includes pathway notes/safety warnings. This is a static code review, not proof that every possible live UI state maps correctly to the copied output.
+
+**Verification gap:** The current regression coverage tests the summary builder's line formatting and selected individual output behaviors, but does not constitute exhaustive end-to-end state-to-summary coverage across every pathway transition and combination. Recommend a future integration test matrix covering representative ASCVD, FH/DLCN, DM/CKD/dialysis, statin/ezetimibe, renal and TG states, including transitions between them. Existing documented defects should be addressed with focused regression tests. No app code or tests changed in this review.
+
+**Disposition:** No new hazard classification or clinical rule change. Retain the previously logged summary defects as open remediation items. Independent clinical review and real-world workflow testing remain outstanding.

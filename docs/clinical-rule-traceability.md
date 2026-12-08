@@ -817,3 +817,10 @@ Confirmed hepatic safety workflow and verification gaps; no demonstrated prescri
 **Observed behavior:** The historical LDL-C input is optional and has a declared 0–20 mmol/L range. The snapshot passes its raw text value (or “Not entered”) to the summary builder, which always appends “mmol/L”. The separate DLCN-ready field distinguishes valid, invalid and empty input, but the historical LDL-C headline does not. The existing builder test locks in “Not entered mmol/L” and does not cover invalid/valid variants.
 
 **Disposition:** Confirmed copied-summary presentation/traceability defect. Correct the historical LDL-C headline to distinguish empty, invalid and validated numeric values, with units only on valid numeric values. Retain the independent untreated-for-DLCN and objective-report-verification flags. Add regression coverage for all three states. No evidence in this audit that invalid values are used by the DLCN/GAC resolver; do not change thresholds or resolver logic on this finding alone.
+
+
+### CLN-SUMMARY-002 — integrated copied-summary mapping review
+
+**Scope/result:** Reviewed the current snapshot construction in `index.html` against the 49-line template in `src/clinical-summary.js`, spanning patient inputs, calculated risk/pathway state, FH/DLCN, therapy, renal context, TG and safety notes. No additional confirmed output defect was established beyond the TG validation-state defect recorded in CLN-INPUT-001 and historical LDL-C validation-state defect recorded in CLN-SUMMARY-001.
+
+**Residual verification gap:** Existing tests cover builder formatting and selected fields but do not exhaustively exercise the end-to-end mapping from every live UI state/pathway transition into the copied summary. A future integration matrix should cover representative ASCVD, FH/DLCN, DM/CKD/dialysis, statin/ezetimibe, renal and TG pathways and transitions. No application code, clinical rules or tests changed in this review. Static inspection is not clinical validation or sign-off.
