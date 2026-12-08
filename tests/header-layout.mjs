@@ -102,6 +102,7 @@ try {
     if (overlaps(metrics.brand, metrics.controls) || overlaps(metrics.brand, metrics.summary) || overlaps(metrics.controls, metrics.summary)) issues.push("header columns overlap");
     if (metrics.summary.left < metrics.header.left - 1 || metrics.summary.right > metrics.header.right + 1) issues.push("summary card extends outside the header");
     if (metrics.documentWidth > metrics.clientWidth + 1) issues.push("page has horizontal overflow");
+    if (metrics.viewport.width >= 600 && metrics.viewport.height <= 560 && metrics.header.height > metrics.viewport.height * 0.25) issues.push("short-viewport header exceeds 25% of viewport height");
 
     if (metrics.viewport.width <= 767) {
       if (metrics.controlsDisplay !== "contents") issues.push("mobile header-controls must use display: contents");
