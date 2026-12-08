@@ -5154,7 +5154,7 @@ test("clinical UI refinement preserves touch targets, responsive workflow naviga
   assert.match(stylesheet, /--borderline:\s*#d6a34a/);
   assert.match(stylesheet, /--intermediate:\s*#e28a4b/);
   assert.match(stylesheet, /--high:\s*#ef6464/);
-  assert.match(stylesheet, /html\[data-theme="dark"\] \.seg-group \.seg-btn \{[^}]*background:\s*#111515 !important/s);
+  assert.match(stylesheet, /html\[data-theme="dark"\] \.seg-group \.seg-btn,\s*html\[data-theme="dark"\] \.seg-btn\s*\{[^}]*background:\s*#111515 !important/s);
   assert.match(stylesheet, /\.seg-btn:disabled\s*\{[^}]*opacity:\s*1/s);
   assert.ok(stylesheet.includes(".workflow-nav {\n  display: flex !important;"));
   assert.ok(stylesheet.includes(".workflow-nav a {\n  flex: 0 0 auto !important;\n  min-width: 0 !important;\n  min-height: 29px !important;"));
