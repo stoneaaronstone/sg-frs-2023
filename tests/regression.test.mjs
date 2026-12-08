@@ -5148,10 +5148,10 @@ test("dynamic clinical outputs and validation/disclosure controls retain accessi
 test("clinical UI refinement preserves touch targets, responsive workflow navigation and severity styling", () => {
   assert.match(stylesheet, /--accent:\s*#0f766e/);
   assert.match(stylesheet, /--accent:\s*#5bd0bd/);
-  assert.match(stylesheet, /\.workflow-nav\s*\{[^}]*display:\s*grid/s);
-  assert.match(stylesheet, /\.workflow-nav a\s*\{[^}]*min-height:\s*44px/s);
-  assert.match(stylesheet, /\.seg-btn\s*\{[^}]*min-height:\s*48px/s);
-  assert.match(stylesheet, /\.chk-item\s*\{[^}]*min-height:\s*44px/s);
+  assert.ok(stylesheet.includes(".workflow-nav {\n  display: grid;"));
+  assert.ok(stylesheet.includes(".workflow-nav a {\n  min-width: 0;\n  min-height: 44px;"));
+  assert.ok(stylesheet.includes(".seg-btn {\n  min-height: 48px;"));
+  assert.ok(stylesheet.includes(".chk-item {\n  min-height: 44px;"));
   assert.match(stylesheet, /font-variant-numeric:\s*tabular-nums/);
   assert.match(stylesheet, /\.ascvd-subtype-prompt,[\s\S]*?var\(--danger-bg\)/);
   assert.match(stylesheet, /\.exclusion-alert,[\s\S]*?var\(--warn-bg\)/);
