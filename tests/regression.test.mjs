@@ -132,7 +132,8 @@ function loadFunctions(names, globals = {}) {
     updatePrimaryMedicationActionHighlight: [],
     clearSupersededTreatmentProposal: [],
     selectedOptionSummary: [],
-    updateLdlTreatmentDecision: ["decimalToFraction", "compareFractionToInteger", "getPitavastatinCrclBand", "clearSupersededTreatmentProposal"]
+    recommendedStatinIntensity: [],
+    updateLdlTreatmentDecision: ["decimalToFraction", "compareFractionToInteger", "getPitavastatinCrclBand", "recommendedStatinIntensity", "clearSupersededTreatmentProposal"]
   };
   const ordered = [];
   const add = (name) => {
