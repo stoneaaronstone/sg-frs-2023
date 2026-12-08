@@ -3729,3 +3729,135 @@ html[data-theme="dark"] section.card > .section-guide > summary:focus-visible {
   section.card > .section-guide { margin-top: 0 !important; margin-bottom: 5px !important; }
   section.card > .section-guide > summary { min-height: 24px !important; font-size: .66rem !important; }
 }
+
+/* Header status: use the available horizontal space instead of clustering
+   connection badges beside the wordmark. Keep the indicators legible and
+   unmistakably stateful without adding another header row. */
+header .header-brand { width: 100% !important; min-width: 0 !important; }
+header .header-brand-row {
+  display: flex !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+header .header-brand-row h1 {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+}
+header .header-brand-row #swStatus {
+  flex: 0 0 auto !important;
+  margin-left: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 6px !important;
+}
+header .header-brand-row .status-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  min-height: 23px !important;
+  padding: 3px 8px !important;
+  border: 1px solid #344b48 !important;
+  border-radius: 999px !important;
+  background: #10201e !important;
+  color: #c8ded8 !important;
+  font-size: .62rem !important;
+  font-weight: 700 !important;
+  letter-spacing: .015em !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035), 0 2px 8px rgba(0,0,0,.12) !important;
+}
+header .header-brand-row .status-chip::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: #94a3b8;
+  box-shadow: 0 0 0 2px rgba(148,163,184,.12);
+}
+header .header-brand-row .status-chip[data-state="good"] {
+  border-color: #176b56 !important;
+  background: #0d211c !important;
+  color: #a7f3d0 !important;
+}
+header .header-brand-row .status-chip[data-state="good"]::before {
+  background: #34d399;
+  box-shadow: 0 0 0 2px rgba(52,211,153,.15), 0 0 9px rgba(52,211,153,.55);
+}
+header .header-brand-row .status-chip[data-state="bad"] {
+  border-color: #873b42 !important;
+  background: #261315 !important;
+  color: #fecaca !important;
+}
+header .header-brand-row .status-chip[data-state="bad"]::before {
+  background: #fb7185;
+  box-shadow: 0 0 0 2px rgba(251,113,133,.14), 0 0 8px rgba(251,113,133,.4);
+}
+header .header-brand-row .status-chip[data-state="warning"] {
+  border-color: #80612b !important;
+  background: #241d10 !important;
+  color: #fde68a !important;
+}
+header .header-brand-row .status-chip[data-state="warning"]::before {
+  background: #fbbf24;
+  box-shadow: 0 0 0 2px rgba(251,191,36,.14);
+}
+header .header-brand-row .status-chip[data-state="checking"] {
+  border-color: #46545b !important;
+  background: #151c20 !important;
+  color: #cbd5e1 !important;
+}
+header .header-brand-row .status-chip[data-state="checking"]::before {
+  background: #94a3b8;
+}
+html[data-theme="light"] header .header-brand-row .status-chip {
+  background: #f3f8f7 !important;
+  border-color: #cbded9 !important;
+  color: #29443e !important;
+}
+html[data-theme="light"] header .header-brand-row .status-chip[data-state="good"] {
+  background: #ecfdf5 !important;
+  border-color: #a7e5c7 !important;
+  color: #166534 !important;
+}
+html[data-theme="light"] header .header-brand-row .status-chip[data-state="bad"] {
+  background: #fff1f2 !important;
+  border-color: #fecdd3 !important;
+  color: #9f1239 !important;
+}
+@media (max-width: 600px) {
+  header .header-brand-row { gap: 6px !important; }
+  header .header-brand-row #swStatus { gap: 4px !important; }
+  header .header-brand-row .status-chip {
+    min-height: 21px !important;
+    padding: 3px 6px !important;
+    gap: 4px !important;
+    font-size: .56rem !important;
+  }
+}
+@media (max-width: 360px) {
+  header .header-brand-row { gap: 4px !important; }
+  header .header-brand-row .status-chip {
+    padding-inline: 5px !important;
+    font-size: .51rem !important;
+  }
+}
+
+/* The guidance affordance stays close to its card heading, so the empty
+   spacer no longer reads like a separate, accidental row. */
+section.card > .section-guide {
+  margin-top: -2px !important;
+  margin-bottom: 4px !important;
+}
+@media (max-width: 767px) {
+  section.card > .section-guide {
+    margin-top: -3px !important;
+    margin-bottom: 3px !important;
+  }
+}
