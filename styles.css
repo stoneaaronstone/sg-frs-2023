@@ -1403,7 +1403,7 @@ html[data-theme="dark"] {
   --text: #e5edf5;
   --muted: #a4b4c5;
   --border: #35495f;
-  --low: #34b99a;
+  --low: #08745f;
   --borderline: #e5ad54;
   --intermediate: #f09a55;
   --high: #f07886;
@@ -1748,4 +1748,28 @@ html[data-theme="dark"] .fh-result {
   .card { box-shadow: none !important; break-inside: avoid; }
   .workflow-nav { display: none !important; }
   .btn-sm, .text-link, .fh-toggle-btn, .crcl-toggle-btn { box-shadow: none !important; }
+}
+
+/* Disabled choices remain legible: disabled state must not be communicated
+   through browser-default opacity alone. */
+.seg-btn:disabled {
+  opacity: 1;
+  color: var(--muted);
+  background: var(--surface-2);
+  border-color: var(--border);
+  cursor: not-allowed;
+  -webkit-text-fill-color: currentColor;
+}
+html[data-theme="dark"] .seg-btn:disabled {
+  opacity: 1;
+  color: #b8c7d6;
+  background: #192b40;
+  border-color: #35495f;
+  -webkit-text-fill-color: #b8c7d6;
+}
+html[data-theme="dark"] .seg-btn.active:disabled {
+  color: #7ce0d1;
+  background: #173b3b;
+  border-color: #5bd0bd;
+  -webkit-text-fill-color: #7ce0d1;
 }
