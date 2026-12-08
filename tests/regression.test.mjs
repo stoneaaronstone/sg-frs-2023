@@ -27,28 +27,39 @@ const sources = readFileSync(path.join(root, "SOURCES.md"), "utf8");
 function extractInlineScripts(source) {
   const scripts = [];
   const tags = [...source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  for (const [, attributes, inlineSource] of tags) {
+    if (/\bsrc\s*=/.test(attributes) || /\btype\s*=\s*["'](?:application\/ld\+json|module)["']/i.test(attributes)) continue;
+    if (inlineSource.trim()) scripts.push(inlineSource);
+  }
+  return scripts;
+}
 
+function extractApplicationScripts(source, applicationOnly = false) {
+  const scripts = [];
+  const appUiScriptPaths = new Set([
+    "./src/app-state.js",
+    "./src/ui-treatment-panel.js",
+    "./src/ui-calculators.js",
+    "./src/app-controller.js",
+    "./src/ui-theme-and-pwa.js"
+  ]);
+  const tags = [...source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
   for (const [, attributes, inlineSource] of tags) {
     if (/\btype\s*=\s*["'](?:application\/ld\+json|module)["']/i.test(attributes)) continue;
     const src = attributes.match(/\bsrc\s*=\s*["']([^"']+)["']/i);
     if (src) {
       const assetPath = src[1];
-      if (!assetPath.startsWith("./src/")) continue;
-      scripts.push({ src: assetPath, content: readFileSync(path.join(root, assetPath.slice(2)), "utf8") });
+      if (!assetPath.startsWith("./src/") || (applicationOnly && !appUiScriptPaths.has(assetPath))) continue;
+      scripts.push(readFileSync(path.join(root, assetPath.slice(2)), "utf8"));
       continue;
     }
-    if (inlineSource.trim()) scripts.push({ src: null, content: inlineSource });
+    if (inlineSource.trim()) scripts.push(inlineSource);
   }
-
   return scripts;
 }
 
-const loadedScripts = extractInlineScripts(htmlDocument);
-const inlineScript = loadedScripts.map((script) => script.content).join("\n");
-const applicationScript = loadedScripts
-  .filter((script) => script.src && /^\.\/src\/(?:app-state|ui-treatment-panel|ui-calculators|app-controller|ui-theme-and-pwa)\.js$/.test(script.src))
-  .map((script) => script.content)
-  .join("\n");
+const inlineScript = extractApplicationScripts(htmlDocument).join("\n");
+const applicationScript = extractApplicationScripts(htmlDocument, true).join("\n");
 const html = htmlDocument + "\n" + inlineScript;
 const calculatorModule = readFileSync(path.join(root, "src/sg-frs-calculator.js"), "utf8");
 const dlcnModule = readFileSync(path.join(root, "src/dlcn.js"), "utf8");
