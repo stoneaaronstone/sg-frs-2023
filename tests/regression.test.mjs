@@ -5161,7 +5161,7 @@ test("clinical UI refinement preserves touch targets, responsive workflow naviga
   assert.ok(stylesheet.includes(".workflow-nav {\n  display: flex !important;"));
   assert.match(stylesheet, /\.workflow-nav a\s*\{[^}]*flex:\s*0 0 auto !important;[^}]*min-height:\s*29px !important/s);
   assert.match(stylesheet, /\.seg-btn\s*\{[^}]*min-height:\s*42px/);
-  assert.match(stylesheet, /\.chk-item \{[^}]*min-height: 46px/);
+  assert.match(stylesheet, /\.chk-item\s*\{[^}]*min-height:\s*46px/);
   assert.match(stylesheet, /font-variant-numeric:\s*tabular-nums/);
   assert.match(stylesheet, /\.ascvd-subtype-prompt\s*\{[^}]*background:\s*var\(--warn-bg\)/);
   assert.match(stylesheet, /\.exclusion-alert,[\s\S]*?var\(--warn-bg\)/);
