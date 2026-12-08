@@ -55,6 +55,7 @@
   <script src="./src/progressive-disclosure-view-model.js"></script>
   <script src="./src/ldl-workflow-view-model.js"></script>
   <script src="./src/current-statin-dose-options.js"></script>
+  <script src="./src/dm-risk-factor-state.js"></script>
   <script>
     // Apply the saved theme before styles render to avoid a light/dark flash.
     (function () {
@@ -3089,6 +3090,12 @@
         document.getElementById("ascvdOther").checked = false;
       }
       state.excl[map[id]] = e.target.checked;
+      if (id === "exclDm" && !e.target.checked && document.getElementById("dmAdditionalRisk").checked) {
+        // A direct DM deselection clears the dependent risk-factor selection.
+        document.getElementById("dmAdditionalRisk").checked = false;
+        dmRiskAutoSetDm = false;
+        dmRiskPreviousFhDmValue = "";
+      }
       // Keep the FH-specific risk status visibly aligned with the high-risk
       // condition flags. A selected condition is definitive "Yes" and must
       // not require duplicate entry in the FH assessment.
@@ -3215,8 +3222,31 @@
   // Track whether dialysis selection itself added the CKD exclusion, so a
   // temporary dialysis toggle does not leave a false-positive CKD selection.
   let dialysisAutoSetCkd = false;
+  let dmRiskAutoSetDm = false;
+  let dmRiskPreviousFhDmValue = "";
   ["dmAdditionalRisk", "ckdDialysis"].forEach((id) => {
     document.getElementById(id).addEventListener("change", () => {
+      if (id === "dmAdditionalRisk") {
+        const dmControl = document.getElementById("exclDm");
+        const fhDmControl = document.getElementById("fhRiskDm");
+        const transition = DmRiskFactorState.resolveDmRiskFactorTransition({
+          riskFactorsSelected: document.getElementById("dmAdditionalRisk").checked,
+          dmSelected: dmControl.checked,
+          dmRiskAutoSetDm
+        });
+        if (document.getElementById("dmAdditionalRisk").checked && transition.dmRiskAutoSetDm) {
+          dmRiskPreviousFhDmValue = fhDmControl.value;
+        }
+        dmRiskAutoSetDm = transition.dmRiskAutoSetDm;
+        dmControl.checked = transition.dmSelected;
+        state.excl.dm = transition.dmSelected;
+        if (document.getElementById("dmAdditionalRisk").checked) {
+          fhDmControl.value = "yes";
+        } else if (!dmRiskAutoSetDm && !transition.dmSelected) {
+          fhDmControl.value = dmRiskPreviousFhDmValue;
+          dmRiskPreviousFhDmValue = "";
+        }
+      }
       if (id === "ckdDialysis") {
         invalidateCrclForDialysisTransition();
         const ckdControl = document.getElementById("exclCkd");
@@ -3403,6 +3433,8 @@
     currentTherapyDuration = null;
     lastCalculatedCrclBand = null;
     dialysisAutoSetCkd = false;
+    dmRiskAutoSetDm = false;
+    dmRiskPreviousFhDmValue = "";
     ["exclAscvd", "exclDm", "exclCkd", "ascvdAcs", "ascvdOther", "dmAdditionalRisk", "ckdDialysis"].forEach((id) => { document.getElementById(id).checked = false; });
     document.getElementById("exclFh").checked = false;
     document.getElementById("fhAssessmentStatus").value = "pending";
