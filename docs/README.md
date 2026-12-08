@@ -1,8 +1,8 @@
 # Project documentation
 
 **Navigation authority:** this index  
-**Release candidate:** v2.0.0 (9 December 2026; publication pending)  
-**Release candidate base:** `7ad0a3d8e546b487783297163a9feaafa605fae4` (`main`, 9 December 2026)  
+**Release build:** v2.0.0 (merged and deployed 9 December 2026; GitHub Release pending)  
+**Merge commit:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300` (`main`, 9 December 2026)  
 **Document status:** maintained project index; individual records retain their own status and limitations
 
 The repository separates published release history, current implementation behaviour, engineering verification evidence, clinical-source traceability and external governance work. A document being present or current does not imply independent approval or regulatory conformity.
@@ -40,7 +40,7 @@ The repository separates published release history, current implementation behav
 
 - [Release process](./release-process.md) — change control, verification and publication gates.
 - [Changelog](../CHANGELOG.md) — published releases and post-release maintenance.
-- [v2.0.0 release notes](./release-notes-v2.0.0.md) — release candidate, pending maintainer publication
+- [v2.0.0 release notes](./release-notes-v2.0.0.md) — merged and deployed build; GitHub Release publication pending
 - [v1.9.4 release notes](./release-notes-v1.9.4.md)
 - [v1.9.3 release notes](./release-notes-v1.9.3.md)
 - [Superseded pre-release audit pointer](../PRE_RELEASE_AUDIT.md) — retained for compatibility; not current release evidence.
@@ -54,6 +54,6 @@ The repository separates published release history, current implementation behav
 
 The source register identifies the references used by the project. The traceability matrix records selected mappings from requirements and sources to implementation and tests. The source code and tests describe implemented behaviour; neither independently proves clinical correctness.
 
-The v2.0.0 candidate baseline is 9 December 2026. Candidate verification results and exact commit identity are recorded in [validation](./validation.md); checks not yet run or not yet completed must remain explicitly pending. They do not establish exhaustive testing, independent clinical validation, safe routine clinical use, WCAG conformance, penetration-test completion, regulatory classification or approval.
+The v2.0.0 merge commit is c1dea26d9e4e956a08fff7400bc7f8f96e176300. PR-head and post-merge verification/deployment evidence are recorded in [validation](./validation.md). They do not establish exhaustive testing, independent clinical validation, safe routine clinical use, WCAG conformance, penetration-test completion, regulatory classification or approval.
 
 Independent clinician and pharmacist review, formal risk acceptance, regulatory assessment and broader structured usability/manual testing remain outstanding. Do not use these records as a substitute for current guidelines, product information or clinical judgement.
