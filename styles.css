@@ -3246,3 +3246,39 @@ html[data-theme="dark"] .app-footer a {
   header .summary-target-value { font-size: .84rem !important; }
   header .risk-meta { font-size: .57rem !important; }
 }
+
+
+/* Keep all five header actions on one line on Android, including narrow phones. */
+@media (max-width: 600px) {
+  header .header-actions {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  header .header-actions .btn-sm {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 38px !important;
+    padding: 5px 2px !important;
+    font-size: clamp(.54rem, 2.5vw, .68rem) !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: clip !important;
+    overflow-wrap: normal !important;
+  }
+}
+@media (max-width: 360px) {
+  header .header-actions {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 3px !important;
+  }
+  header .header-actions .btn-sm {
+    min-height: 38px !important;
+    padding-inline: 1px !important;
+    font-size: .53rem !important;
+  }
+}
