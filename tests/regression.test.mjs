@@ -3919,8 +3919,8 @@ test("browser and installed-app icons use raster assets generated from the canon
   assert.equal(manifest.icons[1].src, "./icon-512.png?v=2.0.0");
   assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=2.0.0");
   assert.match(sw, /sg-frs-2023-v\d+/);
-  assert.match(sw, /favicon\.ico\?v=1\.9\.11/);
-  assert.match(sw, /icon-maskable-512\.png\?v=1\.9\.11/);
+  assert.match(sw, /favicon\.ico\?v=2\.0\.0/);
+  assert.match(sw, /icon-maskable-512\.png\?v=2\.0\.0/);
 });
 
 
