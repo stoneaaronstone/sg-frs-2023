@@ -3166,3 +3166,83 @@ html[data-theme="dark"] .app-footer a {
     font-size: .78rem !important;
   }
 }
+
+
+/* Compact clinical result strip on mobile: risk and LDL target share the row. */
+@media (max-width: 600px) {
+  header .summary-card {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr) !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    padding: 9px 10px !important;
+  }
+  header .summary-card > div:first-child {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    min-width: 0 !important;
+    padding-right: 8px !important;
+    border-right: 1px solid var(--border, #d5dce2) !important;
+  }
+  header .risk-label {
+    font-size: .64rem !important;
+    line-height: 1.2 !important;
+    margin-bottom: 3px !important;
+  }
+  header .risk-value {
+    font-size: clamp(1.28rem, 6vw, 1.65rem) !important;
+    line-height: 1.05 !important;
+    margin: 1px 0 3px !important;
+  }
+  header .risk-meta {
+    font-size: .61rem !important;
+    line-height: 1.25 !important;
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 2 !important;
+    overflow: hidden !important;
+  }
+  header .summary-side {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    min-width: 0 !important;
+  }
+  header .summary-target {
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+  }
+  header .summary-target-label {
+    font-size: .58rem !important;
+    line-height: 1.15 !important;
+  }
+  header .summary-target-value {
+    font-size: .92rem !important;
+    line-height: 1.15 !important;
+    overflow-wrap: anywhere !important;
+  }
+  header .summary-pathway {
+    font-size: .59rem !important;
+    line-height: 1.2 !important;
+    overflow-wrap: anywhere !important;
+  }
+  header #tierBadge {
+    align-self: flex-start !important;
+    font-size: .58rem !important;
+    line-height: 1.2 !important;
+    padding: 3px 6px !important;
+  }
+}
+@media (max-width: 360px) {
+  header .summary-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, .9fr) !important;
+    gap: 7px !important;
+    padding: 8px !important;
+  }
+  header .risk-value { font-size: 1.24rem !important; }
+  header .summary-target-value { font-size: .84rem !important; }
+  header .risk-meta { font-size: .57rem !important; }
+}
