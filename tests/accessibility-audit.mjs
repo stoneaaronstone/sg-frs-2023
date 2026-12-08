@@ -121,8 +121,9 @@ async function verifySegmentedControlsContrast(page, theme, state) {
 
   assert.ok(rendered.length > 0, theme + " " + state + ": visible segmented controls should exist");
   for (const button of rendered) {
-    const alpha = button.background.match(/^rgba\\([^,]+,[^,]+,[^,]+,\\s*([^)]+)\\)$/i);
-    assert.ok(button.background !== "transparent" && (!alpha || Number(alpha[1]) === 1),
+    const isRgba = button.background.startsWith("rgba(");
+    const alpha = isRgba ? Number(button.background.slice(button.background.lastIndexOf(",") + 1, -1).trim()) : 1;
+    assert.ok(button.background !== "transparent" && alpha === 1,
       theme + " " + state + " " + button.id + "[" + button.value + "] must have an opaque background; got " + button.background);
     assertContrast(button.color, button.background,
       theme + " " + state + " " + button.id + "[" + button.value + "]");
