@@ -86,3 +86,13 @@ test("header is compact across mobile and desktop and AMOLED dark mode is true b
   assert.match(stylesheet, /--visual-page-bg:\s*#000000/);
   assert.match(stylesheet, /--visual-card-bg:\s*#0a0a0a/);
 });
+
+
+test("responsive layout keeps guidance full-width, controls uniform, and references compact", () => {
+  assert.match(stylesheet, /section\.card > \.section-guide\s*\{[^}]*width:\s*100%/);
+  assert.match(stylesheet, /section\.card > \.section-guide > summary\s*\{[^}]*justify-content:\s*flex-start/);
+  assert.match(stylesheet, /\.seg-group \.seg-btn\s*\{[^}]*width:\s*100%/);
+  assert.match(stylesheet, /\.part-a-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(stylesheet, /#referenceNotes\s*\{[^}]*max-width:\s*680px/);
+  assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?\.part-a-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/);
+});
