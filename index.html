@@ -80,8 +80,14 @@
 
 <header>
   <div class="header-top">
-    <div>
-      <h1>SG-FRS-2023 <span class="version-pill">v1.9.4</span></h1>
+    <div class="header-brand">
+      <div class="header-brand-row">
+        <h1>SG-FRS-2023 <span class="version-pill">v1.9.4</span></h1>
+        <div id="swStatus" class="app-status" role="status" aria-live="polite" aria-label="Connection and offline availability">
+          <span id="networkStatus" class="status-chip" data-state="checking" title="Online means the app server responded; Offline means the app server could not be reached or the device reports no connection.">Checking…</span>
+          <span id="cacheStatus" class="status-chip" data-state="checking" title="Offline-ready means the service worker has confirmed an app-shell cache outcome.">Checking…</span>
+        </div>
+      </div>
       <div class="subtitle">Cardiovascular Risk Calculator</div>
     </div>
     <div class="header-actions">
@@ -107,10 +113,6 @@
       </div>
       <div id="tierBadge" class="badge badge-borderline">Incomplete — select all risk inputs</div>
     </div>
-  </div>
-  <div id="swStatus" class="app-status" role="status" aria-live="polite" aria-label="Connection and offline availability">
-    <span id="networkStatus" class="status-chip" data-state="checking" title="Online means the app server responded; Offline means the app server could not be reached or the device reports no connection.">Checking…</span>
-    <span id="cacheStatus" class="status-chip" data-state="checking" title="Offline-ready means the service worker has confirmed an app-shell cache outcome.">Checking…</span>
   </div>
 </header>
 
