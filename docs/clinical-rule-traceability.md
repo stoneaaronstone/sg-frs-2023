@@ -703,3 +703,33 @@ Confirmed hepatic safety workflow and verification gaps; no demonstrated prescri
 - `tests/regression.test.mjs:648–705`: tests fenofibrate monitoring text and renal boundaries; `2543–2550` asserts absence of the old treatment-monitoring UI. No dedicated tests cover general statin/ezetimibe follow-up interval, annual stable review or baseline-versus-symptom-triggered ALT/AST/CK distinctions across pathways.
 
 **Assessment:** Partial alignment and a confirmed monitoring-workflow/verification gap, not a demonstrated treatment-rule error. Preserve the distinction between the app's operational ≥4-week convention, Healthier SG's annual minimum lipid profile, historical MOH intervals, and clinically indicated early reassessment. Do not imply routine serial CK testing for every asymptomatic patient. No code, dose, threshold, recommendation or test changed. Independent Singapore lipid-specialist/pharmacist review is required before adding a universal monitoring schedule. This audit is not clinical validation or sign-off.
+
+
+## CLN-INTERACTION-001 — statin drug interactions and polypharmacy safety
+
+**Primary source:** ACE ACG, *Lipid management: focus on cardiovascular risk*, current web version last updated 4 August 2026; Version 1.1 amended June 2025, Recommendation 9 and Supplement 1 Table 3. ACE says to review other medications before statin initiation, adjust dose according to manufacturer advice or choose a statin less susceptible to interactions. Table 3 lists 31 selected statin–medicine pairs and explicitly directs clinicians to a comprehensive drug-interactions checker for full details and other medicines. [ACE ACG](https://www.ace-hta.gov.sg/healthcare-professionals/acg/lipids-title-test/), accessed 8 December 2026.
+
+**Current implementation inspected:**
+- `index.html:493–526`: manual concomitant-medicine checkbox panel, automatically linked to the selected statin; explicitly labelled selected ACE interactions and not a comprehensive checker.
+- `index.html:691–692`: app disclaimer requires full medication reconciliation, current Singapore product information and comprehensive interaction screening.
+- `src/statin-interactions.js:4–35`: 31 ACE Table 3 pairs; `38–60` dose rules and avoid/stop pairs; `62–89` matching logic.
+- `index.html:905–963`, `1095–1202`, `1377–1401`: current/proposed statin and selected medicine interactions drive warnings, dose filtering and avoid/stop disablement.
+- `src/clinical-summary.js`: copied summary includes current statin/dose but not concomitant medicine selections or interaction results.
+
+**Verification inspected:**
+- `tests/regression.test.mjs:206–222`: module load, offline precache, 31-pair count, pair matching and simvastatin-specific nirmatrelvir/ritonavir.
+- `tests/regression.test.mjs:1553–1568`: confirms 31 ACE pairs and explicit selected-only/non-comprehensive labelling.
+- `tests/regression.test.mjs:2579–2595`: selected dose caps, avoid/stop pairs and dose selector behavior.
+- `tests/regression.test.mjs:3436–3459`: gemfibrozil high-risk advisory and avoid/stop behavior.
+- `tests/regression.test.mjs:3834–3954`: selected current-regimen scenarios.
+
+**Assessment and gaps:**
+1. The 31 ACE Table 3 pairs are represented and the count is tested. This does not establish comprehensive interaction coverage beyond that selected table.
+2. UI and disclaimer appropriately state the checker is not comprehensive. It is a manual checklist, not medication reconciliation or an imported full medication list.
+3. Dose-limit, avoid/stop and monitor-only categories are represented separately. Gemfibrozil is advisory/avoid-where-possible rather than universally hard-blocked, consistent with ACE's conditional rosuvastatin 10 mg option if essential.
+4. ACE's simvastatin–diltiazem advice is conditional on diltiazem >240 mg/day and simvastatin >10 mg/day. The app does not collect diltiazem dose and applies a conservative 10 mg/day simvastatin ceiling whenever diltiazem is selected. This may over-restrict lower diltiazem doses; do not relax without product-specific and pharmacist review.
+5. Interaction selections and matched warnings are absent from the copied clinical summary, creating a handover traceability gap.
+6. No exhaustive test matrix was identified to assert all 31 pair/action combinations against the ACE table, or to verify summary persistence of selected interaction state.
+7. The checker does not purport to cover all interactions involving non-statin lipid drugs or all other patient medicines.
+
+**Disposition:** Confirmed workflow and verification gaps, plus a conservative conditional dose-rule limitation; no demonstrated prescribing error. No code, dose, threshold, treatment recommendation or test changed. Independent Singapore pharmacist/lipid-specialist review is required before altering dose rules or adding hard stops. Preserve the explicit “not comprehensive” scope warning. This audit is not clinical validation or sign-off.
