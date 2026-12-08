@@ -48,6 +48,11 @@ try {
   await page.locator("#themeToggleBtn").click();
   await page.locator("#themeToggleBtn").click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+  console.log("SEGMENT STYLE DIAGNOSTICS", JSON.stringify(await page.locator("#sexGroup .seg-btn").evaluateAll((els) => els.map((el) => {
+    const style = getComputedStyle(el);
+    const parent = getComputedStyle(el.parentElement);
+    return { disabled: el.disabled, ariaDisabled: el.getAttribute("aria-disabled"), className: el.className, color: style.color, background: style.backgroundColor, opacity: style.opacity, filter: style.filter, appearance: style.appearance, parentOpacity: parent.opacity, parentFilter: parent.filter };
+  }))));
   await scan(page, "dark theme initial application");
   const tierBadge = page.locator("#tierBadge");
   for (const tier of ["badge-low", "badge-borderline", "badge-intermediate", "badge-high"]) {
