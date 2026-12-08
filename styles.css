@@ -2329,3 +2329,196 @@ button { font-family: inherit; }
 /* Keep the compact guidance disclosure label above WCAG AA contrast. */
 .section-guide > summary { color: #526579; }
 html[data-theme="dark"] .section-guide > summary { color: #b6c5d5; }
+
+
+/* Compact header + true AMOLED dark theme */
+@media (min-width: 0px) {
+  header {
+    padding: 6px 12px 8px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, .10);
+  }
+  .header-top {
+    max-width: 1240px;
+    margin: 0 auto 6px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .header-top > div:first-child { min-width: 0; }
+  h1 {
+    font-size: 1.08rem;
+    line-height: 1.15;
+    gap: 6px;
+  }
+  .subtitle { margin-top: 1px; font-size: .64rem; line-height: 1.2; }
+  .version-pill { min-height: 17px; padding: 1px 6px; font-size: .58rem; }
+  .header-actions {
+    width: auto;
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .header-actions .btn-sm {
+    min-height: 32px;
+    padding: 4px 7px;
+    font-size: .66rem;
+    line-height: 1;
+  }
+  .summary-card {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 7px 12px;
+    gap: 8px;
+  }
+  .risk-value { font-size: 1.35rem; line-height: 1.1; }
+  .risk-label { font-size: .61rem; line-height: 1.2; }
+  .risk-meta { margin-top: 2px; font-size: .64rem; line-height: 1.25; }
+  .summary-target-label { font-size: .58rem; }
+  .summary-target-value { font-size: .76rem; }
+  .summary-pathway { font-size: .62rem; }
+  .summary-card .badge { max-width: 160px; padding: 4px 7px; font-size: .62rem; }
+  .app-status { margin: 5px auto 0; gap: 5px; }
+  .status-chip { min-height: 19px; padding: 2px 7px; font-size: .58rem; }
+}
+@media (min-width: 768px) {
+  header { padding: 7px 20px 8px; }
+  .header-top { margin-bottom: 5px; }
+  .summary-card { padding: 7px 14px; }
+}
+@media (max-width: 767px) {
+  header { padding: 6px 8px 7px; }
+  .header-top {
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+  }
+  h1 { font-size: .94rem; gap: 4px; white-space: nowrap; }
+  .subtitle { font-size: .58rem; }
+  .version-pill { min-height: 15px; padding: 1px 5px; font-size: .53rem; }
+  .header-actions { gap: 3px; }
+  .header-actions .btn-sm {
+    min-height: 29px;
+    padding: 3px 5px;
+    font-size: .59rem;
+  }
+  .summary-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+    padding: 7px 9px;
+  }
+  .summary-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+  }
+  .summary-target { text-align: left; }
+  .summary-target-value { font-size: .7rem; }
+  .summary-pathway { font-size: .58rem; }
+  .summary-card .badge { max-width: 100%; font-size: .56rem; padding: 3px 6px; }
+  .risk-value { font-size: 1.18rem; }
+  .risk-meta { font-size: .58rem; }
+  .app-status { margin-top: 4px; }
+  .status-chip { min-height: 17px; font-size: .55rem; }
+}
+@media (max-width: 380px) {
+  h1 { font-size: .82rem; }
+  .subtitle { font-size: .54rem; }
+  .header-actions .btn-sm { padding-inline: 3px; font-size: .54rem; }
+  .header-top { gap: 3px; }
+}
+
+/* OLED/AMOLED: absolute black canvas with subtly lifted content surfaces. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --surface-2: #121212;
+  --visual-page-bg: #000000;
+  --visual-card-bg: #0a0a0a;
+  --primary: #f5f5f5;
+  --text: #f2f2f2;
+  --muted: #a3a3a3;
+  --text-muted: #a3a3a3;
+  --border: #292929;
+  --accent: #5bd0bd;
+  --accent-soft: #102b28;
+  --ok-bg: #082319;
+  --warn-bg: #2b1d08;
+  --danger-bg: #2a1013;
+}
+html[data-theme="dark"] body,
+html[data-theme="dark"] header {
+  background: #000000;
+  color: #f2f2f2;
+}
+html[data-theme="dark"] header { border-bottom: 1px solid #242424; box-shadow: none; }
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .visual-card {
+  background: #0a0a0a;
+  border-color: #292929;
+  box-shadow: none;
+}
+html[data-theme="dark"] .summary-card {
+  background: linear-gradient(135deg, #0a0a0a 0%, #141414 100%);
+  border-color: #303030;
+  box-shadow: none;
+}
+html[data-theme="dark"] .section-guide,
+html[data-theme="dark"] .section-guide-item,
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] .seg-group,
+html[data-theme="dark"] .medication-options,
+html[data-theme="dark"] .medication-results,
+html[data-theme="dark"] .fh-panel,
+html[data-theme="dark"] .crcl-inline,
+html[data-theme="dark"] .crcl-panel {
+  background-color: #121212;
+  border-color: #303030;
+  color: #f2f2f2;
+}
+html[data-theme="dark"] .btn-sm,
+html[data-theme="dark"] .header-actions .btn-sm {
+  background: #111111;
+  border-color: #333333;
+  color: #f2f2f2;
+}
+html[data-theme="dark"] .btn-copy {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #071426;
+}
+html[data-theme="dark"] .seg-group .seg-btn {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: #e5e5e5 !important;
+  -webkit-text-fill-color: #e5e5e5 !important;
+}
+html[data-theme="dark"] .seg-group .seg-btn.active {
+  background: #e5e5e5 !important;
+  border-color: #e5e5e5 !important;
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+}
+html[data-theme="dark"] .workflow-nav a {
+  background: #0a0a0a;
+  border-color: #292929;
+  color: #e5e5e5;
+}
+html[data-theme="dark"] .section-guide > summary,
+html[data-theme="dark"] #triglycerideCard .tg-secondary-hint {
+  color: #bdbdbd;
+}
+html[data-theme="dark"] .fh-result {
+  background: #10201f;
+  border-color: #28534d;
+  color: #c8f2eb;
+}
+html[data-theme="dark"] .crcl-result-bar { background: #10201f; }
