@@ -70,7 +70,10 @@ try {
         buttons: buttons.map(rect),
         buttonCount: buttons.length,
         controlsDisplay: getComputedStyle(controls).display,
-        actionsColumns: getComputedStyle(actions).gridTemplateColumns.split(" ").filter(Boolean).length,
+        headerColumns: getComputedStyle(header).gridTemplateColumns.split(" ").filter(Boolean).length,
+        actionsDisplay: getComputedStyle(actions).display,
+        actionsFlexWrap: getComputedStyle(actions).flexWrap,
+        actionsWidth: rect(actions).width,
         documentWidth: document.documentElement.scrollWidth,
         clientWidth: document.documentElement.clientWidth
       };
@@ -94,9 +97,16 @@ try {
     if (metrics.summary.left < metrics.header.left - 1 || metrics.summary.right > metrics.header.right + 1) issues.push("summary card extends outside the header");
     if (metrics.documentWidth > metrics.clientWidth + 1) issues.push("page has horizontal overflow");
 
-    if (metrics.viewport.width <= 767 && metrics.controlsDisplay !== "contents") issues.push("mobile header-controls must use display: contents");
-    if (metrics.viewport.width >= 768 && metrics.controlsDisplay !== "flex") issues.push("tablet/desktop header-controls must be a flex column");
-    if (metrics.actionsColumns !== 5) issues.push(`action row has ${metrics.actionsColumns} grid tracks instead of five`);
+    if (metrics.viewport.width <= 767) {
+      if (metrics.controlsDisplay !== "contents") issues.push("mobile header-controls must use display: contents");
+      if (metrics.actionsDisplay !== "grid") issues.push("mobile action row display must remain unchanged");
+      if (metrics.actionsColumns !== 5) issues.push(`mobile action row has ${metrics.actionsColumns} grid tracks instead of five`);
+    } else {
+      if (metrics.headerColumns !== 2) issues.push(`tablet/desktop header has ${metrics.headerColumns} columns instead of two`);
+      if (metrics.controlsDisplay !== "flex") issues.push("tablet/desktop header-controls must be a flex column");
+      if (metrics.actionsDisplay !== "flex") issues.push("tablet/desktop action row must use compact flex layout");
+      if (metrics.actionsFlexWrap !== "nowrap") issues.push("tablet/desktop action row must not wrap");
+    }
 
     const result = { case: item.label, viewport: metrics.viewport, issues };
     console.log(JSON.stringify(result));
