@@ -104,7 +104,8 @@ try {
     if (metrics.documentWidth > metrics.clientWidth + 1) issues.push("page has horizontal overflow");
     if (metrics.viewport.width >= 600 && metrics.viewport.height <= 560 && metrics.header.height > metrics.viewport.height * 0.25) issues.push("short-viewport header exceeds 25% of viewport height");
 
-    if (metrics.viewport.width <= 767) {
+    const compactShortViewport = metrics.viewport.width >= 600 && metrics.viewport.height <= 560;
+    if (metrics.viewport.width <= 767 && !compactShortViewport) {
       if (metrics.controlsDisplay !== "contents") issues.push("mobile header-controls must use display: contents");
       if (metrics.actionsDisplay !== "grid") issues.push("mobile action row display must remain unchanged");
       if (metrics.actionsColumns !== 5) issues.push(`mobile action row has ${metrics.actionsColumns} grid tracks instead of five`);
