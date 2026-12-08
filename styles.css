@@ -4754,3 +4754,82 @@ section.card > .field-header > .section-guide .section-guide-item .field-note {
     font-size: .8rem !important;
   }
 }
+
+
+/* Final alignment cleanup: guidance is a quiet control, not a nested card. */
+section.card > .field-header > .section-guide,
+.tg-section-heading > div:first-child > .section-guide {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+}
+section.card > .field-header > .section-guide[open] > summary,
+.tg-section-heading .section-guide[open] > summary {
+  border-bottom: 0 !important;
+}
+
+/* The demographics disclosure had a higher-specificity legacy rule that
+   pushed it to the right only when opened. Keep it in the shared left slot. */
+#patientDemographicsCard > .field-header > .demographics-guide,
+#patientDemographicsCard > .field-header > .demographics-guide[open] {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  justify-self: start !important;
+  align-self: start !important;
+  position: static !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+#patientDemographicsCard > .field-header > .demographics-guide .section-guide-panel {
+  left: 0 !important;
+  right: auto !important;
+  width: auto !important;
+}
+
+/* Give the TG heading the full card width; keep its recommendation label
+   separate from the title column so it cannot squeeze the title. */
+.tg-section-heading {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 6px !important;
+  width: 100% !important;
+}
+.tg-section-heading > div:first-child {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.tg-section-heading > .pt-pill {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  justify-self: end !important;
+  align-self: center !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+}
+.tg-section-heading > div:first-child > h2,
+.tg-section-heading > div:first-child > p {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+/* Align the incomplete/result status chip to the same right edge as the
+   summary target above it, without changing the left-hand risk explanation. */
+.summary-side {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+  min-width: 0 !important;
+}
+.summary-side .summary-target {
+  width: 100% !important;
+  text-align: right !important;
+}
+.summary-side #tierBadge {
+  align-self: flex-end !important;
+  margin: 6px 0 0 auto !important;
+  text-align: right !important;
+}
