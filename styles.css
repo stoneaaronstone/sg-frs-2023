@@ -3477,3 +3477,123 @@ header .header-brand-row .status-chip {
     font-size: .45rem !important;
   }
 }
+
+
+/* Progressive disclosure for ACE risk enhancers. Native details keeps the
+   controls accessible and closed by default without changing their state logic. */
+.enhancers-disclosure {
+  margin-top: 2px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  overflow: clip;
+}
+.enhancers-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 12px;
+  color: var(--text);
+  font-size: .84rem;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.enhancers-disclosure > summary::-webkit-details-marker { display: none; }
+.enhancers-disclosure > summary::after {
+  content: "+";
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+.enhancers-disclosure[open] > summary::after { content: "−"; }
+.enhancers-summary-hint {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: .7rem;
+  font-weight: 550;
+}
+.enhancers-helper {
+  margin: 0;
+  padding: 0 12px 10px;
+  color: var(--muted);
+  font-size: .74rem;
+  line-height: 1.45;
+}
+.enhancers-disclosure .screen-grid {
+  padding: 0 10px 10px;
+}
+@media (max-width: 420px) {
+  .enhancers-disclosure > summary { gap: 8px; }
+  .enhancers-summary-hint { font-size: .65rem; }
+}
+
+/* AMOLED typography: keep the black canvas, but soften the all-white effect.
+   Use a restrained hierarchy rather than colouring every label. */
+html[data-theme="dark"] {
+  --text: #c7d2ce;
+  --muted: #91a39e;
+  --primary: #d9e4df;
+  --accent: #68cbbb;
+  --accent-soft: #10211f;
+  --border: #263532;
+  --surface: #090d0c;
+  --surface-2: #0e1513;
+}
+html[data-theme="dark"] body { color: #c7d2ce !important; }
+html[data-theme="dark"] main { color: #c7d2ce; }
+html[data-theme="dark"] .field-title,
+html[data-theme="dark"] .workflow-panel-heading,
+html[data-theme="dark"] .clinical-recommendation-heading,
+html[data-theme="dark"] .rx-heading,
+html[data-theme="dark"] .tg-section-heading h2 {
+  color: #d9e4df !important;
+}
+html[data-theme="dark"] .section-banner,
+html[data-theme="dark"] .tg-section-eyebrow,
+html[data-theme="dark"] .pathway-tag {
+  color: #72cbbb !important;
+}
+html[data-theme="dark"] .helper-note,
+html[data-theme="dark"] .field-note,
+html[data-theme="dark"] .workflow-panel-intro,
+html[data-theme="dark"] .enhancers-helper,
+html[data-theme="dark"] .enhancers-summary-hint,
+html[data-theme="dark"] .subtitle,
+html[data-theme="dark"] .risk-label,
+html[data-theme="dark"] .footer-meta {
+  color: #91a39e !important;
+}
+html[data-theme="dark"] .chk-item,
+html[data-theme="dark"] .enhancers-disclosure > summary {
+  color: #c7d2ce !important;
+}
+html[data-theme="dark"] .chk-item {
+  background: #101715 !important;
+  border-color: #293a35 !important;
+}
+html[data-theme="dark"] .enhancers-disclosure {
+  background: #0c1210;
+  border-color: #2b3b36;
+}
+html[data-theme="dark"] .enhancers-disclosure > summary:focus-visible {
+  outline-color: #68cbbb;
+}
+html[data-theme="dark"] .seg-btn,
+html[data-theme="dark"] .btn-sm,
+html[data-theme="dark"] .workflow-nav a {
+  color: #c7d2ce;
+}
+html[data-theme="dark"] .risk-meta,
+html[data-theme="dark"] .rx-list,
+html[data-theme="dark"] .clinical-recommendation-details {
+  color: #b2c0bb !important;
+}
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  accent-color: #68cbbb;
+}
