@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#000000" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2.0.0" sizes="any" />
@@ -69,7 +69,8 @@
       document.documentElement.dataset.themeMode = preference;
       document.documentElement.dataset.theme = resolved;
       const themeMeta = document.querySelector('meta[name="theme-color"]');
-      if (themeMeta) themeMeta.setAttribute("content", resolved === "dark" ? "#0b1220" : "#0f172a");
+      if (themeMeta) themeMeta.setAttribute("content", resolved === "dark" ? "#000000" : "#123047");
+      document.documentElement.style.backgroundColor = resolved === "dark" ? "#000000" : "#f1f5f9";
     })();
   </script>
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2.0.0" />

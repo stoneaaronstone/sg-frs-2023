@@ -64,7 +64,7 @@ test("toast motion does not fade text through transient low-contrast states", ()
 
 
 test("dark-theme share primary button uses a contrast-safe dark foreground", () => {
-  assert.match(stylesheet, /html\[data-theme="dark"\] \.share-modal-actions \.share-primary\s*\{\s*color:\s*#071426;/);
+  assert.match(stylesheet, /html\[data-theme="dark"\] \.btn-copy,\s*html\[data-theme="dark"\] \.btn-apply,\s*html\[data-theme="dark"\] \.share-modal-actions \.share-primary\s*\{[^}]*color:\s*#001b18(?:\s*!important)?;/);
 });
 
 

@@ -333,16 +333,6 @@
       border-radius: var(--radius);
       padding: 12px 15px;
     }
-    .disclaimer{
-      font-size: 0.74rem;
-      line-height: 1.48;
-      color: var(--muted);
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: var(--radius);
-      padding: 12px 15px;
-    }
-    .footer-meta{ color:var(--muted); font-size:.7rem; line-height:1.5; padding:2px 2px 8px; }
     .share-modal{
       width: min(92vw, 380px);
       max-width: 380px;
@@ -541,7 +531,7 @@
         max-width: 1360px;
         padding: 18px 0 0;
       }
-      main > .intro-note, main > .section-banner, main > .screening-card, main > .part-a-grid, main > .fh-assessment-card, main > .rx-card, main > .install-card, main > .disclaimer, main > .footer-meta{
+      main > .intro-note, main > .section-banner, main > .screening-card, main > .part-a-grid, main > .fh-assessment-card, main > .rx-card, main > .install-card{
         grid-column: 1 / -1;
       }
 
@@ -557,16 +547,12 @@
       .bp-input-layout .seg-group{ margin: 0 !important; }
       .bp-control-block{ min-width: 0; }
 
-      main > .ldl-card, main > .enhancers-card, main > .crcl-card{
+      main > .ldl-card, main > .enhancers-card{
         grid-column: span 1;
         min-width: 0;
         height: 100%;
         display: flex;
         flex-direction: column;
-      }
-      main > .crcl-card{
-        grid-column: 1 / -1;
-        height: auto;
       }
 
       .ldl-entry-layout{
@@ -621,46 +607,11 @@
       main{ display: flex; width: auto; max-width: 580px; }
 
       body{ background: #fff; padding-bottom: 0; }
-      .card, .disclaimer{ box-shadow: none; break-inside: avoid; }
+      .card{ box-shadow: none; break-inside: avoid; }
     }
 
     /* Accessible dark palette. System preference is resolved by the early theme bootstrap. */
     :root{ color-scheme: light; }
-
-    html[data-theme="dark"] .btn-sm{ border-color: #475569; background: #1e293b; color: #f1f5f9; }
-
-    html[data-theme="dark"] .share-modal-actions .share-primary{ color: #071426; }
-
-    html[data-theme="dark"] .clinical-workflow-panel > .card:not([hidden]) ~ .card:not([hidden]), html[data-theme="dark"] .clinical-recommendation-details, html[data-theme="dark"] .dose-inline{ border-color: #35445a !important; }
-    html[data-theme="dark"] .seg-btn{ color: var(--text); }
-
-    html[data-theme="dark"] select, html[data-theme="dark"] input[type="number"], html[data-theme="dark"] textarea, html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]){
-      color: var(--text); background: #172337; border-color: #46566d; color-scheme: dark;
-    }
-
-    html[data-theme="dark"] .ascvd-subtype-prompt, html[data-theme="dark"] .exclusion-alert{ background: var(--warn-bg); color: #fcd99a; }
-    html[data-theme="dark"] .ascvd-subtype-prompt .chk-item{ background: rgba(15,23,42,.55); }
-
-    html[data-theme="dark"] .rx-target{ background: #263449; color: #e2e8f0; }
-    html[data-theme="dark"] .rx-list{ color: #d5deea; }
-    html[data-theme="dark"] .crcl-inline, html[data-theme="dark"] .crcl-panel, html[data-theme="dark"] .fh-panel, html[data-theme="dark"] .crcl-toggle-btn{ background: #172337; border-color: #46566d; color: #e2e8f0; }
-
-    html[data-theme="dark"] .mini-lbl, html[data-theme="dark"] .field-note{ color: #a9bad0; }
-    html[data-theme="dark"] .fh-toggle-btn{ background: #172337; color: #e2e8f0; }
-    html[data-theme="dark"] .fh-toggle-btn:hover{ background: #263449; }
-
-    html[data-theme="dark"] .pathway-tag{ color: #93c5fd; }
-    html[data-theme="dark"] .intro-note{ border-color: #2b3a50; }
-    html[data-theme="dark"] .disclaimer{ background: #172337; border-color: #35445a; color: #a9bad0; }
-
-    html[data-theme="dark"] .install-card{ background: #172b46; border-color: #355b87; color: #bfdbfe; }
-    html[data-theme="dark"] .install-dismiss{ border-color: #355b87; color: #bfdbfe; }
-    html[data-theme="dark"] .install-instructions{ border-color: #355b87; }
-    html[data-theme="dark"] .med-alert-danger{ color: #fecaca; background: #351b23; border-color: #b91c1c; }
-    html[data-theme="dark"] .medication-results.tg-high-risk{ color: #fecaca; }
-
-    html[data-theme="dark"] .renal-box.warn{ color: #fcd99a; }
-    html[data-theme="dark"] .renal-box.danger{ color: #fecaca; }
     .theme-toggle-btn{ min-width: 76px; padding-left: 8px; padding-right: 8px; }
 
     @media print {
@@ -1165,62 +1116,6 @@ html[data-theme="dark"] .section-banner{ color: #72d6c5; }
   color: var(--accent);
 }
 
-/* Short, consistent disclosure row; all wrapped clinical explanations start closed. */
-details.clinical-note{
-  min-width: 0;
-  margin: 7px 0 2px;
-  padding: 0 10px;
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  background: var(--surface-2);
-}
-details.clinical-note > summary{
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 36px;
-  margin: 0;
-  padding: 5px 0;
-  color: var(--accent);
-  font-size: .72rem;
-  font-weight: 750;
-  line-height: 1.25;
-  cursor: pointer;
-  list-style: none;
-}
-details.clinical-note > summary::-webkit-details-marker{ display: none; }
-details.clinical-note > summary::after{
-  content: "+";
-  display: inline-grid;
-  place-items: center;
-  flex: 0 0 20px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--surface);
-  color: var(--accent);
-  font-size: 1rem;
-  line-height: 1;
-}
-details.clinical-note[open]{
-  padding-bottom: 10px;
-  background: var(--surface-2);
-}
-details.clinical-note[open] > summary{
-  margin-bottom: 8px;
-  border-bottom: 1px solid var(--border);
-}
-details.clinical-note[open] > summary::after{ content: "−"; }
-details.clinical-note > .helper-note, details.clinical-note > .field-note, details.clinical-note > p, details.clinical-note > ul{
-  margin-top: 0;
-  margin-bottom: 0;
-  color: var(--muted);
-  font-size: .76rem;
-  line-height: 1.5;
-}
-details.clinical-note li + li{ margin-top: 5px; }
-
 /* iOS-style segmented choice tracks: selected choices read as controls, not notes. */
 .seg-group{
   padding: 4px;
@@ -1266,7 +1161,7 @@ select, input[type="number"], input:not([type="checkbox"]):not([type="radio"]):n
   color: var(--text);
   font-variant-numeric: tabular-nums lining-nums;
 }
-select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible, details.clinical-note > summary:focus-visible{
+select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible{
   outline: 3px solid color-mix(in srgb, var(--accent) 38%, transparent);
   outline-offset: 2px;
 }
@@ -1332,7 +1227,7 @@ select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-
     gap: 14px 18px;
     align-items: start;
   }
-  .demographics-card > .field-header, .demographics-card > .clinical-note{ grid-column: 1 / -1; }
+  .demographics-card > .field-header{ grid-column: 1 / -1; }
   .demographics-card > .field-header{ margin-bottom: 0; }
   .demographics-card > div{ min-width: 0; margin-top: 0 !important; }
   .demographics-card > div .seg-group{ margin-top: 4px; }
@@ -1352,8 +1247,7 @@ select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-
     align-items: center;
     gap: 10px 18px;
   }
-  .ldl-card #ldlTreatmentStatus > strong{ grid-column: 1 / -1; }
-  .ldl-card #ldlTreatmentStatus > .clinical-note, .ldl-card #previousUntreatedLdlPanel, .ldl-card #showHistoricalLdlBtn{ grid-column: 1 / -1; }
+  .ldl-card #ldlTreatmentStatus > strong{ grid-column: 1 / -1; } .ldl-card #previousUntreatedLdlPanel, .ldl-card #showHistoricalLdlBtn{ grid-column: 1 / -1; }
   .crcl-measurement-grid{ grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 
   #patientDemographicsCard {
@@ -1382,7 +1276,7 @@ select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-
   main{ padding-top: 12px; }
   .card{ border-radius: 16px; }
   .demographics-card{ display: grid; gap: 10px; }
-  .demographics-card > .field-header, .demographics-card > .clinical-note{ grid-column: 1; }
+  .demographics-card > .field-header{ grid-column: 1; }
   .demographics-card > div{ margin-top: 0 !important; }
   .screen-grid, .fh-grid, .secondary-checks, .grid-2, .ldl-entry-layout, .bp-input-layout, .crcl-measurement-grid{
     grid-template-columns: minmax(0, 1fr);
@@ -1541,45 +1435,7 @@ button{ font-family: inherit; }
 
 }
 
-/* OLED/AMOLED: absolute black canvas with subtly lifted content surfaces. */
 
-html[data-theme="dark"] .card, html[data-theme="dark"] .visual-card{
-  background: #0a0a0a;
-  border-color: #292929;
-  box-shadow: none;
-}
-
-html[data-theme="dark"] .section-guide, html[data-theme="dark"] .section-guide-item, html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea, html[data-theme="dark"] .seg-group, html[data-theme="dark"] .medication-options, html[data-theme="dark"] .medication-results, html[data-theme="dark"] .fh-panel, html[data-theme="dark"] .crcl-inline, html[data-theme="dark"] .crcl-panel{
-  background-color: #121212;
-  border-color: #303030;
-  color: #f2f2f2;
-}
-html[data-theme="dark"] .btn-sm{
-  background: #111111;
-  border-color: #333333;
-  color: #f2f2f2;
-}
-html[data-theme="dark"] .btn-copy{
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #071426;
-}
-html[data-theme="dark"] .seg-group .seg-btn{
-  background: transparent !important;
-  border-color: transparent !important;
-  color: #e5e5e5 !important;
-  -webkit-text-fill-color: #e5e5e5 !important;
-}
-html[data-theme="dark"] .seg-group .seg-btn.active{
-  background: #e5e5e5 !important;
-  border-color: #e5e5e5 !important;
-  color: #111111 !important;
-  -webkit-text-fill-color: #111111 !important;
-}
-
-html[data-theme="dark"] .section-guide > summary, html[data-theme="dark"] #triglycerideCard .tg-secondary-hint{
-  color: #bdbdbd;
-}
 
 main{
   display: flex !important;
@@ -1724,8 +1580,8 @@ html[data-theme="dark"] .card, html[data-theme="dark"] .visual-card, html[data-t
 }
 
 html[data-theme="dark"] .field-title, html[data-theme="dark"] .workflow-panel-heading, html[data-theme="dark"] .clinical-recommendation-heading, html[data-theme="dark"] .rx-heading, html[data-theme="dark"] .tg-section-heading h2, html[data-theme="dark"] .share-modal h2{ color: #f0f4f3 !important; }
-html[data-theme="dark"] .field-note, html[data-theme="dark"] .helper-note, html[data-theme="dark"] .workflow-panel-intro, html[data-theme="dark"] .clinical-recommendation-details, html[data-theme="dark"] .rx-list, html[data-theme="dark"] .mini-lbl, html[data-theme="dark"] html[data-theme="dark"] .bp-control-label { color: #b4bfbe !important; }
-html[data-theme="dark"] .section-guide, html[data-theme="dark"] .section-guide-item, html[data-theme="dark"] .fh-panel, html[data-theme="dark"] .crcl-inline, html[data-theme="dark"] .crcl-panel, html[data-theme="dark"] .crcl-context-summary, html[data-theme="dark"] .medication-options, html[data-theme="dark"] .medication-results, html[data-theme="dark"] .disclaimer, html[data-theme="dark"] .chk-item{
+html[data-theme="dark"] .field-note, html[data-theme="dark"] .helper-note, html[data-theme="dark"] .workflow-panel-intro, html[data-theme="dark"] .clinical-recommendation-details, html[data-theme="dark"] .rx-list, html[data-theme="dark"] .mini-lbl, html[data-theme="dark"] .bp-control-label { color: #b4bfbe !important; }
+html[data-theme="dark"] .section-guide, html[data-theme="dark"] .section-guide-item, html[data-theme="dark"] .fh-panel, html[data-theme="dark"] .crcl-inline, html[data-theme="dark"] .crcl-panel, html[data-theme="dark"] .crcl-context-summary, html[data-theme="dark"] .medication-options, html[data-theme="dark"] .medication-results, html[data-theme="dark"] .chk-item{
   background: #111515 !important;
   border-color: #303838 !important;
   color: #dce5e3 !important;
@@ -1786,7 +1642,7 @@ html[data-theme="dark"] .crcl-result-bar{
 }
 html[data-theme="dark"] .renal-box{ background: #0c2119 !important; border-color: #286849 !important; color: #c2f0d6 !important; }
 html[data-theme="dark"] .renal-box.pending{ background: #111515 !important; border-color: #394342 !important; color: #d5dfdd !important; }
-html[data-theme="dark"] .renal-box.warn, html[data-theme="dark"] .exclusion-alert, html[data-theme="dark"] html[data-theme="dark"] html[data-theme="dark"] .ascvd-subtype-prompt { background: #241b0d !important; border-color: #8a6428 !important; color: #f0d7a7 !important; }
+html[data-theme="dark"] .renal-box.warn, html[data-theme="dark"] .exclusion-alert, html[data-theme="dark"] .ascvd-subtype-prompt { background: #241b0d !important; border-color: #8a6428 !important; color: #f0d7a7 !important; }
 html[data-theme="dark"] .renal-box.danger, html[data-theme="dark"] .med-alert-danger{ background: #281214 !important; border-color: #87363c !important; color: #ffd0d2 !important; }
 
 html[data-theme="dark"] .text-link, html[data-theme="dark"] .app-footer a{ color: #75d9cb !important; }
@@ -1893,7 +1749,7 @@ html[data-theme="dark"] .field-title, html[data-theme="dark"] .workflow-panel-he
 html[data-theme="dark"] .section-banner, html[data-theme="dark"] .tg-section-eyebrow, html[data-theme="dark"] .pathway-tag{
   color: #72cbbb !important;
 }
-html[data-theme="dark"] .helper-note, html[data-theme="dark"] .field-note, html[data-theme="dark"] .workflow-panel-intro, html[data-theme="dark"] .enhancers-helper, html[data-theme="dark"] .enhancers-summary-hint, html[data-theme="dark"] .footer-meta{
+html[data-theme="dark"] .helper-note, html[data-theme="dark"] .field-note, html[data-theme="dark"] .workflow-panel-intro, html[data-theme="dark"] .enhancers-helper, html[data-theme="dark"] .enhancers-summary-hint{
   color: #91a39e !important;
 }
 html[data-theme="dark"] .chk-item, html[data-theme="dark"] .enhancers-disclosure > summary{
