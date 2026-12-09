@@ -220,6 +220,17 @@
       if (document.visibilityState === "visible") requestNetworkProbe();
     }, 30000);
 
+    let swRegistration = null;
+    const checkForSwUpdate = () => {
+      if (swRegistration && navigator.onLine !== false) {
+        swRegistration.update().catch(() => {});
+      }
+    };
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") checkForSwUpdate();
+    });
+    window.addEventListener("online", checkForSwUpdate);
+
     navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(async (registration) => {
       try { await navigator.serviceWorker.ready; } catch (_) {}
       if (navigator.serviceWorker.controller) {
