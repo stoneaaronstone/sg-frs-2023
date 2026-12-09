@@ -161,3 +161,7 @@ test("mobile demographics guidance wraps without horizontal overflow", () => {
   assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?#patientDemographicsCard > \.field-header > \.demographics-guide[^}]*flex:\s*0 0 100% !important/);
   assert.match(stylesheet, /@media \(min-width: 768px\)[\s\S]*?#patientDemographicsCard > \.field-header > \.demographics-guide\s*\{[^}]*width:\s*auto !important;[^}]*margin:\s*0 0 0 auto !important;/);
 });
+
+test("guidance dismissal control retains a 32px minimum touch target", () => {
+  assert.match(stylesheet, /\.section-guide-panel \.section-guide-close\s*\{[^}]*width:\s*32px !important;[^}]*min-width:\s*32px !important;[^}]*height:\s*32px !important;[^}]*min-height:\s*32px !important;/s);
+});
