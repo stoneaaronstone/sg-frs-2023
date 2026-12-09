@@ -1,0 +1,21 @@
+name: Enforce Beta Source Branch
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  check-source-branch:
+    name: Require PR from beta
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify head branch is beta
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if [ "$HEAD_REF" != "beta" ]; then
+            echo "::error::PRs into main must come from the 'beta' branch (got '$HEAD_REF')."
+            exit 1
+          fi
