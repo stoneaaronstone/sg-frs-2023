@@ -89,7 +89,7 @@ test("header is compact across mobile and desktop and AMOLED dark mode is true b
 test("responsive layout keeps guidance anchored, controls uniform, and references compact", () => {
   assert.match(stylesheet, /section\.card > \.field-header > \.section-guide,\s*\.tg-section-heading \.section-guide\s*\{[^}]*width:\s*max-content/);
   assert.match(stylesheet, /section\.card > \.field-header > \.section-guide > summary,\s*\.tg-section-heading \.section-guide > summary\s*\{[^}]*justify-content:\s*flex-start/);
-  assert.match(stylesheet, /\.seg-group \.seg-btn\s*\{[^}]*width:\s*100%/);
+  assert.match(stylesheet, /#patientDemographicsCard > div:not\(\.field-header\) > \.seg-group \.seg-btn\s*\{[^}]*min-height:\s*40px/);
   assert.match(stylesheet, /\.part-a-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
   assert.match(stylesheet, /#referenceNotes\s*\{[^}]*max-width:\s*612px/);
   assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?\.part-a-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/);
