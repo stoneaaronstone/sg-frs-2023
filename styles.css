@@ -1567,13 +1567,13 @@ html[data-theme="dark"] .risk-input-card { border-left-color: #287e70; border: 1
 section.card > .field-header > .field-title { flex: 0 1 auto; min-width: 0 !important; grid-column: 1 !important; grid-row: 1; align-self: end; display: block; margin: 0; line-height: 1.18 !important; font-size: 1.08rem !important; font-weight: 750; letter-spacing: -0.02em; }
 @media (min-width: 768px){
 
-#patientDemographicsCard > .field-header > .demographics-guide { flex: 0 0 auto; width: auto; max-width: 100%; margin: 0 0 0 auto; }
+#patientDemographicsCard > .field-header > .demographics-guide { flex: 0 0 auto; width: auto !important; max-width: 100%; margin: 0 0 0 auto !important; }
 
 #patientDemographicsCard > .field-header > .demographics-guide[open] { flex: 0 0 auto; width: auto; max-width: 100%; margin: 0 0 0 auto; }
 }
 @media (max-width: 767px){
 
-#patientDemographicsCard > .field-header > .demographics-guide { flex: 0 0 100%; width: 100%; max-width: 100%; margin: 0; }
+#patientDemographicsCard > .field-header > .demographics-guide { flex: 0 0 100% !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; }
 
 #patientDemographicsCard > .field-header > .demographics-guide[open] { flex: 0 0 100% !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; }
 
