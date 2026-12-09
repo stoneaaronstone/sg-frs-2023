@@ -214,6 +214,29 @@ try {
   });
   await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
   await verifySectionGuideCloseContrast(page, "light");
+  const guidanceScanState = await page.evaluate(() => {
+    const button = document.querySelector('button[data-val="Malay"]');
+    const ancestors = [];
+    for (let element = button; element; element = element.parentElement) {
+      const style = getComputedStyle(element);
+      ancestors.push({
+        tag: element.tagName,
+        id: element.id,
+        className: typeof element.className === "string" ? element.className : "",
+        opacity: style.opacity,
+        background: style.backgroundColor
+      });
+    }
+    return {
+      openDialogs: [...document.querySelectorAll("dialog[open]")].map(dialog => dialog.id),
+      bodyOpacity: getComputedStyle(document.body).opacity,
+      htmlOpacity: getComputedStyle(document.documentElement).opacity,
+      hovered: [...document.querySelectorAll(":hover")].map(element => element.id || element.className || element.tagName),
+      ancestors
+    };
+  });
+  console.log(JSON.stringify({ guidanceScanState }));
+  await page.mouse.move(0, 0);
   await scan(page, "light theme expanded guidance close controls");
 
   await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
