@@ -5387,9 +5387,7 @@ test("dynamic clinical outputs and validation/disclosure controls retain accessi
 
 
 test("clinical UI refinement preserves touch targets, responsive workflow navigation and severity styling", () => {
-  assert.match(stylesheet, /\.part-a-grid\[hidden\]\s*\{[^}]*display:\s*none !important/s);
-  assert.match(stylesheet, /#partABanner\[hidden\]\s*\{[^}]*display:\s*none !important/s);
-  assert.match(stylesheet, /#partAGrid\[hidden\]\s*\{[^}]*display:\s*none !important/s);
+  assert.match(stylesheet, /\.part-a-grid\[hidden\],\s*#partABanner\[hidden\],\s*#partAGrid\[hidden\]\s*\{[^}]*display:\s*none !important/s);
   // The hidden-state override must exist, but later independent CSS overrides may follow it.
   assert.doesNotMatch(stylesheet, /\.workflow-nav \{\\n/);
   assert.match(stylesheet, /#patientDemographicsCard\s*\{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)[^}]*align-items:\s*stretch/s);
