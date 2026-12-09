@@ -2579,3 +2579,15 @@ html[data-theme="dark"] .section-guide-close:focus-visible {
 
 
 
+
+
+/* Keep the demographics guidance trigger intrinsic-width on tablet and desktop. */
+@media (min-width: 768px) {
+  #patientDemographicsCard > .field-header > .demographics-guide,
+  #patientDemographicsCard > .field-header > .demographics-guide[open] {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    max-width: 100% !important;
+    margin: 0 0 0 auto !important;
+  }
+}
