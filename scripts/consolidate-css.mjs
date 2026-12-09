@@ -283,8 +283,7 @@ function protectedImportant(selector, property, context) {
   if (s === 'html[data-theme="dark"] .seg-group .seg-btn' && property === "background") return true;
   if (s === ".workflow-nav" && property === "display") return true;
   if (s === ".workflow-nav a" && (property === "flex" || property === "min-height")) return true;
-  if (context.some(x => /^@media\s*\(\s*max-width\s*:\s*767px\s*\)/i.test(x)) &&
-      s === "#patientDemographicsCard > .field-header" && property === "flex-wrap") return true;
+  if (s === "#patientDemographicsCard > .field-header" && property === "flex-wrap") return true;
   if (context.some(x => /^@media\s*\(\s*max-height\s*:\s*440px\s*\)/i.test(x))) {
     if (s === "header" && property === "position") return true;
     if (s === "header::after" && property === "display") return true;
