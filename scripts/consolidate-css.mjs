@@ -310,6 +310,10 @@ function transformContext(input, context = []) {
             prior.value === "600" && candidate.value !== prior.value) {
           group.compatibilityDeclarations.push({ property: "font-weight", value: prior.value, important: prior.important, order: prior.order });
         }
+        if (group.selector === ".seg-btn" && decl.property === "min-height" && prior &&
+            prior.value === "42px" && candidate.value !== prior.value) {
+          group.compatibilityDeclarations.push({ property: "min-height", value: prior.value, important: prior.important, order: prior.order });
+        }
         if (!prior ||
             (candidate.important && !prior.important) ||
             (candidate.important === prior.important && candidate.order >= prior.order)) {
