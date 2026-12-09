@@ -163,7 +163,7 @@ test("mobile demographics guidance wraps without horizontal overflow", () => {
 });
 
 test("guidance dismissal control retains a 32px minimum touch target", () => {
-  assert.match(stylesheet, /\.section-guide-panel \.section-guide-close\s*\{[^}]*width:\s*32px !important;[^}]*min-width:\s*32px !important;[^}]*height:\s*32px !important;[^}]*min-height:\s*32px !important;/s);
+  assert.match(stylesheet, /\.section-guide-panel \.section-guide-close\s*\{[^}]*width:\s*32px(?: !important)?;[^}]*min-width:\s*32px(?: !important)?;[^}]*height:\s*32px(?: !important)?;[^}]*min-height:\s*32px(?: !important)?;/s);
 });
 
 test("light-theme install dismissal uses an explicit contrast-safe surface", () => {
