@@ -125,7 +125,26 @@ test("desktop header keeps brand and five-button controls on the left with summa
 });
 
 test("consolidated stylesheet removes confirmed orphan selectors and reduces important overrides", () => {
-  const withoutComments = stylesheet.replace(/\/\*[\s\S]*?\*\//g, "");
+  let withoutComments = "";
+  let quote = "";
+  let inComment = false;
+  for (let i = 0; i < stylesheet.length; i++) {
+    const char = stylesheet[i];
+    const next = stylesheet[i + 1];
+    if (inComment) {
+      if (char === "*" && next === "/") { inComment = false; i++; withoutComments += " "; }
+      continue;
+    }
+    if (quote) {
+      withoutComments += char;
+      if (char === "\\\\") withoutComments += stylesheet[++i] || "";
+      else if (char === quote) quote = "";
+      continue;
+    }
+    if (char === "/" && next === "*") { inComment = true; i++; continue; }
+    if (char === "'" || char === '"') quote = char;
+    withoutComments += char;
+  }
   for (const orphan of [
     /\.crcl-card(?=$|[\s,>+~.#:[\]])/,
     /\.footer-meta(?=$|[\s,>+~.#:[\]])/,
