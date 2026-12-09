@@ -1596,4 +1596,4 @@ html[data-theme="light"] .tg-section-heading .section-guide > summary{
   color: #425a54 !important;
 }
 
-html[data-theme="light"] .install-dismiss { background: #eff6ff !important; color: #1e3a8a !important; border-color: #bfdbfe !important; }
+html:not([data-theme="dark"]) .install-dismiss { background: #eff6ff !important; color: #1e3a8a !important; border-color: #bfdbfe !important; }
