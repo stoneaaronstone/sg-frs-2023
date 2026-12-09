@@ -165,3 +165,12 @@ test("mobile demographics guidance wraps without horizontal overflow", () => {
 test("guidance dismissal control retains a 32px minimum touch target", () => {
   assert.match(stylesheet, /\.section-guide-panel \.section-guide-close\s*\{[^}]*width:\s*32px !important;[^}]*min-width:\s*32px !important;[^}]*height:\s*32px !important;[^}]*min-height:\s*32px !important;/s);
 });
+
+test("light-theme install dismissal uses an explicit contrast-safe surface", () => {
+  assert.match(stylesheet, /html\[data-theme="light"\] \.install-dismiss\s*\{[^}]*background:\s*#eff6ff !important;[^}]*color:\s*#1e3a8a !important;/);
+});
+
+test("desktop demographic segmented controls align with the age input", () => {
+  assert.match(stylesheet, /@media \(min-width: 768px\)[\s\S]*?#sexGroup\s*\{[^}]*margin-top:\s*0 !important;[^}]*height:\s*48px !important;[^}]*min-height:\s*48px !important;/);
+  assert.match(stylesheet, /@media \(min-width: 768px\)[\s\S]*?#ethnicityGroup\s*\{[^}]*margin-top:\s*0 !important;[^}]*height:\s*48px !important;[^}]*min-height:\s*48px !important;/);
+});
