@@ -1,317 +1,368 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
-const CSS_FILE = "styles.css";
-const STATIC_TEST = "tests/accessibility-static.test.mjs";
-const source = readFileSync(CSS_FILE, "utf8");
-const orphanClasses = new Set(["crcl-card", "footer-meta", "disclaimer"]);
-const protectedImportantSelectors = [
-  "[hidden]",
-  "header",
-];
+const FILE = "styles.css";
+const TEST = "tests/accessibility-static.test.mjs";
+const original = readFileSync(FILE, "utf8");
+const orphanNames = new Set(["crcl-card", "footer-meta", "disclaimer"]);
 
-function scanBlocks(input) {
-  const found = [];
-  let quote = "";
-  let comment = false;
-  let depth = 0;
-  let parens = 0;
-  let blockStart = -1;
-
-  for (let i = 0; i < input.length; i++) {
-    const c = input[i];
-    const next = input[i + 1];
-
+function stripComments(s) {
+  let out = "", quote = "", comment = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i], n = s[i + 1];
     if (comment) {
-      if (c === "*" && next === "/") {
-        comment = false;
-        i++;
-      }
+      if (c === "*" && n === "/") { comment = false; i++; out += " "; }
       continue;
     }
     if (quote) {
-      if (c === "\\") i++;
+      out += c;
+      if (c === "\\") out += s[++i] || "";
       else if (c === quote) quote = "";
       continue;
     }
-    if (c === "/" && next === "*") {
-      comment = true;
-      i++;
-      continue;
-    }
-    if (c === '"' || c === "'") {
-      quote = c;
-      continue;
-    }
-    if (c === "(") parens++;
-    if (c === ")") parens--;
-
-    if (c === "{" && parens === 0) {
-      if (depth === 0) blockStart = i;
-      depth++;
-    } else if (c === "}" && parens === 0) {
-      depth--;
-      if (depth < 0) throw new Error("Unexpected closing brace in CSS.");
-      if (depth === 0) {
-        let preludeStart = blockStart - 1;
-        while (preludeStart >= 0 && input[preludeStart] !== "}" && input[preludeStart] !== ";") {
-          preludeStart--;
-        }
-        preludeStart++;
-        found.push({
-          prelude: input.slice(preludeStart, blockStart),
-          body: input.slice(blockStart + 1, i),
-          start: preludeStart,
-          open: blockStart,
-          close: i,
-          end: i + 1
-        });
-      }
-    }
+    if (c === "/" && n === "*") { comment = true; i++; continue; }
+    if (c === "'" || c === '"') quote = c;
+    out += c;
   }
-
-  if (depth !== 0 || quote || comment) {
-    throw new Error("Unbalanced CSS source; refusing to modify styles.css.");
-  }
-  return found;
+  return out;
 }
 
-function stripComments(value) {
-  let output = "";
-  let quote = "";
-  let comment = false;
-  for (let i = 0; i < value.length; i++) {
-    const c = value[i];
-    const next = value[i + 1];
+function splitTopLevel(s, delimiter) {
+  const out = [];
+  let part = "", quote = "", parens = 0, brackets = 0, comment = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i], n = s[i + 1];
     if (comment) {
-      if (c === "*" && next === "/") {
-        comment = false;
-        i++;
-        output += " ";
-      }
+      part += c;
+      if (c === "*" && n === "/") { part += n; i++; comment = false; }
       continue;
     }
     if (quote) {
-      output += c;
-      if (c === "\\") output += value[++i] || "";
+      part += c;
+      if (c === "\\") part += s[++i] || "";
       else if (c === quote) quote = "";
       continue;
     }
-    if (c === "/" && next === "*") {
-      comment = true;
-      i++;
-      continue;
-    }
-    if (c === '"' || c === "'") quote = c;
-    output += c;
-  }
-  return output;
-}
-
-function splitSelectors(value) {
-  const selectors = [];
-  let current = "";
-  let quote = "";
-  let parens = 0;
-  let brackets = 0;
-  for (let i = 0; i < value.length; i++) {
-    const c = value[i];
-    if (quote) {
-      current += c;
-      if (c === "\\") current += value[++i] || "";
-      else if (c === quote) quote = "";
-      continue;
-    }
-    if (c === '"' || c === "'") quote = c;
+    if (c === "/" && n === "*") { part += "/*"; i++; comment = true; continue; }
+    if (c === "'" || c === '"') quote = c;
     if (c === "(") parens++;
     if (c === ")") parens--;
     if (c === "[") brackets++;
     if (c === "]") brackets--;
-    if (c === "," && parens === 0 && brackets === 0) {
-      if (current.trim()) selectors.push(current.trim());
-      current = "";
-    } else {
-      current += c;
-    }
+    if (c === delimiter && parens === 0 && brackets === 0) {
+      out.push(part); part = "";
+    } else part += c;
   }
-  if (current.trim()) selectors.push(current.trim());
-  return selectors;
+  if (part.trim()) out.push(part);
+  return out;
 }
 
-function selectorHasOrphanClass(selector) {
-  let quote = "";
-  let bracketDepth = 0;
-  for (let i = 0; i < selector.length; i++) {
-    const c = selector[i];
-    if (quote) {
-      if (c === "\\") i++;
-      else if (c === quote) quote = "";
-      continue;
-    }
-    if (c === '"' || c === "'") {
-      quote = c;
-      continue;
-    }
-    if (c === "[") {
-      bracketDepth++;
-      continue;
-    }
-    if (c === "]") {
-      bracketDepth--;
-      continue;
-    }
-    if (c !== "." || bracketDepth > 0) continue;
-
-    let j = i + 1;
-    let name = "";
-    while (j < selector.length && /[a-zA-Z0-9_-]/.test(selector[j])) {
-      name += selector[j++];
-    }
-    if (orphanClasses.has(name)) return true;
-    i = j - 1;
-  }
-
-  const withoutComments = stripComments(selector);
-  return /(^|[\s>+~])details\.clinical-note(?=$|[\s>+~:#.[\]])/.test(withoutComments);
-}
-
-function isGroupingAtRule(prelude) {
-  return /^\s*@(media|supports|container|layer|scope)\b/i.test(prelude);
-}
-
-function isKeyframes(prelude) {
-  return /^\s*@(?:-webkit-)?keyframes\b/i.test(prelude);
-}
-
-function transform(input) {
-  const rules = scanBlocks(input);
-  if (!rules.length) return input;
-
-  let output = "";
-  let cursor = 0;
-
-  for (const rule of rules) {
-    output += input.slice(cursor, rule.start);
-    const rawPrelude = rule.prelude;
-    const cleanPrelude = stripComments(rawPrelude).trim();
-
-    if (isGroupingAtRule(cleanPrelude) && !isKeyframes(cleanPrelude)) {
-      output += rawPrelude + "{" + transform(rule.body) + "}";
-    } else if (cleanPrelude.startsWith("@")) {
-      output += input.slice(rule.start, rule.end);
-    } else {
-      const selectors = splitSelectors(cleanPrelude);
-      const kept = selectors.filter((selector) => !selectorHasOrphanClass(selector));
-      const unique = [...new Set(kept)];
-
-      if (unique.length === selectors.length && unique.length === selectors.length) {
-        output += input.slice(rule.start, rule.end);
-      } else if (unique.length > 0) {
-        const indentation = (rawPrelude.match(/^\s*/) || [""])[0];
-        const comments = (rawPrelude.match(/\/\*[\s\S]*?\*\//g) || []).join(" ");
-        const rebuiltPrelude = indentation + (comments ? comments + " " : "") + unique.join(", ");
-        output += rebuiltPrelude + "{" + rule.body + "}";
+function parseNodes(input) {
+  const nodes = [];
+  let cursor = 0, i = 0;
+  while (i < input.length) {
+    let quote = "", comment = false, parens = 0, open = -1;
+    for (; i < input.length; i++) {
+      const c = input[i], n = input[i + 1];
+      if (comment) {
+        if (c === "*" && n === "/") { comment = false; i++; }
+        continue;
       }
-      // If every selector in the list is an orphan, omit the complete rule.
+      if (quote) {
+        if (c === "\\") i++;
+        else if (c === quote) quote = "";
+        continue;
+      }
+      if (c === "/" && n === "*") { comment = true; i++; continue; }
+      if (c === "'" || c === '"') { quote = c; continue; }
+      if (c === "(") parens++;
+      if (c === ")") parens--;
+      if (c === "{" && parens === 0) { open = i; break; }
+      if (c === ";" && parens === 0) {
+        nodes.push({ kind: "statement", leading: input.slice(cursor, i + 1), index: nodes.length });
+        cursor = i + 1;
+      }
     }
-    cursor = rule.end;
-  }
+    if (open < 0) break;
 
-  output += input.slice(cursor);
-  return output;
+    let depth = 1, end = open + 1;
+    quote = ""; comment = false;
+    for (; end < input.length && depth > 0; end++) {
+      const c = input[end], n = input[end + 1];
+      if (comment) {
+        if (c === "*" && n === "/") { comment = false; end++; }
+        continue;
+      }
+      if (quote) {
+        if (c === "\\") end++;
+        else if (c === quote) quote = "";
+        continue;
+      }
+      if (c === "/" && n === "*") { comment = true; end++; continue; }
+      if (c === "'" || c === '"') { quote = c; continue; }
+      if (c === "{") depth++;
+      else if (c === "}") depth--;
+    }
+    if (depth !== 0) throw new Error("Unbalanced CSS block at offset " + open);
+    const preludeStart = (() => {
+      let j = open - 1, q = "", p = 0, b = 0;
+      for (; j >= cursor; j--) {
+        const c = input[j];
+        if (c === ")") p++;
+        else if (c === "(") p--;
+        else if (c === "]") b++;
+        else if (c === "[") b--;
+        if (p === 0 && b === 0 && (c === ";" || c === "}")) break;
+      }
+      return j + 1;
+    })();
+    nodes.push({
+      kind: "block",
+      leading: input.slice(cursor, preludeStart),
+      prelude: input.slice(preludeStart, open),
+      body: input.slice(open + 1, end - 1),
+      index: nodes.length
+    });
+    cursor = end;
+    i = end;
+  }
+  if (cursor < input.length || nodes.length === 0) {
+    nodes.push({ kind: "tail", leading: input.slice(cursor), index: nodes.length });
+  }
+  return nodes;
 }
 
-function countStyleRules(input) {
-  let count = 0;
-  for (const rule of scanBlocks(input)) {
-    const prelude = stripComments(rule.prelude).trim();
-    if (isGroupingAtRule(prelude) && !isKeyframes(prelude)) {
-      count += countStyleRules(rule.body);
-    } else if (!prelude.startsWith("@")) {
-      count++;
+function splitDeclarations(body) {
+  return splitTopLevel(body, ";").map(part => {
+    const clean = part.trim();
+    if (!clean) return null;
+    const pieces = splitTopLevel(clean, ":");
+    if (pieces.length < 2) return null;
+    const property = pieces.shift().trim().toLowerCase();
+    const rawValue = pieces.join(":").trim();
+    if (!property || !rawValue) return null;
+    const important = /!\s*important\s*$/i.test(rawValue);
+    const value = rawValue.replace(/!\s*important\s*$/i, "").trim();
+    return { property, value, important };
+  }).filter(Boolean);
+}
+
+function specificity(selector) {
+  const s = stripComments(selector);
+  let ids = 0, classes = 0, types = 0;
+  let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (c === "#") {
+      ids++;
+      i++;
+      while (i < s.length && /[\w-]/.test(s[i])) i++;
+    } else if (c === ".") {
+      classes++;
+      i++;
+      while (i < s.length && /[\w-]/.test(s[i])) i++;
+    } else if (c === "[") {
+      classes++;
+      let depth = 1; i++;
+      while (i < s.length && depth) { if (s[i] === "[") depth++; if (s[i] === "]") depth--; i++; }
+    } else if (c === ":") {
+      const pseudoElement = s[i + 1] === ":";
+      i += pseudoElement ? 2 : 1;
+      let name = "";
+      while (i < s.length && /[\w-]/.test(s[i])) name += s[i++];
+      if (s[i] === "(") {
+        let start = ++i, depth = 1;
+        while (i < s.length && depth) { if (s[i] === "(") depth++; if (s[i] === ")") depth--; i++; }
+        const arg = s.slice(start, i - 1);
+        if (name === "where") {
+          // :where() contributes zero specificity.
+        } else if (name === "is" || name === "not" || name === "has") {
+          const max = splitTopLevel(arg, ",").map(specificity).sort((a,b) => compareSpec(b,a))[0] || [0,0,0];
+          ids += max[0]; classes += max[1]; types += max[2];
+        } else classes++;
+      } else if (pseudoElement) types++;
+      else classes++;
+    } else if (c === "*" || c === " " || c === ">" || c === "+" || c === "~" || c === "|") {
+      i++;
+    } else if (/[a-zA-Z_]/.test(c) || c.charCodeAt(0) > 127) {
+      types++;
+      while (i < s.length && /[\w-]/.test(s[i])) i++;
+    } else i++;
+  }
+  return [ids, classes, types];
+}
+
+function compareSpec(a, b) {
+  for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] - b[i];
+  return 0;
+}
+
+function orphan(selector) {
+  const s = stripComments(selector);
+  if (/(^|[^\\w-])details\.clinical-note(?=$|[\s>+~:#.[\]])/.test(s)) return true;
+  let quote = "", bracket = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (quote) { if (c === "\\") i++; else if (c === quote) quote = ""; continue; }
+    if (c === "'" || c === '"') { quote = c; continue; }
+    if (c === "[") { bracket++; continue; }
+    if (c === "]") { bracket--; continue; }
+    if (c === "." && bracket === 0) {
+      let j = i + 1, name = "";
+      while (j < s.length && /[\w-]/.test(s[j])) name += s[j++];
+      if (orphanNames.has(name)) return true;
+      i = j - 1;
     }
+  }
+  return false;
+}
+
+function grouping(prelude) {
+  return /^\s*@(media|supports|container|layer|scope)\b/i.test(stripComments(prelude).trim());
+}
+
+function protectedImportant(selector, property, context) {
+  const s = stripComments(selector).trim();
+  if (/\[hidden\]/.test(s) && property === "display") return true;
+  if (context.some(x => /^@media\s+print\b/i.test(x))) return true;
+  if (property === "-webkit-appearance" || property === "appearance" || property === "-webkit-text-fill-color") return true;
+  if (context.some(x => /^@media\s*\(\s*max-height\s*:\s*440px\s*\)/i.test(x))) {
+    if (s === "header" && property === "position") return true;
+    if (s === "header::after" && property === "display") return true;
+  }
+  return false;
+}
+
+function transformContext(input, context = []) {
+  const nodes = parseNodes(input);
+  const selectorGroups = new Map();
+  const fixed = [];
+
+  for (const node of nodes) {
+    if (node.kind !== "block") {
+      if (node.leading) fixed.push({ order: node.index, text: node.leading });
+      continue;
+    }
+    const prelude = stripComments(node.prelude).trim();
+    if (grouping(prelude)) {
+      const nested = transformContext(node.body, context.concat(prelude));
+      fixed.push({
+        order: node.index,
+        text: node.leading + node.prelude + "{\n" + nested + "\n}"
+      });
+      continue;
+    }
+    if (prelude.startsWith("@")) {
+      fixed.push({ order: node.index, text: node.leading + node.prelude + "{" + node.body + "}" });
+      continue;
+    }
+
+    const selectors = splitTopLevel(prelude, ",").map(s => stripComments(s).trim()).filter(s => s && !orphan(s));
+    const decls = splitDeclarations(node.body);
+    for (const selector of new Set(selectors)) {
+      if (!selectorGroups.has(selector)) {
+        selectorGroups.set(selector, {
+          selector,
+          order: node.index,
+          specificity: specificity(selector),
+          declarations: new Map(),
+          leading: ""
+        });
+      }
+      const group = selectorGroups.get(selector);
+      group.order = node.index;
+      group.leading += node.leading;
+      for (const decl of decls) {
+        const prior = group.declarations.get(decl.property);
+        const candidate = { ...decl, order: node.index, specificity: group.specificity };
+        if (!prior ||
+            (candidate.important && !prior.important) ||
+            (candidate.important === prior.important && candidate.order >= prior.order)) {
+          group.declarations.set(decl.property, candidate);
+        }
+      }
+    }
+  }
+
+  const groups = [...selectorGroups.values()];
+  // Conservative !important proof: retain it when any competing selector in
+  // this exact context declares the same property at higher specificity.
+  const allDecls = [];
+  for (const group of groups) {
+    for (const decl of group.declarations.values()) allDecls.push({ selector: group.selector, ...decl });
+  }
+  for (const group of groups) {
+    for (const [property, decl] of group.declarations) {
+      if (!decl.important) continue;
+      let keep = protectedImportant(group.selector, property, context);
+      if (!keep) {
+        keep = allDecls.some(other =>
+          other.selector !== group.selector &&
+          other.property === property &&
+          compareSpec(other.specificity, decl.specificity) > 0
+        );
+      }
+      if (!keep) decl.important = false;
+    }
+  }
+
+  const rendered = groups.map(group => {
+    const declarations = [...group.declarations.values()];
+    if (!declarations.length) return null;
+    const body = declarations.map(d =>
+      "  " + d.property + ": " + d.value + (d.important ? " !important" : "") + ";"
+    ).join("\n");
+    return { order: group.order, text: (group.leading || "\n") + group.selector + " {\n" + body + "\n}" };
+  }).filter(Boolean);
+
+  return fixed.concat(rendered).sort((a,b) => a.order - b.order).map(x => x.text).join("\n") + "\n";
+}
+
+function countRules(input) {
+  let count = 0;
+  for (const node of parseNodes(input)) {
+    if (node.kind !== "block") continue;
+    const p = stripComments(node.prelude).trim();
+    if (grouping(p)) count += countRules(node.body);
+    else if (!p.startsWith("@")) count += splitTopLevel(p, ",").length;
   }
   return count;
 }
 
 function countImportant(input) {
-  return (stripComments(input).match(/!important\b/gi) || []).length;
+  return (stripComments(input).match(/!\s*important\b/gi) || []).length;
 }
-
 function countLines(input) {
   return input.replace(/\r\n/g, "\n").replace(/\n$/, "").split("\n").length;
 }
-
-function validateProtectedContracts(candidate) {
+function assertContracts(css) {
   const required = [
     ":where(a, button, input, select, textarea, summary, [tabindex]):focus-visible",
-    "@media (max-height: 440px)",
-    "@media print",
-    "-webkit-appearance",
-    "appearance:",
-    "-webkit-text-fill-color"
+    "@media (max-height: 440px)", "@media print",
+    "-webkit-appearance", "appearance:", "-webkit-text-fill-color"
   ];
-  for (const token of required) {
-    if (!candidate.includes(token)) {
-      throw new Error("Required CSS contract is missing: " + token);
-    }
-  }
-  if (!candidate.includes("header { position: static !important; }") &&
-      !/header\s*\{[^}]*position:\s*static\s*!important/s.test(candidate)) {
-    throw new Error("Short-height header unsticking contract is missing.");
-  }
-  if (!candidate.includes("[hidden]")) {
-    throw new Error("[hidden] behavior is missing.");
+  for (const token of required) if (!css.includes(token)) throw new Error("Missing required CSS contract: " + token);
+  if (!/header\s*\{\s*position:\s*static\s*!important\s*;/s.test(css)) throw new Error("Missing short-height header position contract.");
+  if (!/\[hidden\]\s*\{\s*display:\s*none\s*!important\s*;/s.test(css)) throw new Error("Missing [hidden] display contract.");
+  for (const token of ["crcl-card", "footer-meta", "clinical-note", "disclaimer"]) {
+    if (css.includes(token)) throw new Error("Orphan selector/text remains: " + token);
   }
 }
 
-function validateNoOrphans(candidate) {
-  for (const rule of scanBlocks(candidate)) {
-    const prelude = stripComments(rule.prelude).trim();
-    if (prelude.startsWith("@")) {
-      if (isGroupingAtRule(prelude) && !isKeyframes(prelude)) validateNoOrphans(rule.body);
-      continue;
-    }
-    for (const selector of splitSelectors(prelude)) {
-      if (selectorHasOrphanClass(selector)) {
-        throw new Error("Orphan selector remains in stylesheet: " + selector);
-      }
-    }
-  }
+const candidate = transformContext(original);
+assertContracts(candidate);
+writeFileSync(FILE, candidate, "utf8");
+const test = spawnSync(process.execPath, ["--test", TEST], { encoding: "utf8" });
+if (test.error || test.status !== 0) {
+  writeFileSync(FILE, original, "utf8");
+  throw new Error("Static accessibility tests failed; original stylesheet restored.\n" + (test.stdout || "") + (test.stderr || ""));
 }
 
-const candidate = transform(source);
-validateProtectedContracts(candidate);
-validateNoOrphans(candidate);
-
-// Verify the real static accessibility contracts against the candidate before
-// accepting it. Restore the original stylesheet if any assertion fails.
-writeFileSync(CSS_FILE, candidate, "utf8");
-const staticRun = spawnSync(process.execPath, ["--test", STATIC_TEST], {
-  encoding: "utf8",
-  stdio: "pipe"
-});
-if (staticRun.error || staticRun.status !== 0) {
-  writeFileSync(CSS_FILE, source, "utf8");
-  const detail = (staticRun.stdout || "") + (staticRun.stderr || "");
-  throw new Error("Static accessibility tests failed; original styles.css restored.\n" + detail);
-}
-
-const before = {
-  lines: countLines(source),
-  ruleBlocks: countStyleRules(source),
-  important: countImportant(source)
-};
-const after = {
-  lines: countLines(candidate),
-  ruleBlocks: countStyleRules(candidate),
-  important: countImportant(candidate)
-};
-
+const before = { lines: countLines(original), ruleBlocks: countRules(original), important: countImportant(original) };
+const after = { lines: countLines(candidate), ruleBlocks: countRules(candidate), important: countImportant(candidate) };
 console.log(JSON.stringify({
-  before,
-  after,
-  removedOrphanSelectors: [...orphanClasses, "details.clinical-note"],
-  cascadePolicy: "Source order and declaration streams are preserved. Selector-list duplicates are collapsed; non-adjacent rules are not relocated because doing so can change the cascade when selectors overlap.",
-  importantPolicy: "No !important is stripped unless a future proof-based pass can establish equivalence; [hidden], short-height header, print, and vendor appearance/text-fill declarations are retained."
+  before, after,
+  removedOrphans: [".crcl-card", ".footer-meta", "details.clinical-note", ".disclaimer"],
+  merge: "Exact normalized selectors are emitted once per container context. Declarations use importance then source order; specificity is calculated for cross-selector important-retention checks.",
+  importantReduction: before.important - after.important
 }, null, 2));
