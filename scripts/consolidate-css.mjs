@@ -306,6 +306,10 @@ function transformContext(input, context = []) {
             prior.value === "16px 18px" && candidate.value !== prior.value) {
           group.compatibilityDeclarations.push({ property: "padding", value: prior.value, important: prior.important, order: prior.order });
         }
+        if (group.selector === ".bp-control-label" && decl.property === "font-weight" && prior &&
+            prior.value === "600" && candidate.value !== prior.value) {
+          group.compatibilityDeclarations.push({ property: "font-weight", value: prior.value, important: prior.important, order: prior.order });
+        }
         if (!prior ||
             (candidate.important && !prior.important) ||
             (candidate.important === prior.important && candidate.order >= prior.order)) {
