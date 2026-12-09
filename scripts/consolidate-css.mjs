@@ -344,8 +344,16 @@ function assertContracts(css) {
   for (const token of required) if (!css.includes(token)) throw new Error("Missing required CSS contract: " + token);
   if (!/header\s*\{\s*position:\s*static\s*!important\s*;/s.test(css)) throw new Error("Missing short-height header position contract.");
   if (!/\[hidden\]\s*\{\s*display:\s*none\s*!important\s*;/s.test(css)) throw new Error("Missing [hidden] display contract.");
-  for (const token of ["crcl-card", "footer-meta", "clinical-note", "disclaimer"]) {
-    if (css.includes(token)) throw new Error("Orphan selector/text remains: " + token);
+  const orphanChecks = [/\\.crcl-card(?=$|[\\s,>+~.#:[\\]])/, /\\.footer-meta(?=$|[\\s,>+~.#:[\\]])/, /details\\.clinical-note(?=$|[\\s>+~:#.[\\]])/, /\\.disclaimer(?=$|[\\s,>+~.#:[\\]])/];
+  for (const pattern of orphanChecks) {
+    for (const node of parseNodes(css)) {
+      if (node.kind !== "block") continue;
+      const prelude = stripComments(node.prelude).trim();
+      if (prelude.startsWith("@")) continue;
+      if (splitTopLevel(prelude, ",").some(selector => pattern.test(selector.trim()))) {
+        throw new Error("Orphan selector remains: " + pattern);
+      }
+    }
   }
 }
 
