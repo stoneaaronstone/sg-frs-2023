@@ -1591,9 +1591,7 @@ section.card > .field-header > .field-title { flex: 0 1 auto; min-width: 0 !impo
 
 #ethnicityGroup { margin-top: 0 !important; height: 48px !important; min-height: 48px !important; }
 }
-
-/* Light-theme disclosure labels need readable contrast on pale card surfaces. */
 html[data-theme="light"] section.card > .field-header > .section-guide > summary,
-html[data-theme="light"] .tg-section-heading .section-guide > summary {
+html[data-theme="light"] .tg-section-heading .section-guide > summary{
   color: #425a54 !important;
 }
