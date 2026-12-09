@@ -86,7 +86,7 @@ try {
     "Step 1 screening rows must stack vertically on mobile");
   assert.ok(mobile.visibleRiskCards.length >= 4,
     "all visible Step 4 risk-input cards must be measured at 390px");
-  assert.equal(mobile.riskGridColumns.trim().split(/\\s+/).length, 1,
+  assert.equal(mobile.riskGridColumns.trim().split(/\s+/).length, 1,
     "Step 4 risk-input grid must use one column at 390px");
   assert.ok(mobile.visibleRiskCards.every((item) =>
     Math.abs(item.left - mobile.visibleRiskCards[0].left) <= 1),
