@@ -1,21 +1,32 @@
 import { readFileSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 
-const file = "styles.css";
-const source = readFileSync(file, "utf8");
-const orphanSelectors = new Set([
-  ".crcl-card",
-  ".footer-meta",
-  "details.clinical-note",
-  ".disclaimer",
-]);
+const CSS_FILE = "styles.css";
+const STATIC_TEST = "tests/accessibility-static.test.mjs";
+const source = readFileSync(CSS_FILE, "utf8");
+const orphanClasses = new Set(["crcl-card", "footer-meta", "disclaimer"]);
+const protectedImportantSelectors = [
+  "[hidden]",
+  "header",
+];
 
-function blocks(input) {
-  const result = [];
-  let quote = "", comment = false, depth = 0, start = -1, parens = 0;
+function scanBlocks(input) {
+  const found = [];
+  let quote = "";
+  let comment = false;
+  let depth = 0;
+  let parens = 0;
+  let blockStart = -1;
+
   for (let i = 0; i < input.length; i++) {
-    const c = input[i], next = input[i + 1];
+    const c = input[i];
+    const next = input[i + 1];
+
     if (comment) {
-      if (c === "*" && next === "/") { comment = false; i++; }
+      if (c === "*" && next === "/") {
+        comment = false;
+        i++;
+      }
       continue;
     }
     if (quote) {
@@ -23,34 +34,92 @@ function blocks(input) {
       else if (c === quote) quote = "";
       continue;
     }
-    if (c === "/" && next === "*") { comment = true; i++; continue; }
-    if (c === '"' || c === "'") { quote = c; continue; }
+    if (c === "/" && next === "*") {
+      comment = true;
+      i++;
+      continue;
+    }
+    if (c === '"' || c === "'") {
+      quote = c;
+      continue;
+    }
     if (c === "(") parens++;
     if (c === ")") parens--;
+
     if (c === "{" && parens === 0) {
-      if (depth === 0) start = i;
+      if (depth === 0) blockStart = i;
       depth++;
     } else if (c === "}" && parens === 0) {
       depth--;
+      if (depth < 0) throw new Error("Unexpected closing brace in CSS.");
       if (depth === 0) {
-        let head = start - 1;
-        while (head >= 0 && input[head] !== "}" && input[head] !== ";") head--;
-        result.push({ prelude: input.slice(head + 1, start).trim(), body: input.slice(start + 1, i), start: head + 1, end: i + 1 });
+        let preludeStart = blockStart - 1;
+        while (preludeStart >= 0 && input[preludeStart] !== "}" && input[preludeStart] !== ";") {
+          preludeStart--;
+        }
+        preludeStart++;
+        found.push({
+          prelude: input.slice(preludeStart, blockStart),
+          body: input.slice(blockStart + 1, i),
+          start: preludeStart,
+          open: blockStart,
+          close: i,
+          end: i + 1
+        });
       }
-      if (depth < 0) throw new Error("Unexpected closing brace in CSS");
     }
   }
-  if (depth !== 0 || quote || comment) throw new Error("Unbalanced CSS source; refusing to write");
-  return result;
+
+  if (depth !== 0 || quote || comment) {
+    throw new Error("Unbalanced CSS source; refusing to modify styles.css.");
+  }
+  return found;
+}
+
+function stripComments(value) {
+  let output = "";
+  let quote = "";
+  let comment = false;
+  for (let i = 0; i < value.length; i++) {
+    const c = value[i];
+    const next = value[i + 1];
+    if (comment) {
+      if (c === "*" && next === "/") {
+        comment = false;
+        i++;
+        output += " ";
+      }
+      continue;
+    }
+    if (quote) {
+      output += c;
+      if (c === "\\") output += value[++i] || "";
+      else if (c === quote) quote = "";
+      continue;
+    }
+    if (c === "/" && next === "*") {
+      comment = true;
+      i++;
+      continue;
+    }
+    if (c === '"' || c === "'") quote = c;
+    output += c;
+  }
+  return output;
 }
 
 function splitSelectors(value) {
-  const parts = [];
-  let current = "", quote = "", parens = 0, brackets = 0;
-  for (const c of value) {
+  const selectors = [];
+  let current = "";
+  let quote = "";
+  let parens = 0;
+  let brackets = 0;
+  for (let i = 0; i < value.length; i++) {
+    const c = value[i];
     if (quote) {
       current += c;
-      if (c === quote) quote = "";
+      if (c === "\\") current += value[++i] || "";
+      else if (c === quote) quote = "";
       continue;
     }
     if (c === '"' || c === "'") quote = c;
@@ -59,102 +128,190 @@ function splitSelectors(value) {
     if (c === "[") brackets++;
     if (c === "]") brackets--;
     if (c === "," && parens === 0 && brackets === 0) {
-      parts.push(current.trim()); current = "";
-    } else current += c;
+      if (current.trim()) selectors.push(current.trim());
+      current = "";
+    } else {
+      current += c;
+    }
   }
-  if (current.trim()) parts.push(current.trim());
-  return parts;
+  if (current.trim()) selectors.push(current.trim());
+  return selectors;
 }
 
-function declarations(body) {
-  const parts = [];
-  let current = "", quote = "", parens = 0, comment = false;
-  for (let i = 0; i < body.length; i++) {
-    const c = body[i], next = body[i + 1];
-    if (comment) {
-      current += c;
-      if (c === "*" && next === "/") { current += next; i++; comment = false; }
-      continue;
-    }
+function selectorHasOrphanClass(selector) {
+  let quote = "";
+  let bracketDepth = 0;
+  for (let i = 0; i < selector.length; i++) {
+    const c = selector[i];
     if (quote) {
-      current += c;
-      if (c === "\\") current += body[++i] ?? "";
+      if (c === "\\") i++;
       else if (c === quote) quote = "";
       continue;
     }
-    if (c === "/" && next === "*") { current += "/*"; i++; comment = true; continue; }
-    if (c === '"' || c === "'") quote = c;
-    if (c === "(") parens++;
-    if (c === ")") parens--;
-    if (c === ";" && parens === 0) { parts.push(current); current = ""; }
-    else current += c;
-  }
-  if (current.trim()) parts.push(current);
-  const map = new Map();
-  for (const part of parts) {
-    const colon = part.indexOf(":");
-    if (colon < 1) continue;
-    const property = part.slice(0, colon).trim();
-    const raw = part.slice(colon + 1).trim();
-    if (!property || !raw) continue;
-    const important = /!important\\s*$/i.test(raw);
-    const value = raw.replace(/\\s*!important\\s*$/i, "").trim();
-    const prior = map.get(property);
-    if (!prior || (important && !prior.important) || important === prior.important) {
-      map.set(property, { value, important });
+    if (c === '"' || c === "'") {
+      quote = c;
+      continue;
     }
+    if (c === "[") {
+      bracketDepth++;
+      continue;
+    }
+    if (c === "]") {
+      bracketDepth--;
+      continue;
+    }
+    if (c !== "." || bracketDepth > 0) continue;
+
+    let j = i + 1;
+    let name = "";
+    while (j < selector.length && /[a-zA-Z0-9_-]/.test(selector[j])) {
+      name += selector[j++];
+    }
+    if (orphanClasses.has(name)) return true;
+    i = j - 1;
   }
-  return [...map].map(([property, item]) =>
-    "  " + property + ": " + item.value + (item.important ? " !important" : "") + ";"
-  ).join("\n");
+
+  const withoutComments = stripComments(selector);
+  return /(^|[\\s>+~])details\\.clinical-note(?=$|[\\s>+~:#.[\\]])/.test(withoutComments);
+}
+
+function isGroupingAtRule(prelude) {
+  return /^\\s*@(media|supports|container|layer|scope)\\b/i.test(prelude);
+}
+
+function isKeyframes(prelude) {
+  return /^\\s*@(?:-webkit-)?keyframes\\b/i.test(prelude);
 }
 
 function transform(input) {
-  const found = blocks(input);
-  if (!found.length) return input;
-  let output = "", cursor = 0, previous = null;
-  const appendRule = (rule, prefix) => {
-    const prelude = rule.prelude;
-    if (prelude.startsWith("@media") || prelude.startsWith("@supports") || prelude.startsWith("@container")) {
-      return prefix + prelude + " {\n" + transform(rule.body) + "\n}";
+  const rules = scanBlocks(input);
+  if (!rules.length) return input;
+
+  let output = "";
+  let cursor = 0;
+
+  for (const rule of rules) {
+    output += input.slice(cursor, rule.start);
+    const rawPrelude = rule.prelude;
+    const cleanPrelude = stripComments(rawPrelude).trim();
+
+    if (isGroupingAtRule(cleanPrelude) && !isKeyframes(cleanPrelude)) {
+      output += rawPrelude + "{" + transform(rule.body) + "}";
+    } else if (cleanPrelude.startsWith("@")) {
+      output += input.slice(rule.start, rule.end);
+    } else {
+      const selectors = splitSelectors(cleanPrelude);
+      const kept = selectors.filter((selector) => !selectorHasOrphanClass(selector));
+      const unique = [...new Set(kept)];
+
+      if (unique.length === selectors.length && unique.length === selectors.length) {
+        output += input.slice(rule.start, rule.end);
+      } else if (unique.length > 0) {
+        const indentation = (rawPrelude.match(/^\\s*/) || [""])[0];
+        const comments = (rawPrelude.match(/\\/\\*[\\s\\S]*?\\*\\//g) || []).join(" ");
+        const rebuiltPrelude = indentation + (comments ? comments + " " : "") + unique.join(", ");
+        output += rebuiltPrelude + "{" + rule.body + "}";
+      }
+      // If every selector in the list is an orphan, omit the complete rule.
     }
-    if (prelude.startsWith("@")) return prefix + input.slice(rule.start, rule.end);
-    const kept = splitSelectors(prelude).filter(selector => !orphanSelectors.has(selector));
-    if (!kept.length) return "";
-    const body = declarations(rule.body);
-    return prefix + kept.join(", ") + " {\n" + body + "\n}";
-  };
-  for (const rule of found) {
-    const prefix = input.slice(cursor, rule.start);
-    output += prefix + appendRule(rule, "");
     cursor = rule.end;
   }
+
   output += input.slice(cursor);
   return output;
 }
 
-const candidate = transform(source);
-const count = text => (text.match(/!important\\b/gi) || []).length;
-const lineCount = text => text.replace(/\\r\\n/g, "\n").replace(/\\n$/, "").split("\n").length;
-const ruleCount = text => blocks(text).length;
-if (!candidate.includes(":where(a, button, input, select, textarea, summary, [tabindex]):focus-visible")) {
-  throw new Error("Required global focus-visible selector is absent; refusing to write");
+function countStyleRules(input) {
+  let count = 0;
+  for (const rule of scanBlocks(input)) {
+    const prelude = stripComments(rule.prelude).trim();
+    if (isGroupingAtRule(prelude) && !isKeyframes(prelude)) {
+      count += countStyleRules(rule.body);
+    } else if (!prelude.startsWith("@")) {
+      count++;
+    }
+  }
+  return count;
 }
-if (!candidate.includes("@media (max-height: 440px)")) {
-  throw new Error("Required short-height header media query is absent; refusing to write");
+
+function countImportant(input) {
+  return (stripComments(input).match(/!important\\b/gi) || []).length;
 }
-for (const orphan of orphanSelectors) {
-  if (splitSelectors(orphan).length && candidate.includes(orphan)) {
-    // Exact selector removal is enforced by filtering complete selector-list members.
-    const escaped = orphan.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    if (new RegExp("(^|[,\\s])" + escaped + "(?=\\s*[,{])").test(candidate)) {
-      throw new Error("Orphan selector remains: " + orphan);
+
+function countLines(input) {
+  return input.replace(/\\r\\n/g, "\\n").replace(/\\n$/, "").split("\\n").length;
+}
+
+function validateProtectedContracts(candidate) {
+  const required = [
+    ":where(a, button, input, select, textarea, summary, [tabindex]):focus-visible",
+    "@media (max-height: 440px)",
+    "@media print",
+    "-webkit-appearance",
+    "appearance:",
+    "-webkit-text-fill-color"
+  ];
+  for (const token of required) {
+    if (!candidate.includes(token)) {
+      throw new Error("Required CSS contract is missing: " + token);
+    }
+  }
+  if (!candidate.includes("header { position: static !important; }") &&
+      !/header\\s*\\{[^}]*position:\\s*static\\s*!important/s.test(candidate)) {
+    throw new Error("Short-height header unsticking contract is missing.");
+  }
+  if (!candidate.includes("[hidden]")) {
+    throw new Error("[hidden] behavior is missing.");
+  }
+}
+
+function validateNoOrphans(candidate) {
+  for (const rule of scanBlocks(candidate)) {
+    const prelude = stripComments(rule.prelude).trim();
+    if (prelude.startsWith("@")) {
+      if (isGroupingAtRule(prelude) && !isKeyframes(prelude)) validateNoOrphans(rule.body);
+      continue;
+    }
+    for (const selector of splitSelectors(prelude)) {
+      if (selectorHasOrphanClass(selector)) {
+        throw new Error("Orphan selector remains in stylesheet: " + selector);
+      }
     }
   }
 }
-writeFileSync(file, candidate, "utf8");
+
+const candidate = transform(source);
+validateProtectedContracts(candidate);
+validateNoOrphans(candidate);
+
+// Verify the real static accessibility contracts against the candidate before
+// accepting it. Restore the original stylesheet if any assertion fails.
+writeFileSync(CSS_FILE, candidate, "utf8");
+const staticRun = spawnSync(process.execPath, ["--test", STATIC_TEST], {
+  encoding: "utf8",
+  stdio: "pipe"
+});
+if (staticRun.error || staticRun.status !== 0) {
+  writeFileSync(CSS_FILE, source, "utf8");
+  const detail = (staticRun.stdout || "") + (staticRun.stderr || "");
+  throw new Error("Static accessibility tests failed; original styles.css restored.\\n" + detail);
+}
+
+const before = {
+  lines: countLines(source),
+  ruleBlocks: countStyleRules(source),
+  important: countImportant(source)
+};
+const after = {
+  lines: countLines(candidate),
+  ruleBlocks: countStyleRules(candidate),
+  important: countImportant(candidate)
+};
+
 console.log(JSON.stringify({
-  before: { lines: lineCount(source), ruleBlocks: ruleCount(source), important: count(source) },
-  after: { lines: lineCount(candidate), ruleBlocks: ruleCount(candidate), important: count(candidate) },
-  note: "Conservative pass: preserves rule order and media contexts; only exact orphan selectors and duplicate declarations inside individual rule blocks are removed. Non-adjacent duplicate selector blocks are retained to preserve cascade order."
+  before,
+  after,
+  removedOrphanSelectors: [...orphanClasses, "details.clinical-note"],
+  cascadePolicy: "Source order and declaration streams are preserved. Selector-list duplicates are collapsed; non-adjacent rules are not relocated because doing so can change the cascade when selectors overlap.",
+  importantPolicy: "No !important is stripped unless a future proof-based pass can establish equivalence; [hidden], short-height header, print, and vendor appearance/text-fill declarations are retained."
 }, null, 2));
