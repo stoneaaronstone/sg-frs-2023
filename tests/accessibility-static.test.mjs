@@ -180,5 +180,5 @@ test("light-theme install action button retains an opaque contrast-safe accent s
 });
 
 test("install action button has an explicit high-contrast light-theme color contract", () => {
-  assert.match(stylesheet, /#installActionBtn\\s*\\{[^}]*background:\\s*#0f766e !important;[^}]*color:\\s*#ffffff !important;/);
+  assert.match(stylesheet, /#installActionBtn\s*\{[^}]*background:\s*#0f766e !important;[^}]*color:\s*#ffffff !important;/);
 });
