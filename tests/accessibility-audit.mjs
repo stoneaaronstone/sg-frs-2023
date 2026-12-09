@@ -47,6 +47,7 @@ async function verifyInstallCardContrast(page, theme) {
     };
   });
 
+  console.log(JSON.stringify({ theme, installActionComputed: colors.action }));
   assertContrast(colors.card.color, colors.card.background, theme + " install card body");
   assertContrast(colors.copy.color, colors.card.background, theme + " install card copy");
   assertContrast(colors.title.color, colors.card.background, theme + " install card title");
