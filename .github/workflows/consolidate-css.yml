@@ -1,13 +1,18 @@
 name: Consolidate CSS
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - refactor/clean-css-and-modular-ui
+    paths:
+      - scripts/consolidate-css.mjs
+      - .github/workflows/consolidate-css.yml
 
 permissions:
   contents: write
 
 concurrency:
-  group: consolidate-css-{${{ github.ref }}}
+  group: consolidate-css-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
