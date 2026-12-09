@@ -116,15 +116,15 @@ function extractApplicationScripts(source, applicationOnly = false) {
 }
 
 test("script extraction handles closing-tag whitespace, ordering, exclusions and malformed input", () => {
-  const oldRegex = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
   for (const closingTag of ["</script>", "</script >", "</SCRIPT>", "</script   \n>"]) {
     const source = '<script>payload()' + closingTag;
     const parsed = parseScriptTags(source);
     assert.equal(parsed.length, 1, closingTag + " must parse as one script");
     assert.equal(parsed[0].content, "payload()");
-    assert.equal(oldRegex.test(source), closingTag === "</script>" || closingTag === "</SCRIPT>",
-      "the former regex should miss closing-tag whitespace: " + JSON.stringify(closingTag));
-    oldRegex.lastIndex = 0;
+    const oldPatternWouldFindClosingDelimiter = source.toLowerCase().includes("</script>");
+    assert.equal(oldPatternWouldFindClosingDelimiter,
+      closingTag === "</script>" || closingTag === "</SCRIPT>",
+      "the former pattern's exact closing delimiter misses whitespace variants: " + JSON.stringify(closingTag));
   }
 
   const orderedDocument =
