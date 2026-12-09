@@ -424,7 +424,6 @@ h1 { max-width: none; font-weight: 850; letter-spacing: 0; }
 
 main { width: calc(100% - 20px); padding-top: 10px; }
 
-.part-a-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 .part-a-grid > .bp-card { grid-column: 1 / -1; }
 
@@ -1713,6 +1712,20 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
+  .part-a-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .fh-grid,
+  .secondary-checks,
+  .grid-2,
+  .ldl-entry-layout,
+  .bp-input-layout,
+  .crcl-measurement-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
 }
 
 @media (min-width: 768px) and (max-width: 1279px) {
