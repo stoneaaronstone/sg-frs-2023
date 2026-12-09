@@ -115,35 +115,63 @@ function extractApplicationScripts(source, applicationOnly = false) {
   return scripts;
 }
 
-test("script-tag scanner handles ASCII whitespace, case and consecutive tags", () => {
-  const parsed = parseScriptTags(
-    '<SCRIPT type="text/javascript">one()</SCRIPT>' +
-    '<script\tsrc="./src/app-state.js"\n></script\t>' +
-    '<script\r>three()</script\f>'
-  );
-  assert.deepEqual(parsed.map(({ content }) => content), ["one()", "", "three()"]);
-  assert.equal(parsed.length, 3);
-});
+test("script extraction handles closing-tag whitespace, ordering, exclusions and malformed input", () => {
+  const oldRegex = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+  for (const closingTag of ["</script>", "</script >", "</SCRIPT>", "</script   \n>"]) {
+    const source = '<script>payload()' + closingTag;
+    const parsed = parseScriptTags(source);
+    assert.equal(parsed.length, 1, closingTag + " must parse as one script");
+    assert.equal(parsed[0].content, "payload()");
+    assert.equal(oldRegex.test(source), closingTag === "</script>" || closingTag === "</SCRIPT>",
+      "the former regex should miss closing-tag whitespace: " + JSON.stringify(closingTag));
+    oldRegex.lastIndex = 0;
+  }
 
-test("script-tag scanner rejects name prefixes and terminates safely on incomplete tags", () => {
-  assert.deepEqual(parseScriptTags("<scriptx>not a script</scriptx><script>unterminated"), []);
-  assert.deepEqual(parseScriptTags("<script src='./x.js'"), []);
-  assert.deepEqual(parseScriptTags("<script>content</scriptx>still open"), []);
-});
+  const orderedDocument =
+    '<script>firstInline()</script >' +
+    '<script src="./src/app-state.js"></script>' +
+    '<script>secondInline()</SCRIPT   \\n>' +
+    '<script type="application/ld+json">{"@type":"Thing"}</script>' +
+    '<script type="module">import "./module.js";</script>';
 
-test("script-tag scanner preserves script content and handles multiple valid closing forms", () => {
-  const parsed = parseScriptTags(
-    '<script>const sample = "<div>";</script >' +
-    '<script>second()</SCRIPT   >' +
-    '<script>third()</script\r>'
-  );
+  const parsed = parseScriptTags(orderedDocument);
   assert.deepEqual(parsed.map(({ content }) => content), [
-    'const sample = "<div>";',
-    "second()",
-    "third()"
+    "firstInline()", "", "secondInline()", '{"@type":"Thing"}', 'import "./module.js";'
   ]);
-});
+  assert.deepEqual(extractInlineScripts(orderedDocument), [
+    "firstInline()", "secondInline()"
+  ], "JSON-LD, module and external scripts must be excluded from inline extraction");
 
+  const applicationScripts = extractApplicationScripts(orderedDocument);
+  assert.equal(applicationScripts.length, 3);
+  assert.equal(applicationScripts[0], "firstInline()");
+  assert.equal(applicationScripts[1], readFileSync(path.join(root, "src/app-state.js"), "utf8"));
+  assert.equal(applicationScripts[2], "secondInline()",
+    "inline and external scripts must preserve document order");
+  assert.deepEqual(extractApplicationScripts(orderedDocument, true), [
+    readFileSync(path.join(root, "src/app-state.js"), "utf8")
+  ], "application-only extraction must retain its existing source allowlist");
+
+  const htmlLikeContent =
+    '<script>const sample = "<div>not a script</div>";' +
+    'const tag = "<scripting>not a script</scripting>";</script >' +
+    '<script>afterHtmlLikeStrings()</script>';
+  assert.deepEqual(extractInlineScripts(htmlLikeContent), [
+    'const sample = "<div>not a script</div>";const tag = "<scripting>not a script</scripting>";',
+    "afterHtmlLikeStrings()"
+  ]);
+
+  for (const malformed of [
+    "<script>unterminated",
+    "<script src='./missing.js'",
+    "<script>content</scriptx>still unclosed",
+    "<scriptx>not a script</scriptx>"
+  ]) {
+    assert.doesNotThrow(() => parseScriptTags(malformed));
+    assert.deepEqual(parseScriptTags(malformed), [],
+      "malformed or unclosed script input must terminate without partial extraction");
+  }
+});
 
 const inlineScript = extractApplicationScripts(htmlDocument).join("\n");
 const applicationScript = extractApplicationScripts(htmlDocument, true).join("\n");
