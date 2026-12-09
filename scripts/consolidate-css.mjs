@@ -482,6 +482,10 @@ function countLines(input) {
   return input.replace(/\r\n/g, "\n").replace(/\n$/, "").split("\n").length;
 }
 function assertContracts(css) {
+  const commentOpeners = (css.match(/\/\*/g) || []).length;
+  const commentClosers = (css.match(/\*\//g) || []).length;
+  if (commentOpeners !== commentClosers) throw new Error("Unbalanced CSS comment boundaries.");
+  if (!/:root\s*\{[^}]*--accent:\s*#0f766e/s.test(css)) throw new Error("Missing root theme tokens.");
   const required = [
     ":where(a, button, input, select, textarea, summary, [tabindex]):focus-visible",
     "@media (max-height: 440px)", "@media print",
@@ -521,5 +525,5 @@ console.log(JSON.stringify({
   merge: "Exact normalized selectors are emitted once per container context; unique grouped selectors and explicitly tested grouped guidance selectors remain grouped. Declarations use importance then source order; specificity is calculated for cross-selector important-retention checks.",
   importantReduction: before.important - after.important,
   importantReductionPercent: before.important ? Number(((before.important - after.important) / before.important * 100).toFixed(1)) : 0,
-  verification: "Static accessibility contract and full Node test suite are required before styles.css is committed; selector-list assertions are evaluated across normalized merged blocks; the segmented-control, checklist, and warning-surface checks target active CSS, not commented-out legacy rules. Desktop demographics guidance width is constrained to its intrinsic trigger size, and mobile guidance is forced onto a separate flex row with explicit wrapping on its parent; important removal checks both normal and important competitors in the cascade; prelude boundaries are located with a forward scan that skips comments and quoted strings, and the demographics mobile/desktop overrides, 32px guidance-dismissal target, and aligned desktop demographics controls and light-theme disclosure contrast and default-light install action and dismissal contrast remain protected and regression-tested with an ID-specific action-button override that avoids unnecessary important declarations and validated by the current static contract."
+  verification: "Static accessibility contract and full Node test suite are required before styles.css is committed; selector-list assertions are evaluated across normalized merged blocks; the segmented-control, checklist, and warning-surface checks target active CSS, not commented-out legacy rules. Desktop demographics guidance width is constrained to its intrinsic trigger size, and mobile guidance is forced onto a separate flex row with explicit wrapping on its parent; important removal checks both normal and important competitors in the cascade; prelude boundaries are located with a forward scan that skips comments and quoted strings; comment boundaries and root theme tokens are asserted, and the demographics mobile/desktop overrides, 32px guidance-dismissal target, and aligned desktop demographics controls and light-theme disclosure contrast and default-light install action and dismissal contrast remain protected and regression-tested with an ID-specific action-button override that avoids unnecessary important declarations and validated by the current static contract."
 }, null, 2));
