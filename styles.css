@@ -1623,6 +1623,11 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
   font-family: inherit;
 }
 
+/* Keep the exact-age control vertically aligned with 48px segmented tracks. */
+#patientDemographicsCard #sharedCurrentAge {
+  min-height: 48px;
+}
+
 /* Mobile cascade guard — these rules intentionally follow the consolidated
    base component rules so later source-order declarations cannot undo them. */
 @media (max-width: 767px) {
