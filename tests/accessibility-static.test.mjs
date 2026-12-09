@@ -167,7 +167,7 @@ test("guidance dismissal control retains a 32px minimum touch target", () => {
 });
 
 test("light-theme install dismissal uses an explicit contrast-safe surface", () => {
-  assert.match(stylesheet, /html\[data-theme="light"\] \.install-dismiss\s*\{[^}]*background:\s*#eff6ff !important;[^}]*color:\s*#1e3a8a !important;/);
+  assert.match(stylesheet, /html:not\(\[data-theme="dark"\]\) \.install-dismiss\s*\{[^}]*background:\s*#eff6ff !important;[^}]*color:\s*#1e3a8a !important;/);
 });
 
 test("desktop demographic segmented controls align with the age input", () => {
