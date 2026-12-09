@@ -158,110 +158,6 @@ function splitDeclarations(body) {
   }).filter(Boolean);
 }
 
-function specificity(selector) {
-  const s = stripComments(selector);
-  let ids = 0, classes = 0, types = 0;
-  let i = 0;
-  while (i < s.length) {
-    const c = s[i];
-    if (c === "#") {
-      ids++;
-      i++;
-      while (i < s.length && /[\w-]/.test(s[i])) i++;
-    } else if (c === ".") {
-      classes++;
-      i++;
-      while (i < s.length && /[\w-]/.test(s[i])) i++;
-    } else if (c === "[") {
-      classes++;
-      let depth = 1; i++;
-      while (i < s.length && depth) { if (s[i] === "[") depth++; if (s[i] === "]") depth--; i++; }
-    } else if (c === ":") {
-      const pseudoElement = s[i + 1] === ":";
-      i += pseudoElement ? 2 : 1;
-      let name = "";
-      while (i < s.length && /[\w-]/.test(s[i])) name += s[i++];
-      if (s[i] === "(") {
-        let start = ++i, depth = 1;
-        while (i < s.length && depth) { if (s[i] === "(") depth++; if (s[i] === ")") depth--; i++; }
-        const arg = s.slice(start, i - 1);
-        if (name === "where") {
-          // :where() contributes zero specificity.
-        } else if (name === "is" || name === "not" || name === "has") {
-          const max = splitTopLevel(arg, ",").map(specificity).sort((a,b) => compareSpec(b,a))[0] || [0,0,0];
-          ids += max[0]; classes += max[1]; types += max[2];
-        } else classes++;
-      } else if (pseudoElement) types++;
-      else classes++;
-    } else if (c === "*" || c === " " || c === ">" || c === "+" || c === "~" || c === "|") {
-      i++;
-    } else if (/[a-zA-Z_]/.test(c) || c.charCodeAt(0) > 127) {
-      types++;
-      while (i < s.length && /[\w-]/.test(s[i])) i++;
-    } else i++;
-  }
-  return [ids, classes, types];
-}
-
-function compareSpec(a, b) {
-  for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] - b[i];
-  return 0;
-}
-
-function rightmostCompound(selector) {
-  let quote = "", parens = 0, brackets = 0, start = 0;
-  for (let i = 0; i < selector.length; i++) {
-    const c = selector[i];
-    if (quote) {
-      if (c === "\\") i++;
-      else if (c === quote) quote = "";
-      continue;
-    }
-    if (c === "'" || c === '"') { quote = c; continue; }
-    if (c === "(") parens++;
-    else if (c === ")") parens--;
-    else if (c === "[") brackets++;
-    else if (c === "]") brackets--;
-    else if (parens === 0 && brackets === 0 &&
-      (c === ">" || c === "+" || c === "~" || /\s/.test(c))) {
-      start = i + 1;
-    }
-  }
-  return selector.slice(start).trim();
-}
-
-const htmlSource = readFileSync("index.html", "utf8");
-const domSubjects = [];
-for (const match of htmlSource.matchAll(/<([a-zA-Z][\w:-]*)\b([^>]*)>/g)) {
-  const tag = match[1].toLowerCase();
-  const attrs = match[2];
-  const classValue = (attrs.match(/\bclass\s*=\s*["']([^"']*)["']/i) || [])[1] || "";
-  const id = (attrs.match(/\bid\s*=\s*["']([^"']*)["']/i) || [])[1] || "";
-  domSubjects.push({ tag, id, classes: new Set(classValue.split(/\s+/).filter(Boolean)) });
-}
-
-function subjectConstraints(selector) {
-  const compound = rightmostCompound(selector).replace(/:[\w-]+\([^)]*\)/g, "");
-  const tag = (compound.match(/^([a-zA-Z][\w-]*)/) || [])[1]?.toLowerCase() || "";
-  const ids = [...compound.matchAll(/#([\w-]+)/g)].map(m => m[1]);
-  const classes = [...compound.matchAll(/\.([\w-]+)/g)].map(m => m[1]);
-  return { tag, ids, classes };
-}
-
-function subjectMatches(constraints, element) {
-  if (constraints.tag && constraints.tag !== element.tag) return false;
-  if (constraints.ids.some(id => id !== element.id)) return false;
-  if (!constraints.classes.every(name => element.classes.has(name))) return false;
-  return true;
-}
-
-function subjectsMayOverlap(left, right) {
-  const a = subjectConstraints(left);
-  const b = subjectConstraints(right);
-  if (!domSubjects.length) return true;
-  return domSubjects.some(element => subjectMatches(a, element) && subjectMatches(b, element));
-}
-
 function orphan(selector) {
   const s = stripComments(selector);
   if (/(^|[^\\w-])details\.clinical-note(?=$|[\s>+~:#.[\]])/.test(s)) return true;
@@ -483,8 +379,8 @@ console.log(JSON.stringify({
   before, after,
   removedOrphans: [".crcl-card", ".footer-meta", "details.clinical-note", ".disclaimer"],
   groupedCompatibility: ["clinical guidance wrapper selectors", "dark share-button static contrast assertion"],
-  merge: "Exact normalized selectors are emitted once per container context; unique grouped selectors and explicitly tested grouped guidance selectors remain grouped. Declarations use importance then source order; specificity is calculated for cross-selector important-retention checks.",
+  merge: "Exact normalized selectors are emitted once per container context; unique grouped selectors and explicitly tested grouped guidance selectors remain grouped. Duplicate declarations resolve by CSS importance and source order before non-contract priorities are removed.",
   importantReduction: before.important - after.important,
   importantReductionPercent: before.important ? Number(((before.important - after.important) / before.important * 100).toFixed(1)) : 0,
-  verification: "Static accessibility contract and full Node test suite are required before styles.css is committed; selector-list assertions are evaluated across normalized merged blocks; the segmented-control, checklist, and warning-surface checks target active CSS, not commented-out legacy rules. Desktop demographics guidance width is constrained to its intrinsic trigger size, and mobile guidance is forced onto a separate flex row with explicit wrapping on its parent; important removal checks both normal and important competitors in the cascade; prelude boundaries are located with a forward scan that skips comments and quoted strings; comment boundaries and root theme tokens are asserted, and the demographics mobile/desktop overrides, 32px guidance-dismissal target, and aligned desktop demographics controls and light-theme disclosure contrast and light/dark install-card contrast plus the light guidance-panel surface override are regression-tested without unnecessary important declarations."
+  verification: "Static accessibility contracts and the full Node suite gate stylesheet commits. The consolidation removes non-contract !important declarations; retained priorities are limited to hidden-state, print, short-height header, and cross-browser text-fill contracts. Regression assertions verify semantic layout, touch-target, contrast, and responsive values without requiring !important syntax. Browser CI additionally runs 17 responsive viewport/zoom cases, Chromium smoke tests, and the WCAG 2.2 axe scan."
 }, null, 2));
