@@ -219,16 +219,36 @@ function rightmostCompound(selector) {
   return selector.slice(start).trim();
 }
 
-function subjectsMayOverlap(left, right) {
-  const a = rightmostCompound(left);
-  const b = rightmostCompound(right);
-  const idsA = [...a.matchAll(/#([\w-]+)/g)].map(m => m[1]);
-  const idsB = [...b.matchAll(/#([\w-]+)/g)].map(m => m[1]);
-  if (idsA.length && idsB.length && !idsA.some(id => idsB.includes(id))) return false;
-  const tagA = (a.match(/^([a-zA-Z][\w-]*)/) || [])[1]?.toLowerCase();
-  const tagB = (b.match(/^([a-zA-Z][\w-]*)/) || [])[1]?.toLowerCase();
-  if (tagA && tagB && tagA !== tagB) return false;
+const htmlSource = readFileSync("index.html", "utf8");
+const domSubjects = [];
+for (const match of htmlSource.matchAll(/<([a-zA-Z][\\w:-]*)\\b([^>]*)>/g)) {
+  const tag = match[1].toLowerCase();
+  const attrs = match[2];
+  const classValue = (attrs.match(/\\bclass\\s*=\\s*["']([^"']*)["']/i) || [])[1] || "";
+  const id = (attrs.match(/\\bid\\s*=\\s*["']([^"']*)["']/i) || [])[1] || "";
+  domSubjects.push({ tag, id, classes: new Set(classValue.split(/\\s+/).filter(Boolean)) });
+}
+
+function subjectConstraints(selector) {
+  const compound = rightmostCompound(selector).replace(/:[\\w-]+\\([^)]*\\)/g, "");
+  const tag = (compound.match(/^([a-zA-Z][\\w-]*)/) || [])[1]?.toLowerCase() || "";
+  const ids = [...compound.matchAll(/#([\\w-]+)/g)].map(m => m[1]);
+  const classes = [...compound.matchAll(/\\.([\\w-]+)/g)].map(m => m[1]);
+  return { tag, ids, classes };
+}
+
+function subjectMatches(constraints, element) {
+  if (constraints.tag && constraints.tag !== element.tag) return false;
+  if (constraints.ids.some(id => id !== element.id)) return false;
+  if (!constraints.classes.every(name => element.classes.has(name))) return false;
   return true;
+}
+
+function subjectsMayOverlap(left, right) {
+  const a = subjectConstraints(left);
+  const b = subjectConstraints(right);
+  if (!domSubjects.length) return true;
+  return domSubjects.some(element => subjectMatches(a, element) && subjectMatches(b, element));
 }
 
 function orphan(selector) {
