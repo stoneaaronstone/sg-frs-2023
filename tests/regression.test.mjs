@@ -86,7 +86,7 @@ function parseScriptTags(source) {
 function extractInlineScripts(source) {
   const scripts = [];
   for (const { attributes, content } of parseScriptTags(source)) {
-    if (/\\bsrc\\s*=/.test(attributes) || /\\btype\\s*=\\s*["'](?:application\\/ld\\+json|module)["']/i.test(attributes)) continue;
+    if (/\bsrc\s*=/.test(attributes) || /\btype\s*=\s*["'](?:application\/ld\+json|module)["']/i.test(attributes)) continue;
     if (content.trim()) scripts.push(content);
   }
   return scripts;
@@ -102,8 +102,8 @@ function extractApplicationScripts(source, applicationOnly = false) {
     "./src/ui-theme-and-pwa.js"
   ]);
   for (const { attributes, content } of parseScriptTags(source)) {
-    if (/\\btype\\s*=\\s*["'](?:application\\/ld\\+json|module)["']/i.test(attributes)) continue;
-    const src = attributes.match(/\\bsrc\\s*=\\s*["']([^"']+)["']/i);
+    if (/\btype\s*=\s*["'](?:application\/ld\+json|module)["']/i.test(attributes)) continue;
+    const src = attributes.match(/\bsrc\s*=\s*["']([^"']+)["']/i);
     if (src) {
       const assetPath = src[1];
       if (!assetPath.startsWith("./src/") || (applicationOnly && !appUiScriptPaths.has(assetPath))) continue;
@@ -118,8 +118,8 @@ function extractApplicationScripts(source, applicationOnly = false) {
 test("script-tag scanner handles ASCII whitespace, case and consecutive tags", () => {
   const parsed = parseScriptTags(
     '<SCRIPT type="text/javascript">one()</SCRIPT>' +
-    '<script\\tsrc="./src/app-state.js"\\n></script\\t>' +
-    '<script\\r>three()</script\\f>'
+    '<script\tsrc="./src/app-state.js"\n></script\t>' +
+    '<script\r>three()</script\f>'
   );
   assert.deepEqual(parsed.map(({ content }) => content), ["one()", "", "three()"]);
   assert.equal(parsed.length, 3);
@@ -135,7 +135,7 @@ test("script-tag scanner preserves script content and handles multiple valid clo
   const parsed = parseScriptTags(
     '<script>const sample = "<div>";</script >' +
     '<script>second()</SCRIPT   >' +
-    '<script>third()</script\\r>'
+    '<script>third()</script\r>'
   );
   assert.deepEqual(parsed.map(({ content }) => content), [
     'const sample = "<div>";',
