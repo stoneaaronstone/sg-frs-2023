@@ -50,7 +50,7 @@ async function verifyInstallCardContrast(page, theme) {
   const rootAccent = await page.evaluate(() =>
     getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()
   );
-  assert.equal(rootAccent, "#0f766e", theme + " root accent token must resolve");
+  assert.equal(rootAccent, theme === "AMOLED dark" ? "#68cbbb" : "#0f766e", theme + " root accent token must resolve");
   assert.notEqual(colors.action.background, "rgba(0, 0, 0, 0)",
     theme + " install action button must have an opaque background");
 
