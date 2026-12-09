@@ -3004,38 +3004,63 @@ html[data-theme="dark"] .section-guide-close:focus-visible {
   color: #68cbbb;
 }
 
-/* Tablet & desktop: equalize control heights and horizontal baseline alignment across Step 4 & Step 7 cards */
+/* Global control uniformity: make all manual inputs, dropdown selects, and segmented groups identical in height, border radius, and baseline */
+main input[type="number"],
+main input[type="text"],
+main select,
+main .seg-group {
+  height: 48px !important;
+  min-height: 48px !important;
+  border-radius: 12px !important;
+  box-sizing: border-box !important;
+}
+
+main .select-wrap {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+}
+
+main .select-wrap select {
+  width: 100%;
+}
+
+main .seg-group {
+  align-items: stretch;
+}
+
+main .seg-btn {
+  height: 100% !important;
+  min-height: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Tablet & desktop: align paired controls across Step 4 & Step 7 cards on the exact same baseline */
 @media (min-width: 768px) {
   .risk-input-card {
     display: flex;
     flex-direction: column;
   }
 
+  /* Place helper notes above the bottom control so paired cards (Age Band & Total Cholesterol) align their dropdowns on the exact same baseline */
+  .risk-input-card .field-note {
+    order: 2;
+    margin-top: 6px;
+    margin-bottom: 10px;
+  }
+
   .risk-input-card .select-wrap,
   .risk-input-card .seg-group,
   .risk-input-card .sbp-split {
+    order: 3;
     margin-top: auto;
   }
 
-  .risk-input-card .field-note {
-    margin-top: 8px;
-  }
-
-  /* Match segmented button height (48px) to select dropdown height on iPad & desktop */
-  .risk-input-card .seg-group {
-    min-height: 48px;
-    align-items: stretch;
-  }
-
-  .risk-input-card .seg-btn {
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  /* Align Systolic BP range dropdown and BP treatment status segmented control on the exact same baseline */
+  /* Card 7: align Systolic BP dropdown and BP treatment status segmented control on the exact same baseline */
   .risk-input-card .sbp-split {
+    display: grid;
     align-items: end !important;
   }
 
@@ -3045,21 +3070,20 @@ html[data-theme="dark"] .section-guide-close:focus-visible {
     justify-content: flex-end;
   }
 
-  /* Step 7 Triglycerides: align Triglycerides input and Sample status dropdown to the same 48px height and baseline */
-  .tg-grid {
+  /* Step 7 Triglycerides & CrCl: align manual key-in boxes and dropdown selects on the exact same baseline */
+  #tgCard .tg-grid,
+  .tg-grid,
+  .crcl-grid,
+  .demographics-card {
     align-items: end !important;
   }
 
-  .tg-grid > div {
+  #tgCard .tg-grid > div,
+  .tg-grid > div,
+  .crcl-grid > div,
+  .demographics-card > div {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-  }
-
-  .tg-grid input[type="number"],
-  .tg-grid select {
-    min-height: 48px;
-    height: 48px;
-    box-sizing: border-box;
   }
 }
