@@ -1038,13 +1038,8 @@ section.card > .field-header > .field-title { flex: 1 1 auto; }
 
 section.card > .field-header > .section-guide .section-guide-panel { width: min(560px, calc(100vw - 28px)); max-width: calc(100vw - 28px); }
 }
-section.card > .field-header > .section-guide > summary, .tg-section-heading .section-guide > summary{ align-items: center !important;
-  border: 1px solid rgba(120,155,146,.28) !important;
-  background: rgba(110,150,140,.07) !important;
-  color: var(--muted, #91a39e) !important; font-weight: 600 !important;
-  line-height: 1.1 !important; cursor: pointer !important; white-space: nowrap !important;
-}
-section.card > .field-header > .section-guide > summary::-webkit-details-marker, .tg-section-heading .section-guide > summary::-webkit-details-marker{ display: none; }
+
+section.card > .field-header > .section-guide > summary::-webkit-details-marker, .tg-section-heading .section-guide > summary::-webkit-details-marker { display: none; }
 
 section.card > .field-header > .section-guide .section-guide-item + .section-guide-item { margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(120,155,146,.2); }
 
@@ -1075,12 +1070,6 @@ section.card > .field-header > .fh-header-actions { max-width: 48vw; }
 section.card > .field-header > .fh-header-actions { display: flex; align-items: center; gap: 7px; grid-column: 2; grid-row: 1 / span 2; align-self: center; justify-self: end; margin: 0; }
 
 section.card > .field-header > .pt-pill { grid-column: 2; grid-row: 1 / span 2; align-self: center; justify-self: end; margin: 0; }
-section.card > .field-header > .section-guide > summary, .tg-section-heading .section-guide > summary{
-  min-height: 22px !important;
-  padding: 3px 8px !important;
-  font-size: .68rem !important;
-  border-radius: 7px !important;
-}
 
 #patientDemographicsCard > .field-header > .field-title { flex: 0 1 auto; font-size: clamp(1.12rem, 1.8vw, 1.24rem); }
 
@@ -1155,54 +1144,22 @@ section.card > .field-header > .section-guide .section-guide-item .field-note { 
 section.card > .field-header > .section-guide { flex: 0 0 auto; z-index: 50; grid-column: 1; grid-row: 2; position: static; display: block; width: 100%; min-width: 0; max-width: none; justify-self: start; align-self: start; padding: 0; overflow: visible; border: 0; background: transparent; box-shadow: none; margin: 0; border-radius: 0; }
 
 .tg-section-heading > div:first-child > .section-guide { position: static; display: block; width: 100%; max-width: none; margin: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-section.card > .field-header > .section-guide[open] > summary, .tg-section-heading .section-guide[open] > summary{
-  border-bottom: 0 !important;
-}
 
 #patientDemographicsCard > .field-header > .demographics-guide { display: block; flex: 0 0 auto; max-width: 100%; padding: 0; border: 0; background: transparent; box-shadow: none; width: 100%; margin: 0; grid-column: 1; grid-row: 2; justify-self: start; align-self: start; position: static; }
 
 #patientDemographicsCard > .field-header > .demographics-guide[open] { flex: 0 0 auto; margin-left: auto; width: 100%; grid-column: 1; grid-row: 2; justify-self: start; align-self: start; position: static; margin: 0; }
 
 #patientDemographicsCard > .field-header > .demographics-guide .section-guide-panel { position: absolute; z-index: 80; top: calc(100% + 7px); max-width: 100%; max-height: min(58vh, 430px); overflow: auto; box-sizing: border-box; left: 0; right: auto; width: auto; }
-section.card > .field-header > .section-guide, .tg-section-heading .section-guide{
-  grid-column: 1 !important;
-  grid-row: 2 !important;
-  justify-self: start !important;
-  align-self: start !important;
-  position: static !important;
-  display: block !important;
-  width: max-content !important;
-  max-width: 100% !important;
-  min-width: 0 !important;
-  margin: 0 !important;
-  flex: 0 0 auto !important;
-}
-section.card > .field-header > .section-guide[open], .tg-section-heading .section-guide[open]{
-  grid-column: 1 !important;
-  grid-row: 2 !important;
-  justify-self: start !important;
-  align-self: start !important;
-  width: max-content !important;
-  max-width: 100% !important;
-  margin: 0 !important;
-  flex: 0 0 auto !important;
-}
-section.card > .field-header > .section-guide > summary, .tg-section-heading .section-guide > summary{
-  display: inline-flex !important;
-  width: max-content !important;
-  margin: 0 !important;
-  justify-content: flex-start !important;
-}
-section.card > .field-header > .section-guide[open] > summary, .tg-section-heading .section-guide[open] > summary{
-  margin: 0 !important;
-  justify-self: start !important;
-}
-section.card > .field-header > .section-guide .section-guide-panel, .tg-section-heading .section-guide .section-guide-panel{
-  left: 0 !important;
-  right: auto !important;
-  width: min(680px, calc(100vw - 36px)) !important;
-  max-width: calc(100vw - 36px) !important;
-}
+
+section.card > .field-header > .section-guide, .tg-section-heading .section-guide { grid-column: 1; grid-row: 2; justify-self: start; align-self: start; position: static; display: block; width: max-content; max-width: 100%; min-width: 0; margin: 0; flex: 0 0 auto; }
+
+section.card > .field-header > .section-guide[open], .tg-section-heading .section-guide[open] { grid-column: 1; grid-row: 2; justify-self: start; align-self: start; width: max-content; max-width: 100%; margin: 0; flex: 0 0 auto; }
+
+section.card > .field-header > .section-guide > summary, .tg-section-heading .section-guide > summary { align-items: center; border: 1px solid rgba(120,155,146,.28); background: rgba(110,150,140,.07); color: var(--muted, #91a39e); font-weight: 600; line-height: 1.1; cursor: pointer; white-space: nowrap; min-height: 22px; padding: 3px 8px; font-size: .68rem; border-radius: 7px; display: inline-flex; width: max-content; margin: 0; justify-content: flex-start; }
+
+section.card > .field-header > .section-guide[open] > summary, .tg-section-heading .section-guide[open] > summary { border-bottom: 0; margin: 0; justify-self: start; }
+
+section.card > .field-header > .section-guide .section-guide-panel, .tg-section-heading .section-guide .section-guide-panel { left: 0; right: auto; width: min(680px, calc(100vw - 36px)); max-width: calc(100vw - 36px); }
 
 .tg-section-heading { justify-content: space-between; margin-bottom: 12px; align-items: center; position: relative; overflow: visible; grid-template-columns: minmax(0, 1fr); gap: 6px; display: block; width: 100%; }
 
@@ -1579,10 +1536,9 @@ section.card > .field-header > .field-title { flex: 0 1 auto; min-width: 0; grid
 
 #ethnicityGroup { margin-top: 0; height: 48px; min-height: 48px; }
 }
+
 html[data-theme="light"] section.card > .field-header > .section-guide > summary,
-html[data-theme="light"] .tg-section-heading .section-guide > summary{
-  color: #425a54 !important;
-}
+html[data-theme="light"] .tg-section-heading .section-guide > summary { color: #425a54; }
 
 html[data-theme="light"] .install-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; color: var(--text); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02); }
 
