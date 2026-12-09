@@ -20,7 +20,7 @@ The v2.0.0 release branch `release/v2.0.0` was merged by PR #139. The tested PR 
 | Responsive header layout checks | **Passed** | [PR-head workflow run 48182728226](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48182728226) |
 | Chromium browser smoke test | **Passed** | [PR-head workflow run 48182728226](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48182728226) |
 | axe-core automated accessibility scan | **Passed for configured rendered states** | [PR-head workflow run 48182728226](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48182728226) |
-| Markdown relative-link audit | **Passed: 0 broken relative links across 28 checked Markdown records** | Candidate-branch repository-tree/path audit |
+| Markdown relative-link audit | **Passed: 0 broken relative links across 28 checked Markdown records** | Prepublication repository-tree/path audit |
 | Published tag-target Node.js regression suite | **Passed: 335 tests, 0 failures, 0 skipped** | [Run 48186672983](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48186672983) |
 | Published tag-target Chromium smoke, responsive header and configured axe-core scan | **Passed; responsive header passed all 17 viewport/zoom cases** | [Run 48186672983](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48186672983) |
 | Published tag-target GitHub Pages deployment | **Passed** | [Run 48185219141](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48185219141) |

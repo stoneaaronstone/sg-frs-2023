@@ -2,7 +2,9 @@
 
 **Navigation authority:** this index  
 **Published release:** v2.0.0 (9 December 2026; public GitHub Release)  
-**Merge commit:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300` (`main`, 9 December 2026)  
+**Release tag target:** `880354f99aa171fc5b37d13f3a0ba07173576306`  
+**PR #139 merge commit:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300`  
+**Current main maintenance baseline:** `8de297df7e5f595cc6672c4555866233310a2c62` (PR #141)  
 **Document status:** maintained project index; individual records retain their own status and limitations
 
 The repository separates published release history, current implementation behaviour, engineering verification evidence, clinical-source traceability and external governance work. A document being present or current does not imply independent approval or regulatory conformity.

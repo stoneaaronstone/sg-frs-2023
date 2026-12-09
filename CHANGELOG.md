@@ -17,7 +17,7 @@ See [v2.0.0 release notes](./docs/release-notes-v2.0.0.md). The [published GitHu
 
 - Consolidated the modular clinical calculation, pathway, state-transition, view-model, medication-safety, summary and presentation-preference layer under `src/`, while retaining DOM composition and orchestration in `index.html`.
 - Included clinician-confirmed FH and DLCN workflow separation, DM-specific risk-factor auto-activation and FH-risk synchronization, dialysis-dependent CKD synchronization, renal context safeguards and treatment-state protections represented by the current implementation.
-- Preserved the existing clinical scoring formulas and stable DOM integration contracts in this release preparation; this statement is subject to final diff review and automated regression evidence.
+- Preserved the existing clinical scoring formulas and stable DOM integration contracts; no intentional change to the SG-FRS scoring formula was included in the v2.0.0 release scope.
 
 ### PWA, verification and governance
 

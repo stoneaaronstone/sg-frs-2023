@@ -1,7 +1,7 @@
 # v2.0.0 release notes
 
 **Release date:** 9 December 2026  
-**Release status:** Published; not a candidate  
+**Release status:** Published stable release (Git tag and GitHub Release confirmed)  
 **Merged branch:** `release/v2.0.0` → `main` (PR #139)  
 **Tested PR head:** `7157fb7056ccaa19d252ad1d69233ceaffe2166d`  
 **PR #139 merge commit:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300`  
