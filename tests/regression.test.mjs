@@ -130,7 +130,7 @@ test("script extraction handles closing-tag whitespace, ordering, exclusions and
   const orderedDocument =
     '<script>firstInline()</script >' +
     '<script src="./src/app-state.js"></script>' +
-    '<script>secondInline()</SCRIPT   \\n>' +
+    '<script>secondInline()</SCRIPT   \n>' +
     '<script type="application/ld+json">{"@type":"Thing"}</script>' +
     '<script type="module">import "./module.js";</script>';
 
