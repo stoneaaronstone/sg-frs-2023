@@ -178,3 +178,7 @@ test("desktop demographic segmented controls align with the age input", () => {
 test("light-theme install action button retains an opaque contrast-safe accent surface", () => {
   assert.match(stylesheet, /html\[data-theme="light"\] \.install-card \.install-btn\s*\{[^}]*background:\s*var\(--accent\) !important;[^}]*color:\s*#ffffff !important;/);
 });
+
+test("install action button has an explicit high-contrast light-theme color contract", () => {
+  assert.match(stylesheet, /#installActionBtn\\s*\\{[^}]*background:\\s*#0f766e !important;[^}]*color:\\s*#ffffff !important;/);
+});
