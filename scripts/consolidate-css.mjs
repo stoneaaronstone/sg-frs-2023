@@ -369,6 +369,34 @@ function assertResponsiveLayoutContracts(css) {
   }
 }
 
+
+function assertBaseControlContracts(css) {
+  const nodes = parseNodes(css);
+  const rootRules = nodes.filter((node) => node.kind === "block" && !stripComments(node.prelude).trim().startsWith("@"));
+  const declarationsFor = (selector) => {
+    const node = rootRules.find((item) => stripComments(item.prelude).trim() === selector);
+    if (!node) throw new Error("Missing base component rule: " + selector);
+    return node.body;
+  };
+  const required = [
+    [".seg-group", /display:\\s*grid/, /gap:\\s*4px/, /padding:\\s*3px/, /width:\\s*100%/, /border:\\s*1px solid var\\(--border\\)/, /border-radius:\\s*12px/, /background:\\s*var\\(--surface-2\\)/, /align-items:\\s*stretch/],
+    [".seg-group.cols-2", /grid-template-columns:\\s*repeat\\(2,\\s*minmax\\(0,\\s*1fr\\)\\)/],
+    [".seg-group.cols-3", /grid-template-columns:\\s*repeat\\(3,\\s*minmax\\(0,\\s*1fr\\)\\)/],
+    [".seg-group .seg-btn", /display:\\s*flex/, /width:\\s*100%/, /min-width:\\s*0/, /align-items:\\s*center/, /justify-content:\\s*center/],
+    [".chk-item", /display:\\s*flex/, /align-items:\\s*flex-start/, /gap:\\s*10px/, /padding:\\s*11px 13px/, /border:\\s*1px solid var\\(--border\\)/, /border-radius:\\s*12px/, /background:\\s*var\\(--surface-2\\)/],
+    ["select", /width:\\s*100%/, /min-height:\\s*46px/, /padding:\\s*10px 12px/, /border:\\s*1px solid var\\(--border\\)/, /border-radius:\\s*11px/, /background:\\s*var\\(--surface-2\\)/, /color:\\s*var\\(--text\\)/, /font-size:\\s*\.92rem/, /font-family:\\s*inherit/],
+    ["input:not([type=\\"checkbox\\"]):not([type=\\"radio\\"]):not([type=\\"range\\"])", /width:\\s*100%/, /min-height:\\s*46px/, /padding:\\s*10px 12px/, /border:\\s*1px solid var\\(--border\\)/, /border-radius:\\s*11px/, /background:\\s*var\\(--surface-2\\)/, /color:\\s*var\\(--text\\)/, /font-size:\\s*\.92rem/, /font-family:\\s*inherit/]
+  ];
+  for (const [selector, ...patterns] of required) {
+    const body = declarationsFor(selector);
+    for (const pattern of patterns) {
+      if (!pattern.test(body)) {
+        throw new Error("Base component rule " + selector + " is missing required declaration: " + pattern);
+      }
+    }
+  }
+}
+
 function assertContracts(css) {
   const commentOpeners = (css.match(/\/\*/g) || []).length;
   const commentClosers = (css.match(/\*\//g) || []).length;
@@ -380,6 +408,7 @@ function assertContracts(css) {
     "-webkit-appearance", "appearance:", "-webkit-text-fill-color"
   ];
   for (const token of required) if (!css.includes(token)) throw new Error("Missing required CSS contract: " + token);
+  assertBaseControlContracts(css);
   assertResponsiveLayoutContracts(css);
   if (!/header\s*\{\s*position:\s*static\s*!important\s*;/s.test(css)) throw new Error("Missing short-height header position contract.");
   if (!/\[hidden\]\s*\{\s*display:\s*none\s*!important\s*;/s.test(css)) throw new Error("Missing [hidden] display contract.");
