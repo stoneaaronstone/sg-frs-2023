@@ -174,3 +174,7 @@ test("desktop demographic segmented controls align with the age input", () => {
   assert.match(stylesheet, /@media \(min-width: 768px\)[\s\S]*?#sexGroup\s*\{[^}]*margin-top:\s*0 !important;[^}]*height:\s*48px !important;[^}]*min-height:\s*48px !important;/);
   assert.match(stylesheet, /@media \(min-width: 768px\)[\s\S]*?#ethnicityGroup\s*\{[^}]*margin-top:\s*0 !important;[^}]*height:\s*48px !important;[^}]*min-height:\s*48px !important;/);
 });
+
+test("light-theme install action button retains an opaque contrast-safe accent surface", () => {
+  assert.match(stylesheet, /html\\[data-theme="light"\\] \\.install-card \\.install-btn\\s*\\{[^}]*background:\\s*var\\(--accent\\) !important;[^}]*color:\\s*#ffffff !important;/);
+});
