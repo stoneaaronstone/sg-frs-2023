@@ -306,6 +306,8 @@ function protectedImportant(selector, property, context) {
   if ((s === 'html[data-theme="light"] section.card > .field-header > .section-guide > summary' ||
        s === 'html[data-theme="light"] .tg-section-heading .section-guide > summary') &&
       property === "color") return true;
+  if (s === 'html[data-theme="light"] section.card > .field-header > .section-guide .section-guide-panel' &&
+      ["background", "border-color", "color", "box-shadow"].includes(property)) return true;
   if (s === "#patientDemographicsCard > .field-header" && property === "flex-wrap") return true;
   if (context.some(x => /^@media\s*\(\s*min-width\s*:\s*768px\s*\)/i.test(x)) &&
       s === "#patientDemographicsCard > .field-header > .demographics-guide" &&
