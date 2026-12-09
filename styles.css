@@ -1600,4 +1600,4 @@ html:not([data-theme="dark"]) .install-dismiss { background: #eff6ff !important;
 
 html[data-theme="light"] .install-card .install-btn { background: var(--accent) !important; border: 1px solid var(--accent) !important; color: #ffffff !important; }
 
-#installActionBtn { background: #0f766e !important; border: 1px solid #0f766e !important; color: #ffffff !important; }
+#installActionBtn { background: #0f766e; border: 1px solid #0f766e; color: #ffffff; }
