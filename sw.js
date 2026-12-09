@@ -15,7 +15,7 @@
  * - Other navigations and non-allowlisted GET requests remain network-only.
  */
 
-const CACHE_NAME = "sg-frs-2023-v109";
+const CACHE_NAME = "sg-frs-2023-v110";
 const APP_ROOT = new URL("./", self.registration.scope).toString();
 const APP_INDEX = new URL("./index.html", self.registration.scope).toString();
 const APP_META = new URL("./.app-shell-meta", self.registration.scope).toString();

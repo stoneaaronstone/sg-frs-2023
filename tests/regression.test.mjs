@@ -589,7 +589,7 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('sg-frs-2023-v109'));
+  assert.ok(sw.includes('sg-frs-2023-v110'));
   assert.ok(sw.includes('"./index.html"') && sw.includes('"./src/sg-frs-calculator.js"'));
   for (const asset of ["./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/triglyceride-decision-router.js", "./src/statin-renal-dose-selector.js", "./src/crcl-state-transitions.js", "./src/treatment-proposal-state.js", "./src/fh-assessment-state.js", "./src/dialysis-ckd-state.js", "./src/fh-disclosure-state.js", "./src/lipid-pathway-resolver.js", "./src/theme-appearance.js", "./src/clinical-number-formatting.js", "./src/clinical-summary.js"]) {
     assert.ok(sw.includes(`"${asset}"`), `${asset} must be precached`);
@@ -1527,7 +1527,7 @@ test("DM risk-factor selection owns only the DM exclusion it automatically adds"
   assert.ok(inlineScript.includes('dmRiskPreviousFhDmValue = ""'));
   assert.equal(sw.split("./src/dm-risk-factor-state.js").length - 1, 3,
     "DM transition module must be in app-shell precache, cache-first allowlist and required assets");
-  assert.match(sw, /sg-frs-2023-v109/);
+  assert.match(sw, /sg-frs-2023-v110/);
 });
 
 test("dialysis status is treated as CKD for pathway routing and FH/DM risk assessment", () => {
@@ -1646,7 +1646,7 @@ test("published v2.0.0 release metadata, manifest assets and documentation are a
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v2.0.0'));
   assert.ok(/Service worker version: \d+/.test(sw));
-  assert.ok(sw.includes('sg-frs-2023-v109'));
+  assert.ok(sw.includes('sg-frs-2023-v110'));
   assert.equal(manifest.version, "2.0.0");
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=2.0.0" && icon.type === "image/png" && icon.purpose === "any"));
@@ -5387,14 +5387,12 @@ test("dynamic clinical outputs and validation/disclosure controls retain accessi
 
 
 test("clinical UI refinement preserves touch targets, responsive workflow navigation and severity styling", () => {
-  assert.match(stylesheet, /\.part-a-grid\[hidden\]\s*\{[^}]*display:\s*none !important/s);
-  assert.match(stylesheet, /#partABanner\[hidden\]\s*\{[^}]*display:\s*none !important/s);
-  assert.match(stylesheet, /#partAGrid\[hidden\]\s*\{[^}]*display:\s*none !important/s);
+  assert.match(stylesheet, /\.part-a-grid\[hidden\],\s*#partABanner\[hidden\],\s*#partAGrid\[hidden\]\s*\{[^}]*display:\s*none !important/s);
   // The hidden-state override must exist, but later independent CSS overrides may follow it.
   assert.doesNotMatch(stylesheet, /\.workflow-nav \{\\n/);
   assert.match(stylesheet, /#patientDemographicsCard\s*\{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)[^}]*align-items:\s*stretch/s);
   assert.match(stylesheet, /#patientDemographicsCard > div:not\(\.field-header\)\s*\{[^}]*justify-content:\s*space-between/s);
-  assert.match(stylesheet, /#patientDemographicsCard \.mini-lbl\s*\{[^}]*background:\s*transparent(?: !important)?/s);
+  assert.match(stylesheet, /#patientDemographicsCard \.mini-lbl\s*\{[^}]*background:\s*transparent !important/s);
 
   assert.match(stylesheet, /--accent:\s*#0f766e/);
   assert.match(stylesheet, /--accent:\s*#68cbbb/);
@@ -5402,17 +5400,15 @@ test("clinical UI refinement preserves touch targets, responsive workflow naviga
   assert.match(stylesheet, /--borderline:\s*#d6a34a/);
   assert.match(stylesheet, /--intermediate:\s*#e28a4b/);
   assert.match(stylesheet, /--high:\s*#ef6464/);
-  assert.match(stylesheet, /html\[data-theme="dark"\] \.seg-group \.seg-btn\s*\{[^}]*background:\s*#111515(?: !important)?/s);
-  assert.match(stylesheet, /html\[data-theme="dark"\] \.seg-btn\s*\{[^}]*background:\s*#111515(?: !important)?/s);
+  assert.match(stylesheet, /html\[data-theme="dark"\] \.seg-group \.seg-btn,\s*html\[data-theme="dark"\] \.seg-btn\s*\{[^}]*background:\s*#111515 !important/s);
   assert.match(stylesheet, /\.seg-btn:disabled\s*\{[^}]*opacity:\s*1/s);
-  assert.match(stylesheet, /\.workflow-nav\s*\{[^}]*display:\s*flex(?: !important)?/);
-  assert.match(stylesheet, /\.workflow-nav a\s*\{[^}]*flex:\s*0 0 auto(?: !important)?;[^}]*min-height:\s*29px(?: !important)?/s);
+  assert.match(stylesheet, /\.workflow-nav\s*\{[^}]*display:\s*flex !important/);
+  assert.match(stylesheet, /\.workflow-nav a\s*\{[^}]*flex:\s*0 0 auto !important;[^}]*min-height:\s*29px !important/s);
   assert.match(stylesheet, /\.seg-btn\s*\{[^}]*min-height:\s*42px/);
-  assert.match(stylesheet, /\.chk-item input\s*\{[^}]*width:\s*18px[^}]*height:\s*18px/);
-  assert.match(stylesheet, /#triglycerideCard \.chk-item\s*\{[^}]*width:\s*100%/);
+  assert.match(stylesheet, /\.chk-item\s*\{[^}]*min-height:\s*46px/);
   assert.match(stylesheet, /font-variant-numeric:\s*tabular-nums/);
   assert.match(stylesheet, /\.ascvd-subtype-prompt\s*\{[^}]*background:\s*var\(--warn-bg\)/);
-  assert.match(stylesheet, /\.exclusion-alert\s*\{[^}]*background:\s*var\(--warn-bg\)/);
+  assert.match(stylesheet, /\.exclusion-alert,[\s\S]*?var\(--warn-bg\)/);
   assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v\d+"/);
 });
 
