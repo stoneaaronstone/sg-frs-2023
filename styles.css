@@ -1130,9 +1130,9 @@ section.card > .field-header > .section-guide .section-guide-item:last-child { p
 
 section.card > .field-header > .section-guide .section-guide-item p { max-width: none; font-size: .82rem !important; line-height: 1.55 !important; overflow-wrap: anywhere; }
 
-section.card > .field-header > .section-guide .section-guide-item .helper-note { max-width: none !important; font-size: .82rem !important; line-height: 1.55 !important; overflow-wrap: anywhere; }
+section.card > .field-header > .section-guide .section-guide-item .helper-note { max-width: none; font-size: .82rem !important; line-height: 1.55 !important; overflow-wrap: anywhere; }
 
-section.card > .field-header > .section-guide .section-guide-item .field-note { max-width: none !important; font-size: .82rem !important; line-height: 1.55 !important; overflow-wrap: anywhere; }
+section.card > .field-header > .section-guide .section-guide-item .field-note { max-width: none; font-size: .82rem !important; line-height: 1.55 !important; overflow-wrap: anywhere; }
 
 .tg-section-heading > div:first-child > .section-guide > summary { display: inline-flex !important; width: max-content; margin: 0 !important; }
 
@@ -1584,15 +1584,4 @@ section.card > .field-header > .field-title { flex: 0 1 auto; min-width: 0 !impo
 #patientDemographicsCard > .field-header { flex-wrap: wrap !important; }
 }
 
-/* Guidance dismissal remains a reliable minimum-size touch target. */
-.section-guide-panel .section-guide-close {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 32px !important;
-  min-width: 32px !important;
-  height: 32px !important;
-  min-height: 32px !important;
-  padding: 0 !important;
-  box-sizing: border-box !important;
-}
+.section-guide-panel .section-guide-close { display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 32px !important; min-width: 32px !important; height: 32px !important; min-height: 32px !important; padding: 0 !important; box-sizing: border-box !important; }
