@@ -149,8 +149,10 @@ test("script extraction handles closing-tag whitespace, ordering, exclusions and
   assert.equal(applicationScripts[2], "secondInline()",
     "inline and external scripts must preserve document order");
   assert.deepEqual(extractApplicationScripts(orderedDocument, true), [
-    readFileSync(path.join(root, "src/app-state.js"), "utf8")
-  ], "application-only extraction must retain its existing source allowlist");
+    "firstInline()",
+    readFileSync(path.join(root, "src/app-state.js"), "utf8"),
+    "secondInline()"
+  ], "application-only extraction must preserve inline scripts and retain its existing external-source allowlist");
 
   const htmlLikeContent =
     '<script>const sample = "<div>not a script</div>";' +
