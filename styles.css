@@ -1584,8 +1584,51 @@ html[data-theme="light"] .tg-section-heading .section-guide > summary{
   color: #425a54 !important;
 }
 
-html:not([data-theme="dark"]) .install-dismiss { background: #eff6ff !important; color: #1e3a8a !important; border-color: #bfdbfe !important; }
+html[data-theme="light"] .install-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02);
+}
 
-html[data-theme="light"] .install-card .install-btn { background: var(--accent) !important; border: 1px solid var(--accent) !important; color: #ffffff !important; }
+html[data-theme="light"] .install-card .install-copy { color: var(--muted); }
+html[data-theme="light"] .install-card .install-copy strong { color: var(--primary); }
+html[data-theme="light"] .install-card .install-btn {
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  color: #ffffff;
+}
+html[data-theme="light"] .install-card .install-dismiss {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+html[data-theme="light"] .install-card .install-instructions {
+  border-top-color: var(--border);
+  color: var(--muted);
+}
 
-#installActionBtn { background: #0f766e; border: 1px solid #0f766e; color: #ffffff; }
+html[data-theme="dark"] .install-card {
+  background: linear-gradient(155deg, #0b1110 0%, #080c0c 58%, #09090f 100%);
+  border: 1px solid #263431;
+  border-radius: 16px;
+  color: #e8eded;
+  box-shadow: none;
+}
+html[data-theme="dark"] .install-card .install-copy,
+html[data-theme="dark"] .install-card .install-copy strong { color: #e8eded; }
+html[data-theme="dark"] .install-card .install-btn {
+  background: #55bbaa;
+  border: 1px solid #55bbaa;
+  color: #001b18;
+}
+html[data-theme="dark"] .install-card .install-dismiss {
+  background: #121717;
+  border: 1px solid #394342;
+  color: #dce5e3;
+}
+html[data-theme="dark"] .install-card .install-instructions {
+  border-top-color: #263431;
+  color: #b4bfbe;
+}
