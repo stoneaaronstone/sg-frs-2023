@@ -299,6 +299,8 @@ function protectedImportant(selector, property, context) {
       ["background", "color", "border-color"].includes(property)) return true;
   if (s === 'html[data-theme="light"] .install-card .install-btn' &&
       ["background", "border", "color"].includes(property)) return true;
+  if (s === "#installActionBtn" &&
+      ["background", "border", "color"].includes(property)) return true;
   if (s === "#patientDemographicsCard > .field-header" && property === "flex-wrap") return true;
   if (context.some(x => /^@media\s*\(\s*min-width\s*:\s*768px\s*\)/i.test(x)) &&
       s === "#patientDemographicsCard > .field-header > .demographics-guide" &&
