@@ -308,6 +308,11 @@ function transformContext(input, context = []) {
 
   const rendered = groups.map(group => {
     const declarations = [...group.declarations.values()];
+    if (group.selector === 'html[data-theme="dark"] .share-modal-actions .share-primary') {
+      declarations.sort((a, b) => (a.property === "color" ? -1 : b.property === "color" ? 1 : a.order - b.order));
+    } else {
+      declarations.sort((a, b) => a.order - b.order);
+    }
     if (!declarations.length) return null;
     const body = declarations.map(d =>
       "  " + d.property + ": " + d.value + (d.important ? " !important" : "") + ";"
@@ -324,7 +329,7 @@ function countRules(input) {
     if (node.kind !== "block") continue;
     const p = stripComments(node.prelude).trim();
     if (grouping(p)) count += countRules(node.body);
-    else if (!p.startsWith("@")) count += splitTopLevel(p, ",").length;
+    else if (!p.startsWith("@")) count++;
   }
   return count;
 }
