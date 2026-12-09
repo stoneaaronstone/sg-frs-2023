@@ -24,12 +24,70 @@ const feedbackForm = readFileSync(path.join(root, ".github/ISSUE_TEMPLATE/clinic
 const changelog = readFileSync(path.join(root, "CHANGELOG.md"), "utf8");
 const validation = readFileSync(path.join(root, "docs/validation.md"), "utf8");
 const sources = readFileSync(path.join(root, "SOURCES.md"), "utf8");
+function parseScriptTags(source) {
+  const tags = [];
+  const lower = source.toLowerCase();
+  const isAsciiWhitespace = (code) =>
+    code === 32 || code === 9 || code === 10 || code === 13 || code === 12;
+  let cursor = 0;
+
+  while (cursor < source.length) {
+    const openStart = lower.indexOf("<script", cursor);
+    if (openStart === -1) break;
+
+    const afterName = source.charCodeAt(openStart + 7);
+    if (afterName !== 62 && !isAsciiWhitespace(afterName)) {
+      cursor = openStart + 7;
+      continue;
+    }
+
+    const openEnd = source.indexOf(">", openStart + 7);
+    if (openEnd === -1) break;
+
+    const attributes = source.slice(openStart + 7, openEnd);
+    let closeSearch = openEnd + 1;
+    let closeStart = -1;
+    let closeEnd = -1;
+
+    while (closeSearch < source.length) {
+      const candidate = lower.indexOf("</script", closeSearch);
+      if (candidate === -1) break;
+
+      const afterCloseName = source.charCodeAt(candidate + 8);
+      if (afterCloseName !== 62 && !isAsciiWhitespace(afterCloseName)) {
+        closeSearch = candidate + 8;
+        continue;
+      }
+
+      let bracket = candidate + 8;
+      while (isAsciiWhitespace(source.charCodeAt(bracket))) bracket += 1;
+      if (source.charCodeAt(bracket) !== 62) {
+        closeSearch = candidate + 8;
+        continue;
+      }
+
+      closeStart = candidate;
+      closeEnd = bracket;
+      break;
+    }
+
+    if (closeStart === -1 || closeEnd === -1) break;
+
+    tags.push({
+      attributes,
+      content: source.slice(openEnd + 1, closeStart)
+    });
+    cursor = closeEnd + 1;
+  }
+
+  return tags;
+}
+
 function extractInlineScripts(source) {
   const scripts = [];
-  const tags = [...source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
-  for (const [, attributes, inlineSource] of tags) {
-    if (/\bsrc\s*=/.test(attributes) || /\btype\s*=\s*["'](?:application\/ld\+json|module)["']/i.test(attributes)) continue;
-    if (inlineSource.trim()) scripts.push(inlineSource);
+  for (const { attributes, content } of parseScriptTags(source)) {
+    if (/\\bsrc\\s*=/.test(attributes) || /\\btype\\s*=\\s*["'](?:application\\/ld\\+json|module)["']/i.test(attributes)) continue;
+    if (content.trim()) scripts.push(content);
   }
   return scripts;
 }
@@ -43,20 +101,49 @@ function extractApplicationScripts(source, applicationOnly = false) {
     "./src/app-controller.js",
     "./src/ui-theme-and-pwa.js"
   ]);
-  const tags = [...source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
-  for (const [, attributes, inlineSource] of tags) {
-    if (/\btype\s*=\s*["'](?:application\/ld\+json|module)["']/i.test(attributes)) continue;
-    const src = attributes.match(/\bsrc\s*=\s*["']([^"']+)["']/i);
+  for (const { attributes, content } of parseScriptTags(source)) {
+    if (/\\btype\\s*=\\s*["'](?:application\\/ld\\+json|module)["']/i.test(attributes)) continue;
+    const src = attributes.match(/\\bsrc\\s*=\\s*["']([^"']+)["']/i);
     if (src) {
       const assetPath = src[1];
       if (!assetPath.startsWith("./src/") || (applicationOnly && !appUiScriptPaths.has(assetPath))) continue;
       scripts.push(readFileSync(path.join(root, assetPath.slice(2)), "utf8"));
       continue;
     }
-    if (inlineSource.trim()) scripts.push(inlineSource);
+    if (content.trim()) scripts.push(content);
   }
   return scripts;
 }
+
+test("script-tag scanner handles ASCII whitespace, case and consecutive tags", () => {
+  const parsed = parseScriptTags(
+    '<SCRIPT type="text/javascript">one()</SCRIPT>' +
+    '<script\\tsrc="./src/app-state.js"\\n></script\\t>' +
+    '<script\\r>three()</script\\f>'
+  );
+  assert.deepEqual(parsed.map(({ content }) => content), ["one()", "", "three()"]);
+  assert.equal(parsed.length, 3);
+});
+
+test("script-tag scanner rejects name prefixes and terminates safely on incomplete tags", () => {
+  assert.deepEqual(parseScriptTags("<scriptx>not a script</scriptx><script>unterminated"), []);
+  assert.deepEqual(parseScriptTags("<script src='./x.js'"), []);
+  assert.deepEqual(parseScriptTags("<script>content</scriptx>still open"), []);
+});
+
+test("script-tag scanner preserves script content and handles multiple valid closing forms", () => {
+  const parsed = parseScriptTags(
+    '<script>const sample = "<div>";</script >' +
+    '<script>second()</SCRIPT   >' +
+    '<script>third()</script\\r>'
+  );
+  assert.deepEqual(parsed.map(({ content }) => content), [
+    'const sample = "<div>";',
+    "second()",
+    "third()"
+  ]);
+});
+
 
 const inlineScript = extractApplicationScripts(htmlDocument).join("\n");
 const applicationScript = extractApplicationScripts(htmlDocument, true).join("\n");
