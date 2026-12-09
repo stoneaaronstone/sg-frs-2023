@@ -20,7 +20,9 @@ try {
     const sexButtons = [...document.querySelectorAll("#sexGroup .seg-btn")].map(rect);
     const ethnicityStyle = getComputedStyle(document.querySelector("#ethnicityGroup"));
     const sexStyle = getComputedStyle(document.querySelector("#sexGroup"));
-    const screeningStyle = getComputedStyle(document.querySelector("#screeningCard .screen-grid"));
+    const screeningGrid = document.querySelector("#screeningCard .screen-grid");
+    const screeningStyle = getComputedStyle(screeningGrid);
+    const screeningRows = [...screeningGrid.children].map(rect);
     const ageInput = document.querySelector("#sharedCurrentAge");
     return {
       groups: groups.map(rect),
@@ -30,6 +32,7 @@ try {
       ethnicityColumns: ethnicityStyle.gridTemplateColumns,
       sexColumns: sexStyle.gridTemplateColumns,
       screeningColumns: screeningStyle.gridTemplateColumns,
+      screeningRows,
       rootFontSize: getComputedStyle(document.documentElement).fontSize,
       bodyFontSize: getComputedStyle(document.body).fontSize,
       bodyLineHeight: getComputedStyle(document.body).lineHeight,
