@@ -275,6 +275,11 @@ function grouping(prelude) {
   return /^\s*@(media|supports|container|layer|scope)\b/i.test(stripComments(prelude).trim());
 }
 
+function normalizedLeading(value) {
+  const comments = value.match(/\/\*[\s\S]*?\*\//g) || [];
+  return comments.length ? comments.join("\\n") + "\\n" : "";
+}
+
 function protectedImportant(selector, property, context) {
   const s = stripComments(selector).trim();
   if (/\[hidden\]/.test(s) && property === "display") return true;
@@ -307,7 +312,12 @@ function transformContext(input, context = []) {
 
   for (const node of nodes) {
     if (node.kind !== "block") {
-      if (node.leading) fixed.push({ order: node.index, text: node.leading });
+      if (node.kind === "statement" && node.leading.trim()) {
+        fixed.push({ order: node.index, text: node.leading.trim() });
+      } else {
+        const comments = normalizedLeading(node.leading);
+        if (comments) fixed.push({ order: node.index, text: comments.trimEnd() });
+      }
       continue;
     }
     const prelude = stripComments(node.prelude).trim();
@@ -315,12 +325,12 @@ function transformContext(input, context = []) {
       const nested = transformContext(node.body, context.concat(prelude)).trimEnd();
       fixed.push({
         order: node.index,
-        text: node.leading + node.prelude + "{\n" + nested + "\n}"
+        text: normalizedLeading(node.leading) + prelude + "{\n" + nested + "\n}"
       });
       continue;
     }
     if (prelude.startsWith("@")) {
-      fixed.push({ order: node.index, text: node.leading + node.prelude + "{" + node.body + "}" });
+      fixed.push({ order: node.index, text: normalizedLeading(node.leading) + prelude + "{" + node.body + "}" });
       continue;
     }
 
@@ -329,7 +339,7 @@ function transformContext(input, context = []) {
       (prelude.includes("section.card > .field-header > .section-guide") && prelude.includes(".tg-section-heading .section-guide")) ||
       (prelude.includes("section.card > .field-header > .section-guide > summary") && prelude.includes(".tg-section-heading .section-guide > summary"));
     if (staticGroupedContract || (selectors.length > 1 && selectors.every(selector => selectorFrequency.get(selector) === 1))) {
-      fixed.push({ order: node.index, text: node.leading + node.prelude + "{" + node.body + "}" });
+      fixed.push({ order: node.index, text: normalizedLeading(node.leading) + prelude + "{" + node.body + "}" });
       continue;
     }
     const decls = splitDeclarations(node.body);
@@ -346,7 +356,7 @@ function transformContext(input, context = []) {
       }
       const group = selectorGroups.get(selector);
       group.order = node.index;
-      if (!group.leading) group.leading = node.leading;
+      if (!group.leading) group.leading = normalizedLeading(node.leading);
       for (const decl of decls) {
         const prior = group.declarations.get(decl.property);
         const candidate = { ...decl, order: node.index, specificity: group.specificity };
