@@ -137,7 +137,7 @@ test("consolidated stylesheet removes confirmed orphan selectors and reduces imp
     }
     if (quote) {
       withoutComments += char;
-      if (char === "\\\\") withoutComments += stylesheet[++i] || "";
+      if (char === "\\") withoutComments += stylesheet[++i] || "";
       else if (char === quote) quote = "";
       continue;
     }
