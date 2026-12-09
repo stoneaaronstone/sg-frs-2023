@@ -188,3 +188,8 @@ test("consolidated stylesheet preserves comment boundaries and root theme tokens
 test("AMOLED install action button retains an opaque high-contrast teal surface", () => {
   assert.match(stylesheet, /html\[data-theme="dark"\] \.install-card \.install-btn\s*\{[^}]*background:\s*#55bbaa;[^}]*color:\s*#001b18;/);
 });
+
+test("light-theme guidance panel overrides the dark fallback with a readable surface", () => {
+  assert.match(stylesheet, /html\[data-theme="light"\] section\.card > \.field-header > \.section-guide \.section-guide-panel\s*\{[^}]*background:\s*#fff !important;[^}]*color:\s*#263b35 !important;/);
+});
+
