@@ -396,12 +396,18 @@ function transformContext(input, context = []) {
       if (!decl.important) continue;
       let keep = protectedImportant(group.selector, property, context);
       if (!keep) {
-        keep = allDecls.some(other =>
-          other.selector !== group.selector &&
-          other.property === property &&
-          compareSpec(other.specificity, decl.specificity) > 0 &&
-          subjectsMayOverlap(other.selector, group.selector)
-        );
+        keep = allDecls.some(other => {
+          if (other.selector === group.selector ||
+              other.property !== property ||
+              !subjectsMayOverlap(other.selector, group.selector)) return false;
+          const specificityOrder = compareSpec(other.specificity, decl.specificity);
+          // If this important declaration is removed, a more-specific normal
+          // declaration may take over; a less-specific/equal-later important
+          // declaration may also take over. Both cases change the cascade.
+          return (!other.important && specificityOrder > 0) ||
+            (other.important && (specificityOrder < 0 ||
+              (specificityOrder === 0 && other.order > decl.order)));
+        });
       }
       if (!keep) decl.important = false;
     }
@@ -484,5 +490,5 @@ console.log(JSON.stringify({
   merge: "Exact normalized selectors are emitted once per container context; unique grouped selectors and explicitly tested grouped guidance selectors remain grouped. Declarations use importance then source order; specificity is calculated for cross-selector important-retention checks.",
   importantReduction: before.important - after.important,
   importantReductionPercent: before.important ? Number(((before.important - after.important) / before.important * 100).toFixed(1)) : 0,
-  verification: "Static accessibility contract and full Node test suite are required before styles.css is committed; selector-list assertions are evaluated across normalized merged blocks. Desktop demographics guidance width is constrained to its intrinsic trigger size, and mobile guidance is forced onto a separate flex row with explicit wrapping on its parent."
+  verification: "Static accessibility contract and full Node test suite are required before styles.css is committed; selector-list assertions are evaluated across normalized merged blocks. Desktop demographics guidance width is constrained to its intrinsic trigger size, and mobile guidance is forced onto a separate flex row with explicit wrapping on its parent; important removal checks both normal and important competitors in the cascade."
 }, null, 2));
