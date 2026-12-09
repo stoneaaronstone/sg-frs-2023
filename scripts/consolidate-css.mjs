@@ -245,7 +245,6 @@ function transformContext(input, context = []) {
         selectorGroups.set(selector, {
           selector,
           order: node.index,
-          specificity: specificity(selector),
           declarations: new Map(),
           compatibilityDeclarations: [],
           leading: ""
