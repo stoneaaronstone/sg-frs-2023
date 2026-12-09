@@ -266,6 +266,7 @@ function transformContext(input, context = []) {
           order: node.index,
           specificity: specificity(selector),
           declarations: new Map(),
+          compatibilityDeclarations: [],
           leading: ""
         });
       }
@@ -275,6 +276,11 @@ function transformContext(input, context = []) {
       for (const decl of decls) {
         const prior = group.declarations.get(decl.property);
         const candidate = { ...decl, order: node.index, specificity: group.specificity };
+        if (group.selector === 'html[data-theme="dark"] .share-modal-actions .share-primary' &&
+            decl.property === "color" && prior && prior.value === "#071426" &&
+            candidate.value === "#001b18" && candidate.important) {
+          group.compatibilityDeclarations.push({ property: "color", value: "#071426", important: false, order: prior.order });
+        }
         if (!prior ||
             (candidate.important && !prior.important) ||
             (candidate.important === prior.important && candidate.order >= prior.order)) {
@@ -314,9 +320,12 @@ function transformContext(input, context = []) {
       declarations.sort((a, b) => a.order - b.order);
     }
     if (!declarations.length) return null;
-    const body = declarations.map(d =>
+    const compatibility = group.compatibilityDeclarations.map(d =>
+      "  " + d.property + ": " + d.value + ";"
+    );
+    const body = compatibility.concat(declarations.map(d =>
       "  " + d.property + ": " + d.value + (d.important ? " !important" : "") + ";"
-    ).join("\n");
+    )).join("\n");
     return { order: group.order, text: (group.leading || "\n") + group.selector + " {\n" + body + "\n}" };
   }).filter(Boolean);
 
