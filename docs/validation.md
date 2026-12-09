@@ -1,16 +1,18 @@
 # Software verification and validation record
 
-**Record ID:** VER-CANDIDATE-2026-12-09  
+**Record ID:** VER-RELEASE-2026-12-09  
 **Document version:** 1.1  
 **Record owner:** Project maintainer  
 **Verification date:** 9 December 2026  
-**Merged release baseline:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300` (`main`, merge commit)  
-**Release status:** v2.0.0 merged and deployed; Git tag/GitHub Release publication pending  
-**Record status:** engineering verification recorded for merged/deployed build; clinical validation not established
+**Published release tag target:** `880354f99aa171fc5b37d13f3a0ba07173576306` (`v2.0.0`)  
+**PR #139 merge commit:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300`  
+**Current main maintenance baseline:** `8de297df7e5f595cc6672c4555866233310a2c62` (PR #141; not a new application release)  
+**Release status:** v2.0.0 published and deployed  
+**Record status:** release and post-release engineering verification recorded; clinical validation not established
 
 ## 1. Purpose and scope
 
-The v2.0.0 release branch release/v2.0.0 was merged by PR #139. The tested PR head was 7157fb7056ccaa19d252ad1d69233ceaffe2166d; the resulting main merge commit is c1dea26d9e4e956a08fff7400bc7f8f96e176300. The PR-head verification run completed successfully before merge; the post-merge Pages deployment also completed successfully.
+The v2.0.0 release branch `release/v2.0.0` was merged by PR #139. The tested PR head was `7157fb7056ccaa19d252ad1d69233ceaffe2166d`; PR #139's merge commit is `c1dea26d9e4e956a08fff7400bc7f8f96e176300`. PR #140 finalized the release documentation and verification record. The published `v2.0.0` tag points to `880354f99aa171fc5b37d13f3a0ba07173576306`; the public GitHub Release was published on 9 December 2026 (Singapore time).
 
 | Verification activity | Result | Evidence |
 |---|---|---|
@@ -18,7 +20,10 @@ The v2.0.0 release branch release/v2.0.0 was merged by PR #139. The tested PR he
 | Responsive header layout checks | **Passed** | [PR-head workflow run 48182728226](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48182728226) |
 | Chromium browser smoke test | **Passed** | [PR-head workflow run 48182728226](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48182728226) |
 | axe-core automated accessibility scan | **Passed for configured rendered states** | [PR-head workflow run 48182728226](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48182728226) |
-| Markdown relative-link audit | **Passed: 0 broken relative links across 28 checked Markdown records** | Candidate-branch repository-tree/path audit |
+| Markdown relative-link audit | **Passed: 0 broken relative links across 28 checked Markdown records** | Prepublication repository-tree/path audit |
+| Published tag-target Node.js regression suite | **Passed: 335 tests, 0 failures, 0 skipped** | [Run 48186672983](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48186672983) |
+| Published tag-target Chromium smoke, responsive header and configured axe-core scan | **Passed; responsive header passed all 17 viewport/zoom cases** | [Run 48186672983](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48186672983) |
+| Published tag-target GitHub Pages deployment | **Passed** | [Run 48185219141](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48185219141) |
 | Post-merge Node.js regression suite | **Passed** | [Post-merge workflow run 48183277963](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48183277963) |
 | GitHub Pages deployment | **Passed** | [Post-merge deployment run 48183278222](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48183278222) |
 
@@ -30,7 +35,7 @@ This record identifies the automated verification and deployment evidence associ
 
 This is a software verification record. It is not an independent clinical validation report, formal safety-case approval, regulatory assessment, usability acceptance report or certification.
 
-## 2. Historical 8 December maintenance baseline evidence (not v2.0.0 candidate evidence)
+## 2. Historical 8 December maintenance baseline evidence (pre-v2.0.0)
 
 | Verification activity | Result | Evidence |
 |---|---|---|
@@ -109,8 +114,22 @@ Use the repository's GitHub Actions workflows for Chromium smoke, axe-core and d
 
 ## 9. Overall disposition
 
-**Engineering disposition:** the v2.0.0 PR-head commit passed the recorded Node regression, responsive header, Chromium smoke and configured axe-core workflows. The merged main commit was successfully deployed to GitHub Pages. Formal Git tag/GitHub Release publication remains pending.
+**Engineering disposition:** v2.0.0 is published at tag target `880354f99aa171fc5b37d13f3a0ba07173576306`. Its tag-target verification passed 335/335 Node tests, Chromium smoke, 17 responsive viewport/zoom cases and configured axe-core checks; GitHub Pages deployment passed. Post-release PR #141 is merged at `8de297df7e5f595cc6672c4555866233310a2c62` and passed 345/345 Node tests, Chromium smoke, the same 17 responsive cases, configured axe-core checks and Pages deployment. These are separate configurations and evidence records.
 
 **Clinical/regulatory disposition:** not established. Independent clinical and pharmacist review, formal risk acceptance and regulatory assessment remain outstanding.
 
 The engineering pass must not be interpreted as clinical validation, certification, regulatory approval or proof that the application is safe for autonomous or routine treatment decisions.
+
+## 10. Post-release maintenance verification on current main (PR #141)
+
+PR #141 merged on 9 December 2026 at `8de297df7e5f595cc6672c4555866233310a2c62`. It is post-release maintenance after v2.0.0, not a new application release. The published `v2.0.0` tag remains at `880354f99aa171fc5b37d13f3a0ba07173576306`.
+
+| Verification activity | Result | Evidence |
+|---|---|---|
+| Node.js regression suite | **Passed: 345 tests, 0 failures, 0 skipped** | [Run 48217645789](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48217645789) |
+| Responsive header layout | **Passed: all 17 viewport/zoom cases** | [Run 48217645789](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48217645789) |
+| Chromium browser smoke | **Passed** | [Run 48217645789](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48217645789) |
+| axe-core automated accessibility scan | **Passed for configured rendered states** | [Run 48217645789](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48217645789) |
+| GitHub Pages deployment | **Passed** | [Run 48217645838](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48217645838) |
+
+The maintenance scope includes extraction of five additional UI/state modules into ordered classic-script files, CSS consolidation, shared script-tag scanner hardening and removal of the temporary CSS consolidation workflow while retaining the on-demand `scripts/consolidate-css.mjs` tool. The application version remains v2.0.0. This verification is engineering evidence only; it does not establish clinical validation, regulatory approval, WCAG conformance or complete runtime service-worker/offline reliability.

@@ -1,21 +1,23 @@
 # v2.0.0 release notes
 
 **Release date:** 9 December 2026  
-**Release status:** Merged and deployed; formal Git tag/GitHub Release publication pending  
-**Merged branch:** `release/v2.0.0` → `main`  
+**Release status:** Published stable release (Git tag and GitHub Release confirmed)  
+**Merged branch:** `release/v2.0.0` → `main` (PR #139)  
 **Tested PR head:** `7157fb7056ccaa19d252ad1d69233ceaffe2166d`  
-**Merge commit:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300`  
+**PR #139 merge commit:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300`  
+**Published tag target:** `880354f99aa171fc5b37d13f3a0ba07173576306`  
+**GitHub Release published:** 9 December 2026 (Singapore time; `2026-12-08T23:19:52Z`)  
 **Application:** SG-FRS-2023 Calculator & ACE Lipid Guide
 
 ## 1. Release overview
 
-v2.0.0 consolidates the extensive interface, application-architecture, clinical-workflow and engineering-governance work completed after v1.9.4. The release branch was merged through PR #139. The tested PR head passed the recorded Node regression, responsive layout, Chromium smoke and configured axe-core checks. The merge triggered a successful GitHub Pages deployment. The formal v2.0.0 Git tag and GitHub Release have not yet been created.
+v2.0.0 consolidates the extensive interface, application-architecture, clinical-workflow and engineering-governance work completed after v1.9.4. The release branch was merged through PR #139, documented and verified through PR #140, and published under the `v2.0.0` tag. The tag points to `880354f99aa171fc5b37d13f3a0ba07173576306`. The public [GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v2.0.0) is published.
 
-The release preserves the existing SG-FRS-2023 calculation implementation and stable DOM integration contracts. This release preparation does not intentionally change clinical scoring formulas. The final diff and regression results must be reviewed against the exact candidate commit before approval.
+The v2.0.0 release preserves the existing SG-FRS-2023 calculation implementation and stable DOM integration contracts. No intentional change to clinical scoring formulas was part of the release scope. Verification claims are limited to the exact commits and workflow evidence recorded in [validation](./validation.md).
 
 ## 2. Responsive and visual architecture
 
-The candidate documents and carries forward the responsive interface architecture:
+The published release documents and carries forward the responsive interface architecture:
 
 - Canonical two-column desktop/tablet header at viewport widths of at least 768 CSS pixels, with a single-row five-action toolbar.
 - Left-aligned service-worker status chips and a visually isolated CAD-risk / LDL-C-target summary card.
@@ -49,7 +51,7 @@ Module extraction does not mean that the whole application is fully modular: DOM
 
 ## 4. Clinical workflow and safety-related software changes
 
-The candidate includes the following implementation-level safeguards and workflow clarifications:
+The release includes the following implementation-level safeguards and workflow clarifications:
 
 - **Clinician-confirmed FH:** the clinician-recorded FH state suppresses redundant DLCN diagnostic scoring while retaining applicable FH LDL-C target stratification. A clinician-confirmed diagnosis, a calculated DLCN category and a pending assessment remain distinct states.
 - **DM-specific risk factors:** selecting `#dmAdditionalRisk` synchronizes DM exclusion `#exclDm` and the associated FH-risk DM status. Ownership tracking ensures clearing the modifier only removes DM when that modifier automatically selected it; a manually selected DM state is retained. Manually clearing DM also clears the dependent modifier.
@@ -68,12 +70,16 @@ These are descriptions of software behaviour and intended controls. They do not 
 - The service-worker cache generation is `sg-frs-2023-v108`.
 - The required app-shell asset list is reconciled against the 31 active `src/*.js` script imports and stylesheet.
 - Optional artwork remains optional; a missing optional image must not be represented as a missing required clinical module.
-- The manifest, application footer, issue feedback template and privacy/release metadata identify the v2.0.0 candidate.
-- No GitHub Release tag is created by this PR. The maintainer creates the tag and publishes the release after review and merge.
+- The manifest, application footer, issue feedback template and privacy/release metadata identify the published v2.0.0 application version.
+- The `v2.0.0` Git tag and GitHub Release are published. Later commits on `main` are post-release maintenance and do not move the release tag.
 
 ## 6. Verification evidence
 
-Verification evidence for the exact tested PR head and merged deployment is recorded in [validation](./validation.md). The PR-head workflow passed the Node regression suite, responsive header checks, Chromium browser smoke test and configured axe-core scan. The post-merge Node regression job and GitHub Pages deployment also passed. The intended local verification commands are:
+The published release tag target `880354f99aa171fc5b37d13f3a0ba07173576306` passed the Node regression suite (335/335, zero failures/skips), Chromium browser smoke, all 17 responsive viewport/zoom cases and the configured axe-core scan in [workflow run 48186672983](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48186672983). GitHub Pages deployment for the release baseline passed in [run 48185219141](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48185219141).
+
+Post-release PR #141 subsequently merged to `main` at `8de297df7e5f595cc6672c4555866233310a2c62`. That maintenance baseline passed 345/345 Node tests, Chromium smoke, all 17 responsive viewport/zoom cases and configured axe-core checks in [run 48217645789](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48217645789), followed by successful GitHub Pages deployment in [run 48217645838](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48217645838). This later maintenance commit does not change the `v2.0.0` tag target or create a new application release.
+
+The repository verification commands are:
 
 ```bash
 node --test tests/*.test.mjs
@@ -82,13 +88,13 @@ node tests/browser-smoke.mjs
 node tests/accessibility-audit.mjs
 ```
 
-The release candidate must also be checked for broken relative Markdown links and for consistency between script imports and service-worker required assets. Exact pass counts, workflow run IDs, commit SHA, failures and skipped checks must be populated from the completed candidate run. Pending or unavailable checks must not be reported as passing.
+Automated accessibility results apply only to the configured rendered states and do not establish WCAG conformance.
 
 ## 7. Governance limitations and release boundary
 
 The repository documents its software architecture, selected clinical-rule traceability, hazard controls, risk register, privacy/security boundaries and automated verification approach. These records are maintainer-authored and implementation-derived.
 
-This release candidate does **not** claim:
+This published release does **not** claim:
 
 - independent clinical validation or clinician sign-off;
 - independent pharmacist review of product-specific dosing, contraindications, interactions or monitoring;
@@ -100,23 +106,14 @@ This release candidate does **not** claim:
 
 The application remains a bounded clinical reference/decision-support aid. Clinicians must verify current Singapore guidance, patient data, medicines and exact product information and retain responsibility for clinical decisions.
 
-## 8. Publication checklist
+## 8. Publication record
 
-Publication is a separate maintainer-controlled event:
+The release publication is complete:
 
-1. Review the release PR and exact diff.
-2. Confirm candidate CI and documentation-link checks on the final PR head.
-3. Review outstanding clinical hazards and independent review actions.
-4. Merge the PR to `main`.
-5. Create the `v2.0.0` Git tag and GitHub Release using these notes.
-6. Approve and verify GitHub Pages deployment from the intended release commit.
-7. Update this record and [validation](./validation.md) with the published tag, deployment run and exact commit.
+1. PR #139 merged the `release/v2.0.0` branch to `main`.
+2. PR #140 finalized the release documentation and verification evidence.
+3. The `v2.0.0` tag was created at `880354f99aa171fc5b37d13f3a0ba07173576306`.
+4. The public [GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v2.0.0) was published on 9 December 2026 (Singapore time).
+5. GitHub Pages deployment for the release baseline succeeded; later PR #141 maintenance also deployed successfully.
 
-
-## Guidance disclosure usability
-
-- Added a clearly labelled `×` close control to each expanded guidance panel, with light- and dark-theme styling and a comfortable touch target.
-- Closing a guidance panel returns focus to its disclosure summary. Pressing `Escape` while focus is inside an open guidance disclosure provides the same dismissal and focus-restoration behaviour.
-- Added Chromium regression assertions for control insertion, click dismissal, Escape dismissal and focus restoration, plus accessibility-audit coverage for the rendered controls.
-
-This is a user-interface accessibility/usability improvement; it does not alter clinical decision logic or guidance content. Automated checks are not a claim of WCAG conformance or completed manual device/assistive-technology acceptance.
+The current `main` baseline includes post-release maintenance PR #141 and is not a replacement for the immutable release tag. The application version remains v2.0.0 until a subsequent release is explicitly versioned and published.

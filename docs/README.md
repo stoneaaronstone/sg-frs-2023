@@ -1,8 +1,10 @@
 # Project documentation
 
 **Navigation authority:** this index  
-**Release build:** v2.0.0 (merged and deployed 9 December 2026; GitHub Release pending)  
-**Merge commit:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300` (`main`, 9 December 2026)  
+**Published release:** v2.0.0 (9 December 2026; public GitHub Release)  
+**Release tag target:** `880354f99aa171fc5b37d13f3a0ba07173576306`  
+**PR #139 merge commit:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300`  
+**Current main maintenance baseline:** `8de297df7e5f595cc6672c4555866233310a2c62` (PR #141)  
 **Document status:** maintained project index; individual records retain their own status and limitations
 
 The repository separates published release history, current implementation behaviour, engineering verification evidence, clinical-source traceability and external governance work. A document being present or current does not imply independent approval or regulatory conformity.
@@ -40,7 +42,7 @@ The repository separates published release history, current implementation behav
 
 - [Release process](./release-process.md) — change control, verification and publication gates.
 - [Changelog](../CHANGELOG.md) — published releases and post-release maintenance.
-- [v2.0.0 release notes](./release-notes-v2.0.0.md) — merged and deployed build; GitHub Release publication pending
+- [v2.0.0 release notes](./release-notes-v2.0.0.md) — published v2.0.0 release; post-release maintenance is tracked separately on `main`
 - [v1.9.4 release notes](./release-notes-v1.9.4.md)
 - [v1.9.3 release notes](./release-notes-v1.9.3.md)
 - [Superseded pre-release audit pointer](../PRE_RELEASE_AUDIT.md) — retained for compatibility; not current release evidence.
@@ -54,6 +56,6 @@ The repository separates published release history, current implementation behav
 
 The source register identifies the references used by the project. The traceability matrix records selected mappings from requirements and sources to implementation and tests. The source code and tests describe implemented behaviour; neither independently proves clinical correctness.
 
-The v2.0.0 merge commit is c1dea26d9e4e956a08fff7400bc7f8f96e176300. PR-head and post-merge verification/deployment evidence are recorded in [validation](./validation.md). They do not establish exhaustive testing, independent clinical validation, safe routine clinical use, WCAG conformance, penetration-test completion, regulatory classification or approval.
+The v2.0.0 tag points to `880354f99aa171fc5b37d13f3a0ba07173576306`; PR #139's merge commit was `c1dea26d9e4e956a08fff7400bc7f8f96e176300`. Current `main` is `8de297df7e5f595cc6672c4555866233310a2c62` after post-release PR #141. Release and maintenance verification/deployment evidence are recorded in [validation](./validation.md). They do not establish exhaustive testing, independent clinical validation, safe routine clinical use, WCAG conformance, penetration-test completion, regulatory classification or approval.
 
 Independent clinician and pharmacist review, formal risk acceptance, regulatory assessment and broader structured usability/manual testing remain outstanding. Do not use these records as a substitute for current guidelines, product information or clinical judgement.

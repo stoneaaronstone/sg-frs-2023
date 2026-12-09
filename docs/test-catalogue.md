@@ -28,7 +28,7 @@ This catalogue explains the responsibility of each test suite and how it contrib
 | `tests/accessibility-audit.mjs` | Automated accessibility scan | axe-core evaluation of selected rendered application states |
 | `tests/issue-template.test.mjs` | Repository feedback-form contract | GitHub issue form description constraints |
 
-| `tests/header-layout.mjs` | Responsive header/layout regression | Desktop/tablet/mobile viewport layout and header geometry; candidate CI evidence must be checked for the exact commit |
+| `tests/header-layout.mjs` | Responsive header/layout regression | Desktop/tablet/mobile viewport layout and header geometry; CI evidence must be checked for the exact commit |
 
 ## 3. Coverage interpretation
 
@@ -58,9 +58,9 @@ node --test tests/*.test.mjs
 
 The GitHub Actions regression workflow also runs Chromium smoke and the axe-core scan. Inspect workflow logs for the exact commit. The deployment workflow separately runs the Node suite before packaging the static site.
 
-## 6. v2.0.0 candidate verification scope
+## 6. v2.0.0 release verification scope
 
-The release candidate verification set includes `node --test tests/*.test.mjs`, `node tests/header-layout.mjs`, `node tests/browser-smoke.mjs` and `node tests/accessibility-audit.mjs`. The GitHub Actions workflow may run some of these as sequential steps within the Chromium job. Record each result from the candidate commit; do not infer a pass from a prior run or from a pending job.
+The v2.0.0 release verification set included `node --test tests/*.test.mjs`, `node tests/header-layout.mjs`, `node tests/browser-smoke.mjs` and `node tests/accessibility-audit.mjs`. The GitHub Actions workflow may run some of these as sequential steps within the Chromium job. The published-release results and later PR #141 maintenance results are recorded separately in [validation](./validation.md); do not infer a pass from a prior run or from a pending job.
 
 ## 7. Evidence gaps
 

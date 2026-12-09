@@ -1,6 +1,6 @@
 # Cross-pathway combination and precedence audit
 
-**v2.0.0 candidate reconciliation:** 9 December 2026. This audit's original static inspection date and findings remain historical; the candidate adds an implementation/verification addendum below and does not convert the review into independent clinical validation.
+**v2.0.0 release reconciliation:** 9 December 2026. This audit's original static inspection date and findings remain historical; the release addendum below records implementation and verification evidence but does not convert the review into independent clinical validation.
 
 **Audit ID:** CLN-PATHWAY-001  
 **Date:** 8 December 2026  
@@ -44,6 +44,6 @@ Recommend a future integration matrix covering at least: each single condition; 
 This review does not establish independent clinical validation, exhaustive workflow verification, acceptable residual risk or clinical sign-off. Independent clinician review and broader real-world desktop/mobile testing remain outstanding.
 
 
-## v2.0.0 candidate delta review
+## v2.0.0 release delta review
 
-The release candidate includes ownership-aware DM modifier state transitions, clinician-confirmed FH disclosure separation and dialysis-dependent CKD synchronization. The relevant implementation modules are `src/dm-risk-factor-state.js`, `src/fh-assessment-state.js`, `src/fh-disclosure-state.js`, `src/dialysis-ckd-state.js`, `src/crcl-context-resolver.js` and `src/crcl-state-transitions.js`, with application orchestration in `index.html`. Candidate regression and browser evidence must be taken from the final candidate commit in [validation](../validation.md). The static review and automated tests do not independently validate the clinical source interpretation or all live-renderer condition combinations.
+The published release includes ownership-aware DM modifier state transitions, clinician-confirmed FH disclosure separation and dialysis-dependent CKD synchronization. The relevant implementation modules are `src/dm-risk-factor-state.js`, `src/fh-assessment-state.js`, `src/fh-disclosure-state.js`, `src/dialysis-ckd-state.js`, `src/crcl-context-resolver.js` and `src/crcl-state-transitions.js`, with application orchestration in `index.html`. Regression and browser evidence for the release and later maintenance must be taken from the exact commits recorded in [validation](../validation.md). The static review and automated tests do not independently validate the clinical source interpretation or all live-renderer condition combinations.

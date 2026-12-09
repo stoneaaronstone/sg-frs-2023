@@ -2,32 +2,32 @@
 
 This record distinguishes published application releases from post-release maintenance. A merged maintenance change does not create a new release unless a release is explicitly versioned and published.
 
-## v2.0.0 — 9 December 2026 (merged and deployed; GitHub Release pending)
+## v2.0.0 — 9 December 2026 (published)
 
-Prepared on release/v2.0.0 and merged to main through PR #139. The tested PR head was 7157fb7056ccaa19d252ad1d69233ceaffe2166d; merge commit c1dea26d9e4e956a08fff7400bc7f8f96e176300 was successfully deployed to GitHub Pages. The formal v2.0.0 Git tag and GitHub Release remain to be published.
+Prepared on `release/v2.0.0` and merged through PR #139. The tested PR head was `7157fb7056ccaa19d252ad1d69233ceaffe2166d`; PR #139 merge commit was `c1dea26d9e4e956a08fff7400bc7f8f96e176300`. The published `v2.0.0` tag points to release commit `880354f99aa171fc5b37d13f3a0ba07173576306`; the public GitHub Release was published on 9 December 2026 (Singapore time).
 
-See [v2.0.0 release notes](./docs/release-notes-v2.0.0.md). The intended GitHub Release tag is [`v2.0.0`](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v2.0.0) (not yet created).
+See [v2.0.0 release notes](./docs/release-notes-v2.0.0.md). The [published GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v2.0.0) and tag are the canonical v2.0.0 release record.
 
 ### Responsive interface and visual architecture
 
 - Reworked responsive header and toolbar hierarchy, compact mobile presentation, risk/LDL target summary separation, reading-column width, card alignment and theme parity.
-- Added viewport-height-aware sticky-header behaviour and maintained responsive reflow/zoom safeguards; exact browser/viewport acceptance remains dependent on candidate CI and manual review.
+- Added viewport-height-aware sticky-header behaviour and maintained responsive reflow/zoom safeguards; automated responsive checks passed for the recorded 17 viewport/zoom cases; manual device and assistive-technology review remains outstanding.
 
 ### Clinical workflow and software architecture
 
 - Consolidated the modular clinical calculation, pathway, state-transition, view-model, medication-safety, summary and presentation-preference layer under `src/`, while retaining DOM composition and orchestration in `index.html`.
 - Included clinician-confirmed FH and DLCN workflow separation, DM-specific risk-factor auto-activation and FH-risk synchronization, dialysis-dependent CKD synchronization, renal context safeguards and treatment-state protections represented by the current implementation.
-- Preserved the existing clinical scoring formulas and stable DOM integration contracts in this release preparation; this statement is subject to final diff review and automated regression evidence.
+- Preserved the existing clinical scoring formulas and stable DOM integration contracts; no intentional change to the SG-FRS scoring formula was included in the v2.0.0 release scope.
 
 ### PWA, verification and governance
 
 - Updated application metadata and service-worker cache generation to v2.0.0 / cache v108, with required local app-shell modules represented in the precache manifest.
-- Updated release, requirements, architecture, traceability, hazard, risk, security, privacy and verification documentation to the v2.0.0 candidate baseline.
+- Updated release, requirements, architecture, traceability, hazard, risk, security, privacy and verification documentation to the published v2.0.0 baseline.
 - The PR-head Node regression, responsive header, Chromium smoke and configured axe-core workflows passed (run [48182728226](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48182728226)); post-merge Node regression and Pages deployment also passed (runs [48183277963](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48183277963) and [48183278222](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48183278222)). No independent clinical validation, pharmacist sign-off, regulatory approval, medical-device certification, penetration-test certification or WCAG conformance is claimed.
 
-## Unreleased maintenance after v1.9.4
+## Additional maintenance included in v2.0.0
 
-The following maintenance work is merged into `main` after publication of v1.9.4. The application release tag remains v1.9.4.
+The following maintenance was merged after publication of v1.9.4 and is included in the published v2.0.0 release. It is part of the v2.0.0 history, not unreleased work.
 
 ### Clinical workflow and calculation safeguards
 
@@ -49,6 +49,15 @@ The following maintenance work is merged into `main` after publication of v1.9.4
 - **Clinical summary verification:** add regression coverage for validated copied-summary measurements.
 - **Maintenance assurance:** run the regression suite, Chromium smoke test, automated axe-core scan and GitHub Pages deployment on the final maintenance baseline. See [verification and validation](./docs/validation.md) for exact commit and workflow evidence.
 - **Documentation governance:** consolidate canonical engineering, clinical, privacy, risk, verification and release records. This documentation work does not itself constitute clinical or regulatory approval.
+
+## Unreleased maintenance after v2.0.0
+
+The following post-release maintenance is merged into `main` through PR #141 but is not a new application release. The application version and published tag remain v2.0.0; the `v2.0.0` tag continues to point to `880354f99aa171fc5b37d13f3a0ba07173576306`, while current `main` is `8de297df7e5f595cc6672c4555866233310a2c62`.
+
+- **Ordered UI script extraction:** moved application state, controller, calculator UI, treatment-panel UI and theme/PWA UI responsibilities into five additional ordered classic-script modules under `src/`, increasing the active module inventory from 31 to 36.
+- **CSS consolidation:** consolidated duplicate/overlapping stylesheet rules while retaining the 40 `!important` declarations still required by the current cascade and behaviour contracts. The temporary consolidation workflow was removed; `scripts/consolidate-css.mjs` remains an on-demand CLI tool.
+- **Script-tag parsing hardening:** replaced duplicated script-element matching with a shared linear scanner and regression coverage for case, whitespace, ordering, filtering and malformed input.
+- **Verification:** 345/345 Node tests passed; Chromium smoke, all 17 responsive viewport/zoom cases and configured axe-core checks passed in [run 48217645789](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48217645789). GitHub Pages deployment passed in [run 48217645838](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48217645838).
 
 ## v1.9.4 — 5 December 2026
 

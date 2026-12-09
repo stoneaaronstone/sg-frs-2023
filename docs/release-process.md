@@ -8,11 +8,11 @@
 
 ## 1. Versioning and configuration identity
 
-The v2.0.0 release branch release/v2.0.0 was merged through PR #139 on 9 December 2026. The merge commit c1dea26d9e4e956a08fff7400bc7f8f96e176300 was successfully deployed to GitHub Pages. The formal v2.0.0 Git tag/GitHub Release remains unpublished pending maintainer approval. The previous published release history remains unchanged until that publication event.
+The v2.0.0 release branch `release/v2.0.0` was merged through PR #139 on 9 December 2026. PR #139 merge commit `c1dea26d9e4e956a08fff7400bc7f8f96e176300` was followed by release-documentation/verification PR #140. The published `v2.0.0` tag points to `880354f99aa171fc5b37d13f3a0ba07173576306`; the public [GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v2.0.0) was published on 9 December 2026 (Singapore time).
 
-The tested PR head was 7157fb7056ccaa19d252ad1d69233ceaffe2166d; it passed the recorded regression, responsive header, Chromium smoke and configured axe-core workflow. Post-merge Node regression and Pages deployment also passed. Exact evidence is recorded in [validation](./validation.md).
+The tested PR head was `7157fb7056ccaa19d252ad1d69233ceaffe2166d`; it passed the recorded regression, responsive header, Chromium smoke and configured axe-core workflow. The release tag target passed 335/335 Node tests, Chromium smoke, 17 responsive viewport/zoom cases and configured axe-core checks (run [48186672983](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48186672983)); release deployment passed (run [48185219141](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48185219141)). Post-release PR #141 is merged at `8de297df7e5f595cc6672c4555866233310a2c62`; its CI and deployment evidence is recorded separately.
 
-A release tag, a maintenance branch, a pull-request merge and a successful deployment are distinct configuration events. Records must identify which event occurred. The v2.0.0 merge and deployment are complete, but do not describe the formal GitHub Release as published until the tag and release entry exist.
+A release tag, a maintenance branch, a pull-request merge and a successful deployment are distinct configuration events. Records must identify which event occurred. The v2.0.0 tag and GitHub Release are published. Later maintenance commits on `main` do not move the tag or create a new application release unless separately versioned and published.
 
 ## 2. Change classification
 
@@ -75,4 +75,4 @@ Review new issues, source changes, dependency alerts and hosting/PWA behaviour p
 
 ## 7. Current baseline and limitations
 
-The v2.0.0 build is merged and deployed; the formal GitHub Release remains pending tag creation and maintainer publication. The exact candidate baseline and automated evidence are documented in [validation](./validation.md). Independent clinical and pharmacist sign-off, formal risk acceptance, HSA classification determination and WCAG conformance certification are not established. This process document does not establish a certified quality-management system.
+The v2.0.0 release is published. Current `main` includes post-release maintenance PR #141, which is not a new application release; the exact tag target and latest maintenance baseline evidence are documented separately in [validation](./validation.md). Independent clinical and pharmacist sign-off, formal risk acceptance, HSA classification determination and WCAG conformance certification are not established. This process document does not establish a certified quality-management system.

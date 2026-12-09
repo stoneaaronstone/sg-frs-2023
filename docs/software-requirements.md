@@ -5,7 +5,8 @@
 **Last reviewed:** 9 December 2026  
 
 **Project:** SG-FRS-2023 Calculator & ACE Lipid Guide  
-**Release candidate:** v2.0.0 (9 December 2026; pending publication)  
+**Application release baseline:** v2.0.0 (published 9 December 2026; tag `v2.0.0`)  
+**Current main maintenance baseline:** `8de297df7e5f595cc6672c4555866233310a2c62`  
 **Status:** Provisional requirements baseline derived from current implementation and project scope  
 **Applies to:** static browser application in this repository
 
@@ -68,7 +69,7 @@ The identifiers below are stable documentation identifiers. They are not yet for
 - CrCl and eGFR are not interchangeable.
 - Dose options are prompts for clinician review, not prescriptions.
 
-## 6. Responsive and state-routing requirements added for v2.0.0 candidate
+## 6. Responsive and state-routing requirements introduced in v2.0.0
 
 | ID | Requirement | Implementation boundary | Verification |
 |---|---|---|---|

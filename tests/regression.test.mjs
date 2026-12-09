@@ -1604,26 +1604,26 @@ test("reset clears v1.9 LDL treatment workflow selections", () => {
   assert.ok(inlineScript.includes('document.getElementById("crclInput").value = "";'));
 });
 
-test("v2.0.0 release-candidate metadata, manifest assets and documentation are aligned", () => {
+test("published v2.0.0 release metadata, manifest assets and documentation are aligned", () => {
   assert.ok(html.includes('const APP_VERSION = "v2.0.0"'));
   assert.match(html, /<h1>SG-FRS-2023 <span class="version-pill">v2\.0\.0<\/span><\/h1>/);
   assert.ok(html.includes('App v2.0.0 · Do not enter patient-identifiable information'));
   assert.match(previewHtml, /<div class="subtitle">v1\.8-dev PREVIEW/);
   assert.match(previewHtml, /Independent, unofficial tool · App v1\.8-dev PREVIEW/);
-  assert.ok(readme.includes('**Release build:** v2.0.0 (merged and deployed'));
-  assert.ok(readme.includes('**Tested PR head:** `7157fb7056ccaa19d252ad1d69233ceaffe2166d`'));
-  assert.ok(readme.includes('**Merge commit:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300`'));
-  assert.ok(readme.includes('Git tag/GitHub Release publication remains pending.'));
+  assert.ok(readme.includes('**Published release:** v2.0.0 (9 December 2026; public GitHub Release)'));
+  assert.ok(readme.includes('**Release tag target:** `880354f99aa171fc5b37d13f3a0ba07173576306`'));
+  assert.ok(readme.includes('**Release PR #139 merge commit:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300`'));
+  assert.ok(readme.includes('v2.0.0 is the current published application release.'));
   assert.ok(readme.includes('[verification and validation](./docs/validation.md)'));
   assert.ok(readme.includes('[![Regression tests]'));
   assert.ok(readme.includes('[![GitHub Pages deployment]'));
   assert.ok(!readme.includes('latest main-baseline deployment attempt failed'));
-  assert.ok(validation.includes('**Release status:** v2.0.0 merged and deployed'));
-  assert.ok(validation.includes('48182728226'));
-  assert.ok(validation.includes('48183277963'));
-  assert.ok(validation.includes('48183278222'));
-  assert.ok(validation.includes('Git tag/GitHub Release publication pending'));
-  assert.ok(feedbackForm.includes('Latest release candidate: v2.0.0 (pending publication)'));
+  assert.ok(validation.includes('**Release status:** v2.0.0 published and deployed'));
+  assert.ok(validation.includes('48186672983'));
+  assert.ok(validation.includes('48217645789'));
+  assert.ok(validation.includes('48217645838'));
+  assert.ok(validation.includes('v2.0.0 is published at tag target'));
+  assert.ok(feedbackForm.includes('Latest published release: v2.0.0'));
   assert.ok(feedbackForm.includes('value: "v2.0.0"'));
   assert.ok(!feedbackForm.includes('v1.9.3'));
   assert.ok(readme.includes('The [documentation index](./docs/README.md) is the navigation authority.'));
@@ -1638,9 +1638,10 @@ test("v2.0.0 release-candidate metadata, manifest assets and documentation are a
   assert.ok(existsSync(path.join(root, 'PRE_RELEASE_AUDIT.md')));
   assert.match(readme, /not a comprehensive prescribing system/);
   assert.ok(changelog.includes('## v2.0.0 — 9 December 2026'));
+  assert.ok(changelog.includes('## Unreleased maintenance after v2.0.0'));
   assert.ok(changelog.includes('## v1.9.4 — 5 December 2026'));
   assert.ok(changelog.includes('## v1.9.3 — 3 December 2026'));
-  assert.ok(sources.includes("Release candidate baseline:** v2.0.0"));
+  assert.ok(sources.includes("Application release baseline:** v2.0.0"));
   assert.ok(privacyHtml.includes('inline QR code embedded in the app'));
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v2.0.0'));
