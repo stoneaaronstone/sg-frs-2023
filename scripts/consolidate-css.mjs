@@ -292,6 +292,9 @@ function protectedImportant(selector, property, context) {
       ["width", "min-width", "height", "min-height", "padding", "display", "align-items", "justify-content", "box-sizing"].includes(property)) return true;
   if ((s === "#sexGroup" || s === "#ethnicityGroup") &&
       ["margin-top", "height", "min-height"].includes(property)) return true;
+  if ((s === 'html[data-theme="light"] section.card > .field-header > .section-guide > summary' ||
+       s === 'html[data-theme="light"] .tg-section-heading .section-guide > summary') &&
+      property === "color") return true;
   if (s === "#patientDemographicsCard > .field-header" && property === "flex-wrap") return true;
   if (context.some(x => /^@media\s*\(\s*min-width\s*:\s*768px\s*\)/i.test(x)) &&
       s === "#patientDemographicsCard > .field-header > .demographics-guide" &&
@@ -501,5 +504,5 @@ console.log(JSON.stringify({
   merge: "Exact normalized selectors are emitted once per container context; unique grouped selectors and explicitly tested grouped guidance selectors remain grouped. Declarations use importance then source order; specificity is calculated for cross-selector important-retention checks.",
   importantReduction: before.important - after.important,
   importantReductionPercent: before.important ? Number(((before.important - after.important) / before.important * 100).toFixed(1)) : 0,
-  verification: "Static accessibility contract and full Node test suite are required before styles.css is committed; selector-list assertions are evaluated across normalized merged blocks; the segmented-control, checklist, and warning-surface checks target active CSS, not commented-out legacy rules. Desktop demographics guidance width is constrained to its intrinsic trigger size, and mobile guidance is forced onto a separate flex row with explicit wrapping on its parent; important removal checks both normal and important competitors in the cascade, and the demographics mobile/desktop overrides, 32px guidance-dismissal target, and aligned desktop demographics controls remain protected."
+  verification: "Static accessibility contract and full Node test suite are required before styles.css is committed; selector-list assertions are evaluated across normalized merged blocks; the segmented-control, checklist, and warning-surface checks target active CSS, not commented-out legacy rules. Desktop demographics guidance width is constrained to its intrinsic trigger size, and mobile guidance is forced onto a separate flex row with explicit wrapping on its parent; important removal checks both normal and important competitors in the cascade, and the demographics mobile/desktop overrides, 32px guidance-dismissal target, and aligned desktop demographics controls and light-theme disclosure contrast remain protected."
 }, null, 2));
