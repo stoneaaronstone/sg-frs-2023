@@ -1,6 +1,6 @@
 # Cross-pathway combination and precedence audit
 
-**v2.0.0 candidate reconciliation:** 9 December 2026. This audit's original static inspection date and findings remain historical; the candidate adds an implementation/verification addendum below and does not convert the review into independent clinical validation.
+**v2.0.0 release reconciliation:** 9 December 2026. This audit's original static inspection date and findings remain historical; the release addendum below records implementation and verification evidence but does not convert the review into independent clinical validation.
 
 **Audit ID:** CLN-PATHWAY-001  
 **Date:** 8 December 2026  
