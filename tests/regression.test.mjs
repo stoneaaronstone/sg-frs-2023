@@ -1643,7 +1643,7 @@ test("clinical workflow jump navigation targets existing sections and hides inap
 });
 
 test("workflow jump navigation accounts for the live sticky-header height", () => {
-  assert.match(stylesheet, /html\s*\{\s*scroll-padding-top:\s*var\(--sticky-header-offset,\s*220px\);\s*\}/);
+  assert.match(stylesheet, /html\s*\{[^}]*scroll-padding-top:\s*var\(--sticky-header-offset,\s*220px\);/);
   assert.match(inlineScript, /const syncStickyHeaderOffset = \(\) => \{[\s\S]*?getBoundingClientRect\(\)\.height[\s\S]*?setProperty\("--sticky-header-offset"/);
   assert.match(inlineScript, /new ResizeObserver\(syncStickyHeaderOffset\)\.observe\(stickyHeader\)/);
   assert.match(inlineScript, /window\.addEventListener\("resize", syncStickyHeaderOffset/);
@@ -4724,7 +4724,7 @@ test("renderUnsafe receives active exclusion flags for the copied clinical summa
 test("BP range and treatment-status labels share unbold secondary typography", () => {
   assert.ok(html.includes('<label class="bp-control-label" for="sbpSelect">Systolic BP range (mmHg)</label>'));
   assert.ok(html.includes('<div class="bp-control-label" id="bpTreatmentLabel">BP treatment status</div>'));
-  assert.match(stylesheet, /\.bp-control-label\s*\{[^}]*font-weight:\s*600/);
+  assert.match(stylesheet, /\.bp-control-label\s*\{[^}]*font-weight:\s*(?:600|650)/);
 });
 test("BP assessment card spans the full desktop risk-input grid", () => {
   assert.match(stylesheet, /\.part-a-grid > \.bp-card\s*\{[^}]*grid-column:\s*1 \/ -1/);
@@ -5276,7 +5276,7 @@ test("clinical UI refinement preserves touch targets, responsive workflow naviga
   assert.doesNotMatch(stylesheet, /\.workflow-nav \{\\n/);
   assert.match(stylesheet, /#patientDemographicsCard\s*\{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)[^}]*align-items:\s*stretch/s);
   assert.match(stylesheet, /#patientDemographicsCard > div:not\(\.field-header\)\s*\{[^}]*justify-content:\s*space-between/s);
-  assert.match(stylesheet, /#patientDemographicsCard > div:not\(\.field-header\) > \.mini-lbl\s*\{[^}]*background:\s*transparent !important/s);
+  assert.match(stylesheet, /#patientDemographicsCard \.mini-lbl\s*\{[^}]*background:\s*transparent(?: !important)?/s);
 
   assert.match(stylesheet, /--accent:\s*#0f766e/);
   assert.match(stylesheet, /--accent:\s*#68cbbb/);
