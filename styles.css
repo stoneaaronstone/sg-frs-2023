@@ -355,13 +355,7 @@ html[data-theme="dark"] body { background: #fff !important; color: #111827 !impo
 html[data-theme="dark"] .card { background: #fff !important; color: #111827 !important; }
 }
 
-/* keep this scoped to
-       the first { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-
-direct-child input grid (not the CrCl calculator grids). */
-
-     
-    #triglycerideCard > .fh-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+#triglycerideCard > .fh-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 
 #triglycerideCard > .fh-grid > * { grid-column: 1 / -1; min-width: 0; }
 
@@ -406,9 +400,7 @@ main > section.card.enhancers-card { grid-column: 1 / -1; width: 100%; min-width
 
 #triglycerideCard .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
-/* keep it full-width.
-         Nested CrCl calculator grids retain their two-column layout. */
-      #triglycerideCard > .grid-2 { grid-template-columns: minmax(0, 1fr); }
+#triglycerideCard > .grid-2 { grid-template-columns: minmax(0, 1fr); }
 
 .card { min-width: 0; }
 
@@ -551,10 +543,6 @@ html[data-theme="dark"] .seg-btn:disabled { opacity: 1; color: #b8c7d6; backgrou
 
 html[data-theme="dark"] .seg-btn.active:disabled { color: #7ce0d1; background: #173b3b; border-color: #5bd0bd; -webkit-text-fill-color: #7ce0d1; }
 
-/* clinical notes are disclosure-led.
-   ------------------------------------------------------------------------- */
-:root { --bg: #f8fafc; --surface: #ffffff; --surface-2: #f1f5f9; --primary: #123047; --accent: #0f766e; --accent-soft: #e6f4f1; --text: #172b3d; --muted: #5f7082; --border: #d8e2eb; --radius: 18px; }
-
 html { scroll-padding-top: var(--sticky-header-offset, 220px); max-width: 100%; }
 
 .intro-note { background: var(--surface); border: 1px solid #e2e8f0; border-radius: var(--radius); padding: 12px 15px; max-width: 900px; color: var(--muted); font-size: .82rem; line-height: 1.45; }
@@ -689,7 +677,7 @@ main { padding-top: 12px; }
 
 #triglycerideCard .tg-secondary-hint { font-size: .72rem; font-weight: 500; color: #526579; }
 
-:root { color-scheme: light; --low: #087f68; --borderline: #9a5b08; --intermediate: #b45309; --high: #b4233a; --warn-bg: #fff7e8; --warn-border: #e6a23c; --danger-bg: #fff0f1; --danger-border: #d9485f; --ok-bg: #eaf7f2; --ok-border: #55a58a; --visual-page-bg: #f1f5f9; --visual-card-bg: #ffffff; }
+:root { --bg: #f8fafc; --surface: #ffffff; --surface-2: #f1f5f9; --primary: #123047; --accent: #0f766e; --accent-soft: #e6f4f1; --text: #172b3d; --muted: #5f7082; --border: #d8e2eb; --radius: 18px; color-scheme: light; --low: #087f68; --borderline: #9a5b08; --intermediate: #b45309; --high: #b4233a; --warn-bg: #fff7e8; --warn-border: #e6a23c; --danger-bg: #fff0f1; --danger-border: #d9485f; --ok-bg: #eaf7f2; --ok-border: #55a58a; --visual-page-bg: #f1f5f9; --visual-card-bg: #ffffff; }
 
 body { margin: 0; padding-bottom: 40px; text-rendering: optimizeLegibility; max-width: 100%; color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Text", "Segoe UI", Roboto, sans-serif; background: var(--visual-page-bg); font-variant-numeric: tabular-nums; }
 
