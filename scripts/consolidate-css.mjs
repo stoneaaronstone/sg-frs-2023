@@ -297,6 +297,15 @@ function transformContext(input, context = []) {
             candidate.value === "#001b18" && candidate.important) {
           group.compatibilityDeclarations.push({ property: "color", value: "#071426", important: false, order: prior.order });
         }
+        if (group.selector === "main" && decl.property === "width" && prior &&
+            prior.value === "min(860px, calc(100% - 24px))" &&
+            candidate.value !== prior.value) {
+          group.compatibilityDeclarations.push({ property: "width", value: prior.value, important: prior.important, order: prior.order });
+        }
+        if (group.selector === ".card" && decl.property === "padding" && prior &&
+            prior.value === "16px 18px" && candidate.value !== prior.value) {
+          group.compatibilityDeclarations.push({ property: "padding", value: prior.value, important: prior.important, order: prior.order });
+        }
         if (!prior ||
             (candidate.important && !prior.important) ||
             (candidate.important === prior.important && candidate.order >= prior.order)) {
