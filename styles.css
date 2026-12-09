@@ -2906,3 +2906,10 @@ html[data-theme="dark"] .section-guide-close:focus-visible {
 }
 
 
+
+
+@media (max-width: 767px) {
+  #patientDemographicsCard > .field-header {
+    flex-wrap: wrap !important;
+  }
+}
