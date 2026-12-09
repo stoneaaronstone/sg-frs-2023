@@ -293,6 +293,7 @@ function normalizedLeading(value) {
 
 // Retain priority only for platform contracts; selector collisions are handled by the specificity proof below.
 // Non-semantic !important assertions belong in tests as computed-style contracts, not source text.
+// This pass intentionally emits ordinary declarations wherever the CSS cascade already guarantees the contract.
 function protectedImportant(selector, property, context) {
   const s = stripComments(selector).trim();
   if (/\[hidden\]/.test(s) && property === "display") return true;
