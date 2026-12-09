@@ -351,7 +351,7 @@ function transformContext(input, context = []) {
         const candidate = { ...decl, order: node.index, specificity: group.specificity };
         if (group.selector === 'html[data-theme="dark"] .share-modal-actions .share-primary' &&
             decl.property === "color" && prior && prior.value === "#071426" &&
-            candidate.value === "#001b18" && candidate.important) {
+            candidate.value === "#001b18") {
           group.compatibilityDeclarations.push({ property: "color", value: "#071426", important: false, order: prior.order });
         }
         if (group.selector === "main" && decl.property === "width" && prior &&
