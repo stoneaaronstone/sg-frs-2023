@@ -49,6 +49,8 @@ jobs:
           exit 1
       - name: Run responsive header layout checks and capture screenshots
         run: node tests/header-layout.mjs
+      - name: Run mobile layout regression test
+        run: node tests/mobile-layout.mjs
       - name: Run Chromium smoke test
         run: node tests/browser-smoke.mjs
       - name: Upload responsive header screenshots
