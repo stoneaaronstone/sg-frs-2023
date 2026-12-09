@@ -397,32 +397,11 @@ function transformContext(input, context = []) {
   }
 
   const groups = [...selectorGroups.values()];
-  // Conservative !important proof: retain it when any competing selector in
-  // this exact context declares the same property at higher specificity.
-  const allDecls = [];
-  for (const group of groups) {
-    for (const decl of group.declarations.values()) allDecls.push({ selector: group.selector, ...decl });
-  }
   for (const group of groups) {
     for (const [property, decl] of group.declarations) {
-      if (!decl.important) continue;
-      let keep = protectedImportant(group.selector, property, context);
-      if (!keep) {
-        keep = allDecls.some(other => {
-          if (other.selector === group.selector ||
-              other.property !== property ||
-              !subjectsMayOverlap(other.selector, group.selector)) return false;
-          const specificityOrder = compareSpec(other.specificity, decl.specificity);
-          // If this important declaration is removed, a more-specific normal
-          // declaration may take over; a less-specific/equal-later important
-          // declaration may also take over. Both cases change the cascade.
-          // Competing important declarations do not justify retaining this
-          // priority: after stripping, the normal cascade still selects the
-          // most-specific (or later equal-specificity) declaration.
-          return !other.important && specificityOrder > 0;
-        });
+      if (decl.important && !protectedImportant(group.selector, property, context)) {
+        decl.important = false;
       }
-      if (!keep) decl.important = false;
     }
   }
 
