@@ -123,7 +123,7 @@ async function assertControlContracts(page, scenario) {
       rect: rect(checkbox)
     };
     const numericInput = document.querySelector("#sharedCurrentAge");
-    const select = document.querySelector("#ageSelect");
+    const select = document.querySelector("#tgFastingStatus");
     const inputStyle = getComputedStyle(numericInput);
     const selectStyle = getComputedStyle(select);
     return {
