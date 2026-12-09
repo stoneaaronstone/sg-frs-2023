@@ -1050,7 +1050,7 @@ section.card > .field-header > .section-guide .section-guide-item + .section-gui
 
 html[data-theme="dark"] section.card > .field-header > .section-guide .section-guide-panel { background: linear-gradient(145deg, #111b1a, #090d10 90%); border-color: #35534c; color: #d5e3de; box-shadow: 0 14px 34px rgba(0,0,0,.78), 0 0 14px rgba(28,145,123,.08); }
 
-html[data-theme="light"] section.card > .field-header > .section-guide .section-guide-panel { background: #fff; border-color: #d3e0dc; color: #263b35; box-shadow: 0 12px 28px rgba(20,45,38,.16); }
+html[data-theme="light"] section.card > .field-header > .section-guide .section-guide-panel { background: #fff !important; border-color: #d3e0dc !important; color: #263b35 !important; box-shadow: 0 12px 28px rgba(20,45,38,.16) !important; }
 
 html[data-theme="dark"] .tg-section-heading .section-guide .section-guide-panel { background: linear-gradient(145deg, #111b1a, #090d10 90%) !important; border-color: #35534c !important; color: #d5e3de !important; }
 
