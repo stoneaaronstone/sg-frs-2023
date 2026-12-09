@@ -531,7 +531,7 @@
         max-width: 1360px;
         padding: 18px 0 0;
       }
-      main > .intro-note, main > .section-banner, main > .screening-card, main > .part-a-grid, main > .fh-assessment-card, main > .rx-card, main > .install-card, main > .disclaimer, main > .footer-meta{
+      main > .intro-note, main > .section-banner, main > .screening-card, main > .part-a-grid, main > .fh-assessment-card, main > .rx-card, main > .install-card{
         grid-column: 1 / -1;
       }
 
@@ -547,16 +547,12 @@
       .bp-input-layout .seg-group{ margin: 0 !important; }
       .bp-control-block{ min-width: 0; }
 
-      main > .ldl-card, main > .enhancers-card, main > .crcl-card{
+      main > .ldl-card, main > .enhancers-card{
         grid-column: span 1;
         min-width: 0;
         height: 100%;
         display: flex;
         flex-direction: column;
-      }
-      main > .crcl-card{
-        grid-column: 1 / -1;
-        height: auto;
       }
 
       .ldl-entry-layout{
@@ -611,7 +607,7 @@
       main{ display: flex; width: auto; max-width: 580px; }
 
       body{ background: #fff; padding-bottom: 0; }
-      .card, .disclaimer{ box-shadow: none; break-inside: avoid; }
+      .card{ box-shadow: none; break-inside: avoid; }
     }
 
     /* Accessible dark palette. System preference is resolved by the early theme bootstrap. */
@@ -1231,7 +1227,7 @@ select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-
     gap: 14px 18px;
     align-items: start;
   }
-  .demographics-card > .field-header, .demographics-card > .clinical-note{ grid-column: 1 / -1; }
+  .demographics-card > .field-header{ grid-column: 1 / -1; }
   .demographics-card > .field-header{ margin-bottom: 0; }
   .demographics-card > div{ min-width: 0; margin-top: 0 !important; }
   .demographics-card > div .seg-group{ margin-top: 4px; }
@@ -1251,8 +1247,7 @@ select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-
     align-items: center;
     gap: 10px 18px;
   }
-  .ldl-card #ldlTreatmentStatus > strong{ grid-column: 1 / -1; }
-  .ldl-card #ldlTreatmentStatus > .clinical-note, .ldl-card #previousUntreatedLdlPanel, .ldl-card #showHistoricalLdlBtn{ grid-column: 1 / -1; }
+  .ldl-card #ldlTreatmentStatus > strong{ grid-column: 1 / -1; } .ldl-card #previousUntreatedLdlPanel, .ldl-card #showHistoricalLdlBtn{ grid-column: 1 / -1; }
   .crcl-measurement-grid{ grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 
   #patientDemographicsCard {
@@ -1281,7 +1276,7 @@ select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-
   main{ padding-top: 12px; }
   .card{ border-radius: 16px; }
   .demographics-card{ display: grid; gap: 10px; }
-  .demographics-card > .field-header, .demographics-card > .clinical-note{ grid-column: 1; }
+  .demographics-card > .field-header{ grid-column: 1; }
   .demographics-card > div{ margin-top: 0 !important; }
   .screen-grid, .fh-grid, .secondary-checks, .grid-2, .ldl-entry-layout, .bp-input-layout, .crcl-measurement-grid{
     grid-template-columns: minmax(0, 1fr);
@@ -1440,13 +1435,7 @@ button{ font-family: inherit; }
 
 }
 
-/* OLED/AMOLED: absolute black canvas with subtly lifted content surfaces. */
 
-html[data-theme="dark"] .card, html[data-theme="dark"] .visual-card{
-  background: #0a0a0a;
-  border-color: #292929;
-  box-shadow: none;
-}
 
 main{
   display: flex !important;
