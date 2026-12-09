@@ -300,16 +300,6 @@ function transformContext(input, context = []) {
   const nodes = parseNodes(input);
   const selectorGroups = new Map();
   const fixed = [];
-  const selectorFrequency = new Map();
-  for (const node of nodes) {
-    if (node.kind !== "block") continue;
-    const p = stripComments(node.prelude).trim();
-    if (p.startsWith("@")) continue;
-    for (const selector of new Set(splitTopLevel(p, ",").map(s => stripComments(s).trim()).filter(s => s && !orphan(s)))) {
-      selectorFrequency.set(selector, (selectorFrequency.get(selector) || 0) + 1);
-    }
-  }
-
   for (const node of nodes) {
     if (node.kind !== "block") {
       if (node.kind === "statement" && node.leading.trim()) {
@@ -338,7 +328,7 @@ function transformContext(input, context = []) {
     const staticGroupedContract =
       (prelude.includes("section.card > .field-header > .section-guide") && prelude.includes(".tg-section-heading .section-guide")) ||
       (prelude.includes("section.card > .field-header > .section-guide > summary") && prelude.includes(".tg-section-heading .section-guide > summary"));
-    if (staticGroupedContract || (selectors.length > 1 && selectors.every(selector => selectorFrequency.get(selector) === 1))) {
+    if (staticGroupedContract) {
       fixed.push({ order: node.index, text: normalizedLeading(node.leading) + prelude + "{" + node.body + "}" });
       continue;
     }
