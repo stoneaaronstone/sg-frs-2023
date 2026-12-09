@@ -5294,7 +5294,7 @@ test("clinical UI refinement preserves touch targets, responsive workflow naviga
   assert.match(stylesheet, /#triglycerideCard \.chk-item\s*\{[^}]*width:\s*100%/);
   assert.match(stylesheet, /font-variant-numeric:\s*tabular-nums/);
   assert.match(stylesheet, /\.ascvd-subtype-prompt\s*\{[^}]*background:\s*var\(--warn-bg\)/);
-  assert.match(stylesheet, /\.exclusion-alert,[\s\S]*?var\(--warn-bg\)/);
+  assert.match(stylesheet, /\.exclusion-alert\s*\{[^}]*background:\s*var\(--warn-bg\)/);
   assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v\d+"/);
 });
 
