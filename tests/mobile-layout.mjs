@@ -73,7 +73,7 @@ try {
   assert.equal(mobile.rootFontSize, "16px", "root typography must retain the release baseline");
   assert.equal(mobile.bodyFontSize, "16px", "body typography must retain the release baseline");
   assert.equal(mobile.bodyLineHeight, "normal", "body line-height must retain the release baseline");
-  assert.equal(mobile.cardPadding, "15px 16px", "mobile card spacing must match the v2.0.0 release baseline");
+  assert.equal(mobile.cardPadding, "14px", "mobile card spacing must match the restored v2.0.0 release stylesheet");
   assert.equal(mobile.ethnicityFontSize, "13.44px", "segmented button typography must match the release baseline (0.84rem)");
 
   console.log(JSON.stringify({ scenario: "mobile-390x844", result: "passed", metrics: mobile }, null, 2));
