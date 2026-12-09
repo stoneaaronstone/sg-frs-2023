@@ -123,3 +123,17 @@ test("desktop header keeps brand and five-button controls on the left with summa
   assert.ok(header.indexOf('class="summary-card"') > header.indexOf('class="header-controls"'));
   assert.match(stylesheet, /header > \.summary-card\s*\{[^}]*grid-column:\s*2/);
 });
+
+test("consolidated stylesheet removes confirmed orphan selectors and reduces important overrides", () => {
+  const withoutComments = stylesheet.replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const orphan of [
+    /\.crcl-card(?=$|[\s,>+~.#:[\]])/,
+    /\.footer-meta(?=$|[\s,>+~.#:[\]])/,
+    /details\.clinical-note(?=$|[\s>+~:#.[\]])/,
+    /\.disclaimer(?=$|[\s,>+~.#:[\]])/
+  ]) {
+    assert.doesNotMatch(withoutComments, orphan);
+  }
+  const importantCount = (withoutComments.match(/!\s*important\b/gi) || []).length;
+  assert.ok(importantCount <= 400, "expected consolidated important count <= 400, got " + importantCount);
+});
