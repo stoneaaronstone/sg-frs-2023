@@ -432,6 +432,24 @@
   updateLdlWorkflowDisclosure();
 
 
+  // Keep Android/browser chrome in sync with the selected app theme, including
+  // theme changes initiated outside this file (e.g. the early bootstrap).
+  function syncAndroidThemeBars() {
+    const resolved = document.documentElement.dataset.theme;
+    document.documentElement.style.backgroundColor = resolved === "dark" ? "#000000" : "#f1f5f9";
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.setAttribute("content", resolved === "dark" ? "#000000" : "#123047");
+  }
+
+  syncAndroidThemeBars();
+  if (typeof MutationObserver === "function") {
+    const themeObserver = new MutationObserver(syncAndroidThemeBars);
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"]
+    });
+  }
+
   // Keep the browser chrome in sync with the selected app theme.
   (function bindThemeToggle() {
     const button = document.getElementById("themeToggleBtn");
@@ -452,9 +470,6 @@
       const resolved = window.ThemeAppearance.resolveThemeAppearance(preference, systemDark);
       document.documentElement.dataset.themeMode = preference;
       document.documentElement.dataset.theme = resolved;
-      document.documentElement.style.backgroundColor = resolved === "dark" ? "#000000" : "#f1f5f9";
-      const themeMeta = document.querySelector('meta[name="theme-color"]');
-      if (themeMeta) themeMeta.setAttribute("content", resolved === "dark" ? "#000000" : "#123047");
 
       const label = themeLabels[preference];
       button.textContent = label.text;
