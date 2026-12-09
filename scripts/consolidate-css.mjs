@@ -340,17 +340,17 @@ function countLines(input) {
 function assertResponsiveLayoutContracts(css) {
   const nodes = parseNodes(css);
   const mobileIndex = nodes.findLastIndex((node) =>
-    node.kind === "block" && /^@media\\s*\\(\\s*max-width\\s*:\\s*767px\\s*\\)$/i.test(stripComments(node.prelude).trim())
+    node.kind === "block" && /^@media\s*\(\s*max-width\s*:\s*767px\s*\)$/i.test(stripComments(node.prelude).trim())
   );
   if (mobileIndex < 0) throw new Error("Missing final mobile layout media block.");
 
   const mobileBody = nodes[mobileIndex].body;
   const requiredMobileRules = [
-    /#patientDemographicsCard\\.demographics-card\\s*\\{[^}]*grid-template-columns:\\s*minmax\\(0,\\s*1fr\\)/s,
-    /#screeningCard\\s+\\.screen-grid\\s*\\{[^}]*grid-template-columns:\\s*minmax\\(0,\\s*1fr\\)/s,
-    /#sexGroup\\s*\\{[^}]*grid-template-columns:\\s*repeat\\(2,\\s*minmax\\(0,\\s*1fr\\)\\)/s,
-    /#ethnicityGroup\\s*\\{[^}]*grid-template-columns:\\s*repeat\\(3,\\s*minmax\\(0,\\s*1fr\\)\\)/s,
-    /\\.seg-group\\s+\\.seg-btn\\s*\\{[^}]*font-size:\\s*0\\.84rem/s
+    /#patientDemographicsCard\.demographics-card\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/s,
+    /#screeningCard\s+\.screen-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/s,
+    /#sexGroup\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/s,
+    /#ethnicityGroup\s*\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/s,
+    /\.seg-group\s+\.seg-btn\s*\{[^}]*font-size:\s*0\.84rem/s
   ];
   for (const pattern of requiredMobileRules) {
     if (!pattern.test(mobileBody)) {
@@ -358,17 +358,15 @@ function assertResponsiveLayoutContracts(css) {
     }
   }
 
-  const finalMobileBlock = nodes[mobileIndex];
   const laterRootRules = nodes.slice(mobileIndex + 1).filter((node) => {
     if (node.kind !== "block") return false;
     const prelude = stripComments(node.prelude).trim();
     return !prelude.startsWith("@") &&
-      /^(?:#patientDemographicsCard|\\.demographics-card|#screeningCard\\s+\\.screen-grid|\\.screen-grid)\\b/.test(prelude);
+      /^(?:#patientDemographicsCard|\.demographics-card|#screeningCard\s+\.screen-grid|\.screen-grid)\b/.test(prelude);
   });
   if (laterRootRules.length) {
     throw new Error("A later unscoped layout rule would override the final mobile layout contract.");
   }
-  if (!finalMobileBlock) throw new Error("Final mobile layout block could not be resolved.");
 }
 
 function assertContracts(css) {
