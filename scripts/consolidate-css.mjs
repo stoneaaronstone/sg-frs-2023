@@ -424,7 +424,7 @@ function transformContext(input, context = []) {
     return { order: group.order, text: (group.leading || "\n") + group.selector + " { " + body + " }" };
   }).filter(Boolean);
 
-  return fixed.concat(rendered).sort((a,b) => a.order - b.order).map(x => x.text).join("\n") + "\n";
+  return fixed.concat(rendered).sort((a,b) => a.order - b.order).map(x => x.text).join("\n");
 }
 
 function countRules(input) {
