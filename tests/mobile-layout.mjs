@@ -42,14 +42,10 @@ try {
   });
 
   assert.equal(mobile.groups.length, 3, "age, biological sex and ethnicity must remain three distinct input groups");
-  assert.ok(
-    mobile.groups.every((item) => Math.abs(item.left - mobile.groups[0].left) <= 1),
-    "the three demographic groups must share the same left edge on mobile"
-  );
-  assert.ok(
-    mobile.groups[0].top < mobile.groups[1].top && mobile.groups[1].top < mobile.groups[2].top,
-    "age, sex and ethnicity groups must stack vertically in that order on mobile"
-  );
+  assert.ok(mobile.groups.every((item) => Math.abs(item.left - mobile.groups[0].left) <= 1),
+    "the three demographic groups must share the same left edge on mobile");
+  assert.ok(mobile.groups[0].top < mobile.groups[1].top && mobile.groups[1].top < mobile.groups[2].top,
+    "age, sex and ethnicity groups must stack vertically in that order on mobile");
   assert.ok(mobile.groups.every((item) => item.width >= 300),
     "each demographic group must use the available mobile card width");
   assert.ok(mobile.ageInput.width >= 300,
@@ -65,13 +61,11 @@ try {
     "sex buttons must occupy one horizontal row");
   assert.equal(mobile.screeningColumns.trim().split(/\s+/).length, 1,
     "Step 1 screening checkboxes must use one column at 390px");
-  assert.ok(mobile.screeningRows.length >= 5,
-    "all five Step 1 screening rows must remain present");
+  assert.ok(mobile.screeningRows.length >= 5, "all five Step 1 screening rows must remain present");
   assert.ok(mobile.screeningRows.every((item) => Math.abs(item.left - mobile.screeningRows[0].left) <= 1),
     "Step 1 screening rows must share one left edge on mobile");
-  assert.ok(mobile.screeningRows.every((item, index, rows) =>
-    index === 0 || item.top > rows[index - 1].top
-  ), "Step 1 screening rows must stack vertically on mobile");
+  assert.ok(mobile.screeningRows.every((item, index, rows) => index === 0 || item.top > rows[index - 1].top),
+    "Step 1 screening rows must stack vertically on mobile");
   assert.equal(mobile.ethnicityColumns.trim().split(/\s+/).length, 3,
     "ethnicity segmented control must use three columns at 390px");
   assert.equal(mobile.sexColumns.trim().split(/\s+/).length, 2,
@@ -84,8 +78,10 @@ try {
 
   console.log(JSON.stringify({ scenario: "mobile-390x844", result: "passed", metrics: mobile }, null, 2));
 
+  await assertControlContracts(page, "mobile-390x844");
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+
   const desktop = await page.locator("#screeningCard .screen-grid").evaluate((element) => {
     const columns = getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/);
     return { columns, count: columns.length };
@@ -93,6 +89,97 @@ try {
   assert.equal(desktop.count, 2,
     "Step 1 screening checkboxes must switch to two columns at the 1280px desktop breakpoint");
   console.log(JSON.stringify({ scenario: "desktop-1280x900", result: "passed", screeningColumns: desktop.columns }, null, 2));
+  await assertControlContracts(page, "desktop-1280x900");
 } finally {
   await browser.close();
+}
+
+async function assertControlContracts(page, scenario) {
+  const metrics = await page.evaluate(() => {
+    const rect = (element) => {
+      const value = element.getBoundingClientRect();
+      return { x: value.x, y: value.y, width: value.width, height: value.height };
+    };
+    const groupIds = ["sexGroup", "ethnicityGroup", "smokeGroup", "bpTxGroup"];
+    const groups = Object.fromEntries(groupIds.map((id) => {
+      const element = document.getElementById(id);
+      const style = getComputedStyle(element);
+      const buttons = [...element.querySelectorAll(".seg-btn")].map(rect);
+      return [id, {
+        display: style.display,
+        columns: style.gridTemplateColumns.trim().split(/\s+/).length,
+        buttons
+      }];
+    }));
+    const checkbox = document.querySelector("#exclAscvd").closest(".chk-item");
+    const checkboxStyle = getComputedStyle(checkbox);
+    const checkboxMetrics = {
+      display: checkboxStyle.display,
+      padding: checkboxStyle.padding,
+      paddingValues: checkboxStyle.padding.split(/\s+/).map((value) => parseFloat(value)),
+      borderWidth: checkboxStyle.borderTopWidth,
+      borderStyle: checkboxStyle.borderTopStyle,
+      borderColor: checkboxStyle.borderTopColor,
+      rect: rect(checkbox)
+    };
+    const numericInput = document.querySelector("#sharedCurrentAge");
+    const select = document.querySelector("#ageSelect");
+    const inputStyle = getComputedStyle(numericInput);
+    const selectStyle = getComputedStyle(select);
+    return {
+      groups,
+      checkbox: checkboxMetrics,
+      numericInput: {
+        rect: rect(numericInput),
+        padding: inputStyle.padding,
+        width: inputStyle.width,
+        parentWidth: numericInput.parentElement.getBoundingClientRect().width
+      },
+      select: {
+        rect: rect(select),
+        padding: selectStyle.padding,
+        width: selectStyle.width,
+        parentWidth: select.parentElement.getBoundingClientRect().width
+      }
+    };
+  });
+
+  for (const [id, group] of Object.entries(metrics.groups)) {
+    assert.equal(group.display, "grid", `${scenario}: #${id} must use display:grid`);
+    assert.equal(group.columns, id === "ethnicityGroup" ? 3 : 2,
+      `${scenario}: #${id} must have its expected horizontal grid columns`);
+    assert.ok(group.buttons.length >= group.columns,
+      `${scenario}: #${id} must contain enough segmented buttons`);
+    const firstRow = group.buttons.slice(0, group.columns);
+    assert.ok(firstRow.every((button) => Math.abs(button.y - firstRow[0].y) <= 1),
+      `${scenario}: #${id} buttons must sit side-by-side horizontally`);
+    assert.ok(firstRow.every((button, index) => index === 0 || button.x > firstRow[index - 1].x),
+      `${scenario}: #${id} buttons must be ordered left-to-right`);
+  }
+
+  assert.equal(metrics.checkbox.display, "flex", `${scenario}: .chk-item must use display:flex`);
+  assert.ok(metrics.checkbox.paddingValues.every((value) => value > 0),
+    `${scenario}: .chk-item must have non-zero padding`);
+  assert.equal(metrics.checkbox.borderWidth, "1px",
+    `${scenario}: .chk-item must retain a 1px border`);
+  assert.notEqual(metrics.checkbox.borderStyle, "none",
+    `${scenario}: .chk-item border must be visibly rendered`);
+  assert.notEqual(metrics.checkbox.borderColor, "rgba(0, 0, 0, 0)",
+    `${scenario}: .chk-item border must not be transparent`);
+
+  for (const [name, control] of Object.entries({
+    numericInput: metrics.numericInput,
+    select: metrics.select
+  })) {
+    assert.ok(parseFloat(control.padding) > 0,
+      `${scenario}: ${name} must have non-zero padding`);
+    assert.ok(control.rect.width > 200,
+      `${scenario}: ${name} must be wider than 200px`);
+    if (scenario === "mobile-390x844") {
+      assert.ok(control.rect.width >= control.parentWidth - 2,
+        `${scenario}: ${name} must fill its available column width`);
+    }
+  }
+
+  console.log(JSON.stringify({ scenario, result: "base-control-contracts-passed", metrics }, null, 2));
 }
