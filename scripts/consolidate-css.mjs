@@ -293,29 +293,10 @@ function normalizedLeading(value) {
 
 function protectedImportant(selector, property, context) {
   const s = stripComments(selector).trim();
-  if (/\[hidden\]/.test(s) && property === "display") return true;
-  if (context.some(x => /^@media\s+print\b/i.test(x))) return true;
+  if (/\\[hidden\\]/.test(s) && property === "display") return true;
+  if (context.some(x => /^@media\\s+print\\b/i.test(x))) return true;
   if (property === "-webkit-appearance" || property === "appearance" || property === "-webkit-text-fill-color") return true;
-  if (s === 'html[data-theme="dark"] .seg-group .seg-btn' && property === "background") return true;
-  if (s === ".workflow-nav" && property === "display") return true;
-  if (s === ".workflow-nav a" && (property === "flex" || property === "min-height")) return true;
-  if (s === ".section-guide-panel .section-guide-close" &&
-      ["width", "min-width", "height", "min-height", "padding", "display", "align-items", "justify-content", "box-sizing"].includes(property)) return true;
-  if ((s === "#sexGroup" || s === "#ethnicityGroup") &&
-      ["margin-top", "height", "min-height"].includes(property)) return true;
-  if ((s === 'html[data-theme="light"] section.card > .field-header > .section-guide > summary' ||
-       s === 'html[data-theme="light"] .tg-section-heading .section-guide > summary') &&
-      property === "color") return true;
-  if (s === 'html[data-theme="light"] section.card > .field-header > .section-guide .section-guide-panel' &&
-      ["background", "border-color", "color", "box-shadow"].includes(property)) return true;
-  if (s === "#patientDemographicsCard > .field-header" && property === "flex-wrap") return true;
-  if (context.some(x => /^@media\s*\(\s*min-width\s*:\s*768px\s*\)/i.test(x)) &&
-      s === "#patientDemographicsCard > .field-header > .demographics-guide" &&
-      (property === "width" || property === "margin")) return true;
-  if (context.some(x => /^@media\s*\(\s*max-width\s*:\s*767px\s*\)/i.test(x)) &&
-      s.startsWith("#patientDemographicsCard > .field-header > .demographics-guide") &&
-      ["flex", "width", "max-width", "margin"].includes(property)) return true;
-  if (context.some(x => /^@media\s*\(\s*max-height\s*:\s*440px\s*\)/i.test(x))) {
+  if (context.some(x => /^@media\\s*\\(\\s*max-height\\s*:\\s*440px\\s*\\)/i.test(x))) {
     if (s === "header" && property === "position") return true;
     if (s === "header::after" && property === "display") return true;
   }
