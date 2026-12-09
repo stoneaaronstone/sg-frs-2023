@@ -82,7 +82,20 @@ try {
         themeAfterContent: getComputedStyle(header.querySelector(".theme-toggle-btn"), "::after").content,
         actionsWidth: rect(actions).width,
         documentWidth: document.documentElement.scrollWidth,
-        clientWidth: document.documentElement.clientWidth
+        clientWidth: document.documentElement.clientWidth,
+        overflowElements: Array.from(document.querySelectorAll("body *")).map(element => {
+          const r = element.getBoundingClientRect();
+          return {
+            tag: element.tagName.toLowerCase(),
+            id: element.id,
+            className: typeof element.className === "string" ? element.className : "",
+            left: Math.round(r.left * 10) / 10,
+            right: Math.round(r.right * 10) / 10,
+            width: Math.round(r.width * 10) / 10,
+            position: getComputedStyle(element).position,
+            display: getComputedStyle(element).display
+          };
+        }).filter(element => element.display !== "none" && (element.left < -1 || element.right > document.documentElement.clientWidth + 1)).slice(0, 20)
       };
     });
 
@@ -119,7 +132,12 @@ try {
       if (metrics.actionsFlexWrap !== "nowrap") issues.push("tablet/desktop action row must not wrap");
     }
 
-    const result = { case: item.label, viewport: metrics.viewport, issues };
+    const result = {
+      case: item.label,
+      viewport: metrics.viewport,
+      issues,
+      ...(issues.includes("page has horizontal overflow") ? { overflowElements: metrics.overflowElements } : {})
+    };
     console.log(JSON.stringify(result));
     if (issues.length) failures.push(result);
   }
