@@ -401,6 +401,6 @@ const after = { lines: countLines(candidate), ruleBlocks: countRules(candidate),
 console.log(JSON.stringify({
   before, after,
   removedOrphans: [".crcl-card", ".footer-meta", "details.clinical-note", ".disclaimer"],
-  merge: "Exact normalized selectors are emitted once per container context. Declarations use importance then source order; specificity is calculated for cross-selector important-retention checks.",
+  merge: "Exact normalized selectors are emitted once per container context; unique grouped selectors and explicitly tested grouped guidance selectors remain grouped. Declarations use importance then source order; specificity is calculated for cross-selector important-retention checks.",
   importantReduction: before.important - after.important
 }, null, 2));
