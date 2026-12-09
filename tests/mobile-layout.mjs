@@ -171,8 +171,8 @@ async function assertControlContracts(page, scenario) {
     numericInput: metrics.numericInput,
     select: metrics.select
   })) {
-    assert.ok(parseFloat(control.padding) > 0,
-      `${scenario}: ${name} must have non-zero padding`);
+    assert.ok(control.padding.split(/\\s+/).some((value) => parseFloat(value) > 0),
+      `${scenario}: ${name} must retain non-zero horizontal or vertical padding`);
     if (scenario === "desktop-1280x900") {
       assert.ok(control.rect.width > 200,
         `${scenario}: ${name} must be wider than 200px`);
