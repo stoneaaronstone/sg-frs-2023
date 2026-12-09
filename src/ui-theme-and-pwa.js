@@ -182,7 +182,14 @@
       }
     });
 
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let swReloading = false;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (hadController && !swReloading) {
+        swReloading = true;
+        window.location.reload();
+        return;
+      }
       lastShellMeta = null;
       setSwStatus("Checking connection…");
       setCacheStatus("Checking offline support…");
@@ -213,7 +220,7 @@
       if (document.visibilityState === "visible") requestNetworkProbe();
     }, 30000);
 
-    navigator.serviceWorker.register("./sw.js").then(async (registration) => {
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(async (registration) => {
       try { await navigator.serviceWorker.ready; } catch (_) {}
       if (navigator.serviceWorker.controller) {
         requestSwStatus();
