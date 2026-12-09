@@ -1,3 +1,19 @@
+  // Keep Android/Samsung browser system bars synchronized with the active app theme.
+  (function syncAndroidSystemBars() {
+    const root = document.documentElement;
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    const applySystemBarColors = () => {
+      const dark = root.dataset.theme === "dark";
+      if (themeMeta) themeMeta.setAttribute("content", dark ? "#000000" : "#123047");
+      root.style.backgroundColor = dark ? "#000000" : "#f1f5f9";
+    };
+    applySystemBarColors();
+    new MutationObserver(applySystemBarColors).observe(root, {
+      attributes: true,
+      attributeFilter: ["data-theme"]
+    });
+  })();
+
   function showToast(msg) {
     const t = document.getElementById("toast");
     t.textContent = msg;
