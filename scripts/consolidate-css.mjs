@@ -237,6 +237,15 @@ function transformContext(input, context = []) {
   const nodes = parseNodes(input);
   const selectorGroups = new Map();
   const fixed = [];
+  const selectorFrequency = new Map();
+  for (const node of nodes) {
+    if (node.kind !== "block") continue;
+    const p = stripComments(node.prelude).trim();
+    if (p.startsWith("@")) continue;
+    for (const selector of new Set(splitTopLevel(p, ",").map(s => stripComments(s).trim()).filter(s => s && !orphan(s)))) {
+      selectorFrequency.set(selector, (selectorFrequency.get(selector) || 0) + 1);
+    }
+  }
 
   for (const node of nodes) {
     if (node.kind !== "block") {
@@ -258,6 +267,10 @@ function transformContext(input, context = []) {
     }
 
     const selectors = splitTopLevel(prelude, ",").map(s => stripComments(s).trim()).filter(s => s && !orphan(s));
+    if (selectors.length > 1 && selectors.every(selector => selectorFrequency.get(selector) === 1)) {
+      fixed.push({ order: node.index, text: node.leading + node.prelude + "{" + node.body + "}" });
+      continue;
+    }
     const decls = splitDeclarations(node.body);
     for (const selector of new Set(selectors)) {
       if (!selectorGroups.has(selector)) {
