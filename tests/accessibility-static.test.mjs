@@ -69,11 +69,9 @@ test("dark-theme share primary button uses a contrast-safe dark foreground", () 
 
 
 test("visual guidance disclosures stay in the left heading slot and never use obsolete right-aligned card rules", () => {
-  assert.match(stylesheet, /section\.card > \.field-header > \.section-guide\s*\{[^}]*width:\s*max-content/);
-  assert.match(stylesheet, /\.tg-section-heading \.section-guide\s*\{[^}]*width:\s*max-content/);
+  assert.match(stylesheet, /section\.card > \.field-header > \.section-guide,\s*\.tg-section-heading \.section-guide\s*\{[^}]*width:\s*max-content/);
   assert.match(stylesheet, /section\.card > \.field-header > \.section-guide\s*\{[^}]*margin:\s*0/);
-  assert.match(stylesheet, /section\.card > \.field-header > \.section-guide > summary\s*\{[^}]*justify-content:\s*flex-start/);
-  assert.match(stylesheet, /\.tg-section-heading \.section-guide > summary\s*\{[^}]*justify-content:\s*flex-start/);
+  assert.match(stylesheet, /section\.card > \.field-header > \.section-guide > summary,\s*\.tg-section-heading \.section-guide > summary\s*\{[^}]*justify-content:\s*flex-start/);
   assert.doesNotMatch(stylesheet, /section\.card > \.section-guide/);
   assert.match(stylesheet, /main\s*\{[^}]*width:\s*min\(860px, calc\(100% - 24px\)\)/);
   assert.match(stylesheet, /\.card\s*\{[^}]*padding:\s*16px 18px/);
