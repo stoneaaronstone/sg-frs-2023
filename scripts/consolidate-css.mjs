@@ -113,7 +113,7 @@ function parseNodes(input) {
           continue;
         }
         if (q) {
-          if (c === "\\\\") j++;
+          if (c === "\\") j++;
           else if (c === q) q = "";
           continue;
         }
