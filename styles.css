@@ -1583,3 +1583,16 @@ section.card > .field-header > .field-title { flex: 0 1 auto; min-width: 0 !impo
 
 #patientDemographicsCard > .field-header { flex-wrap: wrap !important; }
 }
+
+/* Guidance dismissal remains a reliable minimum-size touch target. */
+.section-guide-panel .section-guide-close {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+}
