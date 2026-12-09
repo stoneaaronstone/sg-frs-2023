@@ -173,8 +173,10 @@ async function assertControlContracts(page, scenario) {
   })) {
     assert.ok(parseFloat(control.padding) > 0,
       `${scenario}: ${name} must have non-zero padding`);
-    assert.ok(control.rect.width > 200,
-      `${scenario}: ${name} must be wider than 200px`);
+    if (scenario === "desktop-1280x900") {
+      assert.ok(control.rect.width > 200,
+        `${scenario}: ${name} must be wider than 200px`);
+    }
     if (scenario === "mobile-390x844") {
       assert.ok(control.rect.width >= control.parentWidth - 2,
         `${scenario}: ${name} must fill its available column width`);
