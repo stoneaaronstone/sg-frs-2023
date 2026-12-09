@@ -987,7 +987,7 @@ html[data-theme="dark"] input { background-color: #121212; border-color: #343d3c
 
 .workflow-pending-state p { margin: 4px 0 0; color: var(--muted, inherit); line-height: 1.5; }
 
-.workflow-nav a { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; border-color: var(--border); border: 1px solid var(--border); background: var(--surface); color: var(--text); text-align: center; flex: 0 0 auto !important; min-width: 0 !important; min-height: 29px !important; padding: 5px 9px; border-radius: 999px; font-size: .67rem; font-weight: 650; line-height: 1.1; white-space: nowrap; box-shadow: none !important; scroll-snap-align: start; }
+.workflow-nav a { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; border-color: var(--border); border: 1px solid var(--border); background: var(--surface); color: var(--text); text-align: center; flex: 0 0 auto; min-width: 0 !important; min-height: 29px; padding: 5px 9px; border-radius: 999px; font-size: .67rem; font-weight: 650; line-height: 1.1; white-space: nowrap; box-shadow: none !important; scroll-snap-align: start; }
 @media (max-width: 600px){
 
 .workflow-nav { gap: 5px; padding-bottom: 4px; }
@@ -1474,7 +1474,7 @@ input:not([type="checkbox"]):not([type="radio"]) { min-height: 44px; }
 
 .secondary-checks > label { display: flex; align-items: center; min-height: 44px; }
 
-.workflow-nav { grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); overflow: visible; flex-wrap: nowrap; align-items: center; gap: 6px; width: 100%; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 1px 1px 5px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scroll-snap-type: x proximity; display: flex !important; }
+.workflow-nav { grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); overflow: visible; flex-wrap: nowrap; align-items: center; gap: 6px; width: 100%; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 1px 1px 5px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scroll-snap-type: x proximity; display: flex; }
 
 header { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 12px 9px; color: #fff; background: var(--primary); isolation: isolate; box-sizing: border-box; min-width: 0; position: sticky; top: 0; z-index: 200; }
 
@@ -1561,7 +1561,7 @@ section.card > .field-header > .field-title { flex: 0 1 auto; min-width: 0 !impo
 }
 @media (max-width: 767px){
 
-#patientDemographicsCard > .field-header > .demographics-guide { flex: 0 0 100% !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; }
+#patientDemographicsCard > .field-header > .demographics-guide { flex: 0 0 100%; width: 100%; max-width: 100%; margin: 0; }
 
 #patientDemographicsCard > .field-header > .demographics-guide[open] { flex: 0 0 100% !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; }
 
@@ -1569,15 +1569,15 @@ section.card > .field-header > .field-title { flex: 0 1 auto; min-width: 0 !impo
 }
 @media (max-width: 767px){
 
-#patientDemographicsCard > .field-header { flex-wrap: wrap !important; }
+#patientDemographicsCard > .field-header { flex-wrap: wrap; }
 }
 
-.section-guide-panel .section-guide-close { display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 32px !important; min-width: 32px !important; height: 32px !important; min-height: 32px !important; padding: 0 !important; box-sizing: border-box !important; }
+.section-guide-panel .section-guide-close { display: inline-flex; align-items: center; justify-content: center; width: 32px; min-width: 32px; height: 32px; min-height: 32px; padding: 0; box-sizing: border-box; }
 @media (min-width: 768px){
 
-#sexGroup { margin-top: 0 !important; height: 48px !important; min-height: 48px !important; }
+#sexGroup { margin-top: 0; height: 48px; min-height: 48px; }
 
-#ethnicityGroup { margin-top: 0 !important; height: 48px !important; min-height: 48px !important; }
+#ethnicityGroup { margin-top: 0; height: 48px; min-height: 48px; }
 }
 html[data-theme="light"] section.card > .field-header > .section-guide > summary,
 html[data-theme="light"] .tg-section-heading .section-guide > summary{
