@@ -815,7 +815,7 @@ html[data-theme="dark"] #referenceNotes { background: #090909; color: #e8eded; b
 
 html[data-theme="dark"] .share-modal h2 { color: #f0f4f3; }
 
-html[data-theme="dark"] html[data-theme="dark"] .bp-control-label { color: #b4bfbe; }
+html[data-theme="dark"] .bp-control-label { color: #b4bfbe; }
 
 html[data-theme="dark"] .crcl-inline { background-color: #121212; background: #111515; border-color: #303838; color: #dce5e3; }
 
@@ -877,7 +877,7 @@ html[data-theme="dark"] .exclusion-alert { background: #241b0d; color: #f0d7a7; 
 
 html[data-theme="dark"] .renal-box.warn { color: #f0d7a7; border-color: #8a6428; background: #241b0d; }
 
-html[data-theme="dark"] html[data-theme="dark"] html[data-theme="dark"] .ascvd-subtype-prompt { background: #241b0d; border-color: #8a6428; color: #f0d7a7; }
+html[data-theme="dark"] .ascvd-subtype-prompt { background: #241b0d; border-color: #8a6428; color: #f0d7a7; }
 
 html[data-theme="dark"] .med-alert-danger { color: #ffd0d2; background: #281214; border-color: #87363c; }
 
@@ -1563,6 +1563,65 @@ html[data-theme="dark"] .install-card .install-btn { background: #55bbaa; border
 html[data-theme="dark"] .install-card .install-dismiss { background: #121717; border: 1px solid #394342; color: #dce5e3; }
 
 html[data-theme="dark"] .install-card .install-instructions { border-top-color: #263431; color: #b4bfbe; }
+
+
+/* Shared form and choice components — apply at every viewport width. */
+.seg-group {
+  display: grid;
+  gap: 4px;
+  padding: 3px;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  align-items: stretch;
+}
+.seg-group.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.seg-group.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.seg-group .seg-btn {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  height: auto;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: normal;
+  line-height: 1.25;
+  padding: 8px 10px;
+  border-radius: 9px;
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+.chk-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: .86rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+select,
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: .92rem;
+  font-family: inherit;
+}
 
 /* Mobile cascade guard — these rules intentionally follow the consolidated
    base component rules so later source-order declarations cannot undo them. */
