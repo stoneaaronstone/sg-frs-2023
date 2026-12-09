@@ -1638,7 +1638,8 @@ test("published v2.0.0 release metadata, manifest assets and documentation are a
   assert.ok(existsSync(path.join(root, 'PRE_RELEASE_AUDIT.md')));
   assert.match(readme, /not a comprehensive prescribing system/);
   assert.ok(changelog.includes('## v2.0.0 — 9 December 2026'));
-  assert.ok(changelog.includes('## Unreleased maintenance after v2.0.0'));\n  assert.ok(changelog.includes('## v1.9.4 — 5 December 2026'));
+  assert.ok(changelog.includes('## Unreleased maintenance after v2.0.0'));
+  assert.ok(changelog.includes('## v1.9.4 — 5 December 2026'));
   assert.ok(changelog.includes('## v1.9.3 — 3 December 2026'));
   assert.ok(sources.includes("Application release baseline:** v2.0.0"));
   assert.ok(privacyHtml.includes('inline QR code embedded in the app'));
