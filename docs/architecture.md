@@ -1,18 +1,18 @@
 # Application architecture
 
-**Document version:** 2.0.0  
+**Document version:** 2.0.1  
 **Document owner:** Project maintainer  
 **Last reviewed:** 9 December 2026  
 
 **Application:** SG-FRS-2023 Calculator & ACE Lipid Guide  
 **Published release:** v2.0.0 (9 December 2026; tag `v2.0.0`)  
-**Current main baseline:** `8de297df7e5f595cc6672c4555866233310a2c62` (post-release PR #141)  
+**Current main baseline:** `65a4ddcf10c8d6fcb53d1809e643682552abc14d` (PR #142 merged; includes post-release PR #141)  
 **Runtime model:** static browser application / Progressive Web App  
 **Architecture status:** implementation-derived description; review against code whenever the module graph changes
 
 ## 1. System context
 
-The application is a static client-side tool hosted on GitHub Pages. The browser loads the HTML, stylesheet and local JavaScript modules. Clinical calculations, workflow decisions and rendering execute in the browser.
+The application is a static client-side tool hosted on GitHub Pages. The browser loads the HTML document, stylesheet and ordered local JavaScript files. Clinical calculations, workflow decisions and rendering execute in the browser.
 
 There is no application server, patient account, application API, server-side clinical calculation service or patient database. Hosting and analytics providers may process technical/aggregate site information under their own terms; see the [privacy notice](https://stoneaaronstone.github.io/sg-frs-2023/privacy.html) and [privacy/security record](./privacy-security.md).
 
@@ -20,35 +20,53 @@ There is no application server, patient account, application API, server-side cl
 
 | Layer | Components | Responsibility |
 |---|---|---|
-| Presentation | `index.html`, `styles.css` | Semantic markup, responsive presentation, theme styling, input controls and visible output |
-| Application composition | `index.html` | Central UI state, DOM access, event wiring, validation, pathway orchestration, progressive disclosure and rendering |
-| Clinical calculation | `src/sg-frs-calculator.js`, `src/dlcn.js`, `src/cockcroft-gault.js` | Pure score and calculation helpers |
-| Clinical decision helpers | `src/ace-lipid-targets.js`, `src/lipid-pathway-resolver.js`, `src/sg-frs-applicability-resolver.js`, `src/ldl-fh-alert-resolver.js`, `src/triglyceride-assessment.js`, `src/triglyceride-decision-router.js` | Selected pathway, target, alert and classification decisions |
-| Medication safety helpers | `src/statin-intensity.js`, `src/statin-interactions.js`, `src/pitavastatin-renal.js`, `src/rosuvastatin-renal.js`, `src/statin-renal-dose-selector.js` | Selected intensity, interaction and renal dose prompts |
+| Document composition | `index.html` | Semantic DOM, static clinical guidance disclosures, document metadata, and ordered script loading |
+| Styling | `styles.css` | Responsive layout, visual presentation, themes and interaction states |
+| UI state and controllers | `src/app-state.js`, `src/ui-treatment-panel.js`, `src/ui-calculators.js`, `src/app-controller.js`, `src/ui-theme-and-pwa.js` | Application state, DOM-dependent presentation, event wiring, workflow orchestration and PWA interface |
+| Clinical calculation | `src/sg-frs-calculator.js`, `src/dlcn.js`, `src/cockcroft-gault.js` | SG-FRS, DLCN and Cockcroft–Gault calculation helpers |
+| Clinical decision helpers | `src/ace-lipid-targets.js`, `src/lipid-pathway-resolver.js`, `src/sg-frs-applicability-resolver.js`, `src/ldl-fh-alert-resolver.js`, `src/triglyceride-assessment.js`, `src/triglyceride-decision-router.js` | Pathway, target, alert, classification and triglyceride decisions |
+| Medication safety helpers | `src/statin-intensity.js`, `src/statin-interactions.js`, `src/pitavastatin-renal.js`, `src/rosuvastatin-renal.js`, `src/statin-renal-dose-selector.js`, `src/current-statin-dose-options.js`, `src/proposed-statin-dose-options.js` | Statin intensity, interaction guidance, renal constraints and dose-option selection |
 | Workflow state and view models | `src/*state*.js`, `src/*view-model*.js`, `src/crcl-context-resolver.js`, `src/exclusion-status-resolver.js` | Explicit state transitions, workflow context and presentation-ready decisions |
 | Summary and formatting | `src/clinical-summary.js`, `src/selected-treatment-summary.js`, `src/clinical-message-text.js`, `src/clinical-number-formatting.js` | Text-safe message formatting and generated summaries |
+| Presentation preference | `src/theme-appearance.js` | Pure theme preference resolution |
 | Offline/runtime | `sw.js`, `manifest.json`, SVG artwork and generated raster icons | Installation, caching, offline navigation and PWA metadata |
 | Verification | `tests/*.test.mjs`, `.github/workflows/*.yml` | Unit/regression/source-contract tests, Chromium smoke, accessibility automation and deployment |
 
-The exact classic-script load order is declared in `index.html`; the ordered local script tags are not ES-module imports. The five UI/state modules added by post-release PR #141 are loaded in the required dependency order. Local scripts and the stylesheet must remain aligned with the required app-shell asset list in `sw.js`.
+The exact classic-script load order is declared in `index.html`; these scripts are ordered classic scripts, not ES-module imports. The five UI/state modules extracted in PR #141 are loaded after their calculation, decision, state and view-model dependencies. The app-shell script and stylesheet list must remain aligned with `sw.js`.
 
 ## 3. Runtime data flow
 
-1. A user enters values through labelled browser controls.
-2. Input handlers validate and normalise values; application state remains in page memory.
-3. Pure helper modules calculate SG-FRS, DLCN, CrCl, classifications and selected decision outputs.
-4. Application orchestration resolves condition precedence and determines which workflow sections and controls are relevant.
-5. View-model and summary helpers format information for presentation.
-6. The UI renders results, incomplete states, cautions and next-step prompts.
+1. A user enters values through labelled controls composed in `index.html`.
+2. Event handlers and UI-state helpers validate and normalise values; application state remains in page memory.
+3. Calculation and domain modules calculate SG-FRS, DLCN, CrCl, classifications and selected decision outputs.
+4. The application controller resolves workflow sequencing and coordinates relevant sections and controls.
+5. UI modules and view-model/summary helpers update treatment panels, calculator displays, disclosures and other presentation.
+6. The browser displays results, incomplete states, cautions and next-step prompts.
 7. Copy, native-share and QR actions occur only through explicit user interaction.
 
 The application does not intentionally send clinical inputs or calculated recommendations to the maintainer. This is a code/design statement, not a guarantee about the user's browser, operating system, extensions, network or device.
 
 ## 4. Module responsibility catalogue
 
-The current `main` repository contains 36 active local JavaScript modules under `src/`: `ace-lipid-targets.js`, `app-controller.js`, `app-state.js`, `clinical-message-text.js`, `clinical-number-formatting.js`, `clinical-summary.js`, `cockcroft-gault.js`, `crcl-context-resolver.js`, `crcl-state-transitions.js`, `current-statin-dose-options.js`, `dialysis-ckd-state.js`, `dlcn.js`, `dm-risk-factor-state.js`, `exclusion-status-resolver.js`, `fh-assessment-state.js`, `fh-disclosure-state.js`, `ldl-fh-alert-resolver.js`, `ldl-workflow-view-model.js`, `lipid-pathway-resolver.js`, `pitavastatin-renal.js`, `progressive-disclosure-view-model.js`, `proposed-statin-dose-options.js`, `rosuvastatin-renal.js`, `selected-treatment-summary.js`, `sg-frs-applicability-resolver.js`, `sg-frs-calculator.js`, `statin-intensity.js`, `statin-interactions.js`, `statin-renal-dose-selector.js`, `theme-appearance.js`, `treatment-proposal-state.js`, `triglyceride-assessment.js`, `triglyceride-decision-router.js`, `ui-calculators.js`, `ui-theme-and-pwa.js` and `ui-treatment-panel.js`.
+The current `main` repository contains 36 active local JavaScript modules under `src/`. Five are the UI/state controller and presentation modules extracted in post-release PR #141; the remaining 31 provide calculation, clinical decision, workflow-state, view-model, summary, formatting and theme-resolution support. These groups have different responsibilities: the five UI modules are DOM-aware application/presentation code, while the domain and calculation helpers provide the underlying clinical and workflow logic.
 
-The extracted modules are deliberately narrow. Their current responsibilities are summarised below; implementation remains authoritative.
+### 4.1 Ordered UI/state modules
+
+The following five classic scripts are loaded in this order in `index.html`:
+
+| Load order | Module | Responsibility |
+|---:|---|---|
+| 1 | `src/app-state.js` | Application constants, default and live state, state initialisation/reset helpers, and FH disclosure state coordination. It also initialises the theme toggle control; pure theme resolution remains in `src/theme-appearance.js`. |
+| 2 | `src/ui-treatment-panel.js` | LDL treatment decision presentation; statin shortlist and dose controls; renal and Asian-caution prompts; interaction panel updates; and treatment-related disclosure/context updates. |
+| 3 | `src/ui-calculators.js` | DLCN, Cockcroft–Gault and triglyceride calculator UI updates, including validation/display helpers and contextual CrCl-related calculator presentation. |
+| 4 | `src/app-controller.js` | Top-level `render()`, progressive-disclosure coordination, segmented-control bindings, DOM event wiring and end-to-end workflow orchestration. It also wires the share dialog, including its embedded QR presentation and copy/native-share actions. |
+| 5 | `src/ui-theme-and-pwa.js` | Service-worker status and network/cache probe UI, PWA install prompt, toast feedback and guidance-popover dismissal behaviour. |
+
+**Implementation boundary note:** responsibilities are assigned above from the current source, not inferred from filenames. In the current code, theme-toggle initialisation is in `app-state.js`, while share-dialog event handling is in `app-controller.js`; `ui-theme-and-pwa.js` owns service-worker/PWA status and guidance dismissal. The QR SVG and dialog's semantic markup remain in `index.html`. Keep this attribution aligned with the implementation if those functions are moved later.
+
+### 4.2 Domain, clinical and supporting modules
+
+The other 31 modules remain distinct from the five DOM-aware UI modules:
 
 | Module group | Current files |
 |---|---|
@@ -56,15 +74,31 @@ The extracted modules are deliberately narrow. Their current responsibilities ar
 | Lipid pathways and targets | `ace-lipid-targets.js`, `lipid-pathway-resolver.js`, `sg-frs-applicability-resolver.js`, `ldl-fh-alert-resolver.js`, `exclusion-status-resolver.js` |
 | Renal and medication rules | `pitavastatin-renal.js`, `rosuvastatin-renal.js`, `statin-renal-dose-selector.js`, `statin-intensity.js`, `statin-interactions.js`, `current-statin-dose-options.js`, `proposed-statin-dose-options.js` |
 | Triglycerides and CrCl context | `triglyceride-assessment.js`, `triglyceride-decision-router.js`, `crcl-context-resolver.js`, `crcl-state-transitions.js` |
-| FH, dialysis and treatment state | `fh-assessment-state.js`, `fh-disclosure-state.js`, `dialysis-ckd-state.js`, `treatment-proposal-state.js` |
+| FH, dialysis and treatment state | `fh-assessment-state.js`, `fh-disclosure-state.js`, `dialysis-ckd-state.js`, `dm-risk-factor-state.js`, `treatment-proposal-state.js` |
 | View models and summaries | `progressive-disclosure-view-model.js`, `ldl-workflow-view-model.js`, `clinical-summary.js`, `selected-treatment-summary.js`, `clinical-message-text.js`, `clinical-number-formatting.js` |
-| Presentation preference | `theme-appearance.js` |\n| UI state and orchestration helpers | `app-state.js`, `app-controller.js`, `ui-calculators.js`, `ui-treatment-panel.js`, `ui-theme-and-pwa.js` |
+| Presentation preference | `theme-appearance.js` |
 
-## 5. State ownership and orchestration boundary
+The module groups are descriptive rather than a claim that every supporting module is mathematically pure. State-transition and view-model helpers may encode workflow policy; DOM access and live presentation responsibilities belong in the UI modules. The current source is authoritative.
 
-`index.html` remains the composition layer and owns live DOM access, event wiring, central UI state, rendering and orchestration. Extracted modules should expose explicit inputs and outputs and should not silently duplicate central state.
+## 5. Document composition and orchestration boundary
 
-Large DOM-dependent functions are retained as orchestration adapters where their responsibilities remain coupled to multiple live elements and workflow states. Splitting them solely to reduce line count would add indirection without creating a stable testable boundary. See [modularisation boundary](./modularisation-plan.md).
+### 5.1 Responsibilities retained in `index.html`
+
+At the current baseline, `index.html` is approximately 815 lines and serves as the HTML document-composition and ordered script-loading layer. It retains:
+
+- semantic document structure and DOM markup, including labelled inputs, output regions, navigation, dialogs and footer content;
+- static clinical guidance and reference/disclaimer disclosures;
+- the 13-line early anti-flash theme bootstrap in `<head>`, which resolves the saved/system theme before the stylesheet is applied;
+- three small inline accessibility helper functions retained for static-source compatibility: `syncAriaInvalid()`, `syncErrorDescription()` and `updateSharedAgeValidation()`;
+- ordered script tags for the domain/support modules and the five UI/state modules.
+
+It does **not** own the central live application state, main render implementation, segmented-control bindings, general DOM event wiring or workflow orchestration. Those responsibilities were extracted into the `src/` UI/state modules in PR #141. The three inline accessibility helpers are a narrow compatibility exception, not a second application controller.
+
+### 5.2 Responsibilities moved out of `index.html`
+
+The five UI/state modules in section 4.1 contain the DOM-dependent logic previously embedded in the HTML document. In particular, `app-controller.js` owns the top-level render and event orchestration; `ui-treatment-panel.js` and `ui-calculators.js` own their respective UI update functions; `app-state.js` owns application state and its initialisation/reset helpers; and `ui-theme-and-pwa.js` owns PWA/service-worker status and guidance dismissal UI.
+
+Large DOM-dependent functions are retained in the module where their live-element and workflow responsibilities are cohesive. Further extraction should create a stable, testable boundary rather than merely reduce line count. See [modularisation boundary](./modularisation-plan.md).
 
 ## 6. Clinical-state invariants
 
@@ -103,7 +137,7 @@ The required asset list must be updated whenever local scripts or styles change.
 | Cloudflare Web Analytics | Aggregate site measurement | Not configured as a clinical-input or recommendation event stream |
 | Browser local storage | Theme / presentation preference | Not intended for clinical values or patient records |
 | Service-worker cache | Static app-shell assets | Not a patient-record store |
-| Inline SVG QR | Encode public app URL | Generated locally; no external QR-image service |
+| Inline SVG QR | Encode public app URL | Embedded in the document; no external QR-image service |
 | Clipboard / native share | User-requested copying/sharing | Invoked after explicit user action; user controls the destination |
 
 Treat user-entered values and dynamic content as untrusted. Use safe text rendering for dynamic clinical messages. Never treat client-side code as a security enforcement boundary.
