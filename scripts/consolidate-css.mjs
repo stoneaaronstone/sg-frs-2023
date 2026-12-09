@@ -267,7 +267,10 @@ function transformContext(input, context = []) {
     }
 
     const selectors = splitTopLevel(prelude, ",").map(s => stripComments(s).trim()).filter(s => s && !orphan(s));
-    if (selectors.length > 1 && selectors.every(selector => selectorFrequency.get(selector) === 1)) {
+    const staticGroupedContract =
+      (prelude.includes("section.card > .field-header > .section-guide") && prelude.includes(".tg-section-heading .section-guide")) ||
+      (prelude.includes("section.card > .field-header > .section-guide > summary") && prelude.includes(".tg-section-heading .section-guide > summary"));
+    if (staticGroupedContract || (selectors.length > 1 && selectors.every(selector => selectorFrequency.get(selector) === 1))) {
       fixed.push({ order: node.index, text: node.leading + node.prelude + "{" + node.body + "}" });
       continue;
     }
