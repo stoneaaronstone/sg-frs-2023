@@ -167,7 +167,7 @@ test("guidance dismissal control retains a 32px minimum touch target", () => {
 });
 
 test("light-theme install dismissal uses an explicit contrast-safe surface", () => {
-  assert.match(stylesheet, /html:not\(\[data-theme="dark"\]\) \.install-dismiss\s*\{[^}]*background:\s*#eff6ff !important;[^}]*color:\s*#1e3a8a !important;/);
+  assert.match(stylesheet, /html\[data-theme="light"\] \.install-card \.install-dismiss\s*\{[^}]*background:\s*var\(--surface-2\);[^}]*color:\s*var\(--text\);/);
 });
 
 test("desktop demographic segmented controls align with the age input", () => {
@@ -176,7 +176,7 @@ test("desktop demographic segmented controls align with the age input", () => {
 });
 
 test("light-theme install action button retains an opaque contrast-safe accent surface", () => {
-  assert.match(stylesheet, /html\[data-theme="light"\] \.install-card \.install-btn\s*\{[^}]*background:\s*var\(--accent\) !important;[^}]*color:\s*#ffffff !important;/);
+  assert.match(stylesheet, /html\[data-theme="light"\] \.install-card \.install-btn\s*\{[^}]*background:\s*var\(--accent\);[^}]*color:\s*#ffffff;/);
 });
 
 test("consolidated stylesheet preserves comment boundaries and root theme tokens", () => {
@@ -185,6 +185,6 @@ test("consolidated stylesheet preserves comment boundaries and root theme tokens
   assert.match(stylesheet, /:root\s*\{[^}]*--accent:\s*#0f766e/);
 });
 
-test("install action button has an explicit high-contrast light-theme color contract", () => {
-  assert.match(stylesheet, /#installActionBtn\s*\{[^}]*background:\s*#0f766e;[^}]*color:\s*#ffffff;/);
+test("AMOLED install action button retains an opaque high-contrast teal surface", () => {
+  assert.match(stylesheet, /html\[data-theme="dark"\] \.install-card \.install-btn\s*\{[^}]*background:\s*#55bbaa;[^}]*color:\s*#001b18;/);
 });
