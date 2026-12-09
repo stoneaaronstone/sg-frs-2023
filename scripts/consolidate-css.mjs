@@ -212,7 +212,7 @@ function rightmostCompound(selector) {
     else if (c === "[") brackets++;
     else if (c === "]") brackets--;
     else if (parens === 0 && brackets === 0 &&
-      (c === ">" || c === "+" || c === "~" || /\\s/.test(c))) {
+      (c === ">" || c === "+" || c === "~" || /\s/.test(c))) {
       start = i + 1;
     }
   }
@@ -222,11 +222,11 @@ function rightmostCompound(selector) {
 function subjectsMayOverlap(left, right) {
   const a = rightmostCompound(left);
   const b = rightmostCompound(right);
-  const idsA = [...a.matchAll(/#([\\w-]+)/g)].map(m => m[1]);
-  const idsB = [...b.matchAll(/#([\\w-]+)/g)].map(m => m[1]);
+  const idsA = [...a.matchAll(/#([\w-]+)/g)].map(m => m[1]);
+  const idsB = [...b.matchAll(/#([\w-]+)/g)].map(m => m[1]);
   if (idsA.length && idsB.length && !idsA.some(id => idsB.includes(id))) return false;
-  const tagA = (a.match(/^([a-zA-Z][\\w-]*)/) || [])[1]?.toLowerCase();
-  const tagB = (b.match(/^([a-zA-Z][\\w-]*)/) || [])[1]?.toLowerCase();
+  const tagA = (a.match(/^([a-zA-Z][\w-]*)/) || [])[1]?.toLowerCase();
+  const tagB = (b.match(/^([a-zA-Z][\w-]*)/) || [])[1]?.toLowerCase();
   if (tagA && tagB && tagA !== tagB) return false;
   return true;
 }
@@ -396,9 +396,9 @@ function transformContext(input, context = []) {
       "  " + d.property + ": " + d.value + ";"
     );
     const body = compatibility.concat(declarations.map(d =>
-      "  " + d.property + ": " + d.value + (d.important ? " !important" : "") + ";"
-    )).join("\n");
-    return { order: group.order, text: (group.leading || "\n") + group.selector + " {\n" + body + "\n}" };
+      d.property + ": " + d.value + (d.important ? " !important" : "") + ";"
+    )).join(" ");
+    return { order: group.order, text: (group.leading || "\n") + group.selector + " { " + body + " }" };
   }).filter(Boolean);
 
   return fixed.concat(rendered).sort((a,b) => a.order - b.order).map(x => x.text).join("\n") + "\n";
