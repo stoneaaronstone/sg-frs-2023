@@ -23,6 +23,20 @@ try {
     const screeningGrid = document.querySelector("#screeningCard .screen-grid");
     const screeningStyle = getComputedStyle(screeningGrid);
     const screeningRows = [...screeningGrid.children].map(rect);
+    const riskGrid = document.querySelector("#partAGrid");
+    const visibleRiskCards = [...riskGrid.querySelectorAll(".risk-input-card")]
+      .filter((element) => {
+        const style = getComputedStyle(element);
+        const bounds = element.getBoundingClientRect();
+        return style.display !== "none" && style.visibility !== "hidden" &&
+          !element.hidden && bounds.width > 0 && bounds.height > 0;
+      })
+      .map(rect);
+    const dmAdditionalRisk = document.querySelector("#dmAdditionalRisk");
+    const dmRiskItem = dmAdditionalRisk.closest(".chk-item");
+    const dmRiskGrid = dmRiskItem.closest(".fh-grid");
+    const dmRiskItemRect = rect(dmRiskItem);
+    const dmRiskGridRect = rect(dmRiskGrid);
     const ageInput = document.querySelector("#sharedCurrentAge");
     return {
       groups: groups.map(rect),
@@ -33,6 +47,10 @@ try {
       sexColumns: sexStyle.gridTemplateColumns,
       screeningColumns: screeningStyle.gridTemplateColumns,
       screeningRows,
+      riskGridColumns: getComputedStyle(riskGrid).gridTemplateColumns,
+      visibleRiskCards,
+      dmRiskItem: dmRiskItemRect,
+      dmRiskGrid: dmRiskGridRect,
       rootFontSize: getComputedStyle(document.documentElement).fontSize,
       bodyFontSize: getComputedStyle(document.body).fontSize,
       bodyLineHeight: getComputedStyle(document.body).lineHeight,
@@ -66,6 +84,22 @@ try {
     "Step 1 screening rows must share one left edge on mobile");
   assert.ok(mobile.screeningRows.every((item, index, rows) => index === 0 || item.top > rows[index - 1].top),
     "Step 1 screening rows must stack vertically on mobile");
+  assert.ok(mobile.visibleRiskCards.length >= 4,
+    "all visible Step 4 risk-input cards must be measured at 390px");
+  assert.equal(mobile.riskGridColumns.trim().split(/\\s+/).length, 1,
+    "Step 4 risk-input grid must use one column at 390px");
+  assert.ok(mobile.visibleRiskCards.every((item) =>
+    Math.abs(item.left - mobile.visibleRiskCards[0].left) <= 1),
+    "all visible Step 4 risk-input cards must share the same left edge at 390px");
+  assert.ok(mobile.visibleRiskCards.every((item) =>
+    Math.abs(item.right - mobile.visibleRiskCards[0].right) <= 1 &&
+    item.width >= mobile.visibleRiskCards[0].width - 1),
+    "all visible Step 4 risk-input cards must occupy the full same-width column at 390px");
+  assert.ok(mobile.visibleRiskCards.every((item, index, cards) =>
+    index === 0 || item.top > cards[index - 1].top),
+    "all visible Step 4 risk-input cards must stack vertically at 390px");
+  assert.ok(mobile.dmRiskItem.width >= mobile.dmRiskGrid.width - 2,
+    "Step 1 DM-specific risk-factor checkbox must span the full fh-grid width at 390px");
   assert.equal(mobile.ethnicityColumns.trim().split(/\s+/).length, 3,
     "ethnicity segmented control must use three columns at 390px");
   assert.equal(mobile.sexColumns.trim().split(/\s+/).length, 2,
