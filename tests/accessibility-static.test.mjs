@@ -155,3 +155,8 @@ test("consolidated stylesheet removes confirmed orphan selectors and reduces imp
   const importantCount = (withoutComments.match(/!\s*important\b/gi) || []).length;
   assert.ok(importantCount <= 400, "expected consolidated important count <= 400, got " + importantCount);
 });
+
+test("mobile demographics guidance wraps without horizontal overflow", () => {
+  assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?#patientDemographicsCard > \.field-header\s*\{\s*flex-wrap:\s*wrap !important;/);
+  assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?#patientDemographicsCard > \.field-header > \.demographics-guide[^}]*flex:\s*0 0 100% !important/);
+});
