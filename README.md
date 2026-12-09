@@ -2,13 +2,14 @@
 
 [![Regression tests](https://github.com/stoneaaronstone/sg-frs-2023/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/stoneaaronstone/sg-frs-2023/actions/workflows/test.yml)
 [![GitHub Pages deployment](https://github.com/stoneaaronstone/sg-frs-2023/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/stoneaaronstone/sg-frs-2023/actions/workflows/deploy.yml)
-[![Release candidate](https://img.shields.io/badge/release-v2.0.0--candidate-blue)](./docs/release-notes-v2.0.0.md)
+[![Latest release](https://img.shields.io/github/v/release/stoneaaronstone/sg-frs-2023?label=latest%20release)](https://github.com/stoneaaronstone/sg-frs-2023/releases/latest)
 
-**Release build:** v2.0.0 (merged and deployed 9 December 2026; GitHub Release tag pending)  
-**Tested PR head:** `7157fb7056ccaa19d252ad1d69233ceaffe2166d`  
-**Merge commit:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300`  
-**Verification:** Node regression, responsive header, Chromium smoke and configured axe-core checks passed on the PR head; post-merge Node regression passed.  
-**Deployment:** GitHub Pages deployment succeeded (run [48183278222](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48183278222)). Git tag/GitHub Release publication remains pending.
+**Published release:** v2.0.0 (9 December 2026; public GitHub Release)  
+**Release tag target:** `880354f99aa171fc5b37d13f3a0ba07173576306`  
+**Release PR #139 merge commit:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300`  
+**Current main maintenance baseline:** `8de297df7e5f595cc6672c4555866233310a2c62` (PR #141; post-release maintenance, not a new application release)  
+**Release verification:** 335/335 Node tests; 17 responsive viewport/zoom cases; Chromium smoke and configured axe-core checks passed (run [48186672983](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48186672983)). Release deployment passed (run [48185219141](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48185219141)).  
+**Post-release maintenance verification:** 345/345 Node tests, 17 responsive viewport/zoom cases, Chromium smoke and configured axe-core checks passed (run [48217645789](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48217645789)); latest main deployment passed (run [48217645838](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48217645838)).  
 **Hosting:** static Progressive Web App on GitHub Pages  
 **Intended context:** Singapore healthcare-professional reference and decision support
 
@@ -21,7 +22,7 @@ A browser-based tool combining the 2023 Singapore-modified Framingham Risk Score
 - **Privacy notice:** https://stoneaaronstone.github.io/sg-frs-2023/privacy.html
 - **Feedback:** https://github.com/stoneaaronstone/sg-frs-2023/issues/new/choose
 
-The v2.0.0 build is merged and deployed. The formal Git tag/GitHub Release has not yet been published.
+v2.0.0 is the current published application release. The tag points to the release baseline above; subsequent PR #141 maintenance is merged on `main` but has not been versioned as a new application release.
 
 ## Scope and capabilities
 

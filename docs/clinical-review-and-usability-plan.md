@@ -1,8 +1,8 @@
 # Clinical review and usability plan
 
-**Release candidate baseline:** v2.0.0 (9 December 2026; pending publication)
+**Application release baseline:** v2.0.0 (published 9 December 2026; tag `v2.0.0`)
 
-**Status:** independent clinical/pharmacist review remains outstanding; no sign-off is implied by the release-candidate documentation.
+**Status:** independent clinical/pharmacist review remains outstanding; no sign-off is implied by publication or by the release documentation.
 
 ## Current governance status
 

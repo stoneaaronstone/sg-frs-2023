@@ -1,13 +1,13 @@
 # Clinical software risk-management file
 
-**Release candidate baseline:** v2.0.0 (9 December 2026; pending publication)
+**Application release baseline:** v2.0.0 (published 9 December 2026; tag `v2.0.0`)
 
 **Document version:** 1.0  
 **Document owner:** Project maintainer  
 **Last reviewed:** 9 December 2026  
 
 **Status:** preliminary qualitative register; not a completed ISO 14971 risk-management file or safety case  
-**Application release history:** previous published baseline; v2.0.0 candidate pending publication  
+**Application release history:** v2.0.0 published; post-release maintenance PR #141 merged to `main` but not separately released  
 **Owner:** project maintainer; independent clinical safety reviewer not assigned
 
 ## 1. Purpose and scope
@@ -63,16 +63,16 @@ Until then, describe this file as preliminary and do not claim the application i
 Record reported clinical-source discrepancies, calculation defects, security/privacy issues, accessibility barriers and unexpected user interpretations. Each report should be triaged, linked to affected requirement and hazard IDs, investigated using synthetic data, corrected through change control and retested on an identified commit.
 
 
-## v2.0.0 candidate risk-control updates
+## v2.0.0 release risk-control updates
 
-The candidate includes additional software controls relevant to the preliminary hazard analysis: semantic `[hidden]` enforcement for inapplicable content; responsive header un-sticking for short viewports/high zoom; ownership-aware DM risk-factor auto-routing; dialysis-dependent CKD synchronization and non-dialysis CrCl invalidation; and clinician-confirmed FH/DLCN disclosure separation. These are recorded as implemented control candidates, not independently verified risk reductions.
+The published v2.0.0 release includes additional software controls relevant to the preliminary hazard analysis: semantic `[hidden]` enforcement for inapplicable content; responsive header un-sticking for short viewports/high zoom; ownership-aware DM risk-factor auto-routing; dialysis-dependent CKD synchronization and non-dialysis CrCl invalidation; and clinician-confirmed FH/DLCN disclosure separation. These are recorded as implemented software controls, not independently verified risk reductions.
 
-| Risk area | Candidate control reference | Status / residual action |
+| Risk area | Implemented control reference | Status / residual action |
 |---|---|---|
-| Inapplicable score or pathway leakage | `index.html`, `styles.css`, `src/progressive-disclosure-view-model.js` | Automated coverage to be verified on final candidate commit; manual clinical scenario review outstanding |
-| Viewport obstruction | `styles.css`, header layout logic in `index.html` | Automated viewport matrix to be verified; device/assistive-technology acceptance outstanding |
-| DM pathway state ownership | `src/dm-risk-factor-state.js`, `#dmAdditionalRisk`, `#exclDm` | Unit/browser evidence pending candidate CI; independent clinician review outstanding |
-| Dialysis and renal context | `src/dialysis-ckd-state.js`, CrCl resolver modules | Unit/browser evidence pending candidate CI; independent renal pharmacist review outstanding |
-| Confirmed FH / DLCN disclosure | FH assessment/disclosure and pathway modules | Regression/browser evidence pending candidate CI; independent FH review outstanding |
+| Inapplicable score or pathway leakage | `index.html`, `styles.css`, `src/progressive-disclosure-view-model.js` | Automated regression/browser evidence recorded in [validation](./validation.md); manual clinical scenario review outstanding |
+| Viewport obstruction | `styles.css`, header layout logic in `index.html` | 17 automated viewport/zoom cases passed on the recorded release and current-main baselines; device/assistive-technology acceptance outstanding |
+| DM pathway state ownership | `src/dm-risk-factor-state.js`, `#dmAdditionalRisk`, `#exclDm` | Unit/browser evidence passed in the recorded CI baseline; independent clinician review outstanding |
+| Dialysis and renal context | `src/dialysis-ckd-state.js`, CrCl resolver modules | Unit/browser evidence passed in the recorded CI baseline; independent renal pharmacist review outstanding |
+| Confirmed FH / DLCN disclosure | FH assessment/disclosure and pathway modules | Regression/browser evidence passed in the recorded CI baseline; independent FH review outstanding |
 
 No risk-acceptability decision, independent safety sign-off, completed ISO 14971 process or formal medical-device safety case is claimed.

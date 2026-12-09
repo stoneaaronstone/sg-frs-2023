@@ -1,6 +1,6 @@
 # Offline, service-worker and safe-failure audit
 
-**v2.0.0 candidate reconciliation:** 9 December 2026. The original v74/previous-application-version statements below are retained as historical audit observations, not current service-worker configuration.
+**v2.0.0 release reconciliation:** 9 December 2026. The original v74/previous-application-version statements below are historical observations, not current service-worker configuration.
 
 **Audit ID:** TECH-PWA-001  
 **Date:** 8 December 2026  
@@ -57,6 +57,6 @@ No confirmed new code defect was established in this static review. No applicati
 This audit is not a live offline test, cross-browser PWA validation, deployment verification, clinical validation or release sign-off. The runtime verification gap should be closed before making a strong claim of verified offline reliability.
 
 
-## v2.0.0 candidate delta
+## v2.0.0 release and current-main delta
 
-The candidate uses application version v2.0.0 and service-worker cache generation `sg-frs-2023-v102`. The required app-shell list has been reconciled against the 31 local script imports in `index.html` and the stylesheet; optional manifest/artwork entries remain separate from required clinical modules. The install-contract tests assert that every local script and stylesheet is present in the required list, app-shell list and cache-first allowlist. This does not close the previously identified runtime verification gap: the existing Chromium smoke context blocks service workers, and live offline navigation, timeout/error fallback, interrupted updates and cache lifecycle still require dedicated runtime testing.
+The published application version is v2.0.0 and the current service-worker cache generation is `sg-frs-2023-v108`. On current `main` after PR #141, the required app-shell list is reconciled against the 36 local script imports in `index.html` and the stylesheet; optional manifest/artwork entries remain separate from required clinical modules. The install-contract tests assert that every local script and stylesheet is present in the required list, app-shell list and cache-first allowlist. PR #141 moved five UI/state responsibilities into ordered classic-script files under `src/` and updated the service-worker asset manifests. This does not close the previously identified runtime verification gap: the existing Chromium smoke context blocks service workers, and live offline navigation, timeout/error fallback, interrupted updates and cache lifecycle still require dedicated runtime testing.

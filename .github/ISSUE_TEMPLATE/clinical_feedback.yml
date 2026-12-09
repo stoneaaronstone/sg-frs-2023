@@ -1,5 +1,5 @@
 name: Clinical feedback or bug report
-description: "Report a suspected calculation, clinical pathway, source or technical issue using synthetic data only. Release candidate: v2.0.0 (pending publication); enter the displayed version if different."
+description: "Report a suspected calculation, clinical pathway, source or technical issue using synthetic data only. Published release: v2.0.0; enter the displayed version if different."
 title: "[Clinical feedback]: "
 body:
   - type: markdown
@@ -14,9 +14,9 @@ body:
     id: app-version
     attributes:
       label: Application version
-      description: "Latest release candidate: v2.0.0 (pending publication). Until publication, the deployed app may display the previous release."
+      description: "Latest published release: v2.0.0. The deployed application version may differ if a later release has been published."
       value: "v2.0.0"
-      placeholder: "v2.0.0 (candidate)"
+      placeholder: "v2.0.0"
     validations:
       required: true
   - type: dropdown

@@ -5,7 +5,8 @@
 **Last reviewed:** 9 December 2026  
 
 **Application:** SG-FRS-2023 Calculator & ACE Lipid Guide  
-**Release candidate:** v2.0.0 (9 December 2026; pending publication)  
+**Published release:** v2.0.0 (9 December 2026; tag `v2.0.0`)  
+**Current main baseline:** `8de297df7e5f595cc6672c4555866233310a2c62` (post-release PR #141)  
 **Runtime model:** static browser application / Progressive Web App  
 **Architecture status:** implementation-derived description; review against code whenever the module graph changes
 
@@ -29,7 +30,7 @@ There is no application server, patient account, application API, server-side cl
 | Offline/runtime | `sw.js`, `manifest.json`, SVG artwork and generated raster icons | Installation, caching, offline navigation and PWA metadata |
 | Verification | `tests/*.test.mjs`, `.github/workflows/*.yml` | Unit/regression/source-contract tests, Chromium smoke, accessibility automation and deployment |
 
-The exact script load order is declared in `index.html`. Local scripts and the stylesheet must remain aligned with the required app-shell asset list in `sw.js`.
+The exact classic-script load order is declared in `index.html`; the ordered local script tags are not ES-module imports. The five UI/state modules added by post-release PR #141 are loaded in the required dependency order. Local scripts and the stylesheet must remain aligned with the required app-shell asset list in `sw.js`.
 
 ## 3. Runtime data flow
 
@@ -45,7 +46,7 @@ The application does not intentionally send clinical inputs or calculated recomm
 
 ## 4. Module responsibility catalogue
 
-The current repository contains 31 active local JavaScript modules under `src/`: `ace-lipid-targets.js`, `clinical-message-text.js`, `clinical-number-formatting.js`, `clinical-summary.js`, `cockcroft-gault.js`, `crcl-context-resolver.js`, `crcl-state-transitions.js`, `current-statin-dose-options.js`, `dialysis-ckd-state.js`, `dlcn.js`, `dm-risk-factor-state.js`, `exclusion-status-resolver.js`, `fh-assessment-state.js`, `fh-disclosure-state.js`, `ldl-fh-alert-resolver.js`, `ldl-workflow-view-model.js`, `lipid-pathway-resolver.js`, `pitavastatin-renal.js`, `progressive-disclosure-view-model.js`, `proposed-statin-dose-options.js`, `rosuvastatin-renal.js`, `selected-treatment-summary.js`, `sg-frs-applicability-resolver.js`, `sg-frs-calculator.js`, `statin-intensity.js`, `statin-interactions.js`, `statin-renal-dose-selector.js`, `theme-appearance.js`, `treatment-proposal-state.js`, `triglyceride-assessment.js` and `triglyceride-decision-router.js`.
+The current `main` repository contains 36 active local JavaScript modules under `src/`: `ace-lipid-targets.js`, `app-controller.js`, `app-state.js`, `clinical-message-text.js`, `clinical-number-formatting.js`, `clinical-summary.js`, `cockcroft-gault.js`, `crcl-context-resolver.js`, `crcl-state-transitions.js`, `current-statin-dose-options.js`, `dialysis-ckd-state.js`, `dlcn.js`, `dm-risk-factor-state.js`, `exclusion-status-resolver.js`, `fh-assessment-state.js`, `fh-disclosure-state.js`, `ldl-fh-alert-resolver.js`, `ldl-workflow-view-model.js`, `lipid-pathway-resolver.js`, `pitavastatin-renal.js`, `progressive-disclosure-view-model.js`, `proposed-statin-dose-options.js`, `rosuvastatin-renal.js`, `selected-treatment-summary.js`, `sg-frs-applicability-resolver.js`, `sg-frs-calculator.js`, `statin-intensity.js`, `statin-interactions.js`, `statin-renal-dose-selector.js`, `theme-appearance.js`, `treatment-proposal-state.js`, `triglyceride-assessment.js`, `triglyceride-decision-router.js`, `ui-calculators.js`, `ui-theme-and-pwa.js` and `ui-treatment-panel.js`.
 
 The extracted modules are deliberately narrow. Their current responsibilities are summarised below; implementation remains authoritative.
 
@@ -57,7 +58,7 @@ The extracted modules are deliberately narrow. Their current responsibilities ar
 | Triglycerides and CrCl context | `triglyceride-assessment.js`, `triglyceride-decision-router.js`, `crcl-context-resolver.js`, `crcl-state-transitions.js` |
 | FH, dialysis and treatment state | `fh-assessment-state.js`, `fh-disclosure-state.js`, `dialysis-ckd-state.js`, `treatment-proposal-state.js` |
 | View models and summaries | `progressive-disclosure-view-model.js`, `ldl-workflow-view-model.js`, `clinical-summary.js`, `selected-treatment-summary.js`, `clinical-message-text.js`, `clinical-number-formatting.js` |
-| Presentation preference | `theme-appearance.js` |
+| Presentation preference | `theme-appearance.js` |\n| UI state and orchestration helpers | `app-state.js`, `app-controller.js`, `ui-calculators.js`, `ui-treatment-panel.js`, `ui-theme-and-pwa.js` |
 
 ## 5. State ownership and orchestration boundary
 
@@ -83,7 +84,7 @@ These are selected software invariants, not a complete formal state-machine spec
 
 ## 7. PWA and cache lifecycle
 
-The v2.0.0 candidate service-worker cache generation is `sg-frs-2023-v102`.
+The published v2.0.0 service-worker cache generation remains `sg-frs-2023-v108` on current `main`.
 
 - Required local JavaScript and stylesheet assets must cache successfully before installation completes.
 - Optional artwork does not block installation.

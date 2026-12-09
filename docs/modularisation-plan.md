@@ -1,8 +1,9 @@
 # Modularisation status and boundary
 
-**Release candidate baseline:** v2.0.0 (9 December 2026; pending publication)
+**Application release baseline:** v2.0.0 (published 9 December 2026; tag `v2.0.0`)  
+**Current main baseline:** `8de297df7e5f595cc6672c4555866233310a2c62` (post-release PR #141)
 
-**Active module inventory:** 31 JavaScript modules under `src/`. The current composition boundary remains `index.html` for DOM access, event wiring and workflow orchestration.
+**Active module inventory:** 36 JavaScript modules under `src/` on current `main`. PR #141 added `app-state.js`, `app-controller.js`, `ui-calculators.js`, `ui-treatment-panel.js` and `ui-theme-and-pwa.js` as ordered classic scripts. `index.html` remains the composition boundary for DOM access, central event wiring and workflow orchestration.
 
 ## Decision
 
@@ -23,9 +24,9 @@ The `src/` layer now contains focused helpers for:
 - progressive-disclosure and LDL-workflow view models;
 - current/proposed statin dose-option selection;
 - clinical summary, selected-treatment summary, message text and number formatting;
-- theme appearance and exclusion-status resolution.
+- theme appearance and exclusion-status resolution;\n- application state/controller helpers and focused calculator, treatment-panel and theme/PWA UI modules.
 
-The main stylesheet is maintained in `styles.css`.
+The main stylesheet is maintained in `styles.css`. PR #141 also completed a cascade-preserving consolidation pass; the current stylesheet retains 40 `!important` declarations where the existing cascade/behaviour contracts still require them. The temporary CSS consolidation workflow was removed, while `scripts/consolidate-css.mjs` remains available as an on-demand CLI tool.
 
 ## Responsibilities retained in index.html
 

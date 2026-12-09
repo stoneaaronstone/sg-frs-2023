@@ -3,7 +3,7 @@
 **Document version:** 1.0  
 **Document owner:** Project maintainer  
 **Last reviewed:** 9 December 2026  
-**Application baseline:** v2.0.0 release candidate (9 December 2026; pending publication)  
+**Application baseline:** v2.0.0 (published 9 December 2026; tag `v2.0.0`)  
 **Status:** reference register only; no conformity assessment performed
 
 ## 1. Purpose

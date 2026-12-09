@@ -1,4 +1,4 @@
-**Historical pointer:** this pre-release audit is retained for traceability and is not the v2.0.0 release verification record. The v2.0.0 candidate baseline is 9 December 2026; see [current validation](./docs/validation.md) and [v2.0.0 release notes](./docs/release-notes-v2.0.0.md).
+**Historical pointer:** this superseded pre-release audit is retained for traceability. It is not the current v2.0.0 release verification record; see [current validation](./docs/validation.md) and [published v2.0.0 release notes](./docs/release-notes-v2.0.0.md).
 
 # Pre-release audit — superseded
 
@@ -11,4 +11,4 @@ The canonical, current records are:
 - [Clinical review and usability plan](./docs/clinical-review-and-usability-plan.md) — independent review and outstanding work.
 - [Release process](./docs/release-process.md) — current change-control and release gates.
 
-The published application release remains v1.9.4. Independent clinical and pharmacist sign-off, formal HSA classification, penetration testing, WCAG conformance and broad clinical deployment are not claimed.
+The current published application release is v2.0.0. This historical audit does not describe the current `main` maintenance baseline. Independent clinical and pharmacist sign-off, formal HSA classification, penetration testing, WCAG conformance and broad clinical deployment are not claimed.

@@ -1,11 +1,11 @@
 # Clinical rule traceability
 
-**Release candidate baseline:** v2.0.0 (9 December 2026; pending publication)
+**Application release baseline:** v2.0.0 (published 9 December 2026; tag `v2.0.0`)
 
 **Document version:** 2.0.0  
 **Document owner:** Project maintainer  
 **Audit date:** 8 December 2026  
-**Release candidate:** v2.0.0 (9 December 2026; pending publication)  
+**Published release:** v2.0.0 (9 December 2026; tag `v2.0.0`)  
 **Audit status:** Phase 1 source-to-code-to-test mapping completed for SG-FRS-2023 scoring, endpoint limitations, condition precedence, statin-intensity classification, DLCN scoring, clinician-confirmed FH state transitions, MOH GAC threshold handling, ASCVD subtype targets, primary-prevention/FH LDL-C targets, TG thresholds, fenofibrate renal/formulation safeguards, Cockcroft–Gault calculation, selected statin-specific renal pathways and ACE Table 3 statin-interaction coverage. Remaining clinical domains are not yet source-audited.
 
 ## 1. Evidence and status conventions
@@ -828,7 +828,7 @@ Confirmed hepatic safety workflow and verification gaps; no demonstrated prescri
 **Residual verification gap:** Existing tests cover builder formatting and selected fields but do not exhaustively exercise the end-to-end mapping from every live UI state/pathway transition into the copied summary. A future integration matrix should cover representative ASCVD, FH/DLCN, DM/CKD/dialysis, statin/ezetimibe, renal and TG pathways and transitions. No application code, clinical rules or tests changed in this review. Static inspection is not clinical validation or sign-off.
 
 
-## v2.0.0 candidate: workflow and UI state-transition traceability
+## v2.0.0 release: workflow and UI state-transition traceability
 
 | Rule / requirement | Source-to-code mapping | Verification mapping | Evidence boundary |
 |---|---|---|---|
