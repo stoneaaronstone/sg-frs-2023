@@ -1643,7 +1643,7 @@ test("clinical workflow jump navigation targets existing sections and hides inap
 });
 
 test("workflow jump navigation accounts for the live sticky-header height", () => {
-  assert.ok(stylesheet.includes("html{ scroll-padding-top: var(--sticky-header-offset, 220px); }"));
+  assert.match(stylesheet, /html\s*\{\s*scroll-padding-top:\s*var\(--sticky-header-offset,\s*220px\);\s*\}/);
   assert.match(inlineScript, /const syncStickyHeaderOffset = \(\) => \{[\s\S]*?getBoundingClientRect\(\)\.height[\s\S]*?setProperty\("--sticky-header-offset"/);
   assert.match(inlineScript, /new ResizeObserver\(syncStickyHeaderOffset\)\.observe\(stickyHeader\)/);
   assert.match(inlineScript, /window\.addEventListener\("resize", syncStickyHeaderOffset/);
@@ -5269,7 +5269,9 @@ test("dynamic clinical outputs and validation/disclosure controls retain accessi
 
 
 test("clinical UI refinement preserves touch targets, responsive workflow navigation and severity styling", () => {
-  assert.match(stylesheet, /\.part-a-grid\[hidden\],\s*#partABanner\[hidden\],\s*#partAGrid\[hidden\]\s*\{[^}]*display:\s*none !important/s);
+  assert.match(stylesheet, /\.part-a-grid\[hidden\]\s*\{[^}]*display:\s*none !important/s);
+  assert.match(stylesheet, /#partABanner\[hidden\]\s*\{[^}]*display:\s*none !important/s);
+  assert.match(stylesheet, /#partAGrid\[hidden\]\s*\{[^}]*display:\s*none !important/s);
   // The hidden-state override must exist, but later independent CSS overrides may follow it.
   assert.doesNotMatch(stylesheet, /\.workflow-nav \{\\n/);
   assert.match(stylesheet, /#patientDemographicsCard\s*\{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)[^}]*align-items:\s*stretch/s);
