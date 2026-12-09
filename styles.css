@@ -2690,3 +2690,19 @@ html[data-theme="dark"] .section-guide-close:focus-visible {
   }
 }
 
+
+
+/* Force the demographics guidance disclosure onto its own mobile flex row. */
+@media (max-width: 767px) {
+  #patientDemographicsCard > .field-header > .demographics-guide,
+  #patientDemographicsCard > .field-header > .demographics-guide[open] {
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+  }
+  #patientDemographicsCard > .field-header > .demographics-guide .section-guide-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
