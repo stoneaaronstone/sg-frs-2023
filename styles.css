@@ -1585,13 +1585,9 @@ section.card > .field-header > .field-title { flex: 0 1 auto; min-width: 0 !impo
 }
 
 .section-guide-panel .section-guide-close { display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 32px !important; min-width: 32px !important; height: 32px !important; min-height: 32px !important; padding: 0 !important; box-sizing: border-box !important; }
+@media (min-width: 768px){
 
-/* Align demographic segmented controls with the 48px age input on desktop. */
-@media (min-width: 768px) {
-  #sexGroup,
-  #ethnicityGroup {
-    margin-top: 0 !important;
-    height: 48px !important;
-    min-height: 48px !important;
-  }
+#sexGroup { margin-top: 0 !important; height: 48px !important; min-height: 48px !important; }
+
+#ethnicityGroup { margin-top: 0 !important; height: 48px !important; min-height: 48px !important; }
 }
