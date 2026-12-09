@@ -293,10 +293,10 @@ function normalizedLeading(value) {
 
 function protectedImportant(selector, property, context) {
   const s = stripComments(selector).trim();
-  if (/\\[hidden\\]/.test(s) && property === "display") return true;
-  if (context.some(x => /^@media\\s+print\\b/i.test(x))) return true;
+  if (/\[hidden\]/.test(s) && property === "display") return true;
+  if (context.some(x => /^@media\s+print\b/i.test(x))) return true;
   if (property === "-webkit-appearance" || property === "appearance" || property === "-webkit-text-fill-color") return true;
-  if (context.some(x => /^@media\\s*\\(\\s*max-height\\s*:\\s*440px\\s*\\)/i.test(x))) {
+  if (context.some(x => /^@media\s*\(\s*max-height\s*:\s*440px\s*\)/i.test(x))) {
     if (s === "header" && property === "position") return true;
     if (s === "header::after" && property === "display") return true;
   }
