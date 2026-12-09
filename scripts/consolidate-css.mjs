@@ -257,7 +257,7 @@ function validateProtectedContracts(candidate) {
     }
   }
   if (!candidate.includes("header { position: static !important; }") &&
-      !/header\s*\\{[^}]*position:\s*static\s*!important/s.test(candidate)) {
+      !/header\s*\{[^}]*position:\s*static\s*!important/s.test(candidate)) {
     throw new Error("Short-height header unsticking contract is missing.");
   }
   if (!candidate.includes("[hidden]")) {
