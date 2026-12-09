@@ -105,16 +105,27 @@ function parseNodes(input) {
     }
     if (depth !== 0) throw new Error("Unbalanced CSS block at offset " + open);
     const preludeStart = (() => {
-      let j = open - 1, q = "", p = 0, b = 0;
-      for (; j >= cursor; j--) {
-        const c = input[j];
-        if (c === ")") p++;
-        else if (c === "(") p--;
-        else if (c === "]") b++;
-        else if (c === "[") b--;
-        if (p === 0 && b === 0 && (c === ";" || c === "}")) break;
+      let q = "", comment = false, p = 0, b = 0, start = cursor;
+      for (let j = cursor; j < open; j++) {
+        const c = input[j], n = input[j + 1];
+        if (comment) {
+          if (c === "*" && n === "/") { comment = false; j++; }
+          continue;
+        }
+        if (q) {
+          if (c === "\\\\") j++;
+          else if (c === q) q = "";
+          continue;
+        }
+        if (c === "/" && n === "*") { comment = true; j++; continue; }
+        if (c === "'" || c === '"') { q = c; continue; }
+        if (c === "(") p++;
+        else if (c === ")") p--;
+        else if (c === "[") b++;
+        else if (c === "]") b--;
+        else if (p === 0 && b === 0 && (c === ";" || c === "}")) start = j + 1;
       }
-      return j + 1;
+      return start;
     })();
     nodes.push({
       kind: "block",
@@ -510,5 +521,5 @@ console.log(JSON.stringify({
   merge: "Exact normalized selectors are emitted once per container context; unique grouped selectors and explicitly tested grouped guidance selectors remain grouped. Declarations use importance then source order; specificity is calculated for cross-selector important-retention checks.",
   importantReduction: before.important - after.important,
   importantReductionPercent: before.important ? Number(((before.important - after.important) / before.important * 100).toFixed(1)) : 0,
-  verification: "Static accessibility contract and full Node test suite are required before styles.css is committed; selector-list assertions are evaluated across normalized merged blocks; the segmented-control, checklist, and warning-surface checks target active CSS, not commented-out legacy rules. Desktop demographics guidance width is constrained to its intrinsic trigger size, and mobile guidance is forced onto a separate flex row with explicit wrapping on its parent; important removal checks both normal and important competitors in the cascade, and the demographics mobile/desktop overrides, 32px guidance-dismissal target, and aligned desktop demographics controls and light-theme disclosure contrast and default-light install action and dismissal contrast remain protected and regression-tested with an ID-specific action-button override that avoids unnecessary important declarations and validated by the current static contract."
+  verification: "Static accessibility contract and full Node test suite are required before styles.css is committed; selector-list assertions are evaluated across normalized merged blocks; the segmented-control, checklist, and warning-surface checks target active CSS, not commented-out legacy rules. Desktop demographics guidance width is constrained to its intrinsic trigger size, and mobile guidance is forced onto a separate flex row with explicit wrapping on its parent; important removal checks both normal and important competitors in the cascade; prelude boundaries are located with a forward scan that skips comments and quoted strings, and the demographics mobile/desktop overrides, 32px guidance-dismissal target, and aligned desktop demographics controls and light-theme disclosure contrast and default-light install action and dismissal contrast remain protected and regression-tested with an ID-specific action-button override that avoids unnecessary important declarations and validated by the current static contract."
 }, null, 2));
