@@ -837,7 +837,7 @@ html[data-theme="dark"] .section-guide > summary { color: #b9c6c4 !important; }
 
 html[data-theme="dark"] .seg-group { border-color: #303030; background-color: #121212; color: #f2f2f2; background: transparent; }
 
-html[data-theme="dark"] .seg-group .seg-btn { background-color: #192b40; opacity: 1; filter: none; border-color: transparent; background: #111515 !important; color: #e1e9e7; -webkit-text-fill-color: #e1e9e7 !important; border: 1px solid #343d3c; box-shadow: none; }
+html[data-theme="dark"] .seg-group .seg-btn { background-color: #192b40; opacity: 1; filter: none; border-color: transparent; background: #111515; color: #e1e9e7; -webkit-text-fill-color: #e1e9e7 !important; border: 1px solid #343d3c; box-shadow: none; }
 
 html[data-theme="dark"] .seg-btn.active { background: #123a34; color: #aaf3e8; border-color: #55bbaa; -webkit-text-fill-color: #aaf3e8 !important; box-shadow: inset 0 0 0 1px rgba(85,214,194,.22); }
 
@@ -1050,7 +1050,7 @@ section.card > .field-header > .section-guide .section-guide-item + .section-gui
 
 html[data-theme="dark"] section.card > .field-header > .section-guide .section-guide-panel { background: linear-gradient(145deg, #111b1a, #090d10 90%); border-color: #35534c; color: #d5e3de; box-shadow: 0 14px 34px rgba(0,0,0,.78), 0 0 14px rgba(28,145,123,.08); }
 
-html[data-theme="light"] section.card > .field-header > .section-guide .section-guide-panel { background: #fff !important; border-color: #d3e0dc !important; color: #263b35 !important; box-shadow: 0 12px 28px rgba(20,45,38,.16) !important; }
+html[data-theme="light"] section.card > .field-header > .section-guide .section-guide-panel { background: #fff; border-color: #d3e0dc; color: #263b35; box-shadow: 0 12px 28px rgba(20,45,38,.16); }
 
 html[data-theme="dark"] .tg-section-heading .section-guide .section-guide-panel { background: linear-gradient(145deg, #111b1a, #090d10 90%) !important; border-color: #35534c !important; color: #d5e3de !important; }
 
@@ -1116,23 +1116,23 @@ section.card > .field-header > .section-guide .section-guide-item:first-child { 
 
 section.card > .field-header > .section-guide .section-guide-item:last-child { padding-bottom: 0; }
 
-section.card > .field-header > .section-guide .section-guide-item p { max-width: none; font-size: .82rem !important; line-height: 1.55 !important; overflow-wrap: anywhere; }
+section.card > .field-header > .section-guide .section-guide-item p { max-width: none; font-size: .82rem; line-height: 1.55; overflow-wrap: anywhere; }
 
-section.card > .field-header > .section-guide .section-guide-item .helper-note { max-width: none; font-size: .82rem !important; line-height: 1.55 !important; overflow-wrap: anywhere; }
+section.card > .field-header > .section-guide .section-guide-item .helper-note { max-width: none; font-size: .82rem; line-height: 1.55; overflow-wrap: anywhere; }
 
-section.card > .field-header > .section-guide .section-guide-item .field-note { max-width: none; font-size: .82rem !important; line-height: 1.55 !important; overflow-wrap: anywhere; }
+section.card > .field-header > .section-guide .section-guide-item .field-note { max-width: none; font-size: .82rem; line-height: 1.55; overflow-wrap: anywhere; }
 
 .tg-section-heading > div:first-child > .section-guide > summary { display: inline-flex !important; width: max-content; margin: 0 !important; }
 
 .tg-section-heading > div:first-child > .section-guide .section-guide-panel { position: absolute !important; z-index: 120 !important; top: calc(100% + 7px) !important; left: 0 !important; right: 0 !important; width: auto !important; min-width: 0 !important; max-width: none !important; max-height: min(62vh, 520px) !important; overflow: auto !important; box-sizing: border-box !important; padding: 14px 16px; border-radius: 12px; }
 
-.tg-section-heading > div:first-child > .section-guide .section-guide-item { width: 100% !important; max-width: none; box-sizing: border-box !important; font-size: .82rem !important; line-height: 1.55 !important; }
+.tg-section-heading > div:first-child > .section-guide .section-guide-item { width: 100% !important; max-width: none; box-sizing: border-box !important; font-size: .82rem; line-height: 1.55; }
 
-.tg-section-heading > div:first-child > .section-guide .section-guide-item p { width: 100%; max-width: none; box-sizing: border-box; font-size: .82rem !important; line-height: 1.55 !important; }
+.tg-section-heading > div:first-child > .section-guide .section-guide-item p { width: 100%; max-width: none; box-sizing: border-box; font-size: .82rem; line-height: 1.55; }
 
-.tg-section-heading > div:first-child > .section-guide .section-guide-item .helper-note { width: 100% !important; max-width: none; box-sizing: border-box; font-size: .82rem !important; line-height: 1.55 !important; }
+.tg-section-heading > div:first-child > .section-guide .section-guide-item .helper-note { width: 100%; max-width: none; box-sizing: border-box; font-size: .82rem; line-height: 1.55; }
 
-.tg-section-heading > div:first-child > .section-guide .section-guide-item .field-note { width: 100% !important; max-width: none; box-sizing: border-box; font-size: .82rem !important; line-height: 1.55 !important; }
+.tg-section-heading > div:first-child > .section-guide .section-guide-item .field-note { width: 100%; max-width: none; box-sizing: border-box; font-size: .82rem; line-height: 1.55; }
 @media (max-width: 600px){
 
 section.card > .field-header > .section-guide .section-guide-panel { max-height: 65vh; padding: 12px 13px; }
@@ -1526,9 +1526,9 @@ html[data-theme="dark"] .bp-control-label { color: #9cb0ab !important; }
 
 main {   width: min(860px, calc(100% - 24px)); width: min(920px, calc(100% - 28px)); min-width: 0; margin: 0 auto; padding: 12px 0 24px; display: flex; flex-direction: column; align-items: stretch; max-width: 920px; gap: 14px; padding-top: 16px; }
 
-.demographics-card { border-left: 4px solid var(--accent); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 14px; border: 1px solid var(--border) !important; border-left-width: 1px !important; border-radius: 16px !important; padding: 20px 22px !important; background: var(--surface) !important; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02) !important; }
+.demographics-card { border-left: 4px solid var(--accent); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 14px; border: 1px solid var(--border) !important; border-left-width: 1px !important; border-radius: 16px !important; padding: 20px 22px !important; background: var(--surface); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02) !important; }
 
-.clinical-workflow-panel { border-left: 4px solid var(--accent); padding: 20px 22px !important; border: 1px solid var(--border) !important; border-left-width: 1px !important; border-radius: 16px !important; background: var(--surface) !important; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02) !important; }
+.clinical-workflow-panel { border-left: 4px solid var(--accent); padding: 20px 22px !important; border: 1px solid var(--border) !important; border-left-width: 1px !important; border-radius: 16px !important; background: var(--surface); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02) !important; }
 
 .card {   padding: 16px 18px; padding: 20px 22px !important; min-width: 0; background: var(--surface) !important; border: 1px solid var(--border) !important; border-radius: 16px !important; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02) !important; border-left-width: 1px !important; }
 
@@ -1563,7 +1563,7 @@ section.card > .field-header > .field-title { flex: 0 1 auto; min-width: 0 !impo
 
 #patientDemographicsCard > .field-header > .demographics-guide { flex: 0 0 100%; width: 100%; max-width: 100%; margin: 0; }
 
-#patientDemographicsCard > .field-header > .demographics-guide[open] { flex: 0 0 100% !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; }
+#patientDemographicsCard > .field-header > .demographics-guide[open] { flex: 0 0 100%; width: 100%; max-width: 100%; margin: 0; }
 
 #patientDemographicsCard > .field-header > .demographics-guide .section-guide-panel { width: 100%; max-width: 100%; }
 }
