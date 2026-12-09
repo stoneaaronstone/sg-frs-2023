@@ -483,5 +483,6 @@ console.log(JSON.stringify({
   groupedCompatibility: ["clinical guidance wrapper selectors", "dark share-button static contrast assertion"],
   merge: "Exact normalized selectors are emitted once per container context; unique grouped selectors and explicitly tested grouped guidance selectors remain grouped. Declarations use importance then source order; specificity is calculated for cross-selector important-retention checks.",
   importantReduction: before.important - after.important,
+  importantReductionPercent: before.important ? Number(((before.important - after.important) / before.important * 100).toFixed(1)) : 0,
   verification: "Static accessibility contract and full Node test suite are required before styles.css is committed; selector-list assertions are evaluated across normalized merged blocks."
 }, null, 2));
