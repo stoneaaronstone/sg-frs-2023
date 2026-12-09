@@ -17,6 +17,7 @@ const preview194Html = readFileSync(path.join(root, "preview/v1.9.4/index.html")
 const preview194Sw = readFileSync(path.join(root, "preview/v1.9.4/sw.js"), "utf8");
 const preview194Manifest = JSON.parse(readFileSync(path.join(root, "preview/v1.9.4/manifest.json"), "utf8"));
 const sw = readFileSync(path.join(root, "sw.js"), "utf8");
+const uiThemeAndPwa = readFileSync(path.join(root, "src/ui-theme-and-pwa.js"), "utf8");
 const deployWorkflow = readFileSync(path.join(root, ".github/workflows/deploy.yml"), "utf8");
 const manifest = JSON.parse(readFileSync(path.join(root, "manifest.json"), "utf8"));
 const readme = readFileSync(path.join(root, "README.md"), "utf8");
@@ -3740,6 +3741,14 @@ test("theme appearance module loads before the anti-flash bootstrap and is preca
   assert.ok(module.includes("root.ThemeAppearance = Object.freeze"));
   assert.ok(sw.includes('"./src/theme-appearance.js"'));
   assert.ok(sw.indexOf("const STATIC_ASSET_URLS") < sw.indexOf('"./src/theme-appearance.js"', sw.indexOf("const STATIC_ASSET_URLS")));
+});
+
+test("runtime theme observer synchronizes Android status and navigation bar colours", () => {
+  assert.ok(uiThemeAndPwa.includes("new MutationObserver(syncAndroidThemeBars)"));
+  assert.ok(uiThemeAndPwa.includes('attributeFilter: ["data-theme"]'));
+  assert.ok(uiThemeAndPwa.includes("syncAndroidThemeBars();"));
+  assert.ok(uiThemeAndPwa.includes('resolved === "dark" ? "#000000" : "#f1f5f9"'));
+  assert.ok(uiThemeAndPwa.includes('resolved === "dark" ? "#000000" : "#123047"'));
 });
 
 test("theme appearance resolver preserves system, light and dark selection", () => {
