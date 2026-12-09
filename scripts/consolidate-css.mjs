@@ -292,6 +292,9 @@ function protectedImportant(selector, property, context) {
   if (context.some(x => /^@media\s*\(\s*min-width\s*:\s*768px\s*\)/i.test(x)) &&
       s === "#patientDemographicsCard > .field-header > .demographics-guide" &&
       (property === "width" || property === "margin")) return true;
+  if (context.some(x => /^@media\s*\(\s*max-width\s*:\s*767px\s*\)/i.test(x)) &&
+      s.startsWith("#patientDemographicsCard > .field-header > .demographics-guide") &&
+      ["flex", "width", "max-width", "margin"].includes(property)) return true;
   if (context.some(x => /^@media\s*\(\s*max-height\s*:\s*440px\s*\)/i.test(x))) {
     if (s === "header" && property === "position") return true;
     if (s === "header::after" && property === "display") return true;
