@@ -484,5 +484,5 @@ console.log(JSON.stringify({
   merge: "Exact normalized selectors are emitted once per container context; unique grouped selectors and explicitly tested grouped guidance selectors remain grouped. Declarations use importance then source order; specificity is calculated for cross-selector important-retention checks.",
   importantReduction: before.important - after.important,
   importantReductionPercent: before.important ? Number(((before.important - after.important) / before.important * 100).toFixed(1)) : 0,
-  verification: "Static accessibility contract and full Node test suite are required before styles.css is committed; selector-list assertions are evaluated across normalized merged blocks. Desktop demographics guidance width is constrained to its intrinsic trigger size, and mobile guidance is forced onto a separate flex row."
+  verification: "Static accessibility contract and full Node test suite are required before styles.css is committed; selector-list assertions are evaluated across normalized merged blocks. Desktop demographics guidance width is constrained to its intrinsic trigger size, and mobile guidance is forced onto a separate flex row with explicit wrapping on its parent."
 }, null, 2));
