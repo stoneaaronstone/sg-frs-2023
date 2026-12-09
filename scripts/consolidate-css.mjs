@@ -376,22 +376,43 @@ function assertBaseControlContracts(css) {
   const declarationsFor = (selector) => {
     const node = rootRules.find((item) => stripComments(item.prelude).trim() === selector);
     if (!node) throw new Error("Missing base component rule: " + selector);
-    return node.body;
+    return node.body.replace(/\\s+/g, " ");
   };
-  const required = [
-    [".seg-group", /display:\\s*grid/, /gap:\\s*4px/, /padding:\\s*3px/, /width:\\s*100%/, /border:\\s*1px solid var\\(--border\\)/, /border-radius:\\s*12px/, /background:\\s*var\\(--surface-2\\)/, /align-items:\\s*stretch/],
-    [".seg-group.cols-2", /grid-template-columns:\\s*repeat\\(2,\\s*minmax\\(0,\\s*1fr\\)\\)/],
-    [".seg-group.cols-3", /grid-template-columns:\\s*repeat\\(3,\\s*minmax\\(0,\\s*1fr\\)\\)/],
-    [".seg-group .seg-btn", /display:\\s*flex/, /width:\\s*100%/, /min-width:\\s*0/, /align-items:\\s*center/, /justify-content:\\s*center/],
-    [".chk-item", /display:\\s*flex/, /align-items:\\s*flex-start/, /gap:\\s*10px/, /padding:\\s*11px 13px/, /border:\\s*1px solid var\\(--border\\)/, /border-radius:\\s*12px/, /background:\\s*var\\(--surface-2\\)/],
-    ["select", /width:\\s*100%/, /min-height:\\s*46px/, /padding:\\s*10px 12px/, /border:\\s*1px solid var\\(--border\\)/, /border-radius:\\s*11px/, /background:\\s*var\\(--surface-2\\)/, /color:\\s*var\\(--text\\)/, /font-size:\\s*\.92rem/, /font-family:\\s*inherit/],
-    ["input:not([type=\\"checkbox\\"]):not([type=\\"radio\\"]):not([type=\\"range\\"])", /width:\\s*100%/, /min-height:\\s*46px/, /padding:\\s*10px 12px/, /border:\\s*1px solid var\\(--border\\)/, /border-radius:\\s*11px/, /background:\\s*var\\(--surface-2\\)/, /color:\\s*var\\(--text\\)/, /font-size:\\s*\.92rem/, /font-family:\\s*inherit/]
-  ];
-  for (const [selector, ...patterns] of required) {
+  const required = {
+    ".seg-group": [
+      "display: grid;", "gap: 4px;", "padding: 3px;", "width: 100%;",
+      "border: 1px solid var(--border);", "border-radius: 12px;",
+      "background: var(--surface-2);", "align-items: stretch;"
+    ],
+    ".seg-group.cols-2": ["grid-template-columns: repeat(2, minmax(0, 1fr));"],
+    ".seg-group.cols-3": ["grid-template-columns: repeat(3, minmax(0, 1fr));"],
+    ".seg-group .seg-btn": [
+      "display: flex;", "width: 100%;", "min-width: 0;",
+      "align-items: center;", "justify-content: center;"
+    ],
+    ".chk-item": [
+      "display: flex;", "align-items: flex-start;", "gap: 10px;",
+      "padding: 11px 13px;", "border: 1px solid var(--border);",
+      "border-radius: 12px;", "background: var(--surface-2);"
+    ],
+    "select": [
+      "width: 100%;", "min-height: 46px;", "padding: 10px 12px;",
+      "border: 1px solid var(--border);", "border-radius: 11px;",
+      "background: var(--surface-2);", "color: var(--text);",
+      "font-size: .92rem;", "font-family: inherit;"
+    ],
+    'input:not([type="checkbox"]):not([type="radio"]):not([type="range"])': [
+      "width: 100%;", "min-height: 46px;", "padding: 10px 12px;",
+      "border: 1px solid var(--border);", "border-radius: 11px;",
+      "background: var(--surface-2);", "color: var(--text);",
+      "font-size: .92rem;", "font-family: inherit;"
+    ]
+  };
+  for (const [selector, declarations] of Object.entries(required)) {
     const body = declarationsFor(selector);
-    for (const pattern of patterns) {
-      if (!pattern.test(body)) {
-        throw new Error("Base component rule " + selector + " is missing required declaration: " + pattern);
+    for (const declaration of declarations) {
+      if (!body.includes(declaration)) {
+        throw new Error("Base component rule " + selector + " is missing required declaration: " + declaration);
       }
     }
   }
