@@ -47,7 +47,23 @@ async function verifyInstallCardContrast(page, theme) {
     };
   });
 
-  console.log(JSON.stringify({ theme, installActionComputed: colors.action }));
+  const actionRuleDiagnostics = await page.evaluate(() => {
+    const rules = [];
+    const visit = (ruleList) => {
+      for (const rule of ruleList) {
+        if (rule.selectorText && /installActionBtn|install-card.*install-btn/.test(rule.selectorText)) {
+          rules.push({ selector: rule.selectorText, cssText: rule.cssText });
+        }
+        if (rule.cssRules) visit(rule.cssRules);
+      }
+    };
+    for (const sheet of document.styleSheets) {
+      try { visit(sheet.cssRules); } catch (_) {}
+    }
+    const button = document.querySelector("#installActionBtn");
+    return { matchesIdSelector: button?.matches("#installActionBtn"), matchesClassSelector: button?.matches(".install-btn"), rules };
+  });
+  console.log(JSON.stringify({ theme, installActionComputed: colors.action, actionRuleDiagnostics }));
   assertContrast(colors.card.color, colors.card.background, theme + " install card body");
   assertContrast(colors.copy.color, colors.card.background, theme + " install card copy");
   assertContrast(colors.title.color, colors.card.background, theme + " install card title");
