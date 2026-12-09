@@ -1563,3 +1563,101 @@ html[data-theme="dark"] .install-card .install-btn { background: #55bbaa; border
 html[data-theme="dark"] .install-card .install-dismiss { background: #121717; border: 1px solid #394342; color: #dce5e3; }
 
 html[data-theme="dark"] .install-card .install-instructions { border-top-color: #263431; color: #b4bfbe; }
+
+/* Mobile cascade guard — these rules intentionally follow the consolidated
+   base component rules so later source-order declarations cannot undo them. */
+@media (max-width: 767px) {
+  main {
+    width: calc(100% - 20px);
+    gap: 10px;
+    padding: 10px 0 22px;
+  }
+
+  .card,
+  .demographics-card,
+  .clinical-workflow-panel,
+  .rx-card,
+  .risk-input-card {
+    padding: 15px 16px;
+    border-radius: 14px;
+  }
+
+  #patientDemographicsCard.demographics-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+  }
+
+  #patientDemographicsCard > .field-header,
+  #patientDemographicsCard > .demographics-intro,
+  #patientDemographicsCard > .helper-note,
+  #patientDemographicsCard > .section-guide {
+    grid-column: 1 / -1;
+  }
+
+  #patientDemographicsCard > div:not(.field-header) {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    justify-content: flex-start;
+  }
+
+  .seg-group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    align-items: stretch;
+    padding: 3px;
+    gap: 4px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-2);
+  }
+
+  .seg-group.cols-2,
+  #sexGroup {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .seg-group.cols-3,
+  #ethnicityGroup {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .seg-group .seg-btn {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    height: auto;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.25;
+    padding: 8px 10px;
+    border-radius: 9px;
+    font-size: 0.84rem;
+    font-weight: 650;
+  }
+
+  #screeningCard .screen-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1279px) {
+  #screeningCard .screen-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1280px) {
+  #screeningCard .screen-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
