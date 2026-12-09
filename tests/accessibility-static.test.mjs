@@ -180,9 +180,9 @@ test("light-theme install action button retains an opaque contrast-safe accent s
 });
 
 test("consolidated stylesheet preserves comment boundaries and root theme tokens", () => {
-  assert.equal((stylesheet.match(/\\/\\*/g) || []).length, (stylesheet.match(/\\*\\//g) || []).length,
+  assert.equal((stylesheet.match(/\/\*/g) || []).length, (stylesheet.match(/\*\//g) || []).length,
     "CSS comment openers and closers must remain balanced");
-  assert.match(stylesheet, /:root\\s*\\{[^}]*--accent:\\s*#0f766e/);
+  assert.match(stylesheet, /:root\s*\{[^}]*--accent:\s*#0f766e/);
 });
 
 test("install action button has an explicit high-contrast light-theme color contract", () => {
