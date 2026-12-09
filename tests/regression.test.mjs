@@ -3806,7 +3806,7 @@ test("v1.9 preview uses treatment-aware LDL-first FH routing", () => {
 
 
 test("workflow jump navigation accounts for the live sticky-header height", () => {
-  assert.ok(stylesheet.includes("html{ scroll-padding-top: var(--sticky-header-offset, 220px); }"));
+  assert.match(stylesheet, /html\s*\{\s*scroll-padding-top:\s*var\(--sticky-header-offset,\s*220px\);\s*\}/);
   assert.match(inlineScript, /const syncStickyHeaderOffset = \(\) => \{[\s\S]*?getBoundingClientRect\(\)\.height[\s\S]*?setProperty\("--sticky-header-offset"/);
   assert.match(inlineScript, /new ResizeObserver\(syncStickyHeaderOffset\)\.observe\(stickyHeader\)/);
   assert.match(inlineScript, /window\.addEventListener\("resize", syncStickyHeaderOffset/);
@@ -5276,7 +5276,7 @@ test("clinical UI refinement preserves touch targets, responsive workflow naviga
   assert.doesNotMatch(stylesheet, /\.workflow-nav \{\\n/);
   assert.match(stylesheet, /#patientDemographicsCard\s*\{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)[^}]*align-items:\s*stretch/s);
   assert.match(stylesheet, /#patientDemographicsCard > div:not\(\.field-header\)\s*\{[^}]*justify-content:\s*space-between/s);
-  assert.match(stylesheet, /#patientDemographicsCard \.mini-lbl\s*\{[^}]*background:\s*transparent !important/s);
+  assert.match(stylesheet, /#patientDemographicsCard > div:not\(\.field-header\) > \.mini-lbl\s*\{[^}]*background:\s*transparent !important/s);
 
   assert.match(stylesheet, /--accent:\s*#0f766e/);
   assert.match(stylesheet, /--accent:\s*#68cbbb/);
