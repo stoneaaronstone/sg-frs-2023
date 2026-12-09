@@ -232,6 +232,7 @@
     window.addEventListener("online", checkForSwUpdate);
 
     navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(async (registration) => {
+      swRegistration = registration;
       try { await navigator.serviceWorker.ready; } catch (_) {}
       if (navigator.serviceWorker.controller) {
         requestSwStatus();
