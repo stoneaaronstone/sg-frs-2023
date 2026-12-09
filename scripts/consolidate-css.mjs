@@ -311,7 +311,7 @@ function transformContext(input, context = []) {
     }
     const prelude = stripComments(node.prelude).trim();
     if (grouping(prelude)) {
-      const nested = transformContext(node.body, context.concat(prelude));
+      const nested = transformContext(node.body, context.concat(prelude)).trimEnd();
       fixed.push({
         order: node.index,
         text: node.leading + node.prelude + "{\n" + nested + "\n}"
