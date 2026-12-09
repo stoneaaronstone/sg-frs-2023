@@ -1108,8 +1108,6 @@ html[data-theme="dark"] .section-banner{ color: #72d6c5; }
 
 .field-header{ margin-bottom: 10px; gap: 8px; }
 .field-title{ color: var(--primary); font-size: .98rem; font-weight: 800; }
-.mini-lbl,
-
 .pt-pill{
   border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
   background: var(--accent-soft);

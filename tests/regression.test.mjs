@@ -17,6 +17,7 @@ const preview194Html = readFileSync(path.join(root, "preview/v1.9.4/index.html")
 const preview194Sw = readFileSync(path.join(root, "preview/v1.9.4/sw.js"), "utf8");
 const preview194Manifest = JSON.parse(readFileSync(path.join(root, "preview/v1.9.4/manifest.json"), "utf8"));
 const sw = readFileSync(path.join(root, "sw.js"), "utf8");
+const uiThemeAndPwa = readFileSync(path.join(root, "src/ui-theme-and-pwa.js"), "utf8");
 const deployWorkflow = readFileSync(path.join(root, ".github/workflows/deploy.yml"), "utf8");
 const manifest = JSON.parse(readFileSync(path.join(root, "manifest.json"), "utf8"));
 const readme = readFileSync(path.join(root, "README.md"), "utf8");
@@ -589,7 +590,7 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('sg-frs-2023-v111'));
+  assert.ok(sw.includes('sg-frs-2023-v112'));
   assert.ok(sw.includes('"./index.html"') && sw.includes('"./src/sg-frs-calculator.js"'));
   for (const asset of ["./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/triglyceride-decision-router.js", "./src/statin-renal-dose-selector.js", "./src/crcl-state-transitions.js", "./src/treatment-proposal-state.js", "./src/fh-assessment-state.js", "./src/dialysis-ckd-state.js", "./src/fh-disclosure-state.js", "./src/lipid-pathway-resolver.js", "./src/theme-appearance.js", "./src/clinical-number-formatting.js", "./src/clinical-summary.js"]) {
     assert.ok(sw.includes(`"${asset}"`), `${asset} must be precached`);
@@ -1527,7 +1528,7 @@ test("DM risk-factor selection owns only the DM exclusion it automatically adds"
   assert.ok(inlineScript.includes('dmRiskPreviousFhDmValue = ""'));
   assert.equal(sw.split("./src/dm-risk-factor-state.js").length - 1, 3,
     "DM transition module must be in app-shell precache, cache-first allowlist and required assets");
-  assert.match(sw, /sg-frs-2023-v111/);
+  assert.match(sw, /sg-frs-2023-v112/);
 });
 
 test("dialysis status is treated as CKD for pathway routing and FH/DM risk assessment", () => {
@@ -1646,7 +1647,7 @@ test("published v2.0.0 release metadata, manifest assets and documentation are a
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v2.0.0'));
   assert.ok(/Service worker version: \d+/.test(sw));
-  assert.ok(sw.includes('sg-frs-2023-v111'));
+  assert.ok(sw.includes('sg-frs-2023-v112'));
   assert.equal(manifest.version, "2.0.0");
   assert.equal(manifest.orientation, "any");
   assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=2.0.0" && icon.type === "image/png" && icon.purpose === "any"));
@@ -3740,6 +3741,14 @@ test("theme appearance module loads before the anti-flash bootstrap and is preca
   assert.ok(module.includes("root.ThemeAppearance = Object.freeze"));
   assert.ok(sw.includes('"./src/theme-appearance.js"'));
   assert.ok(sw.indexOf("const STATIC_ASSET_URLS") < sw.indexOf('"./src/theme-appearance.js"', sw.indexOf("const STATIC_ASSET_URLS")));
+});
+
+test("runtime theme observer synchronizes Android status and navigation bar colours", () => {
+  assert.ok(uiThemeAndPwa.includes("new MutationObserver(syncAndroidThemeBars)"));
+  assert.ok(uiThemeAndPwa.includes('attributeFilter: ["data-theme"]'));
+  assert.ok(uiThemeAndPwa.includes("syncAndroidThemeBars();"));
+  assert.ok(uiThemeAndPwa.includes('resolved === "dark" ? "#000000" : "#f1f5f9"'));
+  assert.ok(uiThemeAndPwa.includes('resolved === "dark" ? "#000000" : "#123047"'));
 });
 
 test("theme appearance resolver preserves system, light and dark selection", () => {

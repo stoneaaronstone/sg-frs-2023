@@ -430,3 +430,75 @@
   calculateCockcroftGault();
   render();
   updateLdlWorkflowDisclosure();
+
+
+  // Keep Android/browser chrome in sync with the selected app theme, including
+  // theme changes initiated outside this file (e.g. the early bootstrap).
+  function syncAndroidThemeBars() {
+    const resolved = document.documentElement.dataset.theme;
+    document.documentElement.style.backgroundColor = resolved === "dark" ? "#000000" : "#f1f5f9";
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.setAttribute("content", resolved === "dark" ? "#000000" : "#123047");
+  }
+
+  syncAndroidThemeBars();
+  if (typeof MutationObserver === "function") {
+    const themeObserver = new MutationObserver(syncAndroidThemeBars);
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"]
+    });
+  }
+
+  // Keep the browser chrome in sync with the selected app theme.
+  (function bindThemeToggle() {
+    const button = document.getElementById("themeToggleBtn");
+    if (!button) return;
+
+    const themeLabels = {
+      system: { text: "◐ Auto", label: "System", title: "Colour theme: System (tap to change)" },
+      light: { text: "☀ Light", label: "Light", title: "Colour theme: Light (tap to change)" },
+      dark: { text: "☾ Dark", label: "Dark", title: "Colour theme: Dark (tap to change)" }
+    };
+    const modes = ["system", "light", "dark"];
+    let preference = document.documentElement.dataset.themeMode || "system";
+    if (!modes.includes(preference)) preference = "system";
+
+    function applyTheme(nextPreference) {
+      preference = modes.includes(nextPreference) ? nextPreference : "system";
+      const systemDark = Boolean(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      const resolved = window.ThemeAppearance.resolveThemeAppearance(preference, systemDark);
+      document.documentElement.dataset.themeMode = preference;
+      document.documentElement.dataset.theme = resolved;
+
+      const label = themeLabels[preference];
+      button.textContent = label.text;
+      button.setAttribute("aria-label", `Colour theme: ${label.label}. Activate to switch to the next theme.`);
+      button.title = label.title;
+      try { localStorage.setItem("sgfrs_theme_preference", preference); } catch (_) {}
+    }
+
+    button.addEventListener("click", () => {
+      const currentIndex = modes.indexOf(preference);
+      applyTheme(modes[(currentIndex + 1) % modes.length]);
+    });
+
+    if (window.matchMedia) {
+      const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
+      const handleSystemChange = () => {
+        if (preference === "system") applyTheme("system");
+      };
+      if (typeof colorScheme.addEventListener === "function") {
+        colorScheme.addEventListener("change", handleSystemChange);
+      } else if (typeof colorScheme.addListener === "function") {
+        colorScheme.addListener(handleSystemChange);
+      }
+    }
+
+    const initialTheme = document.documentElement.dataset.theme;
+    const initialMode = document.documentElement.dataset.themeMode || "system";
+    applyTheme(initialMode);
+    if (initialTheme && initialTheme !== document.documentElement.dataset.theme) {
+      document.documentElement.dataset.theme = initialTheme;
+    }
+  })();
