@@ -336,7 +336,12 @@ function transformContext(input, context = []) {
       continue;
     }
 
-    const selectors = splitTopLevel(prelude, ",").map(s => stripComments(s).trim()).filter(s => s && !orphan(s));
+    const staticGroupedContract =
+      (prelude.includes("section.card > .field-header > .section-guide") && prelude.includes(".tg-section-heading .section-guide")) ||
+      (prelude.includes("section.card > .field-header > .section-guide > summary") && prelude.includes(".tg-section-heading .section-guide > summary"));
+    const selectors = staticGroupedContract
+      ? [prelude]
+      : splitTopLevel(prelude, ",").map(s => stripComments(s).trim()).filter(s => s && !orphan(s));
     const decls = splitDeclarations(node.body);
     for (const selector of new Set(selectors)) {
       if (!selectorGroups.has(selector)) {
