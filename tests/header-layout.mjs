@@ -94,6 +94,10 @@ try {
             width: Math.round(r.width * 10) / 10,
             position: getComputedStyle(element).position,
             display: getComputedStyle(element).display,
+            flex: getComputedStyle(element).flex,
+            flexBasis: getComputedStyle(element).flexBasis,
+            marginLeft: getComputedStyle(element).marginLeft,
+            parentFlexWrap: getComputedStyle(element.parentElement).flexWrap,
             ancestors: (() => {
               const chain = [];
               let parent = element.parentElement;
