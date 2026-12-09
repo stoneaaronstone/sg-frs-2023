@@ -47,6 +47,13 @@ async function verifyInstallCardContrast(page, theme) {
     };
   });
 
+  const rootAccent = await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()
+  );
+  assert.equal(rootAccent, theme === "AMOLED dark" ? "#68cbbb" : "#0f766e", theme + " root accent token must resolve");
+  assert.notEqual(colors.action.background, "rgba(0, 0, 0, 0)",
+    theme + " install action button must have an opaque background");
+
   assertContrast(colors.card.color, colors.card.background, theme + " install card body");
   assertContrast(colors.copy.color, colors.card.background, theme + " install card copy");
   assertContrast(colors.title.color, colors.card.background, theme + " install card title");
@@ -207,6 +214,8 @@ try {
   });
   await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
   await verifySectionGuideCloseContrast(page, "light");
+  // Move the pointer off controls so transient hover states do not make axe results order-dependent.
+  await page.mouse.move(0, 0);
   await scan(page, "light theme expanded guidance close controls");
 
   await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });

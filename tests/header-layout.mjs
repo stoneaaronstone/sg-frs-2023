@@ -82,7 +82,45 @@ try {
         themeAfterContent: getComputedStyle(header.querySelector(".theme-toggle-btn"), "::after").content,
         actionsWidth: rect(actions).width,
         documentWidth: document.documentElement.scrollWidth,
-        clientWidth: document.documentElement.clientWidth
+        clientWidth: document.documentElement.clientWidth,
+        overflowElements: Array.from(document.querySelectorAll("body *")).map(element => {
+          const r = element.getBoundingClientRect();
+          return {
+            tag: element.tagName.toLowerCase(),
+            id: element.id,
+            className: typeof element.className === "string" ? element.className : "",
+            left: Math.round(r.left * 10) / 10,
+            right: Math.round(r.right * 10) / 10,
+            width: Math.round(r.width * 10) / 10,
+            position: getComputedStyle(element).position,
+            display: getComputedStyle(element).display,
+            flex: getComputedStyle(element).flex,
+            flexBasis: getComputedStyle(element).flexBasis,
+            marginLeft: getComputedStyle(element).marginLeft,
+            parentFlexWrap: getComputedStyle(element.parentElement).flexWrap,
+            ancestors: (() => {
+              const chain = [];
+              let parent = element.parentElement;
+              for (let depth = 0; parent && depth < 5; depth++, parent = parent.parentElement) {
+                const box = parent.getBoundingClientRect();
+                const style = getComputedStyle(parent);
+                chain.push({
+                  tag: parent.tagName.toLowerCase(),
+                  id: parent.id,
+                  className: typeof parent.className === "string" ? parent.className : "",
+                  left: Math.round(box.left * 10) / 10,
+                  right: Math.round(box.right * 10) / 10,
+                  width: Math.round(box.width * 10) / 10,
+                  minWidth: style.minWidth,
+                  widthStyle: style.width,
+                  display: style.display,
+                  gridColumn: style.gridColumn
+                });
+              }
+              return chain;
+            })()
+          };
+        }).filter(element => element.display !== "none" && (element.left < -1 || element.right > document.documentElement.clientWidth + 1)).slice(0, 20)
       };
     });
 
@@ -119,7 +157,12 @@ try {
       if (metrics.actionsFlexWrap !== "nowrap") issues.push("tablet/desktop action row must not wrap");
     }
 
-    const result = { case: item.label, viewport: metrics.viewport, issues };
+    const result = {
+      case: item.label,
+      viewport: metrics.viewport,
+      issues,
+      ...(issues.includes("page has horizontal overflow") ? { overflowElements: metrics.overflowElements } : {})
+    };
     console.log(JSON.stringify(result));
     if (issues.length) failures.push(result);
   }

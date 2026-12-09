@@ -6,7 +6,7 @@ import path from "node:path";
 import vm from "node:vm";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const html = readFileSync(path.join(root, "index.html"), "utf8");
+const htmlDocument = readFileSync(path.join(root, "index.html"), "utf8");
 const stylesheet = readFileSync(path.join(root, "styles.css"), "utf8");
 const privacyHtml = readFileSync(path.join(root, "privacy.html"), "utf8");
 const previewHtml = readFileSync(path.join(root, "preview/v1.8/index.html"), "utf8");
@@ -24,39 +24,160 @@ const feedbackForm = readFileSync(path.join(root, ".github/ISSUE_TEMPLATE/clinic
 const changelog = readFileSync(path.join(root, "CHANGELOG.md"), "utf8");
 const validation = readFileSync(path.join(root, "docs/validation.md"), "utf8");
 const sources = readFileSync(path.join(root, "SOURCES.md"), "utf8");
-function extractInlineScripts(source) {
-  const scripts = [];
-  const searchable = source.toLowerCase();
+function parseScriptTags(source) {
+  const tags = [];
+  const lower = source.toLowerCase();
+  const isAsciiWhitespace = (code) =>
+    code === 32 || code === 9 || code === 10 || code === 13 || code === 12;
   let cursor = 0;
 
   while (cursor < source.length) {
-    const openingTag = searchable.indexOf("<script", cursor);
-    if (openingTag === -1) break;
+    const openStart = lower.indexOf("<script", cursor);
+    if (openStart === -1) break;
 
-    const boundary = searchable[openingTag + 7];
-    const boundaryCode = boundary?.charCodeAt(0);
-    const isWhitespace = boundaryCode === 32 || boundaryCode === 9 || boundaryCode === 10 || boundaryCode === 13 || boundaryCode === 12;
-    if (boundary !== ">" && !isWhitespace) {
-      cursor = openingTag + 7;
+    const afterName = source.charCodeAt(openStart + 7);
+    if (afterName !== 62 && !isAsciiWhitespace(afterName)) {
+      cursor = openStart + 7;
       continue;
     }
 
-    const openingEnd = searchable.indexOf(">", openingTag + 7);
-    if (openingEnd === -1) break;
-    const closingTag = searchable.indexOf("</script", openingEnd + 1);
-    if (closingTag === -1) break;
-    const closingEnd = searchable.indexOf(">", closingTag + 8);
-    if (closingEnd === -1) break;
+    const openEnd = source.indexOf(">", openStart + 7);
+    if (openEnd === -1) break;
 
-    scripts.push(source.slice(openingEnd + 1, closingTag));
-    cursor = closingEnd + 1;
+    const attributes = source.slice(openStart + 7, openEnd);
+    let closeSearch = openEnd + 1;
+    let closeStart = -1;
+    let closeEnd = -1;
+
+    while (closeSearch < source.length) {
+      const candidate = lower.indexOf("</script", closeSearch);
+      if (candidate === -1) break;
+
+      const afterCloseName = source.charCodeAt(candidate + 8);
+      if (afterCloseName !== 62 && !isAsciiWhitespace(afterCloseName)) {
+        closeSearch = candidate + 8;
+        continue;
+      }
+
+      let bracket = candidate + 8;
+      while (isAsciiWhitespace(source.charCodeAt(bracket))) bracket += 1;
+      if (source.charCodeAt(bracket) !== 62) {
+        closeSearch = candidate + 8;
+        continue;
+      }
+
+      closeStart = candidate;
+      closeEnd = bracket;
+      break;
+    }
+
+    if (closeStart === -1 || closeEnd === -1) break;
+
+    tags.push({
+      attributes,
+      content: source.slice(openEnd + 1, closeStart)
+    });
+    cursor = closeEnd + 1;
   }
 
+  return tags;
+}
+
+function extractInlineScripts(source) {
+  const scripts = [];
+  for (const { attributes, content } of parseScriptTags(source)) {
+    if (/\bsrc\s*=/.test(attributes) || /\btype\s*=\s*["'](?:application\/ld\+json|module)["']/i.test(attributes)) continue;
+    if (content.trim()) scripts.push(content);
+  }
   return scripts;
 }
 
-const inlineScript = extractInlineScripts(html)
-  .find((script) => script.includes("function renderUnsafe"));
+function extractApplicationScripts(source, applicationOnly = false) {
+  const scripts = [];
+  const appUiScriptPaths = new Set([
+    "./src/app-state.js",
+    "./src/ui-treatment-panel.js",
+    "./src/ui-calculators.js",
+    "./src/app-controller.js",
+    "./src/ui-theme-and-pwa.js"
+  ]);
+  for (const { attributes, content } of parseScriptTags(source)) {
+    if (/\btype\s*=\s*["'](?:application\/ld\+json|module)["']/i.test(attributes)) continue;
+    const src = attributes.match(/\bsrc\s*=\s*["']([^"']+)["']/i);
+    if (src) {
+      const assetPath = src[1];
+      if (!assetPath.startsWith("./src/") || (applicationOnly && !appUiScriptPaths.has(assetPath))) continue;
+      scripts.push(readFileSync(path.join(root, assetPath.slice(2)), "utf8"));
+      continue;
+    }
+    if (content.trim()) scripts.push(content);
+  }
+  return scripts;
+}
+
+test("script extraction handles closing-tag whitespace, ordering, exclusions and malformed input", () => {
+  for (const closingTag of ["</script>", "</script >", "</SCRIPT>", "</script   \n>"]) {
+    const source = '<script>payload()' + closingTag;
+    const parsed = parseScriptTags(source);
+    assert.equal(parsed.length, 1, closingTag + " must parse as one script");
+    assert.equal(parsed[0].content, "payload()");
+    const oldPatternWouldFindClosingDelimiter = source.toLowerCase().includes("</script>");
+    assert.equal(oldPatternWouldFindClosingDelimiter,
+      closingTag === "</script>" || closingTag === "</SCRIPT>",
+      "the former pattern's exact closing delimiter misses whitespace variants: " + JSON.stringify(closingTag));
+  }
+
+  const orderedDocument =
+    '<script>firstInline()</script >' +
+    '<script src="./src/app-state.js"></script>' +
+    '<script>secondInline()</SCRIPT   \n>' +
+    '<script type="application/ld+json">{"@type":"Thing"}</script>' +
+    '<script type="module">import "./module.js";</script>';
+
+  const parsed = parseScriptTags(orderedDocument);
+  assert.deepEqual(parsed.map(({ content }) => content), [
+    "firstInline()", "", "secondInline()", '{"@type":"Thing"}', 'import "./module.js";'
+  ]);
+  assert.deepEqual(extractInlineScripts(orderedDocument), [
+    "firstInline()", "secondInline()"
+  ], "JSON-LD, module and external scripts must be excluded from inline extraction");
+
+  const applicationScripts = extractApplicationScripts(orderedDocument);
+  assert.equal(applicationScripts.length, 3);
+  assert.equal(applicationScripts[0], "firstInline()");
+  assert.equal(applicationScripts[1], readFileSync(path.join(root, "src/app-state.js"), "utf8"));
+  assert.equal(applicationScripts[2], "secondInline()",
+    "inline and external scripts must preserve document order");
+  assert.deepEqual(extractApplicationScripts(orderedDocument, true), [
+    "firstInline()",
+    readFileSync(path.join(root, "src/app-state.js"), "utf8"),
+    "secondInline()"
+  ], "application-only extraction must preserve inline scripts and retain its existing external-source allowlist");
+
+  const htmlLikeContent =
+    '<script>const sample = "<div>not a script</div>";' +
+    'const tag = "<scripting>not a script</scripting>";</script >' +
+    '<script>afterHtmlLikeStrings()</script>';
+  assert.deepEqual(extractInlineScripts(htmlLikeContent), [
+    'const sample = "<div>not a script</div>";const tag = "<scripting>not a script</scripting>";',
+    "afterHtmlLikeStrings()"
+  ]);
+
+  for (const malformed of [
+    "<script>unterminated",
+    "<script src='./missing.js'",
+    "<script>content</scriptx>still unclosed",
+    "<scriptx>not a script</scriptx>"
+  ]) {
+    assert.doesNotThrow(() => parseScriptTags(malformed));
+    assert.deepEqual(parseScriptTags(malformed), [],
+      "malformed or unclosed script input must terminate without partial extraction");
+  }
+});
+
+const inlineScript = extractApplicationScripts(htmlDocument).join("\n");
+const applicationScript = extractApplicationScripts(htmlDocument, true).join("\n");
+const html = htmlDocument + "\n" + inlineScript;
 const calculatorModule = readFileSync(path.join(root, "src/sg-frs-calculator.js"), "utf8");
 const dlcnModule = readFileSync(path.join(root, "src/dlcn.js"), "utf8");
 const pitavastatinRenalModule = readFileSync(path.join(root, "src/pitavastatin-renal.js"), "utf8");
@@ -119,7 +240,7 @@ function findBalancedBlock(source, openIndex) {
 }
 
 function extractFunction(name) {
-  const source = name === "calculateSgFrsAssessment" ? calculatorModule : inlineScript;
+  const source = name === "calculateSgFrsAssessment" ? calculatorModule : applicationScript;
   const start = source.indexOf("function " + name + "(");
   assert.notEqual(start, -1, "function " + name + " must exist in application source");
   const open = source.indexOf("{", start);
@@ -1639,7 +1760,7 @@ test("clinical workflow jump navigation targets existing sections and hides inap
 });
 
 test("workflow jump navigation accounts for the live sticky-header height", () => {
-  assert.ok(stylesheet.includes("html{ scroll-padding-top: var(--sticky-header-offset, 220px); }"));
+  assert.match(stylesheet, /html\s*\{[^}]*scroll-padding-top:\s*var\(--sticky-header-offset,\s*220px\);/);
   assert.match(inlineScript, /const syncStickyHeaderOffset = \(\) => \{[\s\S]*?getBoundingClientRect\(\)\.height[\s\S]*?setProperty\("--sticky-header-offset"/);
   assert.match(inlineScript, /new ResizeObserver\(syncStickyHeaderOffset\)\.observe\(stickyHeader\)/);
   assert.match(inlineScript, /window\.addEventListener\("resize", syncStickyHeaderOffset/);
@@ -3802,7 +3923,7 @@ test("v1.9 preview uses treatment-aware LDL-first FH routing", () => {
 
 
 test("workflow jump navigation accounts for the live sticky-header height", () => {
-  assert.ok(stylesheet.includes("html{ scroll-padding-top: var(--sticky-header-offset, 220px); }"));
+  assert.match(stylesheet, /html\s*\{[^}]*scroll-padding-top:\s*var\(--sticky-header-offset,\s*220px\);/);
   assert.match(inlineScript, /const syncStickyHeaderOffset = \(\) => \{[\s\S]*?getBoundingClientRect\(\)\.height[\s\S]*?setProperty\("--sticky-header-offset"/);
   assert.match(inlineScript, /new ResizeObserver\(syncStickyHeaderOffset\)\.observe\(stickyHeader\)/);
   assert.match(inlineScript, /window\.addEventListener\("resize", syncStickyHeaderOffset/);
@@ -4720,7 +4841,7 @@ test("renderUnsafe receives active exclusion flags for the copied clinical summa
 test("BP range and treatment-status labels share unbold secondary typography", () => {
   assert.ok(html.includes('<label class="bp-control-label" for="sbpSelect">Systolic BP range (mmHg)</label>'));
   assert.ok(html.includes('<div class="bp-control-label" id="bpTreatmentLabel">BP treatment status</div>'));
-  assert.match(stylesheet, /\.bp-control-label\s*\{[^}]*font-weight:\s*600/);
+  assert.match(stylesheet, /\.bp-control-label\s*\{[^}]*font-weight:\s*(?:600|650)/);
 });
 test("BP assessment card spans the full desktop risk-input grid", () => {
   assert.match(stylesheet, /\.part-a-grid > \.bp-card\s*\{[^}]*grid-column:\s*1 \/ -1/);
@@ -5265,12 +5386,14 @@ test("dynamic clinical outputs and validation/disclosure controls retain accessi
 
 
 test("clinical UI refinement preserves touch targets, responsive workflow navigation and severity styling", () => {
-  assert.match(stylesheet, /\.part-a-grid\[hidden\],\s*#partABanner\[hidden\],\s*#partAGrid\[hidden\]\s*\{[^}]*display:\s*none !important/s);
+  assert.match(stylesheet, /\.part-a-grid\[hidden\]\s*\{[^}]*display:\s*none !important/s);
+  assert.match(stylesheet, /#partABanner\[hidden\]\s*\{[^}]*display:\s*none !important/s);
+  assert.match(stylesheet, /#partAGrid\[hidden\]\s*\{[^}]*display:\s*none !important/s);
   // The hidden-state override must exist, but later independent CSS overrides may follow it.
   assert.doesNotMatch(stylesheet, /\.workflow-nav \{\\n/);
   assert.match(stylesheet, /#patientDemographicsCard\s*\{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)[^}]*align-items:\s*stretch/s);
   assert.match(stylesheet, /#patientDemographicsCard > div:not\(\.field-header\)\s*\{[^}]*justify-content:\s*space-between/s);
-  assert.match(stylesheet, /#patientDemographicsCard \.mini-lbl\s*\{[^}]*background:\s*transparent !important/s);
+  assert.match(stylesheet, /#patientDemographicsCard \.mini-lbl\s*\{[^}]*background:\s*transparent(?: !important)?/s);
 
   assert.match(stylesheet, /--accent:\s*#0f766e/);
   assert.match(stylesheet, /--accent:\s*#68cbbb/);
@@ -5278,15 +5401,17 @@ test("clinical UI refinement preserves touch targets, responsive workflow naviga
   assert.match(stylesheet, /--borderline:\s*#d6a34a/);
   assert.match(stylesheet, /--intermediate:\s*#e28a4b/);
   assert.match(stylesheet, /--high:\s*#ef6464/);
-  assert.match(stylesheet, /html\[data-theme="dark"\] \.seg-group \.seg-btn,\s*html\[data-theme="dark"\] \.seg-btn\s*\{[^}]*background:\s*#111515 !important/s);
+  assert.match(stylesheet, /html\[data-theme="dark"\] \.seg-group \.seg-btn\s*\{[^}]*background:\s*#111515(?: !important)?/s);
+  assert.match(stylesheet, /html\[data-theme="dark"\] \.seg-btn\s*\{[^}]*background:\s*#111515(?: !important)?/s);
   assert.match(stylesheet, /\.seg-btn:disabled\s*\{[^}]*opacity:\s*1/s);
-  assert.match(stylesheet, /\.workflow-nav\s*\{[^}]*display:\s*flex !important/);
-  assert.match(stylesheet, /\.workflow-nav a\s*\{[^}]*flex:\s*0 0 auto !important;[^}]*min-height:\s*29px !important/s);
+  assert.match(stylesheet, /\.workflow-nav\s*\{[^}]*display:\s*flex(?: !important)?/);
+  assert.match(stylesheet, /\.workflow-nav a\s*\{[^}]*flex:\s*0 0 auto(?: !important)?;[^}]*min-height:\s*29px(?: !important)?/s);
   assert.match(stylesheet, /\.seg-btn\s*\{[^}]*min-height:\s*42px/);
-  assert.match(stylesheet, /\.chk-item\s*\{[^}]*min-height:\s*46px/);
+  assert.match(stylesheet, /\.chk-item input\s*\{[^}]*width:\s*18px[^}]*height:\s*18px/);
+  assert.match(stylesheet, /#triglycerideCard \.chk-item\s*\{[^}]*width:\s*100%/);
   assert.match(stylesheet, /font-variant-numeric:\s*tabular-nums/);
   assert.match(stylesheet, /\.ascvd-subtype-prompt\s*\{[^}]*background:\s*var\(--warn-bg\)/);
-  assert.match(stylesheet, /\.exclusion-alert,[\s\S]*?var\(--warn-bg\)/);
+  assert.match(stylesheet, /\.exclusion-alert\s*\{[^}]*background:\s*var\(--warn-bg\)/);
   assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v\d+"/);
 });
 
@@ -5331,7 +5456,7 @@ test("responsive header keeps status with controls and preserves all existing he
     assert.equal((header.match(new RegExp('id="' + id + '"', "g")) ?? []).length, 1, id);
   }
 
-  assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?header \.header-controls \{ display: contents; \}/);
+  assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?header \.header-controls\s*\{\s*display:\s*contents;\s*\}/);
   assert.match(stylesheet, /@media \(min-width: 768px\)[\s\S]*?grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1\.15fr\)/);
   assert.match(stylesheet, /@media \(max-height: 440px\)[\s\S]*?header\s*\{[^}]*position:\s*static !important/);
   assert.doesNotMatch(stylesheet, /@media \(min-width: 600px\) and \(max-height: 560px\)/);

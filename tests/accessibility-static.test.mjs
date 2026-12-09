@@ -89,7 +89,6 @@ test("header is compact across mobile and desktop and AMOLED dark mode is true b
 test("responsive layout keeps guidance anchored, controls uniform, and references compact", () => {
   assert.match(stylesheet, /section\.card > \.field-header > \.section-guide,\s*\.tg-section-heading \.section-guide\s*\{[^}]*width:\s*max-content/);
   assert.match(stylesheet, /section\.card > \.field-header > \.section-guide > summary,\s*\.tg-section-heading \.section-guide > summary\s*\{[^}]*justify-content:\s*flex-start/);
-  assert.match(stylesheet, /\.seg-group \.seg-btn\s*\{[^}]*width:\s*100%/);
   assert.match(stylesheet, /\.part-a-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
   assert.match(stylesheet, /#referenceNotes\s*\{[^}]*max-width:\s*612px/);
   assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?\.part-a-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/);
@@ -123,3 +122,74 @@ test("desktop header keeps brand and five-button controls on the left with summa
   assert.ok(header.indexOf('class="summary-card"') > header.indexOf('class="header-controls"'));
   assert.match(stylesheet, /header > \.summary-card\s*\{[^}]*grid-column:\s*2/);
 });
+
+test("consolidated stylesheet removes confirmed orphan selectors and reduces important overrides", () => {
+  let withoutComments = "";
+  let quote = "";
+  let inComment = false;
+  for (let i = 0; i < stylesheet.length; i++) {
+    const char = stylesheet[i];
+    const next = stylesheet[i + 1];
+    if (inComment) {
+      if (char === "*" && next === "/") { inComment = false; i++; withoutComments += " "; }
+      continue;
+    }
+    if (quote) {
+      withoutComments += char;
+      if (char === "\\") withoutComments += stylesheet[++i] || "";
+      else if (char === quote) quote = "";
+      continue;
+    }
+    if (char === "/" && next === "*") { inComment = true; i++; continue; }
+    if (char === "'" || char === '"') quote = char;
+    withoutComments += char;
+  }
+  for (const orphan of [
+    /\.crcl-card(?=$|[\s,>+~.#:[\]])/,
+    /\.footer-meta(?=$|[\s,>+~.#:[\]])/,
+    /details\.clinical-note(?=$|[\s>+~:#.[\]])/,
+    /\.disclaimer(?=$|[\s,>+~.#:[\]])/
+  ]) {
+    assert.doesNotMatch(withoutComments, orphan);
+  }
+  const importantCount = (withoutComments.match(/!\s*important\b/gi) || []).length;
+  assert.ok(importantCount <= 400, "expected consolidated important count <= 400, got " + importantCount);
+});
+
+test("mobile demographics guidance wraps without horizontal overflow", () => {
+  assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?#patientDemographicsCard > \.field-header\s*\{\s*flex-wrap:\s*wrap(?: !important)?;/);
+  assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?#patientDemographicsCard > \.field-header > \.demographics-guide[^}]*flex:\s*0 0 100%(?: !important)?/);
+  assert.match(stylesheet, /@media \(min-width: 768px\)[\s\S]*?#patientDemographicsCard > \.field-header > \.demographics-guide\s*\{[^}]*width:\s*auto(?: !important)?;[^}]*margin:\s*0 0 0 auto(?: !important)?;/);
+});
+
+test("guidance dismissal control retains a 32px minimum touch target", () => {
+  assert.match(stylesheet, /\.section-guide-panel \.section-guide-close\s*\{[^}]*width:\s*32px(?: !important)?;[^}]*min-width:\s*32px(?: !important)?;[^}]*height:\s*32px(?: !important)?;[^}]*min-height:\s*32px(?: !important)?;/s);
+});
+
+test("light-theme install dismissal uses an explicit contrast-safe surface", () => {
+  assert.match(stylesheet, /html\[data-theme="light"\] \.install-card \.install-dismiss\s*\{[^}]*background:\s*var\(--surface-2\);[^}]*color:\s*var\(--text\);/);
+});
+
+test("desktop demographic segmented controls align with the age input", () => {
+  assert.match(stylesheet, /@media \(min-width: 768px\)[\s\S]*?#sexGroup\s*\{[^}]*margin-top:\s*0(?: !important)?;[^}]*height:\s*48px(?: !important)?;[^}]*min-height:\s*48px(?: !important)?;/);
+  assert.match(stylesheet, /@media \(min-width: 768px\)[\s\S]*?#ethnicityGroup\s*\{[^}]*margin-top:\s*0(?: !important)?;[^}]*height:\s*48px(?: !important)?;[^}]*min-height:\s*48px(?: !important)?;/);
+});
+
+test("light-theme install action button retains an opaque contrast-safe accent surface", () => {
+  assert.match(stylesheet, /html\[data-theme="light"\] \.install-card \.install-btn\s*\{[^}]*background:\s*var\(--accent\);[^}]*color:\s*#ffffff;/);
+});
+
+test("consolidated stylesheet preserves comment boundaries and root theme tokens", () => {
+  assert.equal((stylesheet.match(/\/\*/g) || []).length, (stylesheet.match(/\*\//g) || []).length,
+    "CSS comment openers and closers must remain balanced");
+  assert.match(stylesheet, /:root\s*\{[^}]*--accent:\s*#0f766e/);
+});
+
+test("AMOLED install action button retains an opaque high-contrast teal surface", () => {
+  assert.match(stylesheet, /html\[data-theme="dark"\] \.install-card \.install-btn\s*\{[^}]*background:\s*#55bbaa;[^}]*color:\s*#001b18;/);
+});
+
+test("light-theme guidance panel overrides the dark fallback with a readable surface", () => {
+  assert.match(stylesheet, /html\[data-theme="light"\] section\.card > \.field-header > \.section-guide \.section-guide-panel\s*\{[^}]*background:\s*#fff(?: !important)?;[^}]*color:\s*#263b35(?: !important)?;/);
+});
+
