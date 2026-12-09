@@ -296,6 +296,7 @@ function normalizedLeading(value) {
 // This pass intentionally emits ordinary declarations wherever the CSS cascade already guarantees the contract.
 // CI then validates layout, rendering smoke paths, and automated WCAG checks on the generated stylesheet.
 // Priority exceptions are deliberately centralized in protectedImportant().
+// Final output is committed by the workflow only after the static accessibility gate and full Node suite pass.
 function protectedImportant(selector, property, context) {
   const s = stripComments(selector).trim();
   if (/\[hidden\]/.test(s) && property === "display") return true;
