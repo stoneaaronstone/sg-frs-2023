@@ -345,7 +345,7 @@ function transformContext(input, context = []) {
       }
       const group = selectorGroups.get(selector);
       group.order = node.index;
-      group.leading += node.leading;
+      if (!group.leading) group.leading = node.leading;
       for (const decl of decls) {
         const prior = group.declarations.get(decl.property);
         const candidate = { ...decl, order: node.index, specificity: group.specificity };
