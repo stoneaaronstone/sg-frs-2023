@@ -65,6 +65,13 @@ try {
     "sex buttons must occupy one horizontal row");
   assert.equal(mobile.screeningColumns.trim().split(/\s+/).length, 1,
     "Step 1 screening checkboxes must use one column at 390px");
+  assert.ok(mobile.screeningRows.length >= 5,
+    "all five Step 1 screening rows must remain present");
+  assert.ok(mobile.screeningRows.every((item) => Math.abs(item.left - mobile.screeningRows[0].left) <= 1),
+    "Step 1 screening rows must share one left edge on mobile");
+  assert.ok(mobile.screeningRows.every((item, index, rows) =>
+    index === 0 || item.top > rows[index - 1].top
+  ), "Step 1 screening rows must stack vertically on mobile");
   assert.equal(mobile.ethnicityColumns.trim().split(/\s+/).length, 3,
     "ethnicity segmented control must use three columns at 390px");
   assert.equal(mobile.sexColumns.trim().split(/\s+/).length, 2,
