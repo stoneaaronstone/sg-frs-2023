@@ -277,7 +277,7 @@ function grouping(prelude) {
 
 function normalizedLeading(value) {
   const comments = value.match(/\/\*[\s\S]*?\*\//g) || [];
-  return comments.length ? comments.join("\\n") + "\\n" : "";
+  return comments.length ? comments.join("\n") + "\n" : "";
 }
 
 function protectedImportant(selector, property, context) {
