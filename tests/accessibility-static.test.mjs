@@ -159,4 +159,5 @@ test("consolidated stylesheet removes confirmed orphan selectors and reduces imp
 test("mobile demographics guidance wraps without horizontal overflow", () => {
   assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?#patientDemographicsCard > \.field-header\s*\{\s*flex-wrap:\s*wrap !important;/);
   assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?#patientDemographicsCard > \.field-header > \.demographics-guide[^}]*flex:\s*0 0 100% !important/);
+  assert.match(stylesheet, /@media \(min-width: 768px\)[\s\S]*?#patientDemographicsCard > \.field-header > \.demographics-guide\s*\{[^}]*width:\s*auto !important;[^}]*margin:\s*0 0 0 auto !important;/);
 });
