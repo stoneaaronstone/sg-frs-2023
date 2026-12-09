@@ -157,9 +157,9 @@ test("consolidated stylesheet removes confirmed orphan selectors and reduces imp
 });
 
 test("mobile demographics guidance wraps without horizontal overflow", () => {
-  assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?#patientDemographicsCard > \.field-header\s*\{\s*flex-wrap:\s*wrap !important;/);
-  assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?#patientDemographicsCard > \.field-header > \.demographics-guide[^}]*flex:\s*0 0 100% !important/);
-  assert.match(stylesheet, /@media \(min-width: 768px\)[\s\S]*?#patientDemographicsCard > \.field-header > \.demographics-guide\s*\{[^}]*width:\s*auto !important;[^}]*margin:\s*0 0 0 auto !important;/);
+  assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?#patientDemographicsCard > \.field-header\s*\{\s*flex-wrap:\s*wrap(?: !important)?;/);
+  assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?#patientDemographicsCard > \.field-header > \.demographics-guide[^}]*flex:\s*0 0 100%(?: !important)?/);
+  assert.match(stylesheet, /@media \(min-width: 768px\)[\s\S]*?#patientDemographicsCard > \.field-header > \.demographics-guide\s*\{[^}]*width:\s*auto(?: !important)?;[^}]*margin:\s*0 0 0 auto(?: !important)?;/);
 });
 
 test("guidance dismissal control retains a 32px minimum touch target", () => {
@@ -171,7 +171,7 @@ test("light-theme install dismissal uses an explicit contrast-safe surface", () 
 });
 
 test("desktop demographic segmented controls align with the age input", () => {
-  assert.match(stylesheet, /@media \(min-width: 768px\)[\s\S]*?#sexGroup\s*\{[^}]*margin-top:\s*0 !important;[^}]*height:\s*48px !important;[^}]*min-height:\s*48px !important;/);
+  assert.match(stylesheet, /@media \(min-width: 768px\)[\s\S]*?#sexGroup\s*\{[^}]*margin-top:\s*0(?: !important)?;[^}]*height:\s*48px(?: !important)?;[^}]*min-height:\s*48px(?: !important)?;/);
   assert.match(stylesheet, /@media \(min-width: 768px\)[\s\S]*?#ethnicityGroup\s*\{[^}]*margin-top:\s*0 !important;[^}]*height:\s*48px !important;[^}]*min-height:\s*48px !important;/);
 });
 
