@@ -1577,7 +1577,9 @@ html[data-theme="dark"] .install-card .install-instructions { border-top-color: 
   .demographics-card,
   .clinical-workflow-panel,
   .rx-card,
-  .risk-input-card {
+  .risk-input-card,
+  main > section.card,
+  #patientDemographicsCard.demographics-card {
     padding: 15px 16px;
     border-radius: 14px;
   }
