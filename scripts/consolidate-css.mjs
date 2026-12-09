@@ -221,19 +221,19 @@ function rightmostCompound(selector) {
 
 const htmlSource = readFileSync("index.html", "utf8");
 const domSubjects = [];
-for (const match of htmlSource.matchAll(/<([a-zA-Z][\\w:-]*)\\b([^>]*)>/g)) {
+for (const match of htmlSource.matchAll(/<([a-zA-Z][\w:-]*)\b([^>]*)>/g)) {
   const tag = match[1].toLowerCase();
   const attrs = match[2];
-  const classValue = (attrs.match(/\\bclass\\s*=\\s*["']([^"']*)["']/i) || [])[1] || "";
-  const id = (attrs.match(/\\bid\\s*=\\s*["']([^"']*)["']/i) || [])[1] || "";
-  domSubjects.push({ tag, id, classes: new Set(classValue.split(/\\s+/).filter(Boolean)) });
+  const classValue = (attrs.match(/\bclass\s*=\s*["']([^"']*)["']/i) || [])[1] || "";
+  const id = (attrs.match(/\bid\s*=\s*["']([^"']*)["']/i) || [])[1] || "";
+  domSubjects.push({ tag, id, classes: new Set(classValue.split(/\s+/).filter(Boolean)) });
 }
 
 function subjectConstraints(selector) {
-  const compound = rightmostCompound(selector).replace(/:[\\w-]+\\([^)]*\\)/g, "");
-  const tag = (compound.match(/^([a-zA-Z][\\w-]*)/) || [])[1]?.toLowerCase() || "";
-  const ids = [...compound.matchAll(/#([\\w-]+)/g)].map(m => m[1]);
-  const classes = [...compound.matchAll(/\\.([\\w-]+)/g)].map(m => m[1]);
+  const compound = rightmostCompound(selector).replace(/:[\w-]+\([^)]*\)/g, "");
+  const tag = (compound.match(/^([a-zA-Z][\w-]*)/) || [])[1]?.toLowerCase() || "";
+  const ids = [...compound.matchAll(/#([\w-]+)/g)].map(m => m[1]);
+  const classes = [...compound.matchAll(/\.([\w-]+)/g)].map(m => m[1]);
   return { tag, ids, classes };
 }
 
