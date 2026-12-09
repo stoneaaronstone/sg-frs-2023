@@ -1640,7 +1640,7 @@ test("published v2.0.0 release metadata, manifest assets and documentation are a
   assert.ok(changelog.includes('## v2.0.0 — 9 December 2026'));
   assert.ok(changelog.includes('## Unreleased maintenance after v2.0.0'));\n  assert.ok(changelog.includes('## v1.9.4 — 5 December 2026'));
   assert.ok(changelog.includes('## v1.9.3 — 3 December 2026'));
-  assert.ok(sources.includes("Release candidate baseline:** v2.0.0"));
+  assert.ok(sources.includes("Application release baseline:** v2.0.0"));
   assert.ok(privacyHtml.includes('inline QR code embedded in the app'));
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v2.0.0'));

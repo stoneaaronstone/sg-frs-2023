@@ -1,7 +1,7 @@
 # Project documentation
 
 **Navigation authority:** this index  
-**Release build:** v2.0.0 (merged and deployed 9 December 2026; GitHub Release pending)  
+**Published release:** v2.0.0 (9 December 2026; public GitHub Release)  
 **Merge commit:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300` (`main`, 9 December 2026)  
 **Document status:** maintained project index; individual records retain their own status and limitations
 
