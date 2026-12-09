@@ -282,6 +282,7 @@ function protectedImportant(selector, property, context) {
   if (property === "-webkit-appearance" || property === "appearance" || property === "-webkit-text-fill-color") return true;
   if (s === 'html[data-theme="dark"] .seg-group .seg-btn' && property === "background") return true;
   if (s === ".workflow-nav" && property === "display") return true;
+  if (s === ".workflow-nav a" && (property === "flex" || property === "min-height")) return true;
   if (context.some(x => /^@media\s*\(\s*max-height\s*:\s*440px\s*\)/i.test(x))) {
     if (s === "header" && property === "position") return true;
     if (s === "header::after" && property === "display") return true;
