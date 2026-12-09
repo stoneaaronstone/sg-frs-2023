@@ -197,6 +197,40 @@ function compareSpec(a, b) {
   return 0;
 }
 
+function rightmostCompound(selector) {
+  let quote = "", parens = 0, brackets = 0, start = 0;
+  for (let i = 0; i < selector.length; i++) {
+    const c = selector[i];
+    if (quote) {
+      if (c === "\\") i++;
+      else if (c === quote) quote = "";
+      continue;
+    }
+    if (c === "'" || c === '"') { quote = c; continue; }
+    if (c === "(") parens++;
+    else if (c === ")") parens--;
+    else if (c === "[") brackets++;
+    else if (c === "]") brackets--;
+    else if (parens === 0 && brackets === 0 &&
+      (c === ">" || c === "+" || c === "~" || /\\s/.test(c))) {
+      start = i + 1;
+    }
+  }
+  return selector.slice(start).trim();
+}
+
+function subjectsMayOverlap(left, right) {
+  const a = rightmostCompound(left);
+  const b = rightmostCompound(right);
+  const idsA = [...a.matchAll(/#([\\w-]+)/g)].map(m => m[1]);
+  const idsB = [...b.matchAll(/#([\\w-]+)/g)].map(m => m[1]);
+  if (idsA.length && idsB.length && !idsA.some(id => idsB.includes(id))) return false;
+  const tagA = (a.match(/^([a-zA-Z][\\w-]*)/) || [])[1]?.toLowerCase();
+  const tagB = (b.match(/^([a-zA-Z][\\w-]*)/) || [])[1]?.toLowerCase();
+  if (tagA && tagB && tagA !== tagB) return false;
+  return true;
+}
+
 function orphan(selector) {
   const s = stripComments(selector);
   if (/(^|[^\\w-])details\.clinical-note(?=$|[\s>+~:#.[\]])/.test(s)) return true;
@@ -342,7 +376,8 @@ function transformContext(input, context = []) {
         keep = allDecls.some(other =>
           other.selector !== group.selector &&
           other.property === property &&
-          compareSpec(other.specificity, decl.specificity) > 0
+          compareSpec(other.specificity, decl.specificity) > 0 &&
+          subjectsMayOverlap(other.selector, group.selector)
         );
       }
       if (!keep) decl.important = false;
