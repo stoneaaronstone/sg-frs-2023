@@ -172,15 +172,15 @@ function selectorHasOrphanClass(selector) {
   }
 
   const withoutComments = stripComments(selector);
-  return /(^|[\\s>+~])details\\.clinical-note(?=$|[\\s>+~:#.[\\]])/.test(withoutComments);
+  return /(^|[\s>+~])details\.clinical-note(?=$|[\s>+~:#.[\]])/.test(withoutComments);
 }
 
 function isGroupingAtRule(prelude) {
-  return /^\\s*@(media|supports|container|layer|scope)\\b/i.test(prelude);
+  return /^\s*@(media|supports|container|layer|scope)\b/i.test(prelude);
 }
 
 function isKeyframes(prelude) {
-  return /^\\s*@(?:-webkit-)?keyframes\\b/i.test(prelude);
+  return /^\s*@(?:-webkit-)?keyframes\b/i.test(prelude);
 }
 
 function transform(input) {
@@ -207,8 +207,8 @@ function transform(input) {
       if (unique.length === selectors.length && unique.length === selectors.length) {
         output += input.slice(rule.start, rule.end);
       } else if (unique.length > 0) {
-        const indentation = (rawPrelude.match(/^\\s*/) || [""])[0];
-        const comments = (rawPrelude.match(/\\/\\*[\\s\\S]*?\\*\\//g) || []).join(" ");
+        const indentation = (rawPrelude.match(/^\s*/) || [""])[0];
+        const comments = (rawPrelude.match(/\/\*[\s\S]*?\*\//g) || []).join(" ");
         const rebuiltPrelude = indentation + (comments ? comments + " " : "") + unique.join(", ");
         output += rebuiltPrelude + "{" + rule.body + "}";
       }
@@ -235,11 +235,11 @@ function countStyleRules(input) {
 }
 
 function countImportant(input) {
-  return (stripComments(input).match(/!important\\b/gi) || []).length;
+  return (stripComments(input).match(/!important\b/gi) || []).length;
 }
 
 function countLines(input) {
-  return input.replace(/\\r\\n/g, "\\n").replace(/\\n$/, "").split("\\n").length;
+  return input.replace(/\r\n/g, "\n").replace(/\n$/, "").split("\n").length;
 }
 
 function validateProtectedContracts(candidate) {
@@ -257,7 +257,7 @@ function validateProtectedContracts(candidate) {
     }
   }
   if (!candidate.includes("header { position: static !important; }") &&
-      !/header\\s*\\{[^}]*position:\\s*static\\s*!important/s.test(candidate)) {
+      !/header\s*\\{[^}]*position:\s*static\s*!important/s.test(candidate)) {
     throw new Error("Short-height header unsticking contract is missing.");
   }
   if (!candidate.includes("[hidden]")) {
@@ -294,7 +294,7 @@ const staticRun = spawnSync(process.execPath, ["--test", STATIC_TEST], {
 if (staticRun.error || staticRun.status !== 0) {
   writeFileSync(CSS_FILE, source, "utf8");
   const detail = (staticRun.stdout || "") + (staticRun.stderr || "");
-  throw new Error("Static accessibility tests failed; original styles.css restored.\\n" + detail);
+  throw new Error("Static accessibility tests failed; original styles.css restored.\n" + detail);
 }
 
 const before = {
