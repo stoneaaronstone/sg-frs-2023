@@ -415,9 +415,10 @@ function transformContext(input, context = []) {
           // If this important declaration is removed, a more-specific normal
           // declaration may take over; a less-specific/equal-later important
           // declaration may also take over. Both cases change the cascade.
-          return (!other.important && specificityOrder > 0) ||
-            (other.important && (specificityOrder < 0 ||
-              (specificityOrder === 0 && other.order > decl.order)));
+          // Competing important declarations do not justify retaining this
+          // priority: after stripping, the normal cascade still selects the
+          // most-specific (or later equal-specificity) declaration.
+          return !other.important && specificityOrder > 0;
         });
       }
       if (!keep) decl.important = false;
