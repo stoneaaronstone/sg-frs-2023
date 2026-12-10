@@ -254,6 +254,8 @@ try {
   assert.equal(await page.locator("#ldlInput").getAttribute("aria-invalid"), "true");
   await page.locator("#ldlInput").blur();
   await page.locator("#ldlError.show").waitFor({ state: "visible" });
+  // Let the requested 150 ms opacity transition finish before measuring contrast.
+  await page.waitForTimeout(200);
   await scan(page, "LDL-C validation error");
   await page.locator("#resetBtn").click();
   await page.locator("#themeToggleBtn").click();
