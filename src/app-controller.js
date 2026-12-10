@@ -500,6 +500,7 @@
       state[key] = btn.dataset.val;
       if (key === "sex") {
         syncCgDemographics();
+        calculateCockcroftGault();
         invalidateAppliedCrclForCalculatorChange();
       }
       render();
@@ -811,10 +812,9 @@
     const v = Number(raw);
     if (!Number.isFinite(v) || v < 0.2 || v > 20) {
       state.ldlMmol = NaN;
-      const showError = document.activeElement !== e.target;
-      err.classList.toggle("show", showError);
-      syncAriaInvalid(e.target, showError);
-      syncErrorDescription(e.target, "ldlError", showError);
+      err.classList.add("show");
+      syncAriaInvalid(e.target, true);
+      syncErrorDescription(e.target, "ldlError", true);
     } else {
       state.ldlMmol = v;
       err.classList.remove("show");
@@ -862,10 +862,9 @@
       state.crclBand = null;
       state.crclSource = null;
       state.crclExact = null;
-      const showError = document.activeElement !== e.target;
-      err.classList.toggle("show", showError);
-      syncAriaInvalid(e.target, showError);
-      syncErrorDescription(e.target, "crclError", showError);
+      err.classList.add("show");
+      syncAriaInvalid(e.target, true);
+      syncErrorDescription(e.target, "crclError", true);
     } else {
       state.crcl = v;
       state.crclBand = exactBand;
@@ -960,7 +959,11 @@
 
   document.getElementById("cgUnit").addEventListener("change", handleCgUnitChange);
   document.getElementById("cgHeight").addEventListener("input", updateCgBmiWarning);
-  document.getElementById("cgWeight").addEventListener("input", updateCgBmiWarning);
+  document.getElementById("cgWeight").addEventListener("input", () => {
+    updateCgBmiWarning();
+    calculateCockcroftGault();
+  });
+  document.getElementById("cgScr").addEventListener("input", calculateCockcroftGault);
   // Invalidate only after the field edit is committed (blur/change), not on each keystroke.
   ["cgWeight", "cgScr"].forEach((id) => {
     document.getElementById(id).addEventListener("change", invalidateAppliedCrclForCalculatorChange);
