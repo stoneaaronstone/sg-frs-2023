@@ -5495,18 +5495,24 @@ test("responsive header keeps status with controls and preserves all existing he
 });
 
 
-test("numeric range errors are deferred while focused and committed on blur/change", () => {
+test("numeric range errors validate immediately while focused and clear when valid or empty", () => {
   const ageValidation = inlineScript.slice(inlineScript.indexOf("function updateSharedAgeValidation"), inlineScript.indexOf("// Static source anchors retained", inlineScript.indexOf("function updateSharedAgeValidation")));
-  assert.match(ageValidation, /forceValidation = false/);
-  assert.match(ageValidation, /forceValidation \|\| document\.activeElement !== input/);
-  assert.match(applicationScript, /sharedCurrentAge[\s\S]*?addEventListener\("blur", \(\) => updateSharedAgeValidation\(true\)\)/);
-  assert.match(applicationScript, /commitLdlInputValidation[\s\S]*?addEventListener\("blur", commitLdlInputValidation\)/);
-  assert.match(applicationScript, /commitCrclInputValidation[\s\S]*?addEventListener\("blur", commitCrclInputValidation\)/);
-  assert.match(applicationScript, /commitHistoricalLdlValidation = \(\) => updateDLCNDisplay\(true\)/);
-  assert.match(applicationScript, /showHistoricalError = !historicalValid && \(forceValidation \|\| document\.activeElement !== historicalInput\)/);
-  assert.match(applicationScript, /const showError = document\.activeElement !== e\.target/);
+  assert.match(ageValidation, /const showError = invalid/);
+  assert.doesNotMatch(ageValidation, /document\.activeElement/);
+  assert.match(applicationScript, /sharedCurrentAge[\s\S]*?addEventListener\("input", \(\) => \{[\s\S]*?updateSharedAgeValidation\(\)/);
+  assert.match(applicationScript, /ldlInput[\s\S]*?addEventListener\("input"/);
+  assert.match(applicationScript, /crclInput[\s\S]*?addEventListener\("input"/);
+  assert.match(applicationScript, /showHistoricalError = !historicalValid/);
+  assert.doesNotMatch(applicationScript, /const showError = document\.activeElement !== e\.target/);
 });
 
+test("validation messages reserve stable space and fade in without moving controls", () => {
+  assert.match(stylesheet, /\.error-text \{[^}]*min-height: 1\.4em[^}]*display: block[^}]*visibility: hidden[^}]*opacity: 0[^}]*transition: opacity 0\.15s ease/s);
+  assert.match(stylesheet, /\.error-text\.show \{ visibility: visible; opacity: 1; \}/);
+  assert.match(stylesheet, /\.demographics-card \.error-text \{ min-height: 2\.2em; \}/);
+  assert.match(stylesheet, /#patientDemographicsCard > div:not\(\.field-header\) \{[^}]*justify-content: flex-start/s);
+  assert.doesNotMatch(stylesheet, /#patientDemographicsCard \.error-text \{\s*position: absolute/);
+});
 test("validation messages reserve layout space instead of changing field row height", () => {
   assert.match(stylesheet, /\.error-text \{[^}]*min-height: 1\.25em[^}]*display: block[^}]*visibility: hidden/s);
   assert.match(stylesheet, /\.error-text\.show \{ visibility: visible; \}/);
