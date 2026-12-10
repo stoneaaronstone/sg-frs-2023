@@ -475,7 +475,13 @@ main .seg-btn { height: 100%; }
   .risk-input-card > select, .risk-input-card > .seg-group, .risk-input-card > .bp-input-layout { margin-top: 6px; }
   .bp-input-layout { align-items: end; }
   #triglycerideCard > .grid-2 { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
-  .crcl-measurement-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+  .crcl-measurement-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .crcl-creatinine-block { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+  .crcl-creatinine-block > label[for="cgUnit"] { grid-column: 1; grid-row: 1; }
+  .crcl-creatinine-block > #cgUnit { grid-column: 1; grid-row: 2; margin-bottom: 0; }
+  .crcl-creatinine-block > #cgScrLabel { grid-column: 2; grid-row: 1; }
+  .crcl-creatinine-block > #cgScr { grid-column: 2; grid-row: 2; }
+  .crcl-creatinine-block > .error-text { grid-column: 1 / -1; grid-row: 3; }
   main .part-a-grid > section.card.risk-input-card > .field-header > .section-guide .section-guide-panel { left: 0; right: 0; width: auto; max-width: 100%; }
 }
 
