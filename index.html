@@ -822,13 +822,13 @@
     else element.removeAttribute("aria-describedby");
   }
 
-  function updateSharedAgeValidation(forceValidation = false) {
+  function updateSharedAgeValidation() {
     const input = document.getElementById("sharedCurrentAge");
     const error = document.getElementById("sharedAgeError");
     const raw = (input?.value || "").trim();
     const age = Number(raw);
     const invalid = raw !== "" && (!Number.isInteger(age) || age < 18 || age > 120);
-    const showError = invalid && (forceValidation || document.activeElement !== input);
+    const showError = invalid;
     if (error) error.classList.toggle("show", showError);
     syncAriaInvalid(input, showError);
     syncErrorDescription(input, "sharedAgeError", showError);
