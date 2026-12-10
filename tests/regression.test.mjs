@@ -3331,7 +3331,7 @@ test("CrCl calculator is embedded contextually in the statin or TG component, ne
   assert.match(crclContextResolverModule, /const context = dialysisDependent \? "" : proposedNeedsCrcl \? "proposed-statin"/);
   assert.match(inlineScript, /card\.dataset\.context = context/);
   assert.match(uiTreatmentPanelModule, /resolveCrclPanelExpanded\([\s\S]*?contextActive: true/);
-  assert.match(inlineScript, /calculatorButton\.setAttribute\("aria-expanded", String\(document\.getElementById\("crclPanel"\)\.classList\.contains\("open"\)\)\)/);
+  assert.match(uiTreatmentPanelModule, /calculatorButton\.setAttribute\("aria-expanded", String\(expanded\)\)/);
   assert.match(inlineScript, /toggleCrclCalcBtn"\)\.addEventListener\("click", \(\) => \{[\s\S]*?panel\.classList\.toggle\("open", expanded\)/);
 });
 
@@ -3609,7 +3609,7 @@ test("proposed statin CrCl takes priority before dose selection and remains coll
   assert.ok(html.indexOf('id="crclHostProposedStatin"') < html.indexOf('id="treatmentDoseCard"'), "proposed CrCl must render before dose options");
   assert.match(crclContextResolverModule, /const proposedNeedsCrcl = RENAL_RELEVANT_STATINS\.has\(proposedStatin\)/);
   assert.match(uiTreatmentPanelModule, /resolveCrclPanelExpanded\([\s\S]*?contextActive: true/);
-  assert.match(inlineScript, /calculatorButton\.setAttribute\("aria-expanded", String\(document\.getElementById\("crclPanel"\)\.classList\.contains\("open"\)\)\)/);
+  assert.match(uiTreatmentPanelModule, /calculatorButton\.setAttribute\("aria-expanded", String\(expanded\)\)/);
   assert.match(crclContextResolverModule, /const hostId = context === "proposed-statin" \? "crclHostProposedStatin"/);
   assert.match(html, /id="tgStartFibrate"/);
 });
