@@ -3064,11 +3064,11 @@ main .seg-btn {
     flex-direction: column;
     justify-content: flex-end;
   }
-  /* Keep guidance popovers in right-column Step 4 cards (e.g. 4. Total Cholesterol) aligned inward so they never overflow off the right edge */
-  .part-a-grid > .risk-input-card:nth-child(even) .section-guide-panel {
-    left: auto !important;
+  /* Keep guidance popovers inside Step 4 grid cards (Age Band & Total Cholesterol) flush with the card edges */
+  main .part-a-grid > section.card.risk-input-card > .field-header > .section-guide .section-guide-panel {
+    left: 0 !important;
     right: 0 !important;
-    width: min(520px, calc(100vw - 48px)) !important;
-    max-width: calc(100vw - 48px) !important;
+    width: auto !important;
+    max-width: 100% !important;
   }
 }
