@@ -249,6 +249,10 @@ try {
   await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
 
   await page.locator("#ldlInput").fill("0.1");
+  // Range validation is intentionally deferred while the field is focused.
+  assert.equal(await page.locator("#ldlError").evaluate((element) => element.classList.contains("show")), false);
+  assert.notEqual(await page.locator("#ldlInput").getAttribute("aria-invalid"), "true");
+  await page.locator("#ldlInput").blur();
   await page.locator("#ldlError.show").waitFor({ state: "visible" });
   assert.equal(await page.locator("#ldlInput").getAttribute("aria-invalid"), "true");
   await scan(page, "LDL-C validation error");
