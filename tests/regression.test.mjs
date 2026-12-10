@@ -1751,6 +1751,7 @@ test("PWA manifest uses SVG-only app icons from the canonical artwork", () => {
   assert.deepEqual(manifest.icons.map(icon => icon.src), ["./icon.svg?v=2.0.0", "./icon-maskable.svg?v=2.0.0"]);
   assert.ok(sw.includes("./favicon.svg?v=2.0.0") && sw.includes("./icon.svg?v=2.0.0") && sw.includes("./icon-maskable.svg?v=2.0.0"));
   for (const asset of ["icon.svg", "icon-maskable.svg", "favicon.svg"]) assert.equal(existsSync(path.join(root, asset)), true);
+});
 
 test("clinical workflow jump navigation targets existing sections and hides inapplicable SG-FRS link", () => {
   assert.match(html, /<nav class="workflow-nav" aria-label="Jump to clinical workflow section">[\s\S]*?<a href="#screeningCard">/);
@@ -4051,6 +4052,7 @@ test("browser and installed-app icons use SVG assets only", () => {
   assert.deepEqual(manifest.icons.map(icon => icon.src), ["./icon.svg?v=2.0.0", "./icon-maskable.svg?v=2.0.0"]);
   assert.match(sw, /sg-frs-2023-v\d+/);
   assert.doesNotMatch(sw, /(?:favicon\.ico|favicon-48\.png|apple-touch-icon\.png|icon-192\.png|icon-512\.png|icon-maskable-512\.png|social-preview\.png)\?v=2\.0\.0/);
+});
 
 
 test("current-regimen optimiser respects ACE interaction caps, avoid advice and non-cap cautions", () => {
