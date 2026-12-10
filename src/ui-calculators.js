@@ -17,7 +17,7 @@
     });
   }
 
-  function updateDLCNDisplay() {
+  function updateDLCNDisplay(forceValidation = false) {
     const d = calculateDLCN();
     const result = document.getElementById("fhScoreResult");
     const pill = document.getElementById("fhScorePill");
@@ -25,10 +25,11 @@
     const historicalValue = historicalRaw === "" ? null : Number(historicalRaw);
     const historicalValid = historicalRaw === "" || (Number.isFinite(historicalValue) && historicalValue >= 0 && historicalValue <= 20);
     const historicalError = document.getElementById("fhUntreatedLdlError");
-    if (historicalError) historicalError.classList.toggle("show", !historicalValid);
     const historicalInput = document.getElementById("fhUntreatedLdl");
-    syncAriaInvalid(historicalInput, !historicalValid);
-    syncErrorDescription(historicalInput, "fhUntreatedLdlError", !historicalValid);
+    const showHistoricalError = !historicalValid && (forceValidation || document.activeElement !== historicalInput);
+    if (historicalError) historicalError.classList.toggle("show", showHistoricalError);
+    syncAriaInvalid(historicalInput, showHistoricalError);
+    syncErrorDescription(historicalInput, "fhUntreatedLdlError", showHistoricalError);
     if (!d.validUntreated) {
       result.textContent = "Invalid untreated LDL-C entry. Enter 0–20 mmol/L or leave blank.";
       pill.textContent = "Invalid DLCN input";
