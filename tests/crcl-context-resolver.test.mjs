@@ -110,12 +110,20 @@ test("CrCl panel disclosure stays open across calculator and context updates", (
     "the panel closes when its parent clinical context no longer applies");
   assert.equal(resolve({ currentlyExpanded: true, contextActive: true, reset: true }), false,
     "form reset closes the panel");
+  assert.equal(resolve({ currentlyExpanded: true, contextActive: true, contextChanged: true, crclValid: true }), false,
+    "a valid CrCl remains collapsed when the shared card moves to a different host");
+  assert.equal(resolve({ currentlyExpanded: true, contextActive: true, contextChanged: true, crclValid: false }), true,
+    "a missing or stale CrCl does not forcibly close an already-open calculator");
+  assert.equal(resolve({ currentlyExpanded: false, contextActive: true, contextChanged: true, crclValid: true }), false,
+    "a valid CrCl stays collapsed in the new host");
+  assert.equal(resolve({ currentlyExpanded: false, contextActive: true, contextChanged: true, crclValid: true, manualToggle: true }), true,
+    "an explicit open in the new host overrides the automatic collapse");
 });
 
 test("CrCl recalculation integration preserves open state and does not scroll or move focus", () => {
   const treatmentPanel = read("src/ui-treatment-panel.js");
   const controller = read("src/app-controller.js");
-  assert.match(treatmentPanel, /resolveCrclPanelExpanded\([\s\S]*?contextActive: true/);
+  assert.match(treatmentPanel, /resolveCrclPanelExpanded\([\s\S]*?contextChanged: hostChanged[\s\S]*?crclValid: valid/);
   assert.match(treatmentPanel, /resolveCrclPanelExpanded\([\s\S]*?contextActive: false/);
   assert.doesNotMatch(treatmentPanel, /crclPanel["']?\)\.classList\.remove\(["']open["']\)/);
   const calculatorChange = controller.match(/function invalidateAppliedCrclForCalculatorChange\(\) \{([\s\S]*?)\n  \}/)?.[1] || "";
