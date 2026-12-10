@@ -90,3 +90,36 @@ test("CrCl context key changes with proposed or current regimen inputs", () => {
   assert.notEqual(base.contextKey, changedCurrent.contextKey);
   assert.equal(Object.isFrozen(base), true);
 });
+
+
+test("CrCl panel disclosure stays open across calculator and context updates", () => {
+  const source = read("src/crcl-state-transitions.js");
+  const context = vm.createContext({});
+  vm.runInContext(source, context);
+  const resolve = context.CrclStateTransitions.resolveCrclPanelExpanded;
+
+  assert.equal(resolve({ currentlyExpanded: true, contextActive: true }), true,
+    "an open calculator remains open when its active context or calculated value changes");
+  assert.equal(resolve({ currentlyExpanded: false, contextActive: true }), false,
+    "a closed calculator stays closed during recalculation");
+  assert.equal(resolve({ currentlyExpanded: true, contextActive: true, manualToggle: false }), false,
+    "an explicit clinician collapse takes effect");
+  assert.equal(resolve({ currentlyExpanded: false, contextActive: true, manualToggle: true }), true,
+    "an explicit clinician open takes effect");
+  assert.equal(resolve({ currentlyExpanded: true, contextActive: false }), false,
+    "the panel closes when its parent clinical context no longer applies");
+  assert.equal(resolve({ currentlyExpanded: true, contextActive: true, reset: true }), false,
+    "form reset closes the panel");
+});
+
+test("CrCl recalculation integration preserves open state and does not scroll or move focus", () => {
+  const treatmentPanel = read("src/ui-treatment-panel.js");
+  const controller = read("src/app-controller.js");
+  assert.match(treatmentPanel, /syncCrclPanelDisclosure\(true\)/);
+  assert.match(treatmentPanel, /syncCrclPanelDisclosure\(false\)/);
+  assert.doesNotMatch(treatmentPanel, /crclPanel["']?\)\.classList\.remove\(["']open["']\)/);
+  const calculatorChange = controller.match(/function invalidateAppliedCrclForCalculatorChange\(\) \{([\s\S]*?)\n  \}/)?.[1] || "";
+  assert.ok(calculatorChange);
+  assert.doesNotMatch(calculatorChange, /scrollBy|scrollIntoView|\.focus\(/);
+  assert.match(controller, /resolveCrclPanelExpanded\([\s\S]*?manualToggle: !panel\.classList\.contains\("open"\)/);
+});
