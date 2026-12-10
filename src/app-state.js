@@ -35,7 +35,7 @@
       const resolved = ThemeAppearance.resolveThemeAppearance(mode, !!(media && media.matches));
       root.dataset.themeMode = mode;
       root.dataset.theme = resolved;
-      if (meta) meta.setAttribute("content", resolved === "dark" ? "#0b1220" : "#0f172a");
+      if (meta) meta.setAttribute("content", resolved === "dark" ? "#000000" : "#123047");
       if (button) {
         const next = modes[(modes.indexOf(mode) + 1) % modes.length];
         button.textContent = labels[mode];
