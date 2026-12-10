@@ -3332,7 +3332,7 @@ test("CrCl calculator is embedded contextually in the statin or TG component, ne
   assert.match(inlineScript, /card\.dataset\.context = context/);
   assert.match(uiTreatmentPanelModule, /syncCrclPanelDisclosure\(true\)/);
   assert.match(inlineScript, /calculatorButton\.setAttribute\("aria-expanded", String\(document\.getElementById\("crclPanel"\)\.classList\.contains\("open"\)\)\)/);
-  assert.match(inlineScript, /toggleCrclCalcBtn"\)\.addEventListener\("click", \(\) => \{[\s\S]*?panel\.classList\.toggle\("open"\)/);
+  assert.match(inlineScript, /toggleCrclCalcBtn"\)\.addEventListener\("click", \(\) => \{[\s\S]*?panel\.classList\.toggle\("open", expanded\)/);
 });
 
 test("TG secondary-cause checklist documents ACE Recommendation 8 factors and resets", () => {
