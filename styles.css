@@ -1,716 +1,9 @@
+/* ==========================================================================
+   SG-FRS-2023 Clinical Calculator Stylesheet (Refactored & Consolidated)
+   ========================================================================== */
 
-    *{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-    body{
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      padding-bottom: 40px;
-    }
-    [hidden]{ display: none !important; }
-
-    h1{ margin: 0; }
-
-    .btn-sm{
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #f8fafc;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-sm:active{ transform: scale(0.98); }
-    .btn-copy{ background: var(--accent); border-color: var(--accent); }
-
-    .badge{
-      border-radius: 999px;
-      line-height: 1.25;
-      font-weight: 700;
-      text-align: center;
-      white-space: normal;
-      color: #fff;
-    }
-    .badge-low{ background: var(--low); }
-    .badge-borderline{ background: var(--borderline); }
-    .badge-intermediate{ background: var(--intermediate); }
-    .badge-high{ background: var(--high); }
-    .app-status{ display:flex; align-items:center; flex-wrap:wrap; margin-top:8px; }
-
-    .workflow-nav a{
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-    }
-    .workflow-nav a:hover, .workflow-nav a:focus-visible{
-      outline-offset: 2px;
-    }
-    .workflow-nav a[hidden]{ display: none !important; }
-    html{ scroll-padding-top: var(--sticky-header-offset, 220px); }
-    main [id]{ scroll-margin-top: 12px; }
-    @media (prefers-reduced-motion: no-preference) {
-      html{ scroll-behavior: smooth; }
-    }
-
-    .section-banner{
-      text-transform: uppercase;
-    }
-    .demographics-card{ border-left: 4px solid var(--accent); }
-
-    .clinical-workflow-panel{ padding: 14px 16px; border-left: 4px solid var(--accent); }
-    .clinical-workflow-panel[hidden]{ display: none !important; }
-    .workflow-panel-heading{ font-size: 0.92rem; font-weight: 800; color: var(--primary); margin-bottom: 5px; }
-    .workflow-panel-intro{ margin: 0 0 12px; font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
-    .clinical-workflow-panel > .card{ border: 0 !important; box-shadow: none !important; background: transparent !important; border-radius: 0; padding: 0; }
-    .clinical-workflow-panel > .card:not([hidden]) ~ .card:not([hidden]){ border-top: 1px solid #e2e8f0 !important; padding-top: 14px; margin-top: 14px; }
-    .clinical-workflow-panel > .rx-card{ border-left: 0; }
-    .clinical-recommendation-details{ margin-top: 14px; padding: 12px 14px; border-top: 1px solid #e2e8f0; color: var(--text); font-size: 0.84rem; line-height: 1.55; }
-    .clinical-recommendation-details[hidden]{ display: none !important; }
-    .clinical-recommendation-details ul{ margin: 8px 0 0; padding-left: 19px; }
-    .clinical-recommendation-details li + li{ margin-top: 7px; }
-    .clinical-recommendation-heading{ font-size: 0.88rem; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
-    .tg-section-heading{ justify-content: space-between; margin-bottom: 12px; }
-    .tg-section-heading h2{ margin: 0; font-size: 1.28rem; line-height: 1.2; font-weight: 850; color: var(--primary); }
-    .tg-section-heading p{ margin: 5px 0 0; font-size: 0.8rem; color: var(--muted); }
-    .tg-section-eyebrow{ font-size: 0.68rem; font-weight: 850; letter-spacing: .07em; color: var(--accent); margin-bottom: 5px; }
-    @media (max-width: 520px) { .tg-section-heading{ flex-direction: column; } }
-
-    .field-header{
-      display: flex;
-      justify-content: space-between;
-      min-width: 0;
-    }
-
-    /* Keep the secondary systolic-range prompt aligned with other form labels. */
-
-    .pt-pill{
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .cols-2{ grid-template-columns: 1fr 1fr; }
-    .cols-3{ grid-template-columns: 1fr 1fr 1fr; }
-    .seg-btn{
-      padding: 0 10px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    select, input[type="number"]{
-      width: 100%;
-      min-height: 44px;
-      padding: 0 12px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      color: var(--text);
-      background: #f8fafc;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-    }
-    .helper-note{ font-size: 0.75rem; color: var(--muted); line-height: 1.42; }
-
-    .skip-link{
-      position: fixed; top: 8px; left: 8px; z-index: 1000;
-      transform: translateY(-160%); padding: 10px 14px;
-      border: 2px solid var(--accent); border-radius: 8px;
-      background: #fff; color: #0f172a; font-weight: 700;
-      text-decoration: none;
-    }
-    .skip-link:focus{ transform: translateY(0); }
-
-    /* The endpoint note sits on the page background, not a white card. */
-    #sgFrsEndpointNote{ color: #5f6b7a; }
-    html[data-theme="dark"] #sgFrsEndpointNote{ color: #9aabc0; }
-    .error-text{ font-size: 0.75rem; color: var(--high); font-weight: 600; margin-top: 6px; display: none; }
-    .error-text.show{ display: block; }
-
-    .text-link {
-      display: inline-block;
-      margin-top: 6px;
-      min-height: 32px;
-      border: 0;
-      background: none;
-      color: var(--accent);
-      font-size: 0.76rem;
-      font-weight: 600;
-      line-height: 1.35;
-      text-align: left;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      padding: 8px 2px;
-      cursor: pointer;
-      max-width: 100%;
-    }
-    .text-link:hover{ color: #1d4ed8; }
-    .text-link:focus-visible{
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-      border-radius: 4px;
-    }
-
-    .screen-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .ascvd-option-group{ grid-column: 1 / -1; min-width: 0; }
-    .ascvd-subtype-prompt {
-      margin-top: 10px;
-      padding: 11px 12px;
-      border: 1px solid var(--warn-border);
-      border-left: 4px solid var(--warn-border);
-      border-radius: 10px;
-      background: var(--warn-bg);
-      color: #78350f;
-      font-size: 0.84rem;
-      line-height: 1.45;
-    }
-    .ascvd-subtype-prompt[hidden]{ display: none; }
-    .ascvd-subtype-prompt .chk-item{ margin-top: 6px; background: rgba(255,255,255,.7); }
-    .chk-item{
-      display: flex;
-      border: 1px solid #e2e8f0;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-    .chk-item input{ margin-top: 2px; flex-shrink: 0; }
-
-    .exclusion-alert{
-      display: none;
-      margin-top: 10px;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--warn-border);
-      background: var(--warn-bg);
-      color: #78350f;
-      font-size: 0.82rem;
-      line-height: 1.45;
-    }
-    .exclusion-alert.show{ display: block; }
-    .rx-card{ border-left: 5px solid var(--accent); }
-    .rx-heading{ font-size: 1rem; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
-    .rx-target{
-      display: inline-block;
-      font-size: 0.79rem;
-      font-weight: 700;
-      background: #f1f5f9;
-      color: #0f172a;
-      padding: 5px 10px;
-      border-radius: 8px;
-      margin-bottom: 10px;
-    }
-    .rx-list{ margin: 0; padding-left: 18px; font-size: 0.85rem; line-height: 1.5; color: #334155; }
-    .rx-list li{ margin-bottom: 6px; }
-
-    .dose-inline{ margin-top: 12px; padding-top: 12px; border-top: 1px solid #e2e8f0; }
-
-    #treatmentMedicationWrap{ margin-top:10px; }
-    #treatmentMedicationWrap select, #treatmentDoseCard select{ width:100%; min-height:42px; }
-    #crclCard[hidden], #treatmentDoseCard[hidden], #medicationSafetyCard[hidden], #treatmentMedicationWrap[hidden]{ display:none !important; }
-    .crcl-inline{ margin:10px 0; padding:10px 11px; border:1px solid #cbd5e1; border-radius:10px; background:#f8fafc; }
-    .crcl-context-summary{ margin:7px 0 2px; padding:7px 9px; border:1px solid var(--border); border-radius:8px; background:var(--surface-2); color:var(--muted); font-size:0.76rem; line-height:1.4; }
-    .crcl-context-summary[hidden]{ display:none !important; }
-    #crclCard .field-header{ margin-bottom:7px; }
-    #crclCard > #crclInput{ width:100%; }
-    #crclHostStatin:empty, #crclHostProposedStatin:empty, #crclHostTg:empty{ display:none; }
-
-    .renal-box{
-      margin-top: 10px;
-      padding: 11px 12px;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      line-height: 1.45;
-      border: 1px solid var(--ok-border);
-      background: var(--ok-bg);
-      color: #14532d;
-    }
-
-    .renal-box.warn{ border-color: var(--warn-border); background: var(--warn-bg); color: #78350f; }
-    .renal-box.danger{ border-color: var(--danger-border); background: var(--danger-bg); color: #7f1d1d; }
-
-    .crcl-toggle-btn{
-      width: 100%;
-      min-height: 44px;
-      margin-top: 10px;
-      border: 1.5px dashed #94a3b8;
-      border-radius: 10px;
-      font-size: 0.83rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .crcl-panel{ display: none; margin-top: 10px; padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; }
-    .crcl-panel.open{ display: block; }
-    .grid-2{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-    .mini-lbl{ display: block; font-size: 0.73rem; font-weight: 700; color: #475569; margin-bottom: 4px; }
-    .crcl-result-bar{
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #0f172a;
-      color: #fff;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 0.83rem;
-      font-weight: 700;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .btn-apply{
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 7px;
-      min-height: 36px;
-      padding: 7px 11px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .fh-assessment-card .field-header{
-      align-items: center;
-      flex-wrap: wrap;
-      row-gap: 8px;
-    }
-    .fh-header-actions{
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      min-width: 0;
-    }
-    .fh-toggle-btn{
-      min-height: 36px;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: var(--primary);
-      border-radius: 8px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .fh-toggle-btn:hover{ background: #f1f5f9; }
-    .fh-body[hidden]{ display: none !important; }
-    .fh-panel{
-      margin-top: 10px;
-      padding: 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      background: #f8fafc;
-    }
-    .fh-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
-    .fh-result{
-      margin-top: 10px; padding: 10px 12px; border-radius: 9px; border: 1px solid #93c5fd;
-      font-size: 0.82rem; line-height: 1.45;
-    }
-    .secondary-checks{ display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px; }
-    .secondary-checks label{ font-size: 0.78rem; line-height: 1.35; display:flex; gap:7px; align-items:flex-start; }
-    .pathway-tag{ font-weight: 800; color: #1d4ed8; }
-    .field-note{ font-size: 0.75rem; color: #475569; line-height: 1.42; margin-top: 6px; }
-    @media (max-width: 480px) {
-      .screen-grid, .fh-grid, .secondary-checks, .grid-2{ grid-template-columns: 1fr; }
-      .fh-assessment-card .field-header{
-        align-items: flex-start;
-        flex-wrap: wrap;
-        gap: 6px;
-      }
-      .fh-assessment-card .field-title{
-        font-size: 0.84rem;
-        line-height: 1.25;
-        flex: 1 1 100%;
-      }
-      .fh-header-actions{
-        width: 100%;
-        justify-content: space-between;
-        gap: 6px;
-      }
-      .fh-toggle-btn{
-        min-height: 36px;
-        padding: 6px 9px;
-        font-size: 0.72rem;
-      }
-    }
-
-    .intro-note{
-      background: var(--surface);
-      border: 1px solid #e2e8f0;
-      border-radius: var(--radius);
-      padding: 12px 15px;
-    }
-    .share-modal{
-      width: min(92vw, 380px);
-      max-width: 380px;
-      padding: 0;
-      border: 1px solid #cbd5e1;
-      border-radius: 16px;
-      color: var(--text);
-      background: var(--surface);
-      box-shadow: 0 20px 60px rgba(15, 23, 42, .28);
-    }
-    .share-modal::backdrop{ background: rgba(15, 23, 42, .62); }
-    .share-modal-inner{ padding: 20px; text-align: center; }
-    .share-modal h2{ margin: 0 32px 6px; color: var(--primary); font-size: 1.08rem; }
-    .share-modal p{ margin: 0 0 14px; color: var(--muted); font-size: .8rem; line-height: 1.45; }
-    .share-modal-qr{
-      display: block;
-      width: 224px;
-      height: 224px;
-      max-width: 100%;
-      object-fit: contain;
-      margin: 0 auto 12px;
-      padding: 8px;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      background: #fff;
-    }
-    .share-modal-url{
-      overflow-wrap: anywhere;
-      margin: 0 0 14px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: #f1f5f9;
-      color: #334155;
-      font-size: .72rem;
-    }
-    .share-modal-actions{ display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
-    .share-modal-actions button{
-      min-height: 40px;
-      padding: 8px 13px;
-      border: 1px solid #cbd5e1;
-      border-radius: 9px;
-      background: #f8fafc;
-      color: #0f172a;
-      font-size: .8rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .share-modal-actions .share-primary{ border-color: var(--accent); background: var(--accent); color: #fff; }
-    .share-modal-close{
-      position: absolute;
-      top: 10px;
-      right: 12px;
-      min-width: 34px;
-      min-height: 34px;
-      border: 0;
-      border-radius: 8px;
-      background: transparent;
-      color: var(--muted);
-      font-size: 1.25rem;
-      cursor: pointer;
-    }
-
-    .toast{
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%) translateY(80px);
-      background: #0f172a;
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      opacity: 0;
-      transition: transform 0.25s ease;
-      z-index: 50;
-      pointer-events: none;
-    }
-    .toast.show{ transform: translateX(-50%) translateY(0); opacity: 1; }
-
-    .install-card{
-      display: none;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      border-radius: var(--radius);
-      padding: 13px 15px;
-      color: #1e3a8a;
-      gap: 10px;
-    }
-
-    .install-card.show{
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-    }
-
-    .install-copy{
-      flex: 1 1 220px;
-      min-width: 0;
-      font-size: .8rem;
-      line-height: 1.45;
-    }
-
-    .install-copy strong{
-      display: block;
-      font-size: .88rem;
-      margin-bottom: 3px;
-    }
-
-    .install-actions{
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .install-btn{
-      min-height: 36px;
-      padding: 7px 12px;
-      border: 0;
-      border-radius: 8px;
-      background: var(--accent);
-      color: #fff;
-      font-size: .78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .install-dismiss{
-      min-height: 36px;
-      padding: 7px 10px;
-      border: 1px solid #bfdbfe;
-      border-radius: 8px;
-      background: transparent;
-      color: #1e3a8a;
-      font-size: .76rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .install-instructions{
-      display: none;
-      flex-basis: 100%;
-      font-size: .78rem;
-      line-height: 1.5;
-      padding-top: 8px;
-      border-top: 1px solid #bfdbfe;
-    }
-
-    .install-instructions.show{
-      display: block;
-    }
-
-    .install-footer-link{
-      color: var(--accent);
-      font-weight: 700;
-      text-decoration: underline;
-      cursor: pointer;
-      background: none;
-      border: 0;
-      padding: 0;
-      font: inherit;
-    }
-
-    @media (max-width: 480px) {
-      .install-card.show{
-        align-items: flex-start;
-      }
-
-      .install-actions{
-        width: 100%;
-      }
-
-      .install-actions button{
-        flex: 1;
-      }
-    }
-
-    @media (max-width: 899px) {
-
-      .app-status{ margin-top:6px; }
-    }
-
-    .med-check-grid{ display:grid; grid-template-columns: minmax(0, 1fr); gap:12px; margin:10px 0; }
-    .medication-options{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px 12px; padding:10px; border:1px solid var(--border, #d7dee8); border-radius:10px; background:var(--surface, #fff); }
-    .medication-options label{ display:flex; align-items:flex-start; gap:7px; font-size:0.82rem; line-height:1.35; }
-    .medication-options input{ margin:2px 0 0; flex:0 0 auto; }
-    .next-action-highlight{
-      margin-top: 12px; padding: 14px 16px; border: 2px solid var(--accent);
-      border-left-width: 6px; border-radius: 12px; background: var(--accent-soft);
-      color: var(--text); font-size: 1rem; line-height: 1.5; font-weight: 650;
-    }
-    .next-action-highlight strong{ font-weight: 800; }
-    .next-action-highlight .action-eyebrow{
-      display: block; margin-bottom: 4px; color: var(--accent); font-size: .72rem;
-      font-weight: 850; letter-spacing: .06em; text-transform: uppercase;
-    }
-    .medication-results{ margin:10px 0; padding:12px; border:1px solid var(--border, #d7dee8); border-radius:10px; background:var(--surface, #fff); font-size:0.86rem; line-height:1.5; }
-    .medication-results ul{ margin:6px 0 0; padding-left:20px; }
-    .medication-results li + li{ margin-top:6px; }
-    .medication-results .med-alert{ font-weight:700; }
-    .medication-results .medication-options{ border:0; padding:0; margin:0; min-width:0; }
-    .medication-options legend{ padding:0; margin-bottom:8px; }
-    .med-alert-danger{ color:#991b1b; background:#fef2f2; border:1px solid #ef4444; border-radius:8px; padding:9px 10px; font-weight:800; }
-    .medication-results.tg-high-risk{ border:2px solid var(--danger-border); background:var(--danger-bg); color:#7f1d1d; font-weight:600; }
-    @media (max-width:640px) { .med-check-grid{ grid-template-columns:1fr; } .medication-options{ grid-template-columns:1fr; } }
-    @media print {
-      .crcl-toggle-btn, .crcl-panel, .fh-toggle-btn, .text-link, #resetBtn, #copyBtn, #printBtn, .install-card, .install-footer-link, .toast{ display: none !important; }
-
-      main{ display: flex; width: auto; max-width: 580px; }
-
-      body{ background: #fff; padding-bottom: 0; }
-      .card{ box-shadow: none; break-inside: avoid; }
-    }
-
-    /* Accessible dark palette. System preference is resolved by the early theme bootstrap. */
-    :root{ color-scheme: light; }
-    .theme-toggle-btn{ min-width: 76px; padding-left: 8px; padding-right: 8px; }
-
-    @media print {
-      html[data-theme="dark"] body{ background: #fff !important; color: #111827 !important; }
-      html[data-theme="dark"] .card{ background: #fff !important; color: #111827 !important; }
-    }
-
-        /* Let the TG value field use the full card width; keep this scoped to
-       the first, direct-child input grid (not the CrCl calculator grids). */
-
-    /* Keep the TG review checklist in one consistent full-width column.
-       The conditional fibrate panel should not leave an orphaned checkbox beside it. */
-    #triglycerideCard > .fh-grid{
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 8px;
-    }
-    #triglycerideCard > .fh-grid > *{
-      grid-column: 1 / -1;
-      min-width: 0;
-    }
-    #triglycerideCard .chk-item{
-      width: 100%;
-      align-items: flex-start;
-    }
-
-    /* Keep optional secondary-cause documentation out of the initial TG scan path. */
-
-    #triglycerideCard .tg-secondary-details > summary{
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      cursor: pointer;
-      color: var(--text);
-      font-size: .84rem;
-      font-weight: 650;
-      line-height: 1.35;
-      list-style-position: inside;
-    }
-    #triglycerideCard .tg-secondary-hint{
-      font-size: .72rem;
-      font-weight: 500;
-    }
-
-    #triglycerideCard #tgSecondaryCauseChecklist{
-      margin: 0;
-      padding: 10px;
-      gap: 8px 14px;
-    }
-    #triglycerideCard #tgSecondaryCauseChecklist label{
-      font-size: .78rem;
-      line-height: 1.3;
-    }
-    @media (min-width: 560px) {
-      #triglycerideCard #tgSecondaryCauseChecklist{
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    /* At 200% zoom the effective viewport is often tablet-sized. Keep the
-       risk summary beside the title/actions and reduce its vertical footprint. */
-    @media (max-width: 1100px) {
-
-      h1{
-        font-size: 0.82rem;
-        line-height: 1.15;
-      }
-
-      .theme-toggle-btn{
-        min-width: 0;
-      }
-
-      .badge{
-        max-width: 112px;
-        padding: 4px 6px;
-        font-size: 0.56rem;
-        line-height: 1.15;
-      }
-
-    }
-
-    @media (max-width: 600px) {
-      /* Phone header: clear two-line identity and roomy, labelled controls. */
-
-      h1{
-        max-width: none;
-        font-weight: 850;
-        letter-spacing: 0;
-      }
-
-      /* Keep all five phone controls together in one balanced row. */
-
-      .badge{
-        max-width: 132px;
-        padding: 5px 7px;
-        font-size: 0.62rem;
-      }
-
-      main{
-        width: calc(100% - 20px);
-        padding-top: 10px;
-      }
-      .part-a-grid{
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .part-a-grid > .bp-card{
-        grid-column: 1 / -1;
-      }
-      .screen-grid, .fh-grid, .secondary-checks, .grid-2{
-        grid-template-columns: minmax(0, 1fr);
-      }
-    }
-
-    .app-footer{
-      width: min(580px, calc(100% - 28px));
-      margin: 18px auto 28px;
-      padding: 14px 16px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      color: var(--text);
-      text-align: center;
-    }
-    .app-footer-title{
-      margin: 0 0 8px;
-      color: var(--primary);
-      font-size: .78rem;
-      font-weight: 800;
-      letter-spacing: .02em;
-    }
-    .app-footer-links{
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 2px 14px;
-    }
-    .app-footer a{
-      display: inline-flex;
-      align-items: center;
-      min-height: 32px;
-      padding: 4px 2px;
-      color: var(--accent);
-      font-size: .78rem;
-      font-weight: 700;
-      text-underline-offset: 3px;
-    }
-    .app-footer a:hover{ color: #1d4ed8; }
-    .app-footer-note{
-      margin: 8px 0 0;
-      color: var(--muted);
-      font-size: .68rem;
-      line-height: 1.45;
-    }
-
-/* -------------------------------------------------------------------------
-   Clinical workflow UI refinement
-   Presentation-only layer: no clinical state, selectors, or runtime contracts
-   are changed by this stylesheet.
-   ------------------------------------------------------------------------- */
-:root{
+:root {
+  color-scheme: light;
   --low: #087f68;
   --borderline: #9a5b08;
   --intermediate: #b45309;
@@ -721,220 +14,6 @@
   --danger-border: #d9485f;
   --ok-bg: #eaf7f2;
   --ok-border: #55a58a;
-}
-
-body{
-  text-rendering: optimizeLegibility;
-}
-
-.btn-sm{
-  min-height: 44px;
-  border-radius: 11px;
-  padding: 7px 11px;
-  font-size: .76rem;
-}
-.btn-sm:hover{ border-color: #6f91a8; background: #263f55; }
-.btn-copy:hover{ background: #0d9488; border-color: #0d9488; }
-
-.badge{ max-width: 160px; padding: 7px 11px; font-size: .7rem; }
-.app-status{ gap: 7px; }
-
-.workflow-nav a{
-  border-color: var(--border);
-}
-
-.field-header{ align-items: center; }
-.field-title{ letter-spacing: -.01em; }
-.pt-pill{
-  min-height: 26px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px 9px;
-  border-radius: 999px;
-  font-size: .69rem;
-  font-weight: 750;
-}
-
-.seg-btn{
-  -webkit-appearance: none;
-  appearance: none;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  font-size: .88rem;
-  transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
-}
-.seg-btn.active{
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-html[data-theme="dark"] .seg-btn{ background: var(--surface-2); border-color: var(--border); }
-html[data-theme="dark"] .seg-btn.active{ background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
-
-select, input[type="number"], textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]){
-  min-height: 48px;
-  border-color: var(--border);
-  border-radius: 11px;
-  background: var(--surface-2);
-  color: var(--text);
-  font-variant-numeric: tabular-nums lining-nums;
-}
-select:focus-visible, input:focus-visible, textarea:focus-visible{
-  border-color: var(--accent);
-}
-.chk-item{
-  gap: 10px;
-  color: var(--text);
-  line-height: 1.42;
-}
-.chk-item input, .secondary-checks input, .medication-options input{
-  width: 18px;
-  height: 18px;
-  flex: 0 0 18px;
-  accent-color: var(--accent);
-}
-.text-link, .fh-toggle-btn, .crcl-toggle-btn{
-  min-height: 44px;
-  border-radius: 10px;
-}
-
-.fh-toggle-btn{ padding: 8px 12px; border-color: var(--border); }
-.crcl-toggle-btn{
-  border-color: var(--border);
-  background: var(--surface-2);
-  color: var(--text);
-}
-details > summary{
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 2px;
-  color: var(--primary);
-  font-weight: 700;
-  cursor: pointer;
-  text-underline-offset: 3px;
-}
-.fh-panel, .crcl-inline, .crcl-panel{
-  border-color: var(--border);
-  border-radius: 12px;
-  background: var(--surface-2);
-}
-html[data-theme="dark"] .fh-panel, html[data-theme="dark"] .crcl-inline, html[data-theme="dark"] .crcl-panel, html[data-theme="dark"] .crcl-toggle-btn{
-  border-color: var(--border);
-  background: var(--surface-2);
-  color: var(--text);
-}
-#riskOutput, .rx-target, .crcl-result-bar, .renal-box, .medication-results, input[type="number"]{
-  font-variant-numeric: tabular-nums lining-nums;
-}
-
-/* Alert semantics are conveyed by the existing runtime classes only. */
-.exclusion-alert, .renal-box.warn{
-  border-color: var(--warn-border);
-  background: var(--warn-bg);
-  color: #75480c;
-}
-html[data-theme="dark"] .exclusion-alert, html[data-theme="dark"] .renal-box.warn{
-  border-color: var(--warn-border);
-  background: var(--warn-bg);
-  color: #f4d28e;
-}
-.ascvd-subtype-prompt, .renal-box.danger, .med-alert-danger, .medication-results.tg-high-risk{
-  border-color: var(--danger-border);
-  background: var(--danger-bg);
-  color: #8f2034;
-}
-:where(.ascvd-subtype-prompt){
-  border-left-width: 4px;
-  border-left-style: solid;
-}
-html[data-theme="dark"] .ascvd-subtype-prompt, html[data-theme="dark"] .renal-box.danger, html[data-theme="dark"] .med-alert-danger, html[data-theme="dark"] .medication-results.tg-high-risk{
-  border-color: var(--danger-border);
-  background: var(--danger-bg);
-  color: #ffc0c8;
-}
-.renal-box.pending{
-  border-color: var(--border);
-  background: var(--surface-2);
-  color: var(--muted);
-}
-
-.fh-result{
-  border-color: #9cc9d4;
-  background: #edf7fa;
-  color: #214b5c;
-}
-
-:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible{
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
-}
-@media (max-width: 899px) {
-
-  .workflow-nav{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 900px) {
-
-  .workflow-nav{ grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); }
-}
-@media (max-width: 360px) {
-
-  .badge{ max-width: 118px; font-size: .64rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .seg-btn{ transition: none; }
-}
-@media print {
-
-  .card{ box-shadow: none !important; break-inside: avoid; }
-  .workflow-nav{ display: none !important; }
-  .btn-sm, .text-link, .fh-toggle-btn, .crcl-toggle-btn{ box-shadow: none !important; }
-}
-
-/* Disabled choices remain legible: disabled state must not be communicated
-   through browser-default opacity alone. */
-.seg-btn:disabled{
-  opacity: 1;
-  color: var(--muted);
-  background: var(--surface-2);
-  border-color: var(--border);
-  cursor: not-allowed;
-  -webkit-text-fill-color: currentColor;
-}
-html[data-theme="dark"] .seg-btn:disabled{
-  opacity: 1;
-  color: #b8c7d6;
-  background: #192b40;
-  border-color: #35495f;
-  -webkit-text-fill-color: #b8c7d6;
-}
-html[data-theme="dark"] .seg-btn.active:disabled{
-  color: #7ce0d1;
-  background: #173b3b;
-  border-color: #5bd0bd;
-  -webkit-text-fill-color: #7ce0d1;
-}
-
-/* Explicitly set the dark-theme segmented control surfaces. This prevents
-   browser disabled-control rendering from washing out the control text. */
-html[data-theme="dark"] .seg-group .seg-btn{
-  background-color: #192b40 !important;
-  opacity: 1 !important;
-  filter: none !important;
-}
-html[data-theme="dark"] .seg-group .seg-btn.active{
-  background-color: #173b3b !important;
-}
-
-/* -------------------------------------------------------------------------
-   Clinical workflow layout overhaul — presentation only
-   Compact-first information architecture; clinical notes are disclosure-led.
-   ------------------------------------------------------------------------- */
-:root{
   --bg: #f8fafc;
   --surface: #ffffff;
   --surface-2: #f1f5f9;
@@ -945,473 +24,10 @@ html[data-theme="dark"] .seg-group .seg-btn.active{
   --muted: #5f7082;
   --border: #d8e2eb;
   --radius: 18px;
-}
-
-html, body{ max-width: 100%; }
-body{
-  color: var(--text);
-}
-
-.intro-note{
-  max-width: 900px;
-  color: var(--muted);
-  font-size: .82rem;
-  line-height: 1.45;
-}
-.section-banner{
-  margin: 8px 0 -5px;
-  padding: 0 2px;
-  color: var(--accent);
-  font-weight: 850;
-}
-html[data-theme="dark"] .section-banner{ color: #72d6c5; }
-
-.field-header{ margin-bottom: 10px; gap: 8px; }
-.field-title{ color: var(--primary); font-size: .98rem; font-weight: 800; }
-.pt-pill{
-  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-/* iOS-style segmented choice tracks: selected choices read as controls, not notes. */
-.seg-group{
-  padding: 4px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: #f1f5f9;
-}
-html[data-theme="dark"] .seg-group{
-  border-color: #3a4c62;
-}
-.seg-group .seg-btn{
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: transparent;
-  color: #40566b;
-  font-size: .84rem;
-  font-weight: 700;
-  box-shadow: none;
-  -webkit-appearance: none;
-  appearance: none;
-}
-.seg-group .seg-btn.active{
-  border: 1px solid #0f766e;
-  background: #ffffff;
-  color: #0f766e;
-  box-shadow: 0 2px 5px rgba(15, 35, 55, .12), 0 1px 2px rgba(15, 35, 55, .08);
-}
-/* Disabled segmented choices remain readable against their muted track. */
-.seg-group .seg-btn:disabled{
-  color: #334155;
-  -webkit-text-fill-color: #334155;
-}
-
-html[data-theme="dark"] .seg-group .seg-btn.active{
-  border: 1px solid #5bd0bd !important;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, .3);
-}
-select, input[type="number"], input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea{
-  min-height: 48px;
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  background: var(--surface-2);
-  color: var(--text);
-  font-variant-numeric: tabular-nums lining-nums;
-}
-select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible{
-  outline: 3px solid color-mix(in srgb, var(--accent) 38%, transparent);
-  outline-offset: 2px;
-}
-.chk-item{
-  min-height: 46px;
-  align-items: center;
-  padding: 10px 12px;
-  border-color: var(--border);
-  border-radius: 12px;
-  background: var(--surface-2);
-}
-.chk-item input{ flex: 0 0 auto; width: 18px; height: 18px; }
-.workflow-nav{
-  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
-  overflow: visible;
-}
-.workflow-nav a{
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  text-align: center;
-}
-
-.workflow-nav a:hover, .workflow-nav a:focus-visible{
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.summary-pathway{
-  margin-top: 2px;
-  color: #d1e0e8;
-  font-size: .68rem;
-  line-height: 1.25;
-}
-
-.crcl-measurement-grid{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.crcl-creatinine-block{ min-width: 0; }
-.crcl-creatinine-block select{ margin-bottom: 7px; }
-.crcl-creatinine-block .error-text{ grid-column: 1 / -1; }
-.bp-input-layout{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-
-#triglycerideCard > .grid-2{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
-#triglycerideCard .tg-secondary-details{
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface-2);
-}
-#triglycerideCard .tg-secondary-details > summary{ min-height: 44px; }
-#triglycerideCard .tg-secondary-details[open] > summary{ margin-bottom: 8px; }
-#crclCard .crcl-panel{ border-color: var(--border); background: var(--surface-2); }
-#crclCard .crcl-toggle-btn{ min-height: 46px; }
-#crclCard .crcl-result-bar{ background: #123047; }
-
-@media (min-width: 768px) {
-
-  main{ width: min(1240px, calc(100% - 48px)); gap: 16px; }
-  .card{ border-radius: 20px; }
-  .field-header{ margin-bottom: 16px; }
-  .demographics-card{
-    display: grid;
-    gap: 14px 18px;
-    align-items: start;
-  }
-  .demographics-card > .field-header{ grid-column: 1 / -1; }
-  .demographics-card > .field-header{ margin-bottom: 0; }
-  .demographics-card > div{ min-width: 0; margin-top: 0 !important; }
-  .demographics-card > div .seg-group{ margin-top: 4px; }
-  .screening-card .screen-grid, .enhancers-card .screen-grid{
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .screening-card .ascvd-option-group{ grid-column: 1 / -1; }
-  .ldl-card .ldl-entry-layout{
-    grid-template-columns: minmax(240px, .85fr) minmax(0, 1.15fr);
-    gap: 20px;
-    align-items: center;
-  }
-  .ldl-card #ldlTreatmentStatus:not([hidden]){
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(220px, .8fr);
-    align-items: center;
-    gap: 10px 18px;
-  }
-  .ldl-card #ldlTreatmentStatus > strong{ grid-column: 1 / -1; } .ldl-card #previousUntreatedLdlPanel, .ldl-card #showHistoricalLdlBtn{ grid-column: 1 / -1; }
-  .crcl-measurement-grid{ grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-
-  #patientDemographicsCard {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: stretch;
-    gap: 14px;
-  }
-  #patientDemographicsCard > div:not(.field-header) {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    min-width: 0;
-  }
-  #patientDemographicsCard .mini-lbl {
-    background: transparent !important;
-    border: 0 !important;
-    padding: 0 !important;
-    margin: 0 0 6px 0 !important;
-  }
-}
-@media (max-width: 767px) {
-
-  .btn-sm{ min-height: 40px; padding: 6px 8px; font-size: .68rem; }
-
-  main{ padding-top: 12px; }
-  .card{ border-radius: 16px; }
-  .demographics-card{ display: grid; gap: 10px; }
-  .demographics-card > .field-header{ grid-column: 1; }
-  .demographics-card > div{ margin-top: 0 !important; }
-  .screen-grid, .fh-grid, .secondary-checks, .grid-2, .ldl-entry-layout, .bp-input-layout, .crcl-measurement-grid{
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .workflow-nav{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
-}
-@media (prefers-reduced-motion: reduce) {
-  .seg-group .seg-btn{ transition: none; }
-}
-
-/* Small secondary-cause disclosure hint: maintain AA contrast on its tinted track. */
-#triglycerideCard .tg-secondary-hint{ color: #526579; }
-html[data-theme="dark"] #triglycerideCard .tg-secondary-hint{ color: #b6c5d5; }
-
-/* Visual regression repair — cohesive clinical UI system */
-:root{
   --visual-page-bg: #f1f5f9;
   --visual-card-bg: #ffffff;
 }
-
-body, h1, h2, h3, button, input, select, textarea{
-  font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-}
-body{
-  background: var(--visual-page-bg);
-  font-variant-numeric: tabular-nums;
-}
-main{
-  margin: 0 auto;
-  padding: 12px 0 24px;
-}
-h1{
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 1.375rem;
-  line-height: 1.2;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-h2, h3{
-  font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-  letter-spacing: -0.015em;
-}
-
-.card{
-  min-width: 0;
-  background: var(--visual-card-bg);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 16px 18px;
-  box-shadow: 0 1px 3px rgba(15,23,42,.045);
-}
-.section-banner{
-  font-size: .78rem;
-  letter-spacing: .045em;
-}
-.helper-note, .field-note{
-  font-size: .8rem;
-  color: var(--text-muted, var(--muted));
-  line-height: 1.48;
-}
-.helper-note{ margin-top: 4px; }
-.section-guide{
-  width: 100%;
-  min-width: 0;
-  margin: 6px 0 8px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: var(--surface-2);
-  color: var(--text);
-  font-size: .8rem;
-}
-.section-guide > summary{
-  min-height: 34px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  text-align: left;
-  padding: 6px 10px;
-  font-size: .76rem;
-  font-weight: 650;
-  cursor: pointer;
-  list-style-position: inside;
-}
-.section-guide[open] > summary{ border-bottom: 1px solid var(--border); }
-.section-guide-item{ padding: 10px 12px; }
-.section-guide-item + .section-guide-item{ border-top: 1px solid var(--border); }
-.section-guide-item p, .section-guide-item .helper-note, .section-guide-item .field-note{ margin: 0; }
-.demographics-card{
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
-  gap: 14px;
-}
-.demographics-card > div:not(.field-header){
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  min-width: 0;
-  margin-top: 0 !important;
-}
-.demographics-card .mini-lbl{
-  display: block;
-  margin-bottom: 6px;
-}
-#patientDemographicsCard > .field-header, #patientDemographicsCard > .helper-note, #patientDemographicsCard > .section-guide{ grid-column: 1 / -1; }
-#patientDemographicsCard > div:not(.field-header){ min-width: 0; margin-top: 0 !important; }
-input, select, textarea{
-  font-variant-numeric: tabular-nums;
-}
-.seg-group{ gap: 6px; }
-.seg-btn{
-  min-height: 42px;
-  height: 42px;
-  border-radius: 999px;
-  font-variant-numeric: tabular-nums;
-}
-button{ font-family: inherit; }
-@media (min-width: 768px) {
-  .card{ padding: 16px 18px; }
-  .demographics-card{ grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
-  #triglycerideCard > .grid-2, .crcl-measurement-grid{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@media (max-width: 767px) {
-  main{ padding: 10px 0 22px; }
-  .card{ padding: 14px; }
-  .demographics-card{ grid-template-columns: minmax(0, 1fr); align-items: start; }
-  #patientDemographicsCard > .field-header, #patientDemographicsCard > .helper-note, #patientDemographicsCard > .section-guide{ grid-column: auto; }
-}
-
-/* Keep the compact guidance disclosure label above WCAG AA contrast. */
-.section-guide > summary{ color: #526579; }
-
-/* Compact header + true AMOLED dark theme */
-@media (min-width: 0px) {
-
-  h1{
-    gap: 6px;
-  }
-
-  .summary-pathway{ font-size: .62rem; }
-
-  .app-status{ margin: 5px auto 0; gap: 5px; }
-
-}
-
-@media (max-width: 767px) {
-
-  h1{ white-space: nowrap; }
-
-  .summary-pathway{ font-size: .58rem; }
-
-  .app-status{ margin-top: 4px; }
-
-}
-
-
-
-main{
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: stretch !important;
-  width: min(860px, calc(100% - 24px)) !important;
-  max-width: 860px !important;
-  gap: 12px !important;
-}
-main > *, main > section, main > .part-a-grid, main > .install-card, main > #referenceNotes{
-  width: 100%;
-  min-width: 0;
-  max-width: none;
-  grid-column: auto !important;
-}
-main > section.card, main .part-a-grid > .risk-input-card{
-  height: auto !important;
-}
-
-.seg-group{
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: 100%;
-  align-items: stretch;
-}
-.seg-group .seg-btn{
-  display: flex;
-  width: 100%;
-  min-width: 0;
-  min-height: 42px;
-  height: auto;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  white-space: normal;
-  line-height: 1.25;
-  padding: 8px 10px;
-}
-.seg-group.cols-3{
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.part-a-grid{
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  align-items: stretch;
-  gap: 12px !important;
-  width: 100%;
-}
-.part-a-grid[hidden], #partABanner[hidden], #partAGrid[hidden] {
-  display: none !important;
-}
-.part-a-grid > .risk-input-card{
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 16px !important;
-}
-.part-a-grid > .bp-card{
-  grid-column: 1 / -1 !important;
-}
-#referenceNotes{
-  width: min(680px, 100%) !important;
-  max-width: 680px !important;
-  align-self: center;
-  margin: 4px auto 0 !important;
-  padding: 12px 16px !important;
-}
-#referenceNotes > summary{
-  display: flex;
-  min-height: 40px;
-  align-items: center;
-  justify-content: flex-start;
-  text-align: left;
-  line-height: 1.3;
-}
-#referenceNotes .clinical-recommendation-details{
-  margin-top: 8px;
-  font-size: .78rem;
-  line-height: 1.45;
-}
-#referenceNotes .clinical-recommendation-details p{
-  margin: 8px 0;
-}
-@media (max-width: 767px) {
-  main{
-    width: calc(100% - 20px) !important;
-    gap: 10px !important;
-  }
-  main > section.card, main .part-a-grid > .risk-input-card{
-    padding: 14px !important;
-  }
-  .part-a-grid{
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 10px !important;
-  }
-  .part-a-grid > .bp-card{
-    grid-column: auto !important;
-  }
-  .seg-group, .seg-group.cols-2{
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .seg-group.cols-3{
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  #referenceNotes{
-    width: 100% !important;
-    max-width: 100% !important;
-    padding: 11px 13px !important;
-  }
-}
-@media (max-width: 360px) {
-  .seg-group.cols-3 .seg-btn{
-    padding-inline: 4px;
-    font-size: .76rem;
-  }
-}
-
-html[data-theme="dark"]{
+html[data-theme="dark"] {
   color-scheme: dark !important;
   --bg: #000000;
   --visual-page-bg: #000000;
@@ -1427,169 +43,6 @@ html[data-theme="dark"]{
   --danger-border: #87363c;
   --ok-bg: #0c2119;
   --ok-border: #286849;
-}
-html[data-theme="dark"] body{ background: #000 !important; color: #e8eded !important; }
-
-html[data-theme="dark"] .card, html[data-theme="dark"] .intro-note, html[data-theme="dark"] #referenceNotes{
-  background: #090909 !important;
-  color: #e8eded !important;
-  border-color: #292f2f !important;
-  box-shadow: none !important;
-}
-
-html[data-theme="dark"] .field-title, html[data-theme="dark"] .workflow-panel-heading, html[data-theme="dark"] .clinical-recommendation-heading, html[data-theme="dark"] .rx-heading, html[data-theme="dark"] .tg-section-heading h2, html[data-theme="dark"] .share-modal h2{ color: #f0f4f3 !important; }
-html[data-theme="dark"] .field-note, html[data-theme="dark"] .helper-note, html[data-theme="dark"] .workflow-panel-intro, html[data-theme="dark"] .clinical-recommendation-details, html[data-theme="dark"] .rx-list, html[data-theme="dark"] .mini-lbl, html[data-theme="dark"] .bp-control-label { color: #b4bfbe !important; }
-html[data-theme="dark"] .section-guide, html[data-theme="dark"] .section-guide-item, html[data-theme="dark"] .fh-panel, html[data-theme="dark"] .crcl-inline, html[data-theme="dark"] .crcl-panel, html[data-theme="dark"] .crcl-context-summary, html[data-theme="dark"] .medication-options, html[data-theme="dark"] .medication-results, html[data-theme="dark"] .chk-item{
-  background: #111515 !important;
-  border-color: #303838 !important;
-  color: #dce5e3 !important;
-}
-html[data-theme="dark"] .section-guide > summary{ color: #b9c6c4 !important; }
-html[data-theme="dark"] .seg-group{ background: transparent !important; }
-html[data-theme="dark"] .seg-group .seg-btn, html[data-theme="dark"] .seg-btn{
-  background: #111515 !important;
-  border: 1px solid #343d3c !important;
-  color: #e1e9e7 !important;
-  -webkit-text-fill-color: #e1e9e7 !important;
-  box-shadow: none !important;
-}
-html[data-theme="dark"] .seg-group .seg-btn.active, html[data-theme="dark"] .seg-btn.active{
-  background: #123a34 !important;
-  border-color: #55bbaa !important;
-  color: #aaf3e8 !important;
-  -webkit-text-fill-color: #aaf3e8 !important;
-  box-shadow: inset 0 0 0 1px rgba(85,214,194,.22) !important;
-}
-html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea, html[data-theme="dark"] input[type="number"]{
-  background: #101414 !important;
-  border-color: #343d3c !important;
-  color: #f0f4f3 !important;
-  color-scheme: dark;
-}
-html[data-theme="dark"] select option{ background: #101414; color: #f0f4f3; }
-html[data-theme="dark"] .workflow-nav a{
-  color: #dce5e3 !important;
-}
-html[data-theme="dark"] .workflow-nav a:hover, html[data-theme="dark"] .workflow-nav a:focus-visible{
-  color: #aaf3e8 !important;
-}
-html[data-theme="dark"] .btn-sm, html[data-theme="dark"] .fh-toggle-btn, html[data-theme="dark"] .crcl-toggle-btn, html[data-theme="dark"] .share-modal-actions button{
-  background: #121717 !important;
-  border-color: #394342 !important;
-  color: #e8eded !important;
-}
-html[data-theme="dark"] .btn-copy, html[data-theme="dark"] .btn-apply, html[data-theme="dark"] .share-modal-actions .share-primary{
-  background: #55bbaa !important;
-  border-color: #55bbaa !important;
-  color: #001b18 !important;
-}
-html[data-theme="dark"] .pt-pill, html[data-theme="dark"] .rx-target, html[data-theme="dark"] .share-modal-url{
-  background: #12332e !important;
-  border-color: #285e55 !important;
-  color: #b8f2e9 !important;
-}
-html[data-theme="dark"] .fh-result{
-  background: #102722 !important;
-  border-color: #286d64 !important;
-  color: #c5f3e9 !important;
-}
-html[data-theme="dark"] .crcl-result-bar{
-  background: #111b1a !important;
-  border: 1px solid #334542 !important;
-  color: #edf5f3 !important;
-}
-html[data-theme="dark"] .renal-box{ background: #0c2119 !important; border-color: #286849 !important; color: #c2f0d6 !important; }
-html[data-theme="dark"] .renal-box.pending{ background: #111515 !important; border-color: #394342 !important; color: #d5dfdd !important; }
-html[data-theme="dark"] .renal-box.warn, html[data-theme="dark"] .exclusion-alert, html[data-theme="dark"] .ascvd-subtype-prompt { background: #241b0d !important; border-color: #8a6428 !important; color: #f0d7a7 !important; }
-html[data-theme="dark"] .renal-box.danger, html[data-theme="dark"] .med-alert-danger{ background: #281214 !important; border-color: #87363c !important; color: #ffd0d2 !important; }
-
-html[data-theme="dark"] .text-link, html[data-theme="dark"] .app-footer a{ color: #75d9cb !important; }
-html[data-theme="dark"] .toast{ background: #e8eded !important; color: #07100f !important; }
-html[data-theme="dark"] .share-modal{ background: #090909 !important; border-color: #303838 !important; color: #e8eded !important; }
-html[data-theme="dark"] .share-modal p{ color: #b4bfbe !important; }
-html[data-theme="dark"] .share-modal-qr{ background: #fff !important; }
-html[data-theme="dark"] .skip-link{ background: #101414 !important; color: #e8eded !important; }
-html[data-theme="dark"] :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible{
-  outline-color: #75d9cb !important;
-}
-
-#referenceNotes{ margin-bottom: 0 !important; }
-.app-footer{
-  margin-top: 6px !important;
-  background: var(--surface) !important;
-  border-color: var(--border) !important;
-}
-html[data-theme="dark"] .app-footer{
-  background: #090909 !important;
-  border-color: #292f2f !important;
-  color: #e8eded !important;
-}
-html[data-theme="dark"] .app-footer-title{ color: #f0f4f3 !important; }
-html[data-theme="dark"] .app-footer-note{ color: #a1adad !important; }
-html[data-theme="dark"] .app-footer a{
-  color: #75d9cb !important;
-  text-decoration-color: #397f75;
-}
-
-@media (max-width: 600px) {
-  html, body{
-    max-width: 100%;
-    overflow-x: clip;
-  }
-
-}
-
-.enhancers-disclosure{
-  margin-top: 2px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface-2);
-  overflow: clip;
-}
-.enhancers-disclosure > summary{
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 44px;
-  padding: 10px 12px;
-  color: var(--text);
-  font-size: .84rem;
-  font-weight: 700;
-  cursor: pointer;
-  list-style: none;
-}
-.enhancers-disclosure > summary::-webkit-details-marker{ display: none; }
-.enhancers-disclosure > summary::after{
-  content: "+";
-  flex: 0 0 auto;
-  color: var(--accent);
-  font-size: 1.15rem;
-  font-weight: 500;
-}
-.enhancers-disclosure[open] > summary::after{ content: "−"; }
-.enhancers-summary-hint{
-  margin-left: auto;
-  color: var(--muted);
-  font-size: .7rem;
-  font-weight: 550;
-}
-.enhancers-helper{
-  margin: 0;
-  padding: 0 12px 10px;
-  color: var(--muted);
-  font-size: .74rem;
-  line-height: 1.45;
-}
-.enhancers-disclosure .screen-grid{
-  padding: 0 10px 10px;
-}
-@media (max-width: 420px) {
-  .enhancers-disclosure > summary{ gap: 8px; }
-  .enhancers-summary-hint{ font-size: .65rem; }
-}
-
-html[data-theme="dark"]{
   --text: #c7d2ce;
   --muted: #91a39e;
   --primary: #d9e4df;
@@ -1599,748 +52,325 @@ html[data-theme="dark"]{
   --surface: #090d0c;
   --surface-2: #0e1513;
 }
-html[data-theme="dark"] body{ color: #c7d2ce !important; }
-html[data-theme="dark"] main{ color: #c7d2ce; }
-html[data-theme="dark"] .field-title, html[data-theme="dark"] .workflow-panel-heading, html[data-theme="dark"] .clinical-recommendation-heading, html[data-theme="dark"] .rx-heading, html[data-theme="dark"] .tg-section-heading h2{
-  color: #d9e4df !important;
-}
-html[data-theme="dark"] .section-banner, html[data-theme="dark"] .tg-section-eyebrow, html[data-theme="dark"] .pathway-tag{
-  color: #72cbbb !important;
-}
-html[data-theme="dark"] .helper-note, html[data-theme="dark"] .field-note, html[data-theme="dark"] .workflow-panel-intro, html[data-theme="dark"] .enhancers-helper, html[data-theme="dark"] .enhancers-summary-hint{
-  color: #91a39e !important;
-}
-html[data-theme="dark"] .chk-item, html[data-theme="dark"] .enhancers-disclosure > summary{
-  color: #c7d2ce !important;
-}
-html[data-theme="dark"] .chk-item{
-  background: #101715 !important;
-  border-color: #293a35 !important;
-}
-html[data-theme="dark"] .enhancers-disclosure{
-  background: #0c1210;
-  border-color: #2b3b36;
-}
-html[data-theme="dark"] .enhancers-disclosure > summary:focus-visible{
-  outline-color: #68cbbb;
-}
-html[data-theme="dark"] .seg-btn, html[data-theme="dark"] .btn-sm, html[data-theme="dark"] .workflow-nav a{
-  color: #c7d2ce;
-}
-html[data-theme="dark"] .rx-list, html[data-theme="dark"] .clinical-recommendation-details{
-  color: #b2c0bb !important;
-}
-html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea{
-  accent-color: #68cbbb;
-}
-
-.workflow-pending-state{
-  margin: 12px 0 4px;
-  padding: 14px 16px;
-  border: 1px solid var(--border, #334155);
-  border-left: 3px solid var(--accent, #14b8a6);
-  border-radius: 10px;
-  background: var(--surface-soft, rgba(127, 127, 127, .08));
-  color: var(--text, inherit);
-}
-.workflow-pending-state[hidden]{ display: none !important; }
-.workflow-pending-state strong{ display: block; margin-bottom: 6px; }
-.workflow-pending-state p{ margin: 4px 0 0; color: var(--muted, inherit); line-height: 1.5; }
-
-.workflow-nav{
-  display: flex !important;
-  flex-wrap: nowrap !important;
-  align-items: center;
-  gap: 6px !important;
-  width: 100%;
-  max-width: 100%;
-  overflow-x: auto !important;
-  overflow-y: hidden !important;
-  padding: 1px 1px 5px !important;
-  scrollbar-width: thin;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
-}
-.workflow-nav a{
-  flex: 0 0 auto !important;
-  min-width: 0 !important;
-  min-height: 29px !important;
-  padding: 5px 9px !important;
-  border-radius: 999px !important;
-  font-size: .67rem !important;
-  font-weight: 650 !important;
-  line-height: 1.1 !important;
-  white-space: nowrap !important;
-  box-shadow: none !important;
-  scroll-snap-align: start;
-}
-@media (max-width: 600px) {
-  .workflow-nav{ gap: 5px !important; padding-bottom: 4px !important; }
-  .workflow-nav a{ min-height: 27px !important; padding: 4px 8px !important; font-size: .64rem !important; }
-}
-
-#patientDemographicsCard > .field-header{
-  display: flex !important;
-  flex-wrap: wrap !important;
-  align-items: center !important;
-  gap: 6px 10px !important;
-  margin-bottom: 5px !important;
-}
-#patientDemographicsCard > .field-header > .field-title{ flex: 0 1 auto; }
-#patientDemographicsCard > .field-header > .pt-pill{ margin-left: auto; }
-#patientDemographicsCard > .field-header > .demographics-guide{
-  display: block !important;
-  flex: 0 0 auto !important;
-  width: auto !important;
-  max-width: 100% !important;
-  margin: 0 0 0 auto !important;
-  padding: 0 !important;
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-#patientDemographicsCard > .field-header > .demographics-guide > summary{
-  min-height: 25px !important;
-  padding: 3px 2px 3px 7px !important;
-  font-size: .66rem !important;
-}
-
-#patientDemographicsCard > .field-header > .demographics-guide .section-guide-item{
-  width: 100%;
-  box-sizing: border-box;
-}
-#patientDemographicsCard > .demographics-intro{
-  grid-column: 1 / -1;
-  margin: 0 0 2px !important;
-  line-height: 1.38 !important;
-  font-size: .76rem !important;
-}
-@media (max-width: 767px) {
-  #patientDemographicsCard > .field-header{ gap: 5px 8px !important; }
-  #patientDemographicsCard > .field-header > .field-title{ flex: 1 1 auto; }
-  #patientDemographicsCard > .field-header > .pt-pill{ margin-left: 0; }
-
-  #patientDemographicsCard > .demographics-intro{ margin-bottom: 0 !important; }
-}
-
-html[data-theme="dark"] body{
-  background: #000000 !important;
-}
-
-html[data-theme="dark"] .card{
-  background:
-    linear-gradient(145deg, rgba(255,255,255,.025), transparent 42%),
-    radial-gradient(ellipse at 100% 0%, rgba(33, 128, 112, .055), transparent 48%),
-    linear-gradient(155deg, #0b1110 0%, #080c0c 58%, #09090f 100%) !important;
-  border-color: #263431 !important;
-  box-shadow:
-    inset 0 1px 0 rgba(226, 255, 247, .035),
-    0 8px 24px rgba(0, 0, 0, .34) !important;
-}
-html[data-theme="dark"] .demographics-card, html[data-theme="dark"] .clinical-workflow-panel, html[data-theme="dark"] .rx-card, html[data-theme="dark"] .risk-input-card, html[data-theme="dark"] .install-card{
-  border-left-color: #287e70 !important;
-}
-html[data-theme="dark"] .section-banner{
-  text-shadow: 0 0 18px rgba(64, 190, 166, .16);
-}
-html[data-theme="dark"] .workflow-nav a{
-  background: linear-gradient(145deg, #101b1a, #0c1115) !important;
-  border-color: #2a403d !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.035) !important;
-}
-html[data-theme="dark"] .workflow-nav a:hover, html[data-theme="dark"] .workflow-nav a:focus-visible{
-  background: linear-gradient(145deg, #12302a, #171329) !important;
-  border-color: #3e8f80 !important;
-}
-html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), html[data-theme="dark"] select, html[data-theme="dark"] textarea{
-  background: linear-gradient(145deg, #101817, #0c1112) !important;
-  border-color: #344540 !important;
-  box-shadow: inset 0 1px 3px rgba(0,0,0,.42), 0 1px 0 rgba(255,255,255,.025) !important;
-}
-
-section.card > .field-header{
-  flex-wrap: nowrap !important;
-  gap: 7px 10px !important;
-}
-section.card > .field-header > .field-title{ flex: 0 1 auto; }
-section.card > .field-header > .section-guide{
-  flex: 0 0 auto !important;
-}
-section.card > .field-header > .section-guide > summary{
-  align-items: center !important;
-  justify-content: center !important;
-  font-size: .66rem !important;
-  line-height: 1.1 !important;
-  border-radius: 7px;
-}
-
-section.card > .field-header > .section-guide .section-guide-panel{
-  text-align: left !important;
-}
-
-@media (max-width: 600px) {
-  section.card > .field-header{ gap: 5px 7px !important; }
-  section.card > .field-header > .field-title{ flex: 1 1 auto; }
-
-  section.card > .field-header > .section-guide .section-guide-panel{
-    width: min(560px, calc(100vw - 28px)) !important;
-    max-width: calc(100vw - 28px) !important;
-  }
-}
-
-#patientDemographicsCard > .field-header > .demographics-guide[open]{
-  flex: 0 0 auto !important;
-  width: auto !important;
-  margin-left: auto !important;
-}
-#patientDemographicsCard > .field-header > .demographics-guide .section-guide-panel{
-  position: absolute !important;
-  z-index: 80 !important;
-}
-
-section.card > .field-header{
-  min-width: 0 !important;
-}
-section.card > .field-header > .field-title{
-  min-width: 0 !important;
-}
-
-section.card > .field-header > .fh-header-actions{
-  display: flex !important; align-items: center !important; gap: 7px !important;
-}
-section.card > .field-header > .section-guide{
-  border: 0 !important; background: transparent !important; box-shadow: none !important;
-  z-index: 50 !important;
-}
-section.card > .field-header > .section-guide > summary, .tg-section-heading .section-guide > summary{ align-items: center !important;
-  border: 1px solid rgba(120,155,146,.28) !important;
-  background: rgba(110,150,140,.07) !important;
-  color: var(--muted, #91a39e) !important; font-weight: 600 !important;
-  line-height: 1.1 !important; cursor: pointer !important; white-space: nowrap !important;
-}
-section.card > .field-header > .section-guide > summary::-webkit-details-marker, .tg-section-heading .section-guide > summary::-webkit-details-marker{ display: none; }
-section.card > .field-header > .section-guide .section-guide-panel{
-  border: 1px solid var(--border, #344b48) !important;
-  background: var(--card-bg, #101817) !important; color: var(--text, #d5e3de) !important;
-  box-shadow: 0 12px 28px rgba(0,0,0,.35) !important;
-}
-section.card > .field-header > .section-guide .section-guide-item + .section-guide-item{
-  margin-top: 9px !important; padding-top: 8px !important;
-  border-top: 1px solid rgba(120,155,146,.2) !important;
-}
-html[data-theme="dark"] section.card > .field-header > .section-guide .section-guide-panel{
-  background: linear-gradient(145deg, #111b1a, #090d10 90%) !important;
-  border-color: #35534c !important; color: #d5e3de !important;
-  box-shadow: 0 14px 34px rgba(0,0,0,.78), 0 0 14px rgba(28,145,123,.08) !important;
-}
-html[data-theme="light"] section.card > .field-header > .section-guide .section-guide-panel{
-  background: #fff !important; border-color: #d3e0dc !important;
-  color: #263b35 !important; box-shadow: 0 12px 28px rgba(20,45,38,.16) !important;
-}
-
-.tg-section-heading{
-  align-items: center !important;
-}
-.tg-section-heading > div:first-child{ flex-direction: column !important;
-  align-items: flex-start !important; gap: 3px !important;
-}
-
-.tg-section-heading .section-guide{ display: block !important; width: max-content !important; max-width: 100% !important; margin: 0 !important; }
-.tg-section-heading .section-guide .section-guide-panel{
-  position: absolute !important; top: calc(100% + 7px) !important;
-  max-height: min(58vh, 430px) !important; overflow: auto !important;
-  box-sizing: border-box !important; padding: 12px 14px !important;
-  border: 1px solid var(--border, #344b48) !important; border-radius: 10px !important;
-  background: var(--card-bg, #101817) !important; box-shadow: 0 12px 28px rgba(0,0,0,.35) !important;
-  z-index: 90 !important;
-}
-html[data-theme="dark"] .tg-section-heading .section-guide .section-guide-panel{
-  background: linear-gradient(145deg, #111b1a, #090d10 90%) !important; border-color: #35534c !important; color: #d5e3de !important;
-}
-html[data-theme="light"] .tg-section-heading .section-guide .section-guide-panel{
-  background: #fff !important; border-color: #d3e0dc !important; color: #263b35 !important;
-}
-
-@media (max-width: 767px) {
-  section.card > .field-header{ column-gap: 7px !important; }
-  section.card > .field-header > .pt-pill, section.card > .field-header > .fh-header-actions{ max-width: 48vw !important; }
-  .tg-section-heading{ gap: 7px !important; }
-  .tg-section-heading > .pt-pill{ max-width: 42vw !important; }
-}
-
-#patientDemographicsCard > .field-header > .demographics-guide .section-guide-panel{
-  top: calc(100% + 7px) !important; max-width: 100% !important;
-  max-height: min(58vh, 430px) !important; overflow: auto !important;
-  box-sizing: border-box !important;
-}
-.tg-section-heading .section-guide{ position: static !important; }
-.tg-section-heading .section-guide .section-guide-panel{
-  left: 0 !important; right: auto !important;
-  width: min(100%, 680px) !important; max-width: 100% !important;
-}
-
-section.card > .field-header{
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) auto !important;
-  grid-template-rows: auto auto !important;
-  align-items: center !important;
-  column-gap: 12px !important;
-  row-gap: 3px !important;
-  margin-bottom: 14px !important;
-}
-section.card > .field-header > .field-title{
-  grid-column: 1 !important;
-  grid-row: 1 !important;
-  align-self: end !important;
-  display: block !important;
-  margin: 0 !important;
-  font-size: clamp(1.08rem, 1.7vw, 1.2rem) !important;
-  line-height: 1.18 !important;
-  font-weight: 800 !important;
-  letter-spacing: -.025em !important;
-}
-section.card > .field-header > .pt-pill, section.card > .field-header > .fh-header-actions{
-  grid-column: 2 !important;
-  grid-row: 1 / span 2 !important;
-  align-self: center !important;
-  justify-self: end !important;
-  margin: 0 !important;
-}
-
-section.card > .field-header > .section-guide > summary, .tg-section-heading .section-guide > summary{
-  min-height: 22px !important;
-  padding: 3px 8px !important;
-  font-size: .68rem !important;
-  border-radius: 7px !important;
-}
-
-#patientDemographicsCard > .field-header > .field-title{
-  font-size: clamp(1.12rem, 1.8vw, 1.24rem) !important;
-}
-#patientDemographicsCard > .field-header > .pt-pill{
-  align-self: center !important;
-}
-.tg-section-heading .field-title, .tg-section-heading > div:first-child > :first-child{
-  font-size: clamp(1.08rem, 1.7vw, 1.2rem) !important;
-  line-height: 1.18 !important;
-  font-weight: 800 !important;
-}
-@media (max-width: 600px) {
-  section.card > .field-header{
-    column-gap: 8px !important;
-    row-gap: 3px !important;
-    margin-bottom: 12px !important;
-  }
-  section.card > .field-header > .field-title{
-    font-size: 1.06rem !important;
-  }
-  section.card > .field-header > .pt-pill, section.card > .field-header > .fh-header-actions{
-    max-width: 42vw !important;
-    font-size: .62rem !important;
-  }
-  section.card > .field-header > .section-guide > summary{
-    min-height: 21px !important;
-    font-size: .65rem !important;
-  }
-}
-
-section.card > .field-header{
-  position: relative !important;
-  overflow: visible !important;
-}
-section.card > .field-header > .section-guide{
-  grid-column: 1 !important;
-  grid-row: 2 !important;
-  position: static !important;
-  display: block !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  max-width: none !important;
-  justify-self: start !important;
-  align-self: start !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  overflow: visible !important;
-}
-section.card > .field-header > .section-guide > summary{
-  display: inline-flex !important;
-  width: max-content !important;
-  max-width: 100% !important;
-  min-height: 22px !important;
-  margin: 0 !important;
-  padding: 3px 8px !important;
-  white-space: nowrap !important;
-}
-section.card > .field-header > .section-guide[open] > summary{
-  margin: 0 !important;
-}
-section.card > .field-header > .section-guide .section-guide-panel{
-  position: absolute !important;
-  z-index: 120 !important;
-  top: calc(100% + 7px) !important;
-  left: 0 !important;
-  right: 0 !important;
-  width: auto !important;
-  min-width: 0 !important;
-  max-width: none !important;
-  max-height: min(62vh, 520px) !important;
-  overflow: auto !important;
-  box-sizing: border-box !important;
-  padding: 14px 16px !important;
-  border-radius: 12px !important;
-  line-height: 1.5 !important;
-  overflow-wrap: anywhere !important;
-}
-section.card > .field-header > .section-guide .section-guide-item{
-  width: 100% !important;
-  max-width: none !important;
-  box-sizing: border-box !important;
-  padding: 9px 2px !important;
-  line-height: 1.5 !important;
-}
-section.card > .field-header > .section-guide .section-guide-item:first-child{
-  padding-top: 0 !important;
-}
-section.card > .field-header > .section-guide .section-guide-item:last-child{
-  padding-bottom: 0 !important;
-}
-section.card > .field-header > .section-guide .section-guide-item p, section.card > .field-header > .section-guide .section-guide-item .helper-note, section.card > .field-header > .section-guide .section-guide-item .field-note{
-  max-width: none !important;
-  font-size: .82rem !important;
-  line-height: 1.55 !important;
-  overflow-wrap: anywhere !important;
-}
-
-.tg-section-heading{
-  position: relative !important;
-  overflow: visible !important;
-}
-
-.tg-section-heading > div:first-child > .section-guide{
-  position: static !important;
-  display: block !important;
-  width: 100% !important;
-  max-width: none !important;
-  margin: 0 !important;
-}
-.tg-section-heading > div:first-child > .section-guide > summary{
-  display: inline-flex !important;
-  width: max-content !important;
-  margin: 0 !important;
-}
-.tg-section-heading > div:first-child > .section-guide .section-guide-panel{
-  position: absolute !important;
-  z-index: 120 !important;
-  top: calc(100% + 7px) !important;
-  left: 0 !important;
-  right: 0 !important;
-  width: auto !important;
-  min-width: 0 !important;
-  max-width: none !important;
-  max-height: min(62vh, 520px) !important;
-  overflow: auto !important;
-  box-sizing: border-box !important;
-  padding: 14px 16px !important;
-  border-radius: 12px !important;
-}
-.tg-section-heading > div:first-child > .section-guide .section-guide-item, .tg-section-heading > div:first-child > .section-guide .section-guide-item p, .tg-section-heading > div:first-child > .section-guide .section-guide-item .helper-note, .tg-section-heading > div:first-child > .section-guide .section-guide-item .field-note{
-  width: 100% !important;
-  max-width: none !important;
-  box-sizing: border-box !important;
-  font-size: .82rem !important;
-  line-height: 1.55 !important;
-}
-@media (max-width: 600px) {
-  section.card > .field-header > .section-guide .section-guide-panel, .tg-section-heading > div:first-child > .section-guide .section-guide-panel{
-    max-height: 65vh !important;
-    padding: 12px 13px !important;
-  }
-  section.card > .field-header > .section-guide .section-guide-item p, section.card > .field-header > .section-guide .section-guide-item .helper-note, section.card > .field-header > .section-guide .section-guide-item .field-note, .tg-section-heading > div:first-child > .section-guide .section-guide-item p, .tg-section-heading > div:first-child > .section-guide .section-guide-item .helper-note, .tg-section-heading > div:first-child > .section-guide .section-guide-item .field-note{
-    font-size: .8rem !important;
-  }
-}
-
-section.card > .field-header > .section-guide, .tg-section-heading > div:first-child > .section-guide{
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  margin: 0 !important;
-}
-section.card > .field-header > .section-guide[open] > summary, .tg-section-heading .section-guide[open] > summary{
-  border-bottom: 0 !important;
-}
-
-#patientDemographicsCard > .field-header > .demographics-guide, #patientDemographicsCard > .field-header > .demographics-guide[open]{
-  grid-column: 1 !important;
-  grid-row: 2 !important;
-  justify-self: start !important;
-  align-self: start !important;
-  position: static !important;
-  width: 100% !important;
-  margin: 0 !important;
-}
-#patientDemographicsCard > .field-header > .demographics-guide .section-guide-panel{
-  left: 0 !important;
-  right: auto !important;
-  width: auto !important;
-}
-
-.tg-section-heading{
-  grid-template-columns: minmax(0, 1fr) !important;
-  gap: 6px !important;
-}
-.tg-section-heading > div:first-child{
-  grid-column: 1 !important;
-  grid-row: 1 !important;
-  min-width: 0 !important;
-}
-.tg-section-heading > .pt-pill{
-  grid-column: 1 !important;
-  grid-row: 2 !important;
-  justify-self: end !important;
-  align-self: center !important;
-  max-width: 100% !important;
-  margin: 0 !important;
-}
-.tg-section-heading > div:first-child > h2, .tg-section-heading > div:first-child > p{
-  width: 100% !important;
-  max-width: none !important;
-}
-
-section.card > .field-header > .section-guide, .tg-section-heading .section-guide{
-  grid-column: 1 !important;
-  grid-row: 2 !important;
-  justify-self: start !important;
-  align-self: start !important;
-  position: static !important;
-  display: block !important;
-  width: max-content !important;
-  max-width: 100% !important;
-  min-width: 0 !important;
-  margin: 0 !important;
-  flex: 0 0 auto !important;
-}
-section.card > .field-header > .section-guide[open], .tg-section-heading .section-guide[open]{
-  grid-column: 1 !important;
-  grid-row: 2 !important;
-  justify-self: start !important;
-  align-self: start !important;
-  width: max-content !important;
-  max-width: 100% !important;
-  margin: 0 !important;
-  flex: 0 0 auto !important;
-}
-section.card > .field-header > .section-guide > summary, .tg-section-heading .section-guide > summary{
-  display: inline-flex !important;
-  width: max-content !important;
-  margin: 0 !important;
-  justify-content: flex-start !important;
-}
-section.card > .field-header > .section-guide[open] > summary, .tg-section-heading .section-guide[open] > summary{
-  margin: 0 !important;
-  justify-self: start !important;
-}
-section.card > .field-header > .section-guide .section-guide-panel, .tg-section-heading .section-guide .section-guide-panel{
-  left: 0 !important;
-  right: auto !important;
-  width: min(680px, calc(100vw - 36px)) !important;
-  max-width: calc(100vw - 36px) !important;
-}
-
-.tg-section-heading{
-  display: block !important;
-  width: 100% !important;
-}
-.tg-section-heading > div:first-child{
-  display: block !important;
-  width: 100% !important;
-}
-.tg-heading-topline{
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 10px !important;
-  width: 100% !important;
-  min-width: 0 !important;
-}
-.tg-heading-topline .tg-section-eyebrow{
-  min-width: 0 !important;
-  margin: 0 !important;
-}
-.tg-heading-topline > .pt-pill{
-  flex: 0 0 auto !important;
-  max-width: 55% !important;
-  margin: 0 !important;
-  white-space: nowrap !important;
-}
-.tg-section-heading > .pt-pill{ display: none !important; }
-.tg-section-heading > div:first-child > h2{
-  width: 100% !important;
-  max-width: none !important;
-  margin-top: 5px !important;
-}
-.tg-section-heading > div:first-child > p{
-  width: 100% !important;
-  max-width: none !important;
-}
-@media (max-width: 420px) {
-  .tg-heading-topline{ gap: 6px !important; }
-  .tg-heading-topline > .pt-pill{
-    font-size: .58rem !important;
-    padding: 3px 6px !important;
-  }
-}
-
-#referenceNotes{
-  width: min(612px, 100%) !important;
-  max-width: 612px !important;
-  margin: 4px auto 0 !important;
-  padding: 10.8px 14.4px !important;
-}
-.app-footer{
-  width: min(612px, calc(100% - 28px)) !important;
-  max-width: 612px !important;
-  margin: 8px auto 24px !important;
-  padding: 14px 16px !important;
-}
-@media (max-width: 767px) {
-  #referenceNotes{
-    width: 100% !important;
-    max-width: 100% !important;
-    padding: 10px 12px !important;
-  }
-  .app-footer{
-    width: calc(100% - 24px) !important;
-    max-width: 612px !important;
-    margin-top: 8px !important;
-  }
-}
-
-@media (min-width: 768px) {
-  main{
-    width: min(1800px, calc(100% - 48px)) !important;
-    max-width: 1800px !important;
-    margin-inline: auto !important;
-    align-items: stretch !important;
-  }
-  main > *{ width:100% !important; max-width:none !important; }
-  #referenceNotes{
-    width:100% !important;
-    max-width:none !important;
-    margin:12px 0 0 !important;
-    padding:14px 20px !important;
-  }
-  .app-footer{
-    width:min(1800px, calc(100% - 48px)) !important;
-    max-width:1800px !important;
-    margin:10px auto 24px !important;
-    padding:16px 20px !important;
-  }
-}
-@media (min-width: 1200px) {
-  main{ width:min(1800px, calc(100% - 64px)) !important; }
-  .app-footer{ width:min(1800px, calc(100% - 64px)) !important; }
-}
-
-#triglycerideCard > .grid-2{
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  width: 100% !important;
-  gap: 12px !important;
-}
-#triglycerideCard > .grid-2 > div{ min-width: 0 !important; }
-#triglycerideCard > .grid-2 input, #triglycerideCard > .grid-2 select{ width: 100% !important; min-width: 0 !important; }
-@media (max-width: 480px) {
-  #triglycerideCard > .grid-2{ grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
-  #triglycerideCard > .grid-2 .mini-lbl{ font-size: .68rem !important; }
-}
-
-
-/* Canonical responsive header layout. Mobile rules are intentionally preserved below 768px. */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+.btn-sm { border: 1px solid #334155; background: #1e293b; color: #f8fafc; font-weight: 600; cursor: pointer; }
+.btn-sm:active { transform: scale(0.98); }
+.btn-copy { background: var(--accent); border-color: var(--accent); }
+.badge-low { background: var(--low); }
+.badge-borderline { background: var(--borderline); }
+.badge-intermediate { background: var(--intermediate); }
+.badge-high { background: var(--high); }
+.workflow-nav a[hidden] { display: none !important; }
+html { scroll-padding-top: var(--sticky-header-offset, 220px); }
+main [id] { scroll-margin-top: 12px; }
+.clinical-workflow-panel { border-left: 4px solid var(--accent); }
+.clinical-workflow-panel[hidden] { display: none !important; }
+.workflow-panel-heading { font-size: 0.92rem; font-weight: 800; color: var(--primary); margin-bottom: 5px; }
+.workflow-panel-intro { margin: 0 0 12px; font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
+.clinical-workflow-panel > .card { border: 0; box-shadow: none; background: transparent; }
+.clinical-workflow-panel > .card:not([hidden]) ~ .card:not([hidden]) { border-top: 1px solid #e2e8f0 !important; padding-top: 14px; margin-top: 14px; }
+.clinical-workflow-panel > .rx-card { border-left: 0; }
+.clinical-recommendation-details { margin-top: 14px; padding: 12px 14px; border-top: 1px solid #e2e8f0; color: var(--text); font-size: 0.84rem; line-height: 1.55; }
+.clinical-recommendation-details[hidden] { display: none !important; }
+.clinical-recommendation-details ul { margin: 8px 0 0; padding-left: 19px; }
+.clinical-recommendation-details li + li { margin-top: 7px; }
+.clinical-recommendation-heading { font-size: 0.88rem; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
+.tg-section-heading h2 { margin: 0; font-size: 1.28rem; line-height: 1.2; font-weight: 850; color: var(--primary); }
+.tg-section-heading p { margin: 5px 0 0; font-size: 0.8rem; color: var(--muted); }
+.tg-section-eyebrow { font-size: 0.68rem; font-weight: 850; letter-spacing: .07em; color: var(--accent); margin-bottom: 5px; }
+select, input[type="number"] { width: 100%; padding: 0 12px; font-weight: 600; }
+.skip-link { position: fixed; top: 8px; left: 8px; z-index: 1000; transform: translateY(-160%); padding: 10px 14px; border: 2px solid var(--accent); border-radius: 8px; background: #fff; color: #0f172a; font-weight: 700; text-decoration: none; }
+.skip-link:focus { transform: translateY(0); }
+#sgFrsEndpointNote { color: #5f6b7a; }
+.error-text { font-size: 0.75rem; color: var(--high); font-weight: 600; margin-top: 6px; display: none; }
+.error-text.show { display: block; }
+.text-link { display: inline-block; margin-top: 6px; border: 0; background: none; color: var(--accent); font-size: 0.76rem; font-weight: 600; line-height: 1.35; text-align: left; text-decoration: underline; text-underline-offset: 3px; padding: 8px 2px; cursor: pointer; max-width: 100%; }
+.text-link:hover { color: #1d4ed8; }
+.text-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.screen-grid { display: grid; gap: 8px; }
+.ascvd-option-group { grid-column: 1 / -1; min-width: 0; }
+.ascvd-subtype-prompt { margin-top: 10px; padding: 11px 12px; border: 1px solid var(--warn-border); border-left: 4px solid var(--warn-border); border-radius: 10px; font-size: 0.84rem; line-height: 1.45; }
+.ascvd-subtype-prompt[hidden] { display: none; }
+.ascvd-subtype-prompt .chk-item { margin-top: 6px; }
+.exclusion-alert { display: none; margin-top: 10px; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--warn-border); font-size: 0.82rem; line-height: 1.45; }
+.exclusion-alert.show { display: block; }
+.rx-heading { font-size: 1rem; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
+.rx-target { display: inline-block; font-size: 0.79rem; font-weight: 700; background: #f1f5f9; color: #0f172a; padding: 5px 10px; border-radius: 8px; margin-bottom: 10px; }
+.rx-list { margin: 0; padding-left: 18px; font-size: 0.85rem; line-height: 1.5; color: #334155; }
+.rx-list li { margin-bottom: 6px; }
+.dose-inline { margin-top: 12px; padding-top: 12px; border-top: 1px solid #e2e8f0; }
+#treatmentMedicationWrap { margin-top: 10px; }
+#treatmentMedicationWrap select, #treatmentDoseCard select { width: 100%; }
+#crclCard[hidden], #treatmentDoseCard[hidden], #medicationSafetyCard[hidden], #treatmentMedicationWrap[hidden] { display: none !important; }
+.crcl-inline { margin: 10px 0; padding: 10px 11px; border: 1px solid #cbd5e1; }
+.crcl-context-summary { margin: 7px 0 2px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--muted); font-size: 0.76rem; line-height: 1.4; }
+.crcl-context-summary[hidden] { display: none !important; }
+#crclCard .field-header { margin-bottom: 7px; }
+#crclCard > #crclInput { width: 100%; }
+#crclHostStatin:empty, #crclHostProposedStatin:empty, #crclHostTg:empty { display: none; }
+.renal-box { margin-top: 10px; padding: 11px 12px; border-radius: 10px; font-size: 0.82rem; line-height: 1.45; border: 1px solid var(--ok-border); }
+.crcl-panel { display: none; margin-top: 10px; padding: 12px; border: 1px solid #cbd5e1; }
+.crcl-panel.open { display: block; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.mini-lbl { margin-bottom: 4px; }
+.crcl-result-bar { display: flex; justify-content: space-between; align-items: center; color: #fff; padding: 10px 12px; border-radius: 8px; font-size: 0.83rem; font-weight: 700; gap: 8px; flex-wrap: wrap; }
+.btn-apply { background: var(--accent); color: #fff; border: none; border-radius: 7px; min-height: 36px; padding: 7px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.fh-header-actions { flex-wrap: wrap; min-width: 0; }
+.fh-toggle-btn:hover { background: #f1f5f9; }
+.fh-body[hidden] { display: none !important; }
+.fh-panel { margin-top: 10px; padding: 12px; border: 1px solid #cbd5e1; }
+.fh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.secondary-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px; }
+.secondary-checks label { font-size: 0.78rem; line-height: 1.35; gap: 7px; }
+.pathway-tag { font-weight: 800; }
+.field-note { margin-top: 6px; }
+.share-modal { width: min(92vw, 380px); max-width: 380px; padding: 0; border: 1px solid #cbd5e1; border-radius: 16px; color: var(--text); background: var(--surface); box-shadow: 0 20px 60px rgba(15, 23, 42, .28); }
+.share-modal::backdrop { background: rgba(15, 23, 42, .62); }
+.share-modal-inner { padding: 20px; text-align: center; }
+.share-modal h2 { margin: 0 32px 6px; color: var(--primary); font-size: 1.08rem; }
+.share-modal p { margin: 0 0 14px; color: var(--muted); font-size: .8rem; line-height: 1.45; }
+.share-modal-qr { display: block; width: 224px; height: 224px; max-width: 100%; object-fit: contain; margin: 0 auto 12px; padding: 8px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; }
+.share-modal-url { overflow-wrap: anywhere; margin: 0 0 14px; padding: 8px 10px; border-radius: 8px; background: #f1f5f9; color: #334155; font-size: .72rem; }
+.share-modal-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.share-modal-actions button { min-height: 40px; padding: 8px 13px; border: 1px solid #cbd5e1; border-radius: 9px; background: #f8fafc; color: #0f172a; font-size: .8rem; font-weight: 700; cursor: pointer; }
+.share-modal-actions .share-primary { border-color: var(--accent); background: var(--accent); color: #fff; }
+.share-modal-close { position: absolute; top: 10px; right: 12px; min-width: 34px; min-height: 34px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 1.25rem; cursor: pointer; }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; opacity: 0; transition: transform 0.25s ease; z-index: 50; pointer-events: none; }
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+.install-card { display: none; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--radius); padding: 13px 15px; color: #1e3a8a; gap: 10px; }
+.install-card.show { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.install-copy { flex: 1 1 220px; min-width: 0; font-size: .8rem; line-height: 1.45; }
+.install-copy strong { display: block; font-size: .88rem; margin-bottom: 3px; }
+.install-actions { display: flex; align-items: center; gap: 7px; }
+.install-btn { min-height: 36px; padding: 7px 12px; border-radius: 8px; font-size: .78rem; font-weight: 700; cursor: pointer; }
+.install-dismiss { min-height: 36px; padding: 7px 10px; border-radius: 8px; font-size: .76rem; font-weight: 600; cursor: pointer; }
+.install-instructions { display: none; flex-basis: 100%; font-size: .78rem; line-height: 1.5; padding-top: 8px; border-top: 1px solid #bfdbfe; }
+.install-instructions.show { display: block; }
+.install-footer-link { color: var(--accent); font-weight: 700; text-decoration: underline; cursor: pointer; background: none; border: 0; padding: 0; font: inherit; }
+.med-check-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 10px 0; }
+.medication-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px 12px; padding: 10px; border: 1px solid var(--border, #d7dee8); border-radius: 10px; background: var(--surface, #fff); }
+.medication-options label { display: flex; align-items: flex-start; gap: 7px; font-size: 0.82rem; line-height: 1.35; }
+.medication-options input { margin: 2px 0 0; }
+.next-action-highlight { margin-top: 12px; padding: 14px 16px; border: 2px solid var(--accent); border-left-width: 6px; border-radius: 12px; background: var(--accent-soft); color: var(--text); font-size: 1rem; line-height: 1.5; font-weight: 650; }
+.next-action-highlight strong { font-weight: 800; }
+.next-action-highlight .action-eyebrow { display: block; margin-bottom: 4px; color: var(--accent); font-size: .72rem; font-weight: 850; letter-spacing: .06em; text-transform: uppercase; }
+.medication-results { margin: 10px 0; padding: 12px; border: 1px solid var(--border, #d7dee8); border-radius: 10px; background: var(--surface, #fff); font-size: 0.86rem; line-height: 1.5; }
+.medication-results ul { margin: 6px 0 0; padding-left: 20px; }
+.medication-results li + li { margin-top: 6px; }
+.medication-results .med-alert { font-weight: 700; }
+.medication-results .medication-options { border: 0; padding: 0; margin: 0; min-width: 0; }
+.medication-options legend { margin-bottom: 8px; }
+.med-alert-danger { border: 1px solid #ef4444; border-radius: 8px; padding: 9px 10px; }
+.medication-results.tg-high-risk { border: 2px solid var(--danger-border); font-weight: 600; }
+.theme-toggle-btn { padding-left: 8px; padding-right: 8px; }
+#triglycerideCard > .fh-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+#triglycerideCard > .fh-grid > * { grid-column: 1 / -1; min-width: 0; }
+#triglycerideCard .chk-item { width: 100%; align-items: flex-start; }
+#triglycerideCard #tgSecondaryCauseChecklist { margin: 0; padding: 10px; gap: 8px 14px; }
+#triglycerideCard #tgSecondaryCauseChecklist label { font-size: .78rem; line-height: 1.3; }
+.app-footer-title { margin: 0 0 8px; color: var(--primary); font-size: .78rem; font-weight: 800; letter-spacing: .02em; }
+.app-footer-links { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px 14px; }
+.app-footer a { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 2px; color: var(--accent); font-size: .78rem; font-weight: 700; text-underline-offset: 3px; }
+.app-footer a:hover { color: #1d4ed8; }
+.app-footer-note { margin: 8px 0 0; color: var(--muted); font-size: .68rem; line-height: 1.45; }
+.btn-sm:hover { border-color: #6f91a8; background: #263f55; }
+.btn-copy:hover { background: #0d9488; border-color: #0d9488; }
+.badge { border-radius: 999px; line-height: 1.25; font-weight: 700; text-align: center; white-space: normal; color: #fff; max-width: 160px; padding: 7px 11px; font-size: .7rem; }
+html[data-theme="dark"] .seg-btn { border-color: var(--border); }
+select, input[type="number"], textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) { border-color: var(--border); }
+select:focus-visible, input:focus-visible, textarea:focus-visible { border-color: var(--accent); }
+.chk-item input, .secondary-checks input, .medication-options input { width: 18px; height: 18px; flex: 0 0 18px; accent-color: var(--accent); }
+.text-link, .fh-toggle-btn, .crcl-toggle-btn { min-height: 44px; border-radius: 10px; }
+.fh-toggle-btn { border: 1px solid var(--border); background: #f8fafc; color: var(--primary); font-size: 0.75rem; font-weight: 700; cursor: pointer; white-space: nowrap; padding: 8px 12px; border-color: var(--border); }
+.crcl-toggle-btn { width: 100%; margin-top: 10px; border: 1.5px dashed #94a3b8; font-size: 0.83rem; font-weight: 700; cursor: pointer; border-color: var(--border); background: var(--surface-2); color: var(--text); }
+details > summary { gap: 8px; padding: 8px 2px; color: var(--primary); font-weight: 700; cursor: pointer; text-underline-offset: 3px; }
+.fh-panel, .crcl-inline, .crcl-panel { border-color: var(--border); border-radius: 12px; background: var(--surface-2); }
+#riskOutput, .rx-target, .crcl-result-bar, .renal-box, .medication-results, input[type="number"] { font-variant-numeric: tabular-nums lining-nums; }
+.exclusion-alert, .renal-box.warn { border-color: var(--warn-border); background: var(--warn-bg); color: #75480c; }
+.ascvd-subtype-prompt, .renal-box.danger, .med-alert-danger, .medication-results.tg-high-risk { border-color: var(--danger-border); background: var(--danger-bg); color: #8f2034; }
+:where(.ascvd-subtype-prompt) { border-left-width: 4px; border-left-style: solid; }
+.renal-box.pending { border-color: var(--border); background: var(--surface-2); color: var(--muted); }
+.fh-result { margin-top: 10px; padding: 10px 12px; border-radius: 9px; border: 1px solid #93c5fd; font-size: 0.82rem; line-height: 1.45; border-color: #9cc9d4; background: #edf7fa; color: #214b5c; }
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.seg-btn:disabled { cursor: not-allowed; }
+html[data-theme="dark"] .seg-group .seg-btn { background-color: #192b40 !important; opacity: 1 !important; filter: none !important; }
+html, body { max-width: 100%; }
+.intro-note { background: var(--surface); border: 1px solid #e2e8f0; border-radius: var(--radius); padding: 12px 15px; max-width: 900px; color: var(--muted); font-size: .82rem; line-height: 1.45; }
+.field-header { display: flex; justify-content: space-between; min-width: 0; align-items: center; margin-bottom: 10px; gap: 8px; }
+.field-title { letter-spacing: -.01em; color: var(--primary); font-size: .98rem; font-weight: 800; }
+.pt-pill { white-space: nowrap; flex-shrink: 0; min-height: 26px; display: inline-flex; align-items: center; justify-content: center; padding: 4px 9px; border-radius: 999px; font-size: .69rem; font-weight: 750; border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent); background: var(--accent-soft); color: var(--accent); }
+html[data-theme="dark"] .seg-group .seg-btn.active { background-color: #173b3b !important; border: 1px solid #5bd0bd !important; }
+select, input[type="number"], input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea { background: var(--surface-2); color: var(--text); font-variant-numeric: tabular-nums lining-nums; }
+select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 38%, transparent); outline-offset: 2px; }
+.chk-item input { margin-top: 2px; flex-shrink: 0; flex: 0 0 auto; width: 18px; height: 18px; }
+.workflow-nav a:hover, .workflow-nav a:focus-visible { outline-offset: 2px; background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.summary-pathway { margin-top: 2px; color: #d1e0e8; }
+.crcl-measurement-grid { display: grid; gap: 10px; }
+.crcl-creatinine-block select { margin-bottom: 7px; }
+.crcl-creatinine-block .error-text { grid-column: 1 / -1; }
+.bp-input-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+#triglycerideCard .tg-secondary-details { padding: 0 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+#triglycerideCard .tg-secondary-details > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; color: var(--text); font-size: .84rem; font-weight: 650; line-height: 1.35; list-style-position: inside; min-height: 44px; }
+#triglycerideCard .tg-secondary-details[open] > summary { margin-bottom: 8px; }
+#crclCard .crcl-panel { border-color: var(--border); background: var(--surface-2); }
+#crclCard .crcl-toggle-btn { min-height: 46px; }
+#crclCard .crcl-result-bar { background: #123047; }
+#triglycerideCard .tg-secondary-hint { font-size: .72rem; font-weight: 500; color: #526579; }
+html[data-theme="dark"] #triglycerideCard .tg-secondary-hint { color: #b6c5d5; }
+body, h1, h2, h3, button, input, select, textarea { font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
+body { margin: 0; padding-bottom: 40px; text-rendering: optimizeLegibility; color: var(--text); background: var(--visual-page-bg); font-variant-numeric: tabular-nums; }
+h2, h3 { font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Text", "Segoe UI", Roboto, sans-serif; letter-spacing: -0.015em; }
+.card { min-width: 0; }
+.helper-note, .field-note { font-size: .8rem; color: var(--text-muted, var(--muted)); line-height: 1.48; }
+.helper-note { margin-top: 4px; }
+.section-guide { color: var(--text); font-size: .8rem; }
+.section-guide > summary { text-align: left; list-style-position: inside; }
+.section-guide-item { padding: 10px 12px; }
+.section-guide-item + .section-guide-item { border-top: 1px solid var(--border); }
+.section-guide-item p, .section-guide-item .helper-note, .section-guide-item .field-note { margin: 0; }
+.demographics-card { border-left: 4px solid var(--accent); display: grid; gap: 14px; }
+.demographics-card .mini-lbl { margin-bottom: 6px; }
+#patientDemographicsCard > div:not(.field-header) { margin-top: 0; }
+input, select, textarea { font-variant-numeric: tabular-nums; }
+.seg-btn { cursor: pointer; font-variant-numeric: tabular-nums; }
+button { font-family: inherit; }
+h1 { font-weight: 700; gap: 6px; }
+main > *, main > section, main > .part-a-grid, main > .install-card, main > #referenceNotes { width: 100%; min-width: 0; max-width: none; grid-column: auto; }
+main > section.card, main .part-a-grid > .risk-input-card { height: auto; }
+.seg-group.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.part-a-grid > .bp-card { grid-column: 1 / -1; }
+#referenceNotes > summary { display: flex; min-height: 40px; align-items: center; justify-content: flex-start; text-align: left; line-height: 1.3; }
+#referenceNotes .clinical-recommendation-details { margin-top: 8px; font-size: .78rem; line-height: 1.45; }
+#referenceNotes .clinical-recommendation-details p { margin: 8px 0; }
+html[data-theme="dark"] .card, html[data-theme="dark"] .intro-note, html[data-theme="dark"] #referenceNotes { background: #090909; color: #e8eded; border-color: #292f2f; box-shadow: none; }
+html[data-theme="dark"] .field-title, html[data-theme="dark"] .workflow-panel-heading, html[data-theme="dark"] .clinical-recommendation-heading, html[data-theme="dark"] .rx-heading, html[data-theme="dark"] .tg-section-heading h2, html[data-theme="dark"] .share-modal h2 { color: #f0f4f3; }
+html[data-theme="dark"] .section-guide { border-color: #303838; color: #dce5e3; }
+html[data-theme="dark"] .section-guide-item, html[data-theme="dark"] .fh-panel, html[data-theme="dark"] .crcl-inline, html[data-theme="dark"] .crcl-panel, html[data-theme="dark"] .crcl-context-summary, html[data-theme="dark"] .medication-options, html[data-theme="dark"] .medication-results { background: #111515 !important; border-color: #303838 !important; color: #dce5e3; }
+html[data-theme="dark"] .section-guide > summary { color: #b9c6c4; }
+html[data-theme="dark"] .seg-group { border-color: #3a4c62; background: transparent; }
+html[data-theme="dark"] .seg-group .seg-btn, html[data-theme="dark"] .seg-btn { background: #111515 !important; border: 1px solid #343d3c !important; color: #e1e9e7 !important; -webkit-text-fill-color: #e1e9e7 !important; box-shadow: none !important; }
+html[data-theme="dark"] .seg-group .seg-btn.active, html[data-theme="dark"] .seg-btn.active { background: #123a34 !important; border-color: #55bbaa !important; color: #aaf3e8 !important; -webkit-text-fill-color: #aaf3e8 !important; box-shadow: inset 0 0 0 1px rgba(85,214,194,.22) !important; }
+html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea, html[data-theme="dark"] input[type="number"] { background: #101414; border-color: #343d3c; color: #f0f4f3 !important; color-scheme: dark; }
+html[data-theme="dark"] select option { background: #101414; color: #f0f4f3; }
+html[data-theme="dark"] .btn-sm, html[data-theme="dark"] .fh-toggle-btn, html[data-theme="dark"] .crcl-toggle-btn, html[data-theme="dark"] .share-modal-actions button { background: #121717; border-color: #394342; color: #e8eded; }
+html[data-theme="dark"] .btn-copy, html[data-theme="dark"] .btn-apply, html[data-theme="dark"] .share-modal-actions .share-primary { background: #55bbaa !important; border-color: #55bbaa !important; color: #001b18; }
+html[data-theme="dark"] .pt-pill, html[data-theme="dark"] .rx-target, html[data-theme="dark"] .share-modal-url { background: #12332e; border-color: #285e55; color: #b8f2e9; }
+html[data-theme="dark"] .fh-result { background: #102722; border-color: #286d64; color: #c5f3e9; }
+html[data-theme="dark"] .crcl-result-bar { background: #111b1a !important; border: 1px solid #334542; color: #edf5f3; }
+html[data-theme="dark"] .renal-box.pending { background: #111515; border-color: #394342; color: #d5dfdd; }
+html[data-theme="dark"] .renal-box.warn, html[data-theme="dark"] .exclusion-alert, html[data-theme="dark"] .ascvd-subtype-prompt { background: #241b0d; border-color: #8a6428; color: #f0d7a7; }
+html[data-theme="dark"] .renal-box.danger, html[data-theme="dark"] .med-alert-danger { background: #281214; border-color: #87363c; color: #ffd0d2; }
+html[data-theme="dark"] .text-link, html[data-theme="dark"] .app-footer a { color: #75d9cb; }
+html[data-theme="dark"] .toast { background: #e8eded; color: #07100f; }
+html[data-theme="dark"] .share-modal { background: #090909; border-color: #303838; color: #e8eded; }
+html[data-theme="dark"] .share-modal p { color: #b4bfbe; }
+html[data-theme="dark"] .share-modal-qr { background: #fff; }
+html[data-theme="dark"] .skip-link { background: #101414; color: #e8eded; }
+html[data-theme="dark"] :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline-color: #75d9cb !important; }
+html[data-theme="dark"] .app-footer { background: #090909; border-color: #292f2f; color: #e8eded; }
+html[data-theme="dark"] .app-footer-title { color: #f0f4f3; }
+html[data-theme="dark"] .app-footer-note { color: #a1adad; }
+html[data-theme="dark"] .app-footer a { color: #75d9cb; text-decoration-color: #397f75; }
+.enhancers-disclosure { margin-top: 2px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); overflow: clip; }
+.enhancers-disclosure > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 10px 12px; color: var(--text); font-size: .84rem; font-weight: 700; cursor: pointer; list-style: none; }
+.enhancers-disclosure > summary::-webkit-details-marker { display: none; }
+.enhancers-disclosure > summary::after { content: "+"; flex: 0 0 auto; color: var(--accent); font-size: 1.15rem; font-weight: 500; }
+.enhancers-disclosure[open] > summary::after { content: "−"; }
+.enhancers-summary-hint { margin-left: auto; color: var(--muted); font-size: .7rem; font-weight: 550; }
+.enhancers-helper { margin: 0; padding: 0 12px 10px; color: var(--muted); font-size: .74rem; line-height: 1.45; }
+.enhancers-disclosure .screen-grid { padding: 0 10px 10px; }
+html[data-theme="dark"] main { color: #c7d2ce; }
+html[data-theme="dark"] .field-title, html[data-theme="dark"] .workflow-panel-heading, html[data-theme="dark"] .clinical-recommendation-heading, html[data-theme="dark"] .rx-heading, html[data-theme="dark"] .tg-section-heading h2 { color: #d9e4df; }
+html[data-theme="dark"] .section-banner, html[data-theme="dark"] .tg-section-eyebrow, html[data-theme="dark"] .pathway-tag { color: #72cbbb; }
+html[data-theme="dark"] .helper-note, html[data-theme="dark"] .field-note, html[data-theme="dark"] .workflow-panel-intro, html[data-theme="dark"] .enhancers-helper, html[data-theme="dark"] .enhancers-summary-hint { color: #91a39e !important; }
+html[data-theme="dark"] .chk-item, html[data-theme="dark"] .enhancers-disclosure > summary { color: #c7d2ce; }
+html[data-theme="dark"] .chk-item { background: #101715; border-color: #293a35; }
+html[data-theme="dark"] .enhancers-disclosure { background: #0c1210; border-color: #2b3b36; }
+html[data-theme="dark"] .enhancers-disclosure > summary:focus-visible { outline-color: #68cbbb; }
+html[data-theme="dark"] .rx-list, html[data-theme="dark"] .clinical-recommendation-details { color: #b2c0bb; }
+html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea { accent-color: #68cbbb; }
+.workflow-pending-state { margin: 12px 0 4px; padding: 14px 16px; border: 1px solid var(--border, #334155); border-left: 3px solid var(--accent, #14b8a6); border-radius: 10px; background: var(--surface-soft, rgba(127, 127, 127, .08)); color: var(--text, inherit); }
+.workflow-pending-state[hidden] { display: none !important; }
+.workflow-pending-state strong { display: block; margin-bottom: 6px; }
+.workflow-pending-state p { margin: 4px 0 0; color: var(--muted, inherit); line-height: 1.5; }
+.workflow-nav a { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; border-color: var(--border); border: 1px solid var(--border); background: var(--surface); color: var(--text); text-align: center; flex: 0 0 auto; min-width: 0; min-height: 29px; padding: 5px 9px; border-radius: 999px; font-size: .67rem; font-weight: 650; line-height: 1.1; white-space: nowrap; box-shadow: none; scroll-snap-align: start; }
+#patientDemographicsCard > .field-header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 5px; }
+#patientDemographicsCard > .field-header > .demographics-guide { display: block; max-width: 100%; padding: 0; border: 0; background: transparent; box-shadow: none; }
+#patientDemographicsCard > .field-header > .demographics-guide > summary { min-height: 25px; padding: 3px 2px 3px 7px; font-size: .66rem; }
+html[data-theme="dark"] body { color: #c7d2ce; background: #000000; }
+html[data-theme="dark"] .card { background: linear-gradient(145deg, rgba(255,255,255,.025), transparent 42%), radial-gradient(ellipse at 100% 0%, rgba(33, 128, 112, .055), transparent 48%), linear-gradient(155deg, #0b1110 0%, #080c0c 58%, #09090f 100%); border-color: #263431; }
+html[data-theme="dark"] .demographics-card, html[data-theme="dark"] .clinical-workflow-panel, html[data-theme="dark"] .rx-card, html[data-theme="dark"] .risk-input-card, html[data-theme="dark"] .install-card { border-left-color: #287e70; }
+html[data-theme="dark"] .section-banner { text-shadow: 0 0 18px rgba(64, 190, 166, .16); }
+html[data-theme="dark"] .workflow-nav a { color: #dce5e3; background: linear-gradient(145deg, #101b1a, #0c1115); border-color: #2a403d; box-shadow: inset 0 1px 0 rgba(255,255,255,.035); }
+html[data-theme="dark"] .workflow-nav a:hover, html[data-theme="dark"] .workflow-nav a:focus-visible { color: #aaf3e8 !important; background: linear-gradient(145deg, #12302a, #171329) !important; border-color: #3e8f80 !important; }
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), html[data-theme="dark"] select, html[data-theme="dark"] textarea { background: linear-gradient(145deg, #101817, #0c1112); border-color: #344540; box-shadow: inset 0 1px 3px rgba(0,0,0,.42), 0 1px 0 rgba(255,255,255,.025); }
+#patientDemographicsCard > .field-header > .demographics-guide[open] { flex: 0 0 auto !important; margin-left: auto !important; }
+section.card > .field-header > .fh-header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 7px; }
+section.card > .field-header > .section-guide > summary::-webkit-details-marker, .tg-section-heading .section-guide > summary::-webkit-details-marker { display: none; }
+section.card > .field-header > .section-guide .section-guide-item + .section-guide-item { margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(120,155,146,.2); }
+html[data-theme="dark"] section.card > .field-header > .section-guide .section-guide-panel { background: linear-gradient(145deg, #111b1a, #090d10 90%); border-color: #35534c; color: #d5e3de; box-shadow: 0 14px 34px rgba(0,0,0,.78), 0 0 14px rgba(28,145,123,.08); }
+html[data-theme="light"] section.card > .field-header > .section-guide .section-guide-panel { background: #fff; border-color: #d3e0dc; color: #263b35; box-shadow: 0 12px 28px rgba(20,45,38,.16); }
+.tg-section-heading .section-guide .section-guide-panel { border: 1px solid var(--border, #344b48); box-shadow: 0 12px 28px rgba(0,0,0,.35); }
+html[data-theme="dark"] .tg-section-heading .section-guide .section-guide-panel { background: linear-gradient(145deg, #111b1a, #090d10 90%); border-color: #35534c; color: #d5e3de; }
+html[data-theme="light"] .tg-section-heading .section-guide .section-guide-panel { background: #fff; border-color: #d3e0dc; color: #263b35; }
+section.card > .field-header > .pt-pill, section.card > .field-header > .fh-header-actions { grid-column: 2; grid-row: 1 / span 2; align-self: center; justify-self: end; margin: 0; }
+#patientDemographicsCard > .field-header > .field-title { flex: 0 1 auto; font-size: clamp(1.12rem, 1.8vw, 1.24rem); }
+#patientDemographicsCard > .field-header > .pt-pill { margin-left: auto; align-self: center; }
+.tg-section-heading > div:first-child > :first-child { font-size: clamp(1.08rem, 1.7vw, 1.2rem); line-height: 1.18; font-weight: 800; }
+section.card > .field-header { flex-wrap: nowrap; gap: 7px 10px; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; column-gap: 12px; row-gap: 3px; margin-bottom: 14px; position: relative; overflow: visible; }
+section.card > .field-header > .section-guide { z-index: 50; padding: 0; overflow: visible; }
+section.card > .field-header > .section-guide > summary { max-width: 100%; min-height: 22px; padding: 3px 8px; white-space: nowrap; }
+section.card > .field-header > .section-guide .section-guide-panel { text-align: left; border: 1px solid var(--border, #344b48); position: absolute; z-index: 120; top: calc(100% + 7px); min-width: 0; max-height: min(62vh, 520px); overflow: auto; box-sizing: border-box; padding: 14px 16px; border-radius: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+section.card > .field-header > .section-guide .section-guide-item { width: 100%; max-width: none; box-sizing: border-box; padding: 9px 2px; line-height: 1.5; }
+section.card > .field-header > .section-guide .section-guide-item:first-child { padding-top: 0; }
+section.card > .field-header > .section-guide .section-guide-item:last-child { padding-bottom: 0; }
+section.card > .field-header > .section-guide .section-guide-item p, section.card > .field-header > .section-guide .section-guide-item .helper-note, section.card > .field-header > .section-guide .section-guide-item .field-note { max-width: none; font-size: .82rem; line-height: 1.55; overflow-wrap: anywhere; }
+.tg-section-heading > div:first-child > .section-guide { position: static; display: block; width: 100% !important; max-width: none !important; }
+.tg-section-heading > div:first-child > .section-guide > summary { display: inline-flex; width: max-content; margin: 0; }
+.tg-section-heading > div:first-child > .section-guide .section-guide-panel { position: absolute; z-index: 120; top: calc(100% + 7px); left: 0; right: 0; width: auto; min-width: 0; max-width: none; max-height: min(62vh, 520px); overflow: auto; box-sizing: border-box; padding: 14px 16px; border-radius: 12px; }
+.tg-section-heading > div:first-child > .section-guide .section-guide-item, .tg-section-heading > div:first-child > .section-guide .section-guide-item p, .tg-section-heading > div:first-child > .section-guide .section-guide-item .helper-note, .tg-section-heading > div:first-child > .section-guide .section-guide-item .field-note { width: 100%; max-width: none; box-sizing: border-box; font-size: .82rem; line-height: 1.55; }
+section.card > .field-header > .section-guide, .tg-section-heading > div:first-child > .section-guide { border: 0; border-radius: 0; background: transparent; box-shadow: none; margin: 0; }
+#patientDemographicsCard > .field-header > .demographics-guide, #patientDemographicsCard > .field-header > .demographics-guide[open] { grid-column: 1 !important; grid-row: 2 !important; justify-self: start !important; align-self: start !important; position: static !important; width: 100% !important; margin: 0 !important; }
+#patientDemographicsCard > .field-header > .demographics-guide .section-guide-panel { position: absolute; z-index: 80; top: calc(100% + 7px); max-width: 100%; max-height: min(58vh, 430px); overflow: auto; box-sizing: border-box; left: 0; right: auto; width: auto; }
+section.card > .field-header > .section-guide, .tg-section-heading .section-guide { position: static; display: block; min-width: 0; }
+section.card > .field-header > .section-guide[open], .tg-section-heading .section-guide[open] { grid-column: 1 !important; grid-row: 2 !important; justify-self: start !important; align-self: start !important; width: max-content !important; max-width: 100% !important; margin: 0 !important; flex: 0 0 auto !important; }
+section.card > .field-header > .section-guide > summary, .tg-section-heading .section-guide > summary { align-items: center; border: 1px solid rgba(120,155,146,.28); background: rgba(110,150,140,.07); color: var(--muted, #91a39e); font-weight: 600; line-height: 1.1; cursor: pointer; white-space: nowrap; min-height: 22px; padding: 3px 8px; font-size: .68rem; border-radius: 7px; display: inline-flex; width: max-content; justify-content: flex-start; }
+section.card > .field-header > .section-guide[open] > summary, .tg-section-heading .section-guide[open] > summary { border-bottom: 0 !important; margin: 0 !important; justify-self: start !important; }
+section.card > .field-header > .section-guide .section-guide-panel, .tg-section-heading .section-guide .section-guide-panel { left: 0; right: auto; width: min(680px, calc(100vw - 36px)); max-width: calc(100vw - 36px); }
+.tg-section-heading { justify-content: space-between; margin-bottom: 12px; align-items: center; position: relative; overflow: visible; grid-template-columns: minmax(0, 1fr); gap: 6px; display: block; width: 100%; }
+.tg-section-heading > div:first-child { flex-direction: column; align-items: flex-start; gap: 3px; grid-column: 1; grid-row: 1; min-width: 0; display: block; width: 100%; }
+.tg-heading-topline { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-width: 0; }
+.tg-heading-topline .tg-section-eyebrow { min-width: 0; margin: 0; }
+.tg-heading-topline > .pt-pill { flex: 0 0 auto; max-width: 55%; margin: 0; white-space: nowrap; }
+.tg-section-heading > div:first-child > h2 { width: 100%; max-width: none; margin-top: 5px; }
+.tg-section-heading > div:first-child > p { width: 100%; max-width: none; }
+#referenceNotes { align-self: center; margin-bottom: 0; margin: 4px auto 0; }
+.app-footer { border: 1px solid var(--border); border-radius: 12px; color: var(--text); text-align: center; margin-top: 6px; background: var(--surface); border-color: var(--border); margin: 8px auto 24px; padding: 14px 16px; }
+#triglycerideCard > .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; width: 100%; gap: 12px; }
+#triglycerideCard > .grid-2 input, #triglycerideCard > .grid-2 select { width: 100%; min-width: 0; }
 header .theme-toggle-btn::before, header .theme-toggle-btn::after { content: none !important; }
-header {
-  position: sticky; top: 0; z-index: 200;
-  display: grid; grid-template-columns: minmax(0, 1fr);
-  gap: 8px; padding: 10px 12px 9px;
-  color: #fff; background: var(--primary);
-  isolation: isolate; box-sizing: border-box; min-width: 0;
-}
-header > .header-top {
-  display: grid; grid-template-columns: minmax(0, 1fr);
-  gap: 8px; min-width: 0; margin: 0;
-}
-header .header-brand, header .header-controls, header > .summary-card, header .header-meta-row {
-  min-width: 0; max-width: 100%;
-}
-
-header .header-brand-row {
-  display: flex; align-items: baseline; flex-wrap: nowrap;
-  gap: 4px 8px; min-width: 0;
-}
-header .header-brand-row h1 {
-  display: flex; align-items: baseline; flex: 0 1 auto; min-width: 0;
-  margin: 0; font-size: 1.22rem; line-height: 1.08;
-  letter-spacing: -.035em; white-space: nowrap;
-}
-header h1 .version-pill {
-  flex: 0 0 auto; border: 1px solid rgba(94, 234, 212, .48);
-  border-radius: 999px; padding: 3px 8px;
-  background: linear-gradient(120deg, #155e75 0%, #0f766e 52%, #1d4ed8 100%);
-  color: #f0fdfa; font-size: .66rem; font-weight: 800;
-  letter-spacing: .025em; line-height: 1.2; white-space: nowrap;
-}
-html[data-theme="dark"] header h1 .version-pill {
-  border-color: rgba(94, 234, 212, .42);
-  background: linear-gradient(120deg, #103a43 0%, #075e58 55%, #172f67 100%);
-  color: #a7f3e8;
-}
-html[data-theme="light"] header h1 .version-pill {
-  border-color: rgba(29, 78, 216, .22);
-  background: linear-gradient(120deg, #1d4ed8 0%, #0f766e 100%); color: #fff;
-}
+header > .header-top { grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; margin: 0; }
+header .header-brand, header .header-controls, header > .summary-card, header .header-meta-row { min-width: 0; max-width: 100%; }
+header .header-brand-row { display: flex; align-items: baseline; flex-wrap: nowrap; gap: 4px 8px; min-width: 0; }
+header .header-brand-row h1 { display: flex; align-items: baseline; flex: 0 1 auto; min-width: 0; margin: 0; font-size: 1.22rem; line-height: 1.08; letter-spacing: -.035em; white-space: nowrap; }
+header h1 .version-pill { flex: 0 0 auto; border: 1px solid rgba(94, 234, 212, .48); border-radius: 999px; padding: 3px 8px; font-size: .66rem; font-weight: 800; letter-spacing: .025em; line-height: 1.2; white-space: nowrap; }
+html[data-theme="dark"] header h1 .version-pill { border-color: rgba(94, 234, 212, .42); background: linear-gradient(120deg, #103a43 0%, #075e58 55%, #172f67 100%); color: #a7f3e8; }
+html[data-theme="light"] header h1 .version-pill { border-color: rgba(29, 78, 216, .22); background: linear-gradient(120deg, #1d4ed8 0%, #0f766e 100%); color: #fff; }
 header .header-meta-row { display: flex; align-items: center; min-width: 0; margin-top: 4px; }
-header .header-meta-row .subtitle {
-  display: block; min-width: 0; margin: 0; color: inherit;
-  font-size: .68rem; line-height: 1.2; white-space: normal;
-}
-header .header-actions {
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 4px; width: 100%; min-width: 0; margin: 0;
-}
-header .header-actions .btn-sm {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 100%; min-width: 0; min-height: 34px; padding: 5px 2px;
-  border-radius: 9px; font-size: clamp(.54rem, 2.5vw, .68rem);
-  line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: clip;
-}
-header #swStatus {
-  display: flex; align-items: center; justify-content: flex-start;
-  flex-wrap: nowrap; gap: 5px; width: auto; min-width: 0; margin: 0;
-}
-header .status-chip {
-  display: inline-flex; align-items: center; min-height: 18px;
-  padding: 2px 5px; border: 1px solid #166534; border-radius: 999px;
-  background: #14532d; color: #dcfce7; font-size: .53rem;
-  font-weight: 650; line-height: 1.2; white-space: nowrap;
-}
+header .header-meta-row .subtitle { display: block; min-width: 0; margin: 0; color: inherit; font-size: .68rem; line-height: 1.2; }
+header .header-actions { grid-template-columns: repeat(5, minmax(0, 1fr)); min-width: 0; margin: 0; }
+header .header-actions .btn-sm { display: inline-flex; align-items: center; justify-content: center; width: 100%; border-radius: 9px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+header #swStatus { display: flex; align-items: center; flex-wrap: nowrap; width: auto; min-width: 0; margin: 0; }
+header .status-chip { display: inline-flex; align-items: center; min-height: 18px; padding: 2px 5px; border: 1px solid #166534; border-radius: 999px; background: #14532d; color: #dcfce7; font-size: .53rem; font-weight: 650; line-height: 1.2; white-space: nowrap; }
 header .status-chip[data-state="bad"] { border-color: #991b1b; background: #7f1d1d; color: #fee2e2; }
 header .status-chip[data-state="warning"] { border-color: #92400e; background: #78350f; color: #fef3c7; }
 header .status-chip[data-state="checking"] { border-color: #475569; background: #1e293b; color: #cbd5e1; }
-header > .summary-card {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
-  align-items: center; gap: 8px; width: 100%; min-width: 0; margin: 0;
-  padding: 7px 9px; border: 1px solid rgba(148, 210, 210, .22);
-  border-radius: 13px; background: #173b49; box-sizing: border-box;
-}
+header > .summary-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); align-items: center; gap: 8px; width: 100%; min-width: 0; margin: 0; padding: 7px 9px; border: 1px solid rgba(148, 210, 210, .22); border-radius: 13px; background: #173b49; box-sizing: border-box; }
 html[data-theme="dark"] header { background: #000; }
 html[data-theme="dark"] header > .summary-card { background: #101b1d; border-color: rgba(94, 234, 212, .18); }
 header .summary-card > div, header .summary-side, header .summary-target { min-width: 0; max-width: 100%; }
-header .summary-side {
-  display: flex; flex-direction: column; align-items: flex-end;
-  justify-content: space-between; gap: 6px;
-}
+header .summary-side { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 6px; }
 header .summary-target { width: 100%; text-align: right; }
 header .risk-label { font-size: .64rem; font-weight: 700; line-height: 1.25; text-transform: uppercase; }
 header .risk-value { margin: 2px 0; color: #fff; font-size: 1.24rem; font-weight: 800; line-height: 1.1; }
@@ -2348,58 +378,143 @@ header .risk-meta { font-size: .57rem; line-height: 1.35; }
 header .summary-target-label { font-size: .56rem; font-weight: 800; letter-spacing: .04em; }
 header .summary-target-value { font-size: .84rem; font-weight: 750; line-height: 1.25; overflow-wrap: anywhere; }
 header .summary-pathway { font-size: .56rem; line-height: 1.3; }
-header #tierBadge {
-  align-self: flex-end; max-width: 100%; margin: 6px 0 0 auto;
-  padding: 3px 6px; font-size: .55rem; text-align: right;
-  white-space: normal; overflow-wrap: anywhere;
+header #tierBadge { align-self: flex-end; max-width: 100%; margin: 6px 0 0 auto; padding: 3px 6px; font-size: .55rem; text-align: right; white-space: normal; overflow-wrap: anywhere; }
+#riskOutput, #pointsOutput, #summaryTargetOutput, .pt-pill, .rx-target, .crcl-result-bar, input[type="number"] { font-variant-numeric: tabular-nums lining-nums; }
+.part-a-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.part-a-grid > .risk-input-card { padding: 16px; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+.screen-grid, .fh-grid, .secondary-checks, #triglycerideCard > .grid-2 { align-items: stretch; }
+.secondary-checks > label { display: flex; align-items: center; min-height: 44px; }
+.workflow-nav { grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); overflow: visible; flex-wrap: nowrap; align-items: center; gap: 6px; width: 100%; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 1px 1px 5px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scroll-snap-type: x proximity; display: flex; }
+header { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 12px 9px; color: #fff; background: var(--primary); isolation: isolate; box-sizing: border-box; min-width: 0; position: sticky; top: 0; z-index: 200; }
+header::after { content: ""; position: absolute; top: 100%; left: 0; right: 0; height: 12px; pointer-events: none; background: linear-gradient(to bottom, rgba(15, 23, 42, .14), transparent); }
+html[data-theme="dark"] header::after { background: linear-gradient(to bottom, rgba(0, 0, 0, .5), transparent); }
+.part-a-grid[hidden], #partABanner[hidden], #partAGrid[hidden] { display: none !important; }
+.mini-lbl, .bp-control-label, label.mini-lbl, div.mini-lbl { display: block; background: transparent; border: 0; box-shadow: none; padding: 0; margin: 0 0 6px 0; min-height: 0; color: var(--muted); font-size: 0.78rem; font-weight: 650; line-height: 1.35; letter-spacing: -0.005em; }
+html[data-theme="dark"] .mini-lbl, html[data-theme="dark"] .bp-control-label { color: #9cb0ab; }
+#patientDemographicsCard > div:not(.field-header), #triglycerideCard > .grid-2 > div, .crcl-measurement-grid > div, .fh-grid > div, .bp-input-layout > div { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+main { margin: 0 auto; padding: 12px 0 24px; display: flex; flex-direction: column; align-items: stretch; width: min(920px, calc(100% - 28px)); max-width: 920px; gap: 14px; padding-top: 16px; }
+.card, .demographics-card, .clinical-workflow-panel, .rx-card, .risk-input-card { border: 1px solid var(--border); border-left-width: 1px; border-radius: 16px; padding: 20px 22px; background: var(--surface); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02); }
+html[data-theme="dark"] .card, html[data-theme="dark"] .demographics-card, html[data-theme="dark"] .clinical-workflow-panel, html[data-theme="dark"] .rx-card, html[data-theme="dark"] .risk-input-card { border: 1px solid #243330; border-left-width: 1px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45); }
+.rx-card { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.section-banner { text-transform: uppercase; margin: 14px 0 -4px; padding: 0 4px; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.08em; color: var(--accent); }
+section.card > .field-header > .field-title { flex: 0 1 auto; min-width: 0; grid-column: 1; grid-row: 1; align-self: end; display: block; margin: 0; line-height: 1.18; font-size: 1.08rem; font-weight: 750; letter-spacing: -0.02em; }
+.seg-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; background: var(--surface-2); border: 1px solid var(--border); padding: 3px; gap: 4px; }
+.seg-group .seg-btn { background: transparent; box-shadow: none; -webkit-appearance: none; appearance: none; display: flex; width: 100%; min-width: 0; align-items: center; justify-content: center; text-align: center; white-space: normal; line-height: 1.25; padding: 8px 10px; min-height: 40px !important; border-radius: 9px !important; font-size: 0.84rem !important; font-weight: 650 !important; transition: all 0.15s ease !important; }
+html[data-theme="light"] .seg-group .seg-btn.active { background: #ffffff !important; border: 1px solid rgba(15, 118, 110, 0.25) !important; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important; }
+html[data-theme="light"] .seg-group .seg-btn:not(.active) { -webkit-appearance: none; appearance: none; opacity: 1; filter: none; background-color: #ffffff; border: 1px solid #cbd5e1; color: #1e293b; -webkit-text-fill-color: #1e293b; }
+html[data-theme="light"] .seg-group .seg-btn:disabled { opacity: 1 !important; filter: none !important; color: #334155 !important; -webkit-text-fill-color: #334155 !important; background-color: #f1f5f9 !important; border-color: #cbd5e1 !important; }
+select, input[type="number"], input[type="text"] { border: 1px solid var(--border); font-size: 0.92rem; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+select:focus-visible, input[type="number"]:focus-visible { border-color: var(--accent) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent) !important; outline: none !important; }
+.chk-item { font-size: 0.82rem; cursor: pointer; gap: 10px; color: var(--text); line-height: 1.42; border-color: var(--border); display: flex; align-items: center; min-height: 46px; padding: 10px 14px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface-2); transition: border-color 0.15s ease, background-color 0.15s ease; }
+.chk-item:hover { border-color: var(--accent) !important; }
+.chk-item:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+html[data-theme="light"] .install-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; color: var(--text); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02); }
+html[data-theme="light"] .install-card .install-copy { color: var(--muted); }
+html[data-theme="light"] .install-card .install-copy strong { color: var(--primary); }
+html[data-theme="light"] .install-card .install-btn { background: var(--accent); border: 1px solid var(--accent); color: #ffffff; }
+html[data-theme="light"] .install-card .install-dismiss { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+html[data-theme="light"] .install-card .install-instructions { border-top-color: var(--border); color: var(--muted); }
+html[data-theme="dark"] .install-card { background: linear-gradient(155deg, #0b1110 0%, #080c0c 58%, #09090f 100%); border: 1px solid #263431; border-radius: 16px; color: #e8eded; box-shadow: none; }
+html[data-theme="dark"] .install-card .install-copy, html[data-theme="dark"] .install-card .install-copy strong { color: #e8eded; }
+html[data-theme="dark"] .install-card .install-btn { background: #55bbaa; border: 1px solid #55bbaa; color: #001b18; }
+html[data-theme="dark"] .install-card .install-dismiss { background: #121717; border: 1px solid #394342; color: #dce5e3; }
+html[data-theme="dark"] .install-card .install-instructions { border-top-color: #263431; color: #b4bfbe; }
+.section-guide-close { float: right; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; min-width: 32px; min-height: 32px; box-sizing: border-box; margin: 0 0 6px 10px; padding: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--muted); font-size: 1.05rem; font-weight: 700; line-height: 1; cursor: pointer; }
+.section-guide-close:hover, .section-guide-close:focus-visible { border-color: var(--accent); color: var(--accent); }
+html[data-theme="dark"] .section-guide-close { background: #141c1a; border-color: #2f423e; color: #a9bab6; }
+html[data-theme="dark"] .section-guide-close:hover, html[data-theme="dark"] .section-guide-close:focus-visible { border-color: #68cbbb; color: #68cbbb; }
+main input[type="number"], main input[type="text"], main select, main .seg-group { height: 48px; min-height: 48px; border-radius: 12px; box-sizing: border-box; }
+main .seg-group { align-items: stretch; }
+main .seg-btn { height: 100%; }
+
+@media (min-width: 560px) {
+  #triglycerideCard #tgSecondaryCauseChecklist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+@media (min-width: 768px) {
+  .field-header { margin-bottom: 16px; }
+  .demographics-card > div { margin-top: 0; }
+  .demographics-card > div .seg-group { margin-top: 4px; }
+  .screening-card .screen-grid, .enhancers-card .screen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .screening-card .ascvd-option-group { grid-column: 1 / -1; }
+  .ldl-card .ldl-entry-layout { grid-template-columns: minmax(240px, .85fr) minmax(0, 1.15fr); gap: 20px; align-items: center; }
+  .ldl-card #ldlTreatmentStatus:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, .8fr); align-items: center; gap: 10px 18px; }
+  .ldl-card #ldlTreatmentStatus > strong { grid-column: 1 / -1; }
+  .ldl-card #previousUntreatedLdlPanel, .ldl-card #showHistoricalLdlBtn { grid-column: 1 / -1; }
+  .crcl-measurement-grid { gap: 14px; }
+  main { margin-inline: auto; align-items: stretch; }
+  main > * { width: 100%; max-width: none !important; }
+  #referenceNotes { width: 100%; max-width: none; margin: 12px 0 0; padding: 14px 20px; }
+  .app-footer { width: min(1800px, calc(100% - 48px)); max-width: 1800px; margin: 10px auto 24px; padding: 16px 20px; }
+  header { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; column-gap: 18px; row-gap: 0; padding: 10px 20px; }
+  header > .header-top { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; min-width: 0; }
+  header .header-brand { width: auto; max-width: 100%; }
+  header .header-brand-row h1 { font-size: clamp(1.12rem, 1.65vw, 1.42rem); }
+  header .header-meta-row { margin-top: 4px; }
+  header .header-meta-row .subtitle { font-size: .76rem; line-height: 1.2; white-space: normal; }
+  header .header-controls { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; width: auto; max-width: 100%; min-width: 0; }
+  header .header-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: 5px; width: auto; max-width: 100%; min-width: 0; }
+  header .header-actions .btn-sm { flex: 0 1 auto; width: auto; min-width: 0; min-height: 30px; padding: 4px 10px; font-size: .72rem; line-height: 1.1; white-space: nowrap; }
+  header #swStatus { justify-content: flex-start; align-self: flex-start; margin-top: 4px; gap: 5px; }
+  header .status-chip { min-height: 19px; padding: 2px 7px; font-size: .58rem; }
+  header > .summary-card { grid-column: 2; grid-row: 1; width: 100%; min-width: 0; margin: 0; padding: 10px 14px; }
+  header .risk-value { font-size: clamp(1.35rem, 1.45vw, 1.5rem); }
+  header .summary-target-value { font-size: .84rem; }
+  header .risk-meta { font-size: .64rem; }
+  .part-a-grid { align-items: stretch; }
+  #patientDemographicsCard.demographics-card { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 16px; }
+  #patientDemographicsCard > .field-header { grid-column: 1 / -1; }
+  #patientDemographicsCard > div:not(.field-header) { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; margin: 0; }
+  #patientDemographicsCard > div:not(.field-header) > .mini-lbl { display: block; height: auto; min-height: 0; flex: 0 0 auto; margin: 0 0 8px 0; padding: 0; background: transparent; border: 0; }
+  #patientDemographicsCard > div:not(.field-header) > input, #patientDemographicsCard > div:not(.field-header) > .seg-group { margin: 0; height: 48px; min-height: 48px; box-sizing: border-box; }
+  #patientDemographicsCard > div:not(.field-header) > .seg-group .seg-btn { min-height: 40px !important; height: 40px !important; }
+  .risk-input-card > select, .risk-input-card > .seg-group, .risk-input-card > .bp-input-layout { margin-top: 6px; }
+  .bp-input-layout { align-items: end; }
+  #triglycerideCard > .grid-2, .crcl-measurement-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
+  main .part-a-grid > section.card.risk-input-card > .field-header > .section-guide .section-guide-panel { left: 0; right: 0; width: auto; max-width: 100%; }
+}
+
+@media (min-width: 1200px) {
+  .app-footer { width: min(1800px, calc(100% - 64px)); }
+}
+
+@media (max-width: 1100px) {
+  .badge { line-height: 1.15; }
+}
+
 @media (max-width: 767px) {
-  header > .header-top {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto auto; align-items: center;
-    column-gap: 8px; row-gap: 5px;
-  }
+  .demographics-card > div { margin-top: 0; }
+  .screen-grid, .fh-grid, .secondary-checks, .grid-2, .ldl-entry-layout, .bp-input-layout, .crcl-measurement-grid { grid-template-columns: minmax(0, 1fr); }
+  .workflow-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .demographics-card { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .app-status { margin-top: 4px; }
+  main > section.card, main .part-a-grid > .risk-input-card { padding: 14px; }
+  .part-a-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .part-a-grid > .bp-card { grid-column: auto; }
+  .seg-group, .seg-group.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .seg-group.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #patientDemographicsCard > .field-header { grid-column: auto; gap: 5px 8px; }
+  #patientDemographicsCard > .field-header > .field-title { flex: 1 1 auto; }
+  #patientDemographicsCard > .field-header > .pt-pill { margin-left: 0; }
+  section.card > .field-header > .pt-pill, section.card > .field-header > .fh-header-actions { max-width: 48vw; }
+  #referenceNotes { width: 100%; max-width: 100% !important; padding: 10px 12px; }
+  .app-footer { width: calc(100% - 24px); max-width: 612px; margin-top: 8px; }
+  header > .header-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto; align-items: center; column-gap: 8px; row-gap: 5px; }
   header .header-controls { display: contents; }
   header .header-brand { display: contents; }
   header .header-brand-row { grid-column: 1 / -1; grid-row: 1; }
-  header .header-meta-row {
-    grid-column: 1; grid-row: 2; min-width: 0; margin: 0;
-  }
+  header .header-meta-row { grid-column: 1; grid-row: 2; min-width: 0; margin: 0; }
   header .header-meta-row .subtitle { white-space: normal; }
-  header #swStatus {
-    grid-column: 2; grid-row: 2; justify-content: flex-end;
-    align-self: center; margin: 0; gap: 4px;
-  }
-  header .header-actions {
-    grid-column: 1 / -1; grid-row: 3;
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 4px; width: 100%;
-  }
-  header .header-actions .btn-sm {
-    border: 1px solid #334155; background: #121717;
-    min-width: 0; min-height: 32px; padding: 4px 2px;
-    font-size: clamp(.52rem, 2.5vw, .68rem);
-  }
-  header .header-actions .btn-copy {
-    background: var(--accent); border-color: var(--accent);
-  }
-  header > .summary-card {
-    grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
-    gap: 8px;
-  }
-  header > .summary-card > div:first-child {
-    border-right: 1px solid rgba(148,163,184,.25);
-    padding-right: 8px;
-  }
+  header .header-actions { grid-column: 1 / -1; grid-row: 3; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; width: 100%; }
+  header .header-actions .btn-sm { border: 1px solid #334155; background: #121717; min-width: 0; min-height: 32px; padding: 4px 2px; font-size: clamp(.52rem, 2.5vw, .68rem); }
+  header .header-actions .btn-copy { background: var(--accent); border-color: var(--accent); }
+  header > .summary-card { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 8px; }
+  header > .summary-card > div:first-child { border-right: 1px solid rgba(148,163,184,.25); padding-right: 8px; }
+  header #swStatus { grid-column: 2; grid-row: 2; justify-content: flex-end; margin: 0; gap: 4px; align-self: start; }
+  main { padding: 10px 0 22px; width: calc(100% - 20px); gap: 10px; }
+  .card, .demographics-card, .clinical-workflow-panel, .rx-card, .risk-input-card { padding: 15px 16px; border-radius: 14px; }
 }
-@media (max-width: 380px) {
-  header .header-brand-row { gap: 3px 5px; }
-  header .header-brand-row h1 { font-size: 1.12rem; }
-  header .header-meta-row .subtitle { font-size: .62rem; }
-  header .status-chip { font-size: .48rem; padding-inline: 4px; }
-  header .header-actions { gap: 3px; }
-  header .header-actions .btn-sm { padding-inline: 1px; }
-}
+
 @media (min-width: 601px) and (max-width: 767px) {
   header { padding: 12px 16px; }
   header .header-brand-row h1 { font-size: 1.28rem; }
@@ -2408,497 +523,78 @@ header #tierBadge {
   header .status-chip { min-height: 20px; padding: 3px 7px; font-size: .59rem; }
   header > .summary-card { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); }
 }
-@media (min-width: 768px) {
-  header {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    align-items: center; column-gap: 18px; row-gap: 0;
-    padding: 10px 20px;
-  }
-  header > .header-top {
-    grid-column: 1; grid-row: 1;
-    display: flex; flex-direction: column; align-items: flex-start;
-    justify-content: center; gap: 6px; min-width: 0;
-  }
-  header .header-brand { width: auto; max-width: 100%; }
-  header .header-brand-row h1 { font-size: clamp(1.12rem, 1.65vw, 1.42rem); }
-  header .header-meta-row { margin-top: 4px; }
-  header .header-meta-row .subtitle {
-    font-size: .76rem; line-height: 1.2; white-space: normal;
-  }
-  header .header-controls {
-    display: flex; flex-direction: column; align-items: flex-start;
-    justify-content: center; gap: 0; width: auto; max-width: 100%; min-width: 0;
-  }
-  header .header-actions {
-    display: flex; flex-wrap: nowrap; align-items: center;
-    gap: 5px; width: auto; max-width: 100%; min-width: 0;
-  }
-  header .header-actions .btn-sm {
-    flex: 0 1 auto; width: auto; min-width: 0;
-    min-height: 30px; padding: 4px 10px; font-size: .72rem;
-    line-height: 1.1; white-space: nowrap;
-  }
-  header #swStatus {
-    justify-content: flex-start; align-self: flex-start;
-    margin-top: 4px; gap: 5px;
-  }
-  header .status-chip {
-    min-height: 19px; padding: 2px 7px; font-size: .58rem;
-  }
-  header > .summary-card {
-    grid-column: 2; grid-row: 1;
-    width: 100%; min-width: 0; margin: 0; padding: 10px 14px;
-  }
-  header .risk-value { font-size: clamp(1.35rem, 1.45vw, 1.5rem); }
-  header .summary-target-value { font-size: .84rem; }
-  header .risk-meta { font-size: .64rem; }
+
+@media (max-width: 640px) {
+  .med-check-grid { grid-template-columns: 1fr; }
+  .medication-options { grid-template-columns: 1fr; }
 }
-/* Shared interaction and clinical-layout rules */
-#riskOutput, #pointsOutput, #summaryTargetOutput, .pt-pill, .rx-target, .crcl-result-bar, input[type="number"] {
-  font-variant-numeric: tabular-nums lining-nums;
+
+@media (max-width: 600px) {
+  h1 { max-width: none; }
+  html, body { max-width: 100%; overflow-x: clip; }
+  .workflow-nav { gap: 5px; padding-bottom: 4px; }
+  .workflow-nav a { min-height: 27px; padding: 4px 8px; font-size: .64rem; }
+  section.card > .field-header > .field-title { flex: 1 1 auto; }
+  section.card > .field-header { gap: 5px 7px; column-gap: 8px; row-gap: 3px; margin-bottom: 12px; }
+  section.card > .field-header > .pt-pill, section.card > .field-header > .fh-header-actions { max-width: 42vw; font-size: .62rem; }
+  section.card > .field-header > .section-guide > summary { font-size: .65rem; }
+  section.card > .field-header > .section-guide .section-guide-panel, .tg-section-heading > div:first-child > .section-guide .section-guide-panel { max-height: 65vh; padding: 12px 13px; }
+  section.card > .field-header > .section-guide .section-guide-item p, section.card > .field-header > .section-guide .section-guide-item .helper-note, section.card > .field-header > .section-guide .section-guide-item .field-note, .tg-section-heading > div:first-child > .section-guide .section-guide-item p, .tg-section-heading > div:first-child > .section-guide .section-guide-item .helper-note, .tg-section-heading > div:first-child > .section-guide .section-guide-item .field-note { font-size: .8rem; }
 }
-.card { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
-input:not([type="checkbox"]):not([type="radio"]), select, textarea, .seg-btn, .chk-item { min-height: 44px; }
-.part-a-grid { align-items: stretch; }
-.part-a-grid > .risk-input-card { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
-.part-a-grid > .bp-card { grid-column: 1 / -1; }
-.screen-grid, .fh-grid, .secondary-checks, #triglycerideCard > .grid-2 { align-items: stretch; }
-.chk-item { display: flex; align-items: center; }
-.secondary-checks > label { display: flex; align-items: center; min-height: 44px; }
-#triglycerideCard > .grid-2 > div { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
-.bp-control-label { display: block; min-height: 2.6em; margin: 0 0 6px; font-size: .78rem; line-height: 1.35; font-weight: 600; color: var(--muted); }
-.workflow-nav {
-  display: flex !important;
+
+@media (max-width: 520px) {
+  .tg-section-heading { flex-direction: column; }
 }
-header { position: sticky; top: 0; z-index: 200; }
-header::after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  height: 12px;
-  pointer-events: none;
-  background: linear-gradient(to bottom, rgba(15, 23, 42, .14), transparent);
+
+@media (max-width: 480px) {
+  .fh-toggle-btn { font-size: 0.72rem; }
+  .install-card.show { align-items: flex-start; }
+  .install-actions { width: 100%; }
+  .install-actions button { flex: 1; }
+  #triglycerideCard > .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #triglycerideCard > .grid-2 .mini-lbl { font-size: .68rem; }
 }
-html[data-theme="dark"] header::after { background: linear-gradient(to bottom, rgba(0, 0, 0, .5), transparent); }
-@media (min-width: 768px) {
-  .part-a-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+
+@media (max-width: 420px) {
+  .enhancers-disclosure > summary { gap: 8px; }
+  .enhancers-summary-hint { font-size: .65rem; }
+  .tg-heading-topline { gap: 6px; }
+  .tg-heading-topline > .pt-pill { font-size: .58rem; padding: 3px 6px; }
 }
-@media (max-width: 767px) {
-  header #swStatus { align-self: start; }
+
+@media (max-width: 380px) {
+  header .header-brand-row { gap: 3px 5px; }
+  header .header-brand-row h1 { font-size: 1.12rem; }
+  header .header-meta-row .subtitle { font-size: .62rem; }
+  header .status-chip { font-size: .48rem; padding-inline: 4px; }
+  header .header-actions { gap: 3px; }
+  header .header-actions .btn-sm { padding-inline: 1px; }
 }
+
+@media (max-width: 360px) {
+  .badge { max-width: 118px; font-size: .64rem; }
+  .seg-group.cols-3 .seg-btn { padding-inline: 4px; }
+}
+
 @media (max-height: 440px) {
   header { position: static !important; }
   header::after { display: none !important; }
 }
 
-.part-a-grid[hidden], #partABanner[hidden], #partAGrid[hidden] {
-  display: none !important;
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
 }
 
-/* ==========================================================================
-   GLOBAL LABEL FIX & APPLE HEALTH / LINEAR CLINICAL UI UPGRADE
-   ========================================================================== */
-
-/* 1. Globally strip any unwanted box/border/background from ALL form labels */
-.mini-lbl,
-.bp-control-label,
-label.mini-lbl,
-div.mini-lbl {
-  display: block !important;
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  padding: 0 !important;
-  margin: 0 0 6px 0 !important;
-  min-height: 0 !important;
-  color: var(--muted) !important;
-  font-size: 0.78rem !important;
-  font-weight: 650 !important;
-  line-height: 1.35 !important;
-  letter-spacing: -0.005em;
+@media (prefers-reduced-motion: reduce) {
+  .seg-btn { transition: none; }
+  .seg-group .seg-btn { transition: none; }
 }
 
-html[data-theme="dark"] .mini-lbl,
-html[data-theme="dark"] .bp-control-label {
-  color: #9cb0ab !important;
-}
-
-/* 2. Align side-by-side inputs cleanly along the bottom baseline everywhere */
-#patientDemographicsCard > div:not(.field-header),
-#triglycerideCard > .grid-2 > div,
-.crcl-measurement-grid > div,
-.fh-grid > div,
-.bp-input-layout > div {
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: space-between !important;
-  min-width: 0 !important;
-}
-
-/* 3. Upgrade Card Surfaces: Replace heavy 4px left stripes with crisp, calm elevation */
-main {
-  width: min(920px, calc(100% - 28px)) !important;
-  max-width: 920px !important;
-  gap: 14px !important;
-  padding-top: 16px !important;
-}
-
-.card,
-.demographics-card,
-.clinical-workflow-panel,
-.rx-card,
-.risk-input-card,
-.section-card {
-  border: 1px solid var(--border) !important;
-  border-left-width: 1px !important;
-  border-radius: 16px !important;
-  padding: 20px 22px !important;
-  background: var(--surface) !important;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02) !important;
-}
-
-html[data-theme="dark"] .card,
-html[data-theme="dark"] .demographics-card,
-html[data-theme="dark"] .clinical-workflow-panel,
-html[data-theme="dark"] .rx-card,
-html[data-theme="dark"] .risk-input-card {
-  border: 1px solid #243330 !important;
-  border-left-width: 1px !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45) !important;
-}
-
-/* Highlight the primary recommendation card subtly without thick left borders */
-.rx-card {
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--border)) !important;
-}
-
-/* 4. Cleaner Section Banners & Step Typography */
-.section-banner {
-  margin: 14px 0 -4px !important;
-  padding: 0 4px !important;
-  font-size: 0.74rem !important;
-  font-weight: 800 !important;
-  letter-spacing: 0.08em !important;
-  color: var(--accent) !important;
-}
-
-section.card > .field-header > .field-title {
-  font-size: 1.08rem !important;
-  font-weight: 750 !important;
-  letter-spacing: -0.02em !important;
-}
-
-/* 5. Tactile iOS/Linear Segmented Controls & Inputs */
-.seg-group {
-  background: var(--surface-2) !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 12px !important;
-  padding: 3px !important;
-  gap: 4px !important;
-}
-
-.seg-group .seg-btn {
-  min-height: 40px !important;
-  border-radius: 9px !important;
-  font-size: 0.84rem !important;
-  font-weight: 650 !important;
-  transition: all 0.15s ease !important;
-}
-
-html[data-theme="light"] .seg-group .seg-btn.active {
-  background: #ffffff !important;
-  color: var(--accent) !important;
-  border: 1px solid rgba(15, 118, 110, 0.25) !important;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
-}
-
-/* Give every unselected light-theme segmented choice its own opaque surface.
-   This avoids low-contrast compositing against the segmented-control track. */
-html[data-theme="light"] .seg-group .seg-btn:not(.active) {
-  -webkit-appearance: none;
-  appearance: none;
-  opacity: 1;
-  filter: none;
-  background-color: #ffffff;
-  border: 1px solid #cbd5e1;
-  color: #1e293b;
-  -webkit-text-fill-color: #1e293b;
-}
-
-/* Keep disabled light-theme segmented choices readable even when native
-   disabled-button rendering would otherwise wash out their text and surface. */
-html[data-theme="light"] .seg-group .seg-btn:disabled{
-  opacity: 1 !important;
-  filter: none !important;
-  color: #334155 !important;
-  -webkit-text-fill-color: #334155 !important;
-  background-color: #f1f5f9 !important;
-  border-color: #cbd5e1 !important;
-}
-
-select,
-input[type="number"],
-input[type="text"] {
-  min-height: 46px !important;
-  border-radius: 11px !important;
-  border: 1px solid var(--border) !important;
-  font-size: 0.92rem !important;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
-}
-
-select:focus-visible,
-input[type="number"]:focus-visible {
-  border-color: var(--accent) !important;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent) !important;
-  outline: none !important;
-}
-
-/* 6. Sleek Interactive Checkboxes */
-.chk-item {
-  min-height: 46px !important;
-  padding: 10px 14px !important;
-  border-radius: 11px !important;
-  border: 1px solid var(--border) !important;
-  background: var(--surface-2) !important;
-  transition: border-color 0.15s ease, background-color 0.15s ease !important;
-}
-
-.chk-item:hover {
-  border-color: var(--accent) !important;
-}
-
-.chk-item:has(input:checked) {
-  border-color: var(--accent) !important;
-  background: var(--accent-soft) !important;
-}
-
-@media (max-width: 767px) {
-  main {
-    width: calc(100% - 20px) !important;
-    gap: 10px !important;
-  }
-  .card,
-  .demographics-card,
-  .clinical-workflow-panel,
-  .rx-card,
-  .risk-input-card {
-    padding: 15px 16px !important;
-    border-radius: 14px !important;
-  }
-}
-
-
-@media (min-width: 768px) {
-  #patientDemographicsCard.demographics-card {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    align-items: stretch !important;
-    gap: 16px !important;
-  }
-
-  #patientDemographicsCard > .field-header,
-  #patientDemographicsCard > .demographics-intro,
-  #patientDemographicsCard > .helper-note,
-  #patientDemographicsCard > .section-guide {
-    grid-column: 1 / -1 !important;
-  }
-
-  #patientDemographicsCard > div:not(.field-header) {
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: space-between !important;
-    min-width: 0 !important;
-    margin: 0 !important;
-  }
-
-  #patientDemographicsCard > div:not(.field-header) > .mini-lbl {
-    display: block !important;
-    height: auto !important;
-    min-height: 0 !important;
-    flex: 0 0 auto !important;
-    margin: 0 0 8px 0 !important;
-    padding: 0 !important;
-    background: transparent !important;
-    border: 0 !important;
-  }
-
-  #patientDemographicsCard > div:not(.field-header) > input,
-  #patientDemographicsCard > div:not(.field-header) > .seg-group {
-    margin: 0 !important;
-    height: 48px !important;
-    min-height: 48px !important;
-    box-sizing: border-box !important;
-  }
-
-  #patientDemographicsCard > div:not(.field-header) > .seg-group .seg-btn {
-    min-height: 40px !important;
-    height: 40px !important;
-  }
-}
-
-
-/* Light mode install card: match elevated clinical card palette */
-html[data-theme="light"] .install-card {
-  background: var(--surface) !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 16px !important;
-  color: var(--text) !important;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02) !important;
-}
-html[data-theme="light"] .install-card .install-copy {
-  color: var(--muted) !important;
-}
-html[data-theme="light"] .install-card .install-copy strong {
-  color: var(--primary) !important;
-}
-html[data-theme="light"] .install-card .install-btn {
-  background: var(--accent) !important;
-  border: 1px solid var(--accent) !important;
-  color: #ffffff !important;
-}
-html[data-theme="light"] .install-card .install-dismiss {
-  background: var(--surface-2) !important;
-  border: 1px solid var(--border) !important;
-  color: var(--text) !important;
-}
-html[data-theme="light"] .install-card .install-instructions {
-  border-top-color: var(--border) !important;
-  color: var(--muted) !important;
-}
-
-/* Dark mode install card: match full AMOLED black/charcoal card palette */
-html[data-theme="dark"] .install-card {
-  background: linear-gradient(155deg, #0b1110 0%, #080c0c 58%, #09090f 100%) !important;
-  border: 1px solid #263431 !important;
-  border-radius: 16px !important;
-  color: #e8eded !important;
-  box-shadow: none !important;
-}
-html[data-theme="dark"] .install-card .install-copy,
-html[data-theme="dark"] .install-card .install-copy strong {
-  color: #e8eded !important;
-}
-html[data-theme="dark"] .install-card .install-btn {
-  background: #55bbaa !important;
-  border: 1px solid #55bbaa !important;
-  color: #001b18 !important;
-}
-html[data-theme="dark"] .install-card .install-dismiss {
-  background: #121717 !important;
-  border: 1px solid #394342 !important;
-  color: #dce5e3 !important;
-}
-html[data-theme="dark"] .install-card .install-instructions {
-  border-top-color: #263431 !important;
-  color: #b4bfbe !important;
-}
-
-
-/* Dismiss control for expanded clinical guidance panels */
-.section-guide-close {
-  float: right;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  min-width: 32px;
-  min-height: 32px;
-  box-sizing: border-box;
-  margin: 0 0 6px 10px;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface-2);
-  color: var(--muted);
-  font-size: 1.05rem;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-}
-.section-guide-close:hover,
-.section-guide-close:focus-visible {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-html[data-theme="dark"] .section-guide-close {
-  background: #141c1a;
-  border-color: #2f423e;
-  color: #a9bab6;
-}
-html[data-theme="dark"] .section-guide-close:hover,
-html[data-theme="dark"] .section-guide-close:focus-visible {
-  border-color: #68cbbb;
-  color: #68cbbb;
-}
-
-/* Global control uniformity: make all manual inputs, dropdown selects, and segmented groups identical in height, border radius, and baseline */
-main input[type="number"],
-main input[type="text"],
-main select,
-main .seg-group {
-  height: 48px !important;
-  min-height: 48px !important;
-  border-radius: 12px !important;
-  box-sizing: border-box !important;
-}
-
-main .seg-group {
-  align-items: stretch;
-}
-
-main .seg-btn {
-  height: 100% !important;
-  min-height: 0 !important;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Tablet & desktop: tighten Step 4 card spacing and align side-by-side controls on the exact same baseline */
-@media (min-width: 768px) {
-  .risk-input-card {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-  }
-
-  .risk-input-card > select,
-  .risk-input-card > .seg-group,
-  .risk-input-card > .bp-input-layout {
-    margin-top: 6px;
-  }
-
-  /* Card 7: align Systolic BP dropdown and BP treatment status segmented control on the exact same baseline */
-  .bp-input-layout {
-    align-items: end !important;
-  }
-
-  .bp-input-layout > .bp-control-block {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-  }
-
-  /* Step 7 Triglycerides & CrCl: align manual key-in boxes and dropdown selects on the exact same baseline */
-  #triglycerideCard > .grid-2,
-  .crcl-measurement-grid {
-    align-items: end !important;
-  }
-
-  #triglycerideCard > .grid-2 > div,
-  .crcl-measurement-grid > div {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-  }
-  /* Keep guidance popovers inside Step 4 grid cards (Age Band & Total Cholesterol) flush with the card edges */
-  main .part-a-grid > section.card.risk-input-card > .field-header > .section-guide .section-guide-panel {
-    left: 0 !important;
-    right: 0 !important;
-    width: auto !important;
-    max-width: 100% !important;
-  }
+@media print {
+  .workflow-nav, .crcl-toggle-btn, .crcl-panel, .fh-toggle-btn, .text-link, #resetBtn, #copyBtn, #printBtn, .install-card, .install-footer-link, .toast { display: none !important; }
+  main { display: flex; width: auto; max-width: 580px; }
+  body { background: #fff; padding-bottom: 0; }
+  .card { break-inside: avoid; }
+  .btn-sm, .text-link, .fh-toggle-btn, .crcl-toggle-btn { box-shadow: none !important; }
+  html[data-theme="dark"] body, html[data-theme="dark"] .card { background: #fff !important; color: #111827 !important; }
 }
