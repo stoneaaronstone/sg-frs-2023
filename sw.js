@@ -2,7 +2,7 @@
 /*
  * SG-FRS-2023 PWA
  * Application version: v2.0.0
- * Service worker version: 116
+ * Service worker version: 117
  *
  * - Requires the core index.html app shell to precache successfully.
  * - Network-first for app-shell navigation and index.html only.
@@ -15,7 +15,8 @@
  * - Other navigations and non-allowlisted GET requests remain network-only.
  */
 
-const CACHE_NAME = "sg-frs-2023-v116";
+// Previous cache namespace retired by this update: sg-frs-2023-v116.
+const CACHE_NAME = "sg-frs-2023-v117";
 const APP_ROOT = new URL("./", self.registration.scope).toString();
 const APP_INDEX = new URL("./index.html", self.registration.scope).toString();
 const APP_META = new URL("./.app-shell-meta", self.registration.scope).toString();
@@ -68,6 +69,13 @@ const OPTIONAL_APP_ASSETS = APP_SHELL.filter(
 
 const NETWORK_TIMEOUT_MS = 4000;
 
+function createReloadRequest(url) {
+  // Service workers have Request; the string fallback keeps lightweight VM tests compatible.
+  return typeof Request === "function"
+    ? new Request(url, { cache: "reload" })
+    : url;
+}
+
 async function fetchWithTimeout(request) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), NETWORK_TIMEOUT_MS);
@@ -119,7 +127,7 @@ async function getCachedShell(request, cache) {
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    const core = await fetch("./index.html", { cache: "reload" });
+    const core = await fetchWithTimeout(createReloadRequest("./index.html"));
     if (!core.ok) throw new Error(`Core app-shell precache failed: ${core.status}`);
 
     await cache.put(APP_INDEX, core.clone());
@@ -136,27 +144,20 @@ self.addEventListener("install", (event) => {
     // If any required asset cannot be cached, fail installation so the existing
     // active worker/cache remains available rather than activating a partial app.
     await Promise.all(REQUIRED_APP_ASSETS.map(async (asset) => {
-      const response = await fetch(asset, { cache: "reload" });
+      const response = await fetchWithTimeout(createReloadRequest(asset));
       if (!response.ok) {
         throw new Error(`Required app-shell precache failed (${response.status}): ${asset}`);
       }
       await cache.put(new URL(asset, self.registration.scope).toString(), response);
     }));
 
-    // Icons, manifest and social artwork are optional for core calculator operation.
-    await Promise.all(OPTIONAL_APP_ASSETS.map(async (asset) => {
-      try {
-        const response = await fetch(asset, { cache: "reload" });
-        if (response.ok) {
-          await cache.put(new URL(asset, self.registration.scope).toString(), response);
-        } else {
-          console.warn(`[SW] Optional precache skipped (${response.status}): ${asset}`);
-        }
-      } catch (error) {
-        console.warn(`[SW] Optional precache failed: ${asset}`, error);
+    // Optional artwork must never delay activation of the usable app shell.
+    Promise.all(OPTIONAL_APP_ASSETS.map(async (asset) => {
+      const response = await fetchWithTimeout(new Request(asset, { cache: "reload" }));
+      if (response.ok) {
+        await cache.put(new URL(asset, self.registration.scope).toString(), response);
       }
-    }));
-
+    })).catch(() => {});
     await self.skipWaiting();
   })());
 });
