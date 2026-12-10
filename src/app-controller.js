@@ -662,8 +662,9 @@
   });
 
   document.getElementById("sharedCurrentAge").addEventListener("input", () => {
-    updateSharedAgeValidation(false);
+    updateSharedAgeValidation();
     syncCgDemographics();
+    calculateCockcroftGault();
     syncSgFrsAgeBandFromCurrentAge();
     render();
   });
