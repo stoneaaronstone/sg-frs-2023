@@ -294,7 +294,7 @@ html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="
 .workflow-pending-state[hidden] { display: none !important; }
 .workflow-pending-state strong { display: block; margin-bottom: 6px; }
 .workflow-pending-state p { margin: 4px 0 0; color: var(--muted, inherit); line-height: 1.5; }
-.workflow-nav a { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; border-color: var(--border); border: 1px solid var(--border); background: var(--surface); color: var(--text); text-align: center; flex: 0 0 auto; min-width: 0; min-height: 29px; padding: 5px 9px; border-radius: 999px; font-size: .67rem; font-weight: 650; line-height: 1.1; white-space: nowrap; box-shadow: none; scroll-snap-align: start; }
+.workflow-nav a { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; border-color: var(--border); border: 1px solid var(--border); background: var(--surface); color: var(--text); text-align: center; flex: 0 0 auto !important; min-width: 0; min-height: 29px !important; padding: 5px 9px; border-radius: 999px; font-size: .67rem; font-weight: 650; line-height: 1.1; white-space: nowrap; box-shadow: none; scroll-snap-align: start; }
 #patientDemographicsCard > .field-header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 5px; }
 #patientDemographicsCard > .field-header > .demographics-guide { display: block; max-width: 100%; padding: 0; border: 0; background: transparent; box-shadow: none; }
 #patientDemographicsCard > .field-header > .demographics-guide > summary { min-height: 25px; padding: 3px 2px 3px 7px; font-size: .66rem; }
@@ -536,7 +536,7 @@ main .seg-btn { height: 100%; }
   h1 { max-width: none; }
   html, body { max-width: 100%; overflow-x: clip; }
   .workflow-nav { gap: 5px; padding-bottom: 4px; }
-  .workflow-nav a { min-height: 27px; padding: 4px 8px; font-size: .64rem; }
+  .workflow-nav a { min-height: 27px !important; padding: 4px 8px; font-size: .64rem; }
   section.card > .field-header > .field-title { flex: 1 1 auto; }
   section.card > .field-header { gap: 5px 7px; column-gap: 8px; row-gap: 3px; margin-bottom: 12px; }
   section.card > .field-header > .pt-pill, section.card > .field-header > .fh-header-actions { max-width: 42vw; font-size: .62rem; }
