@@ -104,18 +104,6 @@
     return PitavastatinRenalRules.pitavastatinDoseOptionsForCrCl(crcl, exactCrcl);
   }
 
-  function syncCrclPanelDisclosure(contextActive) {
-    const panel = document.getElementById("crclPanel");
-    if (!panel) return false;
-    const expanded = CrclStateTransitions.resolveCrclPanelExpanded({
-      currentlyExpanded: panel.classList.contains("open"),
-      contextActive
-    });
-    panel.classList.toggle("open", expanded);
-    document.getElementById("toggleCrclCalcBtn")?.setAttribute("aria-expanded", String(expanded));
-    return expanded;
-  }
-
   function updateCrclContext() {
     const card = document.getElementById("crclCard");
     const drug = document.getElementById("treatmentMedication")?.value || "";
@@ -153,7 +141,13 @@
       card.dataset.context = "";
       card.dataset.contextKey = "";
       card.dataset.hasValid = String(valid);
-      syncCrclPanelDisclosure(false);
+      const panel = document.getElementById("crclPanel");
+      const expanded = CrclStateTransitions.resolveCrclPanelExpanded({
+        currentlyExpanded: panel?.classList.contains("open"),
+        contextActive: false
+      });
+      panel?.classList.toggle("open", expanded);
+      document.getElementById("toggleCrclCalcBtn")?.setAttribute("aria-expanded", String(expanded));
       return;
     }
     if (card.parentElement !== host) {
@@ -173,14 +167,19 @@
     card.hidden = false;
     // A context, dose or CrCl recalculation must not dismiss a panel the
     // clinician has already opened. It closes only when its parent context ends.
-    syncCrclPanelDisclosure(true);
+    const panel = document.getElementById("crclPanel");
+    const expanded = CrclStateTransitions.resolveCrclPanelExpanded({
+      currentlyExpanded: panel?.classList.contains("open"),
+      contextActive: true
+    });
+    panel?.classList.toggle("open", expanded);
     card.dataset.context = context;
     card.dataset.contextKey = contextKey;
     card.dataset.hasValid = String(valid);
     const calculatorButton = document.getElementById("toggleCrclCalcBtn");
     calculatorButton.textContent = valid
       ? "View / update Cockcroft–Gault CrCl" : "Calculate Cockcroft–Gault CrCl";
-    calculatorButton.setAttribute("aria-expanded", String(document.getElementById("crclPanel").classList.contains("open")));
+    calculatorButton.setAttribute("aria-expanded", String(expanded));
   }
 
   function getRecordedStatinIntensity(statin, doseText) {
