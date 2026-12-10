@@ -134,7 +134,44 @@ async function exercisePage(path, isPreview) {
       `${path}: CKD and medication selection must not trigger a calculation-error banner`);
     assert.deepEqual(pageErrors, [], `${path}: page must not throw uncaught JavaScript errors`);
   } finally {
-    await page.close();
+    // Feedback dialog: GitHub is first/recommended; no-login form remains collapsed until requested.
+  await page.locator("#openFeedbackModalBtn").click();
+  await page.locator("#feedbackModal[open]").waitFor({ state: "visible" });
+  assert.equal(await page.locator(".feedback-option").count(), 2);
+  assert.equal(await page.locator(".feedback-option").first().locator("h3").textContent(), "Option 1 — Submit with GitHub account");
+  assert.equal(await page.locator(".feedback-option-recommended .pt-pill").textContent(), "Recommended");
+  assert.equal(await page.locator("#feedbackFormWrap").isHidden(), true);
+  assert.equal(await page.locator("#feedbackToggleDirectBtn").getAttribute("aria-expanded"), "false");
+  const feedbackModal = page.locator("#feedbackModal");
+  const modalInner = page.locator(".feedback-modal-inner");
+  const modalGeometry = await page.evaluate(() => {
+    const dialog = document.getElementById("feedbackModal");
+    const inner = dialog.querySelector(".feedback-modal-inner");
+    const submit = document.getElementById("feedbackSubmitBtn");
+    return {
+      dialogHeight: dialog.getBoundingClientRect().height,
+      dialogMaxHeight: getComputedStyle(dialog).maxHeight,
+      innerClientHeight: inner.clientHeight,
+      innerScrollHeight: inner.scrollHeight,
+      submitBottom: submit.getBoundingClientRect().bottom,
+      innerBottom: inner.getBoundingClientRect().bottom
+    };
+  });
+  assert.ok(modalGeometry.dialogHeight > 0, "feedback dialog should have a rendered height");
+  assert.ok(modalGeometry.submitBottom <= modalGeometry.innerBottom + 1 || modalGeometry.innerScrollHeight > modalGeometry.innerClientHeight,
+    "expanded feedback form should scroll within the modal rather than clip its submit button");
+  await page.locator("#feedbackToggleDirectBtn").click();
+  assert.equal(await page.locator("#feedbackFormWrap").isHidden(), false);
+  assert.equal(await page.locator("#feedbackToggleDirectBtn").getAttribute("aria-expanded"), "true");
+  await page.locator("#feedbackModalClose").click();
+  await page.locator("#feedbackModal").waitFor({ state: "hidden" });
+  await page.locator("#openFeedbackModalBtn").click();
+  await page.locator("#feedbackModal[open]").waitFor({ state: "visible" });
+  assert.equal(await page.locator("#feedbackFormWrap").isHidden(), true, "reopening the dialog should collapse the no-login form");
+  await page.locator("#feedbackModalClose").click();
+  await page.locator("#feedbackModal").waitFor({ state: "hidden" });
+
+  await page.close();
   }
 }
 
