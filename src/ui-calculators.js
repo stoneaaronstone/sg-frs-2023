@@ -63,8 +63,9 @@
   function syncCgDemographics() {
     const ageRaw = document.getElementById("sharedCurrentAge").value.trim();
     const age = Number(ageRaw);
-    document.getElementById("cgAge").value =
-      ageRaw !== "" && Number.isInteger(age) && age >= 18 && age <= 120 ? ageRaw : "";
+    // Preserve the raw age so Cockcroft–Gault validation can report an
+    // out-of-range value immediately instead of treating it as missing.
+    document.getElementById("cgAge").value = ageRaw;
     document.getElementById("cgSex").value = state.sex === "male" || state.sex === "female" ? state.sex : "";
     updateCgBmiWarning();
   }
