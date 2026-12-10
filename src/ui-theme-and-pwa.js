@@ -533,4 +533,90 @@
   })();
 
 /* Accessible two-option feedback dialog and no-login submission. */
-(()=>{const dialog=document.getElementById("feedbackModal"),link=document.getElementById("openFeedbackModalBtn"),close=document.getElementById("feedbackModalClose"),form=document.getElementById("feedbackForm");if(!dialog||!link||!form)return;const submit=document.getElementById("feedbackSubmitBtn"),status=document.getElementById("feedbackStatus"),success=document.getElementById("feedbackSuccess"),github=document.getElementById("feedbackGithubLink");link.addEventListener("click",e=>{e.preventDefault();dialog.showModal();document.getElementById("feedbackCategory").focus()});close.addEventListener("click",()=>dialog.close());dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close()});dialog.addEventListener("close",()=>link.focus());form.addEventListener("submit",async e=>{e.preventDefault();status.textContent="Submitting feedback…";success.hidden=true;submit.disabled=true;submit.textContent="Submitting…";const data=Object.fromEntries(new FormData(form).entries());data.pageUrl=location.href;data.appVersion=document.querySelector(".version-pill")?.textContent?.trim()||"unknown";data.userAgent=navigator.userAgent;const endpoint=location.hostname.endsWith(".pages.dev")?"/api/feedback":"https://sg-frs-2023.pages.dev/api/feedback";try{const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}),result=await r.json().catch(()=>({}));if(!r.ok||!result.ok)throw Error(result.error||"Direct submission failed.");form.reset();status.textContent="Feedback submitted successfully.";success.hidden=false;success.replaceChildren(document.createTextNode("Created GitHub Issue: "));if(result.issueUrl){const a=document.createElement("a");a.href=result.issueUrl;a.target="_blank";a.rel="noopener noreferrer";a.textContent="#"+result.issueNumber;success.append(a)}}catch(err){status.textContent=(err.message||"Direct submission is unavailable.")+" Use Open on GitHub instead (login required).";github.focus()}finally{submit.disabled=false;submit.textContent="Submit feedback"}})})();
+(() => {
+  const dialog = document.getElementById("feedbackModal");
+  const link = document.getElementById("openFeedbackModalBtn");
+  const close = document.getElementById("feedbackModalClose");
+  const form = document.getElementById("feedbackForm");
+  const toggleDirectBtn = document.getElementById("feedbackToggleDirectBtn");
+  const formWrap = document.getElementById("feedbackFormWrap");
+  if (!dialog || !link || !form || !toggleDirectBtn || !formWrap) return;
+
+  const submit = document.getElementById("feedbackSubmitBtn");
+  const status = document.getElementById("feedbackStatus");
+  const success = document.getElementById("feedbackSuccess");
+  const github = document.getElementById("feedbackGithubLink");
+
+  function setDirectFormExpanded(expanded) {
+    formWrap.hidden = !expanded;
+    toggleDirectBtn.setAttribute("aria-expanded", String(expanded));
+  }
+
+  link.addEventListener("click", (e) => {
+    e.preventDefault();
+    setDirectFormExpanded(false);
+    status.textContent = "";
+    success.hidden = true;
+    dialog.showModal();
+    github?.focus();
+  });
+
+  toggleDirectBtn.addEventListener("click", () => {
+    const willExpand = formWrap.hidden;
+    setDirectFormExpanded(willExpand);
+    if (willExpand) {
+      document.getElementById("feedbackCategory")?.focus();
+    }
+  });
+
+  close?.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+  dialog.addEventListener("close", () => {
+    setDirectFormExpanded(false);
+    link.focus();
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    status.textContent = "Submitting feedback…";
+    success.hidden = true;
+    submit.disabled = true;
+    submit.textContent = "Submitting…";
+    const data = Object.fromEntries(new FormData(form).entries());
+    data.pageUrl = location.href;
+    data.appVersion = document.querySelector(".version-pill")?.textContent?.trim() || "unknown";
+    data.userAgent = navigator.userAgent;
+    const endpoint = location.hostname.endsWith(".pages.dev")
+      ? "/api/feedback"
+      : "https://sg-frs-2023.pages.dev/api/feedback";
+    try {
+      const r = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      const result = await r.json().catch(() => ({}));
+      if (!r.ok || !result.ok) throw Error(result.error || "Direct submission failed.");
+      form.reset();
+      status.textContent = "Feedback submitted successfully.";
+      success.hidden = false;
+      success.replaceChildren(document.createTextNode("Created GitHub Issue: "));
+      if (result.issueUrl) {
+        const a = document.createElement("a");
+        a.href = result.issueUrl;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = "#" + result.issueNumber;
+        success.append(a);
+      }
+    } catch (err) {
+      status.textContent = (err.message || "Direct submission is unavailable.") + " Use Open on GitHub instead (login required).";
+      github?.focus();
+    } finally {
+      submit.disabled = false;
+      submit.textContent = "Submit feedback";
+    }
+  });
+})();
