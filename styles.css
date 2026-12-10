@@ -207,6 +207,7 @@ select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-
 .workflow-nav a:hover, .workflow-nav a:focus-visible { outline-offset: 2px; background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .summary-pathway { margin-top: 2px; color: #d1e0e8; }
 .crcl-measurement-grid { display: grid; gap: 10px; }
+.crcl-measurement-grid > div { justify-content: flex-start; }
 .crcl-creatinine-block select { margin-bottom: 7px; }
 .crcl-creatinine-block .error-text { grid-column: 1 / -1; }
 .bp-input-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -473,7 +474,8 @@ main .seg-btn { height: 100%; }
   #patientDemographicsCard > div:not(.field-header) > .seg-group .seg-btn { min-height: 40px !important; height: 40px !important; }
   .risk-input-card > select, .risk-input-card > .seg-group, .risk-input-card > .bp-input-layout { margin-top: 6px; }
   .bp-input-layout { align-items: end; }
-  #triglycerideCard > .grid-2, .crcl-measurement-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
+  #triglycerideCard > .grid-2 { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
+  .crcl-measurement-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
   main .part-a-grid > section.card.risk-input-card > .field-header > .section-guide .section-guide-panel { left: 0; right: 0; width: auto; max-width: 100%; }
 }
 
