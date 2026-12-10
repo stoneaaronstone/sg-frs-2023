@@ -23,17 +23,17 @@ async function exercisePage(path, isPreview) {
       const ageInput = page.locator("#sharedCurrentAge");
       const ageTopBefore = await ageInput.evaluate((el) => el.offsetTop);
       await ageInput.fill("17");
-      assert.equal(await ageInput.getAttribute("aria-describedby"), null,
-        `${path}: incomplete age must not announce a range error while focused`);
-      assert.equal(await ageInput.getAttribute("aria-invalid"), null,
-        `${path}: incomplete age must not be marked invalid while focused`);
-      assert.equal(await page.locator("#sharedAgeError").evaluate((el) => el.classList.contains("show")), false,
-        `${path}: shared age error must remain hidden during typing`);
-      await ageInput.blur();
       assert.equal(await ageInput.getAttribute("aria-describedby"), "sharedAgeError",
-        `${path}: shared age error description must be attached on blur`);
+        `${path}: invalid age must be announced immediately while focused`);
       assert.equal(await ageInput.getAttribute("aria-invalid"), "true",
-        `${path}: out-of-range shared age must be exposed programmatically after blur`);
+        `${path}: invalid age must be marked immediately while focused`);
+      assert.equal(await page.locator("#sharedAgeError").evaluate((el) => el.classList.contains("show")), true,
+        `${path}: shared age error must appear during typing`);
+      assert.equal(await ageInput.evaluate((el) => el.offsetTop), ageTopBefore,
+        `${path}: immediate age error must not move the input vertically`);
+      await ageInput.blur();
+      assert.equal(await ageInput.getAttribute("aria-describedby"), "sharedAgeError");
+      assert.equal(await ageInput.getAttribute("aria-invalid"), "true");
       assert.equal(await ageInput.evaluate((el) => el.offsetTop), ageTopBefore,
         `${path}: showing shared age error must not move the input vertically`);
       await ageInput.fill("40");
@@ -43,15 +43,13 @@ async function exercisePage(path, isPreview) {
         `${path}: corrected shared age must clear aria-invalid`);
       const ldlInput = page.locator("#ldlInput");
       await ldlInput.fill("0.1");
-      assert.equal(await ldlInput.getAttribute("aria-describedby"), null,
-        `${path}: incomplete LDL-C must not announce a range error while focused`);
-      assert.equal(await ldlInput.getAttribute("aria-invalid"), null,
-        `${path}: incomplete LDL-C must not be marked invalid while focused`);
-      await ldlInput.blur();
       assert.equal(await ldlInput.getAttribute("aria-describedby"), "ldlError",
-        `${path}: LDL-C error description must be attached on blur`);
+        `${path}: invalid LDL-C must be announced immediately while focused`);
       assert.equal(await ldlInput.getAttribute("aria-invalid"), "true",
-        `${path}: invalid LDL-C must be exposed programmatically after blur`);
+        `${path}: invalid LDL-C must be marked immediately while focused`);
+      assert.equal(await page.locator("#ldlError").evaluate((el) => el.classList.contains("show")), true,
+        `${path}: LDL-C error must appear during typing`);
+      await ldlInput.blur();
       await ldlInput.fill("3.0");
       assert.equal(await page.locator("#ldlInput").getAttribute("aria-describedby"), null,
         `${path}: LDL-C error description must be removed when corrected`);

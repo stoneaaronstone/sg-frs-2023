@@ -83,9 +83,10 @@ select, input[type="number"] { width: 100%; padding: 0 12px; font-weight: 600; }
 .skip-link { position: fixed; top: 8px; left: 8px; z-index: 1000; transform: translateY(-160%); padding: 10px 14px; border: 2px solid var(--accent); border-radius: 8px; background: #fff; color: #0f172a; font-weight: 700; text-decoration: none; }
 .skip-link:focus { transform: translateY(0); }
 #sgFrsEndpointNote { color: #5f6b7a; }
-/* Reserve one line for validation so toggling an error never moves adjacent fields. */
-.error-text { box-sizing: border-box; min-height: 1.25em; font-size: 0.75rem; color: var(--high); font-weight: 600; margin-top: 6px; display: block; visibility: hidden; }
-.error-text.show { visibility: visible; }
+/* Reserve validation-message space so errors never move inputs or neighboring columns. */
+.error-text { box-sizing: border-box; min-height: 1.4em; font-size: 0.75rem; color: var(--high); font-weight: 600; margin-top: 6px; display: block; visibility: hidden; opacity: 0; transition: opacity 0.15s ease; }
+.error-text.show { visibility: visible; opacity: 1; }
+.demographics-card .error-text { min-height: 2.2em; }
 .text-link { display: inline-block; margin-top: 6px; border: 0; background: none; color: var(--accent); font-size: 0.76rem; font-weight: 600; line-height: 1.35; text-align: left; text-decoration: underline; text-underline-offset: 3px; padding: 8px 2px; cursor: pointer; max-width: 100%; }
 .text-link:hover { color: #1d4ed8; }
 .text-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
@@ -468,9 +469,9 @@ main .seg-btn { height: 100%; }
   .part-a-grid { align-items: stretch; }
   #patientDemographicsCard { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 16px; }
   #patientDemographicsCard > .field-header { grid-column: 1 / -1; }
-  #patientDemographicsCard > div:not(.field-header) { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; margin: 0; }
+  #patientDemographicsCard > div:not(.field-header) { display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; margin: 0; }
   #patientDemographicsCard .mini-lbl { background: transparent !important; }
-  #patientDemographicsCard > div:not(.field-header) > .mini-lbl { display: block; height: auto; min-height: 0; flex: 0 0 auto; margin: 0 0 8px 0; padding: 0; background: transparent; border: 0; }
+  #patientDemographicsCard > div:not(.field-header) > .mini-lbl { display: block; height: 3.8em; min-height: 3.8em; flex: 0 0 3.8em; margin: 0 0 8px 0; padding: 0; background: transparent; border: 0; }
   #patientDemographicsCard > div:not(.field-header) > input, #patientDemographicsCard > div:not(.field-header) > .seg-group { margin: 0; height: 48px; min-height: 48px; box-sizing: border-box; }
   #patientDemographicsCard > div:not(.field-header) > .seg-group .seg-btn { min-height: 40px !important; height: 40px !important; }
   .risk-input-card > select, .risk-input-card > .seg-group, .risk-input-card > .bp-input-layout { margin-top: 6px; }
@@ -638,21 +639,6 @@ html[data-theme="dark"] .feedback-github-link, html[data-theme="dark"] #feedback
 @media (max-width: 640px) { .feedback-modal-inner { padding: 17px; } }
 
 
-/* Stable field geometry for demographic and numeric validation messages. */
+/* Keep demographic controls aligned while reserving their validation-message rows. */
 .demographics-card > div:not(.field-header) { min-width: 0; }
-#patientDemographicsCard .error-text,
-.demographics-card .error-text { min-height: 1.25em; }
-
-/* Keep the age field's validation message out of the demographics grid flow. */
-#patientDemographicsCard > div:not(.field-header) { position: relative; }
-#patientDemographicsCard .error-text {
-  position: absolute;
-  top: calc(100% + 2px);
-  left: 0;
-  z-index: 2;
-  min-height: 1.25em;
-  margin-top: 0;
-  padding: 1px 3px;
-  border-radius: 3px;
-  background: var(--surface, #fff);
-}
+#patientDemographicsCard .error-text { min-height: 2.2em; }
