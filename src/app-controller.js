@@ -867,8 +867,13 @@
   });
   document.getElementById("toggleCrclCalcBtn").addEventListener("click", () => {
     const panel = document.getElementById("crclPanel");
-    panel.classList.toggle("open");
-    document.getElementById("toggleCrclCalcBtn").setAttribute("aria-expanded", String(panel.classList.contains("open")));
+    const expanded = CrclStateTransitions.resolveCrclPanelExpanded({
+      currentlyExpanded: panel.classList.contains("open"),
+      contextActive: true,
+      manualToggle: !panel.classList.contains("open")
+    });
+    panel.classList.toggle("open", expanded);
+    document.getElementById("toggleCrclCalcBtn").setAttribute("aria-expanded", String(expanded));
 
   calculateCockcroftGault();
   });
@@ -964,6 +969,9 @@
     document.getElementById("currentEzetimibe").checked = false;
     document.getElementById("currentHighIntensityNotTolerated").checked = false;
     document.getElementById("crclInput").value = "";
+    const crclPanel = document.getElementById("crclPanel");
+    if (crclPanel) crclPanel.classList.remove("open");
+    document.getElementById("toggleCrclCalcBtn")?.setAttribute("aria-expanded", "false");
     const crclStaleNotice = document.getElementById("crclStaleNotice");
     if (crclStaleNotice) crclStaleNotice.hidden = true;
     document.getElementById("sharedCurrentAge").value = "";
