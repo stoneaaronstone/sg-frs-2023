@@ -5513,8 +5513,3 @@ test("validation messages reserve stable space and fade in without moving contro
   assert.match(stylesheet, /#patientDemographicsCard > div:not\(\.field-header\) \{[^}]*justify-content: flex-start/s);
   assert.doesNotMatch(stylesheet, /#patientDemographicsCard \.error-text \{\s*position: absolute/);
 });
-test("validation messages reserve layout space instead of changing field row height", () => {
-  assert.match(stylesheet, /\.error-text \{[^}]*min-height: 1\.25em[^}]*display: block[^}]*visibility: hidden/s);
-  assert.match(stylesheet, /\.error-text\.show \{ visibility: visible; \}/);
-  assert.match(stylesheet, /#patientDemographicsCard \.error-text/);
-});
