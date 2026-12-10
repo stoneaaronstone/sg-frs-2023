@@ -250,9 +250,11 @@ self.addEventListener("message", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const request = event.request;
+  const url = new URL(request.url);
+  // API requests are network-only and must never be intercepted or cached.
+  if (url.pathname.split("/").includes("api")) return;
   if (request.method !== "GET") return;
 
-  const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
   const rootPath = new URL(APP_ROOT).pathname;
