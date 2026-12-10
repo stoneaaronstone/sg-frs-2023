@@ -4594,7 +4594,7 @@ test("historical LDL-C and FH assessment remain accessible when current LDL-C is
 });
 
 test("out-of-range LDL-C values do not trigger the FH assessment workflow", () => {
-  function evaluate(current, historical = "", historicalUntreated = false) {
+  function evaluate(current, historical = "", historicalUntreated = false, status = "treated") {
     const fields = {
       ldlInput: { value: String(current) },
       fhUntreatedLdl: { value: String(historical) },
@@ -4602,7 +4602,7 @@ test("out-of-range LDL-C values do not trigger the FH assessment workflow", () =
     };
     const { functions } = loadFunctions(["resolveFhExpanded", "syncFhExpandedState"], {
       document: { getElementById: id => fields[id] },
-      ldlTreatmentStatus: "treated",
+      ldlTreatmentStatus: status,
       state: { excl: { fh: false } },
       fhManualOverride: null,
       deriveDlcNTriggeredFH: () => false,
@@ -4613,6 +4613,8 @@ test("out-of-range LDL-C values do not trigger the FH assessment workflow", () =
   assert.equal(evaluate("21"), false);
   assert.equal(evaluate("3.0", "21", true), false);
   assert.equal(evaluate("5.0"), true);
+  assert.equal(evaluate("5.0", "", false, ""), true,
+    "a valid current LDL-C above 4.9 must auto-expand before treatment status is selected");
   assert.equal(evaluate("3.0", "5.2", true), true);
 });
 
@@ -5260,6 +5262,15 @@ test("progressive-disclosure view model preserves FH and SG-FRS visibility decis
   assert.equal(resolve({ clinicianConfirmedFH: true }).fhScreenTriggered, false);
   assert.equal(resolve({ clinicianConfirmedFH: true, fhManualOverride: true }).fhScreenTriggered, true);
   assert.equal(resolve({ fhManualOverride: true }).fhScreenTriggered, true);
+});
+
+test("FH risk-factor select changes do not scroll or move focus", () => {
+  const start = inlineScript.indexOf('["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"]');
+  const end = inlineScript.indexOf('document.getElementById("fhHistoricalGacVerified")', start);
+  assert.ok(start >= 0 && end > start, "FH risk-factor handlers must be present");
+  const handlers = inlineScript.slice(start, end);
+  assert.match(handlers, /addEventListener\("change", render\)/);
+  assert.doesNotMatch(handlers, /scrollBy|scrollIntoView|\.focus\(/);
 });
 
 test("clinician-confirmed FH suppresses DLCN scoring while retaining FH target risk assessment", () => {
