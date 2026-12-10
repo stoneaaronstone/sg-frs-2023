@@ -75,6 +75,50 @@ async function exercisePage(path, isPreview) {
       }
       assert.match(await page.locator(".app-footer").innerText(), /synthetic examples only/i,
         "footer should remind users to submit synthetic examples only");
+
+      // Feedback dialog: GitHub is first/recommended; no-login form remains collapsed until requested.
+    await page.locator("#openFeedbackModalBtn").click();
+    await page.locator("#feedbackModal[open]").waitFor({ state: "visible" });
+    assert.equal(await page.locator(".feedback-option").count(), 2);
+    assert.equal(await page.locator(".feedback-option").first().locator("h3").textContent(), "Option 1 — Submit with GitHub account");
+    assert.equal(await page.locator(".feedback-option-recommended .pt-pill").textContent(), "Recommended");
+    assert.equal(await page.locator("#feedbackFormWrap").isHidden(), true);
+    assert.equal(await page.locator("#feedbackToggleDirectBtn").getAttribute("aria-expanded"), "false");
+    await page.locator("#feedbackToggleDirectBtn").click();
+    assert.equal(await page.locator("#feedbackFormWrap").isHidden(), false);
+    assert.equal(await page.locator("#feedbackToggleDirectBtn").getAttribute("aria-expanded"), "true");
+    const modalGeometry = await page.evaluate(() => {
+      const dialog = document.getElementById("feedbackModal");
+      const inner = dialog.querySelector(".feedback-modal-inner");
+      return {
+        dialogHeight: dialog.getBoundingClientRect().height,
+        dialogMaxHeight: getComputedStyle(dialog).maxHeight,
+        innerClientHeight: inner.clientHeight,
+        innerScrollHeight: inner.scrollHeight,
+        overflowY: getComputedStyle(inner).overflowY
+      };
+    });
+    assert.ok(modalGeometry.dialogHeight > 0, "feedback dialog should have a rendered height");
+    assert.equal(modalGeometry.overflowY, "auto", "feedback dialog content should use an internal scroll container");
+    assert.ok(modalGeometry.innerScrollHeight > modalGeometry.innerClientHeight,
+      "expanded feedback form should overflow the inner scroll container on the smoke-test viewport");
+    await page.locator("#feedbackSubmitBtn").scrollIntoViewIfNeeded();
+    const submitVisibility = await page.evaluate(() => {
+      const inner = document.querySelector(".feedback-modal-inner");
+      const submit = document.getElementById("feedbackSubmitBtn").getBoundingClientRect();
+      const viewport = inner.getBoundingClientRect();
+      return submit.top >= viewport.top && submit.bottom <= viewport.bottom;
+    });
+    assert.equal(submitVisibility, true, "submit button should be reachable by scrolling within the modal");
+    await page.locator("#feedbackModalClose").click();
+    await page.locator("#feedbackModal").waitFor({ state: "hidden" });
+    await page.locator("#openFeedbackModalBtn").click();
+    await page.locator("#feedbackModal[open]").waitFor({ state: "visible" });
+    assert.equal(await page.locator("#feedbackFormWrap").isHidden(), true, "reopening the dialog should collapse the no-login form");
+    await page.locator("#feedbackModalClose").click();
+    await page.locator("#feedbackModal").waitFor({ state: "hidden" });
+
+
     }
 
     if (!isPreview) {
@@ -134,48 +178,6 @@ async function exercisePage(path, isPreview) {
       `${path}: CKD and medication selection must not trigger a calculation-error banner`);
     assert.deepEqual(pageErrors, [], `${path}: page must not throw uncaught JavaScript errors`);
   } finally {
-    // Feedback dialog: GitHub is first/recommended; no-login form remains collapsed until requested.
-  await page.locator("#openFeedbackModalBtn").click();
-  await page.locator("#feedbackModal[open]").waitFor({ state: "visible" });
-  assert.equal(await page.locator(".feedback-option").count(), 2);
-  assert.equal(await page.locator(".feedback-option").first().locator("h3").textContent(), "Option 1 — Submit with GitHub account");
-  assert.equal(await page.locator(".feedback-option-recommended .pt-pill").textContent(), "Recommended");
-  assert.equal(await page.locator("#feedbackFormWrap").isHidden(), true);
-  assert.equal(await page.locator("#feedbackToggleDirectBtn").getAttribute("aria-expanded"), "false");
-  await page.locator("#feedbackToggleDirectBtn").click();
-  assert.equal(await page.locator("#feedbackFormWrap").isHidden(), false);
-  assert.equal(await page.locator("#feedbackToggleDirectBtn").getAttribute("aria-expanded"), "true");
-  const modalGeometry = await page.evaluate(() => {
-    const dialog = document.getElementById("feedbackModal");
-    const inner = dialog.querySelector(".feedback-modal-inner");
-    return {
-      dialogHeight: dialog.getBoundingClientRect().height,
-      dialogMaxHeight: getComputedStyle(dialog).maxHeight,
-      innerClientHeight: inner.clientHeight,
-      innerScrollHeight: inner.scrollHeight,
-      overflowY: getComputedStyle(inner).overflowY
-    };
-  });
-  assert.ok(modalGeometry.dialogHeight > 0, "feedback dialog should have a rendered height");
-  assert.equal(modalGeometry.overflowY, "auto", "feedback dialog content should use an internal scroll container");
-  assert.ok(modalGeometry.innerScrollHeight > modalGeometry.innerClientHeight,
-    "expanded feedback form should overflow the inner scroll container on the smoke-test viewport");
-  await page.locator("#feedbackSubmitBtn").scrollIntoViewIfNeeded();
-  const submitVisibility = await page.evaluate(() => {
-    const inner = document.querySelector(".feedback-modal-inner");
-    const submit = document.getElementById("feedbackSubmitBtn").getBoundingClientRect();
-    const viewport = inner.getBoundingClientRect();
-    return submit.top >= viewport.top && submit.bottom <= viewport.bottom;
-  });
-  assert.equal(submitVisibility, true, "submit button should be reachable by scrolling within the modal");
-  await page.locator("#feedbackModalClose").click();
-  await page.locator("#feedbackModal").waitFor({ state: "hidden" });
-  await page.locator("#openFeedbackModalBtn").click();
-  await page.locator("#feedbackModal[open]").waitFor({ state: "visible" });
-  assert.equal(await page.locator("#feedbackFormWrap").isHidden(), true, "reopening the dialog should collapse the no-login form");
-  await page.locator("#feedbackModalClose").click();
-  await page.locator("#feedbackModal").waitFor({ state: "hidden" });
-
   await page.close();
   }
 }
