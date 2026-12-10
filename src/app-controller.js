@@ -813,7 +813,7 @@
       err.classList.remove("show");
       syncAriaInvalid(e.target, false);
       syncErrorDescription(e.target, "ldlError", false);
-      if (v > 4.9 && (ldlTreatmentStatus === "untreated" || ldlTreatmentStatus === "treated")) {
+      if (v > 4.9) {
         refreshFhDisclosureForClinicalInput();
       }
     }

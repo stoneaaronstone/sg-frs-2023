@@ -538,7 +538,7 @@
       ldlTreatmentStatus, ldl, currentValue, historicalValue, historicalIsUntreated,
       gacHistoricalVerified, fhAssessmentStatus, clinicallyDiagnosedFH
     });
-    const { untreated, currentSevere, currentTreatedSevere, untreatedSevere,
+    const { untreated, currentSevereForScreening, currentSevere, currentTreatedSevere, untreatedSevere,
       currentGac, historicalGacCandidate, historicalGac } = result;
 
     alertBox.classList.remove("show");
@@ -548,6 +548,9 @@
     const severeSources = [];
     if (currentSevere) severeSources.push(`current untreated LDL-C ${formatClinicalNumber(ldl)} mmol/L`);
     if (currentTreatedSevere) severeSources.push(`current on-treatment LDL-C ${formatClinicalNumber(ldl)} mmol/L`);
+    if (currentSevereForScreening && !currentSevere && !currentTreatedSevere) {
+      severeSources.push(`current LDL-C ${formatClinicalNumber(ldl)} mmol/L (treatment status not yet recorded)`);
+    }
     if (untreatedSevere) severeSources.push(`documented untreated LDL-C ${formatClinicalNumber(untreated)} mmol/L`);
     let message = "";
     // A clinician-confirmed FH diagnosis bypasses diagnostic FH screening / DLCN prompts.
@@ -657,8 +660,9 @@
     const historicalWasUntreated = document.getElementById("fhHistoricalUntreated")?.checked === true;
     const currentLdlValid = Number.isFinite(currentLdl) && currentLdl >= 0.2 && currentLdl <= 20;
     const historicalLdlValid = Number.isFinite(untreatedLdl) && untreatedLdl >= 0 && untreatedLdl <= 20;
-    const currentUntreatedSevere = ldlTreatmentStatus === "untreated" && currentLdlValid && currentLdl > 4.9;
-    const currentTreatedSevere = ldlTreatmentStatus === "treated" && currentLdlValid && currentLdl > 4.9;
+    const currentSevereLdl = currentLdlValid && currentLdl > 4.9;
+    const currentUntreatedSevere = ldlTreatmentStatus === "untreated" && currentSevereLdl;
+    const currentTreatedSevere = ldlTreatmentStatus === "treated" && currentSevereLdl;
     const historicalUntreatedSevere = historicalWasUntreated && historicalLdlValid && untreatedLdl > 4.9;
     // A high on-treatment LDL-C prompts FH / secondary-cause review, but is never
     // substituted for an untreated value in DLCN scoring. Historical GAC eligibility is assessed separately.
@@ -689,6 +693,7 @@
       sgFrsNotApplicable,
       riskEnhancersNeeded,
       clinicianConfirmedFH: Boolean(state.excl.fh || fhOutcomeForTargets === "diagnosed"),
+      currentSevereLdl,
       currentUntreatedSevere,
       currentTreatedSevere,
       historicalUntreatedSevere,
@@ -698,15 +703,6 @@
       fhSelected: state.excl.fh,
       fhAssessmentStatus: fhOutcomeForTargets,
       exactCurrentAge: Number((document.getElementById("sharedCurrentAge")?.value || "").trim()),
-      additionalRiskFactorPresent: Boolean(
-        state.excl.ascvd || state.excl.dm || state.excl.ckd ||
-        document.getElementById("ckdDialysis")?.checked ||
-        document.getElementById("fhRiskSmoking")?.value === "yes" ||
-        document.getElementById("fhRiskHypertension")?.value === "yes" ||
-        document.getElementById("fhRiskAtherosclerosis")?.value === "yes" ||
-        document.getElementById("fhRiskDm")?.value === "yes" ||
-        document.getElementById("fhRiskCkd")?.value === "yes"
-      ),
       fhExpanded
     });
 

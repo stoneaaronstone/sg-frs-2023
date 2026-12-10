@@ -14,6 +14,9 @@
       : (ldlTreatmentStatus === "untreated" && currentValue !== null ? currentValue : null);
     const currentValid = ldl !== null && Number.isFinite(ldl) && ldl >= 0.2 && ldl <= 20;
     const untreatedValid = untreated !== null && Number.isFinite(untreated) && untreated >= 0 && untreated <= 20;
+    // Any valid current LDL-C above 4.9 triggers screening, even before treatment status is clarified.
+    // Treatment-specific flags remain separate so DLCN scoring never uses an unclassified value.
+    const currentSevereForScreening = currentValid && ldl > 4.9;
     const currentSevere = currentValid && ldlTreatmentStatus === "untreated" && ldl > 4.9;
     const currentTreatedSevere = currentValid && ldlTreatmentStatus === "treated" && ldl > 4.9;
     const untreatedSevere = untreatedValid && untreated > 4.9;
@@ -24,6 +27,7 @@
       untreated,
       currentValid,
       untreatedValid,
+      currentSevereForScreening,
       currentSevere,
       currentTreatedSevere,
       untreatedSevere,
@@ -31,7 +35,7 @@
       historicalGacCandidate,
       historicalGac,
       clinicallyDiagnosedFH: input.clinicallyDiagnosedFH === true || input.fhAssessmentStatus === "diagnosed",
-      hasRelevantFinding: currentSevere || currentTreatedSevere || untreatedSevere || currentGac || historicalGacCandidate
+      hasRelevantFinding: currentSevereForScreening || untreatedSevere || currentGac || historicalGacCandidate
     });
   }
 

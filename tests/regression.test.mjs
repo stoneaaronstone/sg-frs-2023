@@ -635,7 +635,8 @@ test("ACE FH target resolver covers exact age and additional-risk boundaries wit
 
 test("FH additional-risk fields are hidden when age over 40 independently determines the intensive target", () => {
   assert.match(progressiveDisclosureViewModelModule, /Number\.isInteger\(exactCurrentAge\) && exactCurrentAge > 40/);
-  assert.ok(progressiveDisclosureViewModelModule.includes("fhRiskAssessmentHidden: !fhPathwayActive || ageMakesAdditionalRiskAssessmentUnnecessary || Boolean(additionalRiskFactorPresent)"));
+  assert.ok(progressiveDisclosureViewModelModule.includes("fhRiskAssessmentHidden: !fhPathwayActive || ageMakesAdditionalRiskAssessmentUnnecessary"));
+  assert.doesNotMatch(progressiveDisclosureViewModelModule, /additionalRiskFactorPresent/);
   assert.match(progressiveDisclosureViewModelModule, /fhDiagnosticScoringHidden: Boolean\(clinicianConfirmedFH\)/,
     "clinician-confirmed FH must suppress DLCN diagnostic scoring");
   const { functions } = loadFunctions(["resolveAceFhTarget"]);
@@ -1480,7 +1481,8 @@ test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () =
   assert.match(renderSource, /const recommendationReady = pathwayResolution\.recommendationReady/);
   assert.match(inlineScript, /function isSgFrsNotApplicable[\s\S]*?SgFrsApplicabilityResolver\.resolve/);
   assert.match(inlineScript, /const isFH = Boolean\(state\.excl\.fh \|\| \(possibleOrHigherFH && fhStatusForRouting !== "not-diagnosed"\)\)/);
-  assert.ok(progressiveDisclosureViewModelModule.includes("fhRiskAssessmentHidden: !fhPathwayActive || ageMakesAdditionalRiskAssessmentUnnecessary || Boolean(additionalRiskFactorPresent)"));
+  assert.ok(progressiveDisclosureViewModelModule.includes("fhRiskAssessmentHidden: !fhPathwayActive || ageMakesAdditionalRiskAssessmentUnnecessary"));
+  assert.doesNotMatch(progressiveDisclosureViewModelModule, /additionalRiskFactorPresent/);
   assert.match(lipidPathwayResolverModule, /input\.fhAssessmentPending \? "Possible \/ suspected FH" : "FH"/);
   assert.match(inlineScript, /FH review: \$\{dlcn\.category\}/);
   assert.match(inlineScript, /FH assessment pathway:[\s\S]*?This score does not itself confirm FH/);
@@ -2956,10 +2958,11 @@ test("v1.9 LDL-C is entered before FH assessment and SG-FRS, with one shared LDL
 
 test("FH assessment appears for severe treated or untreated LDL-C, including alongside other pathways", () => {
   assert.match(inlineScript, /const currentUntreatedSevere = ldlTreatmentStatus === "untreated"/);
-  assert.match(inlineScript, /const currentTreatedSevere = ldlTreatmentStatus === "treated"[\s\S]*?currentLdl > 4\.9/);
+  assert.match(inlineScript, /const currentSevereLdl = currentLdlValid && currentLdl > 4\.9/);
+  assert.match(inlineScript, /const currentTreatedSevere = ldlTreatmentStatus === "treated" && currentSevereLdl/);
   assert.match(inlineScript, /const historicalLdlValid = Number\.isFinite\(untreatedLdl\) && untreatedLdl >= 0 && untreatedLdl <= 20/);
   assert.match(inlineScript, /const historicalUntreatedSevere = historicalWasUntreated && historicalLdlValid && untreatedLdl > 4\.9/);
-  assert.match(progressiveDisclosureViewModelModule, /currentUntreatedSevere\s*\|\| currentTreatedSevere\s*\|\| historicalUntreatedSevere/);
+  assert.match(progressiveDisclosureViewModelModule, /currentSevereLdl\s*\|\| currentUntreatedSevere\s*\|\| currentTreatedSevere\s*\|\| historicalUntreatedSevere/);
   assert.doesNotMatch(progressiveDisclosureViewModelModule, /clinicianConfirmedFH\s*\|\| currentUntreatedSevere/,
     "clinician-confirmed FH must not automatically trigger Step 3");
   assert.doesNotMatch(inlineScript, /!sgFrsNotApplicable && \(currentUntreatedSevere/);
@@ -3513,6 +3516,8 @@ test("FH expanded state is resolved by one shared helper for rendering and progr
   elements.fhHistoricalUntreated.checked = true;
   assert.equal(functions.syncFhExpandedState(), true);
   assert.match(inlineScript, /function updateProgressiveDisclosure[\s\S]*?syncFhExpandedState\(\)/);
+  assert.match(inlineScript, /const currentSevereLdl = currentLdlValid && currentLdl > 4\.9/);
+  assert.match(inlineScript, /currentSevereLdl,[\s\S]*?currentUntreatedSevere/);
   assert.match(inlineScript, /function renderUnsafe[\s\S]*?syncFhExpandedState\(\)/);
 });
 
@@ -4359,7 +4364,7 @@ test("unused severe-LDL locals are absent from renderUnsafe", () => {
 
 test("confirmed-FH target assessment is structurally independent of DLCN disclosure", () => {
   assert.match(inlineScript, /const clinicianConfirmedFH = Boolean\(\s*state\.excl\.fh \|\|\s*document\.getElementById\("fhAssessmentStatus"\)\?\.value === "diagnosed"\s*\);\s*fhExpanded = resolveFhExpanded\(autoTriggered, clinicianConfirmedFH, fhManualOverride\);/);
-  assert.match(progressiveDisclosureViewModelModule, /currentUntreatedSevere\s*\|\| currentTreatedSevere\s*\|\| historicalUntreatedSevere/);
+  assert.match(progressiveDisclosureViewModelModule, /currentSevereLdl\s*\|\| currentUntreatedSevere\s*\|\| currentTreatedSevere\s*\|\| historicalUntreatedSevere/);
   assert.doesNotMatch(progressiveDisclosureViewModelModule, /clinicianConfirmedFH\s*\|\| currentUntreatedSevere/,
     "clinician-confirmed FH must not automatically trigger Step 3");
   assert.match(html, /<div class="fh-panel" id="dlcnPanel">[\s\S]*?id="fhAssessmentStatus"/);
@@ -4590,7 +4595,7 @@ test("historical LDL-C and FH assessment remain accessible when current LDL-C is
 });
 
 test("out-of-range LDL-C values do not trigger the FH assessment workflow", () => {
-  function evaluate(current, historical = "", historicalUntreated = false) {
+  function evaluate(current, historical = "", historicalUntreated = false, status = "treated") {
     const fields = {
       ldlInput: { value: String(current) },
       fhUntreatedLdl: { value: String(historical) },
@@ -4598,7 +4603,7 @@ test("out-of-range LDL-C values do not trigger the FH assessment workflow", () =
     };
     const { functions } = loadFunctions(["resolveFhExpanded", "syncFhExpandedState"], {
       document: { getElementById: id => fields[id] },
-      ldlTreatmentStatus: "treated",
+      ldlTreatmentStatus: status,
       state: { excl: { fh: false } },
       fhManualOverride: null,
       deriveDlcNTriggeredFH: () => false,
@@ -4609,6 +4614,8 @@ test("out-of-range LDL-C values do not trigger the FH assessment workflow", () =
   assert.equal(evaluate("21"), false);
   assert.equal(evaluate("3.0", "21", true), false);
   assert.equal(evaluate("5.0"), true);
+  assert.equal(evaluate("5.0", "", false, ""), true,
+    "a valid current LDL-C above 4.9 must auto-expand before treatment status is selected");
   assert.equal(evaluate("3.0", "5.2", true), true);
 });
 
@@ -4709,6 +4716,8 @@ test("FH assessment invalidation is wired to all DLCN source inputs", () => {
   assert.match(html, /fhHistoricalUntreated[\s\S]{0,180}invalidateNegativeFhAssessment\(\)/);
   assert.match(html, /\["fhUntreatedLdl", "fhFamily", "fhClinical", "fhPhysical", "fhGenetic"\][\s\S]{0,450}invalidateNegativeFhAssessment\(\)/);
   assert.match(html, /getElementById\("ldlInput"\)\.addEventListener\("input", \(e\) => \{\s*invalidateNegativeFhAssessment\(\)/);
+  assert.match(inlineScript, /if \(v > 4\.9\) \{\s*refreshFhDisclosureForClinicalInput\(\);/);
+  assert.doesNotMatch(inlineScript, /v > 4\.9 && \(ldlTreatmentStatus === "untreated" \|\| ldlTreatmentStatus === "treated"\)/);
 });
 
 test("treated current LDL-C above 4.9 enters severe LDL routing without changing untreated-only DLCN scoring", () => {
@@ -5080,6 +5089,13 @@ test("LDL FH alert resolver preserves severe LDL-C and GAC threshold semantics",
   assert.equal(resolve({ ...base, ldl: 5.499 }).currentGac, false);
   assert.equal(resolve({ ...base, ldl: 4.9 }).currentSevere, false);
   assert.equal(resolve({ ...base, ldl: 20.01 }).currentValid, false);
+  const unclassified = resolve({ ldlTreatmentStatus: "", ldl: 5.0, currentValue: 5.0 });
+  assert.equal(unclassified.currentSevereForScreening, true);
+  assert.equal(unclassified.currentSevere, false);
+  assert.equal(unclassified.currentTreatedSevere, false);
+  assert.equal(unclassified.untreatedValid, false);
+  assert.equal(unclassified.hasRelevantFinding, true);
+  assert.equal(resolve({ ldlTreatmentStatus: "", ldl: 4.9, currentValue: 4.9 }).currentSevereForScreening, false);
   const treated = resolve({ ...base, ldlTreatmentStatus: "treated", ldl: 5.5 });
   assert.equal(treated.currentTreatedSevere, true);
   assert.equal(treated.currentSevere, false);
@@ -5216,11 +5232,10 @@ test("progressive-disclosure view model preserves FH and SG-FRS visibility decis
   const confirmedFhWithRisk = resolve({
     clinicianConfirmedFH: true,
     fhSelected: true,
-    exactCurrentAge: 40,
-    additionalRiskFactorPresent: true
+    exactCurrentAge: 40
   });
-  assert.equal(confirmedFhWithRisk.fhRiskAssessmentHidden, true,
-    "a confirmed additional cardiovascular risk factor makes the intensive target applicable without Step 3");
+  assert.equal(confirmedFhWithRisk.fhRiskAssessmentHidden, false,
+    "a positive risk factor must not hide the remaining FH risk-assessment fields");
   assert.equal(confirmedFhWithRisk.fhPathwayActive, true);
 
   const ascvd = resolve({
@@ -5239,8 +5254,10 @@ test("progressive-disclosure view model preserves FH and SG-FRS visibility decis
   }
 
   assert.equal(resolve({ exactCurrentAge: 40, possibleOrHigherFH: true }).fhRiskAssessmentHidden, false);
+  assert.equal(resolve({ exactCurrentAge: 40, possibleOrHigherFH: true, currentSevereLdl: true }).fhScreenTriggered, true);
   assert.equal(resolve({ exactCurrentAge: 40.5, possibleOrHigherFH: true }).fhRiskAssessmentHidden, false);
   assert.equal(resolve({ exactCurrentAge: 41, possibleOrHigherFH: true }).fhRiskAssessmentHidden, true);
+  assert.equal(resolve({ currentSevereLdl: true }).fhScreenTriggered, true);
   assert.equal(resolve({ currentTreatedSevere: true }).fhScreenTriggered, true);
   assert.equal(resolve({ historicalUntreatedSevere: true }).fhScreenTriggered, true);
   assert.equal(resolve({ clinicianConfirmedFH: true }).fhScreenTriggered, false);
@@ -5248,10 +5265,19 @@ test("progressive-disclosure view model preserves FH and SG-FRS visibility decis
   assert.equal(resolve({ fhManualOverride: true }).fhScreenTriggered, true);
 });
 
+test("FH risk-factor select changes do not scroll or move focus", () => {
+  const start = inlineScript.indexOf('["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"]');
+  const end = inlineScript.indexOf('document.getElementById("fhHistoricalGacVerified")', start);
+  assert.ok(start >= 0 && end > start, "FH risk-factor handlers must be present");
+  const handlers = inlineScript.slice(start, end);
+  assert.match(handlers, /addEventListener\("change", render\)/);
+  assert.doesNotMatch(handlers, /scrollBy|scrollIntoView|\.focus\(/);
+});
+
 test("clinician-confirmed FH suppresses DLCN scoring while retaining FH target risk assessment", () => {
   assert.match(html, /<div class="fh-panel" id="dlcnPanel">[\s\S]*?id="fhFamily"[\s\S]*?id="fhClinical"[\s\S]*?id="fhPhysical"[\s\S]*?id="fhGenetic"[\s\S]*?id="fhAssessmentStatus"/);
   assert.match(inlineScript, /setSectionInteractiveHidden\(document\.getElementById\("dlcnPanel"\), disclosure\.fhDiagnosticScoringHidden\)/);
-  assert.match(inlineScript, /additionalRiskFactorPresent: Boolean\([\s\S]*?state\.excl\.ascvd \|\| state\.excl\.dm \|\| state\.excl\.ckd/);
+  assert.doesNotMatch(inlineScript, /additionalRiskFactorPresent: Boolean/);
   assert.match(progressiveDisclosureViewModelModule, /fhDiagnosticScoringHidden: Boolean\(clinicianConfirmedFH\)/);
   const context = vm.createContext({});
   vm.runInContext(progressiveDisclosureViewModelModule, context);
@@ -5261,8 +5287,9 @@ test("clinician-confirmed FH suppresses DLCN scoring while retaining FH target r
   assert.equal(confirmed.fhPathwayActive, true);
   assert.equal(confirmed.fhDiagnosticScoringHidden, true);
   assert.equal(confirmed.fhRiskAssessmentHidden, false);
-  const riskConfirmed = resolve({ clinicianConfirmedFH: true, fhSelected: true, exactCurrentAge: 40, additionalRiskFactorPresent: true });
-  assert.equal(riskConfirmed.fhRiskAssessmentHidden, true);
+  const riskConfirmed = resolve({ clinicianConfirmedFH: true, fhSelected: true, exactCurrentAge: 40 });
+  assert.equal(riskConfirmed.fhRiskAssessmentHidden, false,
+    "the FH risk assessment remains visible after a positive risk factor is selected");
   const older = resolve({ clinicianConfirmedFH: true, fhSelected: true, exactCurrentAge: 41 });
   assert.equal(older.fhRiskAssessmentHidden, true);
   const manual = resolve({ clinicianConfirmedFH: true, fhSelected: true, fhManualOverride: true });
