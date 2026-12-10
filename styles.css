@@ -394,8 +394,6 @@
       font-size: 1.25rem;
       cursor: pointer;
     }
-    .share-modal-error{ display: none; margin: 8px 0 0 !important; color: #92400e !important; }
-    .share-modal-error.show{ display: block; }
 
     .toast{
       position: fixed;
@@ -518,66 +516,6 @@
       .app-status{ margin-top:6px; }
     }
 
-    @media (min-width: 900px) {
-
-      h1{ font-size: 1.08rem; }
-
-      .app-status{ gap: 6px; }
-
-      .badge{ font-size: 0.7rem; padding: 6px 12px; max-width: 240px; }
-
-      main{
-        width: calc(100% - 56px);
-        max-width: 1360px;
-        padding: 18px 0 0;
-      }
-      main > .intro-note, main > .section-banner, main > .screening-card, main > .part-a-grid, main > .fh-assessment-card, main > .rx-card, main > .install-card{
-        grid-column: 1 / -1;
-      }
-
-      .bp-card{
-        grid-column: 1 / -1;
-        height: auto;
-      }
-      .bp-input-layout{
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 10px;
-      }
-      .bp-input-layout .seg-group{ margin: 0 !important; }
-      .bp-control-block{ min-width: 0; }
-
-      main > .ldl-card, main > .enhancers-card{
-        grid-column: span 1;
-        min-width: 0;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-      }
-
-      .ldl-entry-layout{
-        display: grid;
-        align-items: start;
-      }
-      .ldl-entry-layout .helper-note{ margin-top: 0; }
-      .ldl-entry-layout > div{ min-width: 0; }
-
-      .card{ padding: 16px; border-radius: var(--radius); }
-      .field-title{ font-size: 0.92rem; }
-      .rx-card{ border-left-width: 6px; }
-      .rx-heading{ font-size: 1.12rem; }
-      .rx-list{ font-size: 0.88rem; }
-    }
-
-    @media (min-width: 900px) and (max-width: 1050px) {
-
-      main{ width: calc(100% - 40px); }
-
-      .btn-sm{ padding: 6px 8px; font-size: 0.72rem; }
-      .bp-input-layout{ grid-template-columns: minmax(0, 1fr); }
-      .ldl-entry-layout{ grid-template-columns: minmax(190px, 1fr) minmax(0, 1.2fr); }
-    }
-
     .med-check-grid{ display:grid; grid-template-columns: minmax(0, 1fr); gap:12px; margin:10px 0; }
     .medication-options{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px 12px; padding:10px; border:1px solid var(--border, #d7dee8); border-radius:10px; background:var(--surface, #fff); }
     .medication-options label{ display:flex; align-items:flex-start; gap:7px; font-size:0.82rem; line-height:1.35; }
@@ -669,84 +607,6 @@
     @media (min-width: 560px) {
       #triglycerideCard #tgSecondaryCauseChecklist{
         grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-/* Responsive layout refinement: consistent full-width sections, balanced
-       internal grids, and a compact sticky summary at high browser zoom. */
-    main{
-      min-width: 0;
-    }
-
-    @media (min-width: 900px) {
-      main{
-        display: grid;
-        grid-template-columns: repeat(12, minmax(0, 1fr));
-        align-items: start;
-        gap: 16px;
-      }
-
-      /* Each clinical step gets the same page width and alignment. */
-      main > *{
-        grid-column: 1 / -1;
-        min-width: 0;
-      }
-
-      .part-a-grid{
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        align-items: stretch;
-        gap: 16px;
-      }
-      .part-a-grid > .risk-input-card{
-        grid-column: span 1;
-        min-width: 0;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-      }
-      /* Keep the BP assessment full-width on laptop/desktop, not stranded in the left half-column. */
-      .part-a-grid > .bp-card{
-        grid-column: 1 / -1;
-        min-width: 0;
-      }
-
-      .screen-grid{
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-      }
-      .ldl-entry-layout{
-        grid-template-columns: minmax(320px, 0.9fr) minmax(0, 1.1fr);
-        gap: 28px;
-      }
-      /* Override the earlier desktop span-1 rules: these are full-width
-         workflow steps, not side-by-side dashboard tiles. */
-      main > section.card.ldl-card, main > section.card.enhancers-card{
-        grid-column: 1 / -1;
-        width: 100%;
-        min-width: 0;
-        height: auto;
-        display: block;
-      }
-      .ldl-card .field-header, .ldl-card .ldl-entry-layout, .ldl-card > .exclusion-alert, .ldl-card > #ldlTreatmentStatus{
-        max-width: none;
-      }
-      .enhancers-card .screen-grid, #triglycerideCard .grid-2{
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      /* The TG value input is the direct-child grid; keep it full-width.
-         Nested CrCl calculator grids retain their two-column layout. */
-      #triglycerideCard > .grid-2{
-        grid-template-columns: minmax(0, 1fr);
-      }
-      .card{
-        min-width: 0;
-      }
-      .rx-card{
-        padding: 22px 26px;
-      }
-      .rx-list{
-        max-width: none;
       }
     }
 
@@ -936,7 +796,7 @@ select:focus-visible, input:focus-visible, textarea:focus-visible{
   flex: 0 0 18px;
   accent-color: var(--accent);
 }
-.text-link, .fh-toggle-btn, .crcl-toggle-btn, #toggleCrclCalcBtn{
+.text-link, .fh-toggle-btn, .crcl-toggle-btn{
   min-height: 44px;
   border-radius: 10px;
 }
@@ -1570,7 +1430,7 @@ html[data-theme="dark"]{
 }
 html[data-theme="dark"] body{ background: #000 !important; color: #e8eded !important; }
 
-html[data-theme="dark"] .card, html[data-theme="dark"] .visual-card, html[data-theme="dark"] .intro-note, html[data-theme="dark"] #referenceNotes{
+html[data-theme="dark"] .card, html[data-theme="dark"] .intro-note, html[data-theme="dark"] #referenceNotes{
   background: #090909 !important;
   color: #e8eded !important;
   border-color: #292f2f !important;
@@ -1878,7 +1738,7 @@ html[data-theme="dark"] .card{
     inset 0 1px 0 rgba(226, 255, 247, .035),
     0 8px 24px rgba(0, 0, 0, .34) !important;
 }
-html[data-theme="dark"] .demographics-card, html[data-theme="dark"] .clinical-workflow-panel, html[data-theme="dark"] .rx-card, html[data-theme="dark"] .risk-input-card, html[data-theme="dark"] .section-card, html[data-theme="dark"] .install-card{
+html[data-theme="dark"] .demographics-card, html[data-theme="dark"] .clinical-workflow-panel, html[data-theme="dark"] .rx-card, html[data-theme="dark"] .risk-input-card, html[data-theme="dark"] .install-card{
   border-left-color: #287e70 !important;
 }
 html[data-theme="dark"] .section-banner{
@@ -2356,36 +2216,6 @@ section.card > .field-header > .section-guide .section-guide-panel, .tg-section-
     max-width: 612px !important;
     margin-top: 8px !important;
   }
-}
-
-@media (min-width: 768px) {
-  main{
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    width: min(1480px, calc(100% - 64px)) !important;
-    max-width: 1480px !important;
-    margin-inline: auto !important;
-    gap: 16px !important;
-  }
-  main > *{ width: 100%; min-width: 0; }
-  .part-a-grid{
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 16px !important;
-  }
-  .part-a-grid > *{ min-width: 0; height: 100%; }
-  .card{ min-width: 0; }
-  .cols-2, .screen-grid, .fh-grid, .secondary-checks, .grid-2{
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (min-width: 1200px) {
-  main{
-    width: min(1600px, calc(100% - 80px)) !important;
-    max-width: 1600px !important;
-    gap: 18px !important;
-  }
-  .part-a-grid{ gap: 18px !important; }
 }
 
 @media (min-width: 768px) {
