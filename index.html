@@ -779,15 +779,16 @@
     else element.removeAttribute("aria-describedby");
   }
 
-  function updateSharedAgeValidation() {
+  function updateSharedAgeValidation(forceValidation = false) {
     const input = document.getElementById("sharedCurrentAge");
     const error = document.getElementById("sharedAgeError");
     const raw = (input?.value || "").trim();
     const age = Number(raw);
     const invalid = raw !== "" && (!Number.isInteger(age) || age < 18 || age > 120);
-    if (error) error.classList.toggle("show", invalid);
-    syncAriaInvalid(input, invalid);
-    syncErrorDescription(input, "sharedAgeError", invalid);
+    const showError = invalid && (forceValidation || document.activeElement !== input);
+    if (error) error.classList.toggle("show", showError);
+    syncAriaInvalid(input, showError);
+    syncErrorDescription(input, "sharedAgeError", showError);
     return !invalid;
   }
   // Static source anchors retained for legacy accessibility-source checks; live handlers are in app-controller.js.
