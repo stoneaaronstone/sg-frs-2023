@@ -142,27 +142,32 @@ async function exercisePage(path, isPreview) {
   assert.equal(await page.locator(".feedback-option-recommended .pt-pill").textContent(), "Recommended");
   assert.equal(await page.locator("#feedbackFormWrap").isHidden(), true);
   assert.equal(await page.locator("#feedbackToggleDirectBtn").getAttribute("aria-expanded"), "false");
-  const feedbackModal = page.locator("#feedbackModal");
-  const modalInner = page.locator(".feedback-modal-inner");
+  await page.locator("#feedbackToggleDirectBtn").click();
+  assert.equal(await page.locator("#feedbackFormWrap").isHidden(), false);
+  assert.equal(await page.locator("#feedbackToggleDirectBtn").getAttribute("aria-expanded"), "true");
   const modalGeometry = await page.evaluate(() => {
     const dialog = document.getElementById("feedbackModal");
     const inner = dialog.querySelector(".feedback-modal-inner");
-    const submit = document.getElementById("feedbackSubmitBtn");
     return {
       dialogHeight: dialog.getBoundingClientRect().height,
       dialogMaxHeight: getComputedStyle(dialog).maxHeight,
       innerClientHeight: inner.clientHeight,
       innerScrollHeight: inner.scrollHeight,
-      submitBottom: submit.getBoundingClientRect().bottom,
-      innerBottom: inner.getBoundingClientRect().bottom
+      overflowY: getComputedStyle(inner).overflowY
     };
   });
   assert.ok(modalGeometry.dialogHeight > 0, "feedback dialog should have a rendered height");
-  assert.ok(modalGeometry.submitBottom <= modalGeometry.innerBottom + 1 || modalGeometry.innerScrollHeight > modalGeometry.innerClientHeight,
-    "expanded feedback form should scroll within the modal rather than clip its submit button");
-  await page.locator("#feedbackToggleDirectBtn").click();
-  assert.equal(await page.locator("#feedbackFormWrap").isHidden(), false);
-  assert.equal(await page.locator("#feedbackToggleDirectBtn").getAttribute("aria-expanded"), "true");
+  assert.equal(modalGeometry.overflowY, "auto", "feedback dialog content should use an internal scroll container");
+  assert.ok(modalGeometry.innerScrollHeight > modalGeometry.innerClientHeight,
+    "expanded feedback form should overflow the inner scroll container on the smoke-test viewport");
+  await page.locator("#feedbackSubmitBtn").scrollIntoViewIfNeeded();
+  const submitVisibility = await page.evaluate(() => {
+    const inner = document.querySelector(".feedback-modal-inner");
+    const submit = document.getElementById("feedbackSubmitBtn").getBoundingClientRect();
+    const viewport = inner.getBoundingClientRect();
+    return submit.top >= viewport.top && submit.bottom <= viewport.bottom;
+  });
+  assert.equal(submitVisibility, true, "submit button should be reachable by scrolling within the modal");
   await page.locator("#feedbackModalClose").click();
   await page.locator("#feedbackModal").waitFor({ state: "hidden" });
   await page.locator("#openFeedbackModalBtn").click();
