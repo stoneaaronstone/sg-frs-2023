@@ -115,8 +115,8 @@ test("CrCl panel disclosure stays open across calculator and context updates", (
 test("CrCl recalculation integration preserves open state and does not scroll or move focus", () => {
   const treatmentPanel = read("src/ui-treatment-panel.js");
   const controller = read("src/app-controller.js");
-  assert.match(treatmentPanel, /syncCrclPanelDisclosure\(true\)/);
-  assert.match(treatmentPanel, /syncCrclPanelDisclosure\(false\)/);
+  assert.match(treatmentPanel, /resolveCrclPanelExpanded\([\s\S]*?contextActive: true/);
+  assert.match(treatmentPanel, /resolveCrclPanelExpanded\([\s\S]*?contextActive: false/);
   assert.doesNotMatch(treatmentPanel, /crclPanel["']?\)\.classList\.remove\(["']open["']\)/);
   const calculatorChange = controller.match(/function invalidateAppliedCrclForCalculatorChange\(\) \{([\s\S]*?)\n  \}/)?.[1] || "";
   assert.ok(calculatorChange);
