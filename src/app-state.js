@@ -116,7 +116,7 @@
       state.excl.fh ||
       document.getElementById("fhAssessmentStatus")?.value === "diagnosed"
     );
-    fhExpanded = resolveFhExpanded(autoTriggered, clinicianConfirmedFH, fhManualOverride);
+    fhExpanded = resolveFhExpanded(autoTriggered, clinicianConfirmedFH, fhManualOverride, fhExpanded);
     return fhExpanded;
   }
 

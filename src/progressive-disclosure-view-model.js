@@ -33,7 +33,7 @@
         || (possibleOrHigherFH && fhAssessmentStatus !== "not-diagnosed"))
     );
     const ageMakesAdditionalRiskAssessmentUnnecessary =
-      Number.isInteger(exactCurrentAge) && exactCurrentAge > 40;
+      Number.isFinite(exactCurrentAge) && exactCurrentAge > 40;
 
     return Object.freeze({
       sgFrsNotApplicable: Boolean(sgFrsNotApplicable),

@@ -55,3 +55,36 @@ test("FH risk assessment remains visible for age 40 after any positive risk fact
   }
   assert.equal(resolve({ clinicianConfirmedFH: true, fhSelected: true, exactCurrentAge: 41 }).fhRiskAssessmentHidden, true);
 });
+
+
+test("FH disclosure remains open through recalculation and confirmed-FH transition", () => {
+  const context = load("fh-disclosure-state.js");
+  const resolve = context.FhDisclosureState.resolveFhExpanded;
+  assert.equal(resolve(true, false, null), true, "severe LDL automatically opens the FH assessment");
+  assert.equal(resolve(false, true, null, true), true,
+    "an already-open FH assessment remains open after FH is clinically confirmed");
+  assert.equal(resolve(false, false, null, true), false,
+    "an automatically opened panel may close after its parent trigger/pathway has ended");
+  assert.equal(resolve(true, true, false, true), false,
+    "an explicit clinician collapse takes precedence over automatic state");
+  assert.equal(resolve(false, true, true, false), true,
+    "an explicit clinician open remains authoritative");
+});
+
+test("FH risk assessment remains available through each positive risk-factor selection", () => {
+  const resolve = load("progressive-disclosure-view-model.js").ProgressiveDisclosureViewModel.resolve;
+  for (const positiveRiskFactor of ["smoking", "hypertension", "atherosclerosis", "diabetes", "CKD"]) {
+    const result = resolve({
+      clinicianConfirmedFH: true,
+      fhSelected: true,
+      exactCurrentAge: 40,
+      positiveRiskFactor,
+      additionalRiskFactorPresent: true
+    });
+    assert.equal(result.fhRiskAssessmentHidden, false, positiveRiskFactor);
+  }
+  const targetResolver = load("ace-lipid-targets.js").ACELipidTargets.resolveAceFhTarget;
+  const positive = targetResolver("40", true, false);
+  assert.equal(positive.target, 1.8,
+    "one positive risk factor immediately resolves the FH target to <1.8 mmol/L");
+});

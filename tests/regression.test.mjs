@@ -206,6 +206,7 @@ const clinicalMessageTextModule = readFileSync(path.join(root, "src/clinical-mes
 const sgFrsApplicabilityResolverModule = readFileSync(path.join(root, "src/sg-frs-applicability-resolver.js"), "utf8");
 const ldlFhAlertResolverModule = readFileSync(path.join(root, "src/ldl-fh-alert-resolver.js"), "utf8");
 const crclContextResolverModule = readFileSync(path.join(root, "src/crcl-context-resolver.js"), "utf8");
+const uiTreatmentPanelModule = readFileSync(path.join(root, "src/ui-treatment-panel.js"), "utf8");
 const progressiveDisclosureViewModelModule = readFileSync(path.join(root, "src/progressive-disclosure-view-model.js"), "utf8");
 const ldlWorkflowViewModelModule = readFileSync(path.join(root, "src/ldl-workflow-view-model.js"), "utf8");
 const currentStatinDoseOptionsModule = readFileSync(path.join(root, "src/current-statin-dose-options.js"), "utf8");
@@ -634,7 +635,7 @@ test("ACE FH target resolver covers exact age and additional-risk boundaries wit
 });
 
 test("FH additional-risk fields are hidden when age over 40 independently determines the intensive target", () => {
-  assert.match(progressiveDisclosureViewModelModule, /Number\.isInteger\(exactCurrentAge\) && exactCurrentAge > 40/);
+  assert.match(progressiveDisclosureViewModelModule, /Number\.isFinite\(exactCurrentAge\) && exactCurrentAge > 40/);
   assert.ok(progressiveDisclosureViewModelModule.includes("fhRiskAssessmentHidden: !fhPathwayActive || ageMakesAdditionalRiskAssessmentUnnecessary"));
   assert.doesNotMatch(progressiveDisclosureViewModelModule, /additionalRiskFactorPresent/);
   assert.match(progressiveDisclosureViewModelModule, /fhDiagnosticScoringHidden: Boolean\(clinicianConfirmedFH\)/,
@@ -3010,7 +3011,7 @@ test("current untreated LDL-C feeds DLCN when no historical untreated result is 
 
 test("confirmed FH bypasses diagnostic screening while severe untreated, treated or historical LDL-C expands unconfirmed FH review", () => {
   assert.ok(inlineScript.includes("function syncFhExpandedState()"));
-  assert.ok(inlineScript.includes('fhExpanded = resolveFhExpanded(autoTriggered, clinicianConfirmedFH, fhManualOverride)'));
+  assert.ok(inlineScript.includes('fhExpanded = resolveFhExpanded(autoTriggered, clinicianConfirmedFH, fhManualOverride, fhExpanded)'));
   assert.ok(inlineScript.includes("function renderUnsafe()"));
   assert.ok(inlineScript.includes("syncFhExpandedState();"));
   assert.ok(inlineScript.includes("fhManualOverride = !fhExpanded"));
@@ -3024,6 +3025,7 @@ test("FH disclosure separates confirmed-FH management from DLCN diagnostic expan
   assert.equal(functions.resolveFhExpanded(false, false, null), false);
   assert.equal(functions.resolveFhExpanded(true, false, null), true, "suspected FH triggers automatic DLCN disclosure");
   assert.equal(functions.resolveFhExpanded(false, true, null), false, "confirmed FH does not automatically open DLCN");
+  assert.equal(functions.resolveFhExpanded(false, true, null, true), true, "an already-open FH assessment stays open through confirmation");
   assert.equal(functions.resolveFhExpanded(true, true, null), false, "severe LDL does not reopen DLCN after FH is confirmed");
   assert.equal(functions.resolveFhExpanded(false, true, true), true, "clinician can explicitly open DLCN despite confirmed FH");
   assert.equal(functions.resolveFhExpanded(false, false, true), true, "manual open persists after trigger resolves");
@@ -3328,9 +3330,9 @@ test("CrCl calculator is embedded contextually in the statin or TG component, ne
   assert.match(crclContextResolverModule, /tg >= 0 && tgStartFibrate === true && tgSecondaryReviewed === true/);
   assert.match(crclContextResolverModule, /const context = dialysisDependent \? "" : proposedNeedsCrcl \? "proposed-statin"/);
   assert.match(inlineScript, /card\.dataset\.context = context/);
-  assert.match(inlineScript, /crclPanel"\)\.classList\.remove\("open"\)/);
-  assert.match(inlineScript, /calculatorButton\.setAttribute\("aria-expanded", String\(document\.getElementById\("crclPanel"\)\.classList\.contains\("open"\)\)\)/);
-  assert.match(inlineScript, /toggleCrclCalcBtn"\)\.addEventListener\("click", \(\) => \{[\s\S]*?panel\.classList\.toggle\("open"\)/);
+  assert.match(uiTreatmentPanelModule, /resolveCrclPanelExpanded\([\s\S]*?contextActive: true/);
+  assert.match(uiTreatmentPanelModule, /calculatorButton\.setAttribute\("aria-expanded", String\(expanded\)\)/);
+  assert.match(inlineScript, /toggleCrclCalcBtn"\)\.addEventListener\("click", \(\) => \{[\s\S]*?panel\.classList\.toggle\("open", expanded\)/);
 });
 
 test("TG secondary-cause checklist documents ACE Recommendation 8 factors and resets", () => {
@@ -3606,8 +3608,8 @@ test("proposed statin CrCl takes priority before dose selection and remains coll
   assert.ok(html.indexOf('id="crclHostStatin"') < html.indexOf('id="crclHostTg"'));
   assert.ok(html.indexOf('id="crclHostProposedStatin"') < html.indexOf('id="treatmentDoseCard"'), "proposed CrCl must render before dose options");
   assert.match(crclContextResolverModule, /const proposedNeedsCrcl = RENAL_RELEVANT_STATINS\.has\(proposedStatin\)/);
-  assert.match(inlineScript, /crclPanel"\)\.classList\.remove\("open"\)/);
-  assert.match(inlineScript, /calculatorButton\.setAttribute\("aria-expanded", String\(document\.getElementById\("crclPanel"\)\.classList\.contains\("open"\)\)\)/);
+  assert.match(uiTreatmentPanelModule, /resolveCrclPanelExpanded\([\s\S]*?contextActive: true/);
+  assert.match(uiTreatmentPanelModule, /calculatorButton\.setAttribute\("aria-expanded", String\(expanded\)\)/);
   assert.match(crclContextResolverModule, /const hostId = context === "proposed-statin" \? "crclHostProposedStatin"/);
   assert.match(html, /id="tgStartFibrate"/);
 });
@@ -4363,7 +4365,7 @@ test("unused severe-LDL locals are absent from renderUnsafe", () => {
 
 
 test("confirmed-FH target assessment is structurally independent of DLCN disclosure", () => {
-  assert.match(inlineScript, /const clinicianConfirmedFH = Boolean\(\s*state\.excl\.fh \|\|\s*document\.getElementById\("fhAssessmentStatus"\)\?\.value === "diagnosed"\s*\);\s*fhExpanded = resolveFhExpanded\(autoTriggered, clinicianConfirmedFH, fhManualOverride\);/);
+  assert.match(inlineScript, /const clinicianConfirmedFH = Boolean\(\s*state\.excl\.fh \|\|\s*document\.getElementById\("fhAssessmentStatus"\)\?\.value === "diagnosed"\s*\);\s*fhExpanded = resolveFhExpanded\(autoTriggered, clinicianConfirmedFH, fhManualOverride, fhExpanded\);/);
   assert.match(progressiveDisclosureViewModelModule, /currentSevereLdl\s*\|\| currentUntreatedSevere\s*\|\| currentTreatedSevere\s*\|\| historicalUntreatedSevere/);
   assert.doesNotMatch(progressiveDisclosureViewModelModule, /clinicianConfirmedFH\s*\|\| currentUntreatedSevere/,
     "clinician-confirmed FH must not automatically trigger Step 3");
@@ -5255,7 +5257,7 @@ test("progressive-disclosure view model preserves FH and SG-FRS visibility decis
 
   assert.equal(resolve({ exactCurrentAge: 40, possibleOrHigherFH: true }).fhRiskAssessmentHidden, false);
   assert.equal(resolve({ exactCurrentAge: 40, possibleOrHigherFH: true, currentSevereLdl: true }).fhScreenTriggered, true);
-  assert.equal(resolve({ exactCurrentAge: 40.5, possibleOrHigherFH: true }).fhRiskAssessmentHidden, false);
+  assert.equal(resolve({ exactCurrentAge: 40.5, possibleOrHigherFH: true }).fhRiskAssessmentHidden, true);
   assert.equal(resolve({ exactCurrentAge: 41, possibleOrHigherFH: true }).fhRiskAssessmentHidden, true);
   assert.equal(resolve({ currentSevereLdl: true }).fhScreenTriggered, true);
   assert.equal(resolve({ currentTreatedSevere: true }).fhScreenTriggered, true);
