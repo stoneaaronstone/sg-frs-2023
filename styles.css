@@ -99,8 +99,6 @@ select, input[type="number"] { width: 100%; padding: 0 12px; font-weight: 600; }
 .exclusion-alert.show { display: block; }
 .rx-heading { font-size: 1rem; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
 .rx-target { display: inline-block; font-size: 0.79rem; font-weight: 700; background: #f1f5f9; color: #0f172a; padding: 5px 10px; border-radius: 8px; margin-bottom: 10px; }
-.rx-list { margin: 0; padding-left: 18px; font-size: 0.85rem; line-height: 1.5; color: #334155; }
-.rx-list li { margin-bottom: 6px; }
 .dose-inline { margin-top: 12px; padding-top: 12px; border-top: 1px solid #e2e8f0; }
 #treatmentMedicationWrap { margin-top: 10px; }
 #treatmentMedicationWrap select, #treatmentDoseCard select { width: 100%; }
@@ -117,7 +115,6 @@ select, input[type="number"] { width: 100%; padding: 0 12px; font-weight: 600; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
 .mini-lbl { margin-bottom: 4px; }
 .crcl-result-bar { display: flex; justify-content: space-between; align-items: center; color: #fff; padding: 10px 12px; border-radius: 8px; font-size: 0.83rem; font-weight: 700; gap: 8px; flex-wrap: wrap; }
-.btn-apply { background: var(--accent); color: #fff; border: none; border-radius: 7px; min-height: 36px; padding: 7px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .fh-header-actions { flex-wrap: wrap; min-width: 0; }
 .fh-toggle-btn:hover { background: #f1f5f9; }
 .fh-body[hidden] { display: none !important; }
@@ -156,7 +153,6 @@ select, input[type="number"] { width: 100%; padding: 0 12px; font-weight: 600; }
 .medication-options input { margin: 2px 0 0; }
 .next-action-highlight { margin-top: 12px; padding: 14px 16px; border: 2px solid var(--accent); border-left-width: 6px; border-radius: 12px; background: var(--accent-soft); color: var(--text); font-size: 1rem; line-height: 1.5; font-weight: 650; }
 .next-action-highlight strong { font-weight: 800; }
-.next-action-highlight .action-eyebrow { display: block; margin-bottom: 4px; color: var(--accent); font-size: .72rem; font-weight: 850; letter-spacing: .06em; text-transform: uppercase; }
 .medication-results { margin: 10px 0; padding: 12px; border: 1px solid var(--border, #d7dee8); border-radius: 10px; background: var(--surface, #fff); font-size: 0.86rem; line-height: 1.5; }
 .medication-results ul { margin: 6px 0 0; padding-left: 20px; }
 .medication-results li + li { margin-top: 6px; }
@@ -257,7 +253,7 @@ html[data-theme="dark"] .seg-group .seg-btn.active, html[data-theme="dark"] .seg
 html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea, html[data-theme="dark"] input[type="number"] { background: #101414; border-color: #343d3c; color: #f0f4f3 !important; color-scheme: dark; }
 html[data-theme="dark"] select option { background: #101414; color: #f0f4f3; }
 html[data-theme="dark"] .btn-sm, html[data-theme="dark"] .fh-toggle-btn, html[data-theme="dark"] .crcl-toggle-btn, html[data-theme="dark"] .share-modal-actions button { background: #121717; border-color: #394342; color: #e8eded; }
-html[data-theme="dark"] .btn-copy, html[data-theme="dark"] .btn-apply, html[data-theme="dark"] .share-modal-actions .share-primary { background: #55bbaa !important; border-color: #55bbaa !important; color: #001b18; }
+html[data-theme="dark"] .btn-copy, html[data-theme="dark"] .share-modal-actions .share-primary { background: #55bbaa !important; border-color: #55bbaa !important; color: #001b18; }
 html[data-theme="dark"] .pt-pill, html[data-theme="dark"] .rx-target, html[data-theme="dark"] .share-modal-url { background: #12332e; border-color: #285e55; color: #b8f2e9; }
 html[data-theme="dark"] .fh-result { background: #102722; border-color: #286d64; color: #c5f3e9; }
 html[data-theme="dark"] .crcl-result-bar { background: #111b1a !important; border: 1px solid #334542; color: #edf5f3; }
@@ -291,7 +287,7 @@ html[data-theme="dark"] .chk-item, html[data-theme="dark"] .enhancers-disclosure
 html[data-theme="dark"] .chk-item { background: #101715; border-color: #293a35; }
 html[data-theme="dark"] .enhancers-disclosure { background: #0c1210; border-color: #2b3b36; }
 html[data-theme="dark"] .enhancers-disclosure > summary:focus-visible { outline-color: #68cbbb; }
-html[data-theme="dark"] .rx-list, html[data-theme="dark"] .clinical-recommendation-details { color: #b2c0bb; }
+html[data-theme="dark"] .clinical-recommendation-details { color: #b2c0bb; }
 html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea { accent-color: #68cbbb; }
 .workflow-pending-state { margin: 12px 0 4px; padding: 14px 16px; border: 1px solid var(--border, #334155); border-left: 3px solid var(--accent, #14b8a6); border-radius: 10px; background: var(--surface-soft, rgba(127, 127, 127, .08)); color: var(--text, inherit); }
 .workflow-pending-state[hidden] { display: none !important; }
