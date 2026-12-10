@@ -591,7 +591,7 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('sg-frs-2023-v117'));
+  assert.ok(sw.includes('sg-frs-2023-v118'));
   assert.ok(sw.includes('"./index.html"') && sw.includes('"./src/sg-frs-calculator.js"'));
   for (const asset of ["./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/triglyceride-decision-router.js", "./src/statin-renal-dose-selector.js", "./src/crcl-state-transitions.js", "./src/treatment-proposal-state.js", "./src/fh-assessment-state.js", "./src/dialysis-ckd-state.js", "./src/fh-disclosure-state.js", "./src/lipid-pathway-resolver.js", "./src/theme-appearance.js", "./src/clinical-number-formatting.js", "./src/clinical-summary.js"]) {
     assert.ok(sw.includes(`"${asset}"`), `${asset} must be precached`);
@@ -1176,7 +1176,8 @@ test("Cockcroft-Gault calculation matches the published equation and SI conversi
     sexGroup: { setAttribute() {}, removeAttribute() {} },
     cgUnit: { value: "mgdl" },
     cgValidationMsg: { textContent: "", classList: { add() {}, remove() {} } },
-    cgCalcOutput: { textContent: "" }, crclInput: { value: "", setAttribute() {}, removeAttribute() {} }, crclError: { classList: { add() {}, remove() {} } }
+    cgCalcOutput: { textContent: "" }, crclInput: { value: "", setAttribute() {}, removeAttribute() {} }, crclError: { classList: { add() {}, remove() {} } },
+    crclStaleNotice: { hidden: false }
   };
   const globals = {
     state: { crcl: null, crclBand: null, crclSource: null },
@@ -1194,6 +1195,8 @@ test("Cockcroft-Gault calculation matches the published equation and SI conversi
   assert.equal(context.lastCalculatedCrclBand, "ge60");
   assert.ok(Math.abs(context.state.crcl - 100) < 1e-10);
   assert.equal(context.state.crclSource, "calculator");
+  assert.equal(fields.crclStaleNotice.hidden, true,
+    "a successful automatic recalculation must clear the stale CrCl notice");
 
   fields.cgSex.value = "female";
   const femaleMgDl = functions.calculateCockcroftGault();
@@ -1531,7 +1534,7 @@ test("DM risk-factor selection owns only the DM exclusion it automatically adds"
   assert.ok(inlineScript.includes('dmRiskPreviousFhDmValue = ""'));
   assert.equal(sw.split("./src/dm-risk-factor-state.js").length - 1, 3,
     "DM transition module must be in app-shell precache, cache-first allowlist and required assets");
-  assert.match(sw, /sg-frs-2023-v117/);
+  assert.match(sw, /sg-frs-2023-v118/);
 });
 
 test("dialysis status is treated as CKD for pathway routing and FH/DM risk assessment", () => {
@@ -1650,7 +1653,7 @@ test("published v2.0.0 release metadata, manifest assets and documentation are a
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v2.0.0'));
   assert.ok(/Service worker version: \d+/.test(sw));
-  assert.ok(sw.includes('sg-frs-2023-v117'));
+  assert.ok(sw.includes('sg-frs-2023-v118'));
   assert.equal(manifest.version, "2.0.0");
   assert.equal(manifest.orientation, "any");
   assert.deepEqual(manifest.icons, [
@@ -3778,6 +3781,8 @@ test("theme appearance resolver preserves system, light and dark selection", () 
   assert.match(html, /id="themeToggleBtn"/);
   assert.ok(html.includes('localStorage.setItem("sgfrs_theme_preference", mode)'));
   assert.ok(html.includes('media.addEventListener("change", onSystemChange)'));
+  assert.doesNotMatch(uiThemeAndPwa, /bindThemeToggle|button\.addEventListener\("click"/,
+    "app-state.js must remain the sole owner of theme toggle and system-preference listeners");
 });
 
 
@@ -4386,13 +4391,13 @@ test("new FH clinical triggers override an earlier manual collapse", () => {
   assert.doesNotMatch(inlineScript, /fhExpanded = true;/);
 });
 
-test("serum-creatinine unit conversion retains full numeric precision", () => {
+test("serum-creatinine unit conversion respects displayed input precision", () => {
   const start = inlineScript.indexOf("function handleCgUnitChange()");
   const end = inlineScript.indexOf("function invalidateAppliedCrclForCalculatorChange()", start);
   const source = inlineScript.slice(start, end);
-  assert.match(source, /scrInput\.value = String\(numeric \/ 88\.4\)/);
-  assert.match(source, /scrInput\.value = String\(numeric \* 88\.4\)/);
-  assert.doesNotMatch(source, /toFixed\(/);
+  assert.match(source, /scrInput\.value = String\(Number\(\(numeric \/ 88\.4\)\.toFixed\(2\)\)\)/);
+  assert.match(source, /scrInput\.value = String\(Math\.round\(numeric \* 88\.4\)\)/);
+  assert.doesNotMatch(source, /scrInput\.value = String\(numeric \/ 88\.4\)/);
 });
 
 
