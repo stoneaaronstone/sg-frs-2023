@@ -319,7 +319,7 @@ section.card > .field-header > .pt-pill, section.card > .field-header > .fh-head
 #patientDemographicsCard > .field-header > .pt-pill { margin-left: auto; align-self: center; }
 .tg-section-heading > div:first-child > :first-child { font-size: clamp(1.08rem, 1.7vw, 1.2rem); line-height: 1.18; font-weight: 800; }
 section.card > .field-header { flex-wrap: nowrap; gap: 7px 10px; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; column-gap: 12px; row-gap: 3px; margin-bottom: 14px; position: relative; overflow: visible; }
-section.card > .field-header > .section-guide { z-index: 50; padding: 0; overflow: visible; }
+section.card > .field-header > .section-guide { z-index: 50; padding: 0; overflow: visible; margin: 0; }
 section.card > .field-header > .section-guide > summary { max-width: 100%; min-height: 22px; padding: 3px 8px; white-space: nowrap; }
 section.card > .field-header > .section-guide .section-guide-panel { text-align: left; border: 1px solid var(--border, #344b48); position: absolute; z-index: 120; top: calc(100% + 7px); min-width: 0; max-height: min(62vh, 520px); overflow: auto; box-sizing: border-box; padding: 14px 16px; border-radius: 12px; line-height: 1.5; overflow-wrap: anywhere; }
 section.card > .field-header > .section-guide .section-guide-item { width: 100%; max-width: none; box-sizing: border-box; padding: 9px 2px; line-height: 1.5; }
@@ -345,7 +345,7 @@ section.card > .field-header > .section-guide .section-guide-panel, .tg-section-
 .tg-heading-topline > .pt-pill { flex: 0 0 auto; max-width: 55%; margin: 0; white-space: nowrap; }
 .tg-section-heading > div:first-child > h2 { width: 100%; max-width: none; margin-top: 5px; }
 .tg-section-heading > div:first-child > p { width: 100%; max-width: none; }
-#referenceNotes { align-self: center; margin-bottom: 0; margin: 4px auto 0; }
+#referenceNotes { align-self: center; max-width: 612px; margin-bottom: 0; margin: 4px auto 0; }
 .app-footer { border: 1px solid var(--border); border-radius: 12px; color: var(--text); text-align: center; margin-top: 6px; background: var(--surface); border-color: var(--border); margin: 8px auto 24px; padding: 14px 16px; }
 #triglycerideCard > .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; width: 100%; gap: 12px; }
 #triglycerideCard > .grid-2 input, #triglycerideCard > .grid-2 select { width: 100%; min-width: 0; }
@@ -466,6 +466,7 @@ main .seg-btn { height: 100%; }
   #patientDemographicsCard { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 16px; }
   #patientDemographicsCard > .field-header { grid-column: 1 / -1; }
   #patientDemographicsCard > div:not(.field-header) { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; margin: 0; }
+  #patientDemographicsCard .mini-lbl { background: transparent !important; }
   #patientDemographicsCard > div:not(.field-header) > .mini-lbl { display: block; height: auto; min-height: 0; flex: 0 0 auto; margin: 0 0 8px 0; padding: 0; background: transparent; border: 0; }
   #patientDemographicsCard > div:not(.field-header) > input, #patientDemographicsCard > div:not(.field-header) > .seg-group { margin: 0; height: 48px; min-height: 48px; box-sizing: border-box; }
   #patientDemographicsCard > div:not(.field-header) > .seg-group .seg-btn { min-height: 40px !important; height: 40px !important; }
