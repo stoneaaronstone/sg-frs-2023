@@ -52,7 +52,7 @@ test("service worker does not activate a partial application shell", async () =>
 });
 
 test("service worker activates when required app assets are cached even if optional artwork fails", async () => {
-  const result = await installWorker("/icon-maskable-512.png");
+  const result = await installWorker("/icon-maskable.svg");
   assert.equal(result.skipWaitingCalled, true);
   assert.ok(result.cacheEntries.size > 1);
 });

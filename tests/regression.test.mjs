@@ -590,7 +590,7 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('sg-frs-2023-v116'));
+  assert.ok(sw.includes('sg-frs-2023-v117'));
   assert.ok(sw.includes('"./index.html"') && sw.includes('"./src/sg-frs-calculator.js"'));
   for (const asset of ["./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/triglyceride-decision-router.js", "./src/statin-renal-dose-selector.js", "./src/crcl-state-transitions.js", "./src/treatment-proposal-state.js", "./src/fh-assessment-state.js", "./src/dialysis-ckd-state.js", "./src/fh-disclosure-state.js", "./src/lipid-pathway-resolver.js", "./src/theme-appearance.js", "./src/clinical-number-formatting.js", "./src/clinical-summary.js"]) {
     assert.ok(sw.includes(`"${asset}"`), `${asset} must be precached`);
@@ -1528,7 +1528,7 @@ test("DM risk-factor selection owns only the DM exclusion it automatically adds"
   assert.ok(inlineScript.includes('dmRiskPreviousFhDmValue = ""'));
   assert.equal(sw.split("./src/dm-risk-factor-state.js").length - 1, 3,
     "DM transition module must be in app-shell precache, cache-first allowlist and required assets");
-  assert.match(sw, /sg-frs-2023-v116/);
+  assert.match(sw, /sg-frs-2023-v117/);
 });
 
 test("dialysis status is treated as CKD for pathway routing and FH/DM risk assessment", () => {
@@ -1647,12 +1647,15 @@ test("published v2.0.0 release metadata, manifest assets and documentation are a
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v2.0.0'));
   assert.ok(/Service worker version: \d+/.test(sw));
-  assert.ok(sw.includes('sg-frs-2023-v116'));
+  assert.ok(sw.includes('sg-frs-2023-v117'));
   assert.equal(manifest.version, "2.0.0");
   assert.equal(manifest.orientation, "any");
-  assert.ok(manifest.icons.some(icon => icon.src === "./icon-192.png?v=2.0.0" && icon.type === "image/png" && icon.purpose === "any"));
-  assert.ok(manifest.icons.some(icon => icon.src === "./icon-512.png?v=2.0.0" && icon.type === "image/png" && icon.purpose === "any"));
-  assert.ok(manifest.icons.some(icon => icon.src === "./icon-maskable-512.png?v=2.0.0" && icon.type === "image/png" && icon.purpose === "maskable"));
+  assert.deepEqual(manifest.icons, [
+    { src: "./icon.svg?v=2.0.0", sizes: "any", type: "image/svg+xml", purpose: "any" },
+    { src: "./icon-maskable.svg?v=2.0.0", sizes: "any", type: "image/svg+xml", purpose: "maskable" }
+  ]);
+  assert.ok(sw.includes("./favicon.svg?v=2.0.0") && sw.includes("./icon.svg?v=2.0.0") && sw.includes("./icon-maskable.svg?v=2.0.0"));
+  assert.doesNotMatch(sw, /(?:favicon\.ico|favicon-48\.png|apple-touch-icon\.png|icon-192\.png|icon-512\.png|icon-maskable-512\.png|social-preview\.png)\?v=2\.0\.0/);
   assert.match(deployWorkflow, /rsvg-convert -w 192 -h 192 icon\.svg/);
   assert.match(deployWorkflow, /rsvg-convert -w 1200 -h 630 social-preview\.svg/);
   assert.match(deployWorkflow, /convert _site\/favicon-48\.png _site\/favicon\.ico/);
@@ -1743,11 +1746,11 @@ test("v1.9 TG module requires an explicit fibrate decision and applies formulati
   assert.doesNotMatch(elements.tgDecisionOutput.innerHTML, /ACE advises considering a fibrate/i);
 });
 
-test("PWA manifest uses raster app icons generated from the canonical SVG artwork", () => {
-  assert.equal(manifest.icons.length, 3);
-  assert.deepEqual(manifest.icons.map(icon => icon.src), ["./icon-192.png?v=2.0.0", "./icon-512.png?v=2.0.0", "./icon-maskable-512.png?v=2.0.0"]);
-  assert.ok(sw.includes("icon-192.png?v=2.0.0") && sw.includes("icon-maskable-512.png?v=2.0.0"));
-  for (const asset of ["icon.svg", "icon-maskable.svg", "favicon.svg", "social-preview.svg"]) assert.equal(existsSync(path.join(root, asset)), true);
+test("PWA manifest uses SVG-only app icons from the canonical artwork", () => {
+  assert.equal(manifest.icons.length, 2);
+  assert.deepEqual(manifest.icons.map(icon => icon.src), ["./icon.svg?v=2.0.0", "./icon-maskable.svg?v=2.0.0"]);
+  assert.ok(sw.includes("./favicon.svg?v=2.0.0") && sw.includes("./icon.svg?v=2.0.0") && sw.includes("./icon-maskable.svg?v=2.0.0"));
+  for (const asset of ["icon.svg", "icon-maskable.svg", "favicon.svg"]) assert.equal(existsSync(path.join(root, asset)), true);
 });
 
 test("clinical workflow jump navigation targets existing sections and hides inapplicable SG-FRS link", () => {
@@ -4039,23 +4042,16 @@ test("v2.0.0 does not display default SG-FRS component points before the full sc
 });
 
 
-test("browser and installed-app icons use raster assets generated from the canonical SVG artwork", () => {
-  assert.ok(html.includes('rel="icon" href="./favicon.ico?v=2.0.0"'));
+test("browser and installed-app icons use SVG assets only", () => {
   assert.ok(html.includes('rel="icon" type="image/svg+xml" href="./favicon.svg?v=2.0.0" sizes="any"'));
-  assert.ok(html.indexOf('rel="icon" type="image/svg+xml"') < html.indexOf('rel="icon" href="./favicon.ico'));
-  assert.ok(html.includes('href="./favicon-48.png?v=2.0.0"'));
-  assert.ok(html.includes('rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2.0.0"'));
-  assert.ok(html.includes("social-preview.png?v=2.0.0"));
+  assert.doesNotMatch(html, /(?:favicon\.ico|favicon-48\.png|apple-touch-icon\.png|social-preview\.png)/);
   assert.ok(html.includes('<link rel="manifest" href="./manifest.json?v=2.0.0" />'));
   assert.match(deployWorkflow, /uses: actions\/setup-node@v6[\s\S]*node-version: 24/);
   assert.match(deployWorkflow, /name: Run regression tests[\s\S]*node --test tests\/\*\.test\.mjs/);
   assert.ok(deployWorkflow.indexOf("Run regression tests") < deployWorkflow.indexOf("Prepare static site"));
-  assert.equal(manifest.icons[0].src, "./icon-192.png?v=2.0.0");
-  assert.equal(manifest.icons[1].src, "./icon-512.png?v=2.0.0");
-  assert.equal(manifest.icons[2].src, "./icon-maskable-512.png?v=2.0.0");
+  assert.deepEqual(manifest.icons.map(icon => icon.src), ["./icon.svg?v=2.0.0", "./icon-maskable.svg?v=2.0.0"]);
   assert.match(sw, /sg-frs-2023-v\d+/);
-  assert.match(sw, /favicon\.ico\?v=2\.0\.0/);
-  assert.match(sw, /icon-maskable-512\.png\?v=2\.0\.0/);
+  assert.doesNotMatch(sw, /(?:favicon\.ico|favicon-48\.png|apple-touch-icon\.png|icon-192\.png|icon-512\.png|icon-maskable-512\.png|social-preview\.png)\?v=2\.0\.0/);
 });
 
 
