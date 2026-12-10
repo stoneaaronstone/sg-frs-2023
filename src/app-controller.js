@@ -661,17 +661,18 @@
   });
 
   document.getElementById("sharedCurrentAge").addEventListener("input", () => {
-    updateSharedAgeValidation();
+    updateSharedAgeValidation(false);
     syncCgDemographics();
     syncSgFrsAgeBandFromCurrentAge();
     render();
   });
   document.getElementById("sharedCurrentAge").addEventListener("change", () => {
-    updateSharedAgeValidation();
+    updateSharedAgeValidation(true);
     syncCgDemographics();
     syncSgFrsAgeBandFromCurrentAge();
     invalidateAppliedCrclForCalculatorChange();
   });
+  document.getElementById("sharedCurrentAge").addEventListener("blur", () => updateSharedAgeValidation(true));
   ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"].forEach((id) => document.getElementById(id).addEventListener("change", render));
   ["fhRiskDm", "fhRiskCkd"].forEach((id) => {
     document.getElementById(id).addEventListener("change", (e) => {
@@ -710,6 +711,11 @@
       if (id === "fhUntreatedLdl" && Number(document.getElementById(id).value) > 4.9) refreshFhDisclosureForClinicalInput();
       render();
     });
+    if (id === "fhUntreatedLdl") {
+      const commitHistoricalLdlValidation = () => updateDLCNDisplay(true);
+      document.getElementById(id).addEventListener("blur", commitHistoricalLdlValidation);
+      document.getElementById(id).addEventListener("change", commitHistoricalLdlValidation);
+    }
   });
   // A CrCl measured before a dialysis-state transition must not silently
   // become the active non-dialysis dose gate if the patient later leaves dialysis.
@@ -805,9 +811,10 @@
     const v = Number(raw);
     if (!Number.isFinite(v) || v < 0.2 || v > 20) {
       state.ldlMmol = NaN;
-      err.classList.add("show");
-      syncAriaInvalid(e.target, true);
-      syncErrorDescription(e.target, "ldlError", true);
+      const showError = document.activeElement !== e.target;
+      err.classList.toggle("show", showError);
+      syncAriaInvalid(e.target, showError);
+      syncErrorDescription(e.target, "ldlError", showError);
     } else {
       state.ldlMmol = v;
       err.classList.remove("show");
@@ -820,6 +827,17 @@
     render();
     updateLdlWorkflowDisclosure();
   });
+  const commitLdlInputValidation = (e) => {
+    const raw = e.target.value.trim();
+    const value = Number(raw);
+    const invalid = raw !== "" && (!Number.isFinite(value) || value < 0.2 || value > 20);
+    const error = document.getElementById("ldlError");
+    error.classList.toggle("show", invalid);
+    syncAriaInvalid(e.target, invalid);
+    syncErrorDescription(e.target, "ldlError", invalid);
+  };
+  document.getElementById("ldlInput").addEventListener("blur", commitLdlInputValidation);
+  document.getElementById("ldlInput").addEventListener("change", commitLdlInputValidation);
 
   document.getElementById("crclInput").addEventListener("input", (e) => {
     const raw = e.target.value.trim();
@@ -844,9 +862,10 @@
       state.crclBand = null;
       state.crclSource = null;
       state.crclExact = null;
-      err.classList.add("show");
-      syncAriaInvalid(e.target, true);
-      syncErrorDescription(e.target, "crclError", true);
+      const showError = document.activeElement !== e.target;
+      err.classList.toggle("show", showError);
+      syncAriaInvalid(e.target, showError);
+      syncErrorDescription(e.target, "crclError", showError);
     } else {
       state.crcl = v;
       state.crclBand = exactBand;
@@ -858,6 +877,17 @@
     }
     render();
   });
+  const commitCrclInputValidation = (e) => {
+    const raw = e.target.value.trim();
+    const value = Number(raw);
+    const invalid = raw !== "" && (!Number.isFinite(value) || value <= 0 || value > 250 || !crclBandFromDecimal(raw));
+    const error = document.getElementById("crclError");
+    error.classList.toggle("show", invalid);
+    syncAriaInvalid(e.target, invalid);
+    syncErrorDescription(e.target, "crclError", invalid);
+  };
+  document.getElementById("crclInput").addEventListener("blur", commitCrclInputValidation);
+  document.getElementById("crclInput").addEventListener("change", commitCrclInputValidation);
 
   document.getElementById("tgInput").addEventListener("input", render);
   document.getElementById("tgInput").addEventListener("change", render);
