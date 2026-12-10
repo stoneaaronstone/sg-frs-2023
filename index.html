@@ -336,21 +336,27 @@
     
   </section>
 
-  <section class="card risk-input-card">
-    <div class="field-header">
-      <label class="field-title" for="tcSelect">4. Total Cholesterol</label>
-      <span class="pt-pill" id="tcPtsPill">—</span>
-      <details class="section-guide"><summary>ⓘ Guidance</summary><div class="section-guide-panel"><div class="section-guide-item"><div class="helper-note">SG-FRS-2023 total cholesterol bands: &lt;4.1, 4.1–5.1, 5.2–6.1, 6.2–7.2, and &ge;7.3 mmol/L (including female Table A3 &ge;7.3 mmol/L).</div></div></div></details>
-    </div>
-    <select id="tcSelect">
-      <option value="" selected disabled>Select...</option>
-      <option value="0">&lt; 4.1 mmol/L (&lt;160 mg/dL)</option>
-      <option value="1">4.1 – 5.1 mmol/L (160–199 mg/dL)</option>
-      <option value="2">5.2 – 6.1 mmol/L (200–239 mg/dL)</option>
-      <option value="3">6.2 – 7.2 mmol/L (240–279 mg/dL)</option>
-      <option value="4">&ge; 7.3 mmol/L (&ge;280 mg/dL)</option>
-    </select>
-  </section>
+          <div class="risk-input-card">
+          <div class="section-guide-row">
+            <label for="tcSelect">4. Total Cholesterol</label>
+            <button type="button" class="section-guide-btn" aria-expanded="false" aria-controls="tcGuidePanel">
+              <span aria-hidden="true">ⓘ</span> Guidance
+            </button>
+          </div>
+          <div class="section-guide-panel" id="tcGuidePanel" hidden>
+            SG-FRS-2023 total cholesterol bands: &lt;4.1, 4.1–5.1, 5.2–6.1, 6.2–7.2, and ≥7.3 mmol/L (including female Table A3 ≥7.3 mmol/L).
+          </div>
+          <div class="select-wrap">
+            <select id="tcSelect" name="tcSelect">
+              <option value="">Select...</option>
+              <option value="lt4.1">&lt; 4.1 mmol/L (&lt;160 mg/dL)</option>
+              <option value="4.1-5.1">4.1 – 5.1 mmol/L (160–199 mg/dL)</option>
+              <option value="5.2-6.1">5.2 – 6.1 mmol/L (200–239 mg/dL)</option>
+              <option value="6.2-7.2">6.2 – 7.2 mmol/L (240–279 mg/dL)</option>
+              <option value="ge7.3">≥ 7.3 mmol/L (≥280 mg/dL)</option>
+            </select>
+          </div>
+        </div>
 
   <section class="card risk-input-card">
     <div class="field-header">
