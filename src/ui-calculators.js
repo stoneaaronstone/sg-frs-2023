@@ -26,7 +26,7 @@
     const historicalValid = historicalRaw === "" || (Number.isFinite(historicalValue) && historicalValue >= 0 && historicalValue <= 20);
     const historicalError = document.getElementById("fhUntreatedLdlError");
     const historicalInput = document.getElementById("fhUntreatedLdl");
-    const showHistoricalError = !historicalValid && (forceValidation || document.activeElement !== historicalInput);
+    const showHistoricalError = !historicalValid;
     if (historicalError) historicalError.classList.toggle("show", showHistoricalError);
     syncAriaInvalid(historicalInput, showHistoricalError);
     syncErrorDescription(historicalInput, "fhUntreatedLdlError", showHistoricalError);
