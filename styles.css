@@ -287,7 +287,7 @@ html[data-theme="dark"] .chk-item, html[data-theme="dark"] .enhancers-disclosure
 html[data-theme="dark"] .chk-item { background: #101715; border-color: #293a35; }
 html[data-theme="dark"] .enhancers-disclosure { background: #0c1210; border-color: #2b3b36; }
 html[data-theme="dark"] .enhancers-disclosure > summary:focus-visible { outline-color: #68cbbb; }
-html[data-theme="dark"] .rx-list, html[data-theme="dark"] .clinical-recommendation-details { color: #b2c0bb; }
+html[data-theme="dark"] .clinical-recommendation-details { color: #b2c0bb; }
 html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea { accent-color: #68cbbb; }
 .workflow-pending-state { margin: 12px 0 4px; padding: 14px 16px; border: 1px solid var(--border, #334155); border-left: 3px solid var(--accent, #14b8a6); border-radius: 10px; background: var(--surface-soft, rgba(127, 127, 127, .08)); color: var(--text, inherit); }
 .workflow-pending-state[hidden] { display: none !important; }
