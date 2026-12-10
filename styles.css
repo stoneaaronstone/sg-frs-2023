@@ -233,7 +233,7 @@ h2, h3 { font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Text",
 .demographics-card .mini-lbl { margin-bottom: 6px; }
 #patientDemographicsCard > div:not(.field-header) { margin-top: 0; }
 input, select, textarea { font-variant-numeric: tabular-nums; }
-.seg-btn { cursor: pointer; font-variant-numeric: tabular-nums; }
+.seg-btn { cursor: pointer; font-variant-numeric: tabular-nums; min-height: 42px; }
 button { font-family: inherit; }
 h1 { font-weight: 700; gap: 6px; }
 main > *, main > section, main > .part-a-grid, main > .install-card, main > #referenceNotes { width: 100%; min-width: 0; max-width: none; grid-column: auto; }
