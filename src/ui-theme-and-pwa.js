@@ -99,7 +99,7 @@
     }
 
     function requestNetworkProbe() {
-      const worker = navigator.serviceWorker.controller;
+      const worker = navigator.serviceWorker.controller || (swRegistration && swRegistration.active);
       if (!worker) {
         probeInFlight = false;
         if (swStatusRequestTimer) {
@@ -136,7 +136,7 @@
     }
 
     function requestSwStatus() {
-      const worker = navigator.serviceWorker.controller;
+      const worker = navigator.serviceWorker.controller || (swRegistration && swRegistration.active);
       if (!worker) {
         setSwStatus("Network status unverified · service worker has not taken control of this page. Reload while online to establish offline support.", true);
         return;
@@ -234,7 +234,8 @@
     navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(async (registration) => {
       swRegistration = registration;
       try { await navigator.serviceWorker.ready; } catch (_) {}
-      if (navigator.serviceWorker.controller) {
+      const worker = navigator.serviceWorker.controller || (swRegistration && swRegistration.active);
+      if (worker) {
         requestSwStatus();
       } else if (registration.active) {
         setSwStatus("Status unavailable", true);
@@ -445,6 +446,15 @@
       details.querySelector("summary")?.focus();
     }
   });
+
+  // Close any other guidance popover when one section guide is opened.
+  document.addEventListener("toggle", (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLDetailsElement) || !target.classList.contains("section-guide") || !target.open) return;
+    document.querySelectorAll("details.section-guide[open]").forEach((el) => {
+      if (el !== target) el.open = false;
+    });
+  }, true);
 
   // Escape dismisses an open guidance popover when focus is within it.
   document.addEventListener("keydown", (e) => {
