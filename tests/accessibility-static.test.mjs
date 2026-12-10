@@ -74,7 +74,8 @@ test("visual guidance disclosures stay in the left heading slot and never use ob
   assert.match(stylesheet, /section\.card > \.field-header > \.section-guide\s*\{[^}]*margin:\s*0/);
   assert.match(stylesheet, /section\.card > \.field-header > \.section-guide > summary,\s*\.tg-section-heading \.section-guide > summary\s*\{[^}]*justify-content:\s*flex-start/);
   assert.doesNotMatch(stylesheet, /section\.card > \.section-guide/);
-  assert.match(stylesheet, /main\s*\{[^}]*width:\s*min\(860px, calc\(100% - 24px\)\)/);
+  assert.match(stylesheet, /main\s*\{[^}]*width:\s*min\(920px, calc\(100% - 28px\)\)/,
+    "the effective main width rule must remain after removing the overridden declaration");
   assert.match(stylesheet, /\.card\s*\{[^}]*padding:\s*16px 18px/);
 });
 
