@@ -3055,7 +3055,7 @@ main .seg-btn {
   .risk-input-card .seg-group,
   .risk-input-card .sbp-split {
     order: 3;
-    margin-top: auto;
+    margin-top: 10px;
   }
 
   /* Card 7: align Systolic BP dropdown and BP treatment status segmented control on the exact same baseline */
@@ -3073,15 +3073,13 @@ main .seg-btn {
   /* Step 7 Triglycerides & CrCl: align manual key-in boxes and dropdown selects on the exact same baseline */
   #tgCard .tg-grid,
   .tg-grid,
-  .crcl-grid,
-  .demographics-card {
+  .crcl-grid {
     align-items: end !important;
   }
 
   #tgCard .tg-grid > div,
   .tg-grid > div,
-  .crcl-grid > div,
-  .demographics-card > div {
+  .crcl-grid > div {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
