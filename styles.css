@@ -619,3 +619,17 @@ main .seg-btn { height: 100%; }
 .demographics-card > div:not(.field-header) { min-width: 0; }
 #patientDemographicsCard .error-text,
 .demographics-card .error-text { min-height: 1.25em; }
+
+/* Keep the age field's validation message out of the demographics grid flow. */
+#patientDemographicsCard > div:not(.field-header) { position: relative; }
+#patientDemographicsCard .error-text {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  z-index: 2;
+  min-height: 1.25em;
+  margin-top: 0;
+  padding: 1px 3px;
+  border-radius: 3px;
+  background: var(--surface, #fff);
+}
