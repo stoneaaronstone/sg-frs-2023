@@ -396,7 +396,6 @@ html[data-theme="dark"] header::after { background: linear-gradient(to bottom, r
 .mini-lbl, .bp-control-label, label.mini-lbl, div.mini-lbl { display: block; background: transparent; border: 0; box-shadow: none; padding: 0; margin: 0 0 6px 0; min-height: 0; color: var(--muted); font-size: 0.78rem; font-weight: 650; line-height: 1.35; letter-spacing: -0.005em; }
 html[data-theme="dark"] .mini-lbl, html[data-theme="dark"] .bp-control-label { color: #9cb0ab; }
 #patientDemographicsCard > div:not(.field-header), #triglycerideCard > .grid-2 > div, .crcl-measurement-grid > div, .fh-grid > div, .bp-input-layout > div { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
-main { width: min(860px, calc(100% - 24px)); }
 main { margin: 0 auto; padding: 12px 0 24px; display: flex; flex-direction: column; align-items: stretch; width: min(920px, calc(100% - 28px)); max-width: 920px; gap: 14px; padding-top: 16px; }
 .card, .demographics-card, .clinical-workflow-panel, .rx-card, .risk-input-card { border: 1px solid var(--border); border-left-width: 1px; border-radius: 16px; padding: 20px 22px; background: var(--surface); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02); }
 html[data-theme="dark"] .card, html[data-theme="dark"] .demographics-card, html[data-theme="dark"] .clinical-workflow-panel, html[data-theme="dark"] .rx-card, html[data-theme="dark"] .risk-input-card { border: 1px solid #243330; border-left-width: 1px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45); }

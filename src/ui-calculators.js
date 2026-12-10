@@ -203,6 +203,8 @@
       if (crclInput) crclInput.value = String(crcl);
       const crclError = document.getElementById("crclError");
       if (crclError) crclError.classList.remove("show");
+      const staleNotice = document.getElementById("crclStaleNotice");
+      if (staleNotice) staleNotice.hidden = true;
       syncAriaInvalid(crclInput, false);
       syncErrorDescription(crclInput, "crclError", false);
       document.getElementById("cgCalcOutput").textContent = `Calculated CrCl: ${formatCrclDisplay(crcl, lastCalculatedCrclBand)} · automatically applied to renal-dose checks`;
