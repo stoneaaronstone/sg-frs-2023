@@ -162,8 +162,8 @@
       } else {
         bullets.push("<strong>ACE Figure 1:</strong> Consider at least a moderate-intensity statin even if FH is not established; use overall CV risk to guide the LDL-C target.");
       }
-      if (dlcn.validUntreated && dlcn.total >= 6 && dlcn.nonLdlPoints === 0) {
-        bullets.push(`<strong>DLCN vs routing note:</strong> ${dlcn.category} FH by LDL-C score alone — routed as severe LDL-C pending clinical confirmation.`);
+      if (dlcn.validUntreated && dlcn.total >= 6 && dlcn.nonLdlPoints === 0 && fhStatusForRouting === "not-diagnosed") {
+        bullets.push(`<strong>DLCN vs routing note:</strong> Untreated LDL-C alone scores ${dlcn.total} (${dlcn.category} FH on DLCN), but FH was recorded as not diagnosed after clinical assessment — managing under the severe LDL-C pathway.`);
       }
       bullets.push("<strong>FH work-up / referral:</strong> Review documented untreated LDL-C, family history, premature ASCVD, tendon xanthomata and corneal arcus; use DLCN or Simon Broome criteria. Consider lipid-specialist referral for suspected FH. GAC genetic testing referral is a separate pathway for eligible SC / PR patients with documented LDL-C ≥5.5 mmol/L; if LDL-C is >4.9 but <5.5 mmol/L, consider specialist referral outside GAC if genetic testing may change management.");
       bullets.push("<strong>Secondary causes:</strong> Review thyroid function, nephrotic syndrome / proteinuria, cholestatic liver disease (including PBC), medications and dietary / other systemic causes.");
@@ -922,9 +922,9 @@
       const numeric = Number(raw);
       if (Number.isFinite(numeric) && numeric > 0) {
         if (previousCgUnit === "umol" && newUnit === "mgdl") {
-          scrInput.value = String(numeric / 88.4);
+          scrInput.value = String(Number((numeric / 88.4).toFixed(2)));
         } else if (previousCgUnit === "mgdl" && newUnit === "umol") {
-          scrInput.value = String(numeric * 88.4);
+          scrInput.value = String(Math.round(numeric * 88.4));
         }
       } else {
         scrInput.value = "";
