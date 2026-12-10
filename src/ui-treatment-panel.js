@@ -104,6 +104,18 @@
     return PitavastatinRenalRules.pitavastatinDoseOptionsForCrCl(crcl, exactCrcl);
   }
 
+  function syncCrclPanelDisclosure(contextActive) {
+    const panel = document.getElementById("crclPanel");
+    if (!panel) return false;
+    const expanded = CrclStateTransitions.resolveCrclPanelExpanded({
+      currentlyExpanded: panel.classList.contains("open"),
+      contextActive
+    });
+    panel.classList.toggle("open", expanded);
+    document.getElementById("toggleCrclCalcBtn")?.setAttribute("aria-expanded", String(expanded));
+    return expanded;
+  }
+
   function updateCrclContext() {
     const card = document.getElementById("crclCard");
     const drug = document.getElementById("treatmentMedication")?.value || "";
@@ -141,7 +153,7 @@
       card.dataset.context = "";
       card.dataset.contextKey = "";
       card.dataset.hasValid = String(valid);
-      document.getElementById("crclPanel").classList.remove("open");
+      syncCrclPanelDisclosure(false);
       return;
     }
     if (card.parentElement !== host) {
@@ -159,14 +171,9 @@
       }
     }
     card.hidden = false;
-    const previousContext = card.dataset.context || "";
-    const previousContextKey = card.dataset.contextKey || "";
-    const previousValid = card.dataset.hasValid === "true";
-    if (previousContext !== context || previousContextKey !== contextKey || previousValid !== valid) {
-      // Keep the calculator collapsed by default in every context. Clinicians
-      // can expand it explicitly; an unassessed CrCl must not block treatment.
-      document.getElementById("crclPanel").classList.remove("open");
-    }
+    // A context, dose or CrCl recalculation must not dismiss a panel the
+    // clinician has already opened. It closes only when its parent context ends.
+    syncCrclPanelDisclosure(true);
     card.dataset.context = context;
     card.dataset.contextKey = contextKey;
     card.dataset.hasValid = String(valid);
