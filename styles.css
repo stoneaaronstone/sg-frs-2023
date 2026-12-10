@@ -471,7 +471,7 @@ main .seg-btn { height: 100%; }
   #patientDemographicsCard > .field-header { grid-column: 1 / -1; }
   #patientDemographicsCard > div:not(.field-header) { display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; margin: 0; }
   #patientDemographicsCard .mini-lbl { background: transparent !important; }
-  #patientDemographicsCard > div:not(.field-header) > .mini-lbl { display: block; height: auto; min-height: 0; flex: 0 0 auto; margin: 0 0 8px 0; padding: 0; background: transparent; border: 0; }
+  #patientDemographicsCard > div:not(.field-header) > .mini-lbl { display: block; height: 3.8em; min-height: 3.8em; flex: 0 0 3.8em; margin: 0 0 8px 0; padding: 0; background: transparent; border: 0; }
   #patientDemographicsCard > div:not(.field-header) > input, #patientDemographicsCard > div:not(.field-header) > .seg-group { margin: 0; height: 48px; min-height: 48px; box-sizing: border-box; }
   #patientDemographicsCard > div:not(.field-header) > .seg-group .seg-btn { min-height: 40px !important; height: 40px !important; }
   .risk-input-card > select, .risk-input-card > .seg-group, .risk-input-card > .bp-input-layout { margin-top: 6px; }
