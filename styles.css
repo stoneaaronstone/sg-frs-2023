@@ -3015,16 +3015,6 @@ main .seg-group {
   box-sizing: border-box !important;
 }
 
-main .select-wrap {
-  display: flex;
-  align-items: center;
-  min-height: 48px;
-}
-
-main .select-wrap select {
-  width: 100%;
-}
-
 main .seg-group {
   align-items: stretch;
 }
@@ -3037,49 +3027,39 @@ main .seg-btn {
   justify-content: center;
 }
 
-/* Tablet & desktop: align paired controls across Step 4 & Step 7 cards on the exact same baseline */
+/* Tablet & desktop: tighten Step 4 card spacing and align side-by-side controls on the exact same baseline */
 @media (min-width: 768px) {
   .risk-input-card {
     display: flex;
     flex-direction: column;
+    justify-content: flex-start;
   }
 
-  /* Place helper notes above the bottom control so paired cards (Age Band & Total Cholesterol) align their dropdowns on the exact same baseline */
-  .risk-input-card .field-note {
-    order: 2;
+  .risk-input-card > select,
+  .risk-input-card > .seg-group,
+  .risk-input-card > .bp-input-layout {
     margin-top: 6px;
-    margin-bottom: 10px;
-  }
-
-  .risk-input-card .select-wrap,
-  .risk-input-card .seg-group,
-  .risk-input-card .sbp-split {
-    order: 3;
-    margin-top: 10px;
   }
 
   /* Card 7: align Systolic BP dropdown and BP treatment status segmented control on the exact same baseline */
-  .risk-input-card .sbp-split {
-    display: grid;
+  .bp-input-layout {
     align-items: end !important;
   }
 
-  .risk-input-card .sbp-split > div {
+  .bp-input-layout > .bp-control-block {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
   }
 
   /* Step 7 Triglycerides & CrCl: align manual key-in boxes and dropdown selects on the exact same baseline */
-  #tgCard .tg-grid,
-  .tg-grid,
-  .crcl-grid {
+  #triglycerideCard > .grid-2,
+  .crcl-measurement-grid {
     align-items: end !important;
   }
 
-  #tgCard .tg-grid > div,
-  .tg-grid > div,
-  .crcl-grid > div {
+  #triglycerideCard > .grid-2 > div,
+  .crcl-measurement-grid > div {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
