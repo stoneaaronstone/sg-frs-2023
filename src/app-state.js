@@ -109,8 +109,7 @@
     const historicalLdl = historicalRaw === "" ? null : Number(historicalRaw);
     const historicalUntreated = document.getElementById("fhHistoricalUntreated")?.checked === true;
     const autoTriggered =
-      (Number.isFinite(currentLdl) && currentLdl >= 0.2 && currentLdl <= 20 && currentLdl > 4.9 &&
-        (ldlTreatmentStatus === "untreated" || ldlTreatmentStatus === "treated")) ||
+      (Number.isFinite(currentLdl) && currentLdl >= 0.2 && currentLdl <= 20 && currentLdl > 4.9) ||
       (historicalUntreated && Number.isFinite(historicalLdl) && historicalLdl >= 0 && historicalLdl <= 20 && historicalLdl > 4.9) ||
       deriveDlcNTriggeredFH();
     const clinicianConfirmedFH = Boolean(
