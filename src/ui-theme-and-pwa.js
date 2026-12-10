@@ -424,16 +424,6 @@
     panel.prepend(closeBtn);
   });
 
-  // Keep only one section-guidance popover open at a time.
-  // The capturing listener is required because details toggle events do not bubble.
-  document.addEventListener("toggle", (event) => {
-    const target = event.target;
-    if (!(target instanceof HTMLDetailsElement) || !target.classList.contains("section-guide") || !target.open) return;
-    document.querySelectorAll("details.section-guide[open]").forEach((el) => {
-      if (el !== target) el.open = false;
-    });
-  }, true);
-
   // Delegate close actions so dynamically added guidance panels behave identically.
   document.addEventListener("click", (e) => {
     const closeBtn = e.target.closest(".section-guide-close");
