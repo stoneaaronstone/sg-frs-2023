@@ -723,7 +723,50 @@
   <p class="app-footer-note">Feedback is public. Use synthetic examples only; never include patient-identifiable information, medical records or confidential clinical details.</p>
 </footer>
 
-<dialog class="feedback-modal" id="feedbackModal" aria-labelledby="feedbackModalTitle" aria-describedby="feedbackPrivacyWarning"><div class="feedback-modal-inner"><button type="button" class="share-modal-close" id="feedbackModalClose" aria-label="Close feedback dialog">×</button><h2 id="feedbackModalTitle">Send feedback / report an issue</h2><p class="feedback-warning" id="feedbackPrivacyWarning"><strong>Feedback is public. Use synthetic examples only; never include patient-identifiable information, medical records or confidential clinical details.</strong></p><div class="feedback-options"><section class="feedback-option" aria-labelledby="feedbackGithubHeading"><h3 id="feedbackGithubHeading">Option 1 — Submit with GitHub account</h3><p>Use the GitHub issue template. A GitHub login is required.</p><a class="share-primary feedback-github-link" id="feedbackGithubLink" href="https://github.com/stoneaaronstone/sg-frs-2023/issues/new?template=clinical_feedback.yml" target="_blank" rel="noopener noreferrer">Open on GitHub</a></section><section class="feedback-option" aria-labelledby="feedbackDirectHeading"><h3 id="feedbackDirectHeading">Option 2 — Submit without a GitHub account</h3><form id="feedbackForm"><label for="feedbackCategory">Category</label><select id="feedbackCategory" name="category" required><option value="bug">Bug report</option><option value="clinical">Clinical content</option><option value="suggestion">Suggestion</option><option value="other">Other</option></select><label for="feedbackTitle">Title</label><input id="feedbackTitle" name="title" maxlength="120" required><label for="feedbackDetails">Details</label><textarea id="feedbackDetails" name="details" maxlength="4000" rows="5" required></textarea><div class="feedback-honeypot" aria-hidden="true"><label for="feedbackWebsite">Leave empty</label><input id="feedbackWebsite" name="website" tabindex="-1" autocomplete="off"></div><button type="submit" class="share-primary" id="feedbackSubmitBtn">Submit feedback</button><p id="feedbackStatus" role="status" aria-live="polite"></p><p id="feedbackSuccess" hidden></p></form></section></div></div></dialog>
+<dialog class="feedback-modal" id="feedbackModal" aria-labelledby="feedbackModalTitle" aria-describedby="feedbackPrivacyWarning">
+  <div class="feedback-modal-inner">
+    <button type="button" class="share-modal-close" id="feedbackModalClose" aria-label="Close feedback dialog">×</button>
+    <h2 id="feedbackModalTitle">Send feedback / report an issue</h2>
+    <p class="feedback-warning" id="feedbackPrivacyWarning"><strong>Feedback is public. Use synthetic examples only; never include patient-identifiable information, medical records or confidential clinical details.</strong></p>
+    <div class="feedback-options">
+      <section class="feedback-option feedback-option-recommended" aria-labelledby="feedbackGithubHeading">
+        <div class="feedback-option-header">
+          <h3 id="feedbackGithubHeading">Option 1 — Submit with GitHub account</h3>
+          <span class="pt-pill">Recommended</span>
+        </div>
+        <p>Uses the structured clinical feedback template. A GitHub login is required.</p>
+        <a class="share-primary feedback-github-link" id="feedbackGithubLink" href="https://github.com/stoneaaronstone/sg-frs-2023/issues/new?template=clinical_feedback.yml" target="_blank" rel="noopener noreferrer">Open on GitHub</a>
+      </section>
+      <section class="feedback-option" aria-labelledby="feedbackDirectHeading">
+        <h3 id="feedbackDirectHeading">Option 2 — Submit without a GitHub account</h3>
+        <p>No GitHub login needed. Your submission creates a public GitHub issue.</p>
+        <button type="button" class="feedback-direct-toggle" id="feedbackToggleDirectBtn" aria-expanded="false" aria-controls="feedbackFormWrap">Submit without GitHub login</button>
+        <div class="feedback-form-wrap" id="feedbackFormWrap" hidden>
+          <form id="feedbackForm">
+            <label for="feedbackCategory">Category</label>
+            <select id="feedbackCategory" name="category" required>
+              <option value="bug">Bug report</option>
+              <option value="clinical">Clinical content</option>
+              <option value="suggestion">Suggestion</option>
+              <option value="other">Other</option>
+            </select>
+            <label for="feedbackTitle">Title</label>
+            <input id="feedbackTitle" name="title" maxlength="120" required />
+            <label for="feedbackDetails">Details</label>
+            <textarea id="feedbackDetails" name="details" maxlength="4000" rows="4" required></textarea>
+            <div class="feedback-honeypot" aria-hidden="true">
+              <label for="feedbackWebsite">Leave empty</label>
+              <input id="feedbackWebsite" name="website" tabindex="-1" autocomplete="off" />
+            </div>
+            <button type="submit" class="share-primary" id="feedbackSubmitBtn">Submit feedback</button>
+            <p id="feedbackStatus" role="status" aria-live="polite"></p>
+            <p id="feedbackSuccess" hidden></p>
+          </form>
+        </div>
+      </section>
+    </div>
+  </div>
+</dialog>
 <dialog class="share-modal" id="shareModal" aria-labelledby="shareModalTitle">
   <div class="share-modal-inner">
     <button type="button" class="share-modal-close" id="shareModalClose" aria-label="Close share dialog">×</button>
