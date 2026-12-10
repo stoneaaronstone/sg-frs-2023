@@ -139,6 +139,7 @@
       if (defaultHost && card.parentElement !== defaultHost) defaultHost.appendChild(card);
       card.hidden = true;
       card.dataset.context = "";
+      card.dataset.hostId = "";
       card.dataset.contextKey = "";
       card.dataset.hasValid = String(valid);
       const panel = document.getElementById("crclPanel");
@@ -168,12 +169,17 @@
     // A context, dose or CrCl recalculation must not dismiss a panel the
     // clinician has already opened. It closes only when its parent context ends.
     const panel = document.getElementById("crclPanel");
+    const previousHostId = card.dataset.hostId || "";
+    const hostChanged = Boolean(previousHostId && previousHostId !== hostId);
     const expanded = CrclStateTransitions.resolveCrclPanelExpanded({
       currentlyExpanded: panel?.classList.contains("open"),
-      contextActive: true
+      contextActive: true,
+      contextChanged: hostChanged,
+      crclValid: valid
     });
     panel?.classList.toggle("open", expanded);
     card.dataset.context = context;
+    card.dataset.hostId = hostId;
     card.dataset.contextKey = contextKey;
     card.dataset.hasValid = String(valid);
     const calculatorButton = document.getElementById("toggleCrclCalcBtn");

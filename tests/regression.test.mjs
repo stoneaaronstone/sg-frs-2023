@@ -5493,3 +5493,22 @@ test("responsive header keeps status with controls and preserves all existing he
   assert.doesNotMatch(stylesheet, /@media \(min-width: 600px\) and \(max-height: 560px\)/);
   assert.doesNotMatch(stylesheet, /header\s+\.header-top\s*>\s*#swStatus/);
 });
+
+
+test("numeric range errors are deferred while focused and committed on blur/change", () => {
+  const ageValidation = inlineScript.slice(inlineScript.indexOf("function updateSharedAgeValidation"), inlineScript.indexOf("// Static source anchors retained", inlineScript.indexOf("function updateSharedAgeValidation")));
+  assert.match(ageValidation, /forceValidation = false/);
+  assert.match(ageValidation, /forceValidation \|\| document\.activeElement !== input/);
+  assert.match(applicationScript, /sharedCurrentAge[\s\S]*?addEventListener\("blur", \(\) => updateSharedAgeValidation\(true\)\)/);
+  assert.match(applicationScript, /commitLdlInputValidation[\s\S]*?addEventListener\("blur", commitLdlInputValidation\)/);
+  assert.match(applicationScript, /commitCrclInputValidation[\s\S]*?addEventListener\("blur", commitCrclInputValidation\)/);
+  assert.match(applicationScript, /commitHistoricalLdlValidation = \(\) => updateDLCNDisplay\(true\)/);
+  assert.match(applicationScript, /showHistoricalError = !historicalValid && \(forceValidation \|\| document\.activeElement !== historicalInput\)/);
+  assert.match(applicationScript, /const showError = document\.activeElement !== e\.target/);
+});
+
+test("validation messages reserve layout space instead of changing field row height", () => {
+  assert.match(stylesheet, /\.error-text \{[^}]*min-height: 1\.25em[^}]*display: block[^}]*visibility: hidden/s);
+  assert.match(stylesheet, /\.error-text\.show \{ visibility: visible; \}/);
+  assert.match(stylesheet, /#patientDemographicsCard \.error-text/);
+});
