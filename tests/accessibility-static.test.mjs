@@ -66,7 +66,7 @@ test("toast motion does not fade text through transient low-contrast states", ()
 
 test("confirmed unused legacy selectors are absent from the active stylesheet", () => {
   for (const selector of [".rx-list", ".btn-apply", ".action-eyebrow"]) {
-    assert.doesNotMatch(stylesheet, new RegExp(selector.replace(/[.*+?^${}()|[\]\\]/g, "\\test("dark-theme share primary button uses a contrast-safe dark foreground", () => {")));
+    assert.ok(!stylesheet.includes(selector), `${selector} should not remain in the active stylesheet`);
   }
 });
 
