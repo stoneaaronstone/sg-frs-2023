@@ -76,3 +76,19 @@ test("LDL workflow view model is loaded before app code and precached for offlin
   assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v\d+"/);
   assert.match(moduleSource, /root\.LdlWorkflowViewModel = Object\.freeze/);
 });
+
+
+test("historical untreated LDL panel remains visible after LDL recalculation while its pathway applies", () => {
+  const historical = resolve({
+    rawLdl: "4.8",
+    ldlTreatmentStatus: "untreated",
+    historicalLdlExpanded: true
+  });
+  assert.equal(historical.previousUntreatedLdlPanelHidden, false);
+  const recalculated = resolve({
+    rawLdl: "4.2",
+    ldlTreatmentStatus: "untreated",
+    historicalLdlExpanded: true
+  });
+  assert.equal(recalculated.previousUntreatedLdlPanelHidden, false);
+});
