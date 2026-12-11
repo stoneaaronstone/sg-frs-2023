@@ -45,7 +45,7 @@ Unless a section explicitly says it was rechecked against the current beta head,
 - `tests/regression.test.mjs:995-1125` covers encoded score combinations, expected risks, point allocations, ethnicity-specific risk tables and monotonicity.
 - The expected score fixture is a regression oracle, not an independently maintained source file.
 
-**Assessment:** Source tables, implementation arrays and regression assertions are mapped. The inclusive ≥7.3 mmol/L UI band is consistent with the rendered official score-sheet tables. The full encoded tables are compared by regression tests; no separate independent recalculation or clinician sign-off is recorded.
+**Assessment (rechecked on beta head `6af20c0`):** The current male and female point arrays and ethnicity-specific risk tables in `src/sg-frs-calculator.js` match the official score sheets. The female Table A3 page image was inspected directly: its upper TC band is inclusive **≥7.3 mmol/L**; machine-extracted PDF text can misread the glyph as `>`, so OCR text alone is not an adequate basis for changing this boundary. The app's shared TC selector explicitly labels the band `≥7.3 mmol/L` for both sexes, and the female top-row point values are `[13, 10, 7, 4, 2]`, matching the rendered source. Current regression tests at `tests/regression.test.mjs:995-1125` cover the encoded combinations, expected risk outputs and source-sheet table fixtures. No independent external recalculation or clinician sign-off is recorded.
 
 ### CLN-SGFRS-002 — Supported age range and exact age-band mapping
 
