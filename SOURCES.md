@@ -34,6 +34,10 @@ Do not silently blend conflicting thresholds. Preserve the distinction between g
 
 A minimum known DLCN score ≥3 triggers clinical assessment, not an automatic diagnosis.
 
+## Additional evidence updates (not Singapore guidelines)
+
+- **Inclisiran / ORION-4:** [Novartis topline results announcement, 23 November 2026](https://www.novartis.com/us-en/news/media-releases/twice-yearly-leqvio-inclisiran-reduced-cardiovascular-event-risk-first-outcomes-study-sirna-therapy-ascvd) reports that ORION-4 met its primary endpoint in established ASCVD. Full results are planned for H1 2027; the announcement does not provide the hazard ratio, confidence interval or absolute risk reduction. [National Lipid Association commentary, 23 November 2026](https://www.lipid.org/resource/topline-results-from-orion-4/) also notes the positive topline result and pending full data. These sources update the evidence context after the ACE ACG's 4 August 2026 update; they do not themselves revise Singapore treatment thresholds, product registration or MOH funding criteria.
+
 ## Interpretation notes
 
 - ACE Recommendation 2 advises individualising statin treatment in older adults; age >75 alone is not a contraindication, and evidence for intensive primary-prevention lipid lowering after 75 is limited.
@@ -43,6 +47,7 @@ A minimum known DLCN score ≥3 triggers clinical assessment, not an automatic d
 - The official SG-FRS total-cholesterol upper band is inclusive at **≥7.3 mmol/L** for both sexes.
 - The Singapore AMS CPG Management of Lipids 2023, Table 22, specifies the DLCN untreated LDL-C band **≥8.5 mmol/L = 8 points**; the app's exact 8.50 boundary is aligned with this local source.
 - ACE ACG Table 1 classifies pitavastatin 1–4 mg as moderate intensity.
+- Inclisiran evidence update: ORION-4 met its primary endpoint according to a 23 November 2026 topline announcement; full results are planned for H1 2027 and quantitative effect estimates are not yet public. Do not repeat the ACE ACG's pre-results 'ongoing trial' status as current, but do not infer a hazard ratio or change Singapore thresholds from topline data alone.
 - ACE TG thresholds: >4.5 mmol/L may prompt fibrate consideration after secondary-cause assessment; ≥10 mmol/L is severe and generally warrants specialist assessment.
 - MOH Circular 53/2025, paragraphs 9–10, sets GAC index-referral eligibility for SC/PR patients at LDL-C ≥5.5 mmol/L and requires the LDL-C value, test date and objective laboratory report for verification. Annex A-1 footnote 4 accepts documented historical or overseas results. The published referral wording does not specify that the qualifying result must be untreated. The app therefore treats GAC eligibility separately from DLCN scoring: DLCN points require untreated/pre-treatment LDL-C, while GAC referral may use a current qualifying result or a documented historical result. This distinction is not a clinical FH diagnosis and should be confirmed with MOH/GAC if a stricter untreated-only referral policy is intended.
 - The cited NDF fenofibrate product information lists severe chronic kidney disease as a contraindication. Do not state that every cited insert explicitly names dialysis itself as a contraindication; dialysis-dependent patients require individual specialist assessment.
