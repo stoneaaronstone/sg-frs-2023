@@ -786,6 +786,7 @@ test("fenofibrate renal guidance respects CrCl 30 and 60 boundaries without a Cr
     tgSecondaryReviewed: { checked: true }, tgStartFibrate: { checked: true },
     tgFibrateChoice: { hidden: false }, tgPriorPancreatitis: { checked: false },
     tgOnStatin: { checked: false },
+    currentStatin: { value: "" }, treatmentMedication: { value: "" },
     tgDecisionOutput: { innerHTML: "", classList: { add() {}, remove() {} } }
   };
   const globals = {
