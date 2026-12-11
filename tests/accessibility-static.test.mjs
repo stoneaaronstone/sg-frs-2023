@@ -52,7 +52,7 @@ test("shared age validation is visible and programmatically associated", () => {
   assert.match(html, /id="sharedCurrentAge"[^>]*max="120"/);
   assert.match(html, /syncErrorDescription\(input, "sharedAgeError", showError\)/);
   assert.match(html, /id="sharedAgeError" role="status" aria-live="polite" aria-atomic="true"/);
-  assert.match(html, /function updateSharedAgeValidation\(force = false\)/);
+  assert.match(html, /function updateSharedAgeValidation\(\)/);
   assert.match(html, /const showError = invalid/);
   assert.match(html, /updateSharedAgeValidation\(\);\s*syncCgDemographics\(\)/);
 });
