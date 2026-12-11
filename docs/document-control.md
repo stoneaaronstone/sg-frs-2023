@@ -3,11 +3,11 @@
 **Document ID:** GOV-DOC-001  
 **Document version:** 1.1  
 **Document owner:** Project maintainer  
-**Last reviewed:** 9 December 2026  
+**Last reviewed:** 11 December 2026  
 **Published release:** v2.0.0 (9 December 2026; tag `v2.0.0`)  
 **Release tag target:** `880354f99aa171fc5b37d13f3a0ba07173576306`  
 **Current main head:** `f7c5dc56a1dc9c04149092faa42061af642135ba` (latest main commit)  
-**Candidate release:** v2.0.1 is staged on PR #194 against `beta`; it is not yet merged to main or published  
+**Candidate release:** v2.0.1 is under promotion review in PR #204 (`beta` → `main`); implementation and pre-release fixes were integrated through PR #194. It is not yet merged to main or published  
 **Status:** current maintainer-controlled framework; not independently approved
 
 ## 1. Purpose and governing principles
@@ -123,6 +123,6 @@ At minimum, perform a baseline reconciliation before each release and after a ma
 
 The current published application release is v2.0.0. The public GitHub Release is [SG-FRS-2023 v2.0.0](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v2.0.0), published on 9 December 2026 (Singapore time). The `v2.0.0` tag resolves to `880354f99aa171fc5b37d13f3a0ba07173576306`. PR #139's release-branch merge commit was `c1dea26d9e4e956a08fff7400bc7f8f96e176300`.
 
-The current `main` baseline is `8de297df7e5f595cc6672c4555866233310a2c62`, merged through post-release maintenance PR #141. This maintenance includes ordered UI script extraction, CSS consolidation, script-tag scanner regression coverage and removal of the temporary CSS consolidation workflow. It does not create a new application release: the application version remains v2.0.0 and the published tag is not moved.
+The current `main` baseline is `f7c5dc56a1dc9c04149092faa42061af642135ba`. The v2.0.1 candidate is on `beta` at `5eef174466132bf068a69f16323da94d11e3c8ce` and is under review in promotion PR #204; PR #194 contains the earlier implementation and pre-release fixes. The candidate is not merged to `main`, tagged or published. The current published application release remains v2.0.0.
 
 Release-tag verification and deployment evidence, plus post-release maintenance CI/deployment evidence, are recorded separately in [validation](./validation.md). The published release record must remain distinct from the latest `main` maintenance baseline. Independent clinical and pharmacist review, formal risk acceptance, HSA classification determination and WCAG conformance certification remain not established.
