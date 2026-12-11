@@ -277,14 +277,17 @@
     if (document.getElementById("ascvdAcs").checked && !state.excl.ascvd) bullets.push("<strong>Input consistency warning:</strong> ACS is selected but established ASCVD is not. Select ASCVD if the patient has established ASCVD; the ACS target is otherwise not applied.");
     if (document.getElementById("dmAdditionalRisk").checked && !state.excl.dm) bullets.push("<strong>Input consistency warning:</strong> DM-specific risk factors are selected without DM; they are not used to determine the DM pathway.");
     if (dialysisDependent) {
+      // Dialysis always suppresses an automatic statin-intensity recommendation
+      // and shortlist, while retaining a higher-priority ASCVD / FH / DM target
+      // for specialist-led interpretation when one applies.
+      treatmentPill = "Individualise (dialysis)";
+      document.getElementById("rxIntensityPill").textContent = treatmentPill;
       if (pathway === "CKD") {
-        treatmentPill = "Individualise (dialysis)";
         targetMmol = null;
         targetLabel = "Dialysis-dependent CKD: individualise lipid-lowering decisions; no routine initiation target is assigned";
-        document.getElementById("rxIntensityPill").textContent = treatmentPill;
         document.getElementById("rxTarget").textContent = targetLabel;
-    document.getElementById("summaryTargetOutput").textContent = recommendationReady ? targetLabel : "Complete required assessment";
-    document.getElementById("summaryPathwayOutput").textContent = recommendationReady ? pathway : "Pathway pending";
+        document.getElementById("summaryTargetOutput").textContent = recommendationReady ? targetLabel : "Complete required assessment";
+        document.getElementById("summaryPathwayOutput").textContent = recommendationReady ? pathway : "Pathway pending";
       } else {
         bullets.unshift("<strong>Dialysis and higher-priority pathway:</strong> The displayed ASCVD / FH / DM pathway and target are retained because the ACE hierarchy gives these conditions priority over CKD. Dialysis requires renal / cardiovascular specialist review; do not interpret the target as an automatic instruction to initiate or intensify treatment.");
       }
