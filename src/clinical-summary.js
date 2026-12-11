@@ -35,7 +35,7 @@
       `Adequate treatment trial confirmed: ${patient.adequateTreatmentTrial}`,
       `LDL-C response: ${patient.ldlResponse}`,
       `Untreated LDL-C for DLCN: ${patient.untreatedLdlForDlcn}`,
-      `Historical LDL-C (shared DLCN / GAC input): ${formatValidatedMeasurement(patient.historicalLdl, 0, 20)} | Confirmed untreated for DLCN: ${patient.historicalUntreatedForDlcn} | Objective report verified for GAC: ${patient.historicalGacVerified}`,
+      `Historical untreated / pre-treatment LDL-C (shared DLCN / GAC input): ${formatValidatedMeasurement(patient.historicalLdl, 0, 20)} | Treated as untreated baseline for DLCN: ${patient.historicalLdlIsUntreatedBaseline} | Objective report verified for GAC: ${patient.historicalGacVerified}`,
       `Current age for FH target: ${patient.fhTargetAge}`,
       `FH family history domain: ${patient.fhFamilyHistory}`,
       `FH clinical history domain: ${patient.fhClinicalHistory}`,
