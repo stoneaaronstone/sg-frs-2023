@@ -4681,9 +4681,9 @@ test("pitavastatin optimisation remains available when CrCl is unassessed, with 
 });
 
 test("historical LDL-C remains hidden without a valid current LDL-C marked treated, even when FH assessment is open", () => {
-  function evaluate(fhExpanded) {
+  function evaluate(fhExpanded, currentLdl = "", status = "") {
     const elements = {
-      ldlInput: { value: "" },
+      ldlInput: { value: currentLdl },
       ldlTreatmentStatus: { hidden: true },
       previousUntreatedLdlPanel: { hidden: true },
       openFhAssessmentBtn: { hidden: true }
@@ -4695,7 +4695,7 @@ test("historical LDL-C remains hidden without a valid current LDL-C marked treat
       },
       fhExpanded,
       state: { excl: { fh: false } },
-      ldlTreatmentStatus: "",
+      ldlTreatmentStatus: status,
       currentTherapyDuration: ""
     });
     functions.updateLdlWorkflowDisclosure();
@@ -4710,7 +4710,7 @@ test("historical LDL-C remains hidden without a valid current LDL-C marked treat
   assert.equal(open.ldlTreatmentStatus.hidden, false);
   assert.equal(open.previousUntreatedLdlPanel.hidden, true);
 
-  const treated = evaluate(false, "3.2", false, "treated");
+  const treated = evaluate(false, "3.2", "treated");
   assert.equal(treated.previousUntreatedLdlPanel.hidden, false);
   assert.equal(open.openFhAssessmentBtn.hidden, true);
 });
