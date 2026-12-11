@@ -1759,11 +1759,9 @@ test("v1.9 TG module requires an explicit fibrate decision and applies formulati
     tgFibrateChoice: { hidden: true }, tgPriorPancreatitis: { checked: false },
     tgOnStatin: { checked: true }, ckdDialysis: { checked: false }, tgDecisionOutput: { innerHTML: "", classList: { add(name) { this[name] = true; }, remove(name) { delete this[name]; } } }
   };
-  let treatmentControlsRefreshes = 0;
   const globals = {
     document: { getElementById: (id) => elements[id] },
-    state: { crcl: 59, crclBand: "30to59" },
-    updateTreatmentControls: () => { treatmentControlsRefreshes += 1; }
+    state: { crcl: 59, crclBand: "30to59" }
   };
   const { functions, context } = loadFunctions(["updateTriglycerideDecision"], globals);
   functions.updateTriglycerideDecision();
@@ -1788,10 +1786,7 @@ test("v1.9 TG module requires an explicit fibrate decision and applies formulati
   assert.match(elements.tgDecisionOutput.innerHTML, /fenofibrate is preferred over gemfibrozil/i);
 
   elements.tgInput.value = "4.5";
-  const refreshesBeforeFibrateClear = treatmentControlsRefreshes;
   functions.updateTriglycerideDecision();
-  assert.equal(treatmentControlsRefreshes, refreshesBeforeFibrateClear + 1,
-    "clearing a stale fibrate selection refreshes statin interaction and dose controls");
   assert.equal(elements.tgStartFibrate.checked, false);
   assert.equal(elements.tgFibrateChoice.hidden, true);
   assert.match(elements.tgDecisionOutput.innerHTML, /Do not add a fibrate solely for cardiovascular risk reduction/i);
@@ -3451,7 +3446,7 @@ test("TG secondary-cause checklist documents ACE Recommendation 8 factors and re
 test("TG assessment reads the canonical state CrCl and flags fenofibrate contraindication below 30", () => {
   assert.match(html, /Statin co-administration is also detected automatically when a current or proposed statin is recorded/);
   assert.match(uiTreatmentPanelModule, /tgStartFibrate[\s\S]*?\["fenofibrate"\]/);
-  assert.match(uiTreatmentPanelModule, /hadFibrateSelection[\s\S]*?updateTreatmentControls\(\)/);
+  assert.match(appControllerModule, /updateTriglycerideDecision\(\);\s*updateTreatmentControls\(treatmentPill, pathway\);[\s\S]*?updateTriglycerideDecision\(\);/);
   assert.match(appControllerModule, /tgStartFibrate[\s\S]*?Fenofibrate \(selected in TG pathway\)/);
   assert.match(inlineScript, /const crcl = state\.crcl;\s*const crclBand = state\.crclBand;/);
   const tgStart = inlineScript.indexOf("function updateTriglycerideDecision()");
