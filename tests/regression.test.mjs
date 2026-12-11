@@ -1759,9 +1759,11 @@ test("v1.9 TG module requires an explicit fibrate decision and applies formulati
     tgFibrateChoice: { hidden: true }, tgPriorPancreatitis: { checked: false },
     tgOnStatin: { checked: true }, ckdDialysis: { checked: false }, tgDecisionOutput: { innerHTML: "", classList: { add(name) { this[name] = true; }, remove(name) { delete this[name]; } } }
   };
+  let treatmentControlsRefreshes = 0;
   const globals = {
     document: { getElementById: (id) => elements[id] },
-    state: { crcl: 59, crclBand: "30to59" }
+    state: { crcl: 59, crclBand: "30to59" },
+    updateTreatmentControls: () => { treatmentControlsRefreshes += 1; }
   };
   const { functions, context } = loadFunctions(["updateTriglycerideDecision"], globals);
   functions.updateTriglycerideDecision();
@@ -1786,7 +1788,10 @@ test("v1.9 TG module requires an explicit fibrate decision and applies formulati
   assert.match(elements.tgDecisionOutput.innerHTML, /fenofibrate is preferred over gemfibrozil/i);
 
   elements.tgInput.value = "4.5";
+  const refreshesBeforeFibrateClear = treatmentControlsRefreshes;
   functions.updateTriglycerideDecision();
+  assert.equal(treatmentControlsRefreshes, refreshesBeforeFibrateClear + 1,
+    "clearing a stale fibrate selection refreshes statin interaction and dose controls");
   assert.equal(elements.tgStartFibrate.checked, false);
   assert.equal(elements.tgFibrateChoice.hidden, true);
   assert.match(elements.tgDecisionOutput.innerHTML, /Do not add a fibrate solely for cardiovascular risk reduction/i);
