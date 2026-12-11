@@ -93,7 +93,7 @@ Unless a section explicitly says it was rechecked against the current beta head,
 
 The broader regression suite also checks the ACE statin-intensity and treatment workflow contracts.
 
-**Audit finding STATIN-CODE-001 (non-clinical maintainability):** the `moderateThresholds` object in `src/statin-intensity.js:18-20` declares the `pitavastatin` key twice (first 2, then 1). JavaScript retains the latter value, so the effective threshold is 1 mg and is consistent with ACE Table 1. This is not currently an output defect, but the duplicate property should be removed in a separate code-maintenance change and covered by the existing 1 mg boundary assertion. No runtime change is made by this documentation audit.
+**Resolved maintainability check STATIN-CODE-001:** the current `moderateThresholds` object in `src/statin-intensity.js` contains exactly one `pitavastatin` threshold entry (1 mg). `tests/statin-intensity.test.mjs` now asserts that the key occurs exactly once and exercises the 1 mg boundary. The previously recorded duplicate-key concern is not present in the current beta source.
 
 **Assessment:** The effective dose thresholds align with ACE Table 1 for the statins represented in this helper. This mapping does not establish that the app offers every dose/formulation in Singapore, nor does it cover product-specific renal restrictions or interactions; those require separate traceability rows.
 
