@@ -5629,7 +5629,7 @@ test("numeric range errors appear while typing and clear when corrected", () => 
 test("validation messages reserve stable space and fade in without moving controls", () => {
   assert.match(stylesheet, /\.error-text \{[^}]*min-height: 1\.4em[^}]*display: block[^}]*visibility: hidden[^}]*opacity: 0[^}]*transition: opacity 0\.15s ease/s);
   assert.match(stylesheet, /\.error-text\.show \{ visibility: visible; opacity: 1; \}/);
-  assert.match(stylesheet, /\.demographics-card \.error-text \{ min-height: 0; margin-top: 0; \}/);
-  assert.match(stylesheet, /#patientDemographicsCard \.error-text \{ min-height: 0; margin-top: 0; \}/);
+  assert.match(stylesheet, /\.demographics-card \.error-text \{ min-height: 0; height: 0; overflow: hidden; margin-top: 0; \}/);
+  assert.match(stylesheet, /#patientDemographicsCard \.error-text \{ min-height: 0; height: 0; overflow: hidden; margin-top: 0; \}/);
   assert.doesNotMatch(stylesheet, /#patientDemographicsCard \.error-text \{\s*position: absolute/);
 });
