@@ -1359,7 +1359,7 @@ test("shared age edits defer CrCl invalidation until change is committed", () =>
 test("copied summary distinguishes empty, invalid and valid historical LDL-C and triglycerides", () => {
   const context = vm.createContext({});
   vm.runInContext(clinicalSummaryModule, context);
-  const patient = new Proxy({ historicalLdl: "", historicalUntreatedForDlcn: "No", historicalGacVerified: "No" }, {
+  const patient = new Proxy({ historicalLdl: "", historicalLdlIsUntreatedBaseline: "Yes — this field accepts documented untreated / pre-treatment results only", historicalGacVerified: "No" }, {
     get(target, key) { return key in target ? target[key] : "Not selected"; }
   });
   const assessment = new Proxy({ triglycerides: "", triglycerideSample: "Not recorded", triglycerideCrcl: "Not entered", clinicalNotes: [] }, {
@@ -1654,7 +1654,7 @@ test("reset clears FH risk-assessment controls and clinician confirmation", () =
     assert.ok(inlineScript.includes('"' + id + '"'), id + " should be included in reset logic");
   }
   assert.match(inlineScript, /\["fhRiskDm", "fhRiskCkd"\]/);
-  assert.match(inlineScript, /\["fhHistoricalUntreated", "fhHistoricalGacVerified"\]/);
+  assert.match(inlineScript, /\["fhHistoricalGacVerified"\]/);
   assert.match(inlineScript, /document\.getElementById\("fhAssessmentStatus"\)\.value = "pending"/);
   assert.match(inlineScript, /document\.getElementById\("fhAssessmentStatus"\)\.addEventListener\("change"/);
   assert.match(inlineScript, /"ascvdAcs", "ascvdOther"[\s\S]*?\.forEach/);
@@ -3942,7 +3942,7 @@ test("clinical summary builder preserves the established headings, field order a
       lipidLoweringStatus: "Untreated", currentStatin: "Not selected", currentStatinDose: "Not selected",
       currentEzetimibe: "No", highIntensityNotTolerated: "No", adequateTreatmentTrial: "Not selected",
       ldlResponse: "Not assessed", untreatedLdlForDlcn: "Not entered", historicalLdl: "Not entered",
-      historicalUntreatedForDlcn: "No", historicalGacVerified: "No", fhTargetAge: "45",
+      historicalLdlIsUntreatedBaseline: "Yes — this field accepts documented untreated / pre-treatment results only", historicalGacVerified: "No", fhTargetAge: "45",
       fhFamilyHistory: "Not selected", fhClinicalHistory: "Not selected", fhPhysicalExamination: "Not selected",
       pathogenicVariant: "Not assessed / no genetic report", fhTargetRiskFactors: "Not assessed", interactionStatins: "Not selected", concomitantMedicines: "None selected", ascvd: "No", ascvdSubtype: "Not applicable", fh: "No",
       fhAssessment: "Pending clinical assessment", diabetes: "No", ckd: "No", dialysis: "No",
@@ -4109,9 +4109,10 @@ test("v2.0.0 keeps historical LDL accessible and suppresses empty renal guidance
 
 
 test("v2.0.0 has one gated historical LDL control set and no historical checkboxes beside current LDL", () => {
-  for (const id of ["fhUntreatedLdl", "fhHistoricalUntreated", "fhHistoricalGacVerified", "previousUntreatedLdlPanel"]) {
+  for (const id of ["fhUntreatedLdl", "fhHistoricalGacVerified", "previousUntreatedLdlPanel"]) {
     assert.equal((html.match(new RegExp('id="' + id + '"', "g")) || []).length, 1, id + " must appear exactly once");
   }
+  assert.doesNotMatch(html, /id="fhHistoricalUntreated"/);
   const ldlCardStart = html.indexOf('id="ldlCard"');
   const statusStart = html.indexOf('id="ldlTreatmentStatus"');
   const historicalStart = html.indexOf('id="previousUntreatedLdlPanel"');
