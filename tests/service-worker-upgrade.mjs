@@ -43,14 +43,16 @@ try {
   assert.ok((await page.evaluate(() => caches.keys())).includes("sg-frs-2023-v120"),
     "fixture must establish the prior v120 cache");
 
-  // Open the actual app while it is controlled by the prior worker.
-  await page.unroute("**/sw.js");
+  // Open the actual app while it is controlled by the prior worker. Keep the
+  // legacy script response in place until the page has registered its worker,
+  // so the update is triggered deterministically by the explicit update() call.
   await page.goto(`${BASE}/index.html`, { waitUntil: "load" });
   await page.waitForFunction(() => document.querySelector(".version-pill")?.textContent.trim() === "v2.0.1");
   assert.ok(await page.evaluate(() => Boolean(navigator.serviceWorker.controller)),
     "app must begin under an existing service-worker controller");
 
   const initialLoads = pageLoads;
+  await page.unroute("**/sw.js");
   await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.getRegistration();
     if (!registration) throw new Error("Expected existing service-worker registration");
