@@ -417,7 +417,7 @@
         ldlResponse: htmlToPlainText(document.getElementById("ldlDecisionOutput").innerHTML) || "Not assessed",
         untreatedLdlForDlcn: dlcn.validUntreated && dlcn.untreated !== null ? `${formatClinicalNumber(dlcn.untreated)} mmol/L` : (document.getElementById("fhUntreatedLdl").value.trim() ? "Invalid — correct input" : "Not entered"),
         historicalLdl: document.getElementById("fhUntreatedLdl").value.trim() || "Not entered",
-        historicalUntreatedForDlcn: yesNo("fhHistoricalUntreated"),
+        historicalLdlIsUntreatedBaseline: "Yes — this field accepts documented untreated / pre-treatment results only",
         historicalGacVerified: yesNo("fhHistoricalGacVerified"),
         fhTargetAge: selectedText("sharedCurrentAge"),
         fhFamilyHistory: selectedText("fhFamily"),
@@ -763,12 +763,6 @@
     });
   });
   document.getElementById("fhHistoricalGacVerified").addEventListener("change", render);
-  document.getElementById("fhHistoricalUntreated").addEventListener("change", () => {
-    invalidateNegativeFhAssessment();
-    updateDLCNDisplay();
-    render();
-  });
-
   ["fhUntreatedLdl", "fhFamily", "fhClinical", "fhPhysical", "fhGenetic"].forEach((id) => {
     document.getElementById(id).addEventListener("input", () => {
       invalidateNegativeFhAssessment();
@@ -1054,7 +1048,7 @@
     document.querySelectorAll(".enh-chk").forEach((c) => { c.checked = false; });
     ["ageSelect", "tcSelect", "hdlSelect", "sbpSelect"].forEach((id) => { document.getElementById(id).value = ""; });
     ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"].forEach((id) => { document.getElementById(id).value = ""; });
-    ["fhHistoricalUntreated", "fhHistoricalGacVerified"].forEach((id) => { document.getElementById(id).checked = false; });
+    ["fhHistoricalGacVerified"].forEach((id) => { document.getElementById(id).checked = false; });
     ["fhRiskDm", "fhRiskCkd"].forEach((id) => { document.getElementById(id).value = ""; });
     ["sexGroup", "ethnicityGroup", "smokeGroup", "bpTxGroup"].forEach((id) => document.querySelectorAll(`#${id} .seg-btn`).forEach((b) => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); }));
     document.getElementById("ldlInput").value = "";
