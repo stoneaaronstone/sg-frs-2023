@@ -3093,8 +3093,8 @@ test("treated patients can enter their current regimen after the recommendation 
 
 test("current untreated LDL-C feeds DLCN when no historical baseline is entered", () => {
   assert.ok(inlineScript.includes('const untreatedRaw = historicalRaw !== ""'));
-  assert.match(uiCalculatorsModule, /historical LDL-C field is explicitly for a documented untreated/);
-  assert.match(uiCalculatorsModule, /current LDL-C only when it was measured untreated/);
+  assert.match(inlineScript, /historical LDL-C field is explicitly for a documented untreated/);
+  assert.match(inlineScript, /current LDL-C only when it was measured untreated/);
 });
 
 test("confirmed FH bypasses diagnostic screening while severe untreated, treated or historical LDL-C expands unconfirmed FH review", () => {
