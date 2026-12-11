@@ -1373,22 +1373,22 @@ test("copied summary distinguishes empty, invalid and valid historical LDL-C and
     appVersion: "test", generatedAt: "test", patient, assessment
   });
   let output = build();
-  assert.match(output, /Historical LDL-C \(shared DLCN \/ GAC input\): Not entered \|/);
+  assert.match(output, /Historical untreated \/ pre-treatment LDL-C \(shared DLCN \/ GAC input\): Not entered \|/);
   assert.match(output, /Triglycerides: Not entered \|/);
   patient.historicalLdl = "20.1";
   assessment.triglycerides = "100.1";
   output = build();
-  assert.match(output, /Historical LDL-C \(shared DLCN \/ GAC input\): Invalid — correct input \|/);
+  assert.match(output, /Historical untreated \/ pre-treatment LDL-C \(shared DLCN \/ GAC input\): Invalid — correct input \|/);
   assert.match(output, /Triglycerides: Invalid — correct input \|/);
   patient.historicalLdl = "5.7";
   assessment.triglycerides = "4.5";
   output = build();
-  assert.match(output, /Historical LDL-C \(shared DLCN \/ GAC input\): 5.7 mmol\/L \|/);
+  assert.match(output, /Historical untreated \/ pre-treatment LDL-C \(shared DLCN \/ GAC input\): 5.7 mmol\/L \|/);
   assert.match(output, /Triglycerides: 4.5 mmol\/L \|/);
   patient.historicalLdl = "0";
   assessment.triglycerides = "0";
   output = build();
-  assert.match(output, /Historical LDL-C \(shared DLCN \/ GAC input\): 0 mmol\/L \|/);
+  assert.match(output, /Historical untreated \/ pre-treatment LDL-C \(shared DLCN \/ GAC input\): 0 mmol\/L \|/);
   assert.match(output, /Triglycerides: 0 mmol\/L \|/);
   patient.pathogenicVariant = "Tested: no pathogenic / likely pathogenic variant (0 points)";
   patient.fhTargetRiskFactors = "Smoking: Current smoker; Hypertension: Not assessed";
