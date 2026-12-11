@@ -805,6 +805,7 @@ test("fenofibrate renal guidance respects CrCl 30 and 60 boundaries without a Cr
   assert.match(noCrCl, /periodic monitoring of serum transaminases/);
   assert.match(noCrCl, /renal-function monitoring in patients at risk of renal impairment/);
   assert.doesNotMatch(noCrCl, /signs and symptoms of myopathy/);
+  assert.doesNotMatch(noCrCl, /maximum fenofibrate dose of 200 mg\/day when used with a statin/i);
   assert.match(noCrCl, /For Trolate 100 mg specifically/);
   assert.match(noCrCl, /pregnancy or lactation/);
   assert.match(noCrCl, /acute pancreatitis due to severe hypertriglyceridaemia/);
@@ -828,6 +829,8 @@ test("fenofibrate renal guidance respects CrCl 30 and 60 boundaries without a Cr
   const withStatin = evaluate(60);
   assert.match(withStatin, /signs and symptoms of myopathy/);
   assert.match(withStatin, /liver-function monitoring for the combination/);
+  assert.match(withStatin, /maximum fenofibrate dose of 200 mg\/day when used with a statin/i);
+  assert.match(withStatin, /do not use the 300 mg\/day regimen in that combination/i);
   assert.doesNotMatch(withStatin, /Monitor for signs and symptoms of myopathy;.*Monitor for signs and symptoms of myopathy/);
   // The TG pathway must use state, not a potentially stale or edited DOM value.
   context.state.crcl = 29;
@@ -3436,7 +3439,7 @@ test("TG assessment reads the canonical state CrCl and flags fenofibrate contrai
 });
 
 
-test("TG fenofibrate pathway applies ACE statin precautions without importing the older AMS dose ceiling", () => {
+test("TG fenofibrate pathway applies ACE Supplement 1 dose ceiling with statin coadministration", () => {
   const tgStart = inlineScript.indexOf("function updateTriglycerideDecision()");
   const tgEnd = inlineScript.indexOf("function updateCurrentStatinDoseOptions", tgStart);
   const tgSource = inlineScript.slice(tgStart, tgEnd);
@@ -3444,7 +3447,8 @@ test("TG fenofibrate pathway applies ACE statin precautions without importing th
   assert.match(tgSource, /consider reducing or stopping it if clinically appropriate/i);
   assert.match(tgSource, /exact product-specific prescribing information for the fenofibrate dose/i);
   assert.match(tgSource, /If the statin is rosuvastatin, the ACE interaction table specifies a maximum rosuvastatin dose of 10 mg daily/i);
-  assert.doesNotMatch(tgSource, /maximum fenofibrate dose of 200 mg/i);
+  assert.match(tgSource, /maximum fenofibrate dose of 200 mg\/day when used with a statin/i);
+  assert.match(tgSource, /do not use the 300 mg\/day regimen in that combination/i);
   const { functions } = loadFunctions(["getStatinInteractionDoseRule"]);
   assert.equal(functions.getStatinInteractionDoseRule("rosuvastatin", ["fenofibrate"]).maxDoseMg, 10);
   assert.equal(functions.getStatinInteractionDoseRule("atorvastatin", ["fenofibrate"]).maxDoseMg, null);
