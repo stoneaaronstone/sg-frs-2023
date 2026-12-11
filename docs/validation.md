@@ -9,7 +9,7 @@
 **Current main head:** `f7c5dc56a1dc9c04149092faa42061af642135ba` (latest main commit; post-release maintenance)  
 **Candidate release:** v2.0.1 on PR #204 (`beta` → `main`); not yet promoted to main or published  
 **Previous beta-head CI evidence:** beta head `b6403bf84f434b486554817c48fa53858c6a7912` passed Node.js regression, Chromium smoke, CodeQL, responsive/browser checks and Cloudflare Pages preview deployment. This evidence predates the additional existing-client PWA upgrade test now being added on the promotion-preparation branch.  
-**PWA upgrade verification:** a dedicated Playwright test now seeds an existing v120-controlled client, updates the worker to v121, and asserts automatic controller takeover, old-cache retirement and page reload. The test is wired into the Chromium workflow; its result must be confirmed on the final PR head before merge. The general browser smoke test blocks service workers and is not evidence for this scenario.  
+**PWA upgrade verification:** a dedicated Playwright test now seeds an existing v116-controlled client, updates the worker to v121, and asserts automatic controller takeover, old-cache retirement and page reload. The test is wired into the Chromium workflow; its result must be confirmed on the final PR head before merge. The general browser smoke test blocks service workers and is not evidence for this scenario.  
 **Release status:** v2.0.0 published and deployed  
 **Record status:** release and post-release engineering verification recorded; clinical validation not established
 
