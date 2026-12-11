@@ -1438,8 +1438,8 @@ test("FH trigger variable explicitly includes possible FH", () => {
   assert.doesNotMatch(inlineScript, /probableOrDefiniteFH/);
 });
 
-test("historical untreated checkbox immediately refreshes DLCN and clinical outputs", () => {
-  assert.match(inlineScript, /fhHistoricalUntreated[\s\S]{0,180}invalidateNegativeFhAssessment\(\)[\s\S]{0,100}render\(\)/);
+test("historical untreated LDL input immediately refreshes DLCN and clinical outputs", () => {
+  assert.match(inlineScript, /\["fhUntreatedLdl", "fhFamily", "fhClinical", "fhPhysical", "fhGenetic"\][\s\S]{0,450}invalidateNegativeFhAssessment\(\)/);
   assert.match(inlineScript, /function renderUnsafe\(\)[\s\S]*?const dlcn = updateDLCNDisplay\(\)/);
   assert.match(inlineScript, /function deriveDlcNTriggeredFH\(\)[\s\S]*?updateDLCNDisplay|function deriveDlcNTriggeredFH/);
 });
@@ -1650,7 +1650,7 @@ test("FH and severe-LDL thresholds remain explicitly represented", () => {
 });
 
 test("reset clears FH risk-assessment controls and clinician confirmation", () => {
-  for (const id of ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis", "fhRiskDm", "fhRiskCkd", "fhHistoricalUntreated", "fhHistoricalGacVerified"]) {
+  for (const id of ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis", "fhRiskDm", "fhRiskCkd", "fhHistoricalGacVerified"]) {
     assert.ok(inlineScript.includes('"' + id + '"'), id + " should be included in reset logic");
   }
   assert.match(inlineScript, /\["fhRiskDm", "fhRiskCkd"\]/);
@@ -3067,10 +3067,11 @@ test("treated LDL-C automatically exposes a documented pre-treatment field", () 
   assert.match(html, /id="previousUntreatedLdlPanel" class="fh-panel" hidden/);
   assert.match(inlineScript, /previousLdlPanel\.hidden = view\.previousUntreatedLdlPanelHidden/);
   assert.match(html, /Previous \/ historical LDL-C/);
-  assert.match(html, /id="fhHistoricalUntreated"/);
+  assert.doesNotMatch(html, /id="fhHistoricalUntreated"/);
+  assert.match(html, /Previous \\/ historical untreated LDL-C/);
   assert.match(html, /Check a previous LDL-C for MOH GAC eligibility/);
   assert.match(inlineScript, /document\.getElementById\("fhUntreatedLdl"\)\.value/);
-  assert.match(ldlFhAlertResolverModule, /const untreated = historicalValue !== null && historicalIsUntreated[\s\S]*?ldlTreatmentStatus === "untreated" && currentValue !== null \? currentValue : null/);
+  assert.match(ldlFhAlertResolverModule, /const untreated = historicalValue !== null[\\s\\S]*?ldlTreatmentStatus === "untreated" && currentValue !== null \\? currentValue : null/);
   assert.doesNotMatch(inlineScript, /copyLdlToUntreated/);
 });
 
@@ -3086,8 +3087,8 @@ test("treated patients can enter their current regimen after the recommendation 
 });
 
 
-test("current untreated LDL-C feeds DLCN when no historical untreated result is entered", () => {
-  assert.match(inlineScript, /const historicalRaw = document\.getElementById\("fhUntreatedLdl"\)\.value\.trim\(\);[\s\S]*?const historicalIsUntreated = document\.getElementById\("fhHistoricalUntreated"\)\?\.checked === true[\s\S]*?ldlTreatmentStatus === "untreated" \? currentRaw : ""/);
+test("current untreated LDL-C feeds DLCN when no historical baseline is entered", () => {
+  assert.match(uiCalculatorsModule, /const untreatedRaw = historicalRaw !== ""[\\s\\S]*?ldlTreatmentStatus === "untreated" \\? currentRaw : ""/);
   assert.match(inlineScript, /Prefer a documented pre-treatment result/);
   assert.match(inlineScript, /never score an on-treatment value/);
 });
@@ -3287,7 +3288,7 @@ test("historical LDL-C field displays inline validation only for a non-empty inv
   assert.equal(errorClasses.has("show"), false);
 });
 
-test("one historical LDL-C input feeds GAC eligibility and DLCN only when confirmed untreated", () => {
+test("one historical untreated LDL-C input feeds both GAC eligibility and DLCN", () => {
   assert.match(html, /id="previousUntreatedLdlPanel" class="fh-panel" hidden/);
   assert.match(html, /id="fhUntreatedLdl"/);
   assert.match(html, /id="fhHistoricalGacVerified"/);
@@ -3295,7 +3296,7 @@ test("one historical LDL-C input feeds GAC eligibility and DLCN only when confir
   assert.match(inlineScript, /const gacHistoricalValue = historicalRaw === "" \? null : Number\(historicalRaw\)/);
   assert.match(ldlFhAlertResolverModule, /historicalGacCandidate = historicalValue !== null && Number\.isFinite\(historicalValue\) && historicalValue >= 5\.5/);
   assert.match(ldlFhAlertResolverModule, /historicalGac = historicalGacCandidate && gacHistoricalVerified/);
-  assert.match(inlineScript, /const untreatedRaw = historicalRaw !== "" && historicalIsUntreated\s*\?/);
+  assert.match(uiCalculatorsModule, /const untreatedRaw = historicalRaw !== ""[\\s\\S]*?historicalRaw/);
   assert.match(inlineScript, /fhHistoricalGacVerified/);
 });
 
@@ -3328,18 +3329,16 @@ test("clearing ASCVD exclusion clears both ACS and other-ASCVD subtype selection
 });
 
 
-test("historical LDL-C can qualify for GAC but is excluded from DLCN unless confirmed untreated", () => {
+test("historical LDL-C is automatically treated as the untreated DLCN baseline", () => {
   const fields = {
-    fhUntreatedLdl: { value: "5.7" }, fhHistoricalUntreated: { checked: false },
+    fhUntreatedLdl: { value: "5.7" },
     fhFamily: { value: "0" }, fhClinical: { value: "0" }, fhPhysical: { value: "0" },
     fhGenetic: { value: "" }, ldlInput: { value: "3.0" }
   };
   const { functions } = loadFunctions(["calculateDLCN"], {
     document: { getElementById: id => fields[id] }, ldlTreatmentStatus: "treated"
   });
-  assert.equal(functions.calculateDLCN().ldlPoints, 0, "on-treatment historical LDL must not score DLCN");
-  fields.fhHistoricalUntreated.checked = true;
-  assert.equal(functions.calculateDLCN().ldlPoints, 3, "confirmed untreated historical LDL should score DLCN");
+  assert.equal(functions.calculateDLCN().ldlPoints, 3, "the historical field is defined as an untreated / pre-treatment baseline");
 });
 
 test("GAC referral threshold reuses one historical LDL-C input independently of treatment status", () => {
@@ -4814,7 +4813,7 @@ test("negative FH assessment DOM state is invalidated when assessment data chang
 
 test("FH assessment invalidation is wired to all DLCN source inputs", () => {
   assert.match(html, /#ldlTreatmentStatusGroup[\s\S]{0,180}invalidateNegativeFhAssessment\(\)/);
-  assert.match(html, /fhHistoricalUntreated[\s\S]{0,180}invalidateNegativeFhAssessment\(\)/);
+  assert.doesNotMatch(html, /fhHistoricalUntreated/);
   assert.match(html, /\["fhUntreatedLdl", "fhFamily", "fhClinical", "fhPhysical", "fhGenetic"\][\s\S]{0,450}invalidateNegativeFhAssessment\(\)/);
   assert.match(html, /getElementById\("ldlInput"\)\.addEventListener\("input", \(e\) => \{\s*invalidateNegativeFhAssessment\(\)/);
   assert.match(inlineScript, /if \(v > 4\.9\) \{\s*refreshFhDisclosureForClinicalInput\(\);/);
