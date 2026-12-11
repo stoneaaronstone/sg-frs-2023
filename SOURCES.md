@@ -1,7 +1,8 @@
 # Clinical source register
 
 **Application release baseline:** v2.0.0 (published 9 December 2026; tag `v2.0.0`)  
-**Source review date:** 9 December 2026  
+**Candidate release:** v2.0.1 (PR #194; not yet published)  
+**Source review date:** 11 December 2026  
 
 **Purpose:** identify primary sources for selected SG-FRS-2023 and lipid-management rules. Verify the current published version before clinical use.  
 
@@ -22,8 +23,9 @@ Do not silently blend conflicting thresholds. Preserve the distinction between g
 | ACE lipid guidance | [ACE ACG: Lipids](https://www.ace-hta.gov.sg/healthcare-professionals/acg/lipids-title-test/) |
 | ACE supplementary materials | [ACE ACG: Lipids](https://www.ace-hta.gov.sg/healthcare-professionals/acg/lipids-title-test/) |
 | SG-FRS-2023 score sheet | [Additional resource for CV risk assessment using SG-FRS-2023 (PDF)](https://isomer-user-content.by.gov.sg/68/3066782b-f70e-42ef-b950-7e53404631c2/additional-resource-for-CV-risk-assessment-using-SG-FRS-2023.pdf) |
-| MOH GAC subsidy criteria | [MOH: Subsidies for genetic tests](https://www.moh.gov.sg/managing-expenses/schemes-and-subsidies/genetic-testing/subsidies-for-genetic-tests/) |
-| Healthier SG lipid protocol | [Primary Care Pages: Lipid disorders](https://www.primarycarepages.sg/healthier-sg/care-protocols/chronic/lipid-disorders) |
+| MOH GAC referral criteria | [MOH Circular 53/2025: FH Genetic Testing Service and referral criteria (PDF)](https://isomer-user-content.by.gov.sg/7/89bcba50-139c-4741-88c3-abd6ed3ae8a5/MOH%20Cir%2057_2025%20Annexes%20Key%20Amendments%20to%20the%20Moratorium%20on%20Genetic%20Testing%20and%20Insurance.pdf#page=2) |
+| MOH genetic-test subsidy criteria | [MOH: Subsidies for genetic tests](https://www.moh.gov.sg/managing-expenses/schemes-and-subsidies/genetic-testing/subsidies-for-genetic-tests/) |
+| Healthier SG lipid protocol | [Primary Care Pages: Lipid disorders](https://www.primarycarepages.sg/healthier-sg/care-protocols/chronic-care-protocols/lipid-disorders) |
 | Trolate 100 mg | [NDF product information](https://www.ndf.gov.sg/about-drugs/product-information/sin16947p/) |
 | Trolate 300 mg | [NDF product information](https://www.ndf.gov.sg/about-drugs/product-information/sin16946p/) |
 | EP-Feno 145 mg | [NDF product information](https://www.ndf.gov.sg/about-drugs/product-information/sin16155p/) |
@@ -33,11 +35,13 @@ A minimum known DLCN score ≥3 triggers clinical assessment, not an automatic d
 
 ## Interpretation notes
 
+- ACE Recommendation 2 advises individualising statin treatment in older adults; age >75 alone is not a contraindication, and evidence for intensive primary-prevention lipid lowering after 75 is limited.
+- ACE Supplement 1 Table 2 recommends specialist supervision and regular renal-function monitoring with rosuvastatin 40 mg/day; it also lists decompensated cirrhosis / acute liver failure as statin contraindications and advises investigating baseline CK >5× ULN before considering statin initiation.
 - SG-FRS estimates 10-year coronary heart disease outcomes (non-fatal MI and coronary death), not total ASCVD or stroke.
 - The official SG-FRS total-cholesterol upper band is inclusive at **≥7.3 mmol/L** for both sexes.
 - ACE ACG Table 1 classifies pitavastatin 1–4 mg as moderate intensity.
 - ACE TG thresholds: >4.5 mmol/L may prompt fibrate consideration after secondary-cause assessment; ≥10 mmol/L is severe and generally warrants specialist assessment.
-- MOH GAC subsidy eligibility (including documented LDL-C ≥5.5 mmol/L and programme requirements) is not equivalent to clinical FH diagnosis.
+- MOH Circular 53/2025, paragraphs 9–10, sets GAC index-referral eligibility for SC/PR patients at LDL-C ≥5.5 mmol/L and requires the LDL-C value, test date and objective laboratory report for verification. Annex A-1 footnote 4 accepts documented historical or overseas results. The published referral wording does not specify that the qualifying result must be untreated. The app therefore treats GAC eligibility separately from DLCN scoring: DLCN points require untreated/pre-treatment LDL-C, while GAC referral may use a current qualifying result or a documented historical result. This distinction is not a clinical FH diagnosis and should be confirmed with MOH/GAC if a stricter untreated-only referral policy is intended.
 - The cited NDF fenofibrate product information lists severe chronic kidney disease as a contraindication. Do not state that every cited insert explicitly names dialysis itself as a contraindication; dialysis-dependent patients require individual specialist assessment.
 
 ## Source maintenance

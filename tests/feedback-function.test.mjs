@@ -6,3 +6,15 @@ test("honeypot silently succeeds without creating issue",async()=>{const r=await
 test("missing token returns 503",async()=>{const r=await onRequestPost({request:new Request("https://x.test",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(valid)}),env:{}});assert.equal(r.status,503)});
 test("mock GitHub issue creation returns 201 with URL",async()=>{const old=globalThis.fetch;let captured;globalThis.fetch=async(url,options)=>{captured={url,options};return new Response(JSON.stringify({number:42,html_url:"https://github.com/stoneaaronstone/sg-frs-2023/issues/42"}),{status:201})};try{const r=await onRequestPost({request:new Request("https://x.test",{method:"POST",headers:{"Content-Type":"application/json",Origin:"https://sg-frs-2023.pages.dev"},body:JSON.stringify(valid)}),env:{GITHUB_ISSUE_TOKEN:"secret"}});assert.equal(r.status,201);assert.equal((await r.json()).issueNumber,42);assert.equal(captured.options.headers["User-Agent"],"sg-frs-2023-feedback");assert.equal(captured.options.headers.Authorization,"Bearer secret");assert.match(JSON.parse(captured.options.body).body,/no-login feedback form/)}finally{globalThis.fetch=old}});
 test("disallowed origin and unsupported method rejected",async()=>{const r=await onRequestPost({request:new Request("https://x.test",{method:"POST",headers:{"Content-Type":"application/json",Origin:"https://evil.test"},body:JSON.stringify(valid)}),env:{GITHUB_ISSUE_TOKEN:"x"}});assert.equal(r.status,403);assert.equal((await onRequest({request:new Request("https://x.test"),env:{}})).status,405)});
+test("feedback endpoint rejects non-JSON content types",async()=>{
+  const r=await onRequestPost({request:new Request("https://x.test",{method:"POST",headers:{Origin:"https://sg-frs-2023.pages.dev"},body:JSON.stringify(valid)}),env:{GITHUB_ISSUE_TOKEN:"secret"}});
+  assert.equal(r.status,415);
+  assert.match((await r.json()).error,/application\/json/);
+});
+test("feedback endpoint enforces a streaming 32 KB request-body limit",async()=>{
+  const oversized=JSON.stringify({...valid,details:"x".repeat(33*1024)});
+  const r=await onRequestPost({request:new Request("https://x.test",{method:"POST",headers:{"Content-Type":"application/json",Origin:"https://sg-frs-2023.pages.dev"},body:oversized}),env:{GITHUB_ISSUE_TOKEN:"secret"}});
+  assert.equal(r.status,413);
+  assert.match((await r.json()).error,/32 KB limit/);
+});
+

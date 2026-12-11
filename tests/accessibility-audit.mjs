@@ -249,10 +249,12 @@ try {
   await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
 
   await page.locator("#ldlInput").fill("0.1");
-  // Invalid numeric values are announced immediately, including while focused.
+  // Invalid numeric values remain unannounced while focused and are committed on blur.
+  assert.equal(await page.locator("#ldlError").evaluate((element) => element.classList.contains("show")), false);
+  assert.equal(await page.locator("#ldlInput").getAttribute("aria-invalid"), null);
+  await page.locator("#ldlInput").blur();
   assert.equal(await page.locator("#ldlError").evaluate((element) => element.classList.contains("show")), true);
   assert.equal(await page.locator("#ldlInput").getAttribute("aria-invalid"), "true");
-  await page.locator("#ldlInput").blur();
   await page.locator("#ldlError.show").waitFor({ state: "visible" });
   // Let the requested 150 ms opacity transition finish before measuring contrast.
   await page.waitForTimeout(200);

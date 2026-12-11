@@ -6,7 +6,10 @@
 **Verification date:** 9 December 2026  
 **Published release tag target:** `880354f99aa171fc5b37d13f3a0ba07173576306` (`v2.0.0`)  
 **PR #139 merge commit:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300`  
-**Current main maintenance baseline:** `8de297df7e5f595cc6672c4555866233310a2c62` (PR #141; not a new application release)  
+**Current main head:** `f7c5dc56a1dc9c04149092faa42061af642135ba` (latest main commit; post-release maintenance)  
+**Candidate release:** v2.0.1 on PR #194 against `beta`; not yet promoted to main or published  
+**Current main CI note:** workflow run `48553839285` failed in Chromium smoke because numeric range errors appeared before blur; PR #194's candidate branch implements blur-committed validation and carries aligned browser/accessibility tests  
+**Candidate CI evidence:** code head `e74b1c3a9fdc8a70e1db6e80c94f55f2a5d4a0c2` passed 360/360 Node tests, Chromium smoke, responsive header, mobile layout and WCAG 2.2 checks (workflow run [48671432135](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48671432135)); documentation-only status reconciliation follows this code head; final branch-head CI is being rerun  
 **Release status:** v2.0.0 published and deployed  
 **Record status:** release and post-release engineering verification recorded; clinical validation not established
 

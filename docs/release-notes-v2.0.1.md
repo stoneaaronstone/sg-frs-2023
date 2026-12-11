@@ -1,0 +1,42 @@
+# v2.0.1 — Release candidate
+
+**Status:** Candidate — not published.
+
+**Application version:** v2.0.1  
+**Service-worker cache:** v121  
+**Release status:** PR review candidate only. No tag, merge to main, production deployment or public release has occurred.
+
+## Summary
+
+This candidate consolidates the pre-release clinical disclosure, medication-safety, feedback-endpoint and input-validation fixes documented in PR #194.
+
+## Changes
+
+- **FH genetic-result provenance:** distinguish not assessed, tested negative and pathogenic/likely pathogenic variant. An unassessed result is no longer represented as a negative genetic test.
+- **Rosuvastatin 40 mg:** show ACE Supplement 1's specialist-supervision and regular renal-function-monitoring reminder for proposed and current 40 mg/day regimens, including the dialysis pathway. This is a caution, not dose authorisation.
+- **Clinical summary:** include the FH additional-risk assessment relevant to the FH LDL-C target, selected concomitant medicines and the status/result of the selected ACE Table 3 interaction review.
+- **Older-adult and pre-statin safety reminders:** surface age >75 individualisation, hepatic contraindication context and baseline CK >5× ULN investigation reminder in the shared treatment recommendation. These are reminders, not hard-stop rules or structured assessments.
+- **Feedback endpoint:** enforce JSON content type, a 32 KB streaming request-body limit and no-store response headers. The endpoint remains unauthenticated by design and has no application-level rate limit.
+- **Numeric validation:** defer age, LDL-C and manual CrCl range-error announcements until blur; prevent the Cockcroft–Gault subcalculator from overriding the shared-age validation state while the user is editing.
+- **PWA cache:** bump the app version to v2.0.1 and service-worker cache namespace to v121 so existing clients do not retain stale cache-first JavaScript modules.
+
+## Clinical-source clarification
+
+MOH Circular 53/2025 sets GAC index-referral eligibility for SC/PR patients at LDL-C ≥5.5 mmol/L and requires the test date and objective laboratory report. The published GAC referral wording does not specify an untreated-only result; documented historical/overseas results are accepted. The app therefore keeps GAC referral prompts distinct from DLCN scoring, which continues to use untreated/pre-treatment LDL-C only. Confirm any stricter local interpretation with MOH/GAC before changing this distinction.
+
+## Verification
+
+Full CI passed on code head e74b1c3a9fdc8a70e1db6e80c94f55f2a5d4a0c2 (workflow run 48671432135): 360/360 Node.js regression tests, Chromium browser smoke, responsive header checks, mobile layout regression and WCAG 2.2 automated scan. A final documentation-only status reconciliation follows this code head; final branch-head CI passed on code head e74b1c3a9fdc8a70e1db6e80c94f55f2a5d4a0c2 (workflow run 48671432135). Automated verification establishes tested software behaviour, not clinical validity or WCAG conformance.
+
+## Known limitations
+
+- No independent clinician or pharmacist sign-off has been obtained.
+- No structured CK-symptom triage or hepatic contraindication checklist is implemented.
+- The older-adult prompt is not a structured frailty, functional-status, life-expectancy or initiation-versus-continuation workflow.
+- The interaction checker covers selected ACE Table 3 pairs; it is not a comprehensive medication review.
+- The public feedback endpoint has request-size and CORS controls but no rate limiting. Configure a Cloudflare rate-limiting rule before relying on it at public scale.
+- This application is not a comprehensive prescribing system and does not replace current ACE guidance, local product information or clinician judgement.
+
+## Publication gate
+
+Do not merge this candidate to main, create the v2.0.1 tag or deploy the release until the release PR has been reviewed and explicitly approved.

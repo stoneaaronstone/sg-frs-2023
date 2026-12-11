@@ -16,7 +16,7 @@ test("main workflow provides skip navigation and a focusable main landmark", () 
 test("major clinical workflow steps use semantic level-two headings", () => {
   const headings = [...html.matchAll(/<h2 class="section-banner"/g)];
   assert.equal(headings.length, 8);
-  assert.match(html, /<h1>SG-FRS-2023 <span class="version-pill">v2\.0\.0<\/span><\/h1>/);
+  assert.match(html, /<h1>SG-FRS-2023 <span class="version-pill">v2\.0\.1<\/span><\/h1>/);
 });
 
 test("interactive controls have an authored global focus-visible indicator", () => {
@@ -52,8 +52,8 @@ test("shared age validation is visible and programmatically associated", () => {
   assert.match(html, /id="sharedCurrentAge"[^>]*max="120"/);
   assert.match(html, /syncErrorDescription\(input, "sharedAgeError", showError\)/);
   assert.match(html, /id="sharedAgeError" role="status" aria-live="polite" aria-atomic="true"/);
-  assert.match(html, /function updateSharedAgeValidation\(\)/);
-  assert.match(html, /const showError = invalid/);
+  assert.match(html, /function updateSharedAgeValidation\(force = false\)/);
+  assert.match(html, /const showError = invalid && force/);
   assert.match(html, /updateSharedAgeValidation\(\);\s*syncCgDemographics\(\)/);
 });
 
