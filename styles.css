@@ -86,7 +86,8 @@ select, input[type="number"] { width: 100%; padding: 0 12px; font-weight: 600; }
 /* Reserve validation-message space so errors never move inputs or neighboring columns. */
 .error-text { box-sizing: border-box; min-height: 1.4em; font-size: 0.75rem; color: var(--high); font-weight: 600; margin-top: 6px; display: block; visibility: hidden; opacity: 0; transition: opacity 0.15s ease; }
 .error-text.show { visibility: visible; opacity: 1; }
-.demographics-card .error-text { min-height: 2.2em; }
+.demographics-card .error-text { min-height: 0; margin-top: 0; }
+.demographics-card .error-text.show { margin-top: 6px; }
 .text-link { display: inline-block; margin-top: 6px; border: 0; background: none; color: var(--accent); font-size: 0.76rem; font-weight: 600; line-height: 1.35; text-align: left; text-decoration: underline; text-underline-offset: 3px; padding: 8px 2px; cursor: pointer; max-width: 100%; }
 .text-link:hover { color: #1d4ed8; }
 .text-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
@@ -639,4 +640,5 @@ html[data-theme="dark"] .feedback-github-link, html[data-theme="dark"] #feedback
 
 /* Keep demographic controls aligned while reserving their validation-message rows. */
 .demographics-card > div:not(.field-header) { min-width: 0; }
-#patientDemographicsCard .error-text { min-height: 2.2em; }
+#patientDemographicsCard .error-text { min-height: 0; margin-top: 0; }
+#patientDemographicsCard .error-text.show { margin-top: 6px; }

@@ -5616,7 +5616,7 @@ test("responsive header keeps status with controls and preserves all existing he
 
 test("numeric range errors defer while focused and commit on blur", () => {
   const ageValidation = inlineScript.slice(inlineScript.indexOf("function updateSharedAgeValidation"), inlineScript.indexOf("// Static source anchors retained", inlineScript.indexOf("function updateSharedAgeValidation")));
-  assert.match(ageValidation, /const showError = invalid && force/);
+  assert.match(ageValidation, /const showError = invalid;/);
   assert.match(applicationScript, /sharedCurrentAge[\s\S]*?addEventListener\("input", \(\) => \{[\s\S]*?updateSharedAgeValidation\(\)/);
   assert.match(applicationScript, /sharedCurrentAge[\s\S]*?addEventListener\("blur", \(\) => \{\s*updateSharedAgeValidation\(true\);\s*calculateCockcroftGault\(\);\s*\}\)/);
   assert.match(applicationScript, /const commitLdlInputValidation = \(e\) =>/);
@@ -5629,7 +5629,7 @@ test("numeric range errors defer while focused and commit on blur", () => {
 test("validation messages reserve stable space and fade in without moving controls", () => {
   assert.match(stylesheet, /\.error-text \{[^}]*min-height: 1\.4em[^}]*display: block[^}]*visibility: hidden[^}]*opacity: 0[^}]*transition: opacity 0\.15s ease/s);
   assert.match(stylesheet, /\.error-text\.show \{ visibility: visible; opacity: 1; \}/);
-  assert.match(stylesheet, /\.demographics-card \.error-text \{ min-height: 2\.2em; \}/);
-  assert.match(stylesheet, /#patientDemographicsCard > div:not\(\.field-header\) \{[^}]*justify-content: flex-start/s);
+  assert.match(stylesheet, /\.demographics-card \.error-text \{ min-height: 0; margin-top: 0; \}/);
+  assert.match(stylesheet, /#patientDemographicsCard \.error-text \{ min-height: 0; margin-top: 0; \}/);
   assert.doesNotMatch(stylesheet, /#patientDemographicsCard \.error-text \{\s*position: absolute/);
 });

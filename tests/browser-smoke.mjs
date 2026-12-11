@@ -22,25 +22,22 @@ async function exercisePage(path, isPreview) {
     if (!isPreview) {
       const ageInput = page.locator("#sharedCurrentAge");
       const ageTopBefore = await ageInput.evaluate((el) => el.offsetTop);
-      await ageInput.fill("17");
-      assert.equal(await ageInput.getAttribute("aria-describedby"), null,
-        `${path}: incomplete age must not announce a range error while focused`);
-      assert.equal(await ageInput.getAttribute("aria-invalid"), null,
-        `${path}: incomplete age must not be marked invalid while focused`);
-      assert.equal(await page.locator("#sharedAgeError").evaluate((el) => el.classList.contains("show")), false,
-        `${path}: shared age error must remain hidden during typing`);
-      await ageInput.blur();
+      await ageInput.fill("4");
+      assert.equal(await page.locator("#sharedAgeError").evaluate((el) => el.classList.contains("show")), true,
+        `${path}: invalid age must show its range error while typing`);
       assert.equal(await ageInput.getAttribute("aria-describedby"), "sharedAgeError",
-        `${path}: shared age error description must be attached on blur`);
+        `${path}: invalid age error description must be attached while typing`);
       assert.equal(await ageInput.getAttribute("aria-invalid"), "true",
-        `${path}: out-of-range shared age must be exposed programmatically after blur`);
+        `${path}: invalid age must be exposed programmatically while typing`);
       assert.equal(await ageInput.evaluate((el) => el.offsetTop), ageTopBefore,
         `${path}: showing shared age error must not move the input vertically`);
       await ageInput.fill("40");
-      assert.equal(await page.locator("#sharedCurrentAge").getAttribute("aria-describedby"), null,
-        `${path}: shared age error description must be removed when corrected`);
-      assert.equal(await page.locator("#sharedCurrentAge").getAttribute("aria-invalid"), null,
+      assert.equal(await ageInput.getAttribute("aria-describedby"), null,
+        `${path}: corrected shared age must clear its error description`);
+      assert.equal(await ageInput.getAttribute("aria-invalid"), null,
         `${path}: corrected shared age must clear aria-invalid`);
+      assert.equal(await page.locator("#sharedAgeError").evaluate((el) => el.getBoundingClientRect().height), 0,
+        `${path}: valid age must not leave a blank validation row`);
       const ldlInput = page.locator("#ldlInput");
       await ldlInput.fill("0.1");
       assert.equal(await ldlInput.getAttribute("aria-describedby"), null,
@@ -371,6 +368,11 @@ async function exerciseDlcNFhRoutingInteraction() {
     await page.locator('#bpTxGroup [data-val="untreated"]').click();
     await page.locator("#ldlInput").fill("4.8");
     await page.locator('#ldlTreatmentStatusGroup [data-val="untreated"]').click();
+    assert.equal(await page.locator("#previousUntreatedLdlPanel").isVisible(), false,
+      "historical untreated LDL field must remain hidden when current LDL-C is untreated");
+    await page.locator('#ldlTreatmentStatusGroup [data-val="treated"]').click();
+    assert.equal(await page.locator("#previousUntreatedLdlPanel").isVisible(), true,
+      "historical untreated LDL field must appear when valid current LDL-C is marked treated");
 
     await page.locator("#openFhAssessmentBtn").click();
     await page.locator("#fhUntreatedLdl").fill("4.8");
