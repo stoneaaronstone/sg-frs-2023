@@ -2,7 +2,7 @@
 
 ## Unreleased — candidate v2.0.1 (not published)
 
-Pre-release audit fixes staged on PR #194. This section is not a release record; v2.0.1 remains unpublished until the release PR is approved, merged to main, tagged and published.
+Pre-release audit fixes were developed through PR #194 and integrated into `beta`. PR #204 is the current beta-to-main promotion PR; PR #194 is not the release promotion PR. This section is not a release record; v2.0.1 remains unpublished until PR #204 is approved, merged to main, tagged and published.
 
 ### Clinical workflow and documentation
 
@@ -17,7 +17,7 @@ Pre-release audit fixes staged on PR #194. This section is not a release record;
 - Retain the existing in-app feedback controller and add Chromium smoke coverage for the JSON POST and returned GitHub issue link.
 - Bump the service-worker cache namespace to v121 and version the app shell as v2.0.1.
 - Defer age, LDL-C and manual CrCl range-error announcements until blur; keep the shared-age ARIA state controlled by the shared age validator rather than the Cockcroft–Gault subcalculator. Align browser and accessibility audits with the deferred-validation behaviour.
-- Full PR-head CI passed on code head febbf1499d772a890c872368037056fc03ea9fd7 (360/360 Node.js tests; Chromium, responsive, mobile and WCAG jobs). Final documentation-updated head and beta-to-main integration review still require verification.
+- The beta head `b6403bf84f434b486554817c48fa53858c6a7912` passed the recorded Node.js regression, Chromium smoke, CodeQL, responsive/browser and deployment checks. A separate real-browser v116-to-v121 existing-client upgrade test is being added to the promotion candidate; do not treat the prior smoke test (which blocks service workers) as evidence of automatic PWA upgrade behaviour. Current PR-head checks must pass before merge.
 
 This record distinguishes published application releases from post-release maintenance. A merged maintenance change does not create a new release unless a release is explicitly versioned and published.
 

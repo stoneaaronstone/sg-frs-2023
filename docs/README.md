@@ -2,7 +2,7 @@
 
 **Navigation authority:** this index  
 **Published release:** v2.0.0 (9 December 2026; public GitHub Release)  
-**Candidate release:** v2.0.1 (PR #194; not yet published)  
+**Candidate release:** v2.0.1 (PR #204 beta-to-main promotion; not yet published)  
 **Release tag target:** `880354f99aa171fc5b37d13f3a0ba07173576306`  
 **PR #139 merge commit:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300`  
 **Current main maintenance baseline:** `f7c5dc56a1dc9c04149092faa42061af642135ba` (latest main head)  
@@ -43,7 +43,7 @@ The repository separates published release history, current implementation behav
 
 - [Release process](./release-process.md) — change control, verification and publication gates.
 - [Changelog](../CHANGELOG.md) — published releases and post-release maintenance.
-- [v2.0.1 release candidate notes](./release-notes-v2.0.1.md) — candidate only; not published or approved for deployment
+- [v2.0.1 release candidate notes](./release-notes-v2.0.1.md) — candidate only; PR #204 is the promotion PR; not published or approved for deployment
 - [v2.0.0 release notes](./release-notes-v2.0.0.md) — published v2.0.0 release; post-release maintenance is tracked separately on `main`
 - [v1.9.4 release notes](./release-notes-v1.9.4.md)
 - [v1.9.3 release notes](./release-notes-v1.9.3.md)
