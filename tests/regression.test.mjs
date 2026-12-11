@@ -3070,7 +3070,7 @@ test("treated LDL-C automatically exposes a documented pre-treatment field", () 
   assert.doesNotMatch(html, /id="openUntreatedLdlBtn"/);
   assert.match(html, /id="previousUntreatedLdlPanel" class="fh-panel" hidden/);
   assert.match(inlineScript, /previousLdlPanel\.hidden = view\.previousUntreatedLdlPanelHidden/);
-  assert.match(html, /Previous \/ historical LDL-C/);
+  assert.ok(html.includes("Previous / historical untreated LDL-C"));
   assert.doesNotMatch(html, /id="fhHistoricalUntreated"/);
   assert.ok(html.includes("Previous / historical untreated LDL-C"));
   assert.match(html, /Check a previous LDL-C for MOH GAC eligibility/);
