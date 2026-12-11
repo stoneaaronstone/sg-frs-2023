@@ -29,7 +29,7 @@ page.on("load", () => { pageLoads += 1; });
 
 try {
   // Install a representative already-active v116 worker before opening the app.
-  await page.route("**/sw.js", route => route.fulfill({
+  await context.route("**/sw.js", route => route.fulfill({
     status: 200,
     contentType: "application/javascript",
     body: LEGACY_WORKER
@@ -52,7 +52,7 @@ try {
     "app must begin under an existing service-worker controller");
 
   const initialLoads = pageLoads;
-  await page.unroute("**/sw.js");
+  await context.unroute("**/sw.js");
   const automaticReload = page.waitForEvent("load", { timeout: 30000 });
   await page.evaluate(() => {
     navigator.serviceWorker.getRegistration().then(registration => {
