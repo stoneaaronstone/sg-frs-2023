@@ -19,7 +19,10 @@
   }
 
   function renderStatinInteractionCheck() {
-    const selected = Array.from(document.querySelectorAll("#interactionMedicines input:checked")).map((input) => input.value);
+    const selected = Array.from(new Set([
+      ...Array.from(document.querySelectorAll("#interactionMedicines input:checked")).map((input) => input.value),
+      ...(document.getElementById("tgStartFibrate")?.checked === true ? ["fenofibrate"] : [])
+    ]));
     const output = document.getElementById("interactionResults");
     const currentStatin = document.getElementById("currentStatin").value;
     const proposedStatin = document.getElementById("treatmentMedication").value;
@@ -220,7 +223,10 @@
     const crclCard = document.getElementById("crclCard");
     const doseCard = document.getElementById("treatmentDoseCard");
     const medCard = document.getElementById("medicationSafetyCard");
-    const selectedInteractionMedicines = Array.from(document.querySelectorAll("#interactionMedicines input:checked")).map((input) => input.value);
+    const selectedInteractionMedicines = Array.from(new Set([
+      ...Array.from(document.querySelectorAll("#interactionMedicines input:checked")).map((input) => input.value),
+      ...(document.getElementById("tgStartFibrate")?.checked === true ? ["fenofibrate"] : [])
+    ]));
     const note = document.getElementById("treatmentChoiceNote");
     const medicationLabel = document.getElementById("treatmentMedicationLabel");
     const intensityPill = document.getElementById("treatmentIntensityPill");
@@ -796,7 +802,13 @@
     const secondaryReviewed = document.getElementById("tgSecondaryReviewed").checked;
     const priorPancreatitis = document.getElementById("tgPriorPancreatitis").checked;
     const fastingStatus = document.getElementById("tgFastingStatus")?.value || "unknown";
-    const onStatin = document.getElementById("tgOnStatin").checked;
+    const recordedCurrentStatin = document.getElementById("currentStatin")?.value || "";
+    const recordedProposedStatin = document.getElementById("treatmentMedication")?.value || "";
+    // Do not rely on a duplicate TG checkbox when a current or proposed statin
+    // is already recorded in the LDL treatment workflow.
+    const onStatin = document.getElementById("tgOnStatin").checked ||
+      Boolean(recordedCurrentStatin && recordedCurrentStatin !== "none") ||
+      Boolean(recordedProposedStatin && recordedProposedStatin !== "none");
     const startFibrate = document.getElementById("tgStartFibrate");
     const fibrateChoice = document.getElementById("tgFibrateChoice");
     const tgDecision = TriglycerideDecisionRouter.resolveTriglycerideDecision({
@@ -1104,6 +1116,8 @@
     const selectedInteractionMedicines = typeof document.querySelectorAll === "function"
       ? Array.from(document.querySelectorAll("#interactionMedicines input:checked")).map((input) => input.value)
       : [];
+    if (document.getElementById("tgStartFibrate")?.checked === true &&
+        !selectedInteractionMedicines.includes("fenofibrate")) selectedInteractionMedicines.push("fenofibrate");
     const interactionRule = typeof getStatinInteractionDoseRule === "function"
       ? getStatinInteractionDoseRule(statin, selectedInteractionMedicines)
       : { blocked: false, maxDoseMg: null, notes: [] };

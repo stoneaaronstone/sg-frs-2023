@@ -207,6 +207,7 @@ const sgFrsApplicabilityResolverModule = readFileSync(path.join(root, "src/sg-fr
 const ldlFhAlertResolverModule = readFileSync(path.join(root, "src/ldl-fh-alert-resolver.js"), "utf8");
 const crclContextResolverModule = readFileSync(path.join(root, "src/crcl-context-resolver.js"), "utf8");
 const uiTreatmentPanelModule = readFileSync(path.join(root, "src/ui-treatment-panel.js"), "utf8");
+const appControllerModule = readFileSync(path.join(root, "src/app-controller.js"), "utf8");
 const progressiveDisclosureViewModelModule = readFileSync(path.join(root, "src/progressive-disclosure-view-model.js"), "utf8");
 const ldlWorkflowViewModelModule = readFileSync(path.join(root, "src/ldl-workflow-view-model.js"), "utf8");
 const currentStatinDoseOptionsModule = readFileSync(path.join(root, "src/current-statin-dose-options.js"), "utf8");
@@ -763,6 +764,7 @@ test("ACE triglyceride decision boundaries are correct immediately below, at and
     tgSecondaryReviewed: { checked: true }, tgStartFibrate: { checked: false },
     tgFibrateChoice: { hidden: true }, tgPriorPancreatitis: { checked: false },
     tgOnStatin: { checked: false },
+    currentStatin: { value: "" }, treatmentMedication: { value: "" },
     tgDecisionOutput: { innerHTML: "", classList: { add(name) { this[name] = true; }, remove(name) { delete this[name]; } } }
   };
   const { functions } = loadFunctions(["updateTriglycerideDecision"], {
@@ -784,6 +786,7 @@ test("fenofibrate renal guidance respects CrCl 30 and 60 boundaries without a Cr
     tgSecondaryReviewed: { checked: true }, tgStartFibrate: { checked: true },
     tgFibrateChoice: { hidden: false }, tgPriorPancreatitis: { checked: false },
     tgOnStatin: { checked: false },
+    currentStatin: { value: "" }, treatmentMedication: { value: "" },
     tgDecisionOutput: { innerHTML: "", classList: { add() {}, remove() {} } }
   };
   const globals = {
@@ -824,11 +827,26 @@ test("fenofibrate renal guidance respects CrCl 30 and 60 boundaries without a Cr
   assert.match(normalRenal, /Trolate 100 mg/);
   assert.match(normalRenal, /periodic monitoring of serum transaminases/);
   assert.match(normalRenal, /renal-function monitoring in patients at risk of renal impairment/);
+  // A statin already recorded in the LDL regimen must trigger TG interaction
+  // precautions without requiring the duplicate TG checkbox.
+  elements.currentStatin.value = "atorvastatin";
+  const withRecordedCurrentStatin = evaluate(60);
+  assert.match(withRecordedCurrentStatin, /signs and symptoms of myopathy/);
+  assert.match(withRecordedCurrentStatin, /liver-function monitoring for the combination/);
+  assert.match(withRecordedCurrentStatin, /If the statin is rosuvastatin, the ACE interaction table specifies a maximum rosuvastatin dose of 10 mg daily/);
+
+  elements.currentStatin.value = "";
+  elements.treatmentMedication.value = "rosuvastatin";
+  const withRecordedProposedStatin = evaluate(60);
+  assert.match(withRecordedProposedStatin, /signs and symptoms of myopathy/);
+  assert.match(withRecordedProposedStatin, /liver-function monitoring for the combination/);
+
+  elements.treatmentMedication.value = "";
   elements.tgOnStatin.checked = true;
-  const withStatin = evaluate(60);
-  assert.match(withStatin, /signs and symptoms of myopathy/);
-  assert.match(withStatin, /liver-function monitoring for the combination/);
-  assert.doesNotMatch(withStatin, /Monitor for signs and symptoms of myopathy;.*Monitor for signs and symptoms of myopathy/);
+  const withCheckboxFallback = evaluate(60);
+  assert.match(withCheckboxFallback, /signs and symptoms of myopathy/);
+  assert.match(withCheckboxFallback, /liver-function monitoring for the combination/);
+  assert.doesNotMatch(withCheckboxFallback, /Monitor for signs and symptoms of myopathy;.*Monitor for signs and symptoms of myopathy/);
   // The TG pathway must use state, not a potentially stale or edited DOM value.
   context.state.crcl = 29;
   context.state.crclBand = "lt30";
@@ -3426,6 +3444,10 @@ test("TG secondary-cause checklist documents ACE Recommendation 8 factors and re
 });
 
 test("TG assessment reads the canonical state CrCl and flags fenofibrate contraindication below 30", () => {
+  assert.match(html, /Statin co-administration is also detected automatically when a current or proposed statin is recorded/);
+  assert.match(uiTreatmentPanelModule, /tgStartFibrate[\s\S]*?\["fenofibrate"\]/);
+  assert.match(appControllerModule, /updateTriglycerideDecision\(\);\s*updateTreatmentControls\(treatmentPill, pathway\);[\s\S]*?updateTriglycerideDecision\(\);/);
+  assert.match(appControllerModule, /tgStartFibrate[\s\S]*?Fenofibrate \(selected in TG pathway\)/);
   assert.match(inlineScript, /const crcl = state\.crcl;\s*const crclBand = state\.crclBand;/);
   const tgStart = inlineScript.indexOf("function updateTriglycerideDecision()");
   const tgEnd = inlineScript.indexOf("\n  function ", tgStart + 10);
@@ -4130,7 +4152,7 @@ test("browser and installed-app icons use SVG assets only", () => {
 
 
 test("current-regimen optimiser respects ACE interaction caps, avoid advice and non-cap cautions", () => {
-  function runCase({ statin, dose, medicines = [], maxDoseMg = null, blocked = false, notes = [], ezetimibe = false, treatmentPill = "Moderate intensity", crcl = 90, crclBand = "ge60" }) {
+  function runCase({ statin, dose, medicines = [], maxDoseMg = null, blocked = false, notes = [], ezetimibe = false, tgFibrate = false, treatmentPill = "Moderate intensity", crcl = 90, crclBand = "ge60" }) {
     const elements = {
       ldlDecisionCard: { hidden: true },
       ldlDecisionOutput: { innerHTML: "" },
@@ -4140,6 +4162,7 @@ test("current-regimen optimiser respects ACE interaction caps, avoid advice and 
       currentStatinDose: { value: dose + " mg" },
       currentEzetimibe: { checked: ezetimibe },
       currentHighIntensityNotTolerated: { checked: false },
+      tgStartFibrate: { checked: tgFibrate },
       currentTherapyPrompt: { textContent: "" },
       treatmentOptionsCard: { hidden: true },
       treatmentStrategyOutput: { innerHTML: "" }
@@ -4152,7 +4175,10 @@ test("current-regimen optimiser respects ACE interaction caps, avoid advice and 
       state: { crclBand, crcl },
       ldlTreatmentStatus: "treated",
       currentTherapyDuration: "adequate",
-      getStatinInteractionDoseRule: () => ({ blocked, maxDoseMg, notes })
+      getStatinInteractionDoseRule: (drug, selectedMedicines) =>
+        tgFibrate && drug === "rosuvastatin" && selectedMedicines.includes("fenofibrate")
+          ? { blocked: false, maxDoseMg: 10, notes: ["Fenofibrate co-administration: maximum rosuvastatin 10 mg daily."] }
+          : ({ blocked, maxDoseMg, notes })
     });
     functions.updateLdlTreatmentDecision(4.2, 2.6, "SG-FRS 10–20%", false, treatmentPill);
     return elements;
@@ -4250,6 +4276,12 @@ test("current-regimen optimiser respects ACE interaction caps, avoid advice and 
   });
   assert.match(highIntensityRosuvastatinCapped.treatmentStrategyOutput.innerHTML, /alternative high-intensity statin/i);
   assert.doesNotMatch(highIntensityRosuvastatinCapped.treatmentStrategyOutput.innerHTML, /rosuvastatin to 20 mg/i);
+
+  const rosuvastatin20WithTgFenofibrate = runCase({
+    statin: "rosuvastatin", dose: 20, tgFibrate: true
+  });
+  assert.match(rosuvastatin20WithTgFenofibrate.ldlDecisionOutput.innerHTML, /DOSE LIMIT EXCEEDED.*10 mg\/day/i,
+    "TG-selected fenofibrate must constrain the recorded current rosuvastatin regimen without a duplicate interaction checkbox");
   const pravastatinAt10 = runCase({ statin: "pravastatin", dose: 10 });
   assert.match(pravastatinAt10.treatmentStrategyOutput.innerHTML, /increasing pravastatin from 10 mg to 40 mg/i);
   assert.doesNotMatch(pravastatinAt10.treatmentStrategyOutput.innerHTML, /20 mg/i);

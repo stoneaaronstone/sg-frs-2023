@@ -317,6 +317,10 @@
       bullets.push(`<strong>Risk enhancers (Box A):</strong> ${state.enhancers.join("; ")}.`);
     }
     if (ldlNote) bullets.push(ldlNote);
+    // Resolve/clear stale TG fibrate state before the statin interaction and
+    // dose controls consume it, then refresh TG wording against the final statin
+    // selections after those controls have applied their pathway constraints.
+    updateTriglycerideDecision();
     updateTreatmentControls(treatmentPill, pathway);
     updateLdlTreatmentDecision(ldl, targetMmol, pathway, dialysisDependent, treatmentPill);
     updatePrimaryMedicationActionHighlight(pathway);
@@ -373,6 +377,10 @@
       : "Not selected";
     const selectedInteractionMedicines = Array.from(document.querySelectorAll("#interactionMedicines input:checked"))
       .map(input => input.closest?.("label")?.textContent.trim() || input.value);
+    if (document.getElementById("tgStartFibrate")?.checked === true &&
+        !selectedInteractionMedicines.some(medicine => /fenofibrate/i.test(medicine))) {
+      selectedInteractionMedicines.push("Fenofibrate (selected in TG pathway)");
+    }
     const concomitantMedicinesRecord = selectedInteractionMedicines.length
       ? selectedInteractionMedicines.join("; ")
       : "None selected";
