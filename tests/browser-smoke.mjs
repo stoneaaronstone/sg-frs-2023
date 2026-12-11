@@ -374,7 +374,7 @@ async function exerciseDlcNFhRoutingInteraction() {
 
     await page.locator("#openFhAssessmentBtn").click();
     await page.locator("#fhUntreatedLdl").fill("4.8");
-    await page.locator("#fhHistoricalUntreated").check();
+    assert.equal(await page.locator("#fhHistoricalUntreated").count(), 0, "historical LDL is explicitly untreated; no confirmation checkbox is shown");
     await page.locator("#fhFamily").selectOption("2");
     await page.waitForFunction(() =>
       document.getElementById("fhScorePill")?.textContent.includes("minimum 3 points") &&
