@@ -1585,7 +1585,16 @@ test("dialysis status is treated as CKD for pathway routing and FH/DM risk asses
   assert.match(renderSource, /const dmComplicated = document\.getElementById\("dmAdditionalRisk"\)\.checked \|\| ckdPathway/);
   assert.match(renderSource, /const hasAdditionalRisk = dmPresent \|\| ckdPresent \|\| fhSmoking === "yes"/);
   assert.match(renderSource, /const recommendationReady = pathwayResolution\.recommendationReady/);
-  assert.match(renderSource, /if \(dialysisDependent\) \{[\s\S]*?if \(pathway === "CKD"\)[\s\S]*?targetMmol = null/);
+  assert.match(renderSource, /if \(dialysisDependent\) \{[\s\S]*?treatmentPill = "Individualise \\(dialysis\\)"/);
+  assert.match(renderSource, /rxIntensityPill"\)\.textContent = treatmentPill/);
+  assert.match(renderSource, /if \(pathway === "CKD"\)[\s\S]*?targetMmol = null/);
+  const intensityContext = vm.createContext({});
+  vm.runInContext(statinIntensityModule, intensityContext);
+  assert.equal(
+    intensityContext.StatinIntensityRules.recommendedStatinIntensity("Individualise (dialysis)", "DM"),
+    "none",
+    "dialysis must not expose an automatic statin-intensity shortlist even when DM has pathway precedence"
+  );
 });
 
 test("dialysis suppresses non-dialysis CrCl prompts and rosuvastatin contraindication logic", () => {
