@@ -2,10 +2,9 @@
   function calculateDLCN() {
     const historicalRaw = document.getElementById("fhUntreatedLdl").value.trim();
     const currentRaw = document.getElementById("ldlInput")?.value.trim() || "";
-    // Prefer a documented pre-treatment result. Otherwise, use the current LDL-C
-    // only when it was measured untreated; never score an on-treatment value.
-    const historicalIsUntreated = document.getElementById("fhHistoricalUntreated")?.checked === true;
-    const untreatedRaw = historicalRaw !== "" && historicalIsUntreated
+    // The historical LDL-C field is explicitly for a documented untreated / pre-treatment baseline.
+    // Otherwise, use the current LDL-C only when it was measured untreated.
+    const untreatedRaw = historicalRaw !== ""
       ? historicalRaw
       : (typeof ldlTreatmentStatus !== "undefined" && ldlTreatmentStatus === "untreated" ? currentRaw : "");
     return DLCNScorer.calculateDLCNScore({

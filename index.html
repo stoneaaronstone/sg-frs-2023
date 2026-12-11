@@ -194,13 +194,13 @@
     <div class="field-header">
       <label class="field-title" for="ldlInput">Current LDL-C (mmol/L)</label>
       <span class="pt-pill" id="ldlStatusPill">Not Entered</span>
-    <details class="section-guide"><summary>ⓘ Guidance</summary><div class="section-guide-panel"><div class="section-guide-item"><div class="helper-note">Enter a previous LDL-C result once. MOH allows a clearly documented historical result ≥5.5 mmol/L to support GAC referral even when current LDL-C is lower, regardless of the patient's current lipid-lowering treatment status. DLCN LDL points use this historical result only if you confirm it was measured untreated. Never substitute an on-treatment result for untreated LDL-C in DLCN.</div></div></div></details></div>
+    <details class="section-guide"><summary>ⓘ Guidance</summary><div class="section-guide-panel"><div class="section-guide-item"><div class="helper-note">Enter a documented previous / historical untreated (pre-treatment) LDL-C result. This value is used as the untreated baseline for DLCN scoring and may also support MOH GAC referral if ≥5.5 mmol/L and verified on an objective medical / laboratory report. Do not enter an on-treatment historical LDL-C here.</div></div></div></details></div>
     <div class="ldl-entry-layout">
       <div>
         <input type="number" id="ldlInput" min="0.2" max="20" step="any" placeholder="e.g. 3.6 mmol/L" />
         <div class="error-text" id="ldlError" role="status" aria-live="polite" aria-atomic="true">Enter a valid LDL-C between 0.2 and 20.0 mmol/L.</div>
       </div>
-      <div class="helper-note">Enter the patient's current measured LDL-C. Once a valid value is entered, select whether it was measured on lipid-lowering treatment. Historical LDL-C and its verification options are disclosed only when relevant to that selection.</div>
+      <div class="helper-note">Enter the patient's current measured LDL-C. Once a valid value is entered, select whether it was measured on lipid-lowering treatment. If the current result is treated, you may enter a previous / historical untreated baseline below; do not enter a historical on-treatment result.</div>
     </div>
     
   
@@ -212,17 +212,15 @@
       </div>
       <div class="helper-note">Choose treated if the current LDL-C was measured while taking lipid-lowering medication. Use a documented untreated baseline for DLCN scoring whenever available.</div>
       <div id="previousUntreatedLdlPanel" class="fh-panel" hidden style="margin-top:10px;">
-        <label class="mini-lbl" for="fhUntreatedLdl">Previous / historical LDL-C (mmol/L)</label>
-        <input type="number" id="fhUntreatedLdl" min="0" max="20" step="0.1" placeholder="Enter previous documented result" />
+        <label class="mini-lbl" for="fhUntreatedLdl">Previous / historical untreated LDL-C (mmol/L)</label>
+        <input type="number" id="fhUntreatedLdl" min="0" max="20" step="0.1" placeholder="Enter documented pre-treatment result" />
         <div class="error-text" id="fhUntreatedLdlError" role="status" aria-live="polite" aria-atomic="true">Enter a valid historical LDL-C between 0 and 20 mmol/L, or leave blank.</div>
-        <label class="chk-item" style="margin-top:8px;"><input type="checkbox" id="fhHistoricalUntreated" /><span>This previous result was measured before lipid-lowering treatment (use for DLCN scoring)</span></label>
-        <label class="chk-item" style="margin-top:8px;"><input type="checkbox" id="fhHistoricalGacVerified" /><span>Historical result verified on an objective medical / laboratory report (MOH GAC)</span></label>
+        <label class="chk-item"><input type="checkbox" id="fhHistoricalGacVerified" /><span>Historical result verified on an objective medical / laboratory report (MOH GAC)</span></label>
         
       </div>
-      <button type="button" id="showHistoricalLdlBtn" class="text-link" hidden style="margin-top:8px;">Check a previous LDL-C for MOH GAC eligibility</button>
     </div>
     <button type="button" id="openFhAssessmentBtn" class="text-link" style="margin-top:8px;">Open FH / DLCN assessment</button>
-    <div class="helper-note">Use this when FH is clinically suspected or a documented historical LDL-C result is available, even if a current LDL-C result is not.</div>
+    <div class="helper-note">Use this when FH is clinically suspected.</div>
   </section>
 
   <h2 class="section-banner" id="fhScreenBanner">Step 3: FH and severe LDL-C screening (conditional)</h2>
@@ -668,7 +666,7 @@
       </div>
       <label class="chk-item"><input type="checkbox" id="tgPriorPancreatitis" /><span>Previous hypertriglyceridaemia-associated pancreatitis</span></label>
       <label class="chk-item"><input type="checkbox" id="tgOnStatin" /><span>Patient is currently taking a statin</span></label>
-      <div class="helper-note">Statin co-administration is also detected automatically when a current or proposed statin is recorded in the LDL treatment section. Use this checkbox when the statin is not entered there.</div>
+      <div class="helper-note">Automatically ticked and locked when a current statin is selected above. If the patient is taking a statin that is not recorded in the LDL treatment section, tick this manually.</div>
     </div>
     
     <div class="medication-results" id="tgDecisionOutput" aria-live="polite">Enter triglycerides to assess the need for lifestyle intervention, secondary-cause review or fibrate consideration.</div>
@@ -823,13 +821,13 @@
     else element.removeAttribute("aria-describedby");
   }
 
-  function updateSharedAgeValidation(force = false) {
+  function updateSharedAgeValidation() {
     const input = document.getElementById("sharedCurrentAge");
     const error = document.getElementById("sharedAgeError");
     const raw = (input?.value || "").trim();
     const age = Number(raw);
     const invalid = raw !== "" && (!Number.isInteger(age) || age < 18 || age > 120);
-    const showError = invalid && force;
+    const showError = invalid;
     if (error) error.classList.toggle("show", showError);
     syncAriaInvalid(input, showError);
     syncErrorDescription(input, "sharedAgeError", showError);

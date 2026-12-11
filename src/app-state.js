@@ -93,7 +93,6 @@
   let fhManualOverride = null;
   let currentStatinIntensity = "none";
   let ldlTreatmentStatus = null;
-  let historicalLdlExpanded = false;
   let currentTherapyDuration = null;
 
   const fmtPts = (n) => (n > 0 ? `+${n} pt${n === 1 ? "" : "s"}` : `${n} pt${Math.abs(n) === 1 ? "" : "s"}`);
@@ -107,10 +106,9 @@
     const currentLdl = currentRaw === "" ? null : Number(currentRaw);
     const historicalRaw = document.getElementById("fhUntreatedLdl")?.value?.trim() || "";
     const historicalLdl = historicalRaw === "" ? null : Number(historicalRaw);
-    const historicalUntreated = document.getElementById("fhHistoricalUntreated")?.checked === true;
     const autoTriggered =
       (Number.isFinite(currentLdl) && currentLdl >= 0.2 && currentLdl <= 20 && currentLdl > 4.9) ||
-      (historicalUntreated && Number.isFinite(historicalLdl) && historicalLdl >= 0 && historicalLdl <= 20 && historicalLdl > 4.9) ||
+      (Number.isFinite(historicalLdl) && historicalLdl >= 0 && historicalLdl <= 20 && historicalLdl > 4.9) ||
       deriveDlcNTriggeredFH();
     const clinicianConfirmedFH = Boolean(
       state.excl.fh ||
