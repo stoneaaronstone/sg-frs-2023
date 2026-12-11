@@ -11,9 +11,8 @@ page.on("pageerror", error => pageErrors.push(error.message));
 page.on("load", () => { pageLoads += 1; });
 
 try {
-  // Install a real, root-scoped v116 fixture from a static file. Playwright
-  // routing does not reliably intercept service-worker script fetches, so the
-  // fixture is served normally by the test's local HTTP server.
+  // Install a real, root-scoped v116 fixture from a test-only route generated
+  // by tests/test-http-server.py. The worker script is not a deployable file.
   await page.goto(`${BASE}/favicon.svg`, { waitUntil: "load" });
   await page.evaluate(async () => {
     await navigator.serviceWorker.register("./legacy-sw-v116.js", {
