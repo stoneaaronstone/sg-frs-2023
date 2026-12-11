@@ -4157,7 +4157,7 @@ test("browser and installed-app icons use SVG assets only", () => {
 
 
 test("current-regimen optimiser respects ACE interaction caps, avoid advice and non-cap cautions", () => {
-  function runCase({ statin, dose, medicines = [], maxDoseMg = null, blocked = false, notes = [], ezetimibe = false, treatmentPill = "Moderate intensity", crcl = 90, crclBand = "ge60" }) {
+  function runCase({ statin, dose, medicines = [], maxDoseMg = null, blocked = false, notes = [], ezetimibe = false, tgFibrate = false, treatmentPill = "Moderate intensity", crcl = 90, crclBand = "ge60" }) {
     const elements = {
       ldlDecisionCard: { hidden: true },
       ldlDecisionOutput: { innerHTML: "" },
@@ -4167,6 +4167,7 @@ test("current-regimen optimiser respects ACE interaction caps, avoid advice and 
       currentStatinDose: { value: dose + " mg" },
       currentEzetimibe: { checked: ezetimibe },
       currentHighIntensityNotTolerated: { checked: false },
+      tgStartFibrate: { checked: tgFibrate },
       currentTherapyPrompt: { textContent: "" },
       treatmentOptionsCard: { hidden: true },
       treatmentStrategyOutput: { innerHTML: "" }
@@ -4179,7 +4180,10 @@ test("current-regimen optimiser respects ACE interaction caps, avoid advice and 
       state: { crclBand, crcl },
       ldlTreatmentStatus: "treated",
       currentTherapyDuration: "adequate",
-      getStatinInteractionDoseRule: () => ({ blocked, maxDoseMg, notes })
+      getStatinInteractionDoseRule: (drug, selectedMedicines) =>
+        tgFibrate && drug === "rosuvastatin" && selectedMedicines.includes("fenofibrate")
+          ? { blocked: false, maxDoseMg: 10, notes: ["Fenofibrate co-administration: maximum rosuvastatin 10 mg daily."] }
+          : ({ blocked, maxDoseMg, notes })
     });
     functions.updateLdlTreatmentDecision(4.2, 2.6, "SG-FRS 10–20%", false, treatmentPill);
     return elements;
@@ -4277,6 +4281,12 @@ test("current-regimen optimiser respects ACE interaction caps, avoid advice and 
   });
   assert.match(highIntensityRosuvastatinCapped.treatmentStrategyOutput.innerHTML, /alternative high-intensity statin/i);
   assert.doesNotMatch(highIntensityRosuvastatinCapped.treatmentStrategyOutput.innerHTML, /rosuvastatin to 20 mg/i);
+
+  const rosuvastatin20WithTgFenofibrate = runCase({
+    statin: "rosuvastatin", dose: 20, tgFibrate: true
+  });
+  assert.match(rosuvastatin20WithTgFenofibrate.ldlDecisionOutput.innerHTML, /DOSE LIMIT EXCEEDED.*10 mg\/day/i,
+    "TG-selected fenofibrate must constrain the recorded current rosuvastatin regimen without a duplicate interaction checkbox");
   const pravastatinAt10 = runCase({ statin: "pravastatin", dose: 10 });
   assert.match(pravastatinAt10.treatmentStrategyOutput.innerHTML, /increasing pravastatin from 10 mg to 40 mg/i);
   assert.doesNotMatch(pravastatinAt10.treatmentStrategyOutput.innerHTML, /20 mg/i);
