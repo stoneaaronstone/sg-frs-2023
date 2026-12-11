@@ -3049,7 +3049,7 @@ test("FH assessment appears for severe treated or untreated LDL-C, including alo
   assert.match(inlineScript, /const currentSevereLdl = currentLdlValid && currentLdl > 4\.9/);
   assert.match(inlineScript, /const currentTreatedSevere = ldlTreatmentStatus === "treated" && currentSevereLdl/);
   assert.match(inlineScript, /const historicalLdlValid = Number\.isFinite\(untreatedLdl\) && untreatedLdl >= 0 && untreatedLdl <= 20/);
-  assert.match(inlineScript, /const historicalUntreatedSevere = historicalWasUntreated && historicalLdlValid && untreatedLdl > 4\.9/);
+  assert.match(inlineScript, /const historicalUntreatedSevere = historicalLdlValid && untreatedLdl > 4.9/);
   assert.match(progressiveDisclosureViewModelModule, /currentSevereLdl\s*\|\| currentUntreatedSevere\s*\|\| currentTreatedSevere\s*\|\| historicalUntreatedSevere/);
   assert.doesNotMatch(progressiveDisclosureViewModelModule, /clinicianConfirmedFH\s*\|\| currentUntreatedSevere/,
     "clinician-confirmed FH must not automatically trigger Step 3");
@@ -3092,7 +3092,7 @@ test("treated patients can enter their current regimen after the recommendation 
 
 
 test("current untreated LDL-C feeds DLCN when no historical baseline is entered", () => {
-  assert.ok(uiCalculatorsModule.includes('const untreatedRaw = historicalRaw !== ""'));
+  assert.ok(inlineScript.includes('const untreatedRaw = historicalRaw !== ""'));
   assert.match(uiCalculatorsModule, /historical LDL-C field is explicitly for a documented untreated/);
   assert.match(uiCalculatorsModule, /current LDL-C only when it was measured untreated/);
 });
@@ -3300,7 +3300,7 @@ test("one historical untreated LDL-C input feeds both GAC eligibility and DLCN",
   assert.match(inlineScript, /const gacHistoricalValue = historicalRaw === "" \? null : Number\(historicalRaw\)/);
   assert.match(ldlFhAlertResolverModule, /historicalGacCandidate = historicalValue !== null && Number\.isFinite\(historicalValue\) && historicalValue >= 5\.5/);
   assert.match(ldlFhAlertResolverModule, /historicalGac = historicalGacCandidate && gacHistoricalVerified/);
-  assert.ok(uiCalculatorsModule.includes('const untreatedRaw = historicalRaw !== ""'));
+  assert.ok(inlineScript.includes('const untreatedRaw = historicalRaw !== ""'));
   assert.match(inlineScript, /fhHistoricalGacVerified/);
 });
 
@@ -3447,7 +3447,7 @@ test("TG secondary-cause checklist documents ACE Recommendation 8 factors and re
 });
 
 test("TG assessment reads the canonical state CrCl and flags fenofibrate contraindication below 30", () => {
-  assert.match(html, /Statin co-administration is also detected automatically when a current or proposed statin is recorded/);
+  assert.match(html, /Automatically ticked and locked when a current statin is selected above/);
   assert.match(uiTreatmentPanelModule, /tgStartFibrate[\s\S]*?\["fenofibrate"\]/);
   assert.match(appControllerModule, /updateTriglycerideDecision\(\);\s*updateTreatmentControls\(treatmentPill, pathway\);[\s\S]*?updateTriglycerideDecision\(\);/);
   assert.match(appControllerModule, /tgStartFibrate[\s\S]*?Fenofibrate \(selected in TG pathway\)/);
@@ -3964,7 +3964,7 @@ test("clinical summary builder preserves the established headings, field order a
     }
   });
   assert.equal(summary.split("\n")[0], "SG-FRS-2023 + ACE Lipid Rx — v-test");
-  assert.ok(summary.includes("Historical LDL-C (shared DLCN / GAC input): Not entered | Confirmed untreated for DLCN: No | Objective report verified for GAC: No"));
+  assert.ok(summary.includes("Historical untreated / pre-treatment LDL-C (shared DLCN / GAC input): Not entered | Treated as untreated baseline for DLCN: Yes — this field accepts documented untreated / pre-treatment results only | Objective report verified for GAC: No"));
   assert.ok(summary.includes("FH / GAC alert:\nNone"));
   assert.ok(summary.endsWith("--- Clinical pathway notes and safety warnings ---\n- Follow-up and safety note"));
   assert.equal(summary.split("\n").length, 53);
