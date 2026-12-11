@@ -557,11 +557,10 @@
     const currentRaw = document.getElementById("ldlInput").value.trim();
     const currentValue = currentRaw === "" ? null : Number(currentRaw);
     const historicalValue = historicalRaw === "" ? null : Number(historicalRaw);
-    const historicalIsUntreated = document.getElementById("fhHistoricalUntreated")?.checked === true;
     const fhAssessmentStatus = document.getElementById("fhAssessmentStatus")?.value || "pending";
     const clinicallyDiagnosedFH = document.getElementById("exclFh")?.checked === true || fhAssessmentStatus === "diagnosed";
     const result = LdlFhAlertResolver.resolve({
-      ldlTreatmentStatus, ldl, currentValue, historicalValue, historicalIsUntreated,
+      ldlTreatmentStatus, ldl, currentValue, historicalValue,
       gacHistoricalVerified, fhAssessmentStatus, clinicallyDiagnosedFH
     });
     const { untreated, currentSevereForScreening, currentSevere, currentTreatedSevere, untreatedSevere,
