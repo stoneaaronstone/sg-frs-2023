@@ -820,12 +820,8 @@
       crclBand
     });
     if (tgDecision.clearFibrateSelection) {
-      const hadFibrateSelection = startFibrate?.checked === true;
       if (startFibrate) startFibrate.checked = false;
       if (fibrateChoice) fibrateChoice.hidden = true;
-      // Refresh the statin interaction and dose controls immediately after a
-      // stale fibrate selection is cleared by a TG/secondary-cause/dialysis change.
-      if (hadFibrateSelection && typeof updateTreatmentControls === "function") updateTreatmentControls();
     } else if (fibrateChoice) {
       fibrateChoice.hidden = false;
     }
@@ -1120,6 +1116,8 @@
     const selectedInteractionMedicines = typeof document.querySelectorAll === "function"
       ? Array.from(document.querySelectorAll("#interactionMedicines input:checked")).map((input) => input.value)
       : [];
+    if (document.getElementById("tgStartFibrate")?.checked === true &&
+        !selectedInteractionMedicines.includes("fenofibrate")) selectedInteractionMedicines.push("fenofibrate");
     const interactionRule = typeof getStatinInteractionDoseRule === "function"
       ? getStatinInteractionDoseRule(statin, selectedInteractionMedicines)
       : { blocked: false, maxDoseMg: null, notes: [] };
