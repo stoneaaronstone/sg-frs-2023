@@ -371,11 +371,12 @@
     const interactionStatinsRecord = selectedInteractionStatins.length
       ? selectedInteractionStatins.map(value => interactionStatinLabels[value] || value).join("; ")
       : "Not selected";
-    const selectedInteractionMedicines = Array.from(new Set([
-      ...Array.from(document.querySelectorAll("#interactionMedicines input:checked"))
-        .map(input => input.closest?.("label")?.textContent.trim() || input.value),
-      ...(document.getElementById("tgStartFibrate")?.checked === true ? ["Fenofibrate (selected in TG pathway)"] : [])
-    ]));
+    const selectedInteractionMedicines = Array.from(document.querySelectorAll("#interactionMedicines input:checked"))
+      .map(input => input.closest?.("label")?.textContent.trim() || input.value);
+    if (document.getElementById("tgStartFibrate")?.checked === true &&
+        !selectedInteractionMedicines.some(medicine => /fenofibrate/i.test(medicine))) {
+      selectedInteractionMedicines.push("Fenofibrate (selected in TG pathway)");
+    }
     const concomitantMedicinesRecord = selectedInteractionMedicines.length
       ? selectedInteractionMedicines.join("; ")
       : "None selected";
