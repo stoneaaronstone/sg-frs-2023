@@ -682,13 +682,12 @@
     const currentLdl = currentLdlRaw === "" ? null : Number(currentLdlRaw);
     const untreatedLdlRaw = document.getElementById("fhUntreatedLdl").value.trim();
     const untreatedLdl = untreatedLdlRaw === "" ? null : Number(untreatedLdlRaw);
-    const historicalWasUntreated = document.getElementById("fhHistoricalUntreated")?.checked === true;
     const currentLdlValid = Number.isFinite(currentLdl) && currentLdl >= 0.2 && currentLdl <= 20;
     const historicalLdlValid = Number.isFinite(untreatedLdl) && untreatedLdl >= 0 && untreatedLdl <= 20;
     const currentSevereLdl = currentLdlValid && currentLdl > 4.9;
     const currentUntreatedSevere = ldlTreatmentStatus === "untreated" && currentSevereLdl;
     const currentTreatedSevere = ldlTreatmentStatus === "treated" && currentSevereLdl;
-    const historicalUntreatedSevere = historicalWasUntreated && historicalLdlValid && untreatedLdl > 4.9;
+    const historicalUntreatedSevere = historicalLdlValid && untreatedLdl > 4.9;
     // A high on-treatment LDL-C prompts FH / secondary-cause review, but is never
     // substituted for an untreated value in DLCN scoring. Historical GAC eligibility is assessed separately.
     // The risk-assessment panel currently lives inside the FH assessment card.
