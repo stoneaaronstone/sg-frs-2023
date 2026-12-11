@@ -804,10 +804,28 @@
     const fastingStatus = document.getElementById("tgFastingStatus")?.value || "unknown";
     const recordedCurrentStatin = document.getElementById("currentStatin")?.value || "";
     const recordedProposedStatin = document.getElementById("treatmentMedication")?.value || "";
-    // Do not rely on a duplicate TG checkbox when a current or proposed statin
-    // is already recorded in the LDL treatment workflow.
-    const onStatin = document.getElementById("tgOnStatin").checked ||
-      Boolean(recordedCurrentStatin && recordedCurrentStatin !== "none") ||
+    const tgOnStatin = document.getElementById("tgOnStatin");
+    const currentStatinRecorded = Boolean(recordedCurrentStatin && recordedCurrentStatin !== "none");
+    // Reflect a statin already recorded in the current regimen directly in the TG checkbox.
+    // Lock the auto-selected state to avoid a contradictory manual untick. If no current
+    // statin is recorded, retain the checkbox as a manual fallback for unrecorded regimens.
+    if (tgOnStatin) {
+      if (currentStatinRecorded) {
+        tgOnStatin.checked = true;
+        tgOnStatin.disabled = true;
+        if (tgOnStatin.dataset) tgOnStatin.dataset.autoDetected = "true";
+      } else {
+        if (tgOnStatin.dataset?.autoDetected === "true") {
+          tgOnStatin.checked = false;
+          delete tgOnStatin.dataset.autoDetected;
+        }
+        tgOnStatin.disabled = false;
+      }
+    }
+    // Proposed statins still trigger combination precautions, but do not imply the patient
+    // is already taking a statin and therefore do not auto-tick the checkbox.
+    const onStatin = Boolean(tgOnStatin?.checked) ||
+      currentStatinRecorded ||
       Boolean(recordedProposedStatin && recordedProposedStatin !== "none");
     const startFibrate = document.getElementById("tgStartFibrate");
     const fibrateChoice = document.getElementById("tgFibrateChoice");
