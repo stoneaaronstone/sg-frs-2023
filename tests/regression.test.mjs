@@ -709,7 +709,7 @@ test("TG pathway records fasting status and distinguishes conditional referral t
     tgSecondaryReviewed: { checked: true },
     tgPriorPancreatitis: { checked: false },
     tgFastingStatus: { value: "unknown" },
-    tgOnStatin: { checked: false },
+    tgOnStatin: { checked: false, disabled: false, dataset: {} },
     tgStartFibrate: { checked: false },
     tgFibrateChoice: { hidden: false },
     ckdDialysis: { checked: false }
@@ -785,7 +785,7 @@ test("fenofibrate renal guidance respects CrCl 30 and 60 boundaries without a Cr
     tgInput: { value: "5" }, crclInput: { value: "" },
     tgSecondaryReviewed: { checked: true }, tgStartFibrate: { checked: true },
     tgFibrateChoice: { hidden: false }, tgPriorPancreatitis: { checked: false },
-    tgOnStatin: { checked: false },
+    tgOnStatin: { checked: false, disabled: false, dataset: {} },
     currentStatin: { value: "" }, treatmentMedication: { value: "" },
     tgDecisionOutput: { innerHTML: "", classList: { add() {}, remove() {} } }
   };
