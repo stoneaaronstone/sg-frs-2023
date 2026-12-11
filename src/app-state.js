@@ -93,7 +93,6 @@
   let fhManualOverride = null;
   let currentStatinIntensity = "none";
   let ldlTreatmentStatus = null;
-  let historicalLdlExpanded = false;
   let currentTherapyDuration = null;
 
   const fmtPts = (n) => (n > 0 ? `+${n} pt${n === 1 ? "" : "s"}` : `${n} pt${Math.abs(n) === 1 ? "" : "s"}`);

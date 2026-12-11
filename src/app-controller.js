@@ -577,18 +577,12 @@
   document.querySelectorAll("#ldlTreatmentStatusGroup .seg-btn").forEach(button => button.addEventListener("click", () => {
     invalidateNegativeFhAssessment();
     ldlTreatmentStatus = button.dataset.val;
-    if (ldlTreatmentStatus !== "untreated") historicalLdlExpanded = false;
     currentTherapyDuration = null;
     const currentLdlValue = Number(document.getElementById("ldlInput").value);
     if (ldlTreatmentStatus === "treated" && Number.isFinite(currentLdlValue) && currentLdlValue > 4.9) refreshFhDisclosureForClinicalInput();
     render();
     updateLdlWorkflowDisclosure();
   }));
-  document.getElementById("showHistoricalLdlBtn").addEventListener("click", () => {
-    historicalLdlExpanded = true;
-    render();
-    updateLdlWorkflowDisclosure();
-  });
   document.getElementById("openFhAssessmentBtn").addEventListener("click", () => {
     fhManualOverride = true;
     syncFhExpandedState();
@@ -1036,7 +1030,6 @@
     fhExpanded = false;
     fhManualOverride = null;
     ldlTreatmentStatus = null;
-    historicalLdlExpanded = false;
     currentTherapyDuration = null;
     lastCalculatedCrclBand = null;
     dialysisAutoSetCkd = false;

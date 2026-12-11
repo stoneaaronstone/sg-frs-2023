@@ -6,20 +6,17 @@
     rawLdl = "",
     ldlTreatmentStatus = null,
     fhExpanded = false,
-    historicalLdlExpanded = false,
     fhSelected = false,
     currentTherapyDuration = null
   } = {}) {
     const raw = String(rawLdl ?? "").trim();
     const value = raw === "" ? null : Number(raw);
     const valid = value !== null && Number.isFinite(value) && value >= 0.2 && value <= 20;
-    const showHistoricalButton = valid && ldlTreatmentStatus === "untreated" && value < 5.5;
 
     return Object.freeze({
       ldlValueValid: valid,
       treatmentStatusCardHidden: !(valid || fhExpanded),
-      historicalButtonHidden: !showHistoricalButton || historicalLdlExpanded || fhExpanded,
-      previousUntreatedLdlPanelHidden: !((valid && (ldlTreatmentStatus === "treated" || historicalLdlExpanded)) || fhExpanded),
+      previousUntreatedLdlPanelHidden: !(valid && ldlTreatmentStatus === "treated"),
       openFhAssessmentButtonHidden: Boolean(fhSelected || fhExpanded),
       ldlTreatmentStatusActiveValue: ldlTreatmentStatus,
       currentTherapyDurationActiveValue: currentTherapyDuration

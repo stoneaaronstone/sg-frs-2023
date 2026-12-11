@@ -3066,6 +3066,22 @@ test("v1.9 fully hides SG-FRS inputs and removes the unused placeholder note", (
 });
 
 
+test("historical untreated LDL-C field is revealed only for a valid current LDL-C marked treated", () => {
+  const context = vm.createContext({});
+  vm.runInContext(ldlWorkflowViewModelModule, context);
+  const resolve = context.LdlWorkflowViewModel.resolve;
+  assert.equal(resolve({ rawLdl: "3.2", ldlTreatmentStatus: "treated" }).previousUntreatedLdlPanelHidden, false);
+  assert.equal(resolve({ rawLdl: "3.2", ldlTreatmentStatus: "untreated" }).previousUntreatedLdlPanelHidden, true);
+  assert.equal(resolve({ rawLdl: "3.2", ldlTreatmentStatus: null }).previousUntreatedLdlPanelHidden, true);
+  assert.equal(resolve({ rawLdl: "", ldlTreatmentStatus: "treated" }).previousUntreatedLdlPanelHidden, true);
+  assert.equal(resolve({ rawLdl: "21", ldlTreatmentStatus: "treated" }).previousUntreatedLdlPanelHidden, true);
+  assert.equal(resolve({ rawLdl: "3.2", ldlTreatmentStatus: "untreated", fhExpanded: true }).previousUntreatedLdlPanelHidden, true);
+  assert.equal(resolve({ rawLdl: "", ldlTreatmentStatus: null, fhExpanded: true }).previousUntreatedLdlPanelHidden, true);
+  assert.doesNotMatch(appControllerModule, /showHistoricalLdlBtn|historicalLdlExpanded/);
+  assert.doesNotMatch(uiTreatmentPanelModule, /showHistoricalLdlBtn|historicalLdlExpanded/);
+  assert.doesNotMatch(html, /showHistoricalLdlBtn/);
+});
+
 test("treated LDL-C automatically exposes a documented pre-treatment field", () => {
   assert.doesNotMatch(html, /id="openUntreatedLdlBtn"/);
   assert.match(html, /id="previousUntreatedLdlPanel" class="fh-panel" hidden/);
