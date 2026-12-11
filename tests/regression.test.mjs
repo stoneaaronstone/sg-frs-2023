@@ -5620,6 +5620,9 @@ test("numeric range errors appear while typing and clear when corrected", () => 
   assert.match(applicationScript, /sharedCurrentAge[\s\S]*?addEventListener\("input", \(\) => \{[\s\S]*?updateSharedAgeValidation\(\)/);
   assert.match(applicationScript, /sharedCurrentAge[\s\S]*?addEventListener\("blur", \(\) => \{\s*updateSharedAgeValidation\(true\);\s*calculateCockcroftGault\(\);\s*\}\)/);
   assert.match(applicationScript, /const commitLdlInputValidation = \(e\) =>/);
+  const ldlInputHandler = applicationScript.slice(applicationScript.indexOf('document.getElementById("ldlInput").addEventListener("input"'), applicationScript.indexOf('const commitLdlInputValidation'));
+  assert.match(ldlInputHandler, /err\.classList\.add\("show"\)/);
+  assert.match(ldlInputHandler, /syncAriaInvalid\(e\.target, true\)/);
   assert.match(applicationScript, /const commitCrclInputValidation = \(e\) =>/);
   assert.match(applicationScript, /ldlInput[\s\S]*?addEventListener\("input"/);
   assert.match(applicationScript, /crclInput[\s\S]*?addEventListener\("input"/);
