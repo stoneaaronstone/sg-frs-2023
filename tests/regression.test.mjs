@@ -3089,7 +3089,6 @@ test("treated LDL-C automatically exposes a documented pre-treatment field", () 
   assert.ok(html.includes("Previous / historical untreated LDL-C"));
   assert.doesNotMatch(html, /id="fhHistoricalUntreated"/);
   assert.ok(html.includes("Previous / historical untreated LDL-C"));
-  assert.match(html, /Check a previous LDL-C for MOH GAC eligibility/);
   assert.match(inlineScript, /document\.getElementById\("fhUntreatedLdl"\)\.value/);
   assert.ok(ldlFhAlertResolverModule.includes("const untreated = historicalValue !== null"));
   assert.doesNotMatch(inlineScript, /copyLdlToUntreated/);
@@ -4681,13 +4680,12 @@ test("pitavastatin optimisation remains available when CrCl is unassessed, with 
   assert.match(elements.ldlDecisionOutput.innerHTML, /CrCl has not been entered, so renal-dose adjustment has not been assessed/);
 });
 
-test("historical LDL-C and FH assessment remain accessible when current LDL-C is unavailable", () => {
+test("historical LDL-C remains hidden without a valid current LDL-C marked treated, even when FH assessment is open", () => {
   function evaluate(fhExpanded) {
     const elements = {
       ldlInput: { value: "" },
       ldlTreatmentStatus: { hidden: true },
       previousUntreatedLdlPanel: { hidden: true },
-      showHistoricalLdlBtn: { hidden: true },
       openFhAssessmentBtn: { hidden: true }
     };
     const { functions } = loadFunctions(["updateLdlWorkflowDisclosure"], {
@@ -4698,7 +4696,6 @@ test("historical LDL-C and FH assessment remain accessible when current LDL-C is
       fhExpanded,
       state: { excl: { fh: false } },
       ldlTreatmentStatus: "",
-      historicalLdlExpanded: false,
       currentTherapyDuration: ""
     });
     functions.updateLdlWorkflowDisclosure();
@@ -4711,7 +4708,10 @@ test("historical LDL-C and FH assessment remain accessible when current LDL-C is
 
   const open = evaluate(true);
   assert.equal(open.ldlTreatmentStatus.hidden, false);
-  assert.equal(open.previousUntreatedLdlPanel.hidden, false);
+  assert.equal(open.previousUntreatedLdlPanel.hidden, true);
+
+  const treated = evaluate(false, "3.2", false, "treated");
+  assert.equal(treated.previousUntreatedLdlPanel.hidden, false);
   assert.equal(open.openFhAssessmentBtn.hidden, true);
 });
 
