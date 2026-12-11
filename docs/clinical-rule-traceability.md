@@ -235,15 +235,18 @@ The figure defines risk enhancers as factors that inform the treatment discussio
 - `index.html:659`: formulation non-interchangeability and summary renal caveat.
 - `index.html:1620-1724`: `updateTriglycerideDecision()` renders product-specific contraindication checks, Trolate dosing, CrCl <30 contraindication, CrCl 30–59 low-dose formulation advice and CrCl ≥60 formulation options.
 - `src/crcl-context-resolver.js`: TG CrCl context is shown only when the TG value is valid, fibrate is selected and secondary-cause review is complete; dialysis suppresses the ordinary CrCl context.
+- `src/ui-treatment-panel.js`: the TG co-administration warning is triggered by the explicit TG statin checkbox or a statin already recorded as current/proposed in the LDL treatment workflow; the duplicate checkbox is a fallback, not the sole source of statin status.
 - `src/cockcroft-gault.js`: CrCl arithmetic; separate renal audit row remains open.
 
 **Verification**
 - `tests/regression.test.mjs:636-694`: “fenofibrate renal guidance respects CrCl 30 and 60 boundaries without a CrCl hard gate”; checks no-CrCl state, <30 contraindication, 30 and 59.999 low-dose guidance, ≥60 product information, statin co-administration monitoring, and that application state—not a stale edited DOM field—controls the renal result.
 - `tests/crcl-context-resolver.test.mjs`: TG CrCl context eligibility, priority and dialysis suppression.
+- `tests/regression.test.mjs`: fenofibrate renal guidance regression verifies myopathy/LFT warnings when a current or proposed statin is recorded without ticking the duplicate TG checkbox, and retains checkbox fallback coverage.
 - `tests/regression.test.mjs:615-635`: threshold/action boundary tests.
 
 **Assessment and limitations**
 - The app's renal gates align with ACE's CrCl <30 and 30–59 bands, and it does not hard-block the overall TG pathway merely because CrCl is unassessed.
+- **Pre-release workflow finding identified 11 December 2026:** the TG statin co-administration warnings previously depended solely on a separate checkbox, even when a current/proposed statin was already recorded elsewhere in the app. The current fix derives this warning state from both regimen selectors as well as the checkbox, preventing a missed duplicate-entry step.
 - Trolate 100 mg and Trolate 300 mg are separate standard-capsule strengths; EP-Feno and Lipanthyl Penta 145 mg are nanoparticle tablets. Their dosing instructions must not be treated as interchangeable.
 - The ACE supplement explicitly excludes dialysis adjustment from its table. The app suppresses non-dialysis CrCl bands for dialysis; it must not be read as establishing a safe dialysis fenofibrate dose.
 - NDF product information identifies severe CKD as a contraindication, not dialysis as a separately worded blanket contraindication. The clinical implication for dialysis therefore remains individual specialist assessment; do not claim that the cited inserts expressly name dialysis.
