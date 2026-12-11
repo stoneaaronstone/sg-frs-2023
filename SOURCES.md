@@ -22,6 +22,7 @@ Do not silently blend conflicting thresholds. Preserve the distinction between g
 |---|---|
 | ACE lipid guidance | [ACE ACG: Lipids](https://www.ace-hta.gov.sg/healthcare-professionals/acg/lipids-title-test/) |
 | ACE supplementary materials | [ACE ACG: Lipids](https://www.ace-hta.gov.sg/healthcare-professionals/acg/lipids-title-test/) |
+| Singapore specialist lipid guideline / DLCN scoring | [AMS CPG Management of Lipids 2023 (PDF, Table 22)](https://www.ams.edu.sg/view-pdf.aspx?file=media%5C7093_fi_79.pdf&ofile=AMS+CPG+Management+of+Lipids_+FINAL.pdf#page=47) |
 | SG-FRS-2023 score sheet | [Additional resource for CV risk assessment using SG-FRS-2023 (PDF)](https://isomer-user-content.by.gov.sg/68/3066782b-f70e-42ef-b950-7e53404631c2/additional-resource-for-CV-risk-assessment-using-SG-FRS-2023.pdf) |
 | MOH GAC referral criteria | [MOH Circular 53/2025: FH Genetic Testing Service and referral criteria (PDF)](https://isomer-user-content.by.gov.sg/7/89bcba50-139c-4741-88c3-abd6ed3ae8a5/MOH%20Cir%2057_2025%20Annexes%20Key%20Amendments%20to%20the%20Moratorium%20on%20Genetic%20Testing%20and%20Insurance.pdf#page=2) |
 | MOH genetic-test subsidy criteria | [MOH: Subsidies for genetic tests](https://www.moh.gov.sg/managing-expenses/schemes-and-subsidies/genetic-testing/subsidies-for-genetic-tests/) |
@@ -39,6 +40,7 @@ A minimum known DLCN score ≥3 triggers clinical assessment, not an automatic d
 - ACE Supplement 1 Table 2 recommends specialist supervision and regular renal-function monitoring with rosuvastatin 40 mg/day; it also lists decompensated cirrhosis / acute liver failure as statin contraindications and advises investigating baseline CK >5× ULN before considering statin initiation.
 - SG-FRS estimates 10-year coronary heart disease outcomes (non-fatal MI and coronary death), not total ASCVD or stroke.
 - The official SG-FRS total-cholesterol upper band is inclusive at **≥7.3 mmol/L** for both sexes.
+- The Singapore AMS CPG Management of Lipids 2023, Table 22, specifies the DLCN untreated LDL-C band **≥8.5 mmol/L = 8 points**; the app's exact 8.50 boundary is aligned with this local source.
 - ACE ACG Table 1 classifies pitavastatin 1–4 mg as moderate intensity.
 - ACE TG thresholds: >4.5 mmol/L may prompt fibrate consideration after secondary-cause assessment; ≥10 mmol/L is severe and generally warrants specialist assessment.
 - MOH Circular 53/2025, paragraphs 9–10, sets GAC index-referral eligibility for SC/PR patients at LDL-C ≥5.5 mmol/L and requires the LDL-C value, test date and objective laboratory report for verification. Annex A-1 footnote 4 accepts documented historical or overseas results. The published referral wording does not specify that the qualifying result must be untreated. The app therefore treats GAC eligibility separately from DLCN scoring: DLCN points require untreated/pre-treatment LDL-C, while GAC referral may use a current qualifying result or a documented historical result. This distinction is not a clinical FH diagnosis and should be confirmed with MOH/GAC if a stricter untreated-only referral policy is intended.
