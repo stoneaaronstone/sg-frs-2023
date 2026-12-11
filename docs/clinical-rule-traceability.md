@@ -6,7 +6,7 @@
 **Document owner:** Project maintainer  
 **Audit date:** 11 December 2026  
 **Published release:** v2.0.0 (9 December 2026; tag `v2.0.0`)  
-**Audit status:** Partial re-audit of the v2.0.1 candidate at beta head `6af20c0f1d9246684d196508ffa141541b1ed899`. The SG-FRS exact-age mapping, synchronisation behaviour and copied-summary data path were rechecked against current source and regression tests. The remaining traceability rows are carried forward from the historical audit baseline and have not yet all been reverified line-by-line against this beta head. This document is not independent clinician sign-off or clinical validation.
+**Audit status:** Partial re-audit of the v2.0.1 candidate at beta head `6af20c0f1d9246684d196508ffa141541b1ed899`. The SG-FRS exact-age mapping, synchronisation behaviour, male/female point allocations, ethnicity-specific risk tables, inclusive female TC boundary and copied-summary data path were rechecked against current source and regression tests. The DLCN LDL-C ≥8.5 mmol/L boundary was resolved against AMS CPG Management of Lipids 2023 Table 22. The remaining traceability rows are carried forward from the historical audit baseline and have not yet all been reverified line-by-line against this beta head. This document is not independent clinician/pharmacist sign-off or clinical validation.
 
 ## 1. Evidence and status conventions
 
