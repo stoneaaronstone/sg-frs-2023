@@ -274,9 +274,10 @@ try {
   await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
 
   await page.locator("#ldlInput").fill("0.1");
-  // Invalid numeric values remain unannounced while focused and are committed on blur.
-  assert.equal(await page.locator("#ldlError").evaluate((element) => element.classList.contains("show")), false);
-  assert.equal(await page.locator("#ldlInput").getAttribute("aria-invalid"), null);
+  // Invalid numeric LDL-C is announced immediately while the field is focused.
+  assert.equal(await page.locator("#ldlError").evaluate((element) => element.classList.contains("show")), true);
+  assert.equal(await page.locator("#ldlInput").getAttribute("aria-invalid"), "true");
+  assert.equal(await page.locator("#ldlInput").getAttribute("aria-describedby"), "ldlError");
   await page.locator("#ldlInput").blur();
   assert.equal(await page.locator("#ldlError").evaluate((element) => element.classList.contains("show")), true);
   assert.equal(await page.locator("#ldlInput").getAttribute("aria-invalid"), "true");

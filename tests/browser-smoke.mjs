@@ -40,15 +40,15 @@ async function exercisePage(path, isPreview) {
         `${path}: valid age must not leave a blank validation row`);
       const ldlInput = page.locator("#ldlInput");
       await ldlInput.fill("0.1");
-      assert.equal(await ldlInput.getAttribute("aria-describedby"), null,
-        `${path}: incomplete LDL-C must not announce a range error while focused`);
-      assert.equal(await ldlInput.getAttribute("aria-invalid"), null,
-        `${path}: incomplete LDL-C must not be marked invalid while focused`);
-      await ldlInput.blur();
+      assert.equal(await page.locator("#ldlError").evaluate((el) => el.classList.contains("show")), true,
+        `${path}: invalid LDL-C must show its range error while typing`);
       assert.equal(await ldlInput.getAttribute("aria-describedby"), "ldlError",
-        `${path}: LDL-C error description must be attached on blur`);
+        `${path}: LDL-C error description must be attached while typing`);
       assert.equal(await ldlInput.getAttribute("aria-invalid"), "true",
-        `${path}: invalid LDL-C must be exposed programmatically after blur`);
+        `${path}: invalid LDL-C must be exposed programmatically while typing`);
+      await ldlInput.blur();
+      assert.equal(await ldlInput.getAttribute("aria-invalid"), "true",
+        `${path}: invalid LDL-C must remain exposed after blur`);
       await ldlInput.fill("3.0");
       assert.equal(await page.locator("#ldlInput").getAttribute("aria-describedby"), null,
         `${path}: LDL-C error description must be removed when corrected`);

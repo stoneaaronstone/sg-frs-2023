@@ -194,13 +194,12 @@
     <div class="field-header">
       <label class="field-title" for="ldlInput">Current LDL-C (mmol/L)</label>
       <span class="pt-pill" id="ldlStatusPill">Not Entered</span>
-    <details class="section-guide"><summary>ⓘ Guidance</summary><div class="section-guide-panel"><div class="section-guide-item"><div class="helper-note">Enter a documented previous / historical untreated (pre-treatment) LDL-C result. This value is used as the untreated baseline for DLCN scoring and may also support MOH GAC referral if ≥5.5 mmol/L and verified on an objective medical / laboratory report. Do not enter an on-treatment historical LDL-C here.</div></div></div></details></div>
+    <details class="section-guide"><summary>ⓘ Guidance</summary><div class="section-guide-panel"><div class="section-guide-item"><div class="helper-note">Enter the latest measured LDL-C result, whether the patient is currently taking lipid-lowering treatment or not. After entering it, select whether this result was measured on treatment. If treated, a separate field will appear for the previous untreated (pre-treatment) LDL-C baseline used for DLCN scoring and, when objectively verified and ≥5.5 mmol/L, MOH GAC referral assessment.</div></div></div></details></div>
     <div class="ldl-entry-layout">
       <div>
         <input type="number" id="ldlInput" min="0.2" max="20" step="any" placeholder="e.g. 3.6 mmol/L" />
         <div class="error-text" id="ldlError" role="status" aria-live="polite" aria-atomic="true">Enter a valid LDL-C between 0.2 and 20.0 mmol/L.</div>
       </div>
-      <div class="helper-note">Enter the patient's current measured LDL-C. Once a valid value is entered, select whether it was measured on lipid-lowering treatment. If the current result is treated, you may enter a previous / historical untreated baseline below; do not enter a historical on-treatment result.</div>
     </div>
     
   

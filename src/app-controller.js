@@ -870,9 +870,9 @@
     const v = Number(raw);
     if (!Number.isFinite(v) || v < 0.2 || v > 20) {
       state.ldlMmol = NaN;
-      err.classList.remove("show");
-      syncAriaInvalid(e.target, false);
-      syncErrorDescription(e.target, "ldlError", false);
+      err.classList.add("show");
+      syncAriaInvalid(e.target, true);
+      syncErrorDescription(e.target, "ldlError", true);
     } else {
       state.ldlMmol = v;
       err.classList.remove("show");
