@@ -53,11 +53,14 @@ try {
 
   const initialLoads = pageLoads;
   await page.unroute("**/sw.js");
-  await page.evaluate(async () => {
-    const registration = await navigator.serviceWorker.getRegistration();
-    if (!registration) throw new Error("Expected existing service-worker registration");
-    await registration.update();
+  const automaticReload = page.waitForEvent("load", { timeout: 30000 });
+  await page.evaluate(() => {
+    navigator.serviceWorker.getRegistration().then(registration => {
+      if (!registration) throw new Error("Expected existing service-worker registration");
+      return registration.update();
+    }).catch(error => console.error("Service-worker update check failed:", error));
   });
+  await automaticReload;
 
   // The new worker must precache, activate, take control, and cause the app's
   // existing controllerchange handler to reload the already-open page.
