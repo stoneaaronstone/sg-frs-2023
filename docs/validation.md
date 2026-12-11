@@ -8,8 +8,8 @@
 **PR #139 merge commit:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300`  
 **Current main head:** `f7c5dc56a1dc9c04149092faa42061af642135ba` (latest main commit; post-release maintenance)  
 **Candidate release:** v2.0.1 on PR #204 (`beta` → `main`); not yet promoted to main or published  
-**Previous beta-head CI evidence:** beta head `b6403bf84f434b486554817c48fa53858c6a7912` passed Node.js regression, Chromium smoke, CodeQL, responsive/browser checks and Cloudflare Pages preview deployment. This evidence predates the additional existing-client PWA upgrade test now being added on the promotion-preparation branch.  
-**PWA upgrade verification:** a dedicated Playwright test now seeds an existing v116-controlled client, updates the worker to v121, and asserts automatic controller takeover, old-cache retirement and page reload. The test is wired into the Chromium workflow; its result must be confirmed on the final PR head before merge. The general browser smoke test blocks service workers and is not evidence for this scenario.  
+**Current beta-head CI evidence:** beta head `5eef174466132bf068a69f16323da94d11e3c8ce` passed the Node.js regression suite, Chromium browser smoke, the existing-client service-worker upgrade test, responsive/mobile checks, WCAG 2.2 automated scan, CodeQL, PR-from-beta policy check and Cloudflare Pages preview deployment.  
+**PWA upgrade verification:** the dedicated Playwright test passed on beta head `5eef174466132bf068a69f16323da94d11e3c8ce` in the Chromium workflow. It seeds an existing v116-controlled client, updates the worker to v121, and asserts automatic controller takeover, old-cache retirement and page reload. The general browser smoke test blocks service workers and is not evidence for this scenario. This verifies the tested upgrade path, not every offline, network-failure or browser lifecycle condition.  
 **Release status:** v2.0.0 published and deployed  
 **Record status:** release and post-release engineering verification recorded; clinical validation not established
 
@@ -74,7 +74,7 @@ The repository's automated evidence includes:
 - service-worker installation contract tests;
 - GitHub Actions deployment workflow.
 
-A passing test proves only the assertion exercised for the tested input, state and environment. The service-worker installation tests do not amount to full runtime verification of offline navigation, fetch timeout/error fallback, cache metadata, connectivity-probe classification, activation cleanup or multi-version update behaviour. The Chromium smoke test blocks service workers; it therefore does not verify the live worker lifecycle.
+A passing test proves only the assertion exercised for the tested input, state and environment. The service-worker installation tests do not amount to full runtime verification of offline navigation, fetch timeout/error fallback, cache metadata, connectivity-probe classification or all browser lifecycle conditions. A dedicated Chromium test verifies the specific existing-client v116-to-v121 update path, including controller takeover, old-cache retirement and automatic reload. The general Chromium smoke test blocks service workers and does not verify that lifecycle.
 
 ## 5. Manual testing reported by the project owner
 
