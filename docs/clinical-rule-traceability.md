@@ -4,9 +4,9 @@
 
 **Document version:** 2.0.0  
 **Document owner:** Project maintainer  
-**Audit date:** 8 December 2026  
+**Audit date:** 11 December 2026  
 **Published release:** v2.0.0 (9 December 2026; tag `v2.0.0`)  
-**Audit status:** Phase 1 source-to-code-to-test mapping completed for SG-FRS-2023 scoring, endpoint limitations, condition precedence, statin-intensity classification, DLCN scoring, clinician-confirmed FH state transitions, MOH GAC threshold handling, ASCVD subtype targets, primary-prevention/FH LDL-C targets, TG thresholds, fenofibrate renal/formulation safeguards, Cockcroft–Gault calculation, selected statin-specific renal pathways and ACE Table 3 statin-interaction coverage. Remaining clinical domains are not yet source-audited.
+**Audit status:** The pre-release re-audit began on 11 December 2026. Code-level findings are addressed in PR #194 on `fix/pre-release-v2.0.1-audit`; the 360-test Node.js suite and Chromium / responsive / mobile / WCAG jobs passed on final documentation-updated head `e74b1c3a9fdc8a70e1db6e80c94f55f2a5d4a0c2`. Final diff and beta-to-main integration review remain pending. This mapping is not independent clinician sign-off or clinical validation.
 
 ## 1. Evidence and status conventions
 
@@ -380,9 +380,9 @@ The previously listed FH/DLCN, GAC, ASCVD/LDL-target, TG/fenofibrate, selected r
 
 | Requirement ID | Topic | Known implementation / tests | Outstanding audit work |
 |---|---|---|---|
-| CLN-STATIN-004 | Baseline statin safety assessment and contraindications | Partial: generic safety reminder, selected interaction checker, agent-specific renal prompts and pregnancy/breastfeeding warning in `index.html` | Source audit completed at a high level; structured pre-treatment review and explicit hepatic contraindication prompts are absent. See the finding below. Implementation and clinical disposition remain open |
+| CLN-STATIN-004 | Baseline statin safety assessment and contraindications | Partial: shared pre-statin reminder now includes hepatic contraindications and baseline CK >5× ULN investigation; selected interaction checker, renal prompts and reproductive-safety reminder remain | Explicit warning gap addressed in PR #194; no structured pre-treatment review, CK-symptom triage or hepatic state capture. See finding below. Independent clinical disposition remains open |
 | CLN-THERAPY-001 | Non-statin escalation and treatment sequence | Ezetimibe, PCSK9 monoclonal antibodies and inclisiran guidance in `index.html`; regression coverage for sequencing and selected thresholds | ACE treatment sequence and threshold logic are broadly aligned. Local subsidy criteria, inclisiran outcome-evidence caveat, and HoFH-specific routing are not represented as distinct app states; see finding below. No drug selection or prescribing automation is provided |
-| CLN-STATIN-005 | High-dose and agent-specific statin exceptions | `src/statin-intensity.js`, `src/current-statin-dose-options.js`, treatment dose routing and regression suite | ACE intensity bands and most reviewed dose/interaction boundaries are aligned. Open workflow gaps: universal rosuvastatin 40 mg specialist/renal-monitoring prompt, product-specific simvastatin 80 mg duration confirmation, and ACE Table 1 vs Supplement 1 pravastatin range discrepancy; see finding below |
+| CLN-STATIN-005 | High-dose and agent-specific statin exceptions | `src/statin-intensity.js`, `src/current-statin-dose-options.js`, treatment dose routing and regression suite | Rosuvastatin 40 mg general specialist/renal-monitoring prompt is implemented for proposed/current regimens, including dialysis; simvastatin 80 mg duration and ACE Table 1 vs Supplement 1 pravastatin range remain product/source clarifications |
 
 
 ### CLN-THERAPY-001 — Non-statin escalation, treatment sequence and Singapore access
@@ -430,23 +430,23 @@ The previously listed FH/DLCN, GAC, ASCVD/LDL-target, TG/fenofibrate, selected r
 - `index.html:1214-1225`, `1248-1260`, `1298-1302`, `1360-1374`: rosuvastatin renal/Asian prompts, lovastatin CrCl <30 caution and simvastatin/eGFR/ezetimibe caution are implemented.
 - `index.html:2051-2074`: existing simvastatin 80 mg is handled as a restricted established-regimen exception; the tool says verify duration, myopathy history and interacting medicines, and explicitly says not to initiate or titrate to 80 mg.
 - `index.html:1248-1254`, `2013-2017`: lovastatin >20 mg/day at CrCl <30 is treated as a caution, not an absolute contraindication or automatic hard cap.
-- The rosuvastatin 40 mg specialist-supervision warning is currently coupled to the Asian-patient high-dose caution. For a non-Asian patient with CrCl ≥60, the 40 mg option can be selected without a corresponding general specialist-supervision/regular renal-monitoring message, despite ACE Supplement 1's general 40 mg advice.
+- PR #194 now displays ACE Supplement 1's general specialist-supervision and regular renal-function-monitoring reminder for proposed and current 40 mg/day regimens regardless of ethnicity. The dialysis branch retains this caution while explicitly excluding non-dialysis CrCl bands.
 
 **Verification reviewed**
 - `tests/regression.test.mjs`: intensity-tier boundary tests and treated-regimen switch tests verify dose-tier preservation.
 - Named tests cover the simvastatin 80 mg restricted exception, lovastatin CrCl <30 caution, lovastatin 80 mg availability, pravastatin 80 mg warning, rosuvastatin renal boundaries and Asian-patient >20 mg caution.
 - Interaction checks are compared against ACE Supplement 1 Table 3; prior traceability records coverage of all listed interaction rows.
-- Existing rosuvastatin 40 mg tests focus on renal eligibility and Asian-patient warnings. They do not assert the general specialist-supervision/regular renal-monitoring message for a non-Asian patient with CrCl ≥60.
+- PR #194 adds regression cases for proposed/current 40 mg regimens in Asian and non-Asian patients, CrCl unassessed, CrCl ≥60, and dialysis. Full CI passed 360/360 Node.js tests plus Chromium, responsive and WCAG jobs on code head e74b1c3a9fdc8a70e1db6e80c94f55f2a5d4a0c2.
 - The simvastatin 80 mg UI asks the clinician to verify duration but does not capture a specific duration. ACE says “long-term”; the reviewed Kardak PI gives 12 months or more as an example. The app should not impose a universal 12-month rule across all products without verifying the exact selected insert.
 
 **Findings and disposition**
 1. **Intensity classification:** no discrepancy found for the reviewed ACE Table 1 intensity bands. Lovastatin 80 mg is moderate-intensity, not high-intensity; simvastatin 80 mg remains outside the routine intensity table.
-2. **Rosuvastatin 40 mg:** confirmed workflow gap. The app offers the ACE-listed high-intensity dose and applies renal and Asian-patient cautions, but omits ACE Supplement 1's general specialist-supervision and regular renal-monitoring note for non-Asian patients with CrCl ≥60. Independent lipid/pharmacy review should confirm the exact UI wording and product-specific scope before code changes.
+2. **Rosuvastatin 40 mg:** the prior warning gap is corrected in PR #194 for proposed and current regimens, regardless of ethnicity, including dialysis. The reminder does not authorise a dose or replace patient-specific renal assessment.
 3. **Simvastatin 80 mg:** the app correctly prevents routine initiation/titration and requests verification of duration, myopathy history and interactions. The selected NDF product insert specifies chronic use (e.g. 12 months or more); exact duration should be checked against the actual registered product rather than assuming a universal label across all simvastatin products.
 4. **Lovastatin 80 mg:** ACE lists 40–80 mg as moderate-intensity. The app's evening-meal dosing and CrCl <30 caution above 20 mg/day are consistent with the reviewed ACE and NDF source. No hard renal cap is inferred.
 5. **Pravastatin 80 mg:** ACE Table 1 and Supplement 1 differ. The app's routine proposal ceiling of 40 mg and explicit warning on a recorded 80 mg avoid silently presenting it as a routine Singapore-supported dose. Clarification is needed before changing this behaviour.
 
-**Assessment:** partial alignment with one confirmed rosuvastatin 40 mg warning gap and two source/product-specific clarification items (simvastatin 80 mg duration and pravastatin range). No code or dose thresholds changed. This review does not constitute product-label review for every brand, nor independent clinical/pharmacist sign-off.
+**Assessment:** the rosuvastatin 40 mg warning gap is corrected in PR #194. Two source/product-specific clarification items remain (simvastatin 80 mg duration and pravastatin range). The review does not constitute product-label review for every brand, nor independent clinical/pharmacist sign-off.
  
 
 ### CLN-DM-001 — Diabetes-specific risk modifiers and CKD definition
@@ -537,13 +537,13 @@ The current audit contains source-to-code-to-test mappings for SG-FRS scoring an
 
 **Additional Singapore care-protocol source:** Healthier SG, *Lipid Disorders — Care Protocol*, "Recommended Care Components", specifies serum transaminases (ALT/AST) and serum creatine kinase (CK) before starting statins and as clinically indicated. It also describes follow-up/stop criteria for laboratory abnormalities. [Healthier SG Care Protocol](https://www.primarycarepages.sg/healthier-sg/care-protocols/chronic-care-protocols/lipid-disorders), accessed 8 December 2026. The protocol's CK monitoring wording and thresholds must be reconciled with the current ACE adverse-effect pathway and current local practice before being encoded as software rules; they should not be silently conflated.
 
-**Current implementation inspected:** `index.html` includes a general "Follow-up and safety" reminder to check baseline liver transaminases, renal function, pregnancy/preconception/breastfeeding status, myopathy risks and interactions. It warns against statin use during pregnancy, breastfeeding and planned conception. The medication-safety panel provides selected ACE Table 3 interaction checks and explicitly states it is not comprehensive. Separate agent-specific renal prompts are present.
+**Current implementation inspected:** the shared treatment recommendation now includes an explicit pre-statin reminder for baseline liver transaminases, renal function, pregnancy/preconception/breastfeeding status, myopathy risks and interacting medicines. It explicitly names decompensated cirrhosis and acute liver failure as statin contraindications and baseline CK >5× ULN as requiring investigation before initiation. The medication-safety panel remains a selected ACE Table 3 checker, not a comprehensive medication review.
 
-**Gap identified:** No structured baseline statin safety checklist or state is captured for pre-existing muscle symptoms, unexplained raised transaminases, myopathy predisposition factors, hepatic impairment/decompensated cirrhosis or acute liver failure. No explicit software warning for the ACE hepatic contraindications was found. The existing generic reminder does not confirm that these checks have been performed, and the current interaction list is deliberately limited. The app does not capture baseline CK; Healthier SG's protocol calls for baseline CK, while ACE Recommendation 9 specifically emphasises baseline muscle symptoms and unexplained transaminases. The distinction is retained pending clinical adjudication.
+**Gap identified:** No structured baseline statin safety checklist or state is captured for pre-existing muscle symptoms, unexplained raised transaminases, myopathy predisposition factors, hepatic impairment/decompensated cirrhosis or acute liver failure. The explicit ACE hepatic contraindication warning and baseline CK >5× ULN investigation reminder are now present, but they do not confirm that checks have been performed or block treatment selection. The app does not capture baseline CK; Healthier SG's protocol calls for baseline CK, while ACE Recommendation 9 specifically emphasises baseline muscle symptoms and unexplained transaminases. The distinction is retained pending clinical adjudication.
 
-**Verification:** Existing browser/regression coverage exercises the selected interaction checker and renal prompts, but no dedicated test set was identified for the baseline assessment domains above or the hepatic contraindication wording. The current tests therefore do not establish complete baseline statin safety coverage.
+**Verification:** PR #194 adds regression assertions for the shared pre-statin hepatic contraindication and baseline CK wording. These are wording/contract tests, not validation of structured safety states; no structured baseline assessment exists. The tests do not establish complete baseline statin safety coverage.
 
-**Disposition:** Confirmed workflow/documentation gap; not evidence that the app has prescribed a statin to a contraindicated patient. Do not add a hard prescribing gate or new laboratory thresholds without independent clinician/pharmacist review. Next implementation should use a clearly labelled clinician checklist, distinguish "not assessed" from "reviewed/negative", show explicit hepatic contraindication warnings, and add tests for every state and message after clinical adjudication.
+**Disposition:** The explicit hepatic contraindication and baseline CK reminder gap is partially addressed in PR #194. Structured pre-treatment assessment, a not-assessed/reviewed state, and clinical action pathways remain open. Do not add a hard prescribing gate or new laboratory thresholds without independent clinician/pharmacist review.
 
 
 ### CLN-OTHER-001 — Secondary causes of dyslipidaemia and their effect on clinical pathways
@@ -623,27 +623,27 @@ Confirmed workflow and verification gap, not a demonstrated drug-selection error
 **Implementation inspected**
 - `index.html:132–135`: exact age is accepted from 18–120; SG-FRS age bands apply only to ages 20–79.
 - `src/sg-frs-calculator.js:102–105`: age-band resolver correctly returns null outside 20–79. The 75–79 band is retained; age 80 is not scored.
-- `index.html:302–322`: the SG-FRS card contains a caution that direct evidence for intensive primary-prevention lipid lowering >75 without ASCVD is limited, and says to individualise using frailty, life expectancy and preferences.
-- `index.html:1515–1527`, progressive-disclosure logic and `index.html:1569–1570`: SG-FRS is disabled/hidden for ASCVD, FH, DM and CKD pathways, so the age-specific note inside that card is not visible in those condition-specific pathways.
+- `index.html:302–322`: the SG-FRS card retains its primary-prevention caution for ages >75.
+- `src/app-controller.js`: PR #194 adds a shared older-adult prompt to the generated treatment recommendation, so the warning no longer depends on the SG-FRS card being visible in ASCVD/FH/DM/CKD pathways.
 - `index.html:2611–2617`: SG-FRS >20% recommends consideration of high-intensity or maximally tolerated statin ± ezetimibe; for ages 76–79 this output is not separately conditioned on age, although the separate score-card note is visible.
-- `index.html:2736`: generic safety reminder includes renal function, myopathy risks and interactions, but does not explicitly surface frailty, functional status, life expectancy, multimorbidity, polypharmacy or patient preferences. No structured older-adult assessment was found.
+- `src/app-controller.js`: the shared prompt now names frailty, functional status, life expectancy, renal/hepatic impairment, interactions and patient preference. These remain text reminders; there is no structured older-adult assessment.
 - No dedicated older-adult initiation-versus-continuation prompt or input was identified.
 
 **Findings**
 1. **Age boundaries:** SG-FRS age range is correctly enforced at 20–79. Age 75–79 receives the final band; age ≥80 does not receive an SG-FRS estimate. The demographics and renal calculator may still accept older ages; this does not extend SG-FRS validity.
-2. **Primary prevention >75:** The app does include an appropriate caution for limited evidence and individualisation. However, it is confined to the SG-FRS card and is not repeated in the generated >20% recommendation. The recommendation says “consider”, not automatically initiate, so no prescribing-rule mismatch was demonstrated.
-3. **Condition-specific pathways:** Because the SG-FRS card is hidden in ASCVD/FH/DM/CKD pathways, its only explicit older-age caution is absent for older patients in those pathways. ACE Recommendation 2's age/functional-status considerations apply more broadly. This is a confirmed visibility/workflow gap.
+2. **Primary prevention >75:** PR #194 adds the limited-evidence caution to the generated treatment recommendation for patients without ASCVD, including high-risk SG-FRS recommendations.
+3. **Condition-specific pathways:** The shared prompt is no longer dependent on SG-FRS visibility and appears in condition-specific pathways. A full browser pathway matrix is still required to verify every state.
 4. **Older-adult factors:** No structured capture or dedicated prompt was found for frailty, functional status, life expectancy, multimorbidity, polypharmacy or patient priorities. Generic renal, myopathy and interaction reminders provide only partial coverage.
-5. **Initiation vs continuation:** No dedicated age >75 logic or explanatory reminder was found to distinguish a new statin decision from reviewing a previously tolerated regimen. Do not add an automatic stop or dose reduction based on age alone.
+5. **Initiation vs continuation:** The shared prompt says age alone is not a contraindication, but does not provide a separate structured initiation-versus-continuation workflow. Do not add an automatic stop or dose reduction based on age alone.
 6. **Targets and intensity:** No age-specific LDL-C target or intensity threshold is encoded. The general >20% pathway can suggest intensive therapy for ages 76–79; the existing note cautions that evidence is limited without ASCVD. This needs an explicit contextual prompt, not an unreviewed change to numerical thresholds.
 7. **Historical guidance:** MOH 2016 Recommendations 56–58 are broadly consistent with individualisation but are older; retain date/source distinctions pending local review.
 
 **Verification reviewed**
 - Existing tests cover SG-FRS age-band boundaries (75, 79 and 80) and exact-age synchronization.
-- No test asserts visibility of the older-adult caution in condition-specific pathways or the combined age 76–79 / >20% primary-prevention output. No test covers an older-adult functional-status/frailty/life-expectancy/polypharmacy workflow or summary capture.
+- Regression coverage asserts the shared age >75 prompt and core wording, but does not execute a full browser pathway matrix for ASCVD/FH/DM/CKD/SG-FRS or test structured older-adult factors.
 
 **Disposition**
-Confirmed visibility/workflow and verification gaps; no confirmed age-boundary or clinical-rule defect. No code, target, intensity, recommendation or test changed. Obtain independent Singapore lipid/geriatric/primary-care/pharmacy review before adding a shared older-adult prompt or initiation/continuation workflow. This audit is not clinical validation or sign-off.
+The prior visibility gap is addressed by the shared prompt in PR #194. Residual structured-workflow and behavioral-verification gaps remain. Obtain independent Singapore lipid/geriatric/primary-care/pharmacy review before adding structured initiation/continuation controls. This audit is not clinical validation or sign-off.
 
 
 ### CLN-HEPATIC-001 — Hepatic safety in lipid-lowering therapy
@@ -662,15 +662,15 @@ Confirmed visibility/workflow and verification gaps; no confirmed age-boundary o
 ACE's current ACG separates asymptomatic transaminases >3× ULN (temporarily reduce/withhold and consider causes) from bilirubin elevation or symptomatic hepatotoxicity (stop and evaluate). Healthier SG's protocol says stop statin/fibrate if symptomatic or transaminases exceed 3× ULN. The chronic-liver-disease low-dose recommendations are broadly compatible but the monitoring/stop language is not identical. This requires clinical adjudication; do not collapse the statements into an unqualified universal stop rule.
 
 **Implementation inspected**
-- `index.html:2736`: the generated recommendation includes a generic instruction to check baseline liver transaminases, but no values or abnormal-result response.
+- `src/app-controller.js`: the generated recommendation includes an explicit pre-statin hepatic contraindication and baseline CK >5× ULN investigation reminder, but no values or abnormal-result response.
 - `index.html:277–280`: secondary-cause checklist includes cholestatic liver disease/PBC (ALP, bilirubin) and other hepatic/systemic causes. It does not assess statin safety or establish a hepatic diagnosis.
 - `index.html:659`, `1701–1708`, `1726–1728`: fenofibrate pathway has periodic transaminase monitoring, Trolate 100 mg-specific hepatic-insufficiency contraindications, and a chronic-liver-disease <3× ULN note. The app explicitly warns not to generalise the Trolate insert to other formulations.
 - Ezetimibe escalation does not surface ACE's Child-Pugh B/C manufacturer warning or the liver-function test instruction when adding it to a statin.
-- No structured hepatic status, ALT/AST, bilirubin, Child-Pugh class, decompensated cirrhosis, acute liver failure or hepatotoxicity symptom capture was found. No statin/ezetimibe selection pathway is conditioned on those states.
+- No structured hepatic status, ALT/AST, bilirubin, Child-Pugh class, decompensated cirrhosis, acute liver failure or hepatotoxicity symptom capture is present. No statin/ezetimibe selection pathway is conditioned on those states.
 
 **Findings**
 1. **Baseline assessment:** A generic baseline transaminase reminder exists, but the app does not record whether the test was done or whether unexplained elevation was investigated.
-2. **Statin contraindications:** ACE's decompensated cirrhosis and acute liver failure contraindications are not explicit in the statin selection/recommendation workflow.
+2. **Statin contraindications:** the explicit reminder for decompensated cirrhosis and acute liver failure is now present in the shared recommendation, but it is not a structured state or selection gate.
 3. **Abnormal transaminases:** No ACE-aligned pathway exists for asymptomatic >3× ULN, including temporary dose reduction/withholding, other-cause evaluation and possible rechallenge after normalisation.
 4. **Clinical liver injury:** No separate bilirubin-rise or symptomatic hepatotoxicity action prompt exists.
 5. **Chronic liver disease:** The app includes a limited chronic-liver-disease statement in the fenofibrate branch, but no equivalent statin pathway; avoid treating all chronic liver disease or mild enzyme elevation as a blanket statin contraindication.
@@ -807,25 +807,23 @@ Confirmed hepatic safety workflow and verification gaps; no demonstrated prescri
 
 **Verification:** Strict LDL parsing and trailing-character rejection are covered at `tests/regression.test.mjs:1166–1175`; invalid LDL summary handling at `3205–3212`; TG classifier boundaries including 1.7, 4.5, 10, 100 and >100 at `405–421`; clinical output boundary behavior at `629–647`.
 
-**Confirmed summary traceability gap:** The copied summary builder passes raw TG input (`index.html:2817`), while `src/clinical-summary.js:52` always formats it as “Triglycerides: [raw value] mmol/L”. An out-of-range numeric value is therefore presented in the measurement field without an invalid marker, although the separate TG assessment paragraph identifies it as invalid; an empty input appears as “Not entered mmol/L”. Recommend validation-aware summary formatting and regression tests for empty, invalid and valid values.
+**Historical finding — resolved in current beta:** The current snapshot passes raw TG input to ClinicalSummary, but src/clinical-summary.js now validates the value with formatValidatedMeasurement before adding mmol/L. The regression test at tests/regression.test.mjs:1340–1369 covers empty, invalid and valid TG values. The earlier raw-value presentation finding is no longer present in the audited beta. The separate software input-range specification gap remains open.
 
 **Input-range verification gap:** The current LDL-C floor of 0.2 mmol/L and TG ceiling of 100 mmol/L are software limits, not ACE treatment thresholds. The reviewed ACE guidance does not establish these as universal laboratory reportable limits. Historical LDL-C accepts down to 0 mmol/L, unlike current LDL-C. Obtain local laboratory and clinical-owner confirmation of supported reporting ranges before altering these limits. No wrong treatment recommendation has been demonstrated from these range choices.
 
-**Assessment and disposition:** TG clinical thresholds align with ACE Recommendation 8. Numeric parsing and most invalid-input safeguards are present. One confirmed copied-summary presentation/traceability defect and one unresolved input-range specification gap are recorded. No code, threshold, dose, recommendation or test changed in this documentation audit. This is not laboratory validation, clinical validation or sign-off.
+**Assessment and disposition:** TG clinical thresholds align with ACE Recommendation 8. Numeric parsing and summary validation are present in current beta. The historical copied-summary defect is resolved; the software input-range specification still requires local laboratory / clinical-owner confirmation. This is not laboratory validation, clinical validation or sign-off.
 
 
 ### CLN-SUMMARY-001 — historical LDL-C copied-summary validity
 
-**Observed behavior:** The historical LDL-C input is optional and has a declared 0–20 mmol/L range. The snapshot passes its raw text value (or “Not entered”) to the summary builder, which always appends “mmol/L”. The separate DLCN-ready field distinguishes valid, invalid and empty input, but the historical LDL-C headline does not. The existing builder test locks in “Not entered mmol/L” and does not cover invalid/valid variants.
-
-**Disposition:** Confirmed copied-summary presentation/traceability defect. Correct the historical LDL-C headline to distinguish empty, invalid and validated numeric values, with units only on valid numeric values. Retain the independent untreated-for-DLCN and objective-report-verification flags. Add regression coverage for all three states. No evidence in this audit that invalid values are used by the DLCN/GAC resolver; do not change thresholds or resolver logic on this finding alone.
+**Historical finding — resolved in current beta:** src/clinical-summary.js validates the historical LDL-C field through formatValidatedMeasurement, distinguishing empty, invalid and valid values and appending mmol/L only to valid numeric values. tests/regression.test.mjs:1340–1369 covers all three states. The untreated-for-DLCN and objective-report-verification flags remain separate. No DLCN/GAC threshold or resolver change was required.
 
 
 ### CLN-SUMMARY-002 — integrated copied-summary mapping review
 
-**Scope/result:** Reviewed the current snapshot construction in `index.html` against the 49-line template in `src/clinical-summary.js`, spanning patient inputs, calculated risk/pathway state, FH/DLCN, therapy, renal context, TG and safety notes. No additional confirmed output defect was established beyond the TG validation-state defect recorded in CLN-INPUT-001 and historical LDL-C validation-state defect recorded in CLN-SUMMARY-001.
+**Scope/result:** The earlier summary review did not include every determinant of the live FH target or the ACE Table 3 interaction checker. The 11 December 2026 pre-release audit identified two omissions: FH-specific additional-risk selections were not exported, and the selected concomitant medicines / interaction result were not exported. PR #194 adds these fields to the summary snapshot and builder, with regression coverage. The historical TG and LDL-C formatting findings above are resolved in current beta.
 
-**Residual verification gap:** Existing tests cover builder formatting and selected fields but do not exhaustively exercise the end-to-end mapping from every live UI state/pathway transition into the copied summary. A future integration matrix should cover representative ASCVD, FH/DLCN, DM/CKD/dialysis, statin/ezetimibe, renal and TG pathways and transitions. No application code, clinical rules or tests changed in this review. Static inspection is not clinical validation or sign-off.
+**Residual verification gap:** End-to-end mapping is still not exhaustive for every pathway combination and state transition. A future integration matrix should cover representative ASCVD, FH/DLCN, DM/CKD/dialysis, statin/ezetimibe, renal and TG pathways and transitions. Automated summary tests verify selected mappings; they do not establish clinical completeness or independent sign-off.
 
 
 ## v2.0.0 release: workflow and UI state-transition traceability
@@ -838,3 +836,38 @@ Confirmed hepatic safety workflow and verification gaps; no demonstrated prescri
 | Progressive disclosure respects semantic hidden state | `[hidden]` attributes, `src/progressive-disclosure-view-model.js`, `styles.css` and rendering orchestration in `index.html` | `tests/accessibility-static.test.mjs`, `tests/regression.test.mjs` and `tests/browser-smoke.mjs` | Automated checks cover encoded cases; manual accessibility acceptance remains outstanding |
 
 For each rule, the exact clinical source, version, section and reviewer disposition must be confirmed before independent clinical acceptance. The presence of a code-to-test mapping is not evidence that the source interpretation has been independently validated.
+
+
+## 9. Pre-release re-audit — 11 December 2026
+
+**Audit target:** `beta` at `4df6ef4e2211d993ebe8866f5f2dfa18d4f2f2c3`  
+**Fix branch:** `fix/pre-release-v2.0.1-audit`  
+**Status:** code findings addressed on PR #194. Full CI passed on code head e74b1c3a9fdc8a70e1db6e80c94f55f2a5d4a0c2 (360/360 Node.js tests; Chromium, responsive, mobile and WCAG jobs; workflow run 48671432135). Subsequent edits to release records and documentation are documentation-only; final branch-head CI passed on code head e74b1c3a9fdc8a70e1db6e80c94f55f2a5d4a0c2 (workflow run 48671432135); beta-to-main PR review remains pending.
+
+### Source checks completed
+
+- The official SG-FRS-2023 resource was checked against `src/sg-frs-calculator.js`: male and female age points, age strata, TC/HDL-C/smoking/SBP points, treated versus untreated SBP, Chinese/Malay/Indian risk lookup tables, and point-table bounds. The female and male TC upper band is inclusive at ≥7.3 mmol/L in the rendered score sheet.
+- ACE ACG v1.1 and Supplement 1 were checked for condition hierarchy, ASCVD subtype targets, FH age/risk-factor target, DM/CKD targets, severe LDL-C, Box A risk enhancers, statin intensity, selected interaction pairs, TG/fenofibrate renal restrictions, and rosuvastatin renal/Asian cautions.
+- DLCN scoring was checked for untreated LDL-C only, domain scoring, score categories, and the distinction between unassessed domains and assessed zero-point domains.
+- MOH Circular 53/2025, paragraphs 9–10 and Annex A-1, was checked for GAC referral eligibility: SC/PR and LDL-C ≥5.5 mmol/L, with the test date and objective laboratory report required for verification; documented historical/overseas results are accepted. The published GAC referral criterion does not state that LDL-C must be untreated. The implementation therefore keeps GAC eligibility separate from DLCN scoring: untreated/pre-treatment LDL-C only for DLCN points, but current qualifying or documented historical LDL-C for GAC referral prompts. A stricter untreated-only GAC gate would be a local interpretation requiring confirmation with MOH/GAC.
+- Cockcroft–Gault formula, sex factor, SCr unit conversion, exact CrCl band comparisons and state invalidation transitions were inspected.
+
+### Findings corrected in the fix branch
+
+1. **FH genetic-result provenance:** the prior unchecked `fhGenetic` checkbox contributed zero points and was exported as “No”, conflating no genetic report with a documented negative panel. The control was changed to three states: not assessed, tested negative (0 points), and pathogenic/likely pathogenic variant (+8 points). The score remains zero when unassessed, but the status is no longer misrepresented.
+2. **Rosuvastatin 40 mg monitoring:** the proposed/current 40 mg pathway did not consistently display ACE Supplement 1's specialist-supervision and regular renal-function-monitoring requirement for all patients. The fix adds this general 40 mg warning for proposed/current regimens, including dialysis; the separate Asian-patient caution remains.
+3. **Clinical summary traceability:** the copied summary omitted the FH-specific additional-risk assessment that determines the FH target and omitted the selected concomitant medicines / ACE Table 3 interaction review. These fields and the interaction result (including an explicit “not assessed” / “no matching Table 3 pair” state) were added.
+4. **Older-adult and pre-statin safety reminders:** the common recommendation text did not consistently carry the ACE >75-year individualisation nuance, the decompensated-cirrhosis / acute-liver-failure contraindication, or the baseline CK >5× ULN investigation note. These are present as explicit reminders, not hard-stop rules, because the app does not collect the required clinical history/laboratory context.
+5. **Feedback API request handling:** the endpoint parsed unbounded JSON bodies before applying field-length validation and did not enforce JSON content type. A 32 KB streaming body limit, content-type validation, and no-store response headers were added and covered by endpoint tests.
+6. **Feedback UI integration checked:** the existing src/ui-theme-and-pwa.js handler opens/closes the dialog, expands the direct form and submits JSON to the Cloudflare Pages API. The browser smoke test now verifies modal open/close/toggle behavior, the JSON POST payload, and the returned issue link. The form also uses method=dialog as a no-GET fallback if the handler is unavailable.
+7. **Deferred numeric validation:** main's latest browser test exposed immediate age validation during entry, and the beta-side LDL/CrCl handlers used the same eager pattern. The shared-age validator now commits its error on blur; the Cockcroft–Gault subcalculator defers the shared-age error while the user edits; LDL-C and manual CrCl errors are committed on blur. Browser smoke and accessibility-audit assertions were aligned with this behavior.
+
+### Residual limitations to retain in release notes
+
+- No independent clinician/pharmacist sign-off has been obtained. Automated tests establish software behaviour, not clinical validity.
+- There is no structured CK-symptom triage workflow equivalent to ACE Figure 6, no structured hepatic contraindication checklist, and no pregnancy-status capture. The new common safety note is a reminder only; it does not verify these conditions.
+- Simvastatin 80 mg is labelled as long-term use only, but the app does not collect the duration of prior 80 mg tolerance as a structured confirmation.
+- The public feedback endpoint remains unauthenticated by design. The request-size and CORS controls do not provide rate limiting; configure a Cloudflare rate-limiting rule for `/api/feedback` before relying on the endpoint at public scale.
+- The pre-release audit does not replace independent review of the full prescribing context, local product inserts, or individual patient factors.
+
+**Release gate:** do not promote to `main` or publish v2.0.1 until the fix branch passes the full automated suite, the final diff is re-audited, and the remaining limitations are accurately represented in the release documentation.

@@ -9,17 +9,17 @@
   "orientation": "any",
   "icons": [
     {
-      "src": "./icon.svg?v=2.0.0",
+      "src": "./icon.svg?v=2.0.1",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "./icon-maskable.svg?v=2.0.0",
+      "src": "./icon-maskable.svg?v=2.0.1",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "maskable"
     }
   ],
-  "version": "2.0.0"
+  "version": "2.0.1"
 }

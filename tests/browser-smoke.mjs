@@ -23,17 +23,17 @@ async function exercisePage(path, isPreview) {
       const ageInput = page.locator("#sharedCurrentAge");
       const ageTopBefore = await ageInput.evaluate((el) => el.offsetTop);
       await ageInput.fill("17");
-      assert.equal(await ageInput.getAttribute("aria-describedby"), "sharedAgeError",
-        `${path}: invalid age must be announced immediately while focused`);
-      assert.equal(await ageInput.getAttribute("aria-invalid"), "true",
-        `${path}: invalid age must be marked immediately while focused`);
-      assert.equal(await page.locator("#sharedAgeError").evaluate((el) => el.classList.contains("show")), true,
-        `${path}: shared age error must appear during typing`);
-      assert.equal(await ageInput.evaluate((el) => el.offsetTop), ageTopBefore,
-        `${path}: immediate age error must not move the input vertically`);
+      assert.equal(await ageInput.getAttribute("aria-describedby"), null,
+        `${path}: incomplete age must not announce a range error while focused`);
+      assert.equal(await ageInput.getAttribute("aria-invalid"), null,
+        `${path}: incomplete age must not be marked invalid while focused`);
+      assert.equal(await page.locator("#sharedAgeError").evaluate((el) => el.classList.contains("show")), false,
+        `${path}: shared age error must remain hidden during typing`);
       await ageInput.blur();
-      assert.equal(await ageInput.getAttribute("aria-describedby"), "sharedAgeError");
-      assert.equal(await ageInput.getAttribute("aria-invalid"), "true");
+      assert.equal(await ageInput.getAttribute("aria-describedby"), "sharedAgeError",
+        `${path}: shared age error description must be attached on blur`);
+      assert.equal(await ageInput.getAttribute("aria-invalid"), "true",
+        `${path}: out-of-range shared age must be exposed programmatically after blur`);
       assert.equal(await ageInput.evaluate((el) => el.offsetTop), ageTopBefore,
         `${path}: showing shared age error must not move the input vertically`);
       await ageInput.fill("40");
@@ -43,13 +43,15 @@ async function exercisePage(path, isPreview) {
         `${path}: corrected shared age must clear aria-invalid`);
       const ldlInput = page.locator("#ldlInput");
       await ldlInput.fill("0.1");
-      assert.equal(await ldlInput.getAttribute("aria-describedby"), "ldlError",
-        `${path}: invalid LDL-C must be announced immediately while focused`);
-      assert.equal(await ldlInput.getAttribute("aria-invalid"), "true",
-        `${path}: invalid LDL-C must be marked immediately while focused`);
-      assert.equal(await page.locator("#ldlError").evaluate((el) => el.classList.contains("show")), true,
-        `${path}: LDL-C error must appear during typing`);
+      assert.equal(await ldlInput.getAttribute("aria-describedby"), null,
+        `${path}: incomplete LDL-C must not announce a range error while focused`);
+      assert.equal(await ldlInput.getAttribute("aria-invalid"), null,
+        `${path}: incomplete LDL-C must not be marked invalid while focused`);
       await ldlInput.blur();
+      assert.equal(await ldlInput.getAttribute("aria-describedby"), "ldlError",
+        `${path}: LDL-C error description must be attached on blur`);
+      assert.equal(await ldlInput.getAttribute("aria-invalid"), "true",
+        `${path}: invalid LDL-C must be exposed programmatically after blur`);
       await ldlInput.fill("3.0");
       assert.equal(await page.locator("#ldlInput").getAttribute("aria-describedby"), null,
         `${path}: LDL-C error description must be removed when corrected`);
@@ -100,6 +102,57 @@ async function exercisePage(path, isPreview) {
     assert.equal(modalGeometry.overflowY, "auto", "feedback dialog content should use an internal scroll container");
     assert.ok(modalGeometry.innerScrollHeight > modalGeometry.innerClientHeight,
       "expanded feedback form should overflow the inner scroll container on the smoke-test viewport");
+
+    const feedbackPayloads = [];
+    await page.route("https://sg-frs-2023.pages.dev/api/feedback", async route => {
+      const request = route.request();
+      if (request.method() === "OPTIONS") {
+        await route.fulfill({
+          status: 204,
+          headers: {
+            "Access-Control-Allow-Origin": "http://127.0.0.1:4173",
+            "Access-Control-Allow-Methods": "POST, OPTIONS",
+            "Access-Control-Allow-Headers": "Content-Type",
+            "Access-Control-Max-Age": "86400",
+            "Vary": "Origin"
+          }
+        });
+        return;
+      }
+      if (request.method() === "POST") {
+        feedbackPayloads.push(request.postDataJSON());
+        await route.fulfill({
+          status: 201,
+          headers: {
+            "Access-Control-Allow-Origin": "http://127.0.0.1:4173",
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store"
+          },
+          body: JSON.stringify({
+            ok: true,
+            issueNumber: 321,
+            issueUrl: "https://github.com/stoneaaronstone/sg-frs-2023/issues/321"
+          })
+        });
+        return;
+      }
+      await route.continue();
+    });
+    await page.locator("#feedbackCategory").selectOption("clinical");
+    await page.locator("#feedbackTitle").fill("Synthetic browser-smoke feedback");
+    await page.locator("#feedbackDetails").fill("Synthetic example only; no patient data.");
+    await page.locator("#feedbackSubmitBtn").click();
+    await page.locator("#feedbackSuccess a").waitFor({ state: "visible" });
+    assert.equal(await page.locator("#feedbackStatus").innerText(), "Feedback submitted successfully.");
+    assert.equal(feedbackPayloads.length, 1, "direct feedback should POST exactly once");
+    assert.equal(feedbackPayloads[0].category, "clinical");
+    assert.equal(feedbackPayloads[0].title, "Synthetic browser-smoke feedback");
+    assert.equal(feedbackPayloads[0].details, "Synthetic example only; no patient data.");
+    assert.equal(feedbackPayloads[0].appVersion, "v2.0.1");
+    assert.equal(await page.locator("#feedbackSuccess a").getAttribute("href"),
+      "https://github.com/stoneaaronstone/sg-frs-2023/issues/321");
+    await page.unroute("https://sg-frs-2023.pages.dev/api/feedback");
+
     await page.locator("#feedbackSubmitBtn").scrollIntoViewIfNeeded();
     const submitVisibility = await page.evaluate(() => {
       const inner = document.querySelector(".feedback-modal-inner");

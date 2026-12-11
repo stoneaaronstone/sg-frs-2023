@@ -5,9 +5,10 @@
 [![Latest release](https://img.shields.io/github/v/release/stoneaaronstone/sg-frs-2023?label=latest%20release)](https://github.com/stoneaaronstone/sg-frs-2023/releases/latest)
 
 **Published release:** v2.0.0 (9 December 2026; public GitHub Release)  
+**Candidate release:** v2.0.1 (pre-release audit / integration review in progress; not yet published)  
 **Release tag target:** `880354f99aa171fc5b37d13f3a0ba07173576306`  
 **Release PR #139 merge commit:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300`  
-**Current main maintenance baseline:** `8de297df7e5f595cc6672c4555866233310a2c62` (PR #141; post-release maintenance, not a new application release)  
+**Current main maintenance baseline:** `f7c5dc56a1dc9c04149092faa42061af642135ba` (latest main head; post-release maintenance, not a new application release)  
 **Release verification:** 335/335 Node tests; 17 responsive viewport/zoom cases; Chromium smoke and configured axe-core checks passed (run [48186672983](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48186672983)). Release deployment passed (run [48185219141](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48185219141)).  
 **Post-release maintenance verification:** 345/345 Node tests, 17 responsive viewport/zoom cases, Chromium smoke and configured axe-core checks passed (run [48217645789](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48217645789)); latest main deployment passed (run [48217645838](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48217645838)).  
 **Hosting:** static Progressive Web App on GitHub Pages  
@@ -20,6 +21,7 @@ A browser-based tool combining the 2023 Singapore-modified Framingham Risk Score
 - **Live application:** https://stoneaaronstone.github.io/sg-frs-2023/
 - **Repository:** https://github.com/stoneaaronstone/sg-frs-2023
 - **Privacy notice:** https://stoneaaronstone.github.io/sg-frs-2023/privacy.html
+- **v2.0.1 candidate notes:** [release notes](./docs/release-notes-v2.0.1.md)
 - **Feedback:** https://github.com/stoneaaronstone/sg-frs-2023/issues/new/choose
 
 v2.0.0 is the current published application release. The tag points to the release baseline above; subsequent PR #141 maintenance is merged on `main` but has not been versioned as a new application release.

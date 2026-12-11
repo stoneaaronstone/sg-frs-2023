@@ -6,7 +6,8 @@
 **Last reviewed:** 9 December 2026  
 **Published release:** v2.0.0 (9 December 2026; tag `v2.0.0`)  
 **Release tag target:** `880354f99aa171fc5b37d13f3a0ba07173576306`  
-**Current main maintenance baseline:** `8de297df7e5f595cc6672c4555866233310a2c62` (PR #141)  
+**Current main head:** `f7c5dc56a1dc9c04149092faa42061af642135ba` (latest main commit)  
+**Candidate release:** v2.0.1 is staged on PR #194 against `beta`; it is not yet merged to main or published  
 **Status:** current maintainer-controlled framework; not independently approved
 
 ## 1. Purpose and governing principles

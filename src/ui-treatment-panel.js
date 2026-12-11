@@ -339,9 +339,13 @@
       renalClass = "pending";
       renalHtml = "<strong>Dialysis-dependent CKD:</strong> ACE Supplement 1 excludes dialysis from its renal dose-adjustment table. Do not apply the non-dialysis Cockcroft–Gault CrCl dose bands. This tool does not recommend initiating, stopping or continuing statin therapy in dialysis; individualise with renal / cardiovascular specialist input and current product information.";
       if (pitava) renalHtml += " The current Singapore Livalo product information specifies a 1 mg/day starting dose and 2 mg/day maximum in ESRD receiving haemodialysis. The 4 mg option is withheld; verify the exact registered product insert.";
+      if (rosu && rosuvastatin40Selected) {
+        renalClass = "warn";
+        renalHtml += " <strong>Rosuvastatin 40 mg:</strong> ACE Supplement 1 recommends specialist supervision and regular renal-function monitoring at this dose. Dialysis is excluded from the renal dose-adjustment table, so suitability must be individualised with renal / cardiovascular specialist input.";
+      }
     } else if (rosu) {
       if (!crclValid) {
-        renalHtml = "<strong>Rosuvastatin — CrCl not entered:</strong> Dose options remain available without applying renal restrictions, at clinician discretion. Renal eligibility is unverified; if renal impairment is known or suspected, verify Cockcroft–Gault CrCl and apply the relevant restrictions before prescribing (CrCl 30–59 mL/min: maximum 20 mg/day; CrCl &lt;30 mL/min: contraindicated).";
+        renalHtml = "<strong>Rosuvastatin — CrCl not entered:</strong> Dose options remain available without applying renal restrictions, at clinician discretion. Renal eligibility is unverified; if renal impairment is known or suspected, verify Cockcroft–Gault CrCl and apply the relevant restrictions before prescribing (CrCl 30–59 mL/min: maximum 20 mg/day; CrCl &lt;30 mL/min: contraindicated)." + (rosuvastatin40Selected ? " <strong>40 mg supervision:</strong> ACE Supplement 1 recommends specialist supervision and regular renal-function monitoring when treated with 40 mg/day." : "");
       } else if (state.crclBand === "lt30") {
         renalClass = "danger";
         renalHtml = "<strong>Contraindication:</strong> CrCl &lt;30 mL/min — ACE Supplement 1 lists rosuvastatin as contraindicated. No rosuvastatin dose options are offered when this CrCl is entered. Select an alternative only after checking its renal dosing and current Singapore product information; seek specialist / pharmacy advice where appropriate.";
@@ -352,10 +356,11 @@
         renalClass = "pending";
         renalHtml = "<strong>Rosuvastatin renal assessment:</strong> CrCl ≥60 mL/min. The renal restriction does not cap the dose at 20 mg/day; 20 mg and 40 mg are available when supported by the treatment-intensity pathway. For Asian patients, the additional 40 mg caution appears only if 40 mg is selected.";
       } else {
-        // CrCl eligibility is confirmed. Show the Asian-patient high-dose caution
-        // in its dedicated position below the dose selector, not above it.
-        renalClass = "pending";
-        renalHtml = "";
+        // The 40 mg dose requires specialist supervision and regular renal
+        // monitoring for all patients; the separate Asian warning adds the
+        // ethnicity-specific starting / maintenance-dose caution.
+        renalClass = "warn";
+        renalHtml = "<strong>Rosuvastatin 40 mg — specialist supervision and renal monitoring:</strong> ACE Supplement 1 recommends specialist supervision and regular monitoring of renal function when treated with 40 mg/day.";
       }
     } else if (pitava) {
       if (!crclValid) {
@@ -397,6 +402,9 @@
             ? "<strong>Current pitavastatin regimen (" + currentDoseText + "): review urgently.</strong> The current Singapore Livalo product information specifies a maximum of 2 mg/day in ESRD receiving haemodialysis. Verify the exact product insert and review with renal / cardiovascular specialist input."
             : "<strong>Current pitavastatin regimen:</strong> The current Singapore Livalo product information specifies 1 mg/day initially and a maximum of 2 mg/day in ESRD receiving haemodialysis. ACE Supplement 1 excludes dialysis from its CrCl table; verify the exact product insert and individualise.";
           renalClass = Number.isFinite(currentDoseMg) && currentDoseMg > 2 ? "danger" : "pending";
+        } else if (currentRegimenStatin === "rosuvastatin" && Number.isFinite(currentDoseMg) && currentDoseMg > 20) {
+          currentRegimenSafety = "<strong>Current rosuvastatin 40 mg regimen:</strong> ACE Supplement 1 recommends specialist supervision and regular renal-function monitoring at this dose. Dialysis is excluded from the renal dose-adjustment table; urgently review suitability with renal / cardiovascular specialist input and current product information.";
+          renalClass = "warn";
         } else {
           currentRegimenSafety = "";
           renalClass = "pending";
@@ -407,7 +415,7 @@
         const asianPatient = ["Chinese", "Malay", "Indian"].includes(state.ethnicity);
         if (!crclValid) {
           if (currentDoseAbove20) {
-            currentRegimenSafety = "<strong>Current rosuvastatin regimen (" + doseLabel + "): renal eligibility is unverified.</strong> The current dose remains displayed for clinician review without applying a renal restriction because CrCl has not been supplied. Verify renal function where possible; CrCl 30–59 mL/min has a 20 mg/day maximum and CrCl &lt;30 mL/min is contraindicated. For Asian patients, doses above 20 mg/day require caution and specialist-led individualisation.";
+            currentRegimenSafety = "<strong>Current rosuvastatin regimen (" + doseLabel + "): renal eligibility is unverified.</strong> The current dose remains displayed for clinician review without applying a renal restriction because CrCl has not been supplied. Verify renal function where possible; CrCl 30–59 mL/min has a 20 mg/day maximum and CrCl &lt;30 mL/min is contraindicated. ACE Supplement 1 recommends specialist supervision and regular renal-function monitoring for a 40 mg/day regimen. For Asian patients, doses above 20 mg/day also require caution and specialist-led individualisation.";
             renalClass = asianPatient ? "warn" : "pending";
           } else if (state.excl?.ckd) {
             currentRegimenSafety = "<strong>Known CKD with current rosuvastatin:</strong> CrCl has not been entered or validated, so no numeric renal band is applied to this display. Dose options remain available at clinician discretion with a caveat; verify renal function where possible because CrCl 30–59 mL/min has a 20 mg/day maximum and CrCl &lt;30 mL/min is contraindicated.";
@@ -419,8 +427,8 @@
         } else if (currentDoseAbove20 && state.crclBand === "30to59") {
           currentRegimenSafety = "<strong>Current rosuvastatin regimen (" + doseLabel + "): exceeds the renal dose cap.</strong> At CrCl 30–59 mL/min, do not exceed 20 mg/day. Review and adjust with clinical judgement.";
           renalClass = "danger";
-        } else if (currentDoseAbove20 && asianPatient && state.crclBand === "ge60") {
-          currentRegimenSafety = "<strong>Current rosuvastatin regimen (" + doseLabel + "): review dose.</strong> CrCl is ≥60 mL/min, but ACE Asian-patient guidance recommends an initial 5 mg/day and maintenance up to 20 mg/day; doses above 20 mg/day require caution.";
+        } else if (currentDoseAbove20 && state.crclBand === "ge60") {
+          currentRegimenSafety = "<strong>Current rosuvastatin regimen (" + doseLabel + "): specialist review and monitoring required.</strong> CrCl is ≥60 mL/min, but ACE Supplement 1 recommends specialist supervision and regular monitoring of renal function when treated with 40 mg/day.";
           renalClass = "warn";
         }
       } else if (currentRegimenStatin === "simvastatin") {
@@ -507,7 +515,7 @@
     const dosePill = document.getElementById("treatmentDosePill");
     if (!drug) { doseStatus.textContent = "Select a statin to view dose options."; dosePill.textContent = "Awaiting selection"; }
     else if (dialysisDependent) { doseStatus.textContent = pitava ? "Dialysis-dependent CKD: ACE renal table excludes dialysis. Current Singapore Livalo product information specifies 1 mg/day initially and a maximum of 2 mg/day in haemodialysis; verify the exact product and individualise with specialist input." : "Dialysis-dependent CKD: non-dialysis CrCl dose bands are not applied. Individualise statin choice and dose with renal / cardiovascular specialist input and current product information."; dosePill.textContent = pitava ? "Product-specific renal limit" : "Individualise (dialysis)"; }
-    else if (rosu && !crclValid) { doseStatus.textContent = "CrCl not entered: dose options remain available without applying renal restrictions, at clinician discretion. Renal eligibility is unverified; if impairment is known or suspected, verify CrCl and apply the relevant restrictions before prescribing."; dosePill.textContent = "Renal function not entered"; }
+    else if (rosu && !crclValid) { doseStatus.textContent = "CrCl not entered: dose options remain available without applying renal restrictions, at clinician discretion. Renal eligibility is unverified; if impairment is known or suspected, verify CrCl and apply the relevant restrictions before prescribing." + (rosuvastatin40Selected ? " ACE Supplement 1 recommends specialist supervision and regular renal-function monitoring at 40 mg/day." : ""); dosePill.textContent = "Renal function not entered"; }
     else if (pitava && !crclValid) { doseStatus.textContent = "CrCl not entered: dose options remain available without applying renal restrictions, at clinician discretion. The 4 mg option remains available provisionally; at CrCl 15–60 mL/min, the ACE maximum is 2 mg/day, and CrCl below 15 mL/min is outside the ACE band. Verify the product-specific renal metric before prescribing; do not infer eGFR from CrCl."; dosePill.textContent = "Renal function not entered"; }
     else if ((prava || lova) && !crclValid) { doseStatus.textContent = "CrCl not entered. Dose options remain available without applying renal restrictions, at clinician discretion. If impairment is known or suspected, verify renal function and review the agent-specific caution above."; dosePill.textContent = "Renal function not entered"; }
     else if (rosu && state.crclBand === "lt30") { doseStatus.textContent = "Contraindicated: ACE Supplement 1 lists rosuvastatin as contraindicated at CrCl below 30 mL/min. No dose options are offered."; dosePill.textContent = "Contraindicated"; }
@@ -519,7 +527,7 @@
     else if (lova && crclValid && state.crclBand === "lt30") { doseStatus.textContent = "Caution: ACE advises caution with lovastatin doses above 20 mg/day when CrCl is below 30 mL/min. This is a caution, not a stated contraindication."; dosePill.textContent = "Caution applies"; }
     else if (pitavaRenalDoseBand) { doseStatus.textContent = "CrCl 15–60 mL/min: initial 1 mg daily; maximum 2 mg daily. The 4 mg dose is not offered."; dosePill.textContent = "Renal cap applies"; }
     else if (prava) { doseStatus.textContent = "ACE Supplement 1 Table 2 lists pravastatin 10–40 mg once daily. In moderate-to-severe renal impairment, use 10 mg once daily initially; no numeric CrCl threshold is specified. Assess renal impairment clinically."; dosePill.textContent = "Starting dose review"; }
-    else if (rosu && rosuvastatin40Selected) { doseStatus.textContent = "CrCl ≥60 mL/min confirmed. Review the Asian-patient high-dose caution immediately below where applicable."; dosePill.textContent = "Review caution below"; }
+    else if (rosu && rosuvastatin40Selected) { doseStatus.textContent = "CrCl ≥60 mL/min confirmed. ACE Supplement 1 recommends specialist supervision and regular renal-function monitoring at 40 mg/day. Review the additional Asian-patient high-dose caution immediately below where applicable."; dosePill.textContent = "Specialist review / renal monitoring"; }
     else if (rosu) { doseStatus.textContent = "CrCl ≥60 mL/min confirmed. The selected rosuvastatin dose is 20 mg/day or less; no >20 mg Asian-dose caution applies."; dosePill.textContent = "CrCl check complete"; }
     else { doseStatus.textContent = "Dose shortlist reflects recommendation intensity. Review the agent-specific renal guidance above, product information and other patient factors."; dosePill.textContent = "Clinician review"; }
 

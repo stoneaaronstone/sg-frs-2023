@@ -13,11 +13,11 @@
       familyRaw: document.getElementById("fhFamily").value,
       clinicalRaw: document.getElementById("fhClinical").value,
       physicalRaw: document.getElementById("fhPhysical").value,
-      genetic: document.getElementById("fhGenetic").checked
+      genetic: document.getElementById("fhGenetic").value
     });
   }
 
-  function updateDLCNDisplay(forceValidation = false) {
+  function updateDLCNDisplay() {
     const d = calculateDLCN();
     const result = document.getElementById("fhScoreResult");
     const pill = document.getElementById("fhScorePill");
@@ -41,7 +41,7 @@
       return d;
     }
     const ldlOnlyMismatch = d.complete && d.total >= 3 && d.nonLdlPoints === 0;
-    const incompleteNote = d.complete ? "" : "<br><strong>Assessment incomplete:</strong> This is the minimum known score; one or more DLCN domains or untreated LDL-C have not been assessed / documented. Do not interpret missing information as a negative finding.";
+    const incompleteNote = d.complete ? "" : "<br><strong>Assessment incomplete:</strong> This is the minimum known score; one or more core clinical domains or untreated LDL-C have not been assessed / documented. Do not interpret missing information as a negative finding. Genetic testing is optional; an unassessed result contributes 0 points but is not a negative test.";
     const categoryLabel = d.complete ? "DLCN score" : "Minimum known DLCN score";
     const familyLabel = document.getElementById("fhFamily").value === "" ? "not assessed" : document.getElementById("fhFamily").value;
     const clinicalLabel = document.getElementById("fhClinical").value === "" ? "not assessed" : document.getElementById("fhClinical").value;
@@ -53,7 +53,7 @@
     const treatedNote = treatedWithoutBaseline
       ? `<br><strong>On-treatment LDL-C caveat:</strong> The current treated LDL-C is not scored as untreated LDL-C. Without a documented pre-treatment result, the DLCN score may underestimate the untreated phenotype and is incomplete. A very high treated LDL-C still triggers FH/secondary-cause assessment because the result may change clinical management.`
       : "";
-    renderClinicalMessageAsText(result, `${categoryLabel}: ${d.total} — ${d.category} FH.\nFamily history ${familyLabel} + personal history ${clinicalLabel} + physical signs ${physicalLabel} + untreated LDL-C ${d.ldlPoints} + genetic result ${document.getElementById("fhGenetic").checked ? 8 : 0} points.${incompleteNote}${mismatchNote}${treatedNote}`);
+    renderClinicalMessageAsText(result, `${categoryLabel}: ${d.total} — ${d.category} FH.\nFamily history ${familyLabel} + personal history ${clinicalLabel} + physical signs ${physicalLabel} + untreated LDL-C ${d.ldlPoints} + genetic result ${d.genetic} points (${d.geneticStatus}).${incompleteNote}${mismatchNote}${treatedNote}`);
     pill.textContent = d.complete ? `${d.total} points: ${d.category}` : (d.assessed && d.total === 0 ? "Assessment started · 0 points" : `Incomplete · minimum ${d.total} points`);
     return d;
   }
@@ -62,7 +62,6 @@
 
   function syncCgDemographics() {
     const ageRaw = document.getElementById("sharedCurrentAge").value.trim();
-    const age = Number(ageRaw);
     // Preserve the raw age so Cockcroft–Gault validation can report an
     // out-of-range value immediately instead of treating it as missing.
     document.getElementById("cgAge").value = ageRaw;
@@ -109,7 +108,7 @@
     }
   }
 
-  function calculateCockcroftGault() {
+  function calculateCockcroftGault(deferSharedAgeValidation = false) {
     syncCgScrUnitAttributes();
     const ageRaw = document.getElementById("cgAge").value.trim();
     const weightRaw = document.getElementById("cgWeight").value.trim();
@@ -134,8 +133,10 @@
       return null;
     }
 
+    const invalidAge = ageRaw !== "" && (!Number.isInteger(age) || age < 18 || age > 120);
+    const deferAgeError = deferSharedAgeValidation && invalidAge;
     const errors = [];
-    if (ageRaw !== "" && (!Number.isInteger(age) || age < 18 || age > 120)) {
+    if (invalidAge && !deferAgeError) {
       errors.push("Age must be 18–120 years.");
     }
     if (weightRaw !== "" && (!Number.isFinite(weight) || weight < 20 || weight > 250)) {
@@ -148,12 +149,10 @@
 
     if (errors.length > 0) {
       if (errEl) { errEl.textContent = errors.join(" "); errEl.classList.add("show"); }
-      const invalidAge = ageRaw !== "" && (!Number.isInteger(age) || age < 18 || age > 120);
       const invalidWeight = weightRaw !== "" && (!Number.isFinite(weight) || weight < 20 || weight > 250);
       const invalidSex = sex !== "male" && sex !== "female";
       const invalidScr = scrText !== "" && (!Number.isFinite(scrRaw) || scrRaw < minScr || scrRaw > maxScr);
-      syncAriaInvalid(document.getElementById("cgAge"), invalidAge);
-      syncAriaInvalid(document.getElementById("sharedCurrentAge"), invalidAge);
+      syncAriaInvalid(document.getElementById("cgAge"), invalidAge && !deferAgeError);
       syncAriaInvalid(document.getElementById("cgWeight"), invalidWeight);
       syncAriaInvalid(document.getElementById("cgScr"), invalidScr);
       syncAriaInvalid(document.getElementById("cgSex"), invalidSex);

@@ -7,7 +7,7 @@
 
 ## Data flows
 
-The application runs in the user's browser. It has no patient account, application API, server-side calculation service or patient database.
+The application runs in the user's browser and has no patient account, clinical-calculation API, server-side scoring service or patient database. It does have one feedback-only API endpoint: when the user explicitly submits the no-login feedback form, a Cloudflare Pages Function creates a public GitHub issue.
 
 | Information or action | Processing location | Intended transmission |
 |---|---|---|
@@ -18,6 +18,7 @@ The application runs in the user's browser. It has no patient account, applicati
 | QR share image | Generated locally as inline SVG | No QR image-provider request |
 | Shared QR content | Public application URL only | Contains no patient inputs or results |
 | Clipboard/native share | Browser or operating system | Only after explicit user action |
+| No-login feedback form | Browser → Cloudflare Pages Function → GitHub Issues API | Category, title, free-text details, page URL, app version and user-agent; the calculator does not attach clinical inputs or calculated results automatically. The resulting issue is public. |
 
 Do not enter patient names, NRIC/FIN numbers, dates of birth, contact details, medical-record numbers or other identifiable information. Browser-memory processing is not a patient-record system and does not guarantee that a device, browser extension, operating system or network is secure.
 
@@ -26,7 +27,8 @@ Do not enter patient names, NRIC/FIN numbers, dates of birth, contact details, m
 - **Client-side execution:** all clinical logic executes in the browser. Users can inspect and modify client-side code; it is not a trusted server-side enforcement boundary.
 - **Input handling:** validate numeric ranges, enumerations and URLs before use. Never rely on substring matching to validate a URL host; parse the URL and compare the exact hostname against an explicit allowlist.
 - **Service worker:** required app-shell assets must be cached before activation. Optional artwork must not determine whether the application shell is complete. Cache only explicitly allowlisted static assets.
-- **Third-party services:** GitHub Pages hosts static files; Cloudflare Web Analytics provides aggregate measurement. The QR code is generated locally and does not call QRServer or another QR image service.
+- **Feedback endpoint:** the user-initiated feedback-only API accepts JSON, enforces field validation and a 32 KB request-body limit, applies an origin allowlist and honeypot, and uses a server-side GitHub token to create a public issue. CORS is not authentication; rate limiting and abuse monitoring remain deployment-level work.
+- **Third-party services:** GitHub Pages hosts static files; Cloudflare Pages hosts the feedback function; GitHub Issues receives the submitted feedback; Cloudflare Web Analytics provides aggregate measurement. The QR code is generated locally and does not call QRServer or another QR image service.
 - **Repository and CI:** protect secrets, review dependency alerts, use least-privilege workflow permissions and investigate CodeQL / dependency findings before release.
 
 ## Reporting
@@ -35,4 +37,6 @@ Use the repository's [security policy](../SECURITY.md) and private vulnerability
 
 ## Limitations
 
+Feedback submitted through the no-login form is intentionally public as a GitHub issue. Users must submit synthetic examples only and must not include patient identifiers, medical records, credentials or confidential institutional details. The endpoint's CORS and body-size controls do not prevent automated abuse; a Cloudflare rate-limiting rule is still required.
+ 
 This document is a data-flow and security-boundary description, not a penetration-test report or formal security certification. No claim is made that the application, hosting platform, browser or user device is free of vulnerabilities. Security review does not establish clinical validity or regulatory approval.
