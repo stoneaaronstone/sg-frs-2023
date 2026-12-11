@@ -101,9 +101,10 @@ The broader regression suite also checks the ACE statin-intensity and treatment 
 
 **Singapore primary-source context:** ACE ACG, *Lipid management: focus on cardiovascular risk*, Recommendation 4 / clinical approach for ASCVD and/or FH (updated 4 August 2026), states that LDL-C >4.9 mmol/L suggests possible FH and that clinical diagnostic criteria such as DLCN or Simon Broome may be used (web page lines 148–156). MOH Circular No. 53/2025, paragraphs 13–14, states that FH diagnosis in a pathogenic-variant carrier is made in conjunction with suggestive clinical history, examination and/or abnormal non-genetic laboratory tests; DLCN may aid diagnosis, while clinical management and assessment remain the referring physician's responsibility.
 
-**Scoring reference:** the Singapore ACE/MOH sources refer to DLCN but do not reproduce the full scoring table. The implemented point table is therefore cross-checked against the published DLCN criteria, including the EAS *Familial Hypercholesterolaemia Studies Collaboration* guideline handbook, Box 14.2, and the Oxford Academic Table 1 reproducing the adult DLCN criteria:
-- [EAS guideline handbook, Box 14.2](https://eas-society.org/wp-content/uploads/2023/01/GUIDELINES-HANDBOOK_ing_Blank.pdf) — adult DLCN point values and categories.
-- [Oxford Academic, DLCN adult criteria, Table 1](https://academic.oup.com/view-large/6487994) — family, clinical, physical, untreated LDL-C and molecular-genetic domains; highest applicable score per group; possible 3–5, probable 6–8, definite >8.
+**Scoring reference:** the Academy of Medicine Singapore (AMS) *Clinical Practice Guidelines: Management of Lipids* (December 2023), Table 22, reproduces the adult DLCN score and is the preferred local source for the point thresholds. It specifies LDL-C **≥8.5 mmol/L** for 8 points. The EAS guideline handbook, Box 14.2, also uses ≥8.5 mmol/L. An older Oxford Academic reproduction of the original criteria renders this boundary as >8.5 mmol/L; this is recorded as a source-version discrepancy, not an unresolved local threshold, because the Singapore AMS guideline is explicit:
+- [AMS CPG Management of Lipids 2023, Table 22 (PDF page 47)](https://www.ams.edu.sg/view-pdf.aspx?file=media%5C7093_fi_79.pdf&ofile=AMS+CPG+Management+of+Lipids_+FINAL.pdf#page=47) — Singapore specialist guideline; LDL-C ≥8.5 mmol/L = 8 points.
+- [EAS guideline handbook, Box 14.2](https://eas-society.org/wp-content/uploads/2023/01/GUIDELINES-HANDBOOK_ing_Blank.pdf) — adult DLCN point values and categories; ≥8.5 mmol/L = 8 points.
+- [Oxford Academic, original adult DLCN criteria reproduction](https://academic.oup.com/view-large/6487994) — renders the top LDL-C band as >8.5 mmol/L; retained as a historical source variant.
 
 **Implementation**
 - `src/dlcn.js:6-36`: `calculateDLCNScore(input)`; untreated LDL-C points, sum of the five domains, category, input validity and assessment completeness.
@@ -118,9 +119,9 @@ The broader regression suite also checks the ACE statin-intensity and treatment 
 - `tests/regression.test.mjs:464-508`: FH referral/genetic-result caveats and FH target boundary tests.
 - `tests/regression.test.mjs:1093-1153`: FH pathway disclosure and SG-FRS pause/return behaviour.
 
-**Boundary discrepancy FH-DLCN-001 — 8.5 mmol/L LDL-C:** the EAS guideline handbook and some peer-reviewed reproductions state **≥8.5 mmol/L** for 8 points, matching the implementation and the existing 8.50 test vector. The Oxford Academic Table 1 reproduction renders the band as **>8.5 mmol/L**. ACE and MOH Singapore materials reviewed for this audit do not publish the detailed DLCN LDL band. The implementation currently assigns 8 points at exactly 8.50 mmol/L. This is a source-level boundary discrepancy requiring confirmation by an independent lipid specialist before the threshold is treated as definitively settled; do not silently change it based on one reproduction.
+**Resolved boundary FH-DLCN-001 — 8.5 mmol/L LDL-C:** AMS CPG Management of Lipids 2023 Table 22 explicitly specifies LDL-C ≥8.5 mmol/L for 8 points. The implementation uses `untreated >= 8.5`, and `tests/dlcn.test.mjs` includes the exact 8.50 mmol/L boundary vector; this is consistent with the Singapore specialist guideline. The older Oxford reproduction's `>8.5` wording is retained as a historical source variant and does not override the local AMS threshold.
 
-**Assessment:** the scoring arithmetic, one-highest-score-per-domain UI and clinical interpretation caveats are mapped. The point table is not a Singapore-authored table, and the exact 8.5 mmol/L inclusivity remains an open clinical-source adjudication. A DLCN category is an assessment aid, not a clinician diagnosis.
+**Assessment:** the scoring arithmetic, one-highest-score-per-domain UI and clinical interpretation caveats are mapped. The exact 8.5 mmol/L boundary is resolved against the Singapore AMS CPG; this does not constitute independent clinician sign-off or a diagnosis. A DLCN category remains an assessment aid, not a clinician diagnosis.
 
 ### CLN-GAC-001 — MOH GAC referral threshold versus clinical FH diagnosis and subsidy eligibility
 
