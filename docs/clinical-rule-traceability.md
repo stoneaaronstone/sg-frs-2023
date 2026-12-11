@@ -2,11 +2,11 @@
 
 **Application release baseline:** v2.0.0 (published 9 December 2026; tag `v2.0.0`)
 
-**Document version:** 2.0.0  
+**Document version:** 2.0.1  
 **Document owner:** Project maintainer  
 **Audit date:** 11 December 2026  
 **Published release:** v2.0.0 (9 December 2026; tag `v2.0.0`)  
-**Audit status:** The pre-release re-audit began on 11 December 2026. Code-level findings are addressed in PR #194 on `fix/pre-release-v2.0.1-audit`; the 360-test Node.js suite and Chromium / responsive / mobile / WCAG jobs passed on final documentation-updated head `e74b1c3a9fdc8a70e1db6e80c94f55f2a5d4a0c2`. Final diff and beta-to-main integration review remain pending. This mapping is not independent clinician sign-off or clinical validation.
+**Audit status:** Partial re-audit of the v2.0.1 candidate at beta head `6af20c0f1d9246684d196508ffa141541b1ed899`. The SG-FRS exact-age mapping, synchronisation behaviour, male/female point allocations, ethnicity-specific risk tables, inclusive female TC boundary and copied-summary data path were rechecked against current source and regression tests. The DLCN LDL-C ≥8.5 mmol/L boundary was resolved against AMS CPG Management of Lipids 2023 Table 22. The remaining traceability rows are carried forward from the historical audit baseline and have not yet all been reverified line-by-line against this beta head. This document is not independent clinician/pharmacist sign-off or clinical validation.
 
 ## 1. Evidence and status conventions
 
@@ -17,7 +17,7 @@ This matrix distinguishes four separate claims:
 - **Test mapped:** the named automated test and its assertions were inspected. A test is not an independent clinical gold standard unless its expected result has itself been independently verified.
 - **Independent clinical review:** not performed unless an identified reviewer and review record are explicitly recorded.
 
-Line numbers below refer to the repository state at audit baseline `047810cbbdfe178ff594cfb3f232b7b9e966b09d` (PR #107 merge commit). Line numbers must be refreshed when the relevant source changes.
+Unless a section explicitly says it was rechecked against the current beta head, its source line numbers refer to historical audit baseline `047810cbbdfe178ff594cfb3f232b7b9e966b09d` (PR #107 merge commit) and must not be treated as current line references. The age-mapping section below has been rechecked against beta head `6af20c0f1d9246684d196508ffa141541b1ed899`; the other sections remain pending re-audit.
 
 ## 2. Audited traceability
 
@@ -40,22 +40,24 @@ Line numbers below refer to the repository state at audit baseline `047810cbbdfe
 - `index.html:335-338`: UI TC options and helper text; top band is inclusive at ≥7.3 mmol/L for both sexes.
 
 **Verification**
-- `tests/regression.test.mjs:429-451`: “SG-FRS age-band helper is exposed by the existing calculator module”; includes lower/upper age and non-integer rejection checks.
-- `tests/regression.test.mjs:783-846`: “exact patient age maps to the correct SG-FRS age band” and “exact-age changes sync SG-FRS band, but unrelated renders preserve manual band selection”.
-- `tests/regression.test.mjs:847-976`: “SG-FRS score tables cover every encoded input combination and ethnicity”, “SG-FRS assessment helper returns the correct risk for every encoded patient-input combination”, “SG-FRS-2023 point allocations and ethnicity-specific risk tables match the official ACE score sheets”, and monotonic risk-table check.
-- `tests/regression.test.mjs:916-975` compares all encoded point arrays and risk rows against a separately written expected fixture. The fixture is a regression oracle, not an independently maintained source file.
+- `tests/regression.test.mjs:567` confirms the age-band helper is exposed by the calculator module.
+- `tests/regression.test.mjs:928-992` covers exact-age band boundaries, exact age as authoritative, stale/manual selection resistance, out-of-range ages and manual selection when exact age is blank.
+- `tests/regression.test.mjs:995-1125` covers encoded score combinations, expected risks, point allocations, ethnicity-specific risk tables and monotonicity.
+- The expected score fixture is a regression oracle, not an independently maintained source file.
 
-**Assessment:** Source tables, implementation arrays and regression assertions are mapped. The inclusive ≥7.3 mmol/L UI band is consistent with the rendered official score-sheet tables. The full encoded tables are compared by regression tests; no separate independent recalculation or clinician sign-off is recorded.
+**Assessment (rechecked on beta head `6af20c0`):** The current male and female point arrays and ethnicity-specific risk tables in `src/sg-frs-calculator.js` match the official score sheets. The female Table A3 page image was inspected directly: its upper TC band is inclusive **≥7.3 mmol/L**; machine-extracted PDF text can misread the glyph as `>`, so OCR text alone is not an adequate basis for changing this boundary. The app's shared TC selector explicitly labels the band `≥7.3 mmol/L` for both sexes, and the female top-row point values are `[13, 10, 7, 4, 2]`, matching the rendered source. Current regression tests at `tests/regression.test.mjs:995-1125` cover the encoded combinations, expected risk outputs and source-sheet table fixtures. No independent external recalculation or clinician sign-off is recorded.
 
 ### CLN-SGFRS-002 — Supported age range and exact age-band mapping
 
 **Primary source:** SG-FRS-2023 Tables A1 and A3, PDF pages 2 and 4. Age bands run from 20–34 through 75–79.
 
-**Implementation:** `src/sg-frs-calculator.js:102-107` (`getSgFrsAgeBandIndex`); `index.html` age input and age-band synchronisation orchestration.
+**Implementation (rechecked on beta `6af20c0`):** `src/sg-frs-calculator.js:102-107` (`getSgFrsAgeBandIndex`); `src/ui-treatment-panel.js:614-632` (`syncSgFrsAgeBandFromCurrentAge`); `src/app-controller.js:722-730` and `:846-853` (exact-age and manual-selector event handling). The exact age is authoritative, the selector is disabled while exact age is present, invalid/out-of-range SG-FRS ages clear the score band, and clearing exact age restores manual selection.
 
-**Verification:** `tests/regression.test.mjs:429-451` and `:783-846`. The helper rejects ages below 20, above 79 and non-integer ages; exact-age transitions are checked against band selection.
+**Copied-summary path:** `src/app-controller.js:391-393` records `currentAge` from `sharedCurrentAge` and `ageBand` from the synchronised `ageSelect`; `src/clinical-summary.js:24` prints that `ageBand`. The summary therefore reflects the same selected band used by the score state. The sync behaviour and summary builder have separate regression coverage, but no dedicated end-to-end test currently asserts that an exact-age edit is reflected in the copied summary.
 
-**Assessment:** Mapping and boundary tests are identified. A manual review of every UI entry/keyboard path is outside this automated evidence.
+**Verification (rechecked on beta):** `tests/regression.test.mjs:928-992`. The helper rejects ages below 20, above 79 and non-integer ages; exact-age transitions and manual-selection restoration are tested.
+
+**Assessment:** The exact-age mapping and synchronisation path are consistent with the official 20–34 to 75–79 bands. The copied-summary data path is consistent by source inspection; an end-to-end copied-summary integration test remains a useful non-blocking test improvement. Manual review of every UI entry/keyboard path remains outside this automated evidence.
 
 ### CLN-SGFRS-003 — Endpoint and population applicability limitation
 
@@ -99,9 +101,10 @@ The broader regression suite also checks the ACE statin-intensity and treatment 
 
 **Singapore primary-source context:** ACE ACG, *Lipid management: focus on cardiovascular risk*, Recommendation 4 / clinical approach for ASCVD and/or FH (updated 4 August 2026), states that LDL-C >4.9 mmol/L suggests possible FH and that clinical diagnostic criteria such as DLCN or Simon Broome may be used (web page lines 148–156). MOH Circular No. 53/2025, paragraphs 13–14, states that FH diagnosis in a pathogenic-variant carrier is made in conjunction with suggestive clinical history, examination and/or abnormal non-genetic laboratory tests; DLCN may aid diagnosis, while clinical management and assessment remain the referring physician's responsibility.
 
-**Scoring reference:** the Singapore ACE/MOH sources refer to DLCN but do not reproduce the full scoring table. The implemented point table is therefore cross-checked against the published DLCN criteria, including the EAS *Familial Hypercholesterolaemia Studies Collaboration* guideline handbook, Box 14.2, and the Oxford Academic Table 1 reproducing the adult DLCN criteria:
-- [EAS guideline handbook, Box 14.2](https://eas-society.org/wp-content/uploads/2023/01/GUIDELINES-HANDBOOK_ing_Blank.pdf) — adult DLCN point values and categories.
-- [Oxford Academic, DLCN adult criteria, Table 1](https://academic.oup.com/view-large/6487994) — family, clinical, physical, untreated LDL-C and molecular-genetic domains; highest applicable score per group; possible 3–5, probable 6–8, definite >8.
+**Scoring reference:** the Academy of Medicine Singapore (AMS) *Clinical Practice Guidelines: Management of Lipids* (December 2023), Table 22, reproduces the adult DLCN score and is the preferred local source for the point thresholds. It specifies LDL-C **≥8.5 mmol/L** for 8 points. The EAS guideline handbook, Box 14.2, also uses ≥8.5 mmol/L. An older Oxford Academic reproduction of the original criteria renders this boundary as >8.5 mmol/L; this is recorded as a source-version discrepancy, not an unresolved local threshold, because the Singapore AMS guideline is explicit:
+- [AMS CPG Management of Lipids 2023, Table 22 (PDF page 47)](https://www.ams.edu.sg/view-pdf.aspx?file=media%5C7093_fi_79.pdf&ofile=AMS+CPG+Management+of+Lipids_+FINAL.pdf#page=47) — Singapore specialist guideline; LDL-C ≥8.5 mmol/L = 8 points.
+- [EAS guideline handbook, Box 14.2](https://eas-society.org/wp-content/uploads/2023/01/GUIDELINES-HANDBOOK_ing_Blank.pdf) — adult DLCN point values and categories; ≥8.5 mmol/L = 8 points.
+- [Oxford Academic, original adult DLCN criteria reproduction](https://academic.oup.com/view-large/6487994) — renders the top LDL-C band as >8.5 mmol/L; retained as a historical source variant.
 
 **Implementation**
 - `src/dlcn.js:6-36`: `calculateDLCNScore(input)`; untreated LDL-C points, sum of the five domains, category, input validity and assessment completeness.
@@ -116,9 +119,9 @@ The broader regression suite also checks the ACE statin-intensity and treatment 
 - `tests/regression.test.mjs:464-508`: FH referral/genetic-result caveats and FH target boundary tests.
 - `tests/regression.test.mjs:1093-1153`: FH pathway disclosure and SG-FRS pause/return behaviour.
 
-**Boundary discrepancy FH-DLCN-001 — 8.5 mmol/L LDL-C:** the EAS guideline handbook and some peer-reviewed reproductions state **≥8.5 mmol/L** for 8 points, matching the implementation and the existing 8.50 test vector. The Oxford Academic Table 1 reproduction renders the band as **>8.5 mmol/L**. ACE and MOH Singapore materials reviewed for this audit do not publish the detailed DLCN LDL band. The implementation currently assigns 8 points at exactly 8.50 mmol/L. This is a source-level boundary discrepancy requiring confirmation by an independent lipid specialist before the threshold is treated as definitively settled; do not silently change it based on one reproduction.
+**Resolved boundary FH-DLCN-001 — 8.5 mmol/L LDL-C:** AMS CPG Management of Lipids 2023 Table 22 explicitly specifies LDL-C ≥8.5 mmol/L for 8 points. The implementation uses `untreated >= 8.5`, and `tests/dlcn.test.mjs` includes the exact 8.50 mmol/L boundary vector; this is consistent with the Singapore specialist guideline. The older Oxford reproduction's `>8.5` wording is retained as a historical source variant and does not override the local AMS threshold.
 
-**Assessment:** the scoring arithmetic, one-highest-score-per-domain UI and clinical interpretation caveats are mapped. The point table is not a Singapore-authored table, and the exact 8.5 mmol/L inclusivity remains an open clinical-source adjudication. A DLCN category is an assessment aid, not a clinician diagnosis.
+**Assessment:** the scoring arithmetic, one-highest-score-per-domain UI and clinical interpretation caveats are mapped. The exact 8.5 mmol/L boundary is resolved against the Singapore AMS CPG; this does not constitute independent clinician sign-off or a diagnosis. A DLCN category remains an assessment aid, not a clinician diagnosis.
 
 ### CLN-GAC-001 — MOH GAC referral threshold versus clinical FH diagnosis and subsidy eligibility
 
@@ -387,7 +390,7 @@ The previously listed FH/DLCN, GAC, ASCVD/LDL-target, TG/fenofibrate, selected r
 
 ### CLN-THERAPY-001 — Non-statin escalation, treatment sequence and Singapore access
 
-**Primary clinical source:** ACE ACG, *Lipid management: focus on cardiovascular risk*, version 1.1 (amended 26 June 2025), Recommendation 4 and the non-statin medication section (current ACE web version accessed 8 December 2026). ACE recommends maximally tolerated statin therapy for ASCVD or FH, adding ezetimibe as needed. For selected ASCVD patients, consider a PCSK9 monoclonal antibody (alirocumab/evolocumab) or inclisiran when LDL-C remains ≥1.8 mmol/L despite adherence to maximally tolerated statin plus ezetimibe, especially after ACS, recurrent ASCVD, FH or polyvascular disease. For FH without ASCVD, consider these agents when LDL-C remains persistently ≥2.6 mmol/L. ACE states that PCSK9 monoclonal antibodies reduce major CV events when added to statin-based regimens, while the inclisiran cardiovascular-outcome trial was ongoing in the ACG. ACE describes ezetimibe 10 mg once daily as an oral option, generally lowering LDL-C by 15–20%; it notes relevant hepatic and fibrate-combination cautions.
+**Primary clinical source:** ACE ACG, *Lipid management: focus on cardiovascular risk*, current web version last updated 4 August 2026, Recommendation 4 and the non-statin medication section (accessed 11 December 2026). ACE recommends maximally tolerated statin therapy for ASCVD or FH, adding ezetimibe as needed. For selected ASCVD patients, consider a PCSK9 monoclonal antibody (alirocumab/evolocumab) or inclisiran when LDL-C remains ≥1.8 mmol/L despite adherence to maximally tolerated statin plus ezetimibe, especially after ACS, recurrent ASCVD, FH or polyvascular disease. For FH without ASCVD, consider these agents when LDL-C remains persistently ≥2.6 mmol/L. The ACG's evidence summary described the inclisiran cardiovascular-outcome trial as ongoing at the time of its last update. **Post-ACG evidence update:** on 23 November 2026, Novartis announced that ORION-4 met its primary cardiovascular-outcome endpoint in established ASCVD; full results are planned for H1 2027 and the topline announcement did not provide a hazard ratio, confidence interval or absolute risk reduction. This is a post-guideline manufacturer announcement, not yet a revised Singapore ACE/MOH recommendation. ACE describes ezetimibe 10 mg once daily as an oral option, generally lowering LDL-C by 15–20%; it notes relevant hepatic and fibrate-combination cautions.
 
 **Singapore access source:** MOH/ACE Technology Guidance, *PCSK9 inhibitors for treating hypercholesterolaemia*, updated 2 January 2024, together with the National Drug Formulary active-ingredient entries for evolocumab, alirocumab and inclisiran (accessed 8 December 2026). MOH MAF funding is specifically for evolocumab under narrower criteria than the ACE clinical-consideration pathway. The criteria include a minimum 12-week maximally tolerated lipid-lowering treatment period; defined ASCVD/additional-risk or FH subgroups; and additional HeFH/HoFH confirmation requirements. For non-FH/mixed dyslipidaemia with ASCVD and HeFH, the subsidised evolocumab regimen is 140 mg every 2 weeks. The current NDF states that MAF assistance does not apply to alirocumab or inclisiran for hypercholesterolaemia. Registration, institution formulary availability, MAF subsidy and individual clinical suitability are separate questions.
 
@@ -407,7 +410,7 @@ The previously listed FH/DLCN, GAC, ASCVD/LDL-target, TG/fenofibrate, selected r
 **Findings and disposition**
 1. **ACE pathway:** the implemented ASCVD/FH thresholds and oral-treatment sequence are broadly consistent with ACE Recommendation 4. The code uses inclusive thresholds (≥1.8 and ≥2.6 mmol/L), matching the detailed ACE ACG text.
 2. **Trial duration versus subsidy:** the app's ≥4-week adequate-trial convention is not the MOH MAF ≥12-week funding criterion. The current app does not claim that 4 weeks confers subsidy eligibility, but its escalation message does not explain this distinction. Clinicians must not infer MAF eligibility from the app's adequate-trial state.
-3. **Product/evidence distinction:** the app groups PCSK9 monoclonal antibodies and inclisiran in one specialist-consideration prompt. ACE notes the differing cardiovascular-outcome evidence status; the prompt does not surface that distinction. Product selection, evidence discussion and access require specialist review.
+3. **Product/evidence distinction:** the app groups PCSK9 monoclonal antibodies and inclisiran in one specialist-consideration prompt. The ACG last updated 4 August 2026, before the 23 November 2026 ORION-4 topline announcement. ORION-4 met its primary endpoint, but full results and quantitative effect estimates are pending publication in H1 2027. The app does not surface this post-ACG evidence update; the prompt remains a specialist-consideration flag, not a claim of equivalent evidence or a quantified benefit. Product selection, interpretation of the full results and access require specialist review. No threshold change is justified from the topline announcement alone.
 4. **HoFH limitation:** the app has a general clinician-confirmed FH state and a non-ASCVD FH threshold of ≥2.6 mmol/L; it does not identify HoFH or separately represent the MOH evolocumab HoFH criterion (>1.8 mmol/L after at least 12 weeks of maximally tolerated statin-lowering therapy, with genetic confirmation). This rare specialist-managed subgroup is therefore not reliably represented by the generic FH escalation state.
 5. **Statin intolerance:** the app appropriately treats ezetimibe monotherapy as a distinct state and routes persistent ASCVD/FH concerns to specialist review rather than treating the standard statin-plus-ezetimibe threshold as automatically met. The specialist pathway for complete statin intolerance and injectable therapy still needs independent clinician adjudication; no automated threshold is added.
 

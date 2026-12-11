@@ -1,15 +1,15 @@
 # Software verification and validation record
 
 **Record ID:** VER-RELEASE-2026-12-09  
-**Document version:** 1.1  
+**Document version:** 1.2  
 **Record owner:** Project maintainer  
-**Verification date:** 9 December 2026  
+**Verification date:** 11 December 2026  
 **Published release tag target:** `880354f99aa171fc5b37d13f3a0ba07173576306` (`v2.0.0`)  
 **PR #139 merge commit:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300`  
 **Current main head:** `f7c5dc56a1dc9c04149092faa42061af642135ba` (latest main commit; post-release maintenance)  
 **Candidate release:** v2.0.1 on PR #204 (`beta` → `main`); not yet promoted to main or published  
-**Current beta-head CI evidence:** beta head `5eef174466132bf068a69f16323da94d11e3c8ce` passed the Node.js regression suite, Chromium browser smoke, the existing-client service-worker upgrade test, responsive/mobile checks, WCAG 2.2 automated scan, CodeQL, PR-from-beta policy check and Cloudflare Pages preview deployment.  
-**PWA upgrade verification:** the dedicated Playwright test passed on beta head `5eef174466132bf068a69f16323da94d11e3c8ce` in the Chromium workflow. It seeds an existing v116-controlled client, updates the worker to v121, and asserts automatic controller takeover, old-cache retirement and page reload. The general browser smoke test blocks service workers and is not evidence for this scenario. This verifies the tested upgrade path, not every offline, network-failure or browser lifecycle condition.  
+**Current beta-head CI evidence:** beta head `6af20c0f1d9246684d196508ffa141541b1ed899` passed the Node.js regression suite, Chromium browser smoke, the existing-client service-worker upgrade test, responsive/mobile checks, WCAG 2.2 automated scan, CodeQL, PR-from-beta policy check and Cloudflare Pages preview deployment.  
+**PWA upgrade verification:** the dedicated Playwright test passed on beta head `6af20c0f1d9246684d196508ffa141541b1ed899` in the Chromium workflow. It seeds an existing v116-controlled client, updates the worker to v121, and asserts automatic controller takeover, old-cache retirement and page reload. The general browser smoke test blocks service workers and is not evidence for this scenario. PR #208 also moved the synthetic legacy-worker fixture out of production assets; the test server now serves it in memory. This verifies the tested upgrade path, not every offline, network-failure or browser lifecycle condition.  
 **Release status:** v2.0.0 published and deployed  
 **Record status:** release and post-release engineering verification recorded; clinical validation not established
 
