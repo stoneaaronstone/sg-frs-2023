@@ -763,7 +763,7 @@ test("ACE triglyceride decision boundaries are correct immediately below, at and
     tgInput: { value: "1.7" }, crclInput: { value: "" },
     tgSecondaryReviewed: { checked: true }, tgStartFibrate: { checked: false },
     tgFibrateChoice: { hidden: true }, tgPriorPancreatitis: { checked: false },
-    tgOnStatin: { checked: false },
+    tgOnStatin: { checked: false, disabled: false, dataset: {} },
     currentStatin: { value: "" }, treatmentMedication: { value: "" },
     tgDecisionOutput: { innerHTML: "", classList: { add(name) { this[name] = true; }, remove(name) { delete this[name]; } } }
   };
@@ -831,6 +831,8 @@ test("fenofibrate renal guidance respects CrCl 30 and 60 boundaries without a Cr
   // precautions without requiring the duplicate TG checkbox.
   elements.currentStatin.value = "atorvastatin";
   const withRecordedCurrentStatin = evaluate(60);
+  assert.equal(elements.tgOnStatin.checked, true, "current statin selection should auto-tick the TG statin checkbox");
+  assert.equal(elements.tgOnStatin.disabled, true, "auto-detected current statin status should not be manually contradicted");
   assert.match(withRecordedCurrentStatin, /signs and symptoms of myopathy/);
   assert.match(withRecordedCurrentStatin, /liver-function monitoring for the combination/);
   assert.match(withRecordedCurrentStatin, /If the statin is rosuvastatin, the ACE interaction table specifies a maximum rosuvastatin dose of 10 mg daily/);
@@ -838,6 +840,8 @@ test("fenofibrate renal guidance respects CrCl 30 and 60 boundaries without a Cr
   elements.currentStatin.value = "";
   elements.treatmentMedication.value = "rosuvastatin";
   const withRecordedProposedStatin = evaluate(60);
+  assert.equal(elements.tgOnStatin.checked, false, "a proposed statin must not be represented as an existing current statin");
+  assert.equal(elements.tgOnStatin.disabled, false);
   assert.match(withRecordedProposedStatin, /signs and symptoms of myopathy/);
   assert.match(withRecordedProposedStatin, /liver-function monitoring for the combination/);
 
