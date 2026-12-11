@@ -317,6 +317,10 @@
       bullets.push(`<strong>Risk enhancers (Box A):</strong> ${state.enhancers.join("; ")}.`);
     }
     if (ldlNote) bullets.push(ldlNote);
+    // Resolve/clear stale TG fibrate state before the statin interaction and
+    // dose controls consume it, then refresh TG wording against the final statin
+    // selections after those controls have applied their pathway constraints.
+    updateTriglycerideDecision();
     updateTreatmentControls(treatmentPill, pathway);
     updateLdlTreatmentDecision(ldl, targetMmol, pathway, dialysisDependent, treatmentPill);
     updatePrimaryMedicationActionHighlight(pathway);
