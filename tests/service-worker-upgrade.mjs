@@ -3,7 +3,7 @@ import { chromium } from "playwright";
 
 const BASE = "http://127.0.0.1:4173";
 const LEGACY_WORKER = `
-const CACHE_NAME = "sg-frs-2023-v120";
+const CACHE_NAME = "sg-frs-2023-v116";
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
@@ -28,7 +28,7 @@ page.on("pageerror", error => pageErrors.push(error.message));
 page.on("load", () => { pageLoads += 1; });
 
 try {
-  // Install a representative already-active v120 worker before opening the app.
+  // Install a representative already-active v116 worker before opening the app.
   await page.route("**/sw.js", route => route.fulfill({
     status: 200,
     contentType: "application/javascript",
@@ -40,8 +40,8 @@ try {
     await navigator.serviceWorker.ready;
   });
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
-  assert.ok((await page.evaluate(() => caches.keys())).includes("sg-frs-2023-v120"),
-    "fixture must establish the prior v120 cache");
+  assert.ok((await page.evaluate(() => caches.keys())).includes("sg-frs-2023-v116"),
+    "fixture must establish the prior v116 cache");
 
   // Open the actual app while it is controlled by the prior worker. Keep the
   // legacy script response in place until the page has registered its worker,
@@ -69,7 +69,7 @@ try {
     const keys = await caches.keys();
     return Boolean(controller) &&
       keys.includes("sg-frs-2023-v121") &&
-      !keys.includes("sg-frs-2023-v120");
+      !keys.includes("sg-frs-2023-v116");
   }, { timeout: 30000 });
 
   await page.waitForFunction(() => document.querySelector(".version-pill")?.textContent.trim() === "v2.0.1");
@@ -77,7 +77,7 @@ try {
   assert.ok(pageLoads > initialLoads,
     "an already-open client should automatically reload after the new worker takes control");
   assert.deepEqual(pageErrors, [], "the upgrade/reload must not produce uncaught page errors");
-  console.log("PASS: existing v120-controlled client upgraded to v121 and reloaded automatically.");
+  console.log("PASS: existing v116-controlled client upgraded to v121 and reloaded automatically.");
 } finally {
   await context.close();
   await browser.close();
