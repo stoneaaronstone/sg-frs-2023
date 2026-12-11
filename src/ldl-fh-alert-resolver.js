@@ -9,7 +9,7 @@
     const historicalValue = input.historicalValue;
     // Historical LDL-C is entered only when it is a documented untreated / pre-treatment baseline.
     const gacHistoricalVerified = input.gacHistoricalVerified === true;
-    const untreated = historicalValue !== null
+    const untreated = historicalValue !== null && historicalValue !== undefined
       ? historicalValue
       : (ldlTreatmentStatus === "untreated" && currentValue !== null ? currentValue : null);
     const currentValid = ldl !== null && Number.isFinite(ldl) && ldl >= 0.2 && ldl <= 20;
