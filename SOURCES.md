@@ -21,7 +21,7 @@ Do not silently blend conflicting thresholds. Preserve the distinction between g
 | Topic | Source |
 |---|---|
 | ACE lipid guidance | [ACE ACG: Lipids](https://www.ace-hta.gov.sg/healthcare-professionals/acg/lipids-title-test/) |
-| ACE supplementary materials | [ACE ACG: Lipids](https://www.ace-hta.gov.sg/healthcare-professionals/acg/lipids-title-test/) |
+| ACE supplementary materials (Supplement 1: registered lipid-lowering medicines, renal dosing and selected interactions) | [Lipid-lowering medications in Singapore (PDF)](https://isomer-user-content.by.gov.sg/68/17f7697c-001c-455c-9d78-bfb6b417edcd/lipids%20supplementary.pdf) |
 | Singapore specialist lipid guideline / DLCN scoring | [AMS CPG Management of Lipids 2023 (PDF, Table 22)](https://www.ams.edu.sg/view-pdf.aspx?file=media%5C7093_fi_79.pdf&ofile=AMS+CPG+Management+of+Lipids_+FINAL.pdf#page=47) |
 | SG-FRS-2023 score sheet | [Additional resource for CV risk assessment using SG-FRS-2023 (PDF)](https://isomer-user-content.by.gov.sg/68/3066782b-f70e-42ef-b950-7e53404631c2/additional-resource-for-CV-risk-assessment-using-SG-FRS-2023.pdf) |
 | MOH GAC referral criteria | [MOH Circular 53/2025: FH Genetic Testing Service and referral criteria (PDF)](https://isomer-user-content.by.gov.sg/7/89bcba50-139c-4741-88c3-abd6ed3ae8a5/MOH%20Cir%2057_2025%20Annexes%20Key%20Amendments%20to%20the%20Moratorium%20on%20Genetic%20Testing%20and%20Insurance.pdf#page=2) |
@@ -38,6 +38,7 @@ A minimum known DLCN score ≥3 triggers clinical assessment, not an automatic d
 
 - ACE Recommendation 2 advises individualising statin treatment in older adults; age >75 alone is not a contraindication, and evidence for intensive primary-prevention lipid lowering after 75 is limited.
 - ACE Supplement 1 Table 2 recommends specialist supervision and regular renal-function monitoring with rosuvastatin 40 mg/day; it also lists decompensated cirrhosis / acute liver failure as statin contraindications and advises investigating baseline CK >5× ULN before considering statin initiation.
+- Dialysis: ACE ACG states that benefits of initiating statins have not been demonstrated in dialysis-dependent patients. AMS CPG Management of Lipids 2023 Table 20 states that commencement of statin therapy is not recommended in dialysis patients without ASCVD, while statins already being taken at dialysis commencement in patients with ASCVD should be continued. The app suppresses proposed statin options in dialysis and individualises continuation / initiation review.
 - SG-FRS estimates 10-year coronary heart disease outcomes (non-fatal MI and coronary death), not total ASCVD or stroke.
 - The official SG-FRS total-cholesterol upper band is inclusive at **≥7.3 mmol/L** for both sexes.
 - The Singapore AMS CPG Management of Lipids 2023, Table 22, specifies the DLCN untreated LDL-C band **≥8.5 mmol/L = 8 points**; the app's exact 8.50 boundary is aligned with this local source.
