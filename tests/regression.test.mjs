@@ -207,6 +207,7 @@ const sgFrsApplicabilityResolverModule = readFileSync(path.join(root, "src/sg-fr
 const ldlFhAlertResolverModule = readFileSync(path.join(root, "src/ldl-fh-alert-resolver.js"), "utf8");
 const crclContextResolverModule = readFileSync(path.join(root, "src/crcl-context-resolver.js"), "utf8");
 const uiTreatmentPanelModule = readFileSync(path.join(root, "src/ui-treatment-panel.js"), "utf8");
+const appControllerModule = readFileSync(path.join(root, "src/app-controller.js"), "utf8");
 const progressiveDisclosureViewModelModule = readFileSync(path.join(root, "src/progressive-disclosure-view-model.js"), "utf8");
 const ldlWorkflowViewModelModule = readFileSync(path.join(root, "src/ldl-workflow-view-model.js"), "utf8");
 const currentStatinDoseOptionsModule = readFileSync(path.join(root, "src/current-statin-dose-options.js"), "utf8");
@@ -3443,6 +3444,9 @@ test("TG secondary-cause checklist documents ACE Recommendation 8 factors and re
 
 test("TG assessment reads the canonical state CrCl and flags fenofibrate contraindication below 30", () => {
   assert.match(html, /Statin co-administration is also detected automatically when a current or proposed statin is recorded/);
+  assert.match(uiTreatmentPanelModule, /tgStartFibrate[\s\S]*?\["fenofibrate"\]/);
+  assert.match(uiTreatmentPanelModule, /hadFibrateSelection[\s\S]*?updateTreatmentControls\(\)/);
+  assert.match(appControllerModule, /tgStartFibrate[\s\S]*?Fenofibrate \(selected in TG pathway\)/);
   assert.match(inlineScript, /const crcl = state\.crcl;\s*const crclBand = state\.crclBand;/);
   const tgStart = inlineScript.indexOf("function updateTriglycerideDecision()");
   const tgEnd = inlineScript.indexOf("\n  function ", tgStart + 10);
