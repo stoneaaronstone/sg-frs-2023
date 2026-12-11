@@ -768,42 +768,34 @@ Confirmed hepatic safety workflow and verification gaps; no demonstrated prescri
 
 ## CLN-TRANSITION-001 — cross-pathway transitions and stale clinical state
 
-**Current implementation inspected:**
-- `index.html:1505–1527`: SG-FRS applicability resolver receives current ASCVD/FH/DM/CKD/dialysis flags, FH assessment status and possible DLCN-derived FH.
-- `index.html:3020–3070`: parent ASCVD clearing resets ACS/other subtype; DM/CKD state is synchronised with FH risk assessment; dialysis transition delegates CKD ownership to `src/dialysis-ckd-state.js`.
-- `src/dialysis-ckd-state.js:5–27`: CKD is auto-selected by dialysis only when not independently selected and removed on dialysis exit only when the dialysis workflow owned the selection.
-- `index.html:3190–3225`: changes to DLCN-contributing fields invalidate a prior negative FH assessment.
-- `index.html:3290–3318` and `src/crcl-state-transitions.js`: demographic/calculator and dialysis changes invalidate stale applied CrCl.
-- `src/triglyceride-decision-router.js:5–34`: fibrate choice clears when TG is no longer high, secondary-cause review is not attested, or dialysis is selected.
-- `index.html:1775–1805`: canonical superseded-treatment cleanup clears proposed drug/dose, dose panel, rosuvastatin caution and selected-treatment summary.
-- `index.html:3310–3385`: Reset clears clinical inputs, pathway flags, TG/fibrate selections, current/proposed regimen, interactions, CrCl and calculator inputs.
-- `index.html:2736–2810`: copied summary is rebuilt during render and records selected statin/dose and current pathway outputs.
+**Current implementation inspected on beta `813bbd856d61359518ba3c3f59e67d3a0e64fa67`:**
+- `src/dialysis-ckd-state.js`: dialysis selection adds CKD only when CKD was not independently selected; clearing dialysis removes only the CKD state that dialysis itself added.
+- `src/fh-assessment-state.js` and `src/app-controller.js`: changes to DLCN-contributing inputs reopen a prior negative FH assessment.
+- `src/crcl-state-transitions.js` and `src/crcl-context-resolver.js`: demographic/calculator changes and dialysis transitions invalidate stale CrCl where required; dialysis suppresses non-dialysis CrCl contexts.
+- `src/triglyceride-decision-router.js`: the fibrate choice clears when TG is no longer high, secondary-cause review is not attested, or dialysis is selected.
+- `src/ui-treatment-panel.js:951–974`: `clearSupersededTreatmentProposal()` clears the proposed drug/dose, dose panel, rosuvastatin caution and selected-treatment summary while retaining the recorded current regimen.
+- `src/ui-treatment-panel.js:987–993`: lifestyle-led SG-FRS pathways call the proposal-clear helper before returning.
+- `src/app-controller.js` rebuilds the copied clinical summary from the current input and pathway state.
 
-**Confirmed gap:** In `updateLdlTreatmentDecision()`, the lifestyle-led branch for SG-FRS <5% or SG-FRS 5–<10% without a risk-benefit discussion returns after replacing the strategy text but does not call `clearSupersededTreatmentProposal()`. A proposed statin/dose selected in a previous higher-risk pathway can therefore remain visible and be copied into the clinical summary after the pathway changes. This is a stale proposal/traceability issue, not evidence the dose calculation is wrong or a prescription is generated.
+**Historical finding — resolved in current beta:** An earlier implementation allowed a proposed statin/dose selected in a higher-risk pathway to remain visible after the pathway changed to a lifestyle-led low-risk pathway. The current implementation clears only the superseded proposal and its derived summary/safety display; it preserves the recorded current statin, dose and ezetimibe regimen.
 
-**Verification inspected:**
-- `tests/regression.test.mjs:3110–3133`: TG checklist reset.
-- `3184–3200`: ASCVD subtype reset.
-- `4050–4064`, `4511–4529`: dialysis/CKD ownership and CrCl invalidation.
-- `4626–4677`: dialysis pathway stale-proposal cleanup.
-- `4708–4740`: proposal cleanup helper and tests for below-target, unassessed-trial and maximised-oral branches.
-- No behavioral test covers a selected higher-risk proposal transitioning into a lifestyle-led low-risk branch or checks copied-summary consistency for that transition.
+**Verification:**
+- `tests/regression.test.mjs:5048–5090`: behavioural regression verifies that SG-FRS <5% clears the stale proposed statin, dose, rosuvastatin caution and selected-treatment summary while preserving the current regimen. It also verifies cleanup when LDL-C is unavailable.
+- `tests/regression.test.mjs` includes dialysis/CKD ownership, FH negative-assessment invalidation, CrCl invalidation and TG fibrate-choice transition coverage.
 
-**Assessment and disposition:** A confirmed transition-state defect and regression-test gap. Reset, dialysis/CKD, FH invalidation, CrCl invalidation and TG fibrate-choice clearing have corresponding implementation safeguards; static inspection does not replace live end-to-end testing. Recommend focused remediation and a regression test that clears only superseded proposal state while preserving the recorded current regimen and patient history. No code, dose, threshold or treatment recommendation changed in this documentation audit. This is not clinical validation or sign-off.
-
+**Assessment and disposition:** The previously documented lifestyle-led stale-proposal defect is resolved in current beta with behavioural regression coverage. Other transition safeguards have corresponding pure-state and/or integration tests. These tests establish encoded software behaviour, not independent clinical validation or sign-off.
 
 ## CLN-SGFRS-001 — SG-FRS-2023 scoring and age-input traceability
 
 **Source:** Singapore ACE/MOH SG-FRS-2023 supplementary score sheets, Tables A1–A4, published December 2023: https://isomer-user-content.by.gov.sg/68/3066782b-f70e-42ef-b950-7e53404631c2/additional-resource-for-CV-risk-assessment-using-SG-FRS-2023.pdf (accessed 8 December 2026). The score is for 10-year CAD risk (non-fatal MI or coronary death), ages 20–79, and is not a total ASCVD or stroke score. The source excludes patients with established CVD, FH, DM or CKD from SG-FRS use.
 
-**Rule implementation:** `src/sg-frs-calculator.js` encodes the published sex-specific age, total cholesterol, HDL, smoking and treated/untreated systolic-BP points and ethnicity-specific risk tables. The age-stratum map and risk table endpoints are consistent with the source. `index.html:132–135` says exact current age drives the SG-FRS band; `index.html:1479–1489` performs this synchronisation when exact age changes.
+**Rule implementation:** `src/sg-frs-calculator.js` encodes the published sex-specific age, total cholesterol, HDL, smoking and treated/untreated systolic-BP points and ethnicity-specific risk tables. `src/ui-treatment-panel.js:618–632` makes an entered exact age authoritative by deriving and locking the age-band selector; manual selection is available only when exact age is blank. `src/app-controller.js` synchronises the band on exact-age input/change and guards the manual selector change handler against stale or programmatic overrides.
 
-**Verification:** `tests/regression.test.mjs:795–809` checks age-band boundaries; `855–889` exercises 8,000 encoded score-table combinations; `891–926` exercises 24,000 assessment combinations; `928–987` compares point allocations and ethnicity-specific risk rows against hard-coded official score-sheet references; and `989–1001` checks monotonic risk values. Enhancers are separately tested as not modifying the numerical score.
+**Verification:** `tests/regression.test.mjs:930–992` checks all age-band boundaries, invalid/out-of-range ages, exact-age changes, stale manual-selection override, out-of-range lockout and manual fallback when exact age is cleared. `tests/regression.test.mjs` also exercises 8,000 encoded score-table combinations, 24,000 assessment combinations, official point allocations and ethnicity-specific risk rows, and monotonic risk values. Enhancers are separately tested as not modifying the numerical score.
 
-**Confirmed traceability gap:** `index.html:3180–3183` accepts a manual age-band selection without checking it against a valid populated exact age. The existing test at `tests/regression.test.mjs:811–850` explicitly allows a manually selected band to differ from exact age. The score then uses the selected band while the copied summary records both the exact age and the selected band. This can yield a risk estimate inconsistent with the stated patient age. A manual band may be retained as a fallback only when exact age is absent; it should not silently override a valid exact age.
+**Historical finding — resolved in current beta:** An earlier implementation allowed the manual age-band selector to differ from a populated exact age, potentially producing a risk estimate inconsistent with the stated age. The current exact-age synchronisation and regression test prevent that override. The manual age band remains available only as a fallback when exact age is blank.
 
-**Assessment and disposition:** Published score-table implementation is concordant with the official score sheets and has substantial regression coverage. Record one confirmed exact-age/age-band input-integrity defect. Recommend enforcing the age-derived band whenever valid exact age is present, and revising the manual-override test to cover the mismatch case. The exhaustive helper test is combinatorial regression coverage, not independent model calibration or clinical validation. No code, score table, risk threshold or treatment recommendation changed in this documentation audit. This is not clinical validation or sign-off.
-
+**Assessment and disposition:** The published score-table implementation and exact-age input handling are concordant with the official score sheets and have substantial regression coverage. The exhaustive helper test is combinatorial regression coverage, not independent model calibration or clinical validation. This is not clinical validation or sign-off.
 
 ## CLN-INPUT-001 — lipid numeric input validation and summary traceability
 
