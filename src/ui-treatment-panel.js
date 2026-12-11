@@ -825,7 +825,7 @@
       if (fibrateChoice) fibrateChoice.hidden = true;
       // Refresh the statin interaction and dose controls immediately after a
       // stale fibrate selection is cleared by a TG/secondary-cause/dialysis change.
-      if (hadFibrateSelection) updateTreatmentControls();
+      if (hadFibrateSelection && typeof updateTreatmentControls === "function") updateTreatmentControls();
     } else if (fibrateChoice) {
       fibrateChoice.hidden = false;
     }
