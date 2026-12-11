@@ -763,6 +763,7 @@ test("ACE triglyceride decision boundaries are correct immediately below, at and
     tgSecondaryReviewed: { checked: true }, tgStartFibrate: { checked: false },
     tgFibrateChoice: { hidden: true }, tgPriorPancreatitis: { checked: false },
     tgOnStatin: { checked: false },
+    currentStatin: { value: "" }, treatmentMedication: { value: "" },
     tgDecisionOutput: { innerHTML: "", classList: { add(name) { this[name] = true; }, remove(name) { delete this[name]; } } }
   };
   const { functions } = loadFunctions(["updateTriglycerideDecision"], {
@@ -824,11 +825,26 @@ test("fenofibrate renal guidance respects CrCl 30 and 60 boundaries without a Cr
   assert.match(normalRenal, /Trolate 100 mg/);
   assert.match(normalRenal, /periodic monitoring of serum transaminases/);
   assert.match(normalRenal, /renal-function monitoring in patients at risk of renal impairment/);
+  // A statin already recorded in the LDL regimen must trigger TG interaction
+  // precautions without requiring the duplicate TG checkbox.
+  elements.currentStatin.value = "atorvastatin";
+  const withRecordedCurrentStatin = evaluate(60);
+  assert.match(withRecordedCurrentStatin, /signs and symptoms of myopathy/);
+  assert.match(withRecordedCurrentStatin, /liver-function monitoring for the combination/);
+  assert.match(withRecordedCurrentStatin, /If the statin is rosuvastatin, the ACE interaction table specifies a maximum rosuvastatin dose of 10 mg daily/);
+
+  elements.currentStatin.value = "";
+  elements.treatmentMedication.value = "rosuvastatin";
+  const withRecordedProposedStatin = evaluate(60);
+  assert.match(withRecordedProposedStatin, /signs and symptoms of myopathy/);
+  assert.match(withRecordedProposedStatin, /liver-function monitoring for the combination/);
+
+  elements.treatmentMedication.value = "";
   elements.tgOnStatin.checked = true;
-  const withStatin = evaluate(60);
-  assert.match(withStatin, /signs and symptoms of myopathy/);
-  assert.match(withStatin, /liver-function monitoring for the combination/);
-  assert.doesNotMatch(withStatin, /Monitor for signs and symptoms of myopathy;.*Monitor for signs and symptoms of myopathy/);
+  const withCheckboxFallback = evaluate(60);
+  assert.match(withCheckboxFallback, /signs and symptoms of myopathy/);
+  assert.match(withCheckboxFallback, /liver-function monitoring for the combination/);
+  assert.doesNotMatch(withCheckboxFallback, /Monitor for signs and symptoms of myopathy;.*Monitor for signs and symptoms of myopathy/);
   // The TG pathway must use state, not a potentially stale or edited DOM value.
   context.state.crcl = 29;
   context.state.crclBand = "lt30";
