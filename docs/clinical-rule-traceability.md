@@ -2,11 +2,11 @@
 
 **Application release baseline:** v2.0.0 (published 9 December 2026; tag `v2.0.0`)
 
-**Document version:** 2.0.0  
+**Document version:** 2.0.1  
 **Document owner:** Project maintainer  
 **Audit date:** 11 December 2026  
 **Published release:** v2.0.0 (9 December 2026; tag `v2.0.0`)  
-**Audit status:** The pre-release re-audit began on 11 December 2026. Code-level findings are addressed in PR #194 on `fix/pre-release-v2.0.1-audit`; the 360-test Node.js suite and Chromium / responsive / mobile / WCAG jobs passed on final documentation-updated head `e74b1c3a9fdc8a70e1db6e80c94f55f2a5d4a0c2`. Final diff and beta-to-main integration review remain pending. This mapping is not independent clinician sign-off or clinical validation.
+**Audit status:** Partial re-audit of the v2.0.1 candidate at beta head `6af20c0f1d9246684d196508ffa141541b1ed899`. The SG-FRS exact-age mapping, synchronisation behaviour and copied-summary data path were rechecked against current source and regression tests. The remaining traceability rows are carried forward from the historical audit baseline and have not yet all been reverified line-by-line against this beta head. This document is not independent clinician sign-off or clinical validation.
 
 ## 1. Evidence and status conventions
 
@@ -17,7 +17,7 @@ This matrix distinguishes four separate claims:
 - **Test mapped:** the named automated test and its assertions were inspected. A test is not an independent clinical gold standard unless its expected result has itself been independently verified.
 - **Independent clinical review:** not performed unless an identified reviewer and review record are explicitly recorded.
 
-Line numbers below refer to the repository state at audit baseline `047810cbbdfe178ff594cfb3f232b7b9e966b09d` (PR #107 merge commit). Line numbers must be refreshed when the relevant source changes.
+Unless a section explicitly says it was rechecked against the current beta head, its source line numbers refer to historical audit baseline `047810cbbdfe178ff594cfb3f232b7b9e966b09d` (PR #107 merge commit) and must not be treated as current line references. The age-mapping section below has been rechecked against beta head `6af20c0f1d9246684d196508ffa141541b1ed899`; the other sections remain pending re-audit.
 
 ## 2. Audited traceability
 
@@ -40,10 +40,10 @@ Line numbers below refer to the repository state at audit baseline `047810cbbdfe
 - `index.html:335-338`: UI TC options and helper text; top band is inclusive at ≥7.3 mmol/L for both sexes.
 
 **Verification**
-- `tests/regression.test.mjs:429-451`: “SG-FRS age-band helper is exposed by the existing calculator module”; includes lower/upper age and non-integer rejection checks.
-- `tests/regression.test.mjs:783-846`: “exact patient age maps to the correct SG-FRS age band” and “exact-age changes sync SG-FRS band, but unrelated renders preserve manual band selection”.
-- `tests/regression.test.mjs:847-976`: “SG-FRS score tables cover every encoded input combination and ethnicity”, “SG-FRS assessment helper returns the correct risk for every encoded patient-input combination”, “SG-FRS-2023 point allocations and ethnicity-specific risk tables match the official ACE score sheets”, and monotonic risk-table check.
-- `tests/regression.test.mjs:916-975` compares all encoded point arrays and risk rows against a separately written expected fixture. The fixture is a regression oracle, not an independently maintained source file.
+- `tests/regression.test.mjs:567` confirms the age-band helper is exposed by the calculator module.
+- `tests/regression.test.mjs:928-992` covers exact-age band boundaries, exact age as authoritative, stale/manual selection resistance, out-of-range ages and manual selection when exact age is blank.
+- `tests/regression.test.mjs:995-1125` covers encoded score combinations, expected risks, point allocations, ethnicity-specific risk tables and monotonicity.
+- The expected score fixture is a regression oracle, not an independently maintained source file.
 
 **Assessment:** Source tables, implementation arrays and regression assertions are mapped. The inclusive ≥7.3 mmol/L UI band is consistent with the rendered official score-sheet tables. The full encoded tables are compared by regression tests; no separate independent recalculation or clinician sign-off is recorded.
 
@@ -51,11 +51,13 @@ Line numbers below refer to the repository state at audit baseline `047810cbbdfe
 
 **Primary source:** SG-FRS-2023 Tables A1 and A3, PDF pages 2 and 4. Age bands run from 20–34 through 75–79.
 
-**Implementation:** `src/sg-frs-calculator.js:102-107` (`getSgFrsAgeBandIndex`); `index.html` age input and age-band synchronisation orchestration.
+**Implementation (rechecked on beta `6af20c0`):** `src/sg-frs-calculator.js:102-107` (`getSgFrsAgeBandIndex`); `src/ui-treatment-panel.js:614-632` (`syncSgFrsAgeBandFromCurrentAge`); `src/app-controller.js:722-730` and `:846-853` (exact-age and manual-selector event handling). The exact age is authoritative, the selector is disabled while exact age is present, invalid/out-of-range SG-FRS ages clear the score band, and clearing exact age restores manual selection.
 
-**Verification:** `tests/regression.test.mjs:429-451` and `:783-846`. The helper rejects ages below 20, above 79 and non-integer ages; exact-age transitions are checked against band selection.
+**Copied-summary path:** `src/app-controller.js:391-393` records `currentAge` from `sharedCurrentAge` and `ageBand` from the synchronised `ageSelect`; `src/clinical-summary.js:24` prints that `ageBand`. The summary therefore reflects the same selected band used by the score state. The sync behaviour and summary builder have separate regression coverage, but no dedicated end-to-end test currently asserts that an exact-age edit is reflected in the copied summary.
 
-**Assessment:** Mapping and boundary tests are identified. A manual review of every UI entry/keyboard path is outside this automated evidence.
+**Verification (rechecked on beta):** `tests/regression.test.mjs:928-992`. The helper rejects ages below 20, above 79 and non-integer ages; exact-age transitions and manual-selection restoration are tested.
+
+**Assessment:** The exact-age mapping and synchronisation path are consistent with the official 20–34 to 75–79 bands. The copied-summary data path is consistent by source inspection; an end-to-end copied-summary integration test remains a useful non-blocking test improvement. Manual review of every UI entry/keyboard path remains outside this automated evidence.
 
 ### CLN-SGFRS-003 — Endpoint and population applicability limitation
 
