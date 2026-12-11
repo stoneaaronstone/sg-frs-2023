@@ -5614,7 +5614,7 @@ test("responsive header keeps status with controls and preserves all existing he
 });
 
 
-test("numeric range errors defer while focused and commit on blur", () => {
+test("numeric range errors appear while typing and clear when corrected", () => {
   const ageValidation = inlineScript.slice(inlineScript.indexOf("function updateSharedAgeValidation"), inlineScript.indexOf("// Static source anchors retained", inlineScript.indexOf("function updateSharedAgeValidation")));
   assert.match(ageValidation, /const showError = invalid;/);
   assert.match(applicationScript, /sharedCurrentAge[\s\S]*?addEventListener\("input", \(\) => \{[\s\S]*?updateSharedAgeValidation\(\)/);
