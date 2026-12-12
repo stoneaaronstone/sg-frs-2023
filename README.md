@@ -6,7 +6,7 @@
 
 **Latest published release:** v2.0.0 (9 December 2026)  
 **Next release:** v2.0.1 (candidate; not yet published)  
-**Candidate branch:** `beta` — `0fb7f39166dc024954eedf12ae91512d452a843f`  
+**Candidate branch:** `beta`  
 **Service-worker cache:** v123
 
 A focused clinical reference and decision-support tool combining the 2023 Singapore-modified Framingham Risk Score (SG-FRS-2023) with selected ACE / MOH lipid-management pathways.
@@ -16,9 +16,9 @@ A focused clinical reference and decision-support tool combining the 2023 Singap
 - **Privacy notice:** https://stoneaaronstone.github.io/sg-frs-2023/privacy.html
 - **Feedback:** https://github.com/stoneaaronstone/sg-frs-2023/issues/new/choose
 
-## What's new in v2.0.1
+## All-new v2.0.1 — a clearer SG-FRS & ACE Lipid Guide experience
 
-*A clearer clinical workflow, more useful safety prompts and a smoother experience on smaller screens.*
+A more guided, more consistent and more mobile-friendly experience for primary-care lipid assessment. v2.0.1 refines how the existing SG-FRS and ACE-aligned workflows reveal relevant questions, interpret LDL-C history and communicate selected treatment-safety considerations—without changing the SG-FRS scoring formula.
 
 - **A more guided assessment:** FH, LDL-C, diabetes, CKD and triglyceride pathways have clearer prompts and more deliberate progressive disclosure, so relevant questions appear when they are needed.
 - **More reliable FH assessment inputs:** genetic testing status is distinguished as not assessed, negative or pathogenic/likely pathogenic. DLCN scoring now follows the current LDL-C treatment state, using historical untreated LDL-C only when the current result is treated.
@@ -59,7 +59,7 @@ Independently verify patient history, examination, laboratory data, comorbiditie
 
 Clinical inputs and derived results are processed in browser memory and are not intentionally transmitted to the maintainer. The application has no patient account or application database. The optional feedback form sends the category, title, free-text details and limited technical metadata to a public GitHub issue; it does not automatically attach calculator inputs or results.
 
-Submit synthetic examples only. Never include patient information, identifiable screenshots, credentials or confidential institutional material. The public feedback endpoint has request validation, origin checks, a honeypot and a 32 KB body limit. **It does not yet have rate limiting**, so automated abuse protection remains an outstanding deployment task. See [privacy and security](./docs/privacy-security.md).
+Submit synthetic examples only. Never include patient information, identifiable screenshots, credentials or confidential institutional material. The public feedback endpoint has request validation, origin checks, a honeypot and a 32 KB body limit. It also enforces a per-IP limit of five accepted submissions in a rolling 10-minute window through a Cloudflare Durable Object. Requests are rejected if the limiter is unavailable. This is an abuse-control measure, not comprehensive DDoS protection. See [privacy and security](./docs/privacy-security.md).
 
 ## Verification and governance
 
