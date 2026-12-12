@@ -172,15 +172,15 @@
           Number.isFinite(weight) && weight >= 20 && weight <= 250 &&
           Number.isFinite(scrRaw) && scrRaw >= minScr && scrRaw <= maxScr)) {
       if (errEl) { errEl.textContent = ""; errEl.classList.remove("show"); }
-      ["cgAge", "cgWeight", "cgScr", "cgSex", "sharedCurrentAge", "sexGroup"].forEach((id) => syncAriaInvalid(document.getElementById(id), false));
+      // The shared age field owns its own validation state; do not clear it just because CrCl inputs are incomplete.
+      ["cgAge", "cgWeight", "cgScr", "cgSex", "sexGroup"].forEach((id) => syncAriaInvalid(document.getElementById(id), false));
       lastCalculatedCrclBand = null;
       document.getElementById("cgCalcOutput").textContent = "Calculated CrCl: — (enter age, weight & SCr)";
       return null;
     }
 
     if (errEl) { errEl.textContent = ""; errEl.classList.remove("show"); }
-    // The shared age field owns its own validation state; do not clear it just because CrCl inputs are incomplete.
-      ["cgAge", "cgWeight", "cgScr", "cgSex", "sexGroup"].forEach((id) => syncAriaInvalid(document.getElementById(id), false));
+    ["cgAge", "cgWeight", "cgScr", "cgSex", "sharedCurrentAge", "sexGroup"].forEach((id) => syncAriaInvalid(document.getElementById(id), false));
     const calculation = CockcroftGaultCalculator.calculateCockcroftGault({
       age,
       sex,
