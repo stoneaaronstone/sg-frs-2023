@@ -773,6 +773,56 @@ async function exerciseSectionGuideDismissal() {
   }
 }
 
+async function exerciseClinicalGridIndependentExpansion() {
+  const page = await context.newPage();
+  try {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "load" });
+
+    const height = async (selector) => page.locator(selector).evaluate((el) =>
+      el.getBoundingClientRect().height
+    );
+    const assertHeightUnchanged = async (selector, before, label) => {
+      const after = await height(selector);
+      assert.ok(Math.abs(after - before) <= 1,
+        `${label} must not stretch when its neighbouring grid item expands (before=${before}, after=${after})`);
+    };
+
+    // Expanding the ASCVD subtype prompt must not stretch the adjacent FH option.
+    const fhOptionBefore = await height("#exclFh");
+    await page.locator("#exclAscvd").check();
+    await page.locator("#ascvdSubtypePrompt").waitFor({ state: "visible" });
+    await assertHeightUnchanged("#exclFh", fhOptionBefore, "Clinician-confirmed FH option");
+
+    // Expanding DM-specific assessment must not stretch the adjacent CKD option.
+    const ckdOptionBefore = await height("#exclCkd");
+    await page.locator("#exclDm").check();
+    await page.locator("#dmRiskAssessmentPanel").waitFor({ state: "visible" });
+    await assertHeightUnchanged("#exclCkd", ckdOptionBefore, "CKD option");
+
+    // The TG documentation disclosure must not stretch the adjacent review checkbox.
+    const tgPage = await context.newPage();
+    try {
+      await tgPage.setViewportSize({ width: 1280, height: 900 });
+      await tgPage.goto("http://127.0.0.1:4173/index.html", { waitUntil: "load" });
+      const reviewBefore = await tgPage.locator("#tgSecondaryReviewedLabel").evaluate((el) =>
+        el.getBoundingClientRect().height
+      );
+      await tgPage.locator(".tg-secondary-details > summary").click();
+      await tgPage.locator("#tgSecondaryCauseChecklist").waitFor({ state: "visible" });
+      const reviewAfter = await tgPage.locator("#tgSecondaryReviewedLabel").evaluate((el) =>
+        el.getBoundingClientRect().height
+      );
+      assert.ok(Math.abs(reviewAfter - reviewBefore) <= 1,
+        `TG review checkbox must not stretch when secondary-cause details expand (before=${reviewBefore}, after=${reviewAfter})`);
+    } finally {
+      await tgPage.close();
+    }
+  } finally {
+    await page.close();
+  }
+}
+
 async function exerciseResetAndReentry() {
   const page = await context.newPage();
   const pageErrors = [];
@@ -871,6 +921,7 @@ async function exerciseResetAndReentry() {
 }
 
 try {
+  await exerciseClinicalGridIndependentExpansion();
   await exerciseResetAndReentry();
   await exerciseSectionGuideDismissal();
   await exercisePage("/index.html", false);
