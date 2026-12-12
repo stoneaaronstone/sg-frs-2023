@@ -4,10 +4,10 @@
 
 **Document version:** 1.0  
 **Document owner:** Project maintainer  
-**Last reviewed:** 11 December 2026  
+**Last reviewed:** 12 December 2026  
 
 **Status:** preliminary qualitative register; not a completed ISO 14971 risk-management file or safety case  
-**Application release history:** v2.0.0 published; pre-release audit fixes are staged in PR #194 against `beta` and are not yet released  
+**Application release history:** v2.0.0 remains the published release. PR #194 pre-release fixes and PRs #218, #220–#224 are integrated into `beta` at `e7db1a116823ca6b49e6928b07e15d3cf9d6a734` (12 December 2026); v2.0.1 is not released. PR #225 is an open audit follow-up and is not yet integrated.  
 **Owner:** project maintainer; independent clinical safety reviewer not assigned
 
 ## 1. Purpose and scope
