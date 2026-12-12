@@ -29,6 +29,7 @@ The repository separates published release history, current implementation behav
 - [Verification and validation record](./validation.md) — exact maintenance commit, workflow evidence, test results and limitations.
 - [Modularisation boundary](./modularisation-plan.md) — completed extraction boundary and deferred work.
 - [Privacy and security](./privacy-security.md) — data flows and privacy/security boundaries.
+- [Cloudflare feedback rate limiter](../cloudflare/feedback-rate-limiter/README.md) — deployment and Pages binding setup for the feedback abuse control.
 - [Security policy](../SECURITY.md) — vulnerability reporting and response expectations.
 
 ## Clinical governance and safety

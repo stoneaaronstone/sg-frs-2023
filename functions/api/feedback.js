@@ -39,6 +39,42 @@ export async function onRequestOptions({ request }) {
   return new Response(null, { status: 204, headers });
 }
 
+async function checkFeedbackRateLimit(request, env) {
+  if (!env?.FEEDBACK_RATE_LIMITER) {
+    return { ok: false, status: 503 };
+  }
+
+  // Cloudflare supplies this header at the edge. Do not fall back to
+  // client-controlled X-Forwarded-For values.
+  const clientIp = request.headers.get("CF-Connecting-IP")?.trim();
+  if (!clientIp) return { ok: false, status: 503 };
+
+  // Use a one-way digest as the Durable Object name; do not persist raw IPs.
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(clientIp)
+  );
+  const key = Array.from(new Uint8Array(digest), byte =>
+    byte.toString(16).padStart(2, "0")
+  ).join("");
+
+  const id = env.FEEDBACK_RATE_LIMITER.idFromName(key);
+  const stub = env.FEEDBACK_RATE_LIMITER.get(id);
+  const response = await stub.fetch("https://feedback-rate-limit.internal/check", {
+    method: "POST"
+  });
+
+  if (response.status === 429) {
+    return {
+      ok: false,
+      status: 429,
+      retryAfter: response.headers.get("Retry-After") || "600"
+    };
+  }
+  if (!response.ok) return { ok: false, status: 503 };
+  return { ok: true };
+}
+
 async function readBodyWithinLimit(request) {
   const declaredLength = Number(request.headers.get("Content-Length"));
   if (Number.isFinite(declaredLength) && declaredLength > MAX_REQUEST_BYTES) {
@@ -135,6 +171,27 @@ export async function onRequestPost({ request, env }) {
   }
   if (!env?.GITHUB_ISSUE_TOKEN) {
     return reply({ ok: false, error: "Direct feedback is unavailable. Please use Open on GitHub instead." }, 503, cors);
+  }
+
+  let rateLimit;
+  try {
+    rateLimit = await checkFeedbackRateLimit(request, env);
+  } catch {
+    rateLimit = { ok: false, status: 503 };
+  }
+  if (!rateLimit.ok) {
+    if (rateLimit.status === 429) {
+      return reply(
+        { ok: false, error: "Too many feedback submissions. Please try again later." },
+        429,
+        { ...cors, "Retry-After": rateLimit.retryAfter }
+      );
+    }
+    return reply(
+      { ok: false, error: "Feedback is temporarily unavailable. Please use Open on GitHub instead." },
+      503,
+      cors
+    );
   }
 
   const metadata = [
