@@ -190,7 +190,7 @@ async function exercisePage(path, isPreview) {
       for (const [checkbox, group] of [["#exclAscvd", ".ascvd-option-group"], ["#exclDm", ".dm-option-group"]]) {
         await page.locator(checkbox).check();
         const layout = await page.locator(group).evaluate((item) => {
-          const sibling = item.parentElement.querySelector("#exclFh")?.closest(".chk-item");
+          const sibling = item.nextElementSibling;
           const itemRect = item.getBoundingClientRect();
           const siblingRect = sibling?.getBoundingClientRect();
           return {
