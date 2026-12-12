@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { FeedbackRateLimiter } from "../cloudflare/feedback-rate-limiter/src/index.js";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const workerSource = readFileSync(path.join(root, "cloudflare/feedback-rate-limiter/src/index.js"), "utf8");
+const { FeedbackRateLimiter } = await import("data:text/javascript;base64," + Buffer.from(workerSource).toString("base64"));
 
 function createStorage() {
   const values = new Map();
