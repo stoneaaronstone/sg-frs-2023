@@ -3,7 +3,6 @@
 ## v2.0.1 — release candidate (not published)
 
 **Status:** Candidate on `beta`; PR [#204](https://github.com/stoneaaronstone/sg-frs-2023/pull/204) remains open for review. No v2.0.1 tag, merge to `main` or public release has been made.  
-**Candidate commit:** `0fb7f39166dc024954eedf12ae91512d452a843f`  
 **Service-worker cache:** v123
 
 ### What's new
@@ -17,7 +16,7 @@ v2.0.1 focuses on making the existing clinical workflows clearer, more consisten
 - **More precise renal and triglyceride guidance:** fenofibrate wording distinguishes standard and formulation-specific low-dose products at CrCl 30–59; selected pitavastatin and fenofibrate renal pathways, severe-TG assessment and dialysis routing have been reviewed.
 - **Mobile and disclosure refinements:** the demographics guidance aligns consistently, mobile spacing in LDL-C and CrCl sections is tightened, and DM-specific guidance appears in context rather than at the end of the card.
 - **More dependable PWA updates:** the service-worker namespace is v123. The existing-client upgrade test checks the same `/sw.js` URL, controller takeover, retirement of prior caches and automatic reload.
-- **Feedback endpoint hardening:** JSON content type, a streaming 32 KB request-body limit and no-store response headers are enforced. The endpoint remains unauthenticated and does not yet have rate limiting; this remains a deployment security task.
+- **Feedback endpoint hardening:** JSON content type, a streaming 32 KB request-body limit, no-store response headers, origin checks and a honeypot are enforced. A Cloudflare Durable Object now limits each client IP to five accepted submissions in a rolling 10-minute window; the endpoint fails closed if the limiter is unavailable.
 
 ### Verification
 
@@ -28,7 +27,7 @@ These are software verification results, not independent clinical validation, cl
 ### Outstanding release limitations
 
 - No independent clinician or pharmacist sign-off has been obtained.
-- The public feedback endpoint has no rate limit; configure and verify abuse protection before relying on it at public scale.
+- The feedback endpoint remains unauthenticated and its rate limit is not comprehensive DDoS protection; shared public IPs share the same allowance and distributed requests can use multiple IPs.
 - The selected interaction checker is not a comprehensive medication review.
 - Several clinical contexts remain prompts rather than structured assessments; see the candidate notes and risk register.
 - The candidate must not be merged, tagged or published until the clinical, security/privacy and release-governance gates are explicitly accepted.
