@@ -82,7 +82,7 @@ test("rejects methods other than POST", async () => {
 
 test("alarm removes the expired per-IP counter", async () => {
   const storage = createStorage();
-  storage.values.set("submission-timestamps", [Date.now() - 1_000]);
+  storage.values.set("submission-timestamps", [Date.now() - 11 * 60 * 1000]);
   const limiter = new FeedbackRateLimiter({ storage });
   await limiter.alarm();
   assert.equal(storage.values.size, 0);
