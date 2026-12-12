@@ -789,6 +789,7 @@ async function exerciseResetAndReentry() {
     await page.locator("#previousUntreatedLdlPanel").waitFor({ state: "visible" });
     await page.locator("#fhUntreatedLdl").fill("5.5");
     await page.locator("#fhHistoricalGacVerified").check();
+    await page.locator("#exclDm").check();
     await page.locator("#dmRiskAssessment").selectOption("present");
     await page.locator("#tgInput").fill("5.2");
     await page.locator("#tgSecondaryReviewed").check();
