@@ -43,6 +43,28 @@ try {
   });
   await page.evaluate(() => document.fonts?.ready);
 
+  // Verify that the same open page switches its tablet layout when orientation changes.
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const landscapeLayout = await page.evaluate(() => ({
+    portrait: matchMedia("(orientation: portrait)").matches,
+    mainWidth: document.querySelector("main").getBoundingClientRect().width
+  }));
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const portraitLayout = await page.evaluate(() => ({
+    portrait: matchMedia("(orientation: portrait)").matches,
+    mainWidth: document.querySelector("main").getBoundingClientRect().width
+  }));
+  assert.equal(landscapeLayout.portrait, false, "tablet landscape viewport must be detected after rotation");
+  assert.equal(portraitLayout.portrait, true, "the same page must detect tablet portrait after rotation");
+  assert.ok(portraitLayout.mainWidth < landscapeLayout.mainWidth,
+    "tablet portrait content must become narrower than landscape without reloading");
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const returnedLandscape = await page.evaluate(() => matchMedia("(orientation: landscape)").matches);
+  assert.equal(returnedLandscape, true, "rotating back to landscape must restore landscape media rules");
+
   for (const item of cases) {
     await page.setViewportSize({ width: item.width, height: item.height });
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
