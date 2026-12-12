@@ -5113,7 +5113,7 @@ test("BP range and treatment-status labels share unbold secondary typography", (
   assert.match(stylesheet, /\.bp-control-label\s*\{[^}]*font-weight:\s*(?:600|650)/);
 });
 test("screening disclosures use independent flex rows so expanded items do not stretch adjacent options", () => {
-  assert.match(html, /<div class="screening-grid">[\\s\\S]*?<div class="ascvd-option-group">/);
+  assert.match(html, /<div class="screening-grid">[\s\S]*?<div class="ascvd-option-group">/);
   assert.match(stylesheet, /\.screening-grid\s*\{[^}]*display:\s*flex;[^}]*flex-wrap:\s*wrap;[^}]*align-items:\s*flex-start/s);
   assert.match(stylesheet, /\.screening-grid > \*\s*\{[^}]*flex:\s*0 0 calc\(50% - 5px\)/);
   assert.match(stylesheet, /\.screening-card \.ascvd-option-group\.is-expanded, \.screening-card \.dm-option-group\.is-expanded\s*\{[^}]*flex-basis:\s*100%/);
