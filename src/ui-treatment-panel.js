@@ -910,7 +910,7 @@
       return;
     }
     if (tgDecision.stage === "crcl-30to59") {
-      result += "<br><br><strong>Renal impairment (CrCl 30–59 mL/min):</strong> ACE Supplement 1 advises starting with a 100 mg standard capsule if available. If a low-dose formulation is not available, fenofibrate is not recommended. Do not substitute a 145 mg nanoparticle tablet or 160 mg micronised formulation without checking its specific Singapore product information.";
+      result += "<br><br><strong>Renal impairment (CrCl 30–59 mL/min):</strong> ACE Supplement 1 advises starting with a 100 mg standard capsule if available. The Singapore product inserts for EP-Feno 145 mg and Lipanthyl Penta 145 mg state that these products are not recommended in CrCl 30–59 mL/min if a low-dose formulation (100 mg standard or 67 mg micronised capsule) is unavailable. Check the exact product insert for other formulations; do not assume the same restriction or dose applies across products.";
     } else {
       result += "<br><br><strong>CrCl ≥60 mL/min — standard capsule option:</strong> Fenofibrate 100 mg capsule (e.g. Trolate / Trolip) is a commonly available Singapore formulation. For Trolate 100 mg, the Singapore product information lists an initial dose of 100 mg three times daily with meals or 300 mg/day as a single dose. Follow the exact brand product information and institutional formulary; other 100 mg products may have different instructions. ACE Supplement 1 also lists 145 mg nanoparticle tablet once daily or micronised 160 mg tablet once daily with food. These formulations are not dose-equivalent.";
     }

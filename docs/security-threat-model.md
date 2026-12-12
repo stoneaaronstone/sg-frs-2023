@@ -1,7 +1,7 @@
 # Application security threat model
 
 **Application release baseline:** v2.0.0 (published 9 December 2026; tag `v2.0.0`)  
-**Current main maintenance baseline:** `8de297df7e5f595cc6672c4555866233310a2c62`
+**Current main maintenance baseline:** `f7c5dc56a1dc9c04149092faa42061af642135ba`
 
 **Document version:** 1.0  
 **Document owner:** Project maintainer  
