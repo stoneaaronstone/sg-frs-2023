@@ -3,7 +3,7 @@
 **Status:** Candidate — not published.
 
 **Application version:** v2.0.1  
-**Service-worker cache:** v122 (PR #225 merged into beta; 364/364 Node tests, Chromium DLCN/age/mobile/upgrade/axe checks and Cloudflare preview passed on code-bearing PR #225 head `ffc4d4b8c8bfdb1e3d96fdc3f0a1ea254a0e7ae5`; current beta-head regression/Chromium checks also passed on `bcd550c945b9936fb44249a9ea2c7091ecf3ea0c`)  
+**Service-worker cache:** v122. PR #225 introduced the production namespace migration; PR #228 strengthened the existing-client upgrade test to update the same `/sw.js` URL from v121 to v122. Merged beta head: `93f07448c7b06ca81cb48262d0c1f33ef3a2f695`. Exact merged beta head `93f07448c7b06ca81cb48262d0c1f33ef3a2f695` passed all promotion automation on 12 December 2026: Node.js regression suite **364/364** (run 48935682767); Chromium browser workflow (responsive header 17 viewport/zoom cases, mobile layout, browser smoke, same-URL existing-client v121→v122 service-worker upgrade and axe WCAG 2.2 scan; run 48935682767); CodeQL Actions and JavaScript/TypeScript (run 48935614589); same-repository beta-source policy (run 48935617430); and Cloudflare Pages deployment (check 150508239260).
 **Release status:** PR review candidate only. No tag, merge to main, production deployment or public release has occurred.
 
 ## Summary
@@ -29,7 +29,7 @@ MOH Circular 53/2025 sets GAC index-referral eligibility for SC/PR patients at L
 
 ## Verification
 
-Earlier PR #194 code-head verification passed on `e74b1c3a9fdc8a70e1db6e80c94f55f2a5d4a0c2` (workflow run 48671432135; 360/360 Node.js tests, Chromium, responsive/mobile and WCAG 2.2 automated checks). The integrated beta candidate at `e7db1a116823ca6b49e6928b07e15d3cf9d6a734` subsequently passed 362/362 Node.js tests and Chromium smoke, including responsive/mobile, existing-client v116-to-v121 service-worker upgrade and WCAG 2.2 automated scan (run [48917828538](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48917828538)); CodeQL (run [48915863763](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48915863763)), beta-source policy (run [48915868003](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48915868003)) and Cloudflare Pages preview deployment (check [150449239467](https://github.com/stoneaaronstone/sg-frs-2023/runs/150449239467)) also passed. PR #225 was merged into beta and increments the cache namespace to v122. PR #226 subsequently merged documentation-only traceability corrections. The current beta-head 364/364 Node and Chromium workflow passed on `bcd550c945b9936fb44249a9ea2c7091ecf3ea0c` (run 48928815539), and the beta-source policy passed (run 48928815573). CodeQL passed on the preceding code-bearing head `fddaeb6bc75ae12c0e2c50515c7c3e2a3b3efc8c` (run 48926803048); PR #226 changed documentation only. Automated verification establishes tested software behaviour, not clinical validity or WCAG conformance.
+Earlier PR #194 and beta baseline results are historical and apply only to their stated commits. PR #225 merged the production v121→v122 cache namespace migration. PR #226 and PR #227 reconciled clinical traceability and candidate/release records. PR #228 corrected the service-worker upgrade test to use the same production `/sw.js` URL for the synthetic v121 and real v122 workers; it merged into beta at `93f07448c7b06ca81cb48262d0c1f33ef3a2f695`. Exact merged beta head `93f07448c7b06ca81cb48262d0c1f33ef3a2f695` passed all promotion automation on 12 December 2026: Node.js regression suite **364/364** (run 48935682767); Chromium browser workflow (responsive header 17 viewport/zoom cases, mobile layout, browser smoke, same-URL existing-client v121→v122 service-worker upgrade and axe WCAG 2.2 scan; run 48935682767); CodeQL Actions and JavaScript/TypeScript (run 48935614589); same-repository beta-source policy (run 48935617430); and Cloudflare Pages deployment (check 150508239260). Automated verification establishes tested software behaviour, not clinical validity or WCAG conformance.
 
 ## Known limitations
 
@@ -43,3 +43,6 @@ Earlier PR #194 code-head verification passed on `e74b1c3a9fdc8a70e1db6e80c94f55
 ## Publication gate
 
 Do not merge this candidate to main, create the v2.0.1 tag or deploy the release until the release PR has been reviewed and explicitly approved.
+
+
+The v2.0.1 candidate remains unpublished. PR #204 is open for review only; do not merge, tag or deploy until the complete clinical traceability, privacy/security and release-governance gates are satisfied and explicitly approved.

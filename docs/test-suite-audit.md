@@ -13,8 +13,8 @@ At the audit baseline:
 
 - `tests/regression.test.mjs`: 5,679 lines and 297 named tests.
 - That file contains 967 `assert.match` and 157 `assert.doesNotMatch` calls (1,124 regex/source-pattern assertions). These are not runtime interaction tests.
-- The complete Node workflow passed **362/362 tests** on the current beta head, with zero failures, skips or todos.
-- The Chromium workflow passed the responsive header suite, mobile layout suite, browser smoke suite, existing-client service-worker upgrade test and axe-core accessibility scan.
+- Historical baseline: the complete Node workflow passed 362/362 tests on beta head `e7db1a116823ca6b49e6928b07e15d3cf9d6a734`; this is not the current beta-head test count or verification.
+- PR #225 passed 364/364 Node tests and Chromium checks on its code-bearing feature head. PR #228's feature-branch checks also passed; the exact merged beta head now has a complete passing promotion run (see the post-audit section).
 - The browser smoke suite covers representative initial, validation, FH/DLCN, DM, ASCVD/CKD/dialysis, Box A enhancer, TG/CrCl, rosuvastatin/CrCl and guidance-disclosure workflows.
 - The audit found no remaining assertions for the two obsolete requirements called out in issue #218: deferred age validation expressed as `invalid && force`, or a reserved `min-height: 2.2em` validation row. The current validation contract correctly expects inactive errors to occupy zero layout height.
 
@@ -113,4 +113,9 @@ The later beta-to-main PR #204 must run against the final merged beta commit; ne
 
 ## Post-audit update — PR #225 and current beta head
 
-The original issue #218 audit baseline above is historical (`e7db1a116823ca6b49e6928b07e15d3cf9d6a734`) and its 362-test count is not the current suite count. PR #225 added the DLCN treated→untreated source-transition and shared-age `aria-invalid` browser regression coverage, plus the v116/v121→v122 existing-client cache-upgrade verification. The current beta head `bcd550c945b9936fb44249a9ea2c7091ecf3ea0c` passed 364/364 Node tests and the Chromium workflow, including mobile layout, service-worker upgrade and axe checks (run 48928815539). PR #226 changed documentation only. These are engineering test results; they do not establish that the expected clinical outputs have independent clinical validation.
+The historical 362/362 and earlier 364/364 results above belong to their stated earlier commits. PR #228 merged into beta as `93f07448c7b06ca81cb48262d0c1f33ef3a2f695`. Exact merged beta head `93f07448c7b06ca81cb48262d0c1f33ef3a2f695` passed all promotion automation on 12 December 2026: Node.js regression suite **364/364** (run 48935682767); Chromium browser workflow (responsive header 17 viewport/zoom cases, mobile layout, browser smoke, same-URL existing-client v121→v122 service-worker upgrade and axe WCAG 2.2 scan; run 48935682767); CodeQL Actions and JavaScript/TypeScript (run 48935614589); same-repository beta-source policy (run 48935617430); and Cloudflare Pages deployment (check 150508239260). These are engineering test results and do not establish independent clinical validation.
+
+
+## PR #228 — same-URL existing-client service-worker update
+
+The previous upgrade test used a separate legacy worker URL and therefore did not exercise a real update to the existing production registration. PR #228 now serves the synthetic v121 worker at `/sw.js`, switches that same URL to the real v122 worker, and verifies same-URL controller takeover, retirement of the v116/v121 caches, automatic reload and the v2.0.1 version indicator. Exact merged beta head `93f07448c7b06ca81cb48262d0c1f33ef3a2f695` passed all promotion automation on 12 December 2026: Node.js regression suite **364/364** (run 48935682767); Chromium browser workflow (responsive header 17 viewport/zoom cases, mobile layout, browser smoke, same-URL existing-client v121→v122 service-worker upgrade and axe WCAG 2.2 scan; run 48935682767); CodeQL Actions and JavaScript/TypeScript (run 48935614589); same-repository beta-source policy (run 48935617430); and Cloudflare Pages deployment (check 150508239260).
