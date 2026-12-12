@@ -5670,4 +5670,7 @@ test("CSS cascade has one shared inactive-error rule and only documented priorit
     "dark segmented-control styling must have one base rule and one active-state rule");
   assert.match(stylesheet, /\.tg-section-heading \.section-guide\s*\{[^}]*width:\s*100%[^}]*\}/);
   assert.match(stylesheet, /section\.card > \.field-header > \.section-guide\s*\{[^}]*width:\s*max-content[^}]*\}/);
+  assert.match(html, /<div id="previousUntreatedLdlPanel" class="ldl-historical-fields" hidden>/);
+  assert.doesNotMatch(html, /id="previousUntreatedLdlPanel" class="fh-panel"/,
+    "historical LDL must not inherit the generic FH panel padding and border");
 });
