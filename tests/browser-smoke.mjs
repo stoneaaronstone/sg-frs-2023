@@ -249,6 +249,12 @@ async function exerciseMobileLdlCrclSpacing() {
       "blank historical LDL validation must not leave a gap before MOH GAC verification");
     assert.equal(await page.locator("#fhHistoricalGacVerified").isVisible(), true,
       "MOH GAC verification remains visible with the historical untreated LDL field");
+    const historicalPanelStyle = await page.locator("#previousUntreatedLdlPanel").evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { hasGenericPanelClass: el.classList.contains("fh-panel"), paddingBottom: parseFloat(style.paddingBottom), borderBottomWidth: parseFloat(style.borderBottomWidth) };
+    });
+    assert.deepEqual(historicalPanelStyle, { hasGenericPanelClass: false, paddingBottom: 0, borderBottomWidth: 0 },
+      "historical LDL is a compact field group, not a nested padded FH panel");
 
     // Reveal the contextual CrCl card for layout verification without changing clinical state.
     await page.locator("#crclCard").evaluate((card) => { card.hidden = false; });
