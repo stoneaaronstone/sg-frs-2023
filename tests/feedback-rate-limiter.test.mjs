@@ -28,7 +28,7 @@ function createStorage() {
   };
 }
 
-test("allows five submissions in a fixed ten-minute window and rejects the sixth", async () => {
+test("allows five submissions in a rolling ten-minute window and rejects the sixth", async () => {
   const originalNow = Date.now;
   let now = 1_800_000_000_000;
   Date.now = () => now;
