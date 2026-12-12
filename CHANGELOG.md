@@ -8,6 +8,7 @@ Pre-release audit fixes were developed through PR #194 and integrated into `beta
 
 - Distinguish FH genetic testing not assessed, tested negative (0 DLCN points), and pathogenic / likely pathogenic variant (+8 points); an untested result is no longer represented as a negative test.
 - Keep DLCN scoring aligned with the visible LDL treatment state: use the historical untreated baseline only when the current LDL-C is marked treated, and use the current LDL-C when marked untreated. Historical GAC eligibility remains independently assessed.
+- Preserve the shared age field's `aria-invalid` state when the Cockcroft–Gault subform is incomplete; age validation remains owned by the demographics field.
 - Add the ACE Supplement 1 specialist-supervision and regular renal-function-monitoring caution for rosuvastatin 40 mg/day, while retaining the separate Asian-patient dose caution.
 - Include FH additional-risk determinants and the selected statin / concomitant medicine / ACE Table 3 interaction review in the copied clinical summary.
 - Add explicit ACE reminders for patients older than 75, hepatic contraindications, baseline transaminases and investigation of baseline CK >5× ULN. These are reminders only; the app does not capture or validate the required clinical context.
