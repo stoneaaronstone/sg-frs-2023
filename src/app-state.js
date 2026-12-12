@@ -19,6 +19,42 @@
     new ResizeObserver(syncStickyHeaderOffset).observe(stickyHeader);
   }
 
+  function syncIpadChromeViewport() {
+    const ua = navigator.userAgent || "";
+    const isIpad = /iPad/.test(ua) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (!isIpad || !/CriOS/.test(ua)) return;
+
+    const viewportMeta = document.querySelector('meta[name="viewport"]');
+    if (!viewportMeta) return;
+
+    const orientationType = window.screen?.orientation?.type;
+    const orientationAngle = window.screen?.orientation?.angle;
+    const isLandscape = typeof orientationType === "string"
+      ? orientationType.startsWith("landscape")
+      : typeof orientationAngle === "number"
+        ? Math.abs(orientationAngle) === 90 || Math.abs(orientationAngle) === 270
+        : typeof window.orientation === "number"
+          ? Math.abs(window.orientation) === 90
+          : window.matchMedia("(orientation: landscape)").matches;
+
+    const landscapeWidth = Math.max(window.screen.width || 0, window.screen.height || 0);
+    const viewportWidth = document.documentElement.clientWidth;
+
+    if (isLandscape && landscapeWidth >= 768 && viewportWidth < landscapeWidth) {
+      viewportMeta.setAttribute("content", `width=${landscapeWidth}, initial-scale=1.0, maximum-scale=5.0`);
+    } else if (!isLandscape) {
+      viewportMeta.setAttribute("content", "width=device-width, initial-scale=1.0, maximum-scale=5.0");
+    }
+
+    syncStickyHeaderOffset();
+  }
+
+  window.addEventListener("orientationchange", () => {
+    window.setTimeout(syncIpadChromeViewport, 150);
+  }, { passive: true });
+  syncIpadChromeViewport();
+
   const APP_VERSION = "v2.0.1";
 
   (function initialiseThemeControl() {
