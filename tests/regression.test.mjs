@@ -873,7 +873,7 @@ test("unused FH/workflow locals and duplicate reset assignments are absent", () 
   assert.doesNotMatch(extractFunction("deriveDlcNTriggeredFH"), /nonLdlPts/);
   assert.doesNotMatch(extractFunction("updateLdlWorkflowDisclosure"), /hasPreviousLdl/);
   const reset = inlineScript.slice(inlineScript.indexOf('document.getElementById("resetBtn").addEventListener("click"'));
-  assert.equal((reset.match(/document\.getElementById\("dmAdditionalRisk"\)\.checked = false/g) || []).length, 0);
+  assert.equal((reset.match(/document\.getElementById\("dmRiskAssessment"\)\.value = "not-assessed"/g) || []).length, 1);
   assert.equal((reset.match(/document\.getElementById\("ckdDialysis"\)\.checked = false/g) || []).length, 0);
 });
 
@@ -1613,7 +1613,9 @@ test("dialysis status is treated as CKD for pathway routing and FH/DM risk asses
   assert.match(exclusionSource, /dialysisSelected: document\.getElementById\("ckdDialysis"\)\?\.checked/);
   assert.match(exclusionStatusResolverModule, /if \(ckdPathway\) activeExclusions\.push\("CKD"\)/);
   assert.match(renderSource, /else if \(pathway === "CKD"\)/);
-  assert.match(renderSource, /const dmComplicated = document\.getElementById\("dmAdditionalRisk"\)\.checked \|\| ckdPathway/);
+  assert.match(renderSource, /const dmRiskStatus = document\.getElementById\("dmRiskAssessment"\)\?\.value \|\| "not-assessed"/);
+  assert.match(renderSource, /const dmComplicated = dmRiskStatus === "present" \|\| ckdPathway/);
+  assert.match(renderSource, /const dmRiskUnassessed = dmRiskStatus === "not-assessed" && !ckdPathway/);
   assert.match(renderSource, /const hasAdditionalRisk = dmPresent \|\| ckdPresent \|\| fhSmoking === "yes"/);
   assert.match(renderSource, /const recommendationReady = pathwayResolution\.recommendationReady/);
   assert.match(renderSource, /if \(dialysisDependent\) \{[\s\S]*?treatmentPill = "Individualise \(dialysis\)"/);
@@ -3526,7 +3528,7 @@ test("shared current age has one input handler and one change handler", () => {
 test("ACS subtype has one change handler while DM and dialysis retain their own handlers", () => {
   assert.equal((inlineScript.match(/getElementById\("ascvdAcs"\)\.addEventListener\("change"/g) || []).length, 0);
   assert.match(inlineScript, /\["ascvdAcs", "ascvdOther"\]\.forEach/);
-  assert.match(inlineScript, /\["dmAdditionalRisk", "ckdDialysis"\]\.forEach/);
+  assert.match(inlineScript, /\["dmRiskAssessment", "ckdDialysis"\]\.forEach/);
 });
 
 test("ASCVD subtype reset is performed only by the shared reset list", () => {
