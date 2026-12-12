@@ -3099,7 +3099,7 @@ test("historical untreated LDL-C field is revealed only for a valid current LDL-
 
 test("treated LDL-C automatically exposes a documented pre-treatment field", () => {
   assert.doesNotMatch(html, /id="openUntreatedLdlBtn"/);
-  assert.match(html, /id="previousUntreatedLdlPanel" class="fh-panel" hidden/);
+  assert.match(html, /id="previousUntreatedLdlPanel" class="ldl-historical-fields" hidden/);
   assert.match(inlineScript, /previousLdlPanel\.hidden = view\.previousUntreatedLdlPanelHidden/);
   assert.ok(html.includes("Previous / historical untreated LDL-C"));
   assert.doesNotMatch(html, /id="fhHistoricalUntreated"/);
@@ -3323,7 +3323,7 @@ test("historical LDL-C field displays inline validation only for a non-empty inv
 });
 
 test("one historical untreated LDL-C input feeds both GAC eligibility and DLCN", () => {
-  assert.match(html, /id="previousUntreatedLdlPanel" class="fh-panel" hidden/);
+  assert.match(html, /id="previousUntreatedLdlPanel" class="ldl-historical-fields" hidden/);
   assert.match(html, /id="fhUntreatedLdl"/);
   assert.match(html, /id="fhHistoricalGacVerified"/);
   assert.doesNotMatch(html, /fhHistoricalGacLdl|fhHistoricalGacPanel/);
