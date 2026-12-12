@@ -13,7 +13,9 @@
     const untreatedCandidates = [];
     if (treatmentStatus === "untreated" && currentValid) untreatedCandidates.push(currentValue);
     if ((treatmentStatus === "treated" || treatmentStatus === "untreated") && historicalValid) untreatedCandidates.push(historicalValue);
-    const untreatedRaw = untreatedCandidates.length ? String(Math.max(...untreatedCandidates)) : "";
+    const untreatedRaw = treatmentStatus === "treated" && historicalRaw !== "" && !historicalValid
+      ? historicalRaw
+      : untreatedCandidates.length ? String(Math.max(...untreatedCandidates)) : "";
     return DLCNScorer.calculateDLCNScore({
       untreatedRaw,
       familyRaw: document.getElementById("fhFamily").value,
@@ -35,8 +37,11 @@
     const currentValid = Number.isFinite(currentValue) && currentValue >= 0.2 && currentValue <= 20;
     const historicalError = document.getElementById("fhUntreatedLdlError");
     const historicalInput = document.getElementById("fhUntreatedLdl");
+    const historicalPanelVisible = ldlTreatmentStatus === "treated" ||
+      document.getElementById("previousUntreatedLdlPanel")?.hidden === false;
     const showHistoricalError = typeof ldlTreatmentStatus !== "undefined" &&
-      (ldlTreatmentStatus === "treated" || ldlTreatmentStatus === "untreated") && currentValid && !historicalValid;
+      (ldlTreatmentStatus === "treated" || ldlTreatmentStatus === "untreated") &&
+      currentValid && historicalPanelVisible && historicalRaw !== "" && !historicalValid;
     if (historicalError) historicalError.classList.toggle("show", showHistoricalError);
     syncAriaInvalid(historicalInput, showHistoricalError);
     syncErrorDescription(historicalInput, "fhUntreatedLdlError", showHistoricalError);
