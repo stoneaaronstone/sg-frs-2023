@@ -510,6 +510,8 @@ main .seg-btn { height: 100%; }
 }
 
 @media (max-width: 767px) {
+  .tg-review-grid { grid-template-columns: minmax(0, 1fr); }
+  #triglycerideCard #tgSecondaryCauseChecklist { grid-template-columns: minmax(0, 1fr); }
   .screening-grid > * { flex-basis: 100%; }
   .demographics-card > div { margin-top: 0; }
   .screen-grid, .fh-grid, .secondary-checks, .grid-2, .ldl-entry-layout, .bp-input-layout, .crcl-measurement-grid { grid-template-columns: minmax(0, 1fr); }
