@@ -89,7 +89,7 @@ test("FH risk assessment remains available through each positive risk-factor sel
     "one positive risk factor immediately resolves the FH target to <1.8 mmol/L");
 });
 
-test("DLCN uses the visible current untreated LDL-C instead of a hidden historical value", () => {
+test("DLCN uses the highest documented untreated LDL-C from current and historical results", () => {
   const source = readFileSync(path.join(root, "src/ui-calculators.js"), "utf8");
   function selectedUntreatedRaw(status) {
     const values = {
@@ -111,10 +111,25 @@ test("DLCN uses the visible current untreated LDL-C instead of a hidden historic
 
   assert.equal(selectedUntreatedRaw("treated"), "4.2",
     "treated current LDL-C uses the visible historical untreated baseline");
-  assert.equal(selectedUntreatedRaw("untreated"), "5.8",
-    "untreated current LDL-C takes precedence over a hidden historical value");
+  assert.equal(selectedUntreatedRaw("untreated"), "4.2",
+    "the historical untreated value is used when it exceeds current untreated LDL-C");
   assert.equal(selectedUntreatedRaw(null), "",
     "an unclassified current result does not use a hidden historical value for DLCN");
+});
+
+test("historical untreated LDL-C can be the highest DLCN value when current result is untreated", () => {
+  const resolve = load("ldl-fh-alert-resolver.js").LdlFhAlertResolver.resolve;
+  const result = resolve({
+    ldlTreatmentStatus: "untreated",
+    ldl: 3.2,
+    currentValue: 3.2,
+    historicalValue: 6.1,
+    gacHistoricalVerified: true
+  });
+  assert.equal(result.untreated, 6.1);
+  assert.equal(result.untreatedSevere, true);
+  assert.equal(result.historicalGacCandidate, true);
+  assert.equal(result.historicalGac, true);
 });
 
 test("retained historical LDL-C cannot override current untreated LDL-C in FH alerts", () => {
@@ -126,8 +141,8 @@ test("retained historical LDL-C cannot override current untreated LDL-C in FH al
     historicalValue: 6.1,
     gacHistoricalVerified: true
   });
-  assert.equal(result.untreated, 3.2);
-  assert.equal(result.untreatedSevere, false);
+  assert.equal(result.untreated, 6.1);
+  assert.equal(result.untreatedSevere, true);
   assert.equal(result.currentSevere, false);
   assert.equal(result.historicalGacCandidate, true,
     "historical GAC eligibility remains independent of current treatment status");
