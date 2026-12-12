@@ -3591,7 +3591,7 @@ test("TG secondary-cause checklist documents ACE Recommendation 8 factors and re
 });
 
 test("TG assessment reads the canonical state CrCl and flags fenofibrate contraindication below 30", () => {
-  assert.match(html, /class="section-guide tg-statin-guide"[\\s\\S]*?ⓘ Guidance[\\s\\S]*?Automatically ticked and locked when a current statin is selected above/);
+  assert.match(html, /class="section-guide tg-statin-guide"[\s\S]*?ⓘ Guidance[\s\S]*?Automatically ticked and locked when a current statin is selected above/);
   assert.match(css, /\.tg-review-grid \{[^}]*align-items: stretch/);
   assert.match(css, /\.tg-review-grid > \.tg-secondary-details > summary \{ flex: 1; \}/);
   assert.match(uiTreatmentPanelModule, /tgStartFibrate[\s\S]*?\["fenofibrate"\]/);
