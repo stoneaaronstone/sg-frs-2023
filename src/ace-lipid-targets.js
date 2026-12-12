@@ -13,15 +13,6 @@
     const age = raw === "" ? null : Number(raw);
     const ageValid = raw === "" || (Number.isInteger(age) && age >= 18 && age <= 120);
 
-    // A confirmed additional CV risk factor independently selects the <1.8 target;
-    // it must not be blocked by a missing or invalid age input.
-    if (hasAdditionalRisk) {
-      return {
-        target: 1.8,
-        label: "Singapore FH target to consider: < 1.8 mmol/L (< 70 mg/dL)",
-        note: ""
-      };
-    }
     if (!ageValid) {
       return {
         target: null,
@@ -29,7 +20,8 @@
         note: "<strong>Invalid age input:</strong> Enter an exact age from 18 to 120 years. No age-based FH LDL-C target is assigned until corrected."
       };
     }
-    if (age !== null && age > 40) {
+    if (hasAdditionalRisk || (age !== null && age > 40)) {
+
       return {
         target: 1.8,
         label: "Singapore FH target to consider: < 1.8 mmol/L (< 70 mg/dL)",
