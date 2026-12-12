@@ -238,7 +238,6 @@ select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-
 #triglycerideCard .tg-secondary-details[open] > summary { margin-bottom: 8px; }
 #crclCard .crcl-panel { border-color: var(--border); background: var(--surface-2); }
 #crclCard .crcl-toggle-btn { min-height: 46px; }
-#crclCard .crcl-result-bar { background: #123047; }
 #triglycerideCard .tg-secondary-hint { font-size: .72rem; font-weight: 500; color: #526579; }
 html[data-theme="dark"] #triglycerideCard .tg-secondary-hint { color: #b6c5d5; }
 body, h1, h2, h3, button, input, select, textarea { font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
@@ -675,6 +674,3 @@ html[data-theme="dark"] .feedback-github-link, html[data-theme="dark"] #feedback
 .feedback-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 @media (max-width: 640px) { .feedback-modal-inner { padding: 17px; } }
 
-
-/* Keep demographic controls aligned. */
-.demographics-card > div:not(.field-header) { min-width: 0; }
