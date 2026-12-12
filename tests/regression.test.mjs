@@ -5109,6 +5109,14 @@ test("BP range and treatment-status labels share unbold secondary typography", (
   assert.ok(html.includes('<div class="bp-control-label" id="bpTreatmentLabel">BP treatment status</div>'));
   assert.match(stylesheet, /\.bp-control-label\s*\{[^}]*font-weight:\s*(?:600|650)/);
 });
+test("screening disclosures use independent flex rows so expanded items do not stretch adjacent options", () => {
+  assert.match(stylesheet, /\.screening-card \.screen-grid\s*\{[^}]*display:\s*flex;[^}]*flex-wrap:\s*wrap;[^}]*align-items:\s*flex-start/s);
+  assert.match(stylesheet, /\.screening-card \.screen-grid > \*\s*\{[^}]*flex:\s*0 0 calc\(50% - 5px\)/);
+  assert.match(stylesheet, /\.screening-card \.ascvd-option-group\.is-expanded, \.screening-card \.dm-option-group\.is-expanded\s*\{[^}]*flex-basis:\s*100%/);
+  assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?\.screening-card \.screen-grid > \*\s*\{\s*flex-basis:\s*100%/);
+  assert.doesNotMatch(stylesheet, /\.screening-card \.ascvd-option-group\.is-expanded[^}]*grid-column/);
+});
+
 test("BP assessment card spans the full desktop risk-input grid", () => {
   assert.match(stylesheet, /\.part-a-grid > \.bp-card\s*\{[^}]*grid-column:\s*1 \/ -1/);
 });
