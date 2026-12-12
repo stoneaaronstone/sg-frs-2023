@@ -3127,7 +3127,7 @@ test("treated patients can enter their current regimen after the recommendation 
 });
 
 
-test("current untreated LDL-C feeds DLCN when no historical baseline is entered", () => {
+test("current untreated LDL-C feeds DLCN instead of a hidden historical baseline", () => {
   assert.match(applicationScript, /treatmentStatus === "treated" && currentValid && historicalRaw !== ""/);
   assert.match(applicationScript, /treatmentStatus === "untreated" && currentValid \? currentRaw : ""/);
   assert.match(applicationScript, /historical field is active only when a valid current LDL-C is marked treated/);
@@ -3335,7 +3335,7 @@ test("historical LDL-C field displays inline validation only for a non-empty inv
     "a hidden historical field must not keep an inline validation error active");
 });
 
-test("one historical untreated LDL-C input feeds both GAC eligibility and DLCN", () => {
+test("historical untreated LDL-C feeds GAC independently and DLCN only when current LDL-C is treated", () => {
   assert.match(html, /id="previousUntreatedLdlPanel" class="ldl-historical-fields" hidden/);
   assert.match(html, /id="fhUntreatedLdl"/);
   assert.match(html, /id="fhHistoricalGacVerified"/);
