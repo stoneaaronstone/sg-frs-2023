@@ -693,6 +693,9 @@ function renderUnsafe() {
         document.getElementById("ascvdOther").checked = false;
       }
       state.excl[map[id]] = e.target.checked;
+      if (id === "exclAscvd") {
+        e.target.closest(".ascvd-option-group")?.classList.toggle("is-expanded", e.target.checked);
+      }
       if (id === "exclDm" && !e.target.checked) {
         // A direct DM deselection invalidates the dependent assessment state.
         document.getElementById("dmRiskAssessment").value = "not-assessed";
@@ -724,6 +727,7 @@ function renderUnsafe() {
       if (e.target.checked) {
         document.getElementById("exclAscvd").checked = true;
         state.excl.ascvd = true;
+        document.querySelector(".ascvd-option-group")?.classList.add("is-expanded");
       }
       render();
     });
