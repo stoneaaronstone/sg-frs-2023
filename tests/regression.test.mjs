@@ -1624,7 +1624,7 @@ test("DM risk-factor assessment distinguishes not-assessed, present and none whi
   assert.ok(inlineScript.includes('dmRiskPreviousFhDmValue = ""'));
   assert.equal(sw.split("./src/dm-risk-factor-state.js").length - 1, 3,
     "DM transition module must be in app-shell precache, cache-first allowlist and required assets");
-  assert.match(sw, /sg-frs-2023-v121/);
+  assert.match(sw, /sg-frs-2023-v122/);
 });
 
 test("dialysis status is treated as CKD for pathway routing and FH/DM risk assessment", () => {
@@ -1758,7 +1758,7 @@ test("v2.0.1 candidate metadata preserves the v2.0.0 published baseline", () => 
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v2.0.1'));
   assert.ok(sw.includes("Service worker version: 123"));
-  assert.ok(sw.includes('sg-frs-2023-v121'));
+  assert.ok(sw.includes('sg-frs-2023-v122'));
   assert.equal(manifest.version, "2.0.1");
   assert.equal(manifest.orientation, "any");
   assert.deepEqual(manifest.icons, [
