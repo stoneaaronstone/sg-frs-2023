@@ -7,7 +7,7 @@
 **Published release:** v2.0.0 (9 December 2026; tag `v2.0.0`)  
 **Release tag target:** `880354f99aa171fc5b37d13f3a0ba07173576306`  
 **Current main head:** `f7c5dc56a1dc9c04149092faa42061af642135ba` (latest main commit)  
-**Candidate release:** v2.0.1 is under promotion review in PR #204 (`beta` → `main`), with beta head `e7db1a116823ca6b49e6928b07e15d3cf9d6a734` recorded on 12 December 2026. PR #194 pre-release fixes and PRs #218, #220–#224 are integrated into beta. PR #225 is an open audit follow-up; it increments the service-worker namespace to v122 and passed 364/364 Node tests, Chromium mobile/upgrade/axe checks and Cloudflare deployment on head `8996884f9527d1e0bf4272c267fcb14a3cb0d70f`, but is not yet integrated. v2.0.1 is not merged to main or published  
+**Candidate release:** v2.0.1 is under promotion review in PR #204 (`beta` → `main`), with current beta head `bcd550c945b9936fb44249a9ea2c7091ecf3ea0c` recorded on 12 December 2026. PR #194 pre-release fixes and PRs #218, #220–#226 are integrated into beta. PR #225 introduced the v121→v122 cache migration and DLCN/age-validation corrections; PR #226 reconciled traceability metadata. The current beta head passed 364/364 Node tests and Chromium checks (run 48928815539) and the beta-source policy (run 48928815573). CodeQL passed on the preceding code-bearing beta head `fddaeb6bc75ae12c0e2c50515c7c3e2a3b3efc8c` (run 48926803048); PR #226 changed documentation only. v2.0.1 is not merged to main or published  
 **Status:** current maintainer-controlled framework; not independently approved
 
 ## 1. Purpose and governing principles
