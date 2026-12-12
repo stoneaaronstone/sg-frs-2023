@@ -1107,9 +1107,12 @@ function renderUnsafe() {
     const crclStaleNotice = document.getElementById("crclStaleNotice");
     if (crclStaleNotice) crclStaleNotice.hidden = true;
     document.getElementById("sharedCurrentAge").value = "";
+    syncSgFrsAgeBandFromCurrentAge();
     document.getElementById("sharedAgeError").classList.remove("show");
     syncErrorDescription(document.getElementById("sharedCurrentAge"), "sharedAgeError", false);
     document.getElementById("fhUntreatedLdl").value = "";
+    const previousLdlPanel = document.getElementById("previousUntreatedLdlPanel");
+    if (previousLdlPanel) delete previousLdlPanel.dataset.userExpanded;
     ["ldlInput", "fhUntreatedLdl", "crclInput", "cgAge", "cgSex", "cgWeight", "cgScr", "sharedCurrentAge", "sexGroup"].forEach((id) => syncAriaInvalid(document.getElementById(id), false));
     [["ldlInput", "ldlError"], ["fhUntreatedLdl", "fhUntreatedLdlError"], ["crclInput", "crclError"]].forEach(([fieldId, errorId]) => syncErrorDescription(document.getElementById(fieldId), errorId, false));
     ["fhFamily", "fhClinical", "fhPhysical"].forEach((id) => { document.getElementById(id).value = ""; });
