@@ -3749,7 +3749,13 @@ test("ezetimibe monotherapy is distinct from no lipid-lowering therapy and follo
   assert.match(branch, /if \(ezetimibe\)/);
   assert.match(branch, /Ezetimibe monotherapy is recorded/);
   assert.match(branch, /at least two different statins/);
+  assert.match(branch, /resolving when treatment is stopped and recurring on rechallenge/);
+  assert.match(branch, /not explained by drug interactions or secondary causes/);
   assert.match(branch, /non-daily atorvastatin \/ rosuvastatin/);
+  assert.match(branch, /unable to tolerate even the lowest statin dose/);
+  assert.match(branch, /provided ezetimibe is suitable for the patient/);
+  assert.match(branch, /separate contraindication or precaution/);
+  assert.match(branch, /do not assume this is statin intolerance/);
   assert.match(branch, /ACE-supported alternative/);
   assert.match(branch, /Current therapy is recorded as no lipid-lowering medication/);
 });
