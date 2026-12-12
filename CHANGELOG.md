@@ -10,6 +10,7 @@ Pre-release audit fixes were developed through PR #194 and integrated into `beta
 - Add the ACE Supplement 1 specialist-supervision and regular renal-function-monitoring caution for rosuvastatin 40 mg/day, while retaining the separate Asian-patient dose caution.
 - Include FH additional-risk determinants and the selected statin / concomitant medicine / ACE Table 3 interaction review in the copied clinical summary.
 - Add explicit ACE reminders for patients older than 75, hepatic contraindications, baseline transaminases and investigation of baseline CK >5× ULN. These are reminders only; the app does not capture or validate the required clinical context.
+- Clarify fenofibrate renal guidance at CrCl 30–59 mL/min: distinguish the ACE 100 mg standard-capsule advice from the product-specific low-dose restrictions in the EP-Feno 145 mg and Lipanthyl Penta 145 mg inserts.
 
 ### Feedback endpoint and verification
 
