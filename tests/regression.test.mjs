@@ -5784,8 +5784,8 @@ test("CSS cascade has one shared inactive-error rule and only documented priorit
   assert.match(stylesheet, /\[hidden\]\s*\{\s*display:\s*none !important;\s*\}/);
   assert.match(stylesheet, /#sgFrsEndpointNote\s*\{\s*color:\s*var\(--muted\);\s*\}/,
     "endpoint note contrast must follow the active theme token");
-  assert.equal((stylesheet.match(/!important\b/g) || []).length, 5,
-    "priority is limited to global hidden state and print contracts");
+  assert.equal((stylesheet.match(/!important\b/g) || []).length, 2,
+    "priority is limited to the global hidden and print visibility contracts");
   assert.doesNotMatch(stylesheet, /:has\(/, "checked-state styling must not rely on unsupported relational selectors");
   assert.match(stylesheet, /\.chk-item\.is-checked\s*\{/);
   assert.match(stylesheet, /\.screening-card \.dm-option-group\.is-expanded/);
