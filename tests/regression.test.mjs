@@ -886,6 +886,8 @@ test("unused FH/workflow locals and duplicate reset assignments are absent", () 
   const reset = inlineScript.slice(inlineScript.indexOf('document.getElementById("resetBtn").addEventListener("click"'));
   assert.equal((reset.match(/document\.getElementById\("dmRiskAssessment"\)\.value = "not-assessed"/g) || []).length, 1);
   assert.equal((reset.match(/document\.getElementById\("ckdDialysis"\)\.checked = false/g) || []).length, 0);
+  assert.match(reset, /sharedCurrentAge"\)\.value = "";[\s\S]*?syncSgFrsAgeBandFromCurrentAge\(\);/);
+  assert.match(reset, /delete previousLdlPanel\.dataset\.userExpanded/);
 });
 
 
