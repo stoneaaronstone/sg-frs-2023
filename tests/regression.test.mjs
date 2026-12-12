@@ -3112,12 +3112,12 @@ test("treated LDL-C automatically exposes a documented pre-treatment field", () 
   assert.doesNotMatch(html, /id="fhHistoricalUntreated"/);
   assert.ok(html.includes("Previous / historical untreated LDL-C"));
   assert.match(inlineScript, /document\.getElementById\("fhUntreatedLdl"\)\.value/);
-  assert.ok(ldlFhAlertResolverModule.includes("const untreated = historicalValue !== null"));
+  assert.ok(ldlFhAlertResolverModule.includes('const untreated = ldlTreatmentStatus === "treated"'));
   assert.doesNotMatch(inlineScript, /copyLdlToUntreated/);
 });
 
 test("on-treatment current LDL-C is never used as untreated DLCN LDL-C", () => {
-  assert.match(ldlFhAlertResolverModule, /ldlTreatmentStatus === "untreated" && currentValue !== null \? currentValue : null/);
+  assert.match(ldlFhAlertResolverModule, /ldlTreatmentStatus === "untreated" && currentValue !== null && currentValue !== undefined[\s\S]*?\? currentValue/);
   assert.match(ldlFhAlertResolverModule, /const currentSevere = currentValid && ldlTreatmentStatus === "untreated" && ldl > 4\.9/);
 });
 
