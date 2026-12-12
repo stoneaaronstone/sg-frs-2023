@@ -3595,6 +3595,7 @@ test("TG assessment reads the canonical state CrCl and flags fenofibrate contrai
   assert.match(stylesheet, /\.tg-review-grid \{[^}]*align-items: stretch/);
   assert.match(stylesheet, /\.tg-review-grid > \.tg-secondary-details > summary \{ flex: 1; \}/);
   assert.match(stylesheet, /\.tg-statin-item \{ display: flex; flex-direction: row; flex-wrap: wrap; align-items: center;/);
+  assert.match(stylesheet, /#triglycerideCard \.tg-statin-item > \.chk-item \{ width: auto; min-width: 0; \}/);
   assert.match(uiTreatmentPanelModule, /tgStartFibrate[\s\S]*?\["fenofibrate"\]/);
   assert.match(appControllerModule, /updateTriglycerideDecision\(\);\s*updateTreatmentControls\(treatmentPill, pathway\);[\s\S]*?updateTriglycerideDecision\(\);/);
   assert.match(appControllerModule, /tgStartFibrate[\s\S]*?Fenofibrate \(selected in TG pathway\)/);
