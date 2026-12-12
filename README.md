@@ -7,7 +7,7 @@
 **Published release:** v2.0.0 (9 December 2026; public GitHub Release)  
 **Release tag target:** `880354f99aa171fc5b37d13f3a0ba07173576306`  
 **Release PR #139 merge commit:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300`  
-**Current published application release:** v2.0.0
+v2.0.0 is the current published application release.
 
 **Latest published release:** v2.0.0 (9 December 2026)  
 **Next release:** v2.0.1 (candidate; not yet published)  
