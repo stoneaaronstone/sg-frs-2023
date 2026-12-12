@@ -369,7 +369,7 @@ section.card > .field-header > .section-guide .section-guide-panel, .tg-section-
 .tg-section-heading > div:first-child > p { width: 100%; max-width: none; }
 #referenceNotes { align-self: center; max-width: 612px; margin-bottom: 0; margin: 4px auto 0; }
 .app-footer { border: 1px solid var(--border); border-radius: 12px; color: var(--text); text-align: center; margin-top: 6px; background: var(--surface); border-color: var(--border); margin: 8px auto 24px; padding: 14px 16px; }
-#triglycerideCard > .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 12px; }
+#triglycerideCard > .grid-2 { display: grid; width: 100%; gap: 12px; }
 #triglycerideCard > .grid-2 input, #triglycerideCard > .grid-2 select { width: 100%; min-width: 0; }
 header .theme-toggle-btn::before, header .theme-toggle-btn::after { content: none; }
 header > .header-top { grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; margin: 0; }
