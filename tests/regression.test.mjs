@@ -5651,11 +5651,18 @@ test("proposed statin dose resolver preserves treated-regimen escalation and int
   }), ["10 mg", "20 mg"], "documented high-intensity intolerance must allow a same-statin step-down to moderate intensity");
 
   assert.deepEqual(run({
-    baseDoseOptions: ["5 mg", "10 mg"], currentRegimenStatin: "atorvastatin",
+    baseDoseOptions: ["10 mg", "20 mg", "40 mg"], currentRegimenStatin: "simvastatin",
+    currentDoseMg: 20, proposedStatin: "simvastatin", currentStatinIntensity: "moderate",
+    highIntensityNotTolerated: true, treated: true,
+    interactionRule: { blocked: false, maxDoseMg: null }
+  }), ["20 mg", "40 mg"], "intolerance to high-intensity therapy must not block titration from simvastatin 20 mg to 40 mg within the moderate-intensity tier");
+
+  assert.deepEqual(run({
+    baseDoseOptions: ["5 mg", "10 mg", "20 mg"], currentRegimenStatin: "atorvastatin",
     currentDoseMg: 40, proposedStatin: "rosuvastatin", currentStatinIntensity: "moderate",
     highIntensityNotTolerated: true, treated: true,
     interactionRule: { blocked: false, maxDoseMg: null }
-  }), ["5 mg", "10 mg"], "documented high-intensity intolerance must allow a moderate-intensity alternative");
+  }), ["5 mg", "10 mg"], "documented high-intensity intolerance must allow only a moderate-intensity alternative");
 
   assert.deepEqual(run({
     baseDoseOptions: ["10 mg", "20 mg"], proposedStatin: "simvastatin",
