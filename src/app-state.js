@@ -41,10 +41,20 @@
     const landscapeWidth = Math.max(window.screen.width || 0, window.screen.height || 0);
     const viewportWidth = document.documentElement.clientWidth;
 
-    if (isLandscape && landscapeWidth >= 768 && viewportWidth < landscapeWidth) {
-      viewportMeta.setAttribute("content", `width=${landscapeWidth}, initial-scale=1.0, maximum-scale=5.0`);
-    } else if (!isLandscape) {
-      viewportMeta.setAttribute("content", "width=device-width, initial-scale=1.0, maximum-scale=5.0");
+    const nextWidth = isLandscape && landscapeWidth >= 768 && viewportWidth < landscapeWidth
+      ? String(landscapeWidth)
+      : !isLandscape
+        ? "device-width"
+        : null;
+
+    if (nextWidth !== null) {
+      const currentContent = viewportMeta.getAttribute("content") || "";
+      const updatedContent = /(^|,)\\s*width\\s*=[^,]+/i.test(currentContent)
+        ? currentContent.replace(/(^|,)\\s*width\\s*=[^,]+/i, `$1 width=${nextWidth}`)
+        : `width=${nextWidth}, ${currentContent}`;
+      if (updatedContent !== currentContent) {
+        viewportMeta.setAttribute("content", updatedContent);
+      }
     }
 
     syncStickyHeaderOffset();
