@@ -138,8 +138,8 @@ select, input[type="number"] { width: 100%; padding: 0 12px; font-weight: 600; }
 .tg-review-grid > .tg-secondary-details { display: flex; flex-direction: column; }
 .tg-review-grid > .tg-secondary-details > summary { flex: 1; }
 .tg-review-grid > .tg-secondary-details[open] { grid-column: 1 / -1; }
-.tg-statin-item { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
-.tg-statin-item > .chk-item { width: 100%; min-width: 0; }
+.tg-statin-item { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.tg-statin-item > .chk-item { width: auto; min-width: 0; }
 .tg-statin-guide { position: relative; flex: 0 0 auto; }
 .tg-statin-guide > summary { display: inline-flex; align-items: center; min-height: 22px; padding: 3px 8px; border: 1px solid rgba(120,155,146,.28); border-radius: 7px; background: rgba(110,150,140,.07); color: var(--muted); font-size: .68rem; font-weight: 600; line-height: 1.1; list-style: none; cursor: pointer; white-space: nowrap; }
 .tg-statin-guide > summary::-webkit-details-marker { display: none; }
