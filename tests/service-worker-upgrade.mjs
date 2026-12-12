@@ -22,10 +22,13 @@ try {
     await navigator.serviceWorker.ready;
   });
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
-  assert.ok(
-    (await page.evaluate(() => caches.keys())).includes("sg-frs-2023-v116"),
-    "fixture must establish the prior v116 cache"
-  );
+  await page.evaluate(async () => {
+    // Seed the currently deployed beta cache as well as the older legacy cache.
+    await caches.open("sg-frs-2023-v121");
+  });
+  const seededCaches = await page.evaluate(() => caches.keys());
+  assert.ok(seededCaches.includes("sg-frs-2023-v116"), "fixture must establish the prior v116 cache");
+  assert.ok(seededCaches.includes("sg-frs-2023-v121"), "fixture must establish the currently deployed v121 cache");
 
   // Loading the real app registers ./sw.js at the same root scope. That
   // registration update replaces the v116 fixture with the production worker.
@@ -35,7 +38,8 @@ try {
     const keys = await caches.keys();
     return Boolean(navigator.serviceWorker.controller) &&
       keys.includes("sg-frs-2023-v122") &&
-      !keys.includes("sg-frs-2023-v116");
+      !keys.includes("sg-frs-2023-v116") &&
+      !keys.includes("sg-frs-2023-v121");
   }, { timeout: 45000 });
 
   // controllerchange in the app reloads an already-controlled page.
@@ -47,7 +51,7 @@ try {
   assert.ok(pageLoads > initialLoads,
     "an existing client should automatically reload after the new worker takes control");
   assert.deepEqual(pageErrors, [], "the upgrade/reload must not produce uncaught page errors");
-  console.log("PASS: existing v116-controlled client upgraded to v122 and reloaded automatically.");
+  console.log("PASS: existing v116-controlled client upgraded to v122; v116/v121 caches retired and page reloaded automatically.");
 } finally {
   await context.close();
   await browser.close();
