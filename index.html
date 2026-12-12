@@ -215,7 +215,7 @@
         <button type="button" class="seg-btn" data-val="treated" aria-pressed="false">Treated</button>
       </div>
       <div class="helper-note">Choose treated if the current LDL-C was measured while taking lipid-lowering medication. Use a documented untreated baseline for DLCN scoring whenever available.</div>
-      <div id="previousUntreatedLdlPanel" class="fh-panel" hidden style="margin-top:10px;">
+      <div id="previousUntreatedLdlPanel" class="ldl-historical-fields" hidden>
         <label class="mini-lbl" for="fhUntreatedLdl">Previous / historical untreated LDL-C (mmol/L)</label>
         <input type="number" id="fhUntreatedLdl" min="0" max="20" step="0.1" placeholder="Enter documented pre-treatment result" />
         <div class="error-text" id="fhUntreatedLdlError" role="status" aria-live="polite" aria-atomic="true">Enter a valid historical LDL-C between 0 and 20 mmol/L, or leave blank.</div>
@@ -224,7 +224,7 @@
       </div>
     </div>
     <button type="button" id="openFhAssessmentBtn" class="text-link" style="margin-top:8px;">Open FH / DLCN assessment</button>
-    <div class="helper-note">Use this when FH is clinically suspected.</div>
+    <div class="helper-note">LDL-C &gt;4.9 mmol/L automatically opens this assessment. If FH is suspected from family history or clinical findings despite a lower LDL-C, open it manually.</div>
   </section>
 
   <h2 class="section-banner" id="fhScreenBanner">Step 3: FH and severe LDL-C screening (conditional)</h2>

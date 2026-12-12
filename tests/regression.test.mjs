@@ -3059,6 +3059,12 @@ test("v1.9 LDL-C is entered before FH assessment and SG-FRS, with one shared LDL
   assert.match(html, /id="workflowFhJump" hidden/);
 });
 
+test("FH assessment helper explains automatic severe-LDL and manual clinical-suspicion entry", () => {
+  assert.match(html, /LDL-C &gt;4\.9 mmol\/L automatically opens this assessment/);
+  assert.match(html, /If FH is suspected from family history or clinical findings despite a lower LDL-C, open it manually/);
+  assert.doesNotMatch(html, /Use this when FH is clinically suspected/);
+});
+
 test("FH assessment appears for severe treated or untreated LDL-C, including alongside other pathways", () => {
   assert.match(inlineScript, /const currentUntreatedSevere = ldlTreatmentStatus === "untreated"/);
   assert.match(inlineScript, /const currentSevereLdl = currentLdlValid && currentLdl > 4\.9/);
@@ -3099,7 +3105,7 @@ test("historical untreated LDL-C field is revealed only for a valid current LDL-
 
 test("treated LDL-C automatically exposes a documented pre-treatment field", () => {
   assert.doesNotMatch(html, /id="openUntreatedLdlBtn"/);
-  assert.match(html, /id="previousUntreatedLdlPanel" class="fh-panel" hidden/);
+  assert.match(html, /id="previousUntreatedLdlPanel" class="ldl-historical-fields" hidden/);
   assert.match(inlineScript, /previousLdlPanel\.hidden = view\.previousUntreatedLdlPanelHidden/);
   assert.ok(html.includes("Previous / historical untreated LDL-C"));
   assert.doesNotMatch(html, /id="fhHistoricalUntreated"/);
@@ -3323,7 +3329,7 @@ test("historical LDL-C field displays inline validation only for a non-empty inv
 });
 
 test("one historical untreated LDL-C input feeds both GAC eligibility and DLCN", () => {
-  assert.match(html, /id="previousUntreatedLdlPanel" class="fh-panel" hidden/);
+  assert.match(html, /id="previousUntreatedLdlPanel" class="ldl-historical-fields" hidden/);
   assert.match(html, /id="fhUntreatedLdl"/);
   assert.match(html, /id="fhHistoricalGacVerified"/);
   assert.doesNotMatch(html, /fhHistoricalGacLdl|fhHistoricalGacPanel/);
@@ -5555,12 +5561,12 @@ test("dynamic clinical outputs and validation/disclosure controls retain accessi
 
 
 test("clinical UI refinement preserves touch targets, responsive workflow navigation and severity styling", () => {
-  assert.match(stylesheet, /\.part-a-grid\[hidden\],\s*#partABanner\[hidden\],\s*#partAGrid\[hidden\]\s*\{[^}]*display:\s*none !important/s);
-  // The hidden-state override must exist, but later independent CSS overrides may follow it.
+  assert.match(stylesheet, /\[hidden\]\s*\{\s*display:\s*none !important;/);
+  // A single global [hidden] rule owns hidden-state rendering.
   assert.doesNotMatch(stylesheet, /\.workflow-nav \{\\n/);
   assert.match(stylesheet, /#patientDemographicsCard\s*\{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)[^}]*align-items:\s*stretch/s);
   assert.match(stylesheet, /#patientDemographicsCard > div:not\(\.field-header\)\s*\{[^}]*justify-content:\s*flex-start/s);
-  assert.match(stylesheet, /#patientDemographicsCard \.mini-lbl\s*\{[^}]*background:\s*transparent !important/s);
+  assert.match(stylesheet, /#patientDemographicsCard \.mini-lbl\s*\{[^}]*background:\s*transparent;/);
 
   assert.match(stylesheet, /--accent:\s*#0f766e/);
   assert.match(stylesheet, /--accent:\s*#68cbbb/);
@@ -5568,10 +5574,10 @@ test("clinical UI refinement preserves touch targets, responsive workflow naviga
   assert.match(stylesheet, /--borderline:\s*#d6a34a/);
   assert.match(stylesheet, /--intermediate:\s*#e28a4b/);
   assert.match(stylesheet, /--high:\s*#ef6464/);
-  assert.match(stylesheet, /html\[data-theme="dark"\] \.seg-group \.seg-btn,\s*html\[data-theme="dark"\] \.seg-btn\s*\{[^}]*background:\s*#111515 !important/s);
+  assert.match(stylesheet, /html\[data-theme="dark"\] \.seg-group \.seg-btn,\s*html\[data-theme="dark"\] \.seg-btn\s*\{[^}]*background:\s*#111515;/);
   assert.match(stylesheet, /\.seg-btn:disabled\s*\{[^}]*opacity:\s*1/s);
-  assert.match(stylesheet, /\.workflow-nav\s*\{[^}]*display:\s*flex !important/);
-  assert.match(stylesheet, /\.workflow-nav a\s*\{[^}]*flex:\s*0 0 auto !important;[^}]*min-height:\s*29px !important/s);
+  assert.match(stylesheet, /\.workflow-nav\s*\{[^}]*display:\s*flex;/);
+  assert.match(stylesheet, /\.workflow-nav a\s*\{[^}]*flex:\s*0 0 auto;[^}]*min-height:\s*29px/s);
   assert.match(stylesheet, /\.seg-btn\s*\{[^}]*min-height:\s*42px/);
   assert.match(stylesheet, /\.chk-item\s*\{[^}]*min-height:\s*46px/);
   assert.match(stylesheet, /font-variant-numeric:\s*tabular-nums/);
@@ -5646,10 +5652,33 @@ test("numeric range errors appear while typing and clear when corrected", () => 
   assert.match(applicationScript, /showHistoricalError = !historicalValid/);
 });
 
-test("validation messages reserve stable space and fade in without moving controls", () => {
-  assert.match(stylesheet, /\.error-text \{[^}]*min-height: 1\.4em[^}]*display: block[^}]*visibility: hidden[^}]*opacity: 0[^}]*transition: opacity 0\.15s ease/s);
-  assert.match(stylesheet, /\.error-text\.show \{ visibility: visible; opacity: 1; \}/);
-  assert.match(stylesheet, /\.demographics-card \.error-text \{ min-height: 0; height: 0; overflow: hidden; margin-top: 0; \}/);
-  assert.match(stylesheet, /#patientDemographicsCard \.error-text \{ min-height: 0; height: 0; overflow: hidden; margin-top: 0; \}/);
-  assert.doesNotMatch(stylesheet, /#patientDemographicsCard \.error-text \{\s*position: absolute/);
+test("validation messages do not reserve layout space while inactive", () => {
+  assert.match(stylesheet, /\.error-text \{[^}]*display: none[^}]*\}/);
+  assert.match(stylesheet, /\.error-text\.show \{ display: block; \}/);
+  assert.doesNotMatch(stylesheet, /\.ldl-card \.error-text|#crclCard > \.error-text|#previousUntreatedLdlPanel \{/,
+    "LDL and CrCl validation must use the shared rule, not component-specific overrides");
+  assert.doesNotMatch(stylesheet, /\.demographics-card \.error-text|#patientDemographicsCard \.error-text/,
+    "demographics must use the same shared validation behaviour");
+});
+
+
+test("CSS cascade has one shared inactive-error rule and only documented priority exceptions", () => {
+  assert.match(stylesheet, /\[hidden\]\s*\{\s*display:\s*none !important;\s*\}/);
+  assert.match(stylesheet, /#sgFrsEndpointNote\s*\{\s*color:\s*var\(--muted\);\s*\}/,
+    "endpoint note contrast must follow the active theme token");
+  assert.equal((stylesheet.match(/!important\b/g) || []).length, 10,
+    "priority is limited to global hidden state, iOS text-fill contrast, short-height header and print contracts");
+  assert.match(stylesheet, /\.error-text\s*\{[^}]*display:\s*none[^}]*\}/);
+  assert.match(stylesheet, /\.error-text\.show\s*\{\s*display:\s*block;\s*\}/);
+  assert.doesNotMatch(stylesheet, /\.ldl-card\s+#previousUntreatedLdlPanel\s*>\s*\.error-text|#crclCard\s*>\s*\.error-text|#patientDemographicsCard\s+\.error-text/,
+    "LDL, CrCl and demographics must not need component-specific error spacing overrides");
+  assert.doesNotMatch(stylesheet, /(?:workflow-nav a|clinical-workflow-panel|clinical-recommendation-details|crcl-context-summary|fh-body|workflow-pending-state|feedback-form-wrap)\[hidden\]\s*\{\s*display:\s*none !important/,
+    "the global hidden contract must own hidden-state rendering");
+  assert.equal((stylesheet.match(/html\[data-theme="dark"\] \.seg-group \.seg-btn(?:\.active)?, html\[data-theme="dark"\] \.seg-btn(?:\.active)?\s*\{/g) || []).length, 2,
+    "dark segmented-control styling must have one base rule and one active-state rule");
+  assert.match(stylesheet, /\.tg-section-heading \.section-guide\s*\{[^}]*width:\s*100%[^}]*\}/);
+  assert.match(stylesheet, /section\.card > \.field-header > \.section-guide\s*\{[^}]*width:\s*max-content[^}]*\}/);
+  assert.match(html, /<div id="previousUntreatedLdlPanel" class="ldl-historical-fields" hidden>/);
+  assert.doesNotMatch(html, /id="previousUntreatedLdlPanel" class="fh-panel"/,
+    "historical LDL must not inherit the generic FH panel padding and border");
 });

@@ -230,6 +230,48 @@ async function exercisePage(path, isPreview) {
   }
 }
 
+async function exerciseMobileLdlCrclSpacing() {
+  const page = await context.newPage();
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "load" });
+    await page.waitForFunction(() => document.getElementById("riskOutput")?.textContent.trim() === "Incomplete");
+
+    await page.locator("#ldlInput").fill("3.0");
+    await page.locator('#ldlTreatmentStatusGroup [data-val="treated"]').click();
+    assert.equal(await page.locator("#ldlTreatmentStatus").isVisible(), true,
+      "mobile treated/untreated control must appear after a valid current LDL-C");
+    assert.equal(await page.locator("#previousUntreatedLdlPanel").isVisible(), true,
+      "historical untreated LDL must appear only after selecting Treated");
+    assert.equal(await page.locator("#ldlError").evaluate((el) => el.getBoundingClientRect().height), 0,
+      "valid current LDL-C must not leave a blank validation row");
+    assert.equal(await page.locator("#fhUntreatedLdlError").evaluate((el) => el.getBoundingClientRect().height), 0,
+      "blank historical LDL validation must not leave a gap before MOH GAC verification");
+    assert.equal(await page.locator("#fhHistoricalGacVerified").isVisible(), true,
+      "MOH GAC verification remains visible with the historical untreated LDL field");
+    const historicalPanelStyle = await page.locator("#previousUntreatedLdlPanel").evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { hasGenericPanelClass: el.classList.contains("fh-panel"), paddingBottom: parseFloat(style.paddingBottom), borderBottomWidth: parseFloat(style.borderBottomWidth) };
+    });
+    assert.deepEqual(historicalPanelStyle, { hasGenericPanelClass: false, paddingBottom: 0, borderBottomWidth: 0 },
+      "historical LDL is a compact field group, not a nested padded FH panel");
+
+    // Reveal the contextual CrCl card for layout verification without changing clinical state.
+    await page.locator("#crclCard").evaluate((card) => { card.hidden = false; });
+    assert.equal(await page.locator("#crclError").evaluate((el) => el.getBoundingClientRect().height), 0,
+      "unshown manual CrCl validation must not leave a blank row before Calculate CrCl");
+    const crclDescriptionGap = await page.evaluate(() => {
+      const description = document.querySelector("#crclCard .helper-note");
+      const button = document.getElementById("toggleCrclCalcBtn");
+      return button.getBoundingClientRect().top - description.getBoundingClientRect().bottom;
+    });
+    assert.ok(crclDescriptionGap < 24,
+      `manual CrCl description must sit close to Calculate CrCl, got ${crclDescriptionGap}px`);
+  } finally {
+    await page.close();
+  }
+}
+
 async function exerciseClinicalPathwayPrecedence() {
   const page = await context.newPage();
   const pageErrors = [];
@@ -683,6 +725,7 @@ try {
   await exercisePage("/index.html", false);
   await exercisePage("/preview/v1.9.4/index.html", true);
   await exerciseDmRiskFactorAutoSelection();
+  await exerciseMobileLdlCrclSpacing();
   await exerciseClinicalPathwayPrecedence();
   await exerciseDlcNFhRoutingInteraction();
   await exerciseBoxAEnhancerInteraction();
