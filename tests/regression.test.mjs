@@ -1027,8 +1027,8 @@ test("SG-FRS total-cholesterol upper band is inclusive at 7.3 mmol/L for both se
   assert.match(html, /including female Table A3 &ge;7\.3 mmol\/L/);
 
   // Verify the upper-band points against the male Table A1 and female Table A3.
-  assert.deepEqual(data.male.tcPoints[4], [11, 8, 5, 3, 1]);
-  assert.deepEqual(data.female.tcPoints[4], [13, 10, 7, 4, 2]);
+  assert.deepEqual(Array.from(data.male.tcPoints[4]), [11, 8, 5, 3, 1]);
+  assert.deepEqual(Array.from(data.female.tcPoints[4]), [13, 10, 7, 4, 2]);
 });
 
 test("SG-FRS score tables cover every encoded input combination and ethnicity", () => {
