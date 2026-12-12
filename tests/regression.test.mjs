@@ -3128,9 +3128,10 @@ test("treated patients can enter their current regimen after the recommendation 
 
 
 test("current untreated LDL-C feeds DLCN when no historical baseline is entered", () => {
-  assert.ok(inlineScript.includes('const untreatedRaw = historicalRaw !== ""'));
-  assert.match(inlineScript, /historical LDL-C field is explicitly for a documented untreated/);
-  assert.match(inlineScript, /current LDL-C only when it was measured untreated/);
+  assert.match(applicationScript, /treatmentStatus === "treated" && currentValid && historicalRaw !== ""/);
+  assert.match(applicationScript, /treatmentStatus === "untreated" && currentValid \? currentRaw : ""/);
+  assert.match(applicationScript, /historical field is active only when a valid current LDL-C is marked treated/);
+  assert.match(applicationScript, /hidden historical value to override it/);
 });
 
 test("confirmed FH bypasses diagnostic screening while severe untreated, treated or historical LDL-C expands unconfirmed FH review", () => {
@@ -3208,7 +3209,7 @@ test("TG component is labelled as optional and separate from the LDL pathway", (
 
 test("DLCN unassessed domains remain incomplete and are not silently scored as negative", () => {
   const fields = {
-    fhUntreatedLdl: { value: "5.0" }, fhHistoricalUntreated: { checked: true }, ldlInput: { value: "" },
+    fhUntreatedLdl: { value: "4.2" }, fhHistoricalUntreated: { checked: true }, ldlInput: { value: "5.0" },
     fhFamily: { value: "" }, fhClinical: { value: "" }, fhPhysical: { value: "" }, fhGenetic: { value: "" }
   };
   const { functions } = loadFunctions(["calculateDLCN"], { document: { getElementById: id => fields[id] }, ldlTreatmentStatus: "untreated" });
@@ -3312,7 +3313,7 @@ test("historical LDL-C field displays inline validation only for a non-empty inv
   const errorClasses = new Set();
   const fields = {
     fhUntreatedLdl: { value: "20.1", getAttribute() { return null; }, setAttribute() {}, removeAttribute() {} },
-    fhHistoricalUntreated: { checked: false },
+    fhHistoricalUntreated: { checked: false }, ldlInput: { value: "3.0" },
     fhFamily: { value: "" }, fhClinical: { value: "" }, fhPhysical: { value: "" },
     fhGenetic: { value: "" },
     fhUntreatedLdlError: { classList: { toggle: (name, on) => on ? errorClasses.add(name) : errorClasses.delete(name) } },
@@ -3336,7 +3337,8 @@ test("one historical untreated LDL-C input feeds both GAC eligibility and DLCN",
   assert.match(inlineScript, /const gacHistoricalValue = historicalRaw === "" \? null : Number\(historicalRaw\)/);
   assert.match(ldlFhAlertResolverModule, /historicalGacCandidate = historicalValue !== null && Number\.isFinite\(historicalValue\) && historicalValue >= 5\.5/);
   assert.match(ldlFhAlertResolverModule, /historicalGac = historicalGacCandidate && gacHistoricalVerified/);
-  assert.ok(inlineScript.includes('const untreatedRaw = historicalRaw !== ""'));
+  assert.match(applicationScript, /treatmentStatus === "treated" && currentValid && historicalRaw !== ""/);
+  assert.match(ldlFhAlertResolverModule, /historicalGacCandidate = historicalValue !== null && Number\.isFinite\(historicalValue\) && historicalValue >= 5\.5/);
   assert.match(inlineScript, /fhHistoricalGacVerified/);
 });
 
@@ -5644,7 +5646,7 @@ test("numeric range errors appear while typing and clear when corrected", () => 
   assert.match(applicationScript, /const commitCrclInputValidation = \(e\) =>/);
   assert.match(applicationScript, /ldlInput[\s\S]*?addEventListener\("input"/);
   assert.match(applicationScript, /crclInput[\s\S]*?addEventListener\("input"/);
-  assert.match(applicationScript, /showHistoricalError = !historicalValid/);
+  assert.match(applicationScript, /showHistoricalError = typeof ldlTreatmentStatus !== "undefined" && ldlTreatmentStatus === "treated" && currentValid && !historicalValid/);
 });
 
 test("validation messages do not reserve layout space while inactive", () => {
