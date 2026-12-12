@@ -4,13 +4,18 @@
     const currentRaw = document.getElementById("ldlInput")?.value.trim() || "";
     const currentValue = currentRaw === "" ? null : Number(currentRaw);
     const currentValid = Number.isFinite(currentValue) && currentValue >= 0.2 && currentValue <= 20;
-    // The historical field is active only when a valid current LDL-C is marked treated.
-    // If the current result is marked untreated, score that visible result instead of
-    // allowing a hidden historical value from an earlier state to override it.
+    // DLCN LDL points use the highest documented untreated LDL-C. A current
+    // untreated result and a previous untreated result are both eligible; an
+    // on-treatment current result is never scored as untreated.
     const treatmentStatus = typeof ldlTreatmentStatus === "undefined" ? null : ldlTreatmentStatus;
-    const untreatedRaw = treatmentStatus === "treated" && currentValid && historicalRaw !== ""
+    const historicalValue = historicalRaw === "" ? null : Number(historicalRaw);
+    const historicalValid = historicalValue !== null && Number.isFinite(historicalValue) && historicalValue >= 0 && historicalValue <= 20;
+    const untreatedCandidates = [];
+    if (treatmentStatus === "untreated" && currentValid) untreatedCandidates.push(currentValue);
+    if ((treatmentStatus === "treated" || treatmentStatus === "untreated") && historicalValid) untreatedCandidates.push(historicalValue);
+    const untreatedRaw = treatmentStatus === "treated" && historicalRaw !== "" && !historicalValid
       ? historicalRaw
-      : treatmentStatus === "untreated" && currentValid ? currentRaw : "";
+      : untreatedCandidates.length ? String(Math.max(...untreatedCandidates)) : "";
     return DLCNScorer.calculateDLCNScore({
       untreatedRaw,
       familyRaw: document.getElementById("fhFamily").value,
@@ -32,7 +37,11 @@
     const currentValid = Number.isFinite(currentValue) && currentValue >= 0.2 && currentValue <= 20;
     const historicalError = document.getElementById("fhUntreatedLdlError");
     const historicalInput = document.getElementById("fhUntreatedLdl");
-    const showHistoricalError = typeof ldlTreatmentStatus !== "undefined" && ldlTreatmentStatus === "treated" && currentValid && !historicalValid;
+    const historicalPanelVisible = ldlTreatmentStatus === "treated" ||
+      document.getElementById("previousUntreatedLdlPanel")?.hidden === false;
+    const showHistoricalError = typeof ldlTreatmentStatus !== "undefined" &&
+      (ldlTreatmentStatus === "treated" || ldlTreatmentStatus === "untreated") &&
+      currentValid && historicalPanelVisible && historicalRaw !== "" && !historicalValid;
     if (historicalError) historicalError.classList.toggle("show", showHistoricalError);
     syncAriaInvalid(historicalInput, showHistoricalError);
     syncErrorDescription(historicalInput, "fhUntreatedLdlError", showHistoricalError);

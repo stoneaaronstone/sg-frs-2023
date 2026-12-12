@@ -598,6 +598,13 @@
     render();
     updateLdlWorkflowDisclosure();
   }));
+  document.getElementById("historicalLdlToggleBtn").addEventListener("click", () => {
+    const panel = document.getElementById("previousUntreatedLdlPanel");
+    if (!panel) return;
+    panel.dataset.userExpanded = "true";
+    updateLdlWorkflowDisclosure();
+    document.getElementById("fhUntreatedLdl").focus();
+  });
   document.getElementById("openFhAssessmentBtn").addEventListener("click", () => {
     fhManualOverride = true;
     syncFhExpandedState();

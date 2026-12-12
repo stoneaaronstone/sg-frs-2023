@@ -199,7 +199,7 @@
     <div class="field-header">
       <label class="field-title" for="ldlInput">Current LDL-C (mmol/L)</label>
       <span class="pt-pill" id="ldlStatusPill">Not Entered</span>
-    <details class="section-guide"><summary>ⓘ Guidance</summary><div class="section-guide-panel"><div class="section-guide-item"><div class="helper-note">Enter the latest measured LDL-C result, whether the patient is currently taking lipid-lowering treatment or not. After entering it, select whether this result was measured on treatment. If treated, a separate field will appear for the previous untreated (pre-treatment) LDL-C baseline used for DLCN scoring and, when objectively verified and ≥5.5 mmol/L, MOH GAC referral assessment.</div></div></div></details></div>
+    <details class="section-guide"><summary>ⓘ Guidance</summary><div class="section-guide-panel"><div class="section-guide-item"><div class="helper-note">Enter the latest measured LDL-C result, whether the patient is currently taking lipid-lowering treatment or not. After entering it, select whether this result was measured on treatment. A shared field records the highest previous untreated (pre-treatment) LDL-C when available. It contributes to DLCN scoring as the highest documented untreated value and, when objectively verified and ≥5.5 mmol/L, can support MOH GAC referral assessment.</div></div></div></details></div>
     <div class="ldl-entry-layout">
       <div>
         <input type="number" id="ldlInput" min="0.2" max="20" step="any" placeholder="e.g. 3.6 mmol/L" />
@@ -215,16 +215,17 @@
         <button type="button" class="seg-btn" data-val="treated" aria-pressed="false">Treated</button>
       </div>
       <div class="helper-note">Choose treated if the current LDL-C was measured while taking lipid-lowering medication. Use a documented untreated baseline for DLCN scoring whenever available.</div>
+      <button type="button" id="historicalLdlToggleBtn" class="text-link" style="margin-top:8px;" hidden>Have a previous higher untreated LDL-C result? Enter it for DLCN / GAC assessment</button>
       <div id="previousUntreatedLdlPanel" class="ldl-historical-fields" hidden>
-        <label class="mini-lbl" for="fhUntreatedLdl">Previous / historical untreated LDL-C (mmol/L)</label>
-        <input type="number" id="fhUntreatedLdl" min="0" max="20" step="0.1" placeholder="Enter documented pre-treatment result" />
+        <label class="mini-lbl" for="fhUntreatedLdl">Previous highest untreated LDL-C (mmol/L)</label>
+        <input type="number" id="fhUntreatedLdl" min="0" max="20" step="0.1" placeholder="Enter highest documented untreated result" />
         <div class="error-text" id="fhUntreatedLdlError" role="status" aria-live="polite" aria-atomic="true">Enter a valid historical LDL-C between 0 and 20 mmol/L, or leave blank.</div>
-        <label class="chk-item"><input type="checkbox" id="fhHistoricalGacVerified" /><span>Historical result verified on an objective medical / laboratory report (MOH GAC)</span></label>
-        
+        <label class="chk-item"><input type="checkbox" id="fhHistoricalGacVerified" /><span>Historical result verified against an objective medical / laboratory report</span></label>
+        <p class="helper-note">Enter the highest documented result measured before lipid-lowering treatment. It is considered for DLCN LDL-C points alongside the current result only when the current result is also untreated. For MOH GAC referral, the historical report must be objectively verified; eligibility also requires Singapore Citizen / PR status.</p>
       </div>
     </div>
-    <button type="button" id="openFhAssessmentBtn" class="text-link" style="margin-top:8px;">Open FH / DLCN assessment</button>
-    <div class="helper-note">LDL-C &gt;4.9 mmol/L automatically opens this assessment. If FH is suspected from family history or clinical findings despite a lower LDL-C, open it manually.</div>
+    <button type="button" id="openFhAssessmentBtn" class="text-link" style="margin-top:8px;">Assess FH from clinical / family history</button>
+    <div class="helper-note">LDL-C &gt;4.9 mmol/L automatically opens FH assessment. FH can also be suspected at lower LDL-C levels from family history, premature ASCVD or physical signs; use this clinical entry point when indicated. LDL-C alone does not diagnose or exclude FH.</div>
   </section>
 
   <h2 class="section-banner" id="fhScreenBanner">Step 3: FH and severe LDL-C screening (conditional)</h2>
