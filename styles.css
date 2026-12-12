@@ -485,7 +485,7 @@ main .seg-btn { height: 100%; }
   .demographics-card > div { margin-top: 0; }
   .screen-grid, .fh-grid, .secondary-checks, .grid-2, .ldl-entry-layout, .bp-input-layout, .crcl-measurement-grid { grid-template-columns: minmax(0, 1fr); }
   .workflow-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .demographics-card { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .demographics-card { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 10px; }
   .app-status { margin-top: 4px; }
   main > section.card, main .part-a-grid > .risk-input-card { padding: 14px; }
   .part-a-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
@@ -499,6 +499,7 @@ main .seg-btn { height: 100%; }
     align-items: center;
     grid-column: auto;
     gap: 5px 8px;
+    margin-bottom: 0;
   }
   #patientDemographicsCard > .field-header > .field-title {
     grid-column: 1;
