@@ -49,6 +49,8 @@ try {
       screeningDisplay: screeningStyle.display,
       screeningGridWidth: rect(screeningGrid).width,
       screeningRows,
+      tgInput: rect(document.querySelector("#tgInput")),
+      tgFastingStatus: rect(document.querySelector("#tgFastingStatus")),
       rootFontSize: getComputedStyle(document.documentElement).fontSize,
       bodyFontSize: getComputedStyle(document.body).fontSize,
       bodyLineHeight: getComputedStyle(document.body).lineHeight,
@@ -92,6 +94,8 @@ try {
     "Step 1 screening rows must share one left edge on mobile");
   assert.ok(mobile.screeningRows.every((item, index, rows) => index === 0 || item.top > rows[index - 1].top),
     "Step 1 screening rows must stack vertically on mobile");
+  assert.ok(mobile.tgFastingStatus.top > mobile.tgInput.bottom,
+    "triglyceride input and sample status must stack as single-column rows on mobile");
   assert.equal(mobile.ethnicityColumns.trim().split(/\s+/).length, 3,
     "ethnicity segmented control must use three columns at 390px");
   assert.equal(mobile.sexColumns.trim().split(/\s+/).length, 2,
