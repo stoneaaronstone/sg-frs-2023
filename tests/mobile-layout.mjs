@@ -46,7 +46,8 @@ try {
       sexButtons,
       ethnicityColumns: ethnicityStyle.gridTemplateColumns,
       sexColumns: sexStyle.gridTemplateColumns,
-      screeningColumns: screeningStyle.gridTemplateColumns,
+      screeningDisplay: screeningStyle.display,
+      screeningGridWidth: rect(screeningGrid).width,
       screeningRows,
       rootFontSize: getComputedStyle(document.documentElement).fontSize,
       bodyFontSize: getComputedStyle(document.body).fontSize,
@@ -82,8 +83,10 @@ try {
   assert.equal(mobile.sexButtons.length, 2, "both sex buttons must be visible");
   assert.ok(mobile.sexButtons.every((item) => Math.abs(item.top - mobile.sexButtons[0].top) <= 1),
     "sex buttons must occupy one horizontal row");
-  assert.equal(mobile.screeningColumns.trim().split(/\s+/).length, 1,
-    "Step 1 screening checkboxes must use one column at 390px");
+  assert.equal(mobile.screeningDisplay, "flex",
+    "Step 1 screening checkboxes must use independent flex rows at 390px");
+  assert.ok(mobile.screeningRows.every((item) => item.width >= mobile.screeningGridWidth - 1),
+    "Step 1 screening rows must each use the full available width on mobile");
   assert.ok(mobile.screeningRows.length >= 5, "all five Step 1 screening rows must remain present");
   assert.ok(mobile.screeningRows.every((item) => Math.abs(item.left - mobile.screeningRows[0].left) <= 1),
     "Step 1 screening rows must share one left edge on mobile");
