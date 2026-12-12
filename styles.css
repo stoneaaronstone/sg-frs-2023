@@ -117,6 +117,15 @@ select, input[type="number"] { width: 100%; padding: 0 12px; font-weight: 600; }
 .crcl-panel.open { display: block; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 10px; margin-bottom: 10px; }
 .mini-lbl { margin-bottom: 4px; }
+.fh-genetic-label-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-bottom: 4px; }
+.fh-genetic-label-row > .mini-lbl { margin: 0; }
+.fh-genetic-guide { position: relative; display: inline-block; }
+.fh-genetic-guide > summary { display: inline-flex; align-items: center; min-height: 22px; padding: 3px 8px; border: 1px solid rgba(120,155,146,.28); border-radius: 7px; background: rgba(110,150,140,.07); color: var(--muted); font-size: .68rem; font-weight: 600; line-height: 1.1; list-style: none; cursor: pointer; white-space: nowrap; }
+.fh-genetic-guide > summary::-webkit-details-marker { display: none; }
+.fh-genetic-guide[open] { z-index: 20; }
+.fh-genetic-guide .section-guide-panel { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; width: min(340px, calc(100vw - 48px)); box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface, #fff); color: var(--text); box-shadow: 0 10px 24px rgba(0,0,0,.16); text-align: left; }
+.fh-genetic-guide .section-guide-item { padding: 0; }
+.fh-genetic-guide .field-note { margin: 0; }
 .crcl-result-bar { display: flex; align-items: center; color: var(--crcl-result-text); background: var(--crcl-result-bg); padding: 10px 12px; border-radius: 8px; font-size: 0.83rem; font-weight: 700; gap: 8px; flex-wrap: wrap; }
 .crcl-result-note { margin: 7px 0 0; }
 .fh-header-actions { flex-wrap: wrap; min-width: 0; }
