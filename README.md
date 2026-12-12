@@ -4,6 +4,11 @@
 [![GitHub Pages deployment](https://github.com/stoneaaronstone/sg-frs-2023/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/stoneaaronstone/sg-frs-2023/actions/workflows/deploy.yml)
 [![Latest release](https://img.shields.io/github/v/release/stoneaaronstone/sg-frs-2023?label=latest%20release)](https://github.com/stoneaaronstone/sg-frs-2023/releases/latest)
 
+**Published release:** v2.0.0 (9 December 2026; public GitHub Release)  
+**Release tag target:** `880354f99aa171fc5b37d13f3a0ba07173576306`  
+**Release PR #139 merge commit:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300`  
+**Current published application release:** v2.0.0
+
 **Latest published release:** v2.0.0 (9 December 2026)  
 **Next release:** v2.0.1 (candidate; not yet published)  
 **Candidate branch:** `beta`  
