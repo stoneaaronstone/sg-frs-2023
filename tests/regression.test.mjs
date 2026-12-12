@@ -3338,7 +3338,7 @@ test("one historical untreated LDL-C input feeds both GAC eligibility and DLCN",
   assert.match(ldlFhAlertResolverModule, /historicalGacCandidate = historicalValue !== null && Number\.isFinite\(historicalValue\) && historicalValue >= 5\.5/);
   assert.match(ldlFhAlertResolverModule, /historicalGac = historicalGacCandidate && gacHistoricalVerified/);
   assert.match(applicationScript, /treatmentStatus === "treated" && currentValid && historicalRaw !== ""/);
-  assert.match(ldlFhAlertResolverModule, /historicalGacCandidate = historicalValue !== null && Number\.isFinite\(historicalValue\) && historicalValue >= 5\.5/);
+  assert.match(applicationScript, /treatmentStatus === "untreated" && currentValid \? currentRaw : ""/);
   assert.match(inlineScript, /fhHistoricalGacVerified/);
 });
 
@@ -4862,7 +4862,7 @@ test("FH assessment invalidation is wired to all DLCN source inputs", () => {
 test("treated current LDL-C above 4.9 enters severe LDL routing without changing untreated-only DLCN scoring", () => {
   assert.match(html, /const currentSevereLdl = ldl !== null && Number\.isFinite\(ldl\) && ldl > 4\.9/);
   assert.match(html, /const isSevereLdl = currentSevereLdl \|\| \(untreatedLdlForRouting !== null && untreatedLdlForRouting > 4\.9\)/);
-  assert.match(html, /ldlTreatmentStatus === "untreated" \? currentRaw : ""/);
+  assert.match(applicationScript, /treatmentStatus === "untreated" && currentValid \? currentRaw : ""/);
 });
 
 
