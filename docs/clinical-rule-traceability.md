@@ -919,3 +919,7 @@ The current beta / PR #204 head is `93f07448c7b06ca81cb48262d0c1f33ef3a2f695`, f
 ## Post-audit update — PR #228 and current beta head
 
 PR #228 (merge commit `93f07448c7b06ca81cb48262d0c1f33ef3a2f695`) strengthens the service-worker upgrade test to preserve the production script URL `/sw.js` while replacing a synthetic v121 worker with the real v122 worker. The test verifies the active controller still references the same script URL, the v116 and v121 caches are retired, the application reloads automatically and the v2.0.1 version pill is present. Feature-branch CI passed. This test-harness change does not modify production service-worker code or clinical logic. The exact merged beta head still requires its own promotion CI and the outstanding clinical, privacy/security and governance gates remain open.
+
+## Post-audit update — PR #228 and current beta head
+
+PR #228 (merge commit `93f07448c7b06ca81cb48262d0c1f33ef3a2f695`) strengthens the service-worker upgrade test to preserve the production script URL `/sw.js` while replacing a synthetic v121 worker with the real v122 worker. The test verifies the active controller still references the same script URL, the v116 and v121 caches are retired, the application reloads automatically and the v2.0.1 version pill is present. Feature-branch CI passed. This test-harness change does not modify production service-worker code or clinical logic. The exact merged beta head still requires its own promotion CI and the outstanding clinical, privacy/security and governance gates remain open.
