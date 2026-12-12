@@ -99,7 +99,7 @@ Published 3 December 2026. See [v1.9.3 release notes](./docs/release-notes-v1.9.
 Earlier release history is retained in Git tags and GitHub Releases. This file intentionally avoids duplicating the full implementation history.
 
 
-**Current beta head (12 December 2026):** `5b9efc8020f82f6a7f966193a967d448877c88b1`, following PR #230's treatment-aware LDL/FH alert correction. PR #229 reconciled documentation/privacy records. PR #228's feature-branch Node, Chromium and Cloudflare Pages checks passed. The merged beta head requires its own full promotion checks; historical check results on earlier beta heads must not be represented as exact-head verification. These results are software verification, not clinical validation.
+**Current beta head (12 December 2026):** `5b9efc8020f82f6a7f966193a967d448877c88b1`, following PR #230's treatment-aware LDL/FH alert correction. PR #229 reconciled documentation/privacy records. PR #228's feature-branch checks passed, and the current merged beta head 5b9efc8020f82f6a7f966193a967d448877c88b1 subsequently passed 367/367 Node tests, Chromium (including same-URL worker upgrade and axe WCAG 2.2), CodeQL, same-repository beta-source policy and Cloudflare Pages checks on 12 December 2026 (runs 48944509824, 48944504845, 48944505584, 48944509776; deployment check 150537104262). These results are software verification, not clinical validation.
 
 
 ### PR #230 — LDL/FH alert baseline correction
