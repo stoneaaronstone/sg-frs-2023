@@ -5654,3 +5654,20 @@ test("validation messages do not reserve layout space while inactive", () => {
   assert.doesNotMatch(stylesheet, /\.demographics-card \.error-text|#patientDemographicsCard \.error-text/,
     "demographics must use the same shared validation behaviour");
 });
+
+
+test("CSS cascade has one shared inactive-error rule and only documented priority exceptions", () => {
+  assert.match(stylesheet, /\[hidden\]\s*\{\s*display:\s*none !important;\s*\}/);
+  assert.equal((stylesheet.match(/!important\b/g) || []).length, 10,
+    "priority is limited to global hidden state, iOS text-fill contrast, short-height header and print contracts");
+  assert.match(stylesheet, /\.error-text\s*\{[^}]*display:\s*none[^}]*\}/);
+  assert.match(stylesheet, /\.error-text\.show\s*\{\s*display:\s*block;\s*\}/);
+  assert.doesNotMatch(stylesheet, /\.ldl-card\s+#previousUntreatedLdlPanel|#crclCard\s*>\s*\.error-text|#patientDemographicsCard\s+\.error-text/,
+    "LDL, CrCl and demographics must not need component-specific error spacing overrides");
+  assert.doesNotMatch(stylesheet, /(?:workflow-nav a|clinical-workflow-panel|clinical-recommendation-details|crcl-context-summary|fh-body|workflow-pending-state|feedback-form-wrap)\[hidden\]\s*\{\s*display:\s*none !important/,
+    "the global hidden contract must own hidden-state rendering");
+  assert.equal((stylesheet.match(/html\[data-theme="dark"\] \.seg-group \.seg-btn(?:\.active)?\s*\{/g) || []).length, 2,
+    "dark segmented-control styling must have one base rule and one active-state rule");
+  assert.match(stylesheet, /\.tg-section-heading \.section-guide\s*\{[^}]*width:\s*100%[^}]*\}/);
+  assert.match(stylesheet, /section\.card > \.field-header > \.section-guide\s*\{[^}]*width:\s*max-content[^}]*\}/);
+});
