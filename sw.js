@@ -2,7 +2,7 @@
 /*
  * SG-FRS-2023 PWA
  * Application version: v2.0.1
- * Service worker version: 122
+ * Service worker version: 123
  *
  * - Requires the core index.html app shell to precache successfully.
  * - Network-first for app-shell navigation and index.html only.
