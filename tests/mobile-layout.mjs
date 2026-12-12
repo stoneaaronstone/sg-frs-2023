@@ -49,6 +49,14 @@ try {
       screeningDisplay: screeningStyle.display,
       screeningGridWidth: rect(screeningGrid).width,
       screeningRows,
+      tgInput: rect(document.querySelector("#tgInput")),
+      tgFastingStatus: rect(document.querySelector("#tgFastingStatus")),
+      tgReviewGridColumns: getComputedStyle(document.querySelector("#triglycerideCard .tg-review-grid")).gridTemplateColumns.trim().split(/\\s+/).length,
+      tgReviewItems: [...document.querySelectorAll("#triglycerideCard > .tg-review-grid > *")]
+        .filter((element) => getComputedStyle(element).display !== "none")
+        .map(rect),
+      tgSecondaryChecklistColumns: getComputedStyle(document.querySelector("#tgSecondaryCauseChecklist")).gridTemplateColumns.trim().split(/\\s+/).length,
+      tgSecondaryChecklistItems: [...document.querySelectorAll("#tgSecondaryCauseChecklist > label")].map(rect),
       rootFontSize: getComputedStyle(document.documentElement).fontSize,
       bodyFontSize: getComputedStyle(document.body).fontSize,
       bodyLineHeight: getComputedStyle(document.body).lineHeight,
@@ -92,6 +100,20 @@ try {
     "Step 1 screening rows must share one left edge on mobile");
   assert.ok(mobile.screeningRows.every((item, index, rows) => index === 0 || item.top > rows[index - 1].top),
     "Step 1 screening rows must stack vertically on mobile");
+  assert.ok(mobile.tgFastingStatus.top > mobile.tgInput.bottom,
+    "triglyceride input and sample status must stack as single-column rows on mobile");
+  assert.equal(mobile.tgReviewGridColumns, 1,
+    "TG review checkboxes and documentation panels must stack in one column on mobile");
+  assert.ok(mobile.tgReviewItems.every((item, index, items) =>
+    item.width >= 300 && Math.abs(item.left - items[0].left) <= 1 &&
+    (index === 0 || item.top > items[index - 1].top)),
+    "all top-level TG review items must use full-width stacked rows on mobile");
+  assert.equal(mobile.tgSecondaryChecklistColumns, 1,
+    "TG secondary-cause checkboxes must use one column on mobile");
+  assert.ok(mobile.tgSecondaryChecklistItems.every((item, index, items) =>
+    Math.abs(item.left - items[0].left) <= 1 &&
+    (index === 0 || item.top > items[index - 1].top)),
+    "TG secondary-cause checkbox options must stack vertically on mobile");
   assert.equal(mobile.ethnicityColumns.trim().split(/\s+/).length, 3,
     "ethnicity segmented control must use three columns at 390px");
   assert.equal(mobile.sexColumns.trim().split(/\s+/).length, 2,

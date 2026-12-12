@@ -369,7 +369,7 @@ section.card > .field-header > .section-guide .section-guide-panel, .tg-section-
 .tg-section-heading > div:first-child > p { width: 100%; max-width: none; }
 #referenceNotes { align-self: center; max-width: 612px; margin-bottom: 0; margin: 4px auto 0; }
 .app-footer { border: 1px solid var(--border); border-radius: 12px; color: var(--text); text-align: center; margin-top: 6px; background: var(--surface); border-color: var(--border); margin: 8px auto 24px; padding: 14px 16px; }
-#triglycerideCard > .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 12px; }
+#triglycerideCard > .grid-2 { display: grid; width: 100%; gap: 12px; }
 #triglycerideCard > .grid-2 input, #triglycerideCard > .grid-2 select { width: 100%; min-width: 0; }
 header .theme-toggle-btn::before, header .theme-toggle-btn::after { content: none; }
 header > .header-top { grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; margin: 0; }
@@ -510,6 +510,8 @@ main .seg-btn { height: 100%; }
 }
 
 @media (max-width: 767px) {
+  .tg-review-grid { grid-template-columns: minmax(0, 1fr); }
+  #triglycerideCard #tgSecondaryCauseChecklist { grid-template-columns: minmax(0, 1fr); }
   .screening-grid > * { flex-basis: 100%; }
   .demographics-card > div { margin-top: 0; }
   .screen-grid, .fh-grid, .secondary-checks, .grid-2, .ldl-entry-layout, .bp-input-layout, .crcl-measurement-grid { grid-template-columns: minmax(0, 1fr); }
@@ -577,6 +579,33 @@ main .seg-btn { height: 100%; }
 }
 
 /* iPad/tablet landscape: use the desktop composition even when the CSS viewport is below 768px. */
+/* iPad/tablet portrait: keep the tablet header, but constrain the content to the narrower orientation. */
+@media (orientation: portrait) and (min-width: 768px) and (max-width: 1100px) {
+  main {
+    width: min(900px, calc(100% - 40px));
+    max-width: 900px;
+    gap: 12px;
+  }
+  .app-footer {
+    width: min(900px, calc(100% - 40px));
+    max-width: 900px;
+  }
+  .part-a-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  #patientDemographicsCard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  #patientDemographicsCard > .field-header {
+    grid-column: 1 / -1;
+  }
+  #patientDemographicsCard > div:not(.field-header):last-child {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (orientation: landscape) and (min-width: 768px) and (max-width: 1400px) {
   header { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; column-gap: 18px; row-gap: 0; padding: 10px 20px; }
   header > .header-top { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; min-width: 0; }
@@ -628,7 +657,6 @@ main .seg-btn { height: 100%; }
   .install-card.show { align-items: flex-start; }
   .install-actions { width: 100%; }
   .install-actions button { flex: 1; }
-  #triglycerideCard > .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   #triglycerideCard > .grid-2 .mini-lbl { font-size: .68rem; }
 }
 
