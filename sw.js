@@ -1,8 +1,8 @@
 
 /*
  * SG-FRS-2023 PWA
- * Application version: v2.0.0
- * Service worker version: 116
+ * Application version: v2.0.1
+ * Service worker version: 123
  *
  * - Requires the core index.html app shell to precache successfully.
  * - Network-first for app-shell navigation and index.html only.
@@ -15,13 +15,14 @@
  * - Other navigations and non-allowlisted GET requests remain network-only.
  */
 
-const CACHE_NAME = "sg-frs-2023-v116";
+// Previous cache namespace retired by this update: sg-frs-2023-v122.
+const CACHE_NAME = "sg-frs-2023-v123";
 const APP_ROOT = new URL("./", self.registration.scope).toString();
 const APP_INDEX = new URL("./index.html", self.registration.scope).toString();
 const APP_META = new URL("./.app-shell-meta", self.registration.scope).toString();
-const APP_SHELL = ["./index.html","./styles.css","./src/theme-appearance.js","./src/clinical-number-formatting.js","./src/clinical-summary.js","./src/exclusion-status-resolver.js","./src/selected-treatment-summary.js","./src/clinical-message-text.js","./src/sg-frs-applicability-resolver.js","./src/ldl-fh-alert-resolver.js","./src/crcl-context-resolver.js","./src/progressive-disclosure-view-model.js","./src/ldl-workflow-view-model.js","./src/current-statin-dose-options.js","./src/dm-risk-factor-state.js","./src/sg-frs-calculator.js","./src/dlcn.js","./src/pitavastatin-renal.js","./src/rosuvastatin-renal.js","./src/cockcroft-gault.js","./src/statin-interactions.js","./src/statin-intensity.js","./src/proposed-statin-dose-options.js","./src/ace-lipid-targets.js","./src/triglyceride-assessment.js","./src/triglyceride-decision-router.js","./src/statin-renal-dose-selector.js","./src/crcl-state-transitions.js","./src/treatment-proposal-state.js","./src/fh-assessment-state.js","./src/dialysis-ckd-state.js","./src/fh-disclosure-state.js","./src/lipid-pathway-resolver.js","./src/app-state.js","./src/ui-treatment-panel.js","./src/ui-calculators.js","./src/app-controller.js","./src/ui-theme-and-pwa.js","./manifest.json?v=2.0.0","./favicon.ico?v=2.0.0","./favicon-48.png?v=2.0.0","./apple-touch-icon.png?v=2.0.0","./icon-192.png?v=2.0.0","./icon-512.png?v=2.0.0","./icon-maskable-512.png?v=2.0.0","./social-preview.png?v=2.0.0","./favicon.svg?v=2.0.0","./icon.svg?v=2.0.0","./icon-maskable.svg?v=2.0.0"];
+const APP_SHELL = ["./index.html","./styles.css","./src/theme-appearance.js","./src/clinical-number-formatting.js","./src/clinical-summary.js","./src/exclusion-status-resolver.js","./src/selected-treatment-summary.js","./src/clinical-message-text.js","./src/sg-frs-applicability-resolver.js","./src/ldl-fh-alert-resolver.js","./src/crcl-context-resolver.js","./src/progressive-disclosure-view-model.js","./src/ldl-workflow-view-model.js","./src/current-statin-dose-options.js","./src/dm-risk-factor-state.js","./src/sg-frs-calculator.js","./src/dlcn.js","./src/pitavastatin-renal.js","./src/rosuvastatin-renal.js","./src/cockcroft-gault.js","./src/statin-interactions.js","./src/statin-intensity.js","./src/proposed-statin-dose-options.js","./src/ace-lipid-targets.js","./src/triglyceride-assessment.js","./src/triglyceride-decision-router.js","./src/statin-renal-dose-selector.js","./src/crcl-state-transitions.js","./src/treatment-proposal-state.js","./src/fh-assessment-state.js","./src/dialysis-ckd-state.js","./src/fh-disclosure-state.js","./src/lipid-pathway-resolver.js","./src/app-state.js","./src/ui-treatment-panel.js","./src/ui-calculators.js","./src/app-controller.js","./src/ui-theme-and-pwa.js","./manifest.json?v=2.0.1","./favicon.svg?v=2.0.1","./icon.svg?v=2.0.1","./icon-maskable.svg?v=2.0.1"];
 const STATIC_ASSET_URLS = new Set(
-  ["./styles.css","./src/theme-appearance.js","./src/clinical-number-formatting.js","./src/clinical-summary.js","./src/exclusion-status-resolver.js","./src/selected-treatment-summary.js","./src/clinical-message-text.js","./src/sg-frs-applicability-resolver.js","./src/ldl-fh-alert-resolver.js","./src/crcl-context-resolver.js","./src/progressive-disclosure-view-model.js","./src/ldl-workflow-view-model.js","./src/current-statin-dose-options.js","./src/dm-risk-factor-state.js","./src/sg-frs-calculator.js","./src/dlcn.js","./src/pitavastatin-renal.js","./src/rosuvastatin-renal.js","./src/cockcroft-gault.js","./src/statin-interactions.js","./src/statin-intensity.js","./src/proposed-statin-dose-options.js","./src/ace-lipid-targets.js","./src/triglyceride-assessment.js","./src/triglyceride-decision-router.js","./src/statin-renal-dose-selector.js","./src/crcl-state-transitions.js","./src/treatment-proposal-state.js","./src/fh-assessment-state.js","./src/dialysis-ckd-state.js","./src/fh-disclosure-state.js","./src/lipid-pathway-resolver.js","./src/app-state.js","./src/ui-treatment-panel.js","./src/ui-calculators.js","./src/app-controller.js","./src/ui-theme-and-pwa.js","./manifest.json?v=2.0.0","./favicon.ico?v=2.0.0","./favicon-48.png?v=2.0.0","./apple-touch-icon.png?v=2.0.0","./icon-192.png?v=2.0.0","./icon-512.png?v=2.0.0","./icon-maskable-512.png?v=2.0.0","./social-preview.png?v=2.0.0","./favicon.svg?v=2.0.0","./icon.svg?v=2.0.0","./icon-maskable.svg?v=2.0.0"].map(path => new URL(path, self.registration.scope).toString())
+  ["./styles.css","./src/theme-appearance.js","./src/clinical-number-formatting.js","./src/clinical-summary.js","./src/exclusion-status-resolver.js","./src/selected-treatment-summary.js","./src/clinical-message-text.js","./src/sg-frs-applicability-resolver.js","./src/ldl-fh-alert-resolver.js","./src/crcl-context-resolver.js","./src/progressive-disclosure-view-model.js","./src/ldl-workflow-view-model.js","./src/current-statin-dose-options.js","./src/dm-risk-factor-state.js","./src/sg-frs-calculator.js","./src/dlcn.js","./src/pitavastatin-renal.js","./src/rosuvastatin-renal.js","./src/cockcroft-gault.js","./src/statin-interactions.js","./src/statin-intensity.js","./src/proposed-statin-dose-options.js","./src/ace-lipid-targets.js","./src/triglyceride-assessment.js","./src/triglyceride-decision-router.js","./src/statin-renal-dose-selector.js","./src/crcl-state-transitions.js","./src/treatment-proposal-state.js","./src/fh-assessment-state.js","./src/dialysis-ckd-state.js","./src/fh-disclosure-state.js","./src/lipid-pathway-resolver.js","./src/app-state.js","./src/ui-treatment-panel.js","./src/ui-calculators.js","./src/app-controller.js","./src/ui-theme-and-pwa.js","./manifest.json?v=2.0.1","./favicon.svg?v=2.0.1","./icon.svg?v=2.0.1","./icon-maskable.svg?v=2.0.1"].map(path => new URL(path, self.registration.scope).toString())
 );
 const REQUIRED_APP_ASSETS = [
   "./styles.css",
@@ -67,6 +68,13 @@ const OPTIONAL_APP_ASSETS = APP_SHELL.filter(
 );
 
 const NETWORK_TIMEOUT_MS = 4000;
+
+function createReloadRequest(url) {
+  // Service workers have Request; the string fallback keeps lightweight VM tests compatible.
+  return typeof Request === "function"
+    ? new Request(url, { cache: "reload" })
+    : url;
+}
 
 async function fetchWithTimeout(request) {
   const controller = new AbortController();
@@ -119,7 +127,7 @@ async function getCachedShell(request, cache) {
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    const core = await fetch("./index.html", { cache: "reload" });
+    const core = await fetchWithTimeout(createReloadRequest("./index.html"));
     if (!core.ok) throw new Error(`Core app-shell precache failed: ${core.status}`);
 
     await cache.put(APP_INDEX, core.clone());
@@ -136,27 +144,20 @@ self.addEventListener("install", (event) => {
     // If any required asset cannot be cached, fail installation so the existing
     // active worker/cache remains available rather than activating a partial app.
     await Promise.all(REQUIRED_APP_ASSETS.map(async (asset) => {
-      const response = await fetch(asset, { cache: "reload" });
+      const response = await fetchWithTimeout(createReloadRequest(asset));
       if (!response.ok) {
         throw new Error(`Required app-shell precache failed (${response.status}): ${asset}`);
       }
       await cache.put(new URL(asset, self.registration.scope).toString(), response);
     }));
 
-    // Icons, manifest and social artwork are optional for core calculator operation.
-    await Promise.all(OPTIONAL_APP_ASSETS.map(async (asset) => {
-      try {
-        const response = await fetch(asset, { cache: "reload" });
-        if (response.ok) {
-          await cache.put(new URL(asset, self.registration.scope).toString(), response);
-        } else {
-          console.warn(`[SW] Optional precache skipped (${response.status}): ${asset}`);
-        }
-      } catch (error) {
-        console.warn(`[SW] Optional precache failed: ${asset}`, error);
+    // Optional artwork must never delay activation of the usable app shell.
+    Promise.all(OPTIONAL_APP_ASSETS.map(async (asset) => {
+      const response = await fetchWithTimeout(new Request(asset, { cache: "reload" }));
+      if (response.ok) {
+        await cache.put(new URL(asset, self.registration.scope).toString(), response);
       }
-    }));
-
+    })).catch(() => {});
     await self.skipWaiting();
   })());
 });
@@ -249,9 +250,11 @@ self.addEventListener("message", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const request = event.request;
+  const url = new URL(request.url);
+  // API requests are network-only and must never be intercepted or cached.
+  if (url.pathname.split("/").includes("api")) return;
   if (request.method !== "GET") return;
 
-  const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
   const rootPath = new URL(APP_ROOT).pathname;

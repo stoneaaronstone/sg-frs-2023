@@ -16,7 +16,7 @@ test("main workflow provides skip navigation and a focusable main landmark", () 
 test("major clinical workflow steps use semantic level-two headings", () => {
   const headings = [...html.matchAll(/<h2 class="section-banner"/g)];
   assert.equal(headings.length, 8);
-  assert.match(html, /<h1>SG-FRS-2023 <span class="version-pill">v2\.0\.0<\/span><\/h1>/);
+  assert.match(html, /<h1>SG-FRS-2023 <span class="version-pill">v2\.0\.1<\/span><\/h1>/);
 });
 
 test("interactive controls have an authored global focus-visible indicator", () => {
@@ -50,9 +50,10 @@ test("dark-theme low-risk badge uses a contrast-safe foreground/background pair"
 
 test("shared age validation is visible and programmatically associated", () => {
   assert.match(html, /id="sharedCurrentAge"[^>]*max="120"/);
-  assert.match(html, /syncErrorDescription\(input, "sharedAgeError", invalid\)/);
+  assert.match(html, /syncErrorDescription\(input, "sharedAgeError", showError\)/);
   assert.match(html, /id="sharedAgeError" role="status" aria-live="polite" aria-atomic="true"/);
   assert.match(html, /function updateSharedAgeValidation\(\)/);
+  assert.match(html, /const showError = invalid/);
   assert.match(html, /updateSharedAgeValidation\(\);\s*syncCgDemographics\(\)/);
 });
 
@@ -63,17 +64,25 @@ test("toast motion does not fade text through transient low-contrast states", ()
 });
 
 
+test("confirmed unused legacy selectors are absent from the active stylesheet", () => {
+  for (const selector of [".rx-list", ".btn-apply", ".action-eyebrow"]) {
+    assert.ok(!stylesheet.includes(selector), `${selector} should not remain in the active stylesheet`);
+  }
+});
+
 test("dark-theme share primary button uses a contrast-safe dark foreground", () => {
-  assert.match(stylesheet, /html\[data-theme="dark"\] \.btn-copy,\s*html\[data-theme="dark"\] \.btn-apply,\s*html\[data-theme="dark"\] \.share-modal-actions \.share-primary\s*\{[^}]*color:\s*#001b18(?:\s*!important)?;/);
+  assert.match(stylesheet, /html\[data-theme="dark"\] \.btn-copy,\s*html\[data-theme="dark"\] \.share-modal-actions \.share-primary\s*\{[^}]*color:\s*#001b18(?:\s*!important)?;/);
 });
 
 
 test("visual guidance disclosures stay in the left heading slot and never use obsolete right-aligned card rules", () => {
-  assert.match(stylesheet, /section\.card > \.field-header > \.section-guide,\s*\.tg-section-heading \.section-guide\s*\{[^}]*width:\s*max-content/);
+  assert.match(stylesheet, /section\.card > \.field-header > \.section-guide\s*\{[^}]*width:\s*max-content/);
+  assert.match(stylesheet, /\.tg-section-heading \.section-guide\s*\{[^}]*width:\s*100%/);
   assert.match(stylesheet, /section\.card > \.field-header > \.section-guide\s*\{[^}]*margin:\s*0/);
   assert.match(stylesheet, /section\.card > \.field-header > \.section-guide > summary,\s*\.tg-section-heading \.section-guide > summary\s*\{[^}]*justify-content:\s*flex-start/);
   assert.doesNotMatch(stylesheet, /section\.card > \.section-guide/);
-  assert.match(stylesheet, /main\s*\{[^}]*width:\s*min\(860px, calc\(100% - 24px\)\)/);
+  assert.match(stylesheet, /main\s*\{[^}]*width:\s*min\(920px, calc\(100% - 28px\)\)/,
+    "the effective main width rule must remain after removing the overridden declaration");
   assert.match(stylesheet, /\.card\s*\{[^}]*padding:\s*16px 18px/);
 });
 
@@ -87,7 +96,8 @@ test("header is compact across mobile and desktop and AMOLED dark mode is true b
 
 
 test("responsive layout keeps guidance anchored, controls uniform, and references compact", () => {
-  assert.match(stylesheet, /section\.card > \.field-header > \.section-guide,\s*\.tg-section-heading \.section-guide\s*\{[^}]*width:\s*max-content/);
+  assert.match(stylesheet, /section\.card > \.field-header > \.section-guide\s*\{[^}]*width:\s*max-content/);
+  assert.match(stylesheet, /\.tg-section-heading \.section-guide\s*\{[^}]*width:\s*100%/);
   assert.match(stylesheet, /section\.card > \.field-header > \.section-guide > summary,\s*\.tg-section-heading \.section-guide > summary\s*\{[^}]*justify-content:\s*flex-start/);
   assert.match(stylesheet, /\.seg-group \.seg-btn\s*\{[^}]*width:\s*100%/);
   assert.match(stylesheet, /\.part-a-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);

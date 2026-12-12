@@ -1,6 +1,39 @@
 # Changelog
 
-This record distinguishes published application releases from post-release maintenance. A merged maintenance change does not create a new release unless a release is explicitly versioned and published.
+## Unreleased — candidate v2.0.1 (not published)
+
+**Status:** Candidate on `beta`; PR [#204](https://github.com/stoneaaronstone/sg-frs-2023/pull/204) remains open for review. No v2.0.1 tag, merge to `main` or public release has been made.
+**Service-worker cache namespace:** v123
+
+### What's new
+
+v2.0.1 refines the existing SG-FRS and ACE lipid workflows to make assessment clearer, more consistent and easier to use, particularly on mobile. It does not introduce a new risk score or intentionally change the SG-FRS scoring formula.
+
+- **Clearer FH assessment:** genetic testing is represented as not assessed, negative or pathogenic/likely pathogenic. DLCN interpretation follows the current LDL-C treatment state; historical untreated LDL-C is used when the current result is treated. GAC eligibility remains separate.
+- **More deliberate diabetes workflow:** DM-specific risk factors have three explicit states—Not assessed, Present and Assessed — none identified. The assessment appears only when DM is selected and resets when DM is deselected.
+- **Improved input feedback:** age and LDL-C range errors appear while typing and clear when corrected. CrCl range announcements are deferred until blur, and the shared age field retains ownership of its validation state.
+- **More useful treatment-safety prompts:** selected ACE reminders cover older-adult individualisation, hepatic contraindication context, baseline CK investigation, rosuvastatin 40 mg specialist supervision and renal monitoring, and ezetimibe use with statins / hepatic impairment.
+- **More precise renal and triglyceride guidance:** fenofibrate wording distinguishes standard and formulation-specific low-dose products at CrCl 30–59; selected pitavastatin and fenofibrate renal pathways, severe-TG assessment and dialysis routing have been reviewed.
+- **Mobile and disclosure refinements:** demographics guidance alignment, mobile spacing around LDL-C and CrCl, and contextual DM-specific guidance have been improved.
+- **More dependable PWA updates:** advances the service-worker cache namespace to v123. The existing-client upgrade test checks the same `/sw.js` URL, controller takeover, retirement of prior caches and automatic reload.
+
+### Feedback endpoint and verification
+
+- The feedback endpoint validates JSON content, enforces a streaming 32 KB request-body limit, no-store response headers, origin checks and a honeypot.
+- A Cloudflare Durable Object limits each client IP to five accepted submissions in a rolling 10-minute window. The Pages Function fails closed if the limiter is unavailable.
+- PR #243's rate-limiter changes passed the Node.js regression suite (381 tests) and Chromium browser smoke test. The merge to `beta` passed the post-merge regression workflow; Cloudflare Pages deployed the `beta` production build at commit `979b760`.
+
+These are software verification results, not independent clinical validation, clinician/pharmacist sign-off, penetration testing, security certification or WCAG conformance.
+
+### Outstanding release limitations
+
+- No independent clinician or pharmacist sign-off has been obtained.
+- The feedback endpoint remains unauthenticated. Its per-IP limit is an abuse-control measure, not comprehensive DDoS protection; users sharing a public IP share an allowance, and distributed requests can use multiple IPs.
+- The selected interaction checker is not a comprehensive medication review.
+- Several clinical contexts remain prompts rather than structured assessments; see the candidate notes and risk register.
+- PR #204 must remain under review until the release limitations and governance gates are explicitly accepted.
+
+This record distinguishes a release candidate from a published application release. A merged maintenance change does not create a new release unless it is explicitly versioned and published.
 
 ## v2.0.0 — 9 December 2026 (published)
 
@@ -70,3 +103,11 @@ Published 3 December 2026. See [v1.9.3 release notes](./docs/release-notes-v1.9.
 ## Historical versions
 
 Earlier release history is retained in Git tags and GitHub Releases. This file intentionally avoids duplicating the full implementation history.
+
+
+**Current beta head (12 December 2026):** `5b9efc8020f82f6a7f966193a967d448877c88b1`, following PR #230's treatment-aware LDL/FH alert correction. PR #229 reconciled documentation/privacy records. PR #228's feature-branch checks passed, and the current merged beta head 5b9efc8020f82f6a7f966193a967d448877c88b1 subsequently passed 367/367 Node tests, Chromium (including same-URL worker upgrade and axe WCAG 2.2), CodeQL, same-repository beta-source policy and Cloudflare Pages checks on 12 December 2026 (runs 48944509824, 48944504845, 48944505584, 48944509776; deployment check 150537104262). These results are software verification, not clinical validation.
+
+
+### PR #230 — LDL/FH alert baseline correction
+
+The FH alert resolver now uses the historical pre-treatment LDL-C only when the current LDL-C is marked treated. A current untreated LDL-C takes precedence over a retained hidden historical value; an unclassified treatment state does not use the hidden historical value for DLCN phenotype. Historical GAC eligibility remains independent. Current untreated severe LDL-C is not duplicated as a separate historical finding. Regression coverage was added for treated, untreated and unclassified states.

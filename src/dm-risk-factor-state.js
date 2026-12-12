@@ -1,10 +1,13 @@
 (function (root) {
   "use strict";
 
-  // A DM risk-factor selection implies diabetes, but clearing it must only
-  // undo the DM selection when this control was the source of that selection.
-  function resolveDmRiskFactorTransition({ riskFactorsSelected, dmSelected, dmRiskAutoSetDm }) {
-    if (riskFactorsSelected) {
+  // Selecting a present DM-specific risk factor implies diabetes, but the
+  // assessment must distinguish present, assessed-absent and not-assessed.
+  // Clearing an auto-selected risk state only reverses the DM flag this
+  // control itself introduced; a manually selected DM flag remains owned by
+  // the clinician.
+  function resolveDmRiskFactorTransition({ riskFactorStatus, dmSelected, dmRiskAutoSetDm }) {
+    if (riskFactorStatus === "present") {
       return {
         dmSelected: true,
         dmRiskAutoSetDm: !dmSelected

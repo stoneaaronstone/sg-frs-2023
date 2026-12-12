@@ -1,12 +1,15 @@
 # Software verification and validation record
 
 **Record ID:** VER-RELEASE-2026-12-09  
-**Document version:** 1.1  
+**Document version:** 1.2  
 **Record owner:** Project maintainer  
-**Verification date:** 9 December 2026  
+**Verification date:** 12 December 2026  
 **Published release tag target:** `880354f99aa171fc5b37d13f3a0ba07173576306` (`v2.0.0`)  
 **PR #139 merge commit:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300`  
-**Current main maintenance baseline:** `8de297df7e5f595cc6672c4555866233310a2c62` (PR #141; not a new application release)  
+**Current main head:** `f7c5dc56a1dc9c04149092faa42061af642135ba` (latest main commit; post-release maintenance)  
+**Candidate release:** v2.0.1 on PR #204 (`beta` → `main`); not yet promoted to main or published  
+**Current beta-head CI evidence:** Exact beta head 5b9efc8020f82f6a7f966193a967d448877c88b1 passed promotion checks on 12 December 2026: Node.js regression suite 367/367 (runs 48944509824 and 48944504845); Chromium browser workflow (responsive header, mobile layout, browser smoke, same-URL existing-client v121-to-v122 service-worker upgrade and axe WCAG 2.2 scan; runs 48944509824 and 48944504845); CodeQL Actions and JavaScript/TypeScript (run 48944505584); same-repository beta-source policy (run 48944509776); and Cloudflare Pages deployment (check 150537104262). These are software verification results, not clinical validation, penetration testing, WCAG conformance certification or release approval. PR #229 reconciled privacy and release documentation; PR #230 corrected treatment-aware LDL/FH alert baseline selection and added regression coverage. v2.0.1 remains unpublished.
+**PWA upgrade verification:** PR #228 tests the existing-client update using the same production `/sw.js` script URL: a synthetic v121 worker is first activated, then the route switches to the real v122 worker. Chromium asserts that the active worker retains the same script URL, the v116 and v121 caches are retired, the page reloads automatically and the v2.0.1 version pill is present. This scenario passed again on exact beta head 5b9efc8020f82f6a7f966193a967d448877c88b1 (Chromium runs 48944509824 and 48944504845). This verifies the specific tested update path, not every offline, network-failure or browser lifecycle condition.
 **Release status:** v2.0.0 published and deployed  
 **Record status:** release and post-release engineering verification recorded; clinical validation not established
 
@@ -71,7 +74,7 @@ The repository's automated evidence includes:
 - service-worker installation contract tests;
 - GitHub Actions deployment workflow.
 
-A passing test proves only the assertion exercised for the tested input, state and environment. The service-worker installation tests do not amount to full runtime verification of offline navigation, fetch timeout/error fallback, cache metadata, connectivity-probe classification, activation cleanup or multi-version update behaviour. The Chromium smoke test blocks service workers; it therefore does not verify the live worker lifecycle.
+A passing test proves only the assertion exercised for the tested input, state and environment. Service-worker installation tests do not amount to full runtime verification of offline navigation, fetch timeout/error fallback, cache metadata, connectivity-probe classification or all browser lifecycle conditions. PR #228's dedicated Chromium test verifies the specific same-URL existing-client v121→v122 update path, including controller takeover, old-cache retirement and automatic reload; it passed on merged beta head `93f07448c7b06ca81cb48262d0c1f33ef3a2f695` (run 48935682767). The general Chromium smoke test blocks service workers and does not verify that lifecycle.
 
 ## 5. Manual testing reported by the project owner
 

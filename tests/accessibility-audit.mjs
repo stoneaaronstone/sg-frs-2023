@@ -64,38 +64,63 @@ async function verifyInstallCardContrast(page, theme) {
 
 
 async function verifySectionGuideCloseContrast(page, theme) {
-  // Check every guidance disclosure that is actually rendered. Some guides live
-  // inside progressive-disclosure sections that remain hidden in the initial
-  // workflow state; their controls have no layout box until that section is shown.
-  const results = await page.locator("details.section-guide[open]").evaluateAll((guides) =>
-    guides.flatMap((details) => {
-      if (details.getClientRects().length === 0) return [];
+  // Guidance panels are absolutely positioned overlays. Opening every panel at
+  // once makes them overlap unrelated form controls; axe then samples the
+  // blended overlay/shadow as the background for text underneath the panels.
+  // Exercise each disclosure independently, audit its own content while open,
+  // and run the full-page scan only after all overlays have been closed.
+  const guides = page.locator("details.section-guide");
+  const count = await guides.count();
+  assert.ok(count > 0, theme + ": guidance disclosures should exist");
+
+  for (let index = 0; index < count; index += 1) {
+    await page.locator("details.section-guide").evaluateAll((items) => {
+      items.forEach((details) => { details.open = false; });
+    });
+    const guide = guides.nth(index);
+    const visible = await guide.evaluate((details) => details.getClientRects().length > 0);
+    if (!visible) continue;
+
+    await guide.evaluate((details) => { details.open = true; });
+    const item = await guide.evaluate((details) => {
       const button = details.querySelector(".section-guide-close");
       if (!button || button.offsetParent === null || button.getClientRects().length === 0) {
-        return [{ missingOrUnrendered: true }];
+        return { missingOrUnrendered: true };
       }
       const style = getComputedStyle(button);
       const rect = button.getBoundingClientRect();
-      return [{
+      return {
         label: button.getAttribute("aria-label"),
         type: button.getAttribute("type"),
         color: style.color,
         background: style.backgroundColor,
         width: rect.width,
         height: rect.height
-      }];
-    })
-  );
+      };
+    });
 
-  assert.ok(results.length > 0, theme + ": visible expanded guidance panels should be present");
-  for (const [index, item] of results.entries()) {
     assert.equal(item.missingOrUnrendered, undefined,
       theme + ": every visible expanded guidance panel must have a rendered close control");
     assert.equal(item.label, "Close guidance", theme + ": close button must have an accessible name");
     assert.equal(item.type, "button", theme + ": close control must not submit a form");
     assert.ok(item.width >= 32 && item.height >= 32, theme + ": close control must meet the 32px tap target");
     assertContrast(item.color, item.background, theme + " guidance close button " + (index + 1));
+
+    const panelAxe = await new AxeBuilder({ page })
+      .include(".section-guide-panel")
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    const blockers = panelAxe.violations.filter((violation) =>
+      ["critical", "serious"].includes(violation.impact)
+    );
+    assert.equal(blockers.length, 0,
+      theme + ": the individually expanded guidance panel must have no critical or serious WCAG violations");
+    await guide.evaluate((details) => { details.open = false; });
   }
+
+  await page.locator("details.section-guide").evaluateAll((items) => {
+    items.forEach((details) => { details.open = false; });
+  });
 }
 
 async function verifySegmentedControlsContrast(page, theme, state) {
@@ -249,8 +274,16 @@ try {
   await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
 
   await page.locator("#ldlInput").fill("0.1");
-  await page.locator("#ldlError.show").waitFor({ state: "visible" });
+  // Invalid numeric LDL-C is announced immediately while the field is focused.
+  assert.equal(await page.locator("#ldlError").evaluate((element) => element.classList.contains("show")), true);
   assert.equal(await page.locator("#ldlInput").getAttribute("aria-invalid"), "true");
+  assert.equal(await page.locator("#ldlInput").getAttribute("aria-describedby"), "ldlError");
+  await page.locator("#ldlInput").blur();
+  assert.equal(await page.locator("#ldlError").evaluate((element) => element.classList.contains("show")), true);
+  assert.equal(await page.locator("#ldlInput").getAttribute("aria-invalid"), "true");
+  await page.locator("#ldlError.show").waitFor({ state: "visible" });
+  // Let the requested 150 ms opacity transition finish before measuring contrast.
+  await page.waitForTimeout(200);
   await scan(page, "LDL-C validation error");
   await page.locator("#resetBtn").click();
   await page.locator("#themeToggleBtn").click();

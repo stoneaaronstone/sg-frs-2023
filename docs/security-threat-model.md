@@ -1,15 +1,15 @@
 # Application security threat model
 
 **Application release baseline:** v2.0.0 (published 9 December 2026; tag `v2.0.0`)  
-**Current main maintenance baseline:** `8de297df7e5f595cc6672c4555866233310a2c62`
+**Current main maintenance baseline:** `f7c5dc56a1dc9c04149092faa42061af642135ba`
 
 **Document version:** 1.0  
 **Document owner:** Project maintainer  
-**Last reviewed:** 9 December 2026  
+**Last reviewed:** 12 December 2026  
 
 **Status:** preliminary design-level threat model; not a penetration-test report  
 **Application:** static browser-based SG-FRS-2023 PWA  
-**Scope:** repository code, browser execution, static hosting, service worker, analytics and user-initiated sharing
+**Scope:** repository code, browser execution, static hosting, service worker, analytics, user-initiated sharing and the feedback-only Cloudflare Pages Function
 
 ## 1. Security objectives
 
@@ -34,8 +34,9 @@ The application should:
 | Analytics measurements | Data minimisation and purpose limitation | Cloudflare beacon and analytics service |
 | Public share URL | Prevent accidental inclusion of clinical content | QR, native share and clipboard actions |
 | Repository credentials/workflow permissions | Prevent unauthorised code or deployment changes | GitHub account, repository rules, Actions tokens and dependencies |
+| Feedback endpoint and GitHub issue token | Availability, abuse resistance and secret confidentiality | Cloudflare Pages Function, environment secret, CORS boundary and GitHub Issues API |
 
-The browser is not a trusted execution environment for confidential patient records. Users may inspect or modify client-side code. The app cannot enforce server-side access control because it has no application backend.
+The browser is not a trusted execution environment for confidential patient records. Users may inspect or modify client-side code. The app has no clinical-calculation backend or patient database; a separate feedback-only endpoint sends user-entered feedback to public GitHub Issues.
 
 ## 3. Threat register
 
@@ -51,6 +52,7 @@ The browser is not a trusted execution environment for confidential patient reco
 | T-08 | Public issue/report includes patient identifiers or credentials | Public disclosure | Issue-form warning and SECURITY policy | Review report workflow and moderation process |
 | T-09 | Browser cache or local device is accessed by another person or malicious extension | Local exposure of user activity or copied content | Clinical values are not intentionally persisted by the app; browser/device boundary disclosed | Verify all storage writes and clipboard flows; user-facing guidance |
 | T-10 | Documentation or deployed privacy notice becomes stale after data-flow change | Users rely on inaccurate privacy representation | Privacy/security docs and public privacy policy | Add change checklist and link/data-flow tests |
+| T-11 | Unauthenticated feedback endpoint is abused or its GitHub token is exposed | Public issue spam, function/API resource exhaustion or repository abuse | Origin allowlist, JSON/content validation, field limits, honeypot, 32 KB streaming body cap, no-store responses, server-side token secret and a per-IP Durable Object limit of five valid submissions per rolling ten-minute window; missing limiter binding fails closed | Review token scope/rotation, monitor public issues and Cloudflare usage, and assess shared-IP usability; this is not comprehensive DDoS protection |
 
 ## 4. Security design controls
 
@@ -66,9 +68,13 @@ Do not validate URLs using substring matching. Parse with the platform URL parse
 
 Only explicitly allowlisted static app assets should be cached. Required assets must all cache before installation completes. Optional artwork must not block the app shell. Review cache-version changes together with script/style references and offline tests.
 
+### Feedback endpoint
+
+The feedback function accepts JSON submissions, validates category/title/details, limits request bodies to 32 KB, uses an origin allowlist and honeypot, and creates a public GitHub issue with a server-side token. Before issue creation, it calls a separate Cloudflare Durable Object that permits five valid submissions per client IP in each rolling ten-minute window. The Pages Function trusts only Cloudflare's `CF-Connecting-IP` header, hashes the address with SHA-256 for the object name, and does not persist the raw address. The endpoint remains unauthenticated: the limit is not comprehensive DDoS protection and multiple source IPs can bypass it. Users sharing one public IP share the same allowance. Missing binding or client-IP metadata causes a 503 fail-closed response. Keep the GitHub token in the platform secret store, scope it to the minimum required issue-creation permission and rotate it if exposure is suspected.
+
 ### Third-party services
 
-Document every external request, provider, purpose, payload and data category. Analytics must not be configured to receive clinical values, recommendations or patient identifiers. Re-test the network behaviour after any integration change.
+Document every external request, provider, purpose, payload and data category. Analytics must not be configured to receive clinical values, recommendations or patient identifiers. Feedback text is public and may contain user-supplied data; the UI warns users to submit synthetic examples only. Re-test the network behaviour after any integration change.
 
 ### Repository and CI
 

@@ -99,7 +99,7 @@
     }
 
     function requestNetworkProbe() {
-      const worker = navigator.serviceWorker.controller;
+      const worker = navigator.serviceWorker.controller || (swRegistration && swRegistration.active);
       if (!worker) {
         probeInFlight = false;
         if (swStatusRequestTimer) {
@@ -136,7 +136,7 @@
     }
 
     function requestSwStatus() {
-      const worker = navigator.serviceWorker.controller;
+      const worker = navigator.serviceWorker.controller || (swRegistration && swRegistration.active);
       if (!worker) {
         setSwStatus("Network status unverified · service worker has not taken control of this page. Reload while online to establish offline support.", true);
         return;
@@ -234,7 +234,8 @@
     navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(async (registration) => {
       swRegistration = registration;
       try { await navigator.serviceWorker.ready; } catch (_) {}
-      if (navigator.serviceWorker.controller) {
+      const worker = navigator.serviceWorker.controller || (swRegistration && swRegistration.active);
+      if (worker) {
         requestSwStatus();
       } else if (registration.active) {
         setSwStatus("Status unavailable", true);
@@ -436,6 +437,15 @@
     }
   });
 
+  // Close any other guidance popover when one section guide is opened.
+  document.addEventListener("toggle", (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLDetailsElement) || !target.classList.contains("section-guide") || !target.open) return;
+    document.querySelectorAll("details.section-guide[open]").forEach((el) => {
+      if (el !== target) el.open = false;
+    });
+  }, true);
+
   // Escape dismisses an open guidance popover when focus is within it.
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
@@ -469,55 +479,92 @@
     });
   }
 
-  // Keep the browser chrome in sync with the selected app theme.
-  (function bindThemeToggle() {
-    const button = document.getElementById("themeToggleBtn");
-    if (!button) return;
 
-    const themeLabels = {
-      system: { text: "◐ Auto", label: "System", title: "Colour theme: System (tap to change)" },
-      light: { text: "☀ Light", label: "Light", title: "Colour theme: Light (tap to change)" },
-      dark: { text: "☾ Dark", label: "Dark", title: "Colour theme: Dark (tap to change)" }
-    };
-    const modes = ["system", "light", "dark"];
-    let preference = document.documentElement.dataset.themeMode || "system";
-    if (!modes.includes(preference)) preference = "system";
+/* Accessible two-option feedback dialog and no-login submission. */
+(() => {
+  const dialog = document.getElementById("feedbackModal");
+  const link = document.getElementById("openFeedbackModalBtn");
+  const close = document.getElementById("feedbackModalClose");
+  const form = document.getElementById("feedbackForm");
+  const toggleDirectBtn = document.getElementById("feedbackToggleDirectBtn");
+  const formWrap = document.getElementById("feedbackFormWrap");
+  if (!dialog || !link || !form || !toggleDirectBtn || !formWrap) return;
 
-    function applyTheme(nextPreference) {
-      preference = modes.includes(nextPreference) ? nextPreference : "system";
-      const systemDark = Boolean(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
-      const resolved = window.ThemeAppearance.resolveThemeAppearance(preference, systemDark);
-      document.documentElement.dataset.themeMode = preference;
-      document.documentElement.dataset.theme = resolved;
+  const submit = document.getElementById("feedbackSubmitBtn");
+  const status = document.getElementById("feedbackStatus");
+  const success = document.getElementById("feedbackSuccess");
+  const github = document.getElementById("feedbackGithubLink");
 
-      const label = themeLabels[preference];
-      button.textContent = label.text;
-      button.setAttribute("aria-label", `Colour theme: ${label.label}. Activate to switch to the next theme.`);
-      button.title = label.title;
-      try { localStorage.setItem("sgfrs_theme_preference", preference); } catch (_) {}
+  function setDirectFormExpanded(expanded) {
+    formWrap.hidden = !expanded;
+    toggleDirectBtn.setAttribute("aria-expanded", String(expanded));
+  }
+
+  link.addEventListener("click", (e) => {
+    e.preventDefault();
+    setDirectFormExpanded(false);
+    status.textContent = "";
+    success.hidden = true;
+    dialog.showModal();
+    github?.focus();
+  });
+
+  toggleDirectBtn.addEventListener("click", () => {
+    const willExpand = formWrap.hidden;
+    setDirectFormExpanded(willExpand);
+    if (willExpand) {
+      document.getElementById("feedbackCategory")?.focus();
     }
+  });
 
-    button.addEventListener("click", () => {
-      const currentIndex = modes.indexOf(preference);
-      applyTheme(modes[(currentIndex + 1) % modes.length]);
-    });
+  close?.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+  dialog.addEventListener("close", () => {
+    setDirectFormExpanded(false);
+    link.focus();
+  });
 
-    if (window.matchMedia) {
-      const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
-      const handleSystemChange = () => {
-        if (preference === "system") applyTheme("system");
-      };
-      if (typeof colorScheme.addEventListener === "function") {
-        colorScheme.addEventListener("change", handleSystemChange);
-      } else if (typeof colorScheme.addListener === "function") {
-        colorScheme.addListener(handleSystemChange);
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    status.textContent = "Submitting feedback…";
+    success.hidden = true;
+    submit.disabled = true;
+    submit.textContent = "Submitting…";
+    const data = Object.fromEntries(new FormData(form).entries());
+    data.pageUrl = location.href;
+    data.appVersion = document.querySelector(".version-pill")?.textContent?.trim() || "unknown";
+    data.userAgent = navigator.userAgent;
+    const endpoint = location.hostname.endsWith(".pages.dev")
+      ? "/api/feedback"
+      : "https://sg-frs-2023.pages.dev/api/feedback";
+    try {
+      const r = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      const result = await r.json().catch(() => ({}));
+      if (!r.ok || !result.ok) throw Error(result.error || "Direct submission failed.");
+      form.reset();
+      status.textContent = "Feedback submitted successfully.";
+      success.hidden = false;
+      success.replaceChildren(document.createTextNode("Created GitHub Issue: "));
+      if (result.issueUrl) {
+        const a = document.createElement("a");
+        a.href = result.issueUrl;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = "#" + result.issueNumber;
+        success.append(a);
       }
+    } catch (err) {
+      status.textContent = (err.message || "Direct submission is unavailable.") + " Use Open on GitHub instead (login required).";
+      github?.focus();
+    } finally {
+      submit.disabled = false;
+      submit.textContent = "Submit feedback";
     }
-
-    const initialTheme = document.documentElement.dataset.theme;
-    const initialMode = document.documentElement.dataset.themeMode || "system";
-    applyTheme(initialMode);
-    if (initialTheme && initialTheme !== document.documentElement.dataset.theme) {
-      document.documentElement.dataset.theme = initialTheme;
-    }
-  })();
+  });
+})();

@@ -14,8 +14,10 @@ jobs:
       - name: Verify head branch is beta
         env:
           HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
         run: |
-          if [ "$HEAD_REF" != "beta" ]; then
-            echo "::error::PRs into main must come from the 'beta' branch (got '$HEAD_REF')."
+          if [ "$HEAD_REF" != "beta" ] || [ "$HEAD_REPO" != "$BASE_REPO" ]; then
+            echo "::error::PRs into main must originate from the repository's own 'beta' branch (got '$HEAD_REPO:$HEAD_REF'; expected '$BASE_REPO:beta')."
             exit 1
           fi

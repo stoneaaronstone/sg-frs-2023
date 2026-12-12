@@ -22,36 +22,33 @@ async function exercisePage(path, isPreview) {
     if (!isPreview) {
       const ageInput = page.locator("#sharedCurrentAge");
       const ageTopBefore = await ageInput.evaluate((el) => el.offsetTop);
-      await ageInput.fill("17");
-      assert.equal(await ageInput.getAttribute("aria-describedby"), null,
-        `${path}: incomplete age must not announce a range error while focused`);
-      assert.equal(await ageInput.getAttribute("aria-invalid"), null,
-        `${path}: incomplete age must not be marked invalid while focused`);
-      assert.equal(await page.locator("#sharedAgeError").evaluate((el) => el.classList.contains("show")), false,
-        `${path}: shared age error must remain hidden during typing`);
-      await ageInput.blur();
+      await ageInput.fill("4");
+      assert.equal(await page.locator("#sharedAgeError").evaluate((el) => el.classList.contains("show")), true,
+        `${path}: invalid age must show its range error while typing`);
       assert.equal(await ageInput.getAttribute("aria-describedby"), "sharedAgeError",
-        `${path}: shared age error description must be attached on blur`);
+        `${path}: invalid age error description must be attached while typing`);
       assert.equal(await ageInput.getAttribute("aria-invalid"), "true",
-        `${path}: out-of-range shared age must be exposed programmatically after blur`);
+        `${path}: invalid age must be exposed programmatically while typing`);
       assert.equal(await ageInput.evaluate((el) => el.offsetTop), ageTopBefore,
         `${path}: showing shared age error must not move the input vertically`);
       await ageInput.fill("40");
-      assert.equal(await page.locator("#sharedCurrentAge").getAttribute("aria-describedby"), null,
-        `${path}: shared age error description must be removed when corrected`);
-      assert.equal(await page.locator("#sharedCurrentAge").getAttribute("aria-invalid"), null,
+      assert.equal(await ageInput.getAttribute("aria-describedby"), null,
+        `${path}: corrected shared age must clear its error description`);
+      assert.equal(await ageInput.getAttribute("aria-invalid"), null,
         `${path}: corrected shared age must clear aria-invalid`);
+      assert.equal(await page.locator("#sharedAgeError").evaluate((el) => el.getBoundingClientRect().height), 0,
+        `${path}: valid age must not leave a blank validation row`);
       const ldlInput = page.locator("#ldlInput");
       await ldlInput.fill("0.1");
-      assert.equal(await ldlInput.getAttribute("aria-describedby"), null,
-        `${path}: incomplete LDL-C must not announce a range error while focused`);
-      assert.equal(await ldlInput.getAttribute("aria-invalid"), null,
-        `${path}: incomplete LDL-C must not be marked invalid while focused`);
-      await ldlInput.blur();
+      assert.equal(await page.locator("#ldlError").evaluate((el) => el.classList.contains("show")), true,
+        `${path}: invalid LDL-C must show its range error while typing`);
       assert.equal(await ldlInput.getAttribute("aria-describedby"), "ldlError",
-        `${path}: LDL-C error description must be attached on blur`);
+        `${path}: LDL-C error description must be attached while typing`);
       assert.equal(await ldlInput.getAttribute("aria-invalid"), "true",
-        `${path}: invalid LDL-C must be exposed programmatically after blur`);
+        `${path}: invalid LDL-C must be exposed programmatically while typing`);
+      await ldlInput.blur();
+      assert.equal(await ldlInput.getAttribute("aria-invalid"), "true",
+        `${path}: invalid LDL-C must remain exposed after blur`);
       await ldlInput.fill("3.0");
       assert.equal(await page.locator("#ldlInput").getAttribute("aria-describedby"), null,
         `${path}: LDL-C error description must be removed when corrected`);
@@ -75,6 +72,101 @@ async function exercisePage(path, isPreview) {
       }
       assert.match(await page.locator(".app-footer").innerText(), /synthetic examples only/i,
         "footer should remind users to submit synthetic examples only");
+
+      // Feedback dialog: GitHub is first/recommended; no-login form remains collapsed until requested.
+    await page.locator("#openFeedbackModalBtn").click();
+    await page.locator("#feedbackModal[open]").waitFor({ state: "visible" });
+    assert.equal(await page.locator(".feedback-option").count(), 2);
+    assert.equal(await page.locator(".feedback-option").first().locator("h3").textContent(), "Option 1 — Submit with GitHub account");
+    assert.equal(await page.locator(".feedback-option-recommended .pt-pill").textContent(), "Recommended");
+    assert.equal(await page.locator("#feedbackFormWrap").isHidden(), true);
+    assert.equal(await page.locator("#feedbackToggleDirectBtn").getAttribute("aria-expanded"), "false");
+    await page.locator("#feedbackToggleDirectBtn").click();
+    assert.equal(await page.locator("#feedbackFormWrap").isHidden(), false);
+    assert.equal(await page.locator("#feedbackToggleDirectBtn").getAttribute("aria-expanded"), "true");
+    const modalGeometry = await page.evaluate(() => {
+      const dialog = document.getElementById("feedbackModal");
+      const inner = dialog.querySelector(".feedback-modal-inner");
+      return {
+        dialogHeight: dialog.getBoundingClientRect().height,
+        dialogMaxHeight: getComputedStyle(dialog).maxHeight,
+        innerClientHeight: inner.clientHeight,
+        innerScrollHeight: inner.scrollHeight,
+        overflowY: getComputedStyle(inner).overflowY
+      };
+    });
+    assert.ok(modalGeometry.dialogHeight > 0, "feedback dialog should have a rendered height");
+    assert.equal(modalGeometry.overflowY, "auto", "feedback dialog content should use an internal scroll container");
+    assert.ok(modalGeometry.innerScrollHeight > modalGeometry.innerClientHeight,
+      "expanded feedback form should overflow the inner scroll container on the smoke-test viewport");
+
+    const feedbackPayloads = [];
+    await page.route("https://sg-frs-2023.pages.dev/api/feedback", async route => {
+      const request = route.request();
+      if (request.method() === "OPTIONS") {
+        await route.fulfill({
+          status: 204,
+          headers: {
+            "Access-Control-Allow-Origin": "http://127.0.0.1:4173",
+            "Access-Control-Allow-Methods": "POST, OPTIONS",
+            "Access-Control-Allow-Headers": "Content-Type",
+            "Access-Control-Max-Age": "86400",
+            "Vary": "Origin"
+          }
+        });
+        return;
+      }
+      if (request.method() === "POST") {
+        feedbackPayloads.push(request.postDataJSON());
+        await route.fulfill({
+          status: 201,
+          headers: {
+            "Access-Control-Allow-Origin": "http://127.0.0.1:4173",
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store"
+          },
+          body: JSON.stringify({
+            ok: true,
+            issueNumber: 321,
+            issueUrl: "https://github.com/stoneaaronstone/sg-frs-2023/issues/321"
+          })
+        });
+        return;
+      }
+      await route.continue();
+    });
+    await page.locator("#feedbackCategory").selectOption("clinical");
+    await page.locator("#feedbackTitle").fill("Synthetic browser-smoke feedback");
+    await page.locator("#feedbackDetails").fill("Synthetic example only; no patient data.");
+    await page.locator("#feedbackSubmitBtn").click();
+    await page.locator("#feedbackSuccess a").waitFor({ state: "visible" });
+    assert.equal(await page.locator("#feedbackStatus").innerText(), "Feedback submitted successfully.");
+    assert.equal(feedbackPayloads.length, 1, "direct feedback should POST exactly once");
+    assert.equal(feedbackPayloads[0].category, "clinical");
+    assert.equal(feedbackPayloads[0].title, "Synthetic browser-smoke feedback");
+    assert.equal(feedbackPayloads[0].details, "Synthetic example only; no patient data.");
+    assert.equal(feedbackPayloads[0].appVersion, "v2.0.1");
+    assert.equal(await page.locator("#feedbackSuccess a").getAttribute("href"),
+      "https://github.com/stoneaaronstone/sg-frs-2023/issues/321");
+    await page.unroute("https://sg-frs-2023.pages.dev/api/feedback");
+
+    await page.locator("#feedbackSubmitBtn").scrollIntoViewIfNeeded();
+    const submitVisibility = await page.evaluate(() => {
+      const inner = document.querySelector(".feedback-modal-inner");
+      const submit = document.getElementById("feedbackSubmitBtn").getBoundingClientRect();
+      const viewport = inner.getBoundingClientRect();
+      return submit.top >= viewport.top && submit.bottom <= viewport.bottom;
+    });
+    assert.equal(submitVisibility, true, "submit button should be reachable by scrolling within the modal");
+    await page.locator("#feedbackModalClose").click();
+    await page.locator("#feedbackModal").waitFor({ state: "hidden" });
+    await page.locator("#openFeedbackModalBtn").click();
+    await page.locator("#feedbackModal[open]").waitFor({ state: "visible" });
+    assert.equal(await page.locator("#feedbackFormWrap").isHidden(), true, "reopening the dialog should collapse the no-login form");
+    await page.locator("#feedbackModalClose").click();
+    await page.locator("#feedbackModal").waitFor({ state: "hidden" });
+
+
     }
 
     if (!isPreview) {
@@ -133,6 +225,48 @@ async function exercisePage(path, isPreview) {
     assert.equal(await page.locator("#calculationErrorBanner").count(), 0,
       `${path}: CKD and medication selection must not trigger a calculation-error banner`);
     assert.deepEqual(pageErrors, [], `${path}: page must not throw uncaught JavaScript errors`);
+  } finally {
+  await page.close();
+  }
+}
+
+async function exerciseMobileLdlCrclSpacing() {
+  const page = await context.newPage();
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "load" });
+    await page.waitForFunction(() => document.getElementById("riskOutput")?.textContent.trim() === "Incomplete");
+
+    await page.locator("#ldlInput").fill("3.0");
+    await page.locator('#ldlTreatmentStatusGroup [data-val="treated"]').click();
+    assert.equal(await page.locator("#ldlTreatmentStatus").isVisible(), true,
+      "mobile treated/untreated control must appear after a valid current LDL-C");
+    assert.equal(await page.locator("#previousUntreatedLdlPanel").isVisible(), true,
+      "historical untreated LDL must appear only after selecting Treated");
+    assert.equal(await page.locator("#ldlError").evaluate((el) => el.getBoundingClientRect().height), 0,
+      "valid current LDL-C must not leave a blank validation row");
+    assert.equal(await page.locator("#fhUntreatedLdlError").evaluate((el) => el.getBoundingClientRect().height), 0,
+      "blank historical LDL validation must not leave a gap before MOH GAC verification");
+    assert.equal(await page.locator("#fhHistoricalGacVerified").isVisible(), true,
+      "MOH GAC verification remains visible with the historical untreated LDL field");
+    const historicalPanelStyle = await page.locator("#previousUntreatedLdlPanel").evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { hasGenericPanelClass: el.classList.contains("fh-panel"), paddingBottom: parseFloat(style.paddingBottom), borderBottomWidth: parseFloat(style.borderBottomWidth) };
+    });
+    assert.deepEqual(historicalPanelStyle, { hasGenericPanelClass: false, paddingBottom: 0, borderBottomWidth: 0 },
+      "historical LDL is a compact field group, not a nested padded FH panel");
+
+    // Reveal the contextual CrCl card for layout verification without changing clinical state.
+    await page.locator("#crclCard").evaluate((card) => { card.hidden = false; });
+    assert.equal(await page.locator("#crclError").evaluate((el) => el.getBoundingClientRect().height), 0,
+      "unshown manual CrCl validation must not leave a blank row before Calculate CrCl");
+    const crclDescriptionGap = await page.evaluate(() => {
+      const description = document.querySelector("#crclCard .helper-note");
+      const button = document.getElementById("toggleCrclCalcBtn");
+      return button.getBoundingClientRect().top - description.getBoundingClientRect().bottom;
+    });
+    assert.ok(crclDescriptionGap < 24,
+      `manual CrCl description must sit close to Calculate CrCl, got ${crclDescriptionGap}px`);
   } finally {
     await page.close();
   }
@@ -215,42 +349,105 @@ async function exerciseDmRiskFactorAutoSelection() {
     await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "load" });
     await page.waitForFunction(() => document.getElementById("riskOutput")?.textContent.trim() === "Incomplete");
 
-    // DM-specific risk factors imply DM and select the intensive DM target.
-    await page.locator("#dmAdditionalRisk").check();
-    await page.waitForFunction(() =>
-      document.getElementById("exclDm")?.checked === true &&
-      document.getElementById("rxPathwayLabel")?.textContent.includes("DM")
-    );
-    assert.match(await page.locator("#rxTarget").innerText(), /< 1\.8 mmol\/L/i,
-      "DM-specific risk factors must select the ACE DM target <1.8 mmol/L");
-    assert.equal(await page.locator("#partABanner").isVisible(), false,
-      "automatic DM selection must suppress the SG-FRS workflow");
+    const dmRiskPanel = page.locator("#dmRiskAssessmentPanel");
+    const dmRiskAssessment = page.locator("#dmRiskAssessment");
 
-    // If DM was introduced by the risk-factor checkbox, clearing it reverses both.
-    await page.locator("#dmAdditionalRisk").uncheck();
-    await page.waitForFunction(() => document.getElementById("exclDm")?.checked === false);
-    assert.equal(await page.locator("#partABanner").isVisible(), true,
-      "clearing auto-selected DM must restore the SG-FRS step");
+    // The dependent assessment must not be visible while DM is unchecked.
+    assert.equal(await page.locator("#exclDm").isChecked(), false);
+    assert.equal(await dmRiskPanel.isVisible(), false,
+      "DM-specific risk assessment must be hidden when DM is not selected");
 
-    // A manually selected DM flag remains when the additional-risk checkbox is cleared.
+    // Selecting DM reveals the complete assessment, initially unassessed.
     await page.locator("#exclDm").check();
-    await page.waitForFunction(() => document.getElementById("rxPathwayLabel")?.textContent.includes("DM"));
-    assert.match(await page.locator("#rxTarget").innerText(), /< 2\.6 mmol\/L/i,
-      "DM without additional risk factors must use the <2.6 mmol/L target");
-    await page.locator("#dmAdditionalRisk").check();
-    await page.waitForFunction(() => /< 1\.8 mmol\/L/i.test(document.getElementById("rxTarget")?.textContent || ""));
-    await page.locator("#dmAdditionalRisk").uncheck();
-    await page.waitForFunction(() => document.getElementById("exclDm")?.checked === true);
-    assert.match(await page.locator("#rxTarget").innerText(), /< 2\.6 mmol\/L/i,
-      "clearing risk factors must retain manually selected DM and return to <2.6 mmol/L");
+    await page.waitForFunction(() => document.getElementById("dmRiskAssessmentPanel")?.hidden === false);
+    assert.equal(await dmRiskPanel.isVisible(), true,
+      "selecting DM must reveal the DM-specific risk assessment");
+    assert.equal(await dmRiskAssessment.inputValue(), "not-assessed");
 
-    // Directly clearing DM while risk factors are selected clears the dependent flag.
-    await page.locator("#dmAdditionalRisk").check();
+    // An unassessed modifier retains moderate-intensity guidance without assigning a target.
+    await page.waitForFunction(() => document.getElementById("rxPathwayLabel")?.textContent.includes("DM"));
+    assert.match(await page.locator("#rxTarget").innerText(), /DM target pending/i);
+    assert.match(await page.locator("#rxIntensityPill").innerText(), /At least moderate/i);
+
+    // An assessed-negative result assigns the less intensive DM target.
+    await dmRiskAssessment.selectOption("none");
+    await page.waitForFunction(() => (document.getElementById("rxTarget")?.textContent || "").includes("< 2.6 mmol/L"));
+    assert.ok((await page.locator("#rxTarget").innerText()).includes("< 2.6 mmol/L"),
+      "assessed absence of DM-specific risk factors must use the <2.6 mmol/L target");
+
+    // Present modifiers select the intensive target; returning to none preserves manually selected DM.
+    await dmRiskAssessment.selectOption("present");
+    await page.waitForFunction(() => (document.getElementById("rxTarget")?.textContent || "").includes("< 1.8 mmol/L"));
+    await dmRiskAssessment.selectOption("none");
+    await page.waitForFunction(() => document.getElementById("exclDm")?.checked === true);
+    assert.ok((await page.locator("#rxTarget").innerText()).includes("< 2.6 mmol/L"),
+      "assessed-negative modifiers must retain manually selected DM and use <2.6 mmol/L");
+
+    // Deselecting DM resets the dependent assessment and hides the whole prompt.
     await page.locator("#exclDm").uncheck();
-    assert.equal(await page.locator("#dmAdditionalRisk").isChecked(), false,
-      "manual DM deselection must clear the dependent DM risk-factor checkbox");
+    assert.equal(await dmRiskAssessment.inputValue(), "not-assessed",
+      "manual DM deselection must reset the dependent risk assessment");
+    assert.equal(await dmRiskPanel.isVisible(), false,
+      "deselecting DM must hide the complete DM-specific risk assessment");
     assert.equal(await page.locator("#exclDm").isChecked(), false);
     assert.deepEqual(pageErrors, [], "DM risk-factor transitions must not throw uncaught JavaScript errors");
+  } finally {
+    await page.close();
+  }
+}
+
+async function exerciseSharedAgeAriaInvalidDuringCrclIncomplete() {
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+
+  try {
+    await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "load" });
+    await page.waitForFunction(() => document.getElementById("riskOutput")?.textContent.trim() === "Incomplete");
+    await page.locator('#sexGroup [data-val="male"]').click();
+    await page.locator("#sharedCurrentAge").fill("4");
+    await page.waitForFunction(() =>
+      document.getElementById("sharedAgeError")?.textContent.trim().length > 0
+    );
+    assert.equal(await page.locator("#sharedCurrentAge").getAttribute("aria-invalid"), "true",
+      "an incomplete CrCl form must not clear the demographics age invalid state");
+    assert.deepEqual(pageErrors, [], "invalid-age input with incomplete CrCl must not throw");
+  } finally {
+    await page.close();
+  }
+}
+
+async function exerciseDlcNHistoricalInputState() {
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+
+  try {
+    await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "load" });
+    await page.waitForFunction(() => document.getElementById("riskOutput")?.textContent.trim() === "Incomplete");
+
+    await page.locator("#ldlInput").fill("4.2");
+    await page.locator('#ldlTreatmentStatusGroup [data-val="treated"]').click();
+    assert.equal(await page.locator("#previousUntreatedLdlPanel").isVisible(), true);
+    await page.locator("#openFhAssessmentBtn").click();
+    await page.locator("#fhUntreatedLdl").fill("4.2");
+    await page.waitForFunction(() =>
+      document.getElementById("fhScorePill")?.textContent.includes("minimum 1 points")
+    );
+
+    // The historical field is now populated but will become hidden. When the
+    // current result is changed to untreated, DLCN must use that visible value.
+    await page.locator("#ldlInput").fill("5.8");
+    await page.locator('#ldlTreatmentStatusGroup [data-val="untreated"]').click();
+    await page.waitForFunction(() =>
+      document.getElementById("previousUntreatedLdlPanel")?.hidden === true &&
+      document.getElementById("fhScorePill")?.textContent.includes("minimum 3 points")
+    );
+    assert.equal(await page.locator("#fhUntreatedLdl").inputValue(), "4.2",
+      "the historical value remains available for its separate GAC provenance");
+    assert.equal(await page.locator("#previousUntreatedLdlPanel").isVisible(), false,
+      "historical LDL entry remains hidden for a current untreated result");
+    assert.deepEqual(pageErrors, [], "treatment-state transition must not throw uncaught JavaScript errors");
   } finally {
     await page.close();
   }
@@ -276,10 +473,15 @@ async function exerciseDlcNFhRoutingInteraction() {
     await page.locator('#bpTxGroup [data-val="untreated"]').click();
     await page.locator("#ldlInput").fill("4.8");
     await page.locator('#ldlTreatmentStatusGroup [data-val="untreated"]').click();
+    assert.equal(await page.locator("#previousUntreatedLdlPanel").isVisible(), false,
+      "historical untreated LDL field must remain hidden when current LDL-C is untreated");
+    await page.locator('#ldlTreatmentStatusGroup [data-val="treated"]').click();
+    assert.equal(await page.locator("#previousUntreatedLdlPanel").isVisible(), true,
+      "historical untreated LDL field must appear when valid current LDL-C is marked treated");
 
     await page.locator("#openFhAssessmentBtn").click();
     await page.locator("#fhUntreatedLdl").fill("4.8");
-    await page.locator("#fhHistoricalUntreated").check();
+    assert.equal(await page.locator("#fhHistoricalUntreated").count(), 0, "historical LDL is explicitly untreated; no confirmation checkbox is shown");
     await page.locator("#fhFamily").selectOption("2");
     await page.waitForFunction(() =>
       document.getElementById("fhScorePill")?.textContent.includes("minimum 3 points") &&
@@ -571,12 +773,113 @@ async function exerciseSectionGuideDismissal() {
   }
 }
 
+async function exerciseResetAndReentry() {
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+
+  try {
+    await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "load" });
+    await page.waitForFunction(() => document.getElementById("riskOutput")?.textContent.trim() === "Incomplete");
+
+    // Build several independent disclosure states before resetting.
+    await page.locator("#sharedCurrentAge").fill("52");
+    await page.locator("#ldlInput").fill("3.0");
+    await page.locator('#ldlTreatmentStatusGroup [data-val="treated"]').click();
+    await page.locator("#previousUntreatedLdlPanel").waitFor({ state: "visible" });
+    await page.locator("#fhUntreatedLdl").fill("5.5");
+    await page.locator("#fhHistoricalGacVerified").check();
+    await page.locator("#exclDm").check();
+    await page.locator("#dmRiskAssessment").selectOption("present");
+    await page.locator("#tgInput").fill("5.2");
+    await page.locator("#tgSecondaryReviewed").check();
+    await page.locator("#tgStartFibrate").check();
+    await page.locator("#crclCard").waitFor({ state: "visible" });
+    await page.locator("#crclInput").fill("45");
+
+    assert.equal(await page.locator("#previousUntreatedLdlPanel").isVisible(), true,
+      "pre-reset treated LDL workflow should expose historical untreated LDL");
+    assert.equal(await page.locator("#fhHistoricalGacVerified").isChecked(), true,
+      "pre-reset historical GAC verification should be recorded");
+    assert.equal(await page.locator("#exclDm").isChecked(), true,
+      "pre-reset present DM modifiers should select the DM pathway");
+    assert.equal(await page.locator("#crclCard").isVisible(), true,
+      "pre-reset fibrate selection should expose the contextual CrCl card");
+
+    // Create active validation states so reset must clear both messages and ARIA.
+    await page.locator("#sharedCurrentAge").fill("4");
+    await page.locator("#ldlInput").fill("0.1");
+    assert.equal(await page.locator("#sharedAgeError").evaluate((el) => el.classList.contains("show")), true);
+    assert.equal(await page.locator("#ldlError").evaluate((el) => el.classList.contains("show")), true);
+    assert.equal(await page.locator("#sharedCurrentAge").getAttribute("aria-invalid"), "true");
+    assert.equal(await page.locator("#ldlInput").getAttribute("aria-invalid"), "true");
+
+    await page.locator("#resetBtn").click();
+    await page.waitForFunction(() =>
+      document.getElementById("riskOutput")?.textContent.trim() === "Incomplete" &&
+      document.getElementById("previousUntreatedLdlPanel")?.hidden === true &&
+      document.getElementById("crclCard")?.hidden === true
+    );
+
+    for (const id of ["sharedCurrentAge", "ldlInput", "fhUntreatedLdl", "crclInput", "tgInput"]) {
+      assert.equal(await page.locator("#" + id).inputValue(), "", id + " must be cleared by reset");
+      assert.equal(await page.locator("#" + id).getAttribute("aria-invalid"), null,
+        id + " must not retain stale aria-invalid after reset");
+    }
+    assert.equal(await page.locator("#fhAssessmentStatus").inputValue(), "pending");
+    assert.equal(await page.locator("#fhHistoricalGacVerified").isChecked(), false);
+    assert.equal(await page.locator("#dmRiskAssessment").inputValue(), "not-assessed");
+    assert.equal(await page.locator("#exclDm").isChecked(), false);
+    assert.equal(await page.locator("#tgStartFibrate").isChecked(), false);
+    assert.equal(await page.locator("#previousUntreatedLdlPanel").isVisible(), false);
+    assert.equal(await page.locator("#crclCard").isVisible(), false);
+
+    for (const id of ["sharedAgeError", "ldlError", "fhUntreatedLdlError", "crclError"]) {
+      assert.equal(await page.locator("#" + id).evaluate((el) => el.classList.contains("show")), false,
+        id + " must be inactive after reset");
+      assert.equal(await page.locator("#" + id).evaluate((el) => el.getBoundingClientRect().height), 0,
+        id + " must not leave a blank validation row after reset");
+    }
+
+    // Re-enter a valid case to prove reset leaves no stale pathway or disclosure state.
+    await page.locator('#sexGroup [data-val="male"]').click();
+    await page.locator('#ethnicityGroup [data-val="Chinese"]').click();
+    await page.locator("#sharedCurrentAge").fill("52");
+    await page.locator("#tcSelect").selectOption("4");
+    await page.locator("#hdlSelect").selectOption("3");
+    await page.locator('#smokeGroup [data-val="non-smoker"]').click();
+    await page.locator("#sbpSelect").selectOption("0");
+    await page.locator('#bpTxGroup [data-val="untreated"]').click();
+    await page.locator("#ldlInput").fill("3.0");
+    await page.locator('#ldlTreatmentStatusGroup [data-val="untreated"]').click();
+    await page.waitForFunction(() =>
+      document.getElementById("riskOutput")?.textContent.trim() === "5%" &&
+      document.getElementById("rxPathwayLabel")?.textContent.includes("SG-FRS")
+    );
+    assert.equal(await page.locator("#previousUntreatedLdlPanel").isVisible(), false,
+      "re-entered untreated LDL must not inherit the previous historical-LDL disclosure");
+    assert.equal(await page.locator("#fhHistoricalGacVerified").isChecked(), false,
+      "re-entry must not inherit historical GAC verification");
+    assert.equal(await page.locator("#fhAssessmentStatus").inputValue(), "pending",
+      "re-entry must not inherit the previous FH assessment outcome");
+    assert.equal(await page.locator("#calculationErrorBanner").count(), 0,
+      "reset and re-entry must not trigger a calculation-error banner");
+    assert.deepEqual(pageErrors, [], "reset and re-entry must not throw uncaught JavaScript errors");
+  } finally {
+    await page.close();
+  }
+}
+
 try {
+  await exerciseResetAndReentry();
   await exerciseSectionGuideDismissal();
   await exercisePage("/index.html", false);
   await exercisePage("/preview/v1.9.4/index.html", true);
   await exerciseDmRiskFactorAutoSelection();
+  await exerciseMobileLdlCrclSpacing();
   await exerciseClinicalPathwayPrecedence();
+  await exerciseSharedAgeAriaInvalidDuringCrclIncomplete();
+  await exerciseDlcNHistoricalInputState();
   await exerciseDlcNFhRoutingInteraction();
   await exerciseBoxAEnhancerInteraction();
   await exerciseTriglycerideCrclDisclosure();

@@ -2,18 +2,26 @@
   function calculateDLCN() {
     const historicalRaw = document.getElementById("fhUntreatedLdl").value.trim();
     const currentRaw = document.getElementById("ldlInput")?.value.trim() || "";
-    // Prefer a documented pre-treatment result. Otherwise, use the current LDL-C
-    // only when it was measured untreated; never score an on-treatment value.
-    const historicalIsUntreated = document.getElementById("fhHistoricalUntreated")?.checked === true;
-    const untreatedRaw = historicalRaw !== "" && historicalIsUntreated
+    const currentValue = currentRaw === "" ? null : Number(currentRaw);
+    const currentValid = Number.isFinite(currentValue) && currentValue >= 0.2 && currentValue <= 20;
+    // DLCN LDL points use the highest documented untreated LDL-C. A current
+    // untreated result and a previous untreated result are both eligible; an
+    // on-treatment current result is never scored as untreated.
+    const treatmentStatus = typeof ldlTreatmentStatus === "undefined" ? null : ldlTreatmentStatus;
+    const historicalValue = historicalRaw === "" ? null : Number(historicalRaw);
+    const historicalValid = historicalValue !== null && Number.isFinite(historicalValue) && historicalValue >= 0 && historicalValue <= 20;
+    const untreatedCandidates = [];
+    if (treatmentStatus === "untreated" && currentValid) untreatedCandidates.push(currentValue);
+    if ((treatmentStatus === "treated" || treatmentStatus === "untreated") && historicalValid) untreatedCandidates.push(historicalValue);
+    const untreatedRaw = treatmentStatus === "treated" && historicalRaw !== "" && !historicalValid
       ? historicalRaw
-      : (typeof ldlTreatmentStatus !== "undefined" && ldlTreatmentStatus === "untreated" ? currentRaw : "");
+      : untreatedCandidates.length ? String(Math.max(...untreatedCandidates)) : "";
     return DLCNScorer.calculateDLCNScore({
       untreatedRaw,
       familyRaw: document.getElementById("fhFamily").value,
       clinicalRaw: document.getElementById("fhClinical").value,
       physicalRaw: document.getElementById("fhPhysical").value,
-      genetic: document.getElementById("fhGenetic").checked
+      genetic: document.getElementById("fhGenetic").value
     });
   }
 
@@ -24,11 +32,19 @@
     const historicalRaw = document.getElementById("fhUntreatedLdl").value.trim();
     const historicalValue = historicalRaw === "" ? null : Number(historicalRaw);
     const historicalValid = historicalRaw === "" || (Number.isFinite(historicalValue) && historicalValue >= 0 && historicalValue <= 20);
+    const currentRaw = document.getElementById("ldlInput")?.value.trim() || "";
+    const currentValue = currentRaw === "" ? null : Number(currentRaw);
+    const currentValid = Number.isFinite(currentValue) && currentValue >= 0.2 && currentValue <= 20;
     const historicalError = document.getElementById("fhUntreatedLdlError");
-    if (historicalError) historicalError.classList.toggle("show", !historicalValid);
     const historicalInput = document.getElementById("fhUntreatedLdl");
-    syncAriaInvalid(historicalInput, !historicalValid);
-    syncErrorDescription(historicalInput, "fhUntreatedLdlError", !historicalValid);
+    const historicalPanelVisible = ldlTreatmentStatus === "treated" ||
+      document.getElementById("previousUntreatedLdlPanel")?.hidden === false;
+    const showHistoricalError = typeof ldlTreatmentStatus !== "undefined" &&
+      (ldlTreatmentStatus === "treated" || ldlTreatmentStatus === "untreated") &&
+      currentValid && historicalPanelVisible && historicalRaw !== "" && !historicalValid;
+    if (historicalError) historicalError.classList.toggle("show", showHistoricalError);
+    syncAriaInvalid(historicalInput, showHistoricalError);
+    syncErrorDescription(historicalInput, "fhUntreatedLdlError", showHistoricalError);
     if (!d.validUntreated) {
       result.textContent = "Invalid untreated LDL-C entry. Enter 0–20 mmol/L or leave blank.";
       pill.textContent = "Invalid DLCN input";
@@ -40,7 +56,7 @@
       return d;
     }
     const ldlOnlyMismatch = d.complete && d.total >= 3 && d.nonLdlPoints === 0;
-    const incompleteNote = d.complete ? "" : "<br><strong>Assessment incomplete:</strong> This is the minimum known score; one or more DLCN domains or untreated LDL-C have not been assessed / documented. Do not interpret missing information as a negative finding.";
+    const incompleteNote = d.complete ? "" : "<br><strong>Assessment incomplete:</strong> This is the minimum known score; one or more core clinical domains or untreated LDL-C have not been assessed / documented. Do not interpret missing information as a negative finding. Genetic testing is optional; an unassessed result contributes 0 points but is not a negative test.";
     const categoryLabel = d.complete ? "DLCN score" : "Minimum known DLCN score";
     const familyLabel = document.getElementById("fhFamily").value === "" ? "not assessed" : document.getElementById("fhFamily").value;
     const clinicalLabel = document.getElementById("fhClinical").value === "" ? "not assessed" : document.getElementById("fhClinical").value;
@@ -52,7 +68,7 @@
     const treatedNote = treatedWithoutBaseline
       ? `<br><strong>On-treatment LDL-C caveat:</strong> The current treated LDL-C is not scored as untreated LDL-C. Without a documented pre-treatment result, the DLCN score may underestimate the untreated phenotype and is incomplete. A very high treated LDL-C still triggers FH/secondary-cause assessment because the result may change clinical management.`
       : "";
-    renderClinicalMessageAsText(result, `${categoryLabel}: ${d.total} — ${d.category} FH.\nFamily history ${familyLabel} + personal history ${clinicalLabel} + physical signs ${physicalLabel} + untreated LDL-C ${d.ldlPoints} + genetic result ${document.getElementById("fhGenetic").checked ? 8 : 0} points.${incompleteNote}${mismatchNote}${treatedNote}`);
+    renderClinicalMessageAsText(result, `${categoryLabel}: ${d.total} — ${d.category} FH.\nFamily history ${familyLabel} + personal history ${clinicalLabel} + physical signs ${physicalLabel} + untreated LDL-C ${d.ldlPoints} + genetic result ${d.genetic} points (${d.geneticStatus}).${incompleteNote}${mismatchNote}${treatedNote}`);
     pill.textContent = d.complete ? `${d.total} points: ${d.category}` : (d.assessed && d.total === 0 ? "Assessment started · 0 points" : `Incomplete · minimum ${d.total} points`);
     return d;
   }
@@ -61,9 +77,9 @@
 
   function syncCgDemographics() {
     const ageRaw = document.getElementById("sharedCurrentAge").value.trim();
-    const age = Number(ageRaw);
-    document.getElementById("cgAge").value =
-      ageRaw !== "" && Number.isInteger(age) && age >= 18 && age <= 120 ? ageRaw : "";
+    // Preserve the raw age so Cockcroft–Gault validation can report an
+    // out-of-range value immediately instead of treating it as missing.
+    document.getElementById("cgAge").value = ageRaw;
     document.getElementById("cgSex").value = state.sex === "male" || state.sex === "female" ? state.sex : "";
     updateCgBmiWarning();
   }
@@ -107,7 +123,7 @@
     }
   }
 
-  function calculateCockcroftGault() {
+  function calculateCockcroftGault(deferSharedAgeValidation = false) {
     syncCgScrUnitAttributes();
     const ageRaw = document.getElementById("cgAge").value.trim();
     const weightRaw = document.getElementById("cgWeight").value.trim();
@@ -132,8 +148,10 @@
       return null;
     }
 
+    const invalidAge = ageRaw !== "" && (!Number.isInteger(age) || age < 18 || age > 120);
+    const deferAgeError = deferSharedAgeValidation && invalidAge;
     const errors = [];
-    if (ageRaw !== "" && (!Number.isInteger(age) || age < 18 || age > 120)) {
+    if (invalidAge && !deferAgeError) {
       errors.push("Age must be 18–120 years.");
     }
     if (weightRaw !== "" && (!Number.isFinite(weight) || weight < 20 || weight > 250)) {
@@ -146,12 +164,10 @@
 
     if (errors.length > 0) {
       if (errEl) { errEl.textContent = errors.join(" "); errEl.classList.add("show"); }
-      const invalidAge = ageRaw !== "" && (!Number.isInteger(age) || age < 18 || age > 120);
       const invalidWeight = weightRaw !== "" && (!Number.isFinite(weight) || weight < 20 || weight > 250);
       const invalidSex = sex !== "male" && sex !== "female";
       const invalidScr = scrText !== "" && (!Number.isFinite(scrRaw) || scrRaw < minScr || scrRaw > maxScr);
-      syncAriaInvalid(document.getElementById("cgAge"), invalidAge);
-      syncAriaInvalid(document.getElementById("sharedCurrentAge"), invalidAge);
+      syncAriaInvalid(document.getElementById("cgAge"), invalidAge && !deferAgeError);
       syncAriaInvalid(document.getElementById("cgWeight"), invalidWeight);
       syncAriaInvalid(document.getElementById("cgScr"), invalidScr);
       syncAriaInvalid(document.getElementById("cgSex"), invalidSex);
@@ -165,7 +181,8 @@
           Number.isFinite(weight) && weight >= 20 && weight <= 250 &&
           Number.isFinite(scrRaw) && scrRaw >= minScr && scrRaw <= maxScr)) {
       if (errEl) { errEl.textContent = ""; errEl.classList.remove("show"); }
-      ["cgAge", "cgWeight", "cgScr", "cgSex", "sharedCurrentAge", "sexGroup"].forEach((id) => syncAriaInvalid(document.getElementById(id), false));
+      // The shared age field owns its own validation state; do not clear it just because CrCl inputs are incomplete.
+      ["cgAge", "cgWeight", "cgScr", "cgSex", "sexGroup"].forEach((id) => syncAriaInvalid(document.getElementById(id), false));
       lastCalculatedCrclBand = null;
       document.getElementById("cgCalcOutput").textContent = "Calculated CrCl: — (enter age, weight & SCr)";
       return null;
@@ -201,6 +218,8 @@
       if (crclInput) crclInput.value = String(crcl);
       const crclError = document.getElementById("crclError");
       if (crclError) crclError.classList.remove("show");
+      const staleNotice = document.getElementById("crclStaleNotice");
+      if (staleNotice) staleNotice.hidden = true;
       syncAriaInvalid(crclInput, false);
       syncErrorDescription(crclInput, "crclError", false);
       document.getElementById("cgCalcOutput").textContent = `Calculated CrCl: ${formatCrclDisplay(crcl, lastCalculatedCrclBand)} · automatically applied to renal-dose checks`;

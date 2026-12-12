@@ -1,4 +1,9 @@
-  function renderUnsafe() {
+function renderUnsafe() {
+    // The DM-specific risk-factor prompt is relevant only while DM is selected.
+    // Keep the entire dependent control out of the layout otherwise.
+    const dmRiskPanel = document.getElementById("dmRiskAssessmentPanel");
+    if (dmRiskPanel) dmRiskPanel.hidden = !document.getElementById("exclDm")?.checked;
+
     // CKD/dialysis routing state must be local to this render pass.
     // renderExclusionStatus has a separate scope; its variables are not shared.
     const dialysisDependent = Boolean(document.getElementById("ckdDialysis")?.checked);
@@ -7,7 +12,7 @@
     const activeExcls = renderExclusionStatus(fhCandidateFlag);
     const exclPill = document.getElementById("exclStatusPill");
     const exclAlert = document.getElementById("exclusionAlert");
-    const { scoreReady, model, stratum, agePts, tcPts, hdlPts, smokePts, sbpPts, totalPts, riskStr, numericRisk, tierText, tierClass } = calculateSgFrsAssessment(state, SG_FRS_2023_DATA);
+    const { scoreReady, agePts, tcPts, hdlPts, smokePts, sbpPts, totalPts, riskStr, numericRisk, tierText, tierClass } = calculateSgFrsAssessment(state, SG_FRS_2023_DATA);
 
     // Do not display default/partial SG-FRS point contributions before the full score is valid.
     // The scoring function intentionally returns zero contributions while required inputs are incomplete.
@@ -123,18 +128,33 @@
       headline = "FH: Intensive Lipid-Lowering Pathway";
       bullets.push("<strong>ACE Recommendation 4:</strong> Use high-intensity or maximally tolerated statin; add ezetimibe 10 mg daily if needed to achieve the agreed LDL-C goal.");
       if (fhAssessmentPending) bullets.push("<strong>Clinical status:</strong> DLCN suggests possible, probable or definite FH. This is a treatment-routing flag, not an automated FH diagnosis. Complete clinical assessment; the clinician retains diagnostic responsibility. Healthier SG advises offering ACE-guided treatment for possible, probable or definite FH and considering specialist referral where necessary.");
-      bullets.push("<strong>Specialist evaluation:</strong> For suspected / undiagnosed FH (including a DLCN possible, probable or definite category), consider referral to a lipid specialist / relevant SOC for diagnostic review and treatment planning. If the patient is a Singapore Citizen / PR with a clearly documented LDL-C ≥5.5 mmol/L (current or historical, regardless of treatment status), consider referral to an MOH Genomic Assessment Centre under the National FH Genetic Testing Programme. If LDL-C is >4.9 but <5.5 mmol/L, do not refer to GAC solely for subsidised testing; consider specialist referral outside GAC if genetic testing may be beneficial. If a pathogenic / likely pathogenic variant is identified, discuss first-degree relative cascade testing. Consider PCSK9 monoclonal antibody or inclisiran if LDL-C remains ≥2.6 mmol/L despite maximally-tolerated statin plus ezetimibe.");
+      bullets.push("<strong>Specialist evaluation:</strong> For suspected / undiagnosed FH (including a DLCN possible, probable or definite category), consider referral to a lipid specialist / relevant SOC for diagnostic review and treatment planning. If the patient is a Singapore Citizen / PR with a clearly documented LDL-C ≥5.5 mmol/L (current or historical, regardless of treatment status), consider referral to an MOH Genomic Assessment Centre under the National FH Genetic Testing Programme. If LDL-C is >4.9 but <5.5 mmol/L, do not refer to GAC solely for subsidised testing; consider specialist referral outside GAC if genetic testing may be beneficial. If a pathogenic / likely pathogenic variant is identified, discuss first-degree relative cascade testing.");      bullets.push(getFhEscalationGuidance(fhAssessmentPending));
       if (possibleOrHigherFH && !state.excl.fh) bullets.push(`<strong>Automated flag:</strong> Minimum known DLCN score ${dlcn.total} (${dlcn.category} FH) meets the possible-FH threshold (≥3). ${dlcn.complete ? "Review the clinical details before coding or referral." : "Assessment is incomplete; missing domains are not scored as negative. Complete the assessment and review the clinical details before coding or referral."}`);
     } else if (pathway === "DM") {
 
-      const dmComplicated = document.getElementById("dmAdditionalRisk").checked || ckdPathway;
-      targetMmol = dmComplicated ? 1.8 : 2.6;
-      targetLabel = dmComplicated ? "ACE DM target to consider: < 1.8 mmol/L (< 70 mg/dL)" : "ACE DM target: < 2.6 mmol/L (< 100 mg/dL), consider lower if appropriate";
-      treatmentPill = dmComplicated ? "Maximally tolerated" : "At least moderate";
-      headline = dmComplicated ? "Diabetes with Additional Risk Factors" : "Diabetes: At Least Moderate-Intensity Statin";
-      bullets.push(dmComplicated
-        ? "<strong>ACE Recommendation 5:</strong> With DM-specific risk factors, consider maximally-tolerated statin ± ezetimibe."
-        : `<strong>ACE Recommendation 5:</strong> Use at least a moderate-intensity statin (${ACE_STATIN_DOSES.moderate}).`);
+      const dmRiskStatus = document.getElementById("dmRiskAssessment")?.value || "not-assessed";
+      const dmComplicated = dmRiskStatus === "present" || ckdPathway;
+      const dmRiskUnassessed = !["present", "none"].includes(dmRiskStatus) && !ckdPathway;
+      if (dmRiskUnassessed) {
+        targetMmol = null;
+        targetLabel = "DM target pending: assess DM-specific risk factors before assigning an LDL-C target";
+        treatmentPill = "At least moderate";
+        headline = "Diabetes: Assess Additional Risk Factors";
+        bullets.push(`<strong>ACE Recommendation 5:</strong> Use at least a moderate-intensity statin (${ACE_STATIN_DOSES.moderate}) while completing the risk-factor assessment.`);
+        bullets.push("<strong>Target after assessment:</strong> If any DM-specific risk factor is present, consider maximally tolerated statin ± ezetimibe and LDL-C < 1.8 mmol/L. If all are assessed and none are identified, consider LDL-C < 2.6 mmol/L.");
+      } else if (dmComplicated) {
+        targetMmol = 1.8;
+        targetLabel = "ACE DM target to consider: < 1.8 mmol/L (< 70 mg/dL)";
+        treatmentPill = "Maximally tolerated";
+        headline = "Diabetes with Additional Risk Factors";
+        bullets.push("<strong>ACE Recommendation 5:</strong> With DM-specific risk factors, consider maximally-tolerated statin ± ezetimibe.");
+      } else {
+        targetMmol = 2.6;
+        targetLabel = "ACE DM target: < 2.6 mmol/L (< 100 mg/dL), consider lower if appropriate";
+        treatmentPill = "At least moderate";
+        headline = "Diabetes: At Least Moderate-Intensity Statin";
+        bullets.push(`<strong>ACE Recommendation 5:</strong> Use at least a moderate-intensity statin (${ACE_STATIN_DOSES.moderate}).`);
+      }
       bullets.push("<strong>DM-specific risk factors:</strong> CKD, multiple microvascular complications, DM duration ≥10 years, or glycaemic level persistently above target despite optimal treatment.");
     } else if (pathway === "CKD") {
 
@@ -162,8 +182,8 @@
       } else {
         bullets.push("<strong>ACE Figure 1:</strong> Consider at least a moderate-intensity statin even if FH is not established; use overall CV risk to guide the LDL-C target.");
       }
-      if (dlcn.validUntreated && dlcn.total >= 6 && dlcn.nonLdlPoints === 0) {
-        bullets.push(`<strong>DLCN vs routing note:</strong> ${dlcn.category} FH by LDL-C score alone — routed as severe LDL-C pending clinical confirmation.`);
+      if (dlcn.validUntreated && dlcn.total >= 6 && dlcn.nonLdlPoints === 0 && fhStatusForRouting === "not-diagnosed") {
+        bullets.push(`<strong>DLCN vs routing note:</strong> Untreated LDL-C alone scores ${dlcn.total} (${dlcn.category} FH on DLCN), but FH was recorded as not diagnosed after clinical assessment — managing under the severe LDL-C pathway.`);
       }
       bullets.push("<strong>FH work-up / referral:</strong> Review documented untreated LDL-C, family history, premature ASCVD, tendon xanthomata and corneal arcus; use DLCN or Simon Broome criteria. Consider lipid-specialist referral for suspected FH. GAC genetic testing referral is a separate pathway for eligible SC / PR patients with documented LDL-C ≥5.5 mmol/L; if LDL-C is >4.9 but <5.5 mmol/L, consider specialist referral outside GAC if genetic testing may change management.");
       bullets.push("<strong>Secondary causes:</strong> Review thyroid function, nephrotic syndrome / proteinuria, cholestatic liver disease (including PBC), medications and dietary / other systemic causes.");
@@ -275,22 +295,39 @@
       : renal.html;
 
     if (document.getElementById("ascvdAcs").checked && !state.excl.ascvd) bullets.push("<strong>Input consistency warning:</strong> ACS is selected but established ASCVD is not. Select ASCVD if the patient has established ASCVD; the ACS target is otherwise not applied.");
-    if (document.getElementById("dmAdditionalRisk").checked && !state.excl.dm) bullets.push("<strong>Input consistency warning:</strong> DM-specific risk factors are selected without DM; they are not used to determine the DM pathway.");
+    if (document.getElementById("dmRiskAssessment")?.value === "present" && !state.excl.dm) bullets.push("<strong>Input consistency warning:</strong> DM-specific risk factors are selected without DM; they are not used to determine the DM pathway.");
     if (dialysisDependent) {
+      // Dialysis always suppresses an automatic statin-intensity recommendation
+      // and shortlist, while retaining a higher-priority ASCVD / FH / DM target
+      // for specialist-led interpretation when one applies.
+      treatmentPill = "Individualise (dialysis)";
+      document.getElementById("rxIntensityPill").textContent = treatmentPill;
       if (pathway === "CKD") {
-        treatmentPill = "Individualise (dialysis)";
         targetMmol = null;
         targetLabel = "Dialysis-dependent CKD: individualise lipid-lowering decisions; no routine initiation target is assigned";
-        document.getElementById("rxIntensityPill").textContent = treatmentPill;
         document.getElementById("rxTarget").textContent = targetLabel;
-    document.getElementById("summaryTargetOutput").textContent = recommendationReady ? targetLabel : "Complete required assessment";
-    document.getElementById("summaryPathwayOutput").textContent = recommendationReady ? pathway : "Pathway pending";
+        document.getElementById("summaryTargetOutput").textContent = recommendationReady ? targetLabel : "Complete required assessment";
+        document.getElementById("summaryPathwayOutput").textContent = recommendationReady ? pathway : "Pathway pending";
       } else {
         bullets.unshift("<strong>Dialysis and higher-priority pathway:</strong> The displayed ASCVD / FH / DM pathway and target are retained because the ACE hierarchy gives these conditions priority over CKD. Dialysis requires renal / cardiovascular specialist review; do not interpret the target as an automatic instruction to initiate or intensify treatment.");
       }
       bullets.unshift("<strong>Dialysis-specific treatment caution:</strong> ACE reports that benefit from initiating statins has not been demonstrated in dialysis-dependent patients. For a statin-naive patient, do not automatically initiate a statin solely because of the non-dialysis CKD or severe-LDL pathway; individualise after reviewing indication, competing risks, patient preferences and renal / cardiovascular specialist advice. If the patient was already taking a statin when dialysis began, do not automatically stop it; review continuation in the context of the underlying ASCVD / FH / DM indication.");
     }
 
+    const exactAgeRawForSafety = String(document.getElementById("sharedCurrentAge")?.value || "").trim();
+    const exactAgeForSafety = exactAgeRawForSafety === "" ? null : Number(exactAgeRawForSafety);
+    const ageBandTextForSafety = document.getElementById("ageSelect")?.selectedOptions?.[0]?.textContent || "";
+    const olderAdultNeedsReview = (Number.isInteger(exactAgeForSafety) && exactAgeForSafety > 75) ||
+      (exactAgeForSafety === null && /75\s*[–-]\s*79/.test(ageBandTextForSafety));
+    if (olderAdultNeedsReview) {
+      const olderAdultEvidence = !state.excl.ascvd
+        ? "Direct evidence for intensive lipid lowering in primary prevention after age 75 is limited."
+        : "Balance the established ASCVD indication against tolerability, competing risks and patient preference.";
+      const ageQualifier = exactAgeForSafety === null
+        ? "The selected age band is 75–79 but exact age is not recorded; apply this consideration if the patient is older than 75."
+        : "The patient is older than 75.";
+      bullets.push(`<strong>Older-adult consideration:</strong> ${ageQualifier} Age alone is not a contraindication to statin use. Individualise according to functional status, frailty, life expectancy, renal / hepatic impairment, potential drug interactions and patient preference. ${olderAdultEvidence}`);
+    }
     if (dialysisDependent && pathway === "CKD" && ldl !== null && Number.isFinite(ldl) && ldl <= 4.9) {
       ldlPill.textContent = "Individualise (dialysis)";
       ldlNote = "<strong>LDL-C:</strong> No routine LDL-C initiation target is assigned in this CKD-only dialysis pathway. Individualise lipid-lowering decisions with renal / cardiovascular specialist input; do not interpret the non-dialysis CKD target of <2.6 mmol/L as applicable here.";
@@ -300,12 +337,17 @@
       bullets.push(`<strong>Risk enhancers (Box A):</strong> ${state.enhancers.join("; ")}.`);
     }
     if (ldlNote) bullets.push(ldlNote);
+    // Resolve/clear stale TG fibrate state before the statin interaction and
+    // dose controls consume it, then refresh TG wording against the final statin
+    // selections after those controls have applied their pathway constraints.
+    updateTriglycerideDecision();
     updateTreatmentControls(treatmentPill, pathway);
     updateLdlTreatmentDecision(ldl, targetMmol, pathway, dialysisDependent, treatmentPill);
     updatePrimaryMedicationActionHighlight(pathway);
     updateTriglycerideDecision();
     updateCrclContext();
-    bullets.push("<strong>Follow-up and safety:</strong> Reassess lipid profile, adherence, tolerability and modifiable risk factors. Check baseline liver transaminases, renal function, pregnancy / preconception and breastfeeding status where relevant, myopathy risks and drug interactions. Avoid statins during pregnancy, breastfeeding, and when planning to conceive; stop and seek clinician review if pregnancy is planned or occurs. Exceptional very-high-risk situations require specialist-led individualisation. Review the selected agent-specific renal and interaction checks shown in the prescribing section. Lifestyle intervention applies to all risk groups.");
+    bullets.push("<strong>Before statin initiation:</strong> Check pregnancy / preconception / breastfeeding status where relevant, baseline liver transaminases, hepatic impairment, renal function, predisposition to adverse effects and concurrent interacting medicines. ACE Supplement 1 lists decompensated cirrhosis and acute liver failure as contraindications; review active liver disease or unexplained persistent transaminase elevations against current product information. If a baseline CK is measured and is >5× ULN, investigate the cause before considering statin initiation. This tool does not capture or verify these pre-treatment checks.");
+    bullets.push("<strong>Follow-up and safety:</strong> Reassess lipid profile, adherence, tolerability and modifiable risk factors. Avoid statins during pregnancy, breastfeeding, and when planning to conceive; stop and seek clinician review if pregnancy is planned or occurs. Exceptional very-high-risk situations require specialist-led individualisation. Review the selected agent-specific renal and interaction checks shown in the prescribing section. Lifestyle intervention applies to all risk groups.");
     const recommendationHtml = `<div class="clinical-recommendation-heading">Clinical guidance and safety notes</div><ul>${bullets.map((b) => `<li>${b}</li>`).join("")}</ul>`;
     const topRecommendations = document.getElementById("clinicalRecommendationTop");
     const bottomRecommendations = document.getElementById("clinicalRecommendationBottom");
@@ -327,6 +369,47 @@
     const fhAssessmentRecord = fhAssessmentStatus === "diagnosed" ? "FH diagnosed by clinician" :
       fhAssessmentStatus === "not-diagnosed" ? "FH not diagnosed after clinical assessment" :
       "Pending clinical assessment";
+    const fhTargetRiskFactorsRecord = [
+      `Smoking: ${selectedText("fhRiskSmoking")}`,
+      `Hypertension: ${selectedText("fhRiskHypertension")}`,
+      `Subclinical atherosclerosis: ${selectedText("fhRiskAtherosclerosis")}`,
+      `Diabetes: ${selectedText("fhRiskDm")}`,
+      `CKD: ${selectedText("fhRiskCkd")}`
+    ].join("; ");
+    const interactionStatinLabels = {
+      atorvastatin: "Atorvastatin",
+      rosuvastatin: "Rosuvastatin",
+      pitavastatin: "Pitavastatin",
+      pravastatin: "Pravastatin",
+      simvastatin: "Simvastatin",
+      lovastatin: "Lovastatin"
+    };
+    const selectedInteractionStatins = Array.from(new Set([
+      document.getElementById("currentStatin")?.value || "",
+      document.getElementById("treatmentMedication")?.value || ""
+    ].filter(value => value && value !== "none")));
+    if (!selectedInteractionStatins.length) {
+      const interactionStatinFallback = document.getElementById("interactionStatin")?.value || "";
+      if (interactionStatinFallback && interactionStatinFallback !== "none") selectedInteractionStatins.push(interactionStatinFallback);
+    }
+    const interactionStatinsRecord = selectedInteractionStatins.length
+      ? selectedInteractionStatins.map(value => interactionStatinLabels[value] || value).join("; ")
+      : "Not selected";
+    const selectedInteractionMedicines = Array.from(document.querySelectorAll("#interactionMedicines input:checked"))
+      .map(input => input.closest?.("label")?.textContent.trim() || input.value);
+    if (document.getElementById("tgStartFibrate")?.checked === true &&
+        !selectedInteractionMedicines.some(medicine => /fenofibrate/i.test(medicine))) {
+      selectedInteractionMedicines.push("Fenofibrate (selected in TG pathway)");
+    }
+    const concomitantMedicinesRecord = selectedInteractionMedicines.length
+      ? selectedInteractionMedicines.join("; ")
+      : "None selected";
+    const interactionOutput = document.getElementById("interactionResults");
+    const interactionGuidanceRecord = interactionOutput && !interactionOutput.hidden
+      ? htmlToPlainText(String(interactionOutput.innerHTML || "")) || "No interaction guidance displayed"
+      : selectedInteractionStatins.length && selectedInteractionMedicines.length
+        ? "No matching pair found in the selected ACE Supplement 1 Table 3 list; this limited checker does not establish absence of an interaction."
+        : "Not assessed — no current/proposed statin and concomitant medicine combination selected.";
     const crclRecord = state.crcl !== null && Number.isFinite(state.crcl)
       ? `${formatCrclDisplay(state.crcl, state.crclBand)}; source: ${state.crclSource === "calculator" ? "Cockcroft–Gault calculator" : state.crclSource === "manual" ? "manually entered" : "unknown"}`
       : "Not entered";
@@ -354,13 +437,16 @@
         ldlResponse: htmlToPlainText(document.getElementById("ldlDecisionOutput").innerHTML) || "Not assessed",
         untreatedLdlForDlcn: dlcn.validUntreated && dlcn.untreated !== null ? `${formatClinicalNumber(dlcn.untreated)} mmol/L` : (document.getElementById("fhUntreatedLdl").value.trim() ? "Invalid — correct input" : "Not entered"),
         historicalLdl: document.getElementById("fhUntreatedLdl").value.trim() || "Not entered",
-        historicalUntreatedForDlcn: yesNo("fhHistoricalUntreated"),
+        historicalLdlIsUntreatedBaseline: "Yes — this field accepts documented untreated / pre-treatment results only",
         historicalGacVerified: yesNo("fhHistoricalGacVerified"),
         fhTargetAge: selectedText("sharedCurrentAge"),
         fhFamilyHistory: selectedText("fhFamily"),
         fhClinicalHistory: selectedText("fhClinical"),
         fhPhysicalExamination: selectedText("fhPhysical"),
-        pathogenicVariant: yesNo("fhGenetic"),
+        pathogenicVariant: selectedText("fhGenetic"),
+        fhTargetRiskFactors: fhTargetRiskFactorsRecord,
+        interactionStatins: interactionStatinsRecord,
+        concomitantMedicines: concomitantMedicinesRecord,
         ascvd: yesNo("exclAscvd"),
         ascvdSubtype: ascvdSubtypeRecord,
         fh: yesNo("exclFh"),
@@ -368,7 +454,7 @@
         diabetes: yesNo("exclDm"),
         ckd: yesNo("exclCkd"),
         dialysis: yesNo("ckdDialysis"),
-        diabetesAdditionalRisk: yesNo("dmAdditionalRisk"),
+        diabetesAdditionalRisk: selectedText("dmRiskAssessment"),
         riskEnhancers: state.enhancers.length ? state.enhancers.join("; ") : "None selected",
         secondaryCausesReviewed: Array.from(document.querySelectorAll(".secondary-cause:checked")).map(x => x.value).join("; ") || "None marked",
         crcl: crclRecord,
@@ -385,6 +471,7 @@
         selectedStatin: selectedOptionSummary("treatmentMedication"),
         selectedDose: selectedOptionSummary("treatmentDose"),
         renalSafety: renal.shortNote,
+        interactionGuidance: interactionGuidanceRecord,
         fhGacAlert: htmlToPlainText(document.getElementById("ldlFhAlert").innerHTML) || "None",
         triglycerides: document.getElementById("tgInput").value.trim() || "Not entered",
         triglycerideSample: ({ fasting: "Fasting", "non-fasting": "Non-fasting", unknown: "Not recorded" })[document.getElementById("tgFastingStatus").value] || "Not recorded",
@@ -394,6 +481,13 @@
         clinicalNotes: bullets.map(htmlToPlainText).filter(Boolean)
       }
     });
+  }
+
+  function getFhEscalationGuidance(fhAssessmentPending) {
+    if (fhAssessmentPending) {
+      return "<strong>LDL-C above target despite treatment:</strong> For possible / probable FH with LDL-C remaining above target despite maximally tolerated statin plus ezetimibe, consider specialist referral for reassessment of FH and further lipid-lowering treatment options, including PCSK9 inhibitors or inclisiran where appropriate.";
+    }
+    return "<strong>Further escalation:</strong> For established FH without ASCVD, consider a PCSK9 monoclonal antibody or inclisiran if LDL-C remains ≥2.6 mmol/L despite maximally tolerated statin plus ezetimibe.";
   }
 
   function updateSelectedTreatmentSummary() {
@@ -500,6 +594,7 @@
       state[key] = btn.dataset.val;
       if (key === "sex") {
         syncCgDemographics();
+        calculateCockcroftGault();
         invalidateAppliedCrclForCalculatorChange();
       }
       render();
@@ -509,17 +604,18 @@
   document.querySelectorAll("#ldlTreatmentStatusGroup .seg-btn").forEach(button => button.addEventListener("click", () => {
     invalidateNegativeFhAssessment();
     ldlTreatmentStatus = button.dataset.val;
-    if (ldlTreatmentStatus !== "untreated") historicalLdlExpanded = false;
     currentTherapyDuration = null;
     const currentLdlValue = Number(document.getElementById("ldlInput").value);
     if (ldlTreatmentStatus === "treated" && Number.isFinite(currentLdlValue) && currentLdlValue > 4.9) refreshFhDisclosureForClinicalInput();
     render();
     updateLdlWorkflowDisclosure();
   }));
-  document.getElementById("showHistoricalLdlBtn").addEventListener("click", () => {
-    historicalLdlExpanded = true;
-    render();
+  document.getElementById("historicalLdlToggleBtn").addEventListener("click", () => {
+    const panel = document.getElementById("previousUntreatedLdlPanel");
+    if (!panel) return;
+    panel.dataset.userExpanded = "true";
     updateLdlWorkflowDisclosure();
+    document.getElementById("fhUntreatedLdl").focus();
   });
   document.getElementById("openFhAssessmentBtn").addEventListener("click", () => {
     fhManualOverride = true;
@@ -597,9 +693,9 @@
         document.getElementById("ascvdOther").checked = false;
       }
       state.excl[map[id]] = e.target.checked;
-      if (id === "exclDm" && !e.target.checked && document.getElementById("dmAdditionalRisk").checked) {
-        // A direct DM deselection clears the dependent risk-factor selection.
-        document.getElementById("dmAdditionalRisk").checked = false;
+      if (id === "exclDm" && !e.target.checked) {
+        // A direct DM deselection invalidates the dependent assessment state.
+        document.getElementById("dmRiskAssessment").value = "not-assessed";
         dmRiskAutoSetDm = false;
         dmRiskPreviousFhDmValue = "";
       }
@@ -663,14 +759,18 @@
   document.getElementById("sharedCurrentAge").addEventListener("input", () => {
     updateSharedAgeValidation();
     syncCgDemographics();
+    calculateCockcroftGault(true);
     syncSgFrsAgeBandFromCurrentAge();
     render();
   });
   document.getElementById("sharedCurrentAge").addEventListener("change", () => {
-    updateSharedAgeValidation();
     syncCgDemographics();
     syncSgFrsAgeBandFromCurrentAge();
     invalidateAppliedCrclForCalculatorChange();
+  });
+  document.getElementById("sharedCurrentAge").addEventListener("blur", () => {
+    updateSharedAgeValidation(true);
+    calculateCockcroftGault();
   });
   ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"].forEach((id) => document.getElementById(id).addEventListener("change", render));
   ["fhRiskDm", "fhRiskCkd"].forEach((id) => {
@@ -691,12 +791,6 @@
     });
   });
   document.getElementById("fhHistoricalGacVerified").addEventListener("change", render);
-  document.getElementById("fhHistoricalUntreated").addEventListener("change", () => {
-    invalidateNegativeFhAssessment();
-    updateDLCNDisplay();
-    render();
-  });
-
   ["fhUntreatedLdl", "fhFamily", "fhClinical", "fhPhysical", "fhGenetic"].forEach((id) => {
     document.getElementById(id).addEventListener("input", () => {
       invalidateNegativeFhAssessment();
@@ -710,6 +804,11 @@
       if (id === "fhUntreatedLdl" && Number(document.getElementById(id).value) > 4.9) refreshFhDisclosureForClinicalInput();
       render();
     });
+    if (id === "fhUntreatedLdl") {
+      const commitHistoricalLdlValidation = () => updateDLCNDisplay();
+      document.getElementById(id).addEventListener("blur", commitHistoricalLdlValidation);
+      document.getElementById(id).addEventListener("change", commitHistoricalLdlValidation);
+    }
   });
   // A CrCl measured before a dialysis-state transition must not silently
   // become the active non-dialysis dose gate if the patient later leaves dialysis.
@@ -731,23 +830,24 @@
   let dialysisAutoSetCkd = false;
   let dmRiskAutoSetDm = false;
   let dmRiskPreviousFhDmValue = "";
-  ["dmAdditionalRisk", "ckdDialysis"].forEach((id) => {
+  ["dmRiskAssessment", "ckdDialysis"].forEach((id) => {
     document.getElementById(id).addEventListener("change", () => {
-      if (id === "dmAdditionalRisk") {
+      if (id === "dmRiskAssessment") {
         const dmControl = document.getElementById("exclDm");
         const fhDmControl = document.getElementById("fhRiskDm");
+        const riskFactorStatus = document.getElementById("dmRiskAssessment").value || "not-assessed";
         const transition = DmRiskFactorState.resolveDmRiskFactorTransition({
-          riskFactorsSelected: document.getElementById("dmAdditionalRisk").checked,
+          riskFactorStatus,
           dmSelected: dmControl.checked,
           dmRiskAutoSetDm
         });
-        if (document.getElementById("dmAdditionalRisk").checked && transition.dmRiskAutoSetDm) {
+        if (riskFactorStatus === "present" && transition.dmRiskAutoSetDm) {
           dmRiskPreviousFhDmValue = fhDmControl.value;
         }
         dmRiskAutoSetDm = transition.dmRiskAutoSetDm;
         dmControl.checked = transition.dmSelected;
         state.excl.dm = transition.dmSelected;
-        if (document.getElementById("dmAdditionalRisk").checked) {
+        if (riskFactorStatus === "present") {
           fhDmControl.value = "yes";
         } else if (!dmRiskAutoSetDm && !transition.dmSelected) {
           fhDmControl.value = dmRiskPreviousFhDmValue;
@@ -813,13 +913,23 @@
       err.classList.remove("show");
       syncAriaInvalid(e.target, false);
       syncErrorDescription(e.target, "ldlError", false);
-      if (v > 4.9 && (ldlTreatmentStatus === "untreated" || ldlTreatmentStatus === "treated")) {
+      if (v > 4.9) {
         refreshFhDisclosureForClinicalInput();
       }
     }
     render();
     updateLdlWorkflowDisclosure();
   });
+  const commitLdlInputValidation = (e) => {
+    const raw = e.target.value.trim();
+    const value = Number(raw);
+    const invalid = raw !== "" && (!Number.isFinite(value) || value < 0.2 || value > 20);
+    const error = document.getElementById("ldlError");
+    error.classList.toggle("show", invalid);
+    syncAriaInvalid(e.target, invalid);
+    syncErrorDescription(e.target, "ldlError", invalid);
+  };
+  document.getElementById("ldlInput").addEventListener("blur", commitLdlInputValidation);
 
   document.getElementById("crclInput").addEventListener("input", (e) => {
     const raw = e.target.value.trim();
@@ -844,9 +954,9 @@
       state.crclBand = null;
       state.crclSource = null;
       state.crclExact = null;
-      err.classList.add("show");
-      syncAriaInvalid(e.target, true);
-      syncErrorDescription(e.target, "crclError", true);
+      err.classList.remove("show");
+      syncAriaInvalid(e.target, false);
+      syncErrorDescription(e.target, "crclError", false);
     } else {
       state.crcl = v;
       state.crclBand = exactBand;
@@ -858,6 +968,16 @@
     }
     render();
   });
+  const commitCrclInputValidation = (e) => {
+    const raw = e.target.value.trim();
+    const value = Number(raw);
+    const invalid = raw !== "" && (!Number.isFinite(value) || value <= 0 || value > 250 || !crclBandFromDecimal(raw));
+    const error = document.getElementById("crclError");
+    error.classList.toggle("show", invalid);
+    syncAriaInvalid(e.target, invalid);
+    syncErrorDescription(e.target, "crclError", invalid);
+  };
+  document.getElementById("crclInput").addEventListener("blur", commitCrclInputValidation);
 
   document.getElementById("tgInput").addEventListener("input", render);
   document.getElementById("tgInput").addEventListener("change", render);
@@ -867,8 +987,13 @@
   });
   document.getElementById("toggleCrclCalcBtn").addEventListener("click", () => {
     const panel = document.getElementById("crclPanel");
-    panel.classList.toggle("open");
-    document.getElementById("toggleCrclCalcBtn").setAttribute("aria-expanded", String(panel.classList.contains("open")));
+    const expanded = CrclStateTransitions.resolveCrclPanelExpanded({
+      currentlyExpanded: panel.classList.contains("open"),
+      contextActive: true,
+      manualToggle: !panel.classList.contains("open")
+    });
+    panel.classList.toggle("open", expanded);
+    document.getElementById("toggleCrclCalcBtn").setAttribute("aria-expanded", String(expanded));
 
   calculateCockcroftGault();
   });
@@ -887,9 +1012,9 @@
       const numeric = Number(raw);
       if (Number.isFinite(numeric) && numeric > 0) {
         if (previousCgUnit === "umol" && newUnit === "mgdl") {
-          scrInput.value = String(numeric / 88.4);
+          scrInput.value = String(Number((numeric / 88.4).toFixed(2)));
         } else if (previousCgUnit === "mgdl" && newUnit === "umol") {
-          scrInput.value = String(numeric * 88.4);
+          scrInput.value = String(Math.round(numeric * 88.4));
         }
       } else {
         scrInput.value = "";
@@ -925,7 +1050,11 @@
 
   document.getElementById("cgUnit").addEventListener("change", handleCgUnitChange);
   document.getElementById("cgHeight").addEventListener("input", updateCgBmiWarning);
-  document.getElementById("cgWeight").addEventListener("input", updateCgBmiWarning);
+  document.getElementById("cgWeight").addEventListener("input", () => {
+    updateCgBmiWarning();
+    calculateCockcroftGault();
+  });
+  document.getElementById("cgScr").addEventListener("input", calculateCockcroftGault);
   // Invalidate only after the field edit is committed (blur/change), not on each keystroke.
   ["cgWeight", "cgScr"].forEach((id) => {
     document.getElementById(id).addEventListener("change", invalidateAppliedCrclForCalculatorChange);
@@ -936,19 +1065,19 @@
     fhExpanded = false;
     fhManualOverride = null;
     ldlTreatmentStatus = null;
-    historicalLdlExpanded = false;
     currentTherapyDuration = null;
     lastCalculatedCrclBand = null;
     dialysisAutoSetCkd = false;
     dmRiskAutoSetDm = false;
     dmRiskPreviousFhDmValue = "";
-    ["exclAscvd", "exclDm", "exclCkd", "ascvdAcs", "ascvdOther", "dmAdditionalRisk", "ckdDialysis"].forEach((id) => { document.getElementById(id).checked = false; });
+    ["exclAscvd", "exclDm", "exclCkd", "ascvdAcs", "ascvdOther", "ckdDialysis"].forEach((id) => { document.getElementById(id).checked = false; });
+    document.getElementById("dmRiskAssessment").value = "not-assessed";
     document.getElementById("exclFh").checked = false;
     document.getElementById("fhAssessmentStatus").value = "pending";
     document.querySelectorAll(".enh-chk").forEach((c) => { c.checked = false; });
     ["ageSelect", "tcSelect", "hdlSelect", "sbpSelect"].forEach((id) => { document.getElementById(id).value = ""; });
     ["fhRiskSmoking", "fhRiskHypertension", "fhRiskAtherosclerosis"].forEach((id) => { document.getElementById(id).value = ""; });
-    ["fhHistoricalUntreated", "fhHistoricalGacVerified"].forEach((id) => { document.getElementById(id).checked = false; });
+    ["fhHistoricalGacVerified"].forEach((id) => { document.getElementById(id).checked = false; });
     ["fhRiskDm", "fhRiskCkd"].forEach((id) => { document.getElementById(id).value = ""; });
     ["sexGroup", "ethnicityGroup", "smokeGroup", "bpTxGroup"].forEach((id) => document.querySelectorAll(`#${id} .seg-btn`).forEach((b) => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); }));
     document.getElementById("ldlInput").value = "";
@@ -964,6 +1093,9 @@
     document.getElementById("currentEzetimibe").checked = false;
     document.getElementById("currentHighIntensityNotTolerated").checked = false;
     document.getElementById("crclInput").value = "";
+    const crclPanel = document.getElementById("crclPanel");
+    if (crclPanel) crclPanel.classList.remove("open");
+    document.getElementById("toggleCrclCalcBtn")?.setAttribute("aria-expanded", "false");
     const crclStaleNotice = document.getElementById("crclStaleNotice");
     if (crclStaleNotice) crclStaleNotice.hidden = true;
     document.getElementById("sharedCurrentAge").value = "";
@@ -986,7 +1118,7 @@
     document.getElementById("cgUnit").value = "umol";
     previousCgUnit = "umol";
     syncCgScrUnitAttributes();
-    document.getElementById("fhGenetic").checked = false;
+    document.getElementById("fhGenetic").value = "";
     document.querySelectorAll(".secondary-cause").forEach((c) => { c.checked = false; });
     document.getElementById("ldlError").classList.remove("show");
     document.getElementById("crclError").classList.remove("show");
@@ -1074,6 +1206,6 @@
         }
       }
     });
-  })();
+})();
 
   document.getElementById("printBtn").addEventListener("click", () => window.print());

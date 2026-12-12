@@ -26,5 +26,22 @@
     });
   }
 
-  root.CrclStateTransitions = Object.freeze({ resolveCrclInvalidation });
+  function resolveCrclPanelExpanded({
+    currentlyExpanded = false,
+    contextActive = true,
+    manualToggle = null,
+    contextChanged = false,
+    crclValid = false,
+    reset = false
+  } = {}) {
+    if (reset || !contextActive) return false;
+    if (manualToggle !== null) return Boolean(manualToggle);
+    if (contextChanged && crclValid) return false;
+    return Boolean(currentlyExpanded);
+  }
+
+  root.CrclStateTransitions = Object.freeze({
+    resolveCrclInvalidation,
+    resolveCrclPanelExpanded
+  });
 })(typeof globalThis !== "undefined" ? globalThis : window);

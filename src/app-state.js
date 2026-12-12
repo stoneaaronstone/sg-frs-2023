@@ -19,7 +19,7 @@
     new ResizeObserver(syncStickyHeaderOffset).observe(stickyHeader);
   }
 
-  const APP_VERSION = "v2.0.0";
+  const APP_VERSION = "v2.0.1";
 
   (function initialiseThemeControl() {
     const root = document.documentElement;
@@ -35,7 +35,7 @@
       const resolved = ThemeAppearance.resolveThemeAppearance(mode, !!(media && media.matches));
       root.dataset.themeMode = mode;
       root.dataset.theme = resolved;
-      if (meta) meta.setAttribute("content", resolved === "dark" ? "#0b1220" : "#0f172a");
+      if (meta) meta.setAttribute("content", resolved === "dark" ? "#000000" : "#123047");
       if (button) {
         const next = modes[(modes.indexOf(mode) + 1) % modes.length];
         button.textContent = labels[mode];
@@ -93,7 +93,6 @@
   let fhManualOverride = null;
   let currentStatinIntensity = "none";
   let ldlTreatmentStatus = null;
-  let historicalLdlExpanded = false;
   let currentTherapyDuration = null;
 
   const fmtPts = (n) => (n > 0 ? `+${n} pt${n === 1 ? "" : "s"}` : `${n} pt${Math.abs(n) === 1 ? "" : "s"}`);
@@ -107,17 +106,15 @@
     const currentLdl = currentRaw === "" ? null : Number(currentRaw);
     const historicalRaw = document.getElementById("fhUntreatedLdl")?.value?.trim() || "";
     const historicalLdl = historicalRaw === "" ? null : Number(historicalRaw);
-    const historicalUntreated = document.getElementById("fhHistoricalUntreated")?.checked === true;
     const autoTriggered =
-      (Number.isFinite(currentLdl) && currentLdl >= 0.2 && currentLdl <= 20 && currentLdl > 4.9 &&
-        (ldlTreatmentStatus === "untreated" || ldlTreatmentStatus === "treated")) ||
-      (historicalUntreated && Number.isFinite(historicalLdl) && historicalLdl >= 0 && historicalLdl <= 20 && historicalLdl > 4.9) ||
+      (Number.isFinite(currentLdl) && currentLdl >= 0.2 && currentLdl <= 20 && currentLdl > 4.9) ||
+      (Number.isFinite(historicalLdl) && historicalLdl >= 0 && historicalLdl <= 20 && historicalLdl > 4.9) ||
       deriveDlcNTriggeredFH();
     const clinicianConfirmedFH = Boolean(
       state.excl.fh ||
       document.getElementById("fhAssessmentStatus")?.value === "diagnosed"
     );
-    fhExpanded = resolveFhExpanded(autoTriggered, clinicianConfirmedFH, fhManualOverride);
+    fhExpanded = resolveFhExpanded(autoTriggered, clinicianConfirmedFH, fhManualOverride, fhExpanded);
     return fhExpanded;
   }
 

@@ -37,10 +37,10 @@ jobs:
           npm init -y
           npm install --no-save playwright@1.56.1 @axe-core/playwright@4.10.2
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
       - name: Start local static server
         run: |
-          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/sg-frs-http.log 2>&1 &
+          python3 tests/test-http-server.py 4173 > /tmp/sg-frs-http.log 2>&1 &
           for attempt in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:4173/index.html >/dev/null; then exit 0; fi
             sleep 1
@@ -53,6 +53,8 @@ jobs:
         run: node tests/mobile-layout.mjs
       - name: Run Chromium smoke test
         run: node tests/browser-smoke.mjs
+      - name: Run existing-client service-worker upgrade test
+        run: node tests/service-worker-upgrade.mjs
       - name: Upload responsive header screenshots
         if: always()
         uses: actions/upload-artifact@v7

@@ -6,6 +6,7 @@
     sgFrsNotApplicable = false,
     riskEnhancersNeeded = false,
     clinicianConfirmedFH = false,
+    currentSevereLdl = false,
     currentUntreatedSevere = false,
     currentTreatedSevere = false,
     historicalUntreatedSevere = false,
@@ -15,11 +16,11 @@
     fhSelected = false,
     fhAssessmentStatus = "pending",
     exactCurrentAge = 0,
-    additionalRiskFactorPresent = false,
     fhExpanded = false
   } = {}) {
     const fhScreenTriggered = Boolean(
-      currentUntreatedSevere
+      currentSevereLdl
+      || currentUntreatedSevere
       || currentTreatedSevere
       || historicalUntreatedSevere
       || possibleOrHigherFH
@@ -32,7 +33,7 @@
         || (possibleOrHigherFH && fhAssessmentStatus !== "not-diagnosed"))
     );
     const ageMakesAdditionalRiskAssessmentUnnecessary =
-      Number.isInteger(exactCurrentAge) && exactCurrentAge > 40;
+      Number.isFinite(exactCurrentAge) && exactCurrentAge > 40;
 
     return Object.freeze({
       sgFrsNotApplicable: Boolean(sgFrsNotApplicable),
@@ -49,7 +50,7 @@
       fhPathwayActive,
       fhDiagnosticScoringHidden: Boolean(clinicianConfirmedFH),
       ageMakesAdditionalRiskAssessmentUnnecessary,
-      fhRiskAssessmentHidden: !fhPathwayActive || ageMakesAdditionalRiskAssessmentUnnecessary || Boolean(additionalRiskFactorPresent),
+      fhRiskAssessmentHidden: !fhPathwayActive || ageMakesAdditionalRiskAssessmentUnnecessary,
       fhAssessmentStatusValue: fhSelected ? "diagnosed" : (fhAssessmentStatus || "pending"),
       fhExclusionChecked: Boolean(fhSelected),
       fhBodyHidden: !fhExpanded,

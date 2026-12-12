@@ -42,3 +42,26 @@ test("DLCN scorer preserves incomplete, zero-point and invalid LDL states", () =
   assert.equal(invalid.validUntreated,false);
   assert.equal(invalid.untreated,20.01);
 });
+
+test("DLCN distinguishes an unassessed genetic test from a documented negative result", () => {
+  const base = { untreatedRaw: "", familyRaw: "", clinicalRaw: "", physicalRaw: "" };
+  const notAssessed = score({ ...base, genetic: "" });
+  const testedNegative = score({ ...base, genetic: "0" });
+  const pathogenic = score({ ...base, genetic: "8" });
+
+  assert.equal(notAssessed.genetic, 0);
+  assert.equal(notAssessed.geneticAssessed, false);
+  assert.equal(notAssessed.assessed, false);
+  assert.match(notAssessed.geneticStatus, /not assessed/i);
+
+  assert.equal(testedNegative.genetic, 0);
+  assert.equal(testedNegative.geneticAssessed, true);
+  assert.equal(testedNegative.assessed, true);
+  assert.match(testedNegative.geneticStatus, /tested: no/i);
+
+  assert.equal(pathogenic.genetic, 8);
+  assert.equal(pathogenic.geneticAssessed, true);
+  assert.equal(pathogenic.total, 8);
+  assert.equal(pathogenic.category, "Probable");
+  assert.match(pathogenic.geneticStatus, /pathogenic/i);
+});
