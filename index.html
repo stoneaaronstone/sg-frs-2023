@@ -176,7 +176,7 @@
       <div class="dm-option-group">
         <label class="chk-item"><input type="checkbox" id="exclDm" /><span>Diabetes Mellitus (DM)</span></label>
         <div id="dmRiskAssessmentPanel" hidden>
-          <div class="fh-grid" style="margin-top:10px;">
+          <div class="dm-risk-assessment-fields" style="margin-top:10px;">
             <label class="field-title" for="dmRiskAssessment">DM-specific risk-factor assessment</label>
             <select id="dmRiskAssessment" aria-describedby="dmRiskAssessmentHelp">
               <option value="not-assessed" selected>Not assessed</option>
@@ -274,8 +274,12 @@
               <option value="6">Tendon xanthomata (6)</option>
             </select>
           </div>
+          <div>
+            <label class="mini-lbl" for="fhGenetic">FH genetic testing result</label>
+            <select id="fhGenetic"><option value="" selected>Not assessed / no genetic report</option><option value="0">Tested: no pathogenic / likely pathogenic variant (0 points)</option><option value="8">Pathogenic / likely pathogenic variant in LDLR, APOB or PCSK9 (+8 points)</option></select>
+            <div class="field-note">“Not assessed” contributes 0 points but is not a negative test. Select “Tested: no variant” only when a genetic report documents a negative result. A negative panel does not exclude clinical FH.</div>
+          </div>
         </div>
-        <div><label class="mini-lbl" for="fhGenetic">FH genetic testing result</label><select id="fhGenetic"><option value="" selected>Not assessed / no genetic report</option><option value="0">Tested: no pathogenic / likely pathogenic variant (0 points)</option><option value="8">Pathogenic / likely pathogenic variant in LDLR, APOB or PCSK9 (+8 points)</option></select><div class="field-note">“Not assessed” contributes 0 points but is not a negative test. Select “Tested: no variant” only when a genetic report documents a negative result. A negative panel does not exclude clinical FH.</div></div>
         
         <div class="fh-result" id="fhScoreResult" aria-live="polite">DLCN score: not assessed. Enter untreated LDL-C and clinical history where known.</div>
         <div style="margin-top:10px;"><label class="mini-lbl" for="fhAssessmentStatus"><strong>Clinical FH assessment outcome</strong></label><select id="fhAssessmentStatus"><option value="pending">Assessment pending / not yet determined</option><option value="diagnosed">FH diagnosed clinically</option><option value="not-diagnosed">FH not diagnosed after clinical assessment</option></select></div>
@@ -301,7 +305,7 @@
       <div class="fh-grid">
         <div><label class="mini-lbl" for="fhRiskSmoking">Current smoking status</label><select id="fhRiskSmoking"><option value="">Not assessed</option><option value="yes">Current smoker</option><option value="no">Not currently smoking</option></select></div>
         <div><label class="mini-lbl" for="fhRiskHypertension">Hypertension</label><select id="fhRiskHypertension"><option value="">Not assessed</option><option value="yes">Diagnosed hypertension (treated or untreated)</option><option value="no">No known hypertension</option></select></div>
-        <div><label class="mini-lbl" for="fhRiskAtherosclerosis">Subclinical atherosclerosis (if investigated)</label><select id="fhRiskAtherosclerosis"><option value="">Not assessed / not investigated</option><option value="yes">Present</option><option value="no">Investigated; not detected</option></select></div>
+        <div class="fh-risk-atherosclerosis"><label class="mini-lbl" for="fhRiskAtherosclerosis">Subclinical atherosclerosis (if investigated)</label><select id="fhRiskAtherosclerosis"><option value="">Not assessed / not investigated</option><option value="yes">Present</option><option value="no">Investigated; not detected</option></select></div>
       </div>
       <div class="fh-grid">
         <div><label class="mini-lbl" for="fhRiskDm">Diabetes mellitus</label><select id="fhRiskDm"><option value="">Unknown / not assessed</option><option value="no">No — confirmed absent</option><option value="yes">Yes — present</option></select></div>
