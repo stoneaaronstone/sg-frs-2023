@@ -314,14 +314,16 @@ section.card > .field-header > .section-guide .section-guide-item { width: 100%;
 section.card > .field-header > .section-guide .section-guide-item:first-child { padding-top: 0; }
 section.card > .field-header > .section-guide .section-guide-item:last-child { padding-bottom: 0; }
 section.card > .field-header > .section-guide .section-guide-item p, section.card > .field-header > .section-guide .section-guide-item .helper-note, section.card > .field-header > .section-guide .section-guide-item .field-note { max-width: none; font-size: .82rem; line-height: 1.55; overflow-wrap: anywhere; }
-.tg-section-heading > div:first-child > .section-guide { position: static; display: block; width: 100%; max-width: none; }
+
 .tg-section-heading > div:first-child > .section-guide > summary { display: inline-flex; width: max-content; margin: 0; }
 .tg-section-heading > div:first-child > .section-guide .section-guide-panel { position: absolute; z-index: 120; top: calc(100% + 7px); left: 0; right: 0; width: auto; min-width: 0; max-width: none; max-height: min(62vh, 520px); overflow: auto; box-sizing: border-box; padding: 14px 16px; border-radius: 12px; }
 .tg-section-heading > div:first-child > .section-guide .section-guide-item, .tg-section-heading > div:first-child > .section-guide .section-guide-item p, .tg-section-heading > div:first-child > .section-guide .section-guide-item .helper-note, .tg-section-heading > div:first-child > .section-guide .section-guide-item .field-note { width: 100%; max-width: none; box-sizing: border-box; font-size: .82rem; line-height: 1.55; }
 section.card > .field-header > .section-guide, .tg-section-heading > div:first-child > .section-guide { border: 0; border-radius: 0; background: transparent; box-shadow: none; margin: 0; }
 #patientDemographicsCard > .field-header > .demographics-guide .section-guide-panel { position: absolute; z-index: 80; top: calc(100% + 7px); max-width: 100%; max-height: min(58vh, 430px); overflow: auto; box-sizing: border-box; left: 0; right: auto; width: auto; }
-section.card > .field-header > .section-guide, .tg-section-heading .section-guide { position: static; display: block; width: max-content; max-width: 100%; min-width: 0; }
-section.card > .field-header > .section-guide[open], .tg-section-heading .section-guide[open] { z-index: 150; grid-column: 1; grid-row: 2; justify-self: start; align-self: start; width: max-content; max-width: 100%; margin: 0; }
+section.card > .field-header > .section-guide { position: static; display: block; width: max-content; max-width: 100%; min-width: 0; }
+.tg-section-heading .section-guide { position: static; display: block; width: 100%; max-width: none; min-width: 0; }
+section.card > .field-header > .section-guide[open] { z-index: 150; grid-column: 1; grid-row: 2; justify-self: start; align-self: start; width: max-content; max-width: 100%; margin: 0; }
+.tg-section-heading .section-guide[open] { z-index: 150; margin: 0; }
 section.card > .field-header > .section-guide > summary, .tg-section-heading .section-guide > summary { align-items: center; border: 1px solid rgba(120,155,146,.28); background: rgba(110,150,140,.07); color: var(--muted, #91a39e); font-weight: 600; line-height: 1.1; cursor: pointer; white-space: nowrap; min-height: 22px; padding: 3px 8px; font-size: .68rem; border-radius: 7px; display: inline-flex; width: max-content; justify-content: flex-start; }
 section.card > .field-header > .section-guide[open] > summary, .tg-section-heading .section-guide[open] > summary { border-bottom: 0; margin: 0; }
 section.card > .field-header > .section-guide .section-guide-panel, .tg-section-heading .section-guide .section-guide-panel { left: 0; right: auto; width: min(680px, calc(100vw - 36px)); max-width: calc(100vw - 36px); }
