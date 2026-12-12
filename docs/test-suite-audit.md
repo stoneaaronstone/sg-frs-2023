@@ -49,7 +49,7 @@ The large regression file contains deliberate implementation guards. Retain sour
 
 Do not use a source-pattern assertion as the sole evidence for a user-visible requirement. Where practical, pair it with a unit/state test or browser assertion of the resulting state. Avoid asserting incidental variable names, exact handler syntax or formatting unless that detail itself is the architectural contract.
 
-The audit did not mechanically delete source assertions merely to reduce their count. Such mass deletion would weaken wiring and regression protection without demonstrating better behavioural coverage. The next refactoring opportunity is to move pure state and decision logic behind explicit module APIs, then replace source-pattern checks with direct API tests incrementally.
+The audit did not mechanically delete source assertions merely to reduce their count. Such mass deletion would weaken wiring and regression protection without demonstrating better behavioural coverage. It did identify one exact duplicate test in `tests/regression.test.mjs`: the test titled `workflow jump navigation accounts for the live sticky-header height` appeared twice with identical assertions. The duplicate copy was removed; the remaining test still protects the same contract. After this removal, the regression file contains 297 tests and 1,124 regex/source-pattern assertions (967 `assert.match`, 157 `assert.doesNotMatch`). A cross-file title scan found no remaining duplicate test titles across the 13 Node test files. The next refactoring opportunity is to move pure state and decision logic behind explicit module APIs, then replace source-pattern checks with direct API tests incrementally.
 
 ## 4. Obsolete and contradictory assertions
 
