@@ -150,23 +150,27 @@
 
     const invalidAge = ageRaw !== "" && (!Number.isInteger(age) || age < 18 || age > 120);
     const deferAgeError = deferSharedAgeValidation && invalidAge;
+    const invalidWeight = weightRaw !== "" && (!Number.isFinite(weight) || weight < 20 || weight > 250);
+    const invalidScr = scrText !== "" && (!Number.isFinite(scrRaw) || scrRaw < minScr || scrRaw > maxScr);
+    const hasCompleteNumericInputs =
+      Number.isInteger(age) && age >= 18 && age <= 120 &&
+      Number.isFinite(weight) && weight >= 20 && weight <= 250 &&
+      Number.isFinite(scrRaw) && scrRaw >= minScr && scrRaw <= maxScr;
+    const invalidSex = hasCompleteNumericInputs && sex !== "male" && sex !== "female";
     const errors = [];
     if (invalidAge && !deferAgeError) {
       errors.push("Age must be 18–120 years.");
     }
-    if (weightRaw !== "" && (!Number.isFinite(weight) || weight < 20 || weight > 250)) {
+    if (invalidWeight) {
       errors.push("Weight must be 20–250 kg.");
     }
-    if (sex !== "male" && sex !== "female") errors.push("Select biological sex in the Patient demographics section.");
-    if (scrText !== "" && (!Number.isFinite(scrRaw) || scrRaw < minScr || scrRaw > maxScr)) {
+    if (invalidSex) errors.push("Select biological sex in the Patient demographics section.");
+    if (invalidScr) {
       errors.push(`SCr must be ${minScr}–${maxScr} ${unitText}.`);
     }
 
     if (errors.length > 0) {
       if (errEl) { errEl.textContent = errors.join(" "); errEl.classList.add("show"); }
-      const invalidWeight = weightRaw !== "" && (!Number.isFinite(weight) || weight < 20 || weight > 250);
-      const invalidSex = sex !== "male" && sex !== "female";
-      const invalidScr = scrText !== "" && (!Number.isFinite(scrRaw) || scrRaw < minScr || scrRaw > maxScr);
       syncAriaInvalid(document.getElementById("cgAge"), invalidAge && !deferAgeError);
       syncAriaInvalid(document.getElementById("cgWeight"), invalidWeight);
       syncAriaInvalid(document.getElementById("cgScr"), invalidScr);
