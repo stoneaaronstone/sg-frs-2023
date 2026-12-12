@@ -4,7 +4,7 @@
   const ACE_STATIN_INTERACTIONS = [
       { medicine: "colchicine", statins: ["all"], note: "Monitor for muscle pain, tenderness or weakness; assess for myopathy if symptoms occur.", level: "monitor" },
       { medicine: "gemfibrozil", statins: ["all"], note: "Avoid the combination where possible. If gemfibrozil is essential, ACE notes that rosuvastatin 10 mg daily may be considered; verify current product information and specialist advice.", level: "avoid" },
-      { medicine: "fenofibrate", statins: ["all"], note: "Monitor for symptoms of myopathy. If combined with rosuvastatin, ACE specifies a maximum rosuvastatin dose of 10 mg daily.", level: "monitor" },
+      { medicine: "fenofibrate", statins: ["all"], note: "Monitor for symptoms of myopathy when combined with a statin.", level: "monitor" },
       { medicine: "clarithromycin", statins: ["atorvastatin"], note: "Limit atorvastatin to 20 mg daily while co-administered; review the need for temporary interruption or an alternative based on the full product information.", level: "dose" },
       { medicine: "erythromycin", statins: ["atorvastatin"], note: "Monitor for signs and symptoms of myopathy.", level: "monitor" },
       { medicine: "fluconazole", statins: ["atorvastatin"], note: "Monitor for signs and symptoms of myopathy.", level: "monitor" },
@@ -50,7 +50,6 @@
       "pitavastatin|erythromycin": { maxDoseMg: 1 },
       "pravastatin|clarithromycin": { maxDoseMg: 40 },
       "rosuvastatin|clopidogrel": { maxDoseMg: 20 },
-      "rosuvastatin|fenofibrate": { maxDoseMg: 10 },
       "rosuvastatin|gemfibrozil": { maxDoseMg: 10 }
     };
     const ACE_STATIN_AVOID_PAIRS = new Set([
