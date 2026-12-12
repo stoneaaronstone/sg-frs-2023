@@ -34,6 +34,7 @@ test("severe LDL screening disclosure is independent of treatment-status selecti
   const disclosure = resolve({ currentSevereLdl: true, fhExpanded: true });
   assert.equal(disclosure.fhScreenTriggered, true);
   assert.equal(disclosure.fhCardHidden, false);
+  assert.equal(disclosure.fhBannerHidden, false);
   assert.equal(disclosure.fhBodyHidden, false);
 
   const workflow = load("ldl-workflow-view-model.js").LdlWorkflowViewModel.resolve({ rawLdl: "5.0" });
@@ -55,7 +56,6 @@ test("FH risk assessment remains visible for age 40 after any positive risk fact
   }
   assert.equal(resolve({ clinicianConfirmedFH: true, fhSelected: true, exactCurrentAge: 41 }).fhRiskAssessmentHidden, true);
 });
-
 
 test("FH disclosure remains open through recalculation and confirmed-FH transition", () => {
   const context = load("fh-disclosure-state.js");
@@ -115,4 +115,41 @@ test("DLCN uses the visible current untreated LDL-C instead of a hidden historic
     "untreated current LDL-C takes precedence over a hidden historical value");
   assert.equal(selectedUntreatedRaw(null), "",
     "an unclassified current result does not use a hidden historical value for DLCN");
+});
+
+test("retained historical LDL-C cannot override current untreated LDL-C in FH alerts", () => {
+  const resolve = load("ldl-fh-alert-resolver.js").LdlFhAlertResolver.resolve;
+  const result = resolve({
+    ldlTreatmentStatus: "untreated",
+    ldl: 3.2,
+    currentValue: 3.2,
+    historicalValue: 6.1,
+    gacHistoricalVerified: true
+  });
+  assert.equal(result.untreated, 3.2);
+  assert.equal(result.untreatedSevere, false);
+  assert.equal(result.currentSevere, false);
+  assert.equal(result.historicalGacCandidate, true,
+    "historical GAC eligibility remains independent of current treatment status");
+  assert.equal(result.historicalGac, true);
+});
+
+test("treated current LDL-C uses historical untreated baseline for FH alerts", () => {
+  const resolve = load("ldl-fh-alert-resolver.js").LdlFhAlertResolver.resolve;
+  const result = resolve({
+    ldlTreatmentStatus: "treated",
+    ldl: 3.2,
+    currentValue: 3.2,
+    historicalValue: 6.1
+  });
+  assert.equal(result.untreated, 6.1);
+  assert.equal(result.untreatedSevere, true);
+  assert.equal(result.currentTreatedSevere, false);
+});
+
+test("current untreated severe LDL is not duplicated as a historical untreated finding", () => {
+  const resolve = load("ldl-fh-alert-resolver.js").LdlFhAlertResolver.resolve;
+  const result = resolve({ ldlTreatmentStatus: "untreated", ldl: 5.0, currentValue: 5.0 });
+  assert.equal(result.currentSevere, true);
+  assert.equal(result.untreatedSevere, false);
 });
