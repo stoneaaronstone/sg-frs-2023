@@ -162,7 +162,7 @@
       <span class="field-title">Comorbidities / High-Risk Conditions</span>
       <span class="pt-pill" id="exclStatusPill">Primary Prev. Eligible</span>
     <details class="section-guide"><summary>ⓘ Guidance</summary><div class="section-guide-panel"><div class="section-guide-item"><div class="helper-note">Select FH only when a clinician has diagnosed familial hypercholesterolaemia; genetic confirmation is not required. The FH/DLCN assessment below supports diagnosis but does not establish it by score alone. Select CKD when there is a clinician-established diagnosis or evidence of kidney abnormality (e.g. eGFR &lt;60 mL/min/1.73m&sup2; and/or ACR &ge;3 mg/mmol) sustained for &ge;3 months. Other persistent markers of kidney damage may also establish CKD; do not diagnose CKD from a single isolated result.</div></div></div></details></div>
-    <div class="screen-grid">
+    <div class="screening-grid">
       <div class="ascvd-option-group">
         <label class="chk-item"><input type="checkbox" id="exclAscvd" /><span>Established ASCVD (including ACS, IHD, stroke/TIA, PAD, AAA, revascularisation)</span></label>
         <div class="ascvd-subtype-prompt" id="ascvdSubtypePrompt" role="note" hidden>
@@ -176,7 +176,7 @@
       <div class="dm-option-group">
         <label class="chk-item"><input type="checkbox" id="exclDm" /><span>Diabetes Mellitus (DM)</span></label>
         <div id="dmRiskAssessmentPanel" hidden>
-          <div class="fh-grid" style="margin-top:10px;">
+          <div class="dm-risk-assessment-fields" style="margin-top:10px;">
             <label class="field-title" for="dmRiskAssessment">DM-specific risk-factor assessment</label>
             <select id="dmRiskAssessment" aria-describedby="dmRiskAssessmentHelp">
               <option value="not-assessed" selected>Not assessed</option>
@@ -274,8 +274,21 @@
               <option value="6">Tendon xanthomata (6)</option>
             </select>
           </div>
+          <div>
+            <div class="fh-genetic-label-row">
+              <label class="mini-lbl" for="fhGenetic">FH genetic testing result</label>
+              <details class="section-guide fh-genetic-guide">
+                <summary>ⓘ Guidance</summary>
+                <div class="section-guide-panel">
+                  <div class="section-guide-item">
+                    <div class="field-note">“Not assessed” contributes 0 points but is not a negative test. Select “Tested: no variant” only when a genetic report documents a negative result. A negative panel does not exclude clinical FH; clinical diagnosis remains based on the overall assessment.</div>
+                  </div>
+                </div>
+              </details>
+            </div>
+            <select id="fhGenetic"><option value="" selected>Not assessed / no genetic report</option><option value="0">Tested: no pathogenic / likely pathogenic variant (0 points)</option><option value="8">Pathogenic / likely pathogenic variant in LDLR, APOB or PCSK9 (+8 points)</option></select>
+          </div>
         </div>
-        <div><label class="mini-lbl" for="fhGenetic">FH genetic testing result</label><select id="fhGenetic"><option value="" selected>Not assessed / no genetic report</option><option value="0">Tested: no pathogenic / likely pathogenic variant (0 points)</option><option value="8">Pathogenic / likely pathogenic variant in LDLR, APOB or PCSK9 (+8 points)</option></select><div class="field-note">“Not assessed” contributes 0 points but is not a negative test. Select “Tested: no variant” only when a genetic report documents a negative result. A negative panel does not exclude clinical FH.</div></div>
         
         <div class="fh-result" id="fhScoreResult" aria-live="polite">DLCN score: not assessed. Enter untreated LDL-C and clinical history where known.</div>
         <div style="margin-top:10px;"><label class="mini-lbl" for="fhAssessmentStatus"><strong>Clinical FH assessment outcome</strong></label><select id="fhAssessmentStatus"><option value="pending">Assessment pending / not yet determined</option><option value="diagnosed">FH diagnosed clinically</option><option value="not-diagnosed">FH not diagnosed after clinical assessment</option></select></div>
@@ -301,7 +314,7 @@
       <div class="fh-grid">
         <div><label class="mini-lbl" for="fhRiskSmoking">Current smoking status</label><select id="fhRiskSmoking"><option value="">Not assessed</option><option value="yes">Current smoker</option><option value="no">Not currently smoking</option></select></div>
         <div><label class="mini-lbl" for="fhRiskHypertension">Hypertension</label><select id="fhRiskHypertension"><option value="">Not assessed</option><option value="yes">Diagnosed hypertension (treated or untreated)</option><option value="no">No known hypertension</option></select></div>
-        <div><label class="mini-lbl" for="fhRiskAtherosclerosis">Subclinical atherosclerosis (if investigated)</label><select id="fhRiskAtherosclerosis"><option value="">Not assessed / not investigated</option><option value="yes">Present</option><option value="no">Investigated; not detected</option></select></div>
+        <div class="fh-risk-atherosclerosis"><label class="mini-lbl" for="fhRiskAtherosclerosis">Subclinical atherosclerosis (if investigated)</label><select id="fhRiskAtherosclerosis"><option value="">Not assessed / not investigated</option><option value="yes">Present</option><option value="no">Investigated; not detected</option></select></div>
       </div>
       <div class="fh-grid">
         <div><label class="mini-lbl" for="fhRiskDm">Diabetes mellitus</label><select id="fhRiskDm"><option value="">Unknown / not assessed</option><option value="no">No — confirmed absent</option><option value="yes">Yes — present</option></select></div>
@@ -596,8 +609,8 @@
       </div>
     </div>
     
-    <div class="fh-grid" style="margin-top:8px;">
-      <label class="chk-item"><input type="checkbox" id="tgSecondaryReviewed" /><span>Secondary causes and lifestyle factors have been assessed and addressed as appropriate</span></label>
+    <div class="tg-review-grid">
+      <label class="chk-item" id="tgSecondaryReviewedLabel"><input type="checkbox" id="tgSecondaryReviewed" /><span>Secondary causes and lifestyle factors have been assessed and addressed as appropriate</span></label>
       <details class="tg-secondary-details">
         <summary>Review secondary causes <span class="tg-secondary-hint">Optional documentation</span></summary>
         <fieldset class="medication-options" id="tgSecondaryCauseChecklist">
@@ -667,15 +680,24 @@
       
       <div class="crcl-result-bar">
         <span id="cgCalcOutput">Calculated CrCl: — (enter age, weight &amp; SCr)</span>
-        <div class="helper-note">CrCl is calculated and applied automatically when age, sex, weight and serum creatinine are valid. A verified external CrCl may also be entered manually above.</div>
       </div>
+      <p class="helper-note crcl-result-note">CrCl is calculated and applied automatically when age, sex, weight and serum creatinine are valid. A verified external CrCl may also be entered manually above.</p>
     </div>
   </section>
 </div>
       </div>
       <label class="chk-item"><input type="checkbox" id="tgPriorPancreatitis" /><span>Previous hypertriglyceridaemia-associated pancreatitis</span></label>
-      <label class="chk-item"><input type="checkbox" id="tgOnStatin" /><span>Patient is currently taking a statin</span></label>
-      <div class="helper-note">Automatically ticked and locked when a current statin is selected above. If the patient is taking a statin that is not recorded in the LDL treatment section, tick this manually.</div>
+      <div class="tg-statin-item">
+        <label class="chk-item"><input type="checkbox" id="tgOnStatin" /><span>Patient is currently taking a statin</span></label>
+        <details class="section-guide tg-statin-guide">
+          <summary>ⓘ Guidance</summary>
+          <div class="section-guide-panel">
+            <div class="section-guide-item">
+              <div class="field-note">Automatically ticked and locked when a current statin is selected above. If the patient is taking a statin that is not recorded in the LDL treatment section, tick this manually.</div>
+            </div>
+          </div>
+        </details>
+      </div>
     </div>
     
     <div class="medication-results" id="tgDecisionOutput" aria-live="polite">Enter triglycerides to assess the need for lifestyle intervention, secondary-cause review or fibrate consideration.</div>

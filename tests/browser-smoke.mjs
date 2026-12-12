@@ -185,6 +185,48 @@ async function exercisePage(path, isPreview) {
       await page.locator("#shareModalClose").click();
     }
 
+    if (!isPreview) {
+      // Expanded screening items take a full flex row; neighbouring items remain half-width on their own row.
+      for (const [checkbox, group] of [["#exclAscvd", ".ascvd-option-group"], ["#exclDm", ".dm-option-group"]]) {
+        await page.locator(checkbox).check();
+        const layout = await page.locator(group).evaluate((item) => {
+          const sibling = item.nextElementSibling;
+          const itemRect = item.getBoundingClientRect();
+          const siblingRect = sibling?.getBoundingClientRect();
+          return {
+            display: getComputedStyle(item.parentElement).display,
+            flexBasis: getComputedStyle(item).flexBasis,
+            itemWidth: itemRect.width,
+            itemBottom: itemRect.bottom,
+            gridWidth: item.parentElement.getBoundingClientRect().width,
+            siblingTop: siblingRect?.top,
+            siblingWidth: siblingRect?.width,
+            selected: item.querySelector(".chk-item")?.classList.contains("is-checked")
+          };
+        });
+        assert.equal(layout.display, "flex", `${path}: screening card must use independent flex rows`);
+        assert.equal(layout.flexBasis, "100%", `${path}: expanded ${checkbox} assessment must occupy a full row`);
+        assert.ok(layout.itemWidth >= layout.gridWidth - 1, `${path}: expanded ${checkbox} assessment must use the full grid width`);
+        assert.ok(layout.siblingTop >= layout.itemBottom - 1, `${path}: clinician-confirmed FH must sit below the expanded item, not stretch beside it`);
+        assert.ok(layout.siblingWidth < layout.gridWidth * 0.6, `${path}: neighbouring FH option must remain half-width`);
+        assert.equal(layout.selected, true, `${path}: checked option should receive its selected visual state`);
+        await page.locator(checkbox).uncheck();
+      }
+  
+      const tgDisclosure = page.locator("#triglycerideCard .tg-secondary-details");
+      await tgDisclosure.locator("summary").click();
+      const tgLayout = await tgDisclosure.evaluate((item) => ({
+        gridColumn: getComputedStyle(item).gridColumn,
+        itemWidth: item.getBoundingClientRect().width,
+        gridWidth: item.parentElement.getBoundingClientRect().width
+      }));
+      assert.equal(tgLayout.gridColumn, "1 / -1", `${path}: expanded TG secondary-cause disclosure must span the full row`);
+      assert.ok(tgLayout.itemWidth >= tgLayout.gridWidth - 1, `${path}: expanded TG disclosure must use the full grid width`);
+      await tgDisclosure.locator("summary").click();
+  
+  
+    }
+
     // Exercise the CKD pathway, which enters renderUnsafe's CKD routing branch.
     await page.locator("#exclCkd").check();
     await page.locator("#ldlInput").fill("3.0");
@@ -773,6 +815,60 @@ async function exerciseSectionGuideDismissal() {
   }
 }
 
+async function exerciseClinicalGridIndependentExpansion() {
+  const page = await context.newPage();
+  try {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "load" });
+
+    const height = async (selector) => page.locator(selector).evaluate((el) =>
+      el.getBoundingClientRect().height
+    );
+    const assertHeightUnchanged = async (selector, before, label) => {
+      const after = await height(selector);
+      assert.ok(Math.abs(after - before) <= 1,
+        `${label} must not stretch when its neighbouring grid item expands (before=${before}, after=${after})`);
+    };
+
+    // Expanding the ASCVD subtype prompt must not stretch the adjacent FH option.
+    const fhOptionBefore = await page.locator("#exclFh").evaluate((el) => el.closest("label").getBoundingClientRect().height);
+    await page.locator("#exclAscvd").check();
+    await page.locator("#ascvdSubtypePrompt").waitFor({ state: "visible" });
+    const fhOptionAfter = await page.locator("#exclFh").evaluate((el) => el.closest("label").getBoundingClientRect().height);
+    assert.ok(Math.abs(fhOptionAfter - fhOptionBefore) <= 1,
+      `Clinician-confirmed FH grid item must not stretch when ASCVD expands (before=${fhOptionBefore}, after=${fhOptionAfter})`);
+
+    // Expanding DM-specific assessment must not stretch the adjacent CKD option.
+    const ckdOptionBefore = await page.locator("#exclCkd").evaluate((el) => el.closest("label").getBoundingClientRect().height);
+    await page.locator("#exclDm").check();
+    await page.locator("#dmRiskAssessmentPanel").waitFor({ state: "visible" });
+    const ckdOptionAfter = await page.locator("#exclCkd").evaluate((el) => el.closest("label").getBoundingClientRect().height);
+    assert.ok(Math.abs(ckdOptionAfter - ckdOptionBefore) <= 1,
+      `CKD grid item must not stretch when DM assessment expands (before=${ckdOptionBefore}, after=${ckdOptionAfter})`);
+
+    // The TG documentation disclosure must not stretch the adjacent review checkbox.
+    const tgPage = await context.newPage();
+    try {
+      await tgPage.setViewportSize({ width: 1280, height: 900 });
+      await tgPage.goto("http://127.0.0.1:4173/index.html", { waitUntil: "load" });
+      const reviewBefore = await tgPage.locator("#tgSecondaryReviewedLabel").evaluate((el) =>
+        el.getBoundingClientRect().height
+      );
+      await tgPage.locator(".tg-secondary-details > summary").click();
+      await tgPage.locator("#tgSecondaryCauseChecklist").waitFor({ state: "visible" });
+      const reviewAfter = await tgPage.locator("#tgSecondaryReviewedLabel").evaluate((el) =>
+        el.getBoundingClientRect().height
+      );
+      assert.ok(Math.abs(reviewAfter - reviewBefore) <= 1,
+        `TG review checkbox must not stretch when secondary-cause details expand (before=${reviewBefore}, after=${reviewAfter})`);
+    } finally {
+      await tgPage.close();
+    }
+  } finally {
+    await page.close();
+  }
+}
+
 async function exerciseResetAndReentry() {
   const page = await context.newPage();
   const pageErrors = [];
@@ -871,6 +967,7 @@ async function exerciseResetAndReentry() {
 }
 
 try {
+  await exerciseClinicalGridIndependentExpansion();
   await exerciseResetAndReentry();
   await exerciseSectionGuideDismissal();
   await exercisePage("/index.html", false);

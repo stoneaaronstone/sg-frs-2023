@@ -26,6 +26,8 @@
   --radius: 18px;
   --visual-page-bg: #f1f5f9;
   --visual-card-bg: #ffffff;
+  --crcl-result-bg: #123047;
+  --crcl-result-text: #ffffff;
 }
 html[data-theme="dark"] {
   color-scheme: dark;
@@ -51,6 +53,8 @@ html[data-theme="dark"] {
   --border: #263532;
   --surface: #090d0c;
   --surface-2: #0e1513;
+  --crcl-result-bg: #111b1a;
+  --crcl-result-text: #edf5f3;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
@@ -86,9 +90,13 @@ select, input[type="number"] { width: 100%; padding: 0 12px; font-weight: 600; }
 .text-link { display: inline-block; margin-top: 6px; border: 0; background: none; color: var(--accent); font-size: 0.76rem; font-weight: 600; line-height: 1.35; text-align: left; text-decoration: underline; text-underline-offset: 3px; padding: 8px 2px; cursor: pointer; max-width: 100%; }
 .text-link:hover { color: #1d4ed8; }
 .text-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
-.screen-grid { display: grid; gap: 8px; }
-.ascvd-option-group { grid-column: 1 / -1; min-width: 0; }
-.dm-option-group { grid-column: 1 / -1; min-width: 0; }
+.screen-grid { display: grid; align-items: start; gap: 8px; }
+.screening-grid { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; }
+.screening-grid > * { flex: 0 0 calc(50% - 5px); min-width: 0; }
+.screening-grid > .ascvd-option-group.is-expanded, .screening-grid > .dm-option-group.is-expanded { flex-basis: 100%; }
+.dm-risk-assessment-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; }
+.dm-risk-assessment-fields > .field-title { margin: 0; }
+.dm-risk-assessment-fields > select { width: 100%; min-width: 0; }
 .ascvd-subtype-prompt { background: var(--warn-bg); margin-top: 10px; padding: 11px 12px; border: 1px solid var(--warn-border); border-left: 4px solid var(--warn-border); border-radius: 10px; font-size: 0.84rem; line-height: 1.45; }
 .ascvd-subtype-prompt[hidden] { display: none; }
 .ascvd-subtype-prompt .chk-item { margin-top: 6px; }
@@ -107,16 +115,40 @@ select, input[type="number"] { width: 100%; padding: 0 12px; font-weight: 600; }
 .renal-box { margin-top: 10px; padding: 11px 12px; border-radius: 10px; font-size: 0.82rem; line-height: 1.45; border: 1px solid var(--ok-border); }
 .crcl-panel { display: none; margin-top: 10px; padding: 12px; border: 1px solid #cbd5e1; }
 .crcl-panel.open { display: block; }
-.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 10px; margin-bottom: 10px; }
 .mini-lbl { margin-bottom: 4px; }
-.crcl-result-bar { display: flex; justify-content: space-between; align-items: center; color: #fff; padding: 10px 12px; border-radius: 8px; font-size: 0.83rem; font-weight: 700; gap: 8px; flex-wrap: wrap; }
+.fh-genetic-label-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-bottom: 4px; }
+.fh-genetic-label-row > .mini-lbl { margin: 0; }
+.fh-genetic-guide { position: relative; display: inline-block; }
+.fh-genetic-guide > summary { display: inline-flex; align-items: center; min-height: 22px; padding: 3px 8px; border: 1px solid rgba(120,155,146,.28); border-radius: 7px; background: rgba(110,150,140,.07); color: var(--muted); font-size: .68rem; font-weight: 600; line-height: 1.1; list-style: none; cursor: pointer; white-space: nowrap; }
+.fh-genetic-guide > summary::-webkit-details-marker { display: none; }
+.fh-genetic-guide[open] { z-index: 20; }
+.fh-genetic-guide .section-guide-panel { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; width: min(340px, calc(100vw - 48px)); box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface, #fff); color: var(--text); box-shadow: 0 10px 24px rgba(0,0,0,.16); text-align: left; }
+.fh-genetic-guide .section-guide-item { padding: 0; }
+.fh-genetic-guide .field-note { margin: 0; }
+.crcl-result-bar { display: flex; align-items: center; color: var(--crcl-result-text); background: var(--crcl-result-bg); padding: 10px 12px; border-radius: 8px; font-size: 0.83rem; font-weight: 700; gap: 8px; flex-wrap: wrap; }
+.crcl-result-note { margin: 7px 0 0; }
 .fh-header-actions { flex-wrap: wrap; min-width: 0; }
 .fh-toggle-btn:hover { background: #f1f5f9; }
 .fh-panel { margin-top: 10px; padding: 12px; border: 1px solid #cbd5e1; }
 .ldl-historical-fields { margin-top: 8px; }
 .ldl-historical-fields .chk-item { margin-top: 8px; }
-.fh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
-.secondary-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px; }
+.fh-grid { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 10px; margin: 10px 0; }
+.tg-review-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 10px; margin: 8px 0 0; }
+.tg-review-grid > .tg-secondary-details { display: flex; flex-direction: column; }
+.tg-review-grid > .tg-secondary-details > summary { flex: 1; }
+.tg-review-grid > .tg-secondary-details[open] { grid-column: 1 / -1; }
+.tg-statin-item { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+#triglycerideCard .tg-statin-item > .chk-item { width: auto; min-width: 0; }
+.tg-statin-guide { position: relative; flex: 0 0 auto; }
+.tg-statin-guide > summary { display: inline-flex; align-items: center; min-height: 22px; padding: 3px 8px; border: 1px solid rgba(120,155,146,.28); border-radius: 7px; background: rgba(110,150,140,.07); color: var(--muted); font-size: .68rem; font-weight: 600; line-height: 1.1; list-style: none; cursor: pointer; white-space: nowrap; }
+.tg-statin-guide > summary::-webkit-details-marker { display: none; }
+.tg-statin-guide[open] { z-index: 20; }
+.tg-statin-guide .section-guide-panel { position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; width: min(340px, calc(100vw - 48px)); box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface, #fff); color: var(--text); box-shadow: 0 10px 24px rgba(0,0,0,.16); text-align: left; }
+.tg-statin-guide .section-guide-item { padding: 0; }
+.tg-statin-guide .field-note { margin: 0; }
+.fh-risk-atherosclerosis { grid-column: 1 / -1; }
+.secondary-checks { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; gap: 7px; margin-top: 8px; }
 .secondary-checks label { font-size: 0.78rem; line-height: 1.35; gap: 7px; }
 .pathway-tag { font-weight: 800; }
 .field-note { margin-top: 6px; }
@@ -158,8 +190,6 @@ select, input[type="number"] { width: 100%; padding: 0 12px; font-weight: 600; }
 .med-alert-danger { border: 1px solid #ef4444; border-radius: 8px; padding: 9px 10px; }
 .medication-results.tg-high-risk { border: 2px solid var(--danger-border); font-weight: 600; }
 .theme-toggle-btn { padding-left: 8px; padding-right: 8px; }
-#triglycerideCard > .fh-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-#triglycerideCard > .fh-grid > * { grid-column: 1 / -1; min-width: 0; }
 #triglycerideCard .chk-item { width: 100%; align-items: flex-start; }
 #triglycerideCard #tgSecondaryCauseChecklist { margin: 0; padding: 10px; gap: 8px 14px; }
 #triglycerideCard #tgSecondaryCauseChecklist label { font-size: .78rem; line-height: 1.3; }
@@ -208,7 +238,6 @@ select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-
 #triglycerideCard .tg-secondary-details[open] > summary { margin-bottom: 8px; }
 #crclCard .crcl-panel { border-color: var(--border); background: var(--surface-2); }
 #crclCard .crcl-toggle-btn { min-height: 46px; }
-#crclCard .crcl-result-bar { background: #123047; }
 #triglycerideCard .tg-secondary-hint { font-size: .72rem; font-weight: 500; color: #526579; }
 html[data-theme="dark"] #triglycerideCard .tg-secondary-hint { color: #b6c5d5; }
 body, h1, h2, h3, button, input, select, textarea { font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
@@ -223,6 +252,10 @@ h2, h3 { font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Text",
 .section-guide-item + .section-guide-item { border-top: 1px solid var(--border); }
 .section-guide-item p, .section-guide-item .helper-note, .section-guide-item .field-note { margin: 0; }
 .demographics-card { border-left: 4px solid var(--accent); display: grid; gap: 14px; }
+#patientDemographicsCard > .field-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; gap: 6px 10px; margin-bottom: 5px; }
+#patientDemographicsCard > .field-header > .field-title { grid-column: 1; grid-row: 1; flex: 0 1 auto; font-size: clamp(1.12rem, 1.8vw, 1.24rem); }
+#patientDemographicsCard > .field-header > .pt-pill { grid-column: 2; grid-row: 1; margin-left: auto; align-self: center; }
+#patientDemographicsCard > .field-header > .demographics-guide { grid-column: 1; grid-row: 2; justify-self: start; display: block; max-width: 100%; padding: 0; border: 0; background: transparent; box-shadow: none; }
 .demographics-card .mini-lbl { margin-bottom: 6px; }
 #patientDemographicsCard > div:not(.field-header) { margin-top: 0; }
 input, select, textarea { font-variant-numeric: tabular-nums; }
@@ -242,15 +275,15 @@ html[data-theme="dark"] .section-guide { border-color: #303838; color: #dce5e3; 
 html[data-theme="dark"] .section-guide-item, html[data-theme="dark"] .fh-panel, html[data-theme="dark"] .crcl-inline, html[data-theme="dark"] .crcl-panel, html[data-theme="dark"] .crcl-context-summary, html[data-theme="dark"] .medication-options, html[data-theme="dark"] .medication-results { background: #111515; border-color: #303838; color: #dce5e3; }
 html[data-theme="dark"] .section-guide > summary { color: #b9c6c4; }
 html[data-theme="dark"] .seg-group { border-color: #3a4c62; background: transparent; }
-html[data-theme="dark"] .seg-group .seg-btn, html[data-theme="dark"] .seg-btn { background: #111515; border: 1px solid #343d3c; color: #e1e9e7; -webkit-text-fill-color: #e1e9e7 !important; box-shadow: none; }
-html[data-theme="dark"] .seg-group .seg-btn.active, html[data-theme="dark"] .seg-btn.active { background: #123a34; border-color: #55bbaa; color: #aaf3e8; -webkit-text-fill-color: #aaf3e8 !important; box-shadow: inset 0 0 0 1px rgba(85,214,194,.22); }
+html[data-theme="dark"] .seg-group .seg-btn, html[data-theme="dark"] .seg-btn { background: #111515; border: 1px solid #343d3c; color: #e1e9e7; -webkit-text-fill-color: currentColor; box-shadow: none; }
+html[data-theme="dark"] .seg-group .seg-btn.active, html[data-theme="dark"] .seg-btn.active { background: #123a34; border-color: #55bbaa; color: #aaf3e8; -webkit-text-fill-color: currentColor; box-shadow: inset 0 0 0 1px rgba(85,214,194,.22); }
 html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea, html[data-theme="dark"] input[type="number"] { background: #101414; border-color: #343d3c; color: #f0f4f3; color-scheme: dark; }
 html[data-theme="dark"] select option { background: #101414; color: #f0f4f3; }
 html[data-theme="dark"] .btn-sm, html[data-theme="dark"] .fh-toggle-btn, html[data-theme="dark"] .crcl-toggle-btn, html[data-theme="dark"] .share-modal-actions button { background: #121717; border-color: #394342; color: #e8eded; }
 html[data-theme="dark"] .btn-copy, html[data-theme="dark"] .share-modal-actions .share-primary { background: #55bbaa; border-color: #55bbaa; color: #001b18; }
 html[data-theme="dark"] .pt-pill, html[data-theme="dark"] .rx-target, html[data-theme="dark"] .share-modal-url { background: #12332e; border-color: #285e55; color: #b8f2e9; }
 html[data-theme="dark"] .fh-result { background: #102722; border-color: #286d64; color: #c5f3e9; }
-html[data-theme="dark"] .crcl-result-bar { background: #111b1a; border: 1px solid #334542; color: #edf5f3; }
+html[data-theme="dark"] .crcl-result-bar { border: 1px solid #334542; }
 html[data-theme="dark"] .renal-box.pending { background: #111515; border-color: #394342; color: #d5dfdd; }
 html[data-theme="dark"] .renal-box.warn, html[data-theme="dark"] .exclusion-alert, html[data-theme="dark"] .ascvd-subtype-prompt { background: #241b0d; border-color: #8a6428; color: #f0d7a7; }
 html[data-theme="dark"] .renal-box.danger, html[data-theme="dark"] .med-alert-danger { background: #281214; border-color: #87363c; color: #ffd0d2; }
@@ -287,8 +320,6 @@ html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="
 .workflow-pending-state strong { display: block; margin-bottom: 6px; }
 .workflow-pending-state p { margin: 4px 0 0; color: var(--muted, inherit); line-height: 1.5; }
 .workflow-nav a { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; border-color: var(--border); border: 1px solid var(--border); background: var(--surface); color: var(--text); text-align: center; flex: 0 0 auto; min-width: 0; min-height: 29px; padding: 5px 9px; border-radius: 999px; font-size: .67rem; font-weight: 650; line-height: 1.1; white-space: nowrap; box-shadow: none; scroll-snap-align: start; }
-#patientDemographicsCard > .field-header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 5px; }
-#patientDemographicsCard > .field-header > .demographics-guide { display: block; max-width: 100%; padding: 0; border: 0; background: transparent; box-shadow: none; }
 #patientDemographicsCard > .field-header > .demographics-guide > summary { min-height: 25px; padding: 3px 2px 3px 7px; font-size: .66rem; }
 html[data-theme="dark"] body { color: #c7d2ce; background: #000000; }
 html[data-theme="dark"] .card { background: linear-gradient(145deg, rgba(255,255,255,.025), transparent 42%), radial-gradient(ellipse at 100% 0%, rgba(33, 128, 112, .055), transparent 48%), linear-gradient(155deg, #0b1110 0%, #080c0c 58%, #09090f 100%); border-color: #263431; }
@@ -305,11 +336,9 @@ html[data-theme="light"] section.card > .field-header > .section-guide .section-
 html[data-theme="dark"] .tg-section-heading .section-guide .section-guide-panel { background: linear-gradient(145deg, #111b1a, #090d10 90%); border-color: #35534c; color: #d5e3de; }
 html[data-theme="light"] .tg-section-heading .section-guide .section-guide-panel { background: #fff; border-color: #d3e0dc; color: #263b35; }
 section.card > .field-header > .pt-pill, section.card > .field-header > .fh-header-actions { grid-column: 2; grid-row: 1 / span 2; align-self: center; justify-self: end; margin: 0; }
-#patientDemographicsCard > .field-header > .field-title { flex: 0 1 auto; font-size: clamp(1.12rem, 1.8vw, 1.24rem); }
-#patientDemographicsCard > .field-header > .pt-pill { margin-left: auto; align-self: center; }
 .tg-section-heading > div:first-child > :first-child { font-size: clamp(1.08rem, 1.7vw, 1.2rem); line-height: 1.18; font-weight: 800; }
 section.card > .field-header { flex-wrap: nowrap; gap: 7px 10px; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; column-gap: 12px; row-gap: 3px; margin-bottom: 14px; position: relative; overflow: visible; }
-section.card > .field-header > .section-guide { padding: 0; overflow: visible; margin: 0; }
+section.card > .field-header > .section-guide { padding: 0; overflow: visible; margin: 0; position: static; display: block; width: max-content; max-width: 100%; min-width: 0; }
 section.card > .field-header > .section-guide > summary { max-width: 100%; min-height: 22px; padding: 3px 8px; white-space: nowrap; }
 section.card > .field-header > .section-guide .section-guide-panel { text-align: left; border: 1px solid var(--border, #344b48); position: absolute; z-index: 120; top: calc(100% + 7px); min-width: 0; max-height: min(62vh, 520px); overflow: auto; box-sizing: border-box; padding: 14px 16px; border-radius: 12px; line-height: 1.5; overflow-wrap: anywhere; }
 section.card > .field-header > .section-guide .section-guide-item { width: 100%; max-width: none; box-sizing: border-box; padding: 9px 2px; line-height: 1.5; }
@@ -322,7 +351,6 @@ section.card > .field-header > .section-guide .section-guide-item p, section.car
 .tg-section-heading > div:first-child > .section-guide .section-guide-item, .tg-section-heading > div:first-child > .section-guide .section-guide-item p, .tg-section-heading > div:first-child > .section-guide .section-guide-item .helper-note, .tg-section-heading > div:first-child > .section-guide .section-guide-item .field-note { width: 100%; max-width: none; box-sizing: border-box; font-size: .82rem; line-height: 1.55; }
 section.card > .field-header > .section-guide, .tg-section-heading > div:first-child > .section-guide { border: 0; border-radius: 0; background: transparent; box-shadow: none; margin: 0; }
 #patientDemographicsCard > .field-header > .demographics-guide .section-guide-panel { position: absolute; z-index: 80; top: calc(100% + 7px); max-width: 100%; max-height: min(58vh, 430px); overflow: auto; box-sizing: border-box; left: 0; right: auto; width: auto; }
-section.card > .field-header > .section-guide { position: static; display: block; width: max-content; max-width: 100%; min-width: 0; }
 .tg-section-heading .section-guide { position: static; display: block; width: 100%; max-width: none; min-width: 0; }
 section.card > .field-header > .section-guide[open] { z-index: 150; grid-column: 1; grid-row: 2; justify-self: start; align-self: start; width: max-content; max-width: 100%; margin: 0; }
 #patientDemographicsCard > .field-header > .demographics-guide[open] { grid-column: 1; grid-row: 2; justify-self: start; align-self: start; margin: 0; width: max-content; max-width: 100%; }
@@ -374,7 +402,6 @@ header #tierBadge { align-self: flex-end; max-width: 100%; margin: 6px 0 0 auto;
 #riskOutput, #pointsOutput, #summaryTargetOutput, .pt-pill, .rx-target, .crcl-result-bar, input[type="number"] { font-variant-numeric: tabular-nums lining-nums; }
 .part-a-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
 .part-a-grid > .risk-input-card { padding: 16px; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
-.screen-grid, .fh-grid, .secondary-checks, #triglycerideCard > .grid-2 { align-items: stretch; }
 .secondary-checks > label { display: flex; align-items: center; min-height: 44px; }
 .workflow-nav { grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); overflow: visible; flex-wrap: nowrap; align-items: center; gap: 6px; width: 100%; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 1px 1px 5px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scroll-snap-type: x proximity; display: flex; }
 header { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 12px 9px; color: #fff; background: var(--primary); isolation: isolate; box-sizing: border-box; min-width: 0; position: sticky; top: 0; z-index: 200; }
@@ -383,7 +410,7 @@ html[data-theme="dark"] header::after { background: linear-gradient(to bottom, r
 .bp-control-label { font-weight: 650; }
 .mini-lbl, .bp-control-label, label.mini-lbl, div.mini-lbl { display: block; background: transparent; border: 0; box-shadow: none; padding: 0; margin: 0 0 6px 0; min-height: 0; color: var(--muted); font-size: 0.78rem; font-weight: 650; line-height: 1.35; letter-spacing: -0.005em; }
 html[data-theme="dark"] .mini-lbl, html[data-theme="dark"] .bp-control-label { color: #9cb0ab; }
-#patientDemographicsCard > div:not(.field-header), #triglycerideCard > .grid-2 > div, .crcl-measurement-grid > div, .fh-grid > div, .bp-input-layout > div { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+#patientDemographicsCard > div:not(.field-header), #triglycerideCard > .grid-2 > div, .crcl-measurement-grid > div, .fh-grid > div, .bp-input-layout > div { display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; }
 main { margin: 0 auto; padding: 12px 0 24px; display: flex; flex-direction: column; align-items: stretch; width: min(920px, calc(100% - 28px)); max-width: 920px; gap: 14px; padding-top: 16px; }
 .card, .demographics-card, .clinical-workflow-panel, .rx-card, .risk-input-card { border: 1px solid var(--border); border-left-width: 1px; border-radius: 16px; padding: 20px 22px; background: var(--surface); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02); }
 html[data-theme="dark"] .card, html[data-theme="dark"] .demographics-card, html[data-theme="dark"] .clinical-workflow-panel, html[data-theme="dark"] .rx-card, html[data-theme="dark"] .risk-input-card { border: 1px solid #243330; border-left-width: 1px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45); }
@@ -392,14 +419,14 @@ html[data-theme="dark"] .card, html[data-theme="dark"] .demographics-card, html[
 section.card > .field-header > .field-title { flex: 0 1 auto; min-width: 0; grid-column: 1; grid-row: 1; align-self: end; display: block; margin: 0; line-height: 1.18; font-size: 1.08rem; font-weight: 750; letter-spacing: -0.02em; }
 .seg-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; background: var(--surface-2); border: 1px solid var(--border); padding: 3px; gap: 4px; }
 .seg-group .seg-btn { background: transparent; box-shadow: none; -webkit-appearance: none; appearance: none; display: flex; width: 100%; min-width: 0; align-items: center; justify-content: center; text-align: center; white-space: normal; line-height: 1.25; padding: 8px 10px; min-height: 40px; border-radius: 9px; font-size: 0.84rem; font-weight: 650; transition: all 0.15s ease; }
-html[data-theme="light"] .seg-group .seg-btn.active { background: #ffffff; border: 1px solid rgba(15, 118, 110, 0.25); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08); }
-html[data-theme="light"] .seg-group .seg-btn:not(.active) { -webkit-appearance: none; appearance: none; opacity: 1; filter: none; background-color: #ffffff; border: 1px solid #cbd5e1; color: #1e293b; -webkit-text-fill-color: #1e293b; }
-html[data-theme="light"] .seg-group .seg-btn:disabled { opacity: 1; filter: none; color: #334155; -webkit-text-fill-color: #334155 !important; background-color: #f1f5f9; border-color: #cbd5e1; }
+html[data-theme="light"] .seg-group .seg-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); -webkit-text-fill-color: currentColor; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent); }
+html[data-theme="light"] .seg-group .seg-btn:not(.active) { -webkit-appearance: none; appearance: none; opacity: 1; filter: none; background-color: var(--surface); border: 1px solid var(--border); color: var(--text); -webkit-text-fill-color: currentColor; }
+html[data-theme="light"] .seg-group .seg-btn:disabled { opacity: 1; filter: none; color: var(--muted); -webkit-text-fill-color: currentColor; background-color: var(--surface-2); border-color: var(--border); }
 select, input[type="number"], input[type="text"] { border: 1px solid var(--border); font-size: 0.92rem; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
 select:focus-visible, input[type="number"]:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); outline: none; }
 .chk-item { font-size: 0.82rem; cursor: pointer; gap: 10px; color: var(--text); line-height: 1.42; border-color: var(--border); display: flex; align-items: center; min-height: 46px; padding: 10px 14px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface-2); transition: border-color 0.15s ease, background-color 0.15s ease; }
 .chk-item:hover { border-color: var(--accent); }
-.chk-item:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.chk-item.is-checked { border-color: var(--accent); background: var(--accent-soft); }
 html[data-theme="light"] .install-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; color: var(--text); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02); }
 html[data-theme="light"] .install-card .install-copy { color: var(--muted); }
 html[data-theme="light"] .install-card .install-copy strong { color: var(--primary); }
@@ -427,13 +454,12 @@ main .seg-btn { height: 100%; }
   .field-header { margin-bottom: 16px; }
   .demographics-card > div { margin-top: 0; }
   .demographics-card > div .seg-group { margin-top: 4px; }
-  .screening-card .screen-grid, .enhancers-card .screen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .screening-card .ascvd-option-group { grid-column: 1 / -1; }
+  .enhancers-card .screen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .ldl-card .ldl-entry-layout { grid-template-columns: minmax(240px, .85fr) minmax(0, 1.15fr); gap: 20px; align-items: center; }
   .ldl-card #ldlTreatmentStatus:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, .8fr); align-items: center; gap: 10px 18px; }
   .ldl-card #ldlTreatmentStatus > strong { grid-column: 1 / -1; }
   .ldl-card #previousUntreatedLdlPanel, .ldl-card #showHistoricalLdlBtn { grid-column: 1 / -1; }
-  .crcl-measurement-grid { gap: 14px; }
+  .crcl-measurement-grid { gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   main { margin-inline: auto; align-items: stretch; }
   main > * { width: 100%; max-width: none; }
   #referenceNotes { width: 100%; max-width: none; margin: 12px 0 0; padding: 14px 20px; }
@@ -463,8 +489,7 @@ main .seg-btn { height: 100%; }
   #patientDemographicsCard > div:not(.field-header) > .seg-group .seg-btn { min-height: 40px; height: 40px; }
   .risk-input-card > select, .risk-input-card > .seg-group, .risk-input-card > .bp-input-layout { margin-top: 6px; }
   .bp-input-layout { align-items: end; }
-  #triglycerideCard > .grid-2 { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
-  .crcl-measurement-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  #triglycerideCard > .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .crcl-creatinine-block { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
   .crcl-creatinine-block > label[for="cgUnit"] { grid-column: 1; grid-row: 1; }
   .crcl-creatinine-block > #cgUnit { grid-column: 1; grid-row: 2; margin-bottom: 0; }
@@ -483,6 +508,7 @@ main .seg-btn { height: 100%; }
 }
 
 @media (max-width: 767px) {
+  .screening-grid > * { flex-basis: 100%; }
   .demographics-card > div { margin-top: 0; }
   .screen-grid, .fh-grid, .secondary-checks, .grid-2, .ldl-entry-layout, .bp-input-layout, .crcl-measurement-grid { grid-template-columns: minmax(0, 1fr); }
   .workflow-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -601,8 +627,8 @@ main .seg-btn { height: 100%; }
 }
 
 @media (max-height: 440px) {
-  header { position: static !important; }
-  header::after { display: none !important; }
+  header { position: static; }
+  header::after { display: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -619,8 +645,8 @@ main .seg-btn { height: 100%; }
   main { display: flex; width: auto; max-width: 580px; }
   body { background: #fff; padding-bottom: 0; }
   .card { break-inside: avoid; }
-  .btn-sm, .text-link, .fh-toggle-btn, .crcl-toggle-btn { box-shadow: none !important; }
-  html[data-theme="dark"] body, html[data-theme="dark"] .card { background: #fff !important; color: #111827 !important; }
+
+  html[data-theme="dark"] body, html[data-theme="dark"] .card { background: #fff; color: #111827; }
 }
 
 /* In-app public feedback dialog */
@@ -648,6 +674,3 @@ html[data-theme="dark"] .feedback-github-link, html[data-theme="dark"] #feedback
 .feedback-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 @media (max-width: 640px) { .feedback-modal-inner { padding: 17px; } }
 
-
-/* Keep demographic controls aligned. */
-.demographics-card > div:not(.field-header) { min-width: 0; }

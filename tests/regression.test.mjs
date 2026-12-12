@@ -617,7 +617,8 @@ test("FH genetic testing distinguishes unassessed, negative and pathogenic resul
   assert.match(html, /id="fhGenetic"[^>]*>[\s\S]*?Not assessed \/ no genetic report/);
   assert.match(html, /Tested: no pathogenic \/ likely pathogenic variant \(0 points\)/);
   assert.match(html, /Pathogenic \/ likely pathogenic variant in LDLR, APOB or PCSK9 \(\+8 points\)/);
-  assert.match(html, /“Not assessed” contributes 0 points but is not a negative test/);
+  assert.match(html, /class="section-guide fh-genetic-guide"[\s\S]*?ⓘ Guidance[\s\S]*?“Not assessed” contributes 0 points but is not a negative test/);
+  assert.match(stylesheet, /\.fh-genetic-label-row[\s\S]*?\.fh-genetic-guide > summary/);
   assert.match(html, /A documented negative panel contributes 0 points but does not exclude clinical FH/);
   assert.match(html, /Do not score a variant of uncertain significance \(VUS\)/);
   assert.match(html, /genetic confirmation is not required/);
@@ -3590,7 +3591,11 @@ test("TG secondary-cause checklist documents ACE Recommendation 8 factors and re
 });
 
 test("TG assessment reads the canonical state CrCl and flags fenofibrate contraindication below 30", () => {
-  assert.match(html, /Automatically ticked and locked when a current statin is selected above/);
+  assert.match(html, /class="section-guide tg-statin-guide"[\s\S]*?ⓘ Guidance[\s\S]*?Automatically ticked and locked when a current statin is selected above/);
+  assert.match(stylesheet, /\.tg-review-grid \{[^}]*align-items: stretch/);
+  assert.match(stylesheet, /\.tg-review-grid > \.tg-secondary-details > summary \{ flex: 1; \}/);
+  assert.match(stylesheet, /\.tg-statin-item \{ display: flex; flex-direction: row; flex-wrap: wrap; align-items: center;/);
+  assert.match(stylesheet, /#triglycerideCard \.tg-statin-item > \.chk-item \{ width: auto; min-width: 0; \}/);
   assert.match(uiTreatmentPanelModule, /tgStartFibrate[\s\S]*?\["fenofibrate"\]/);
   assert.match(appControllerModule, /updateTriglycerideDecision\(\);\s*updateTreatmentControls\(treatmentPill, pathway\);[\s\S]*?updateTriglycerideDecision\(\);/);
   assert.match(appControllerModule, /tgStartFibrate[\s\S]*?Fenofibrate \(selected in TG pathway\)/);
@@ -5109,6 +5114,15 @@ test("BP range and treatment-status labels share unbold secondary typography", (
   assert.ok(html.includes('<div class="bp-control-label" id="bpTreatmentLabel">BP treatment status</div>'));
   assert.match(stylesheet, /\.bp-control-label\s*\{[^}]*font-weight:\s*(?:600|650)/);
 });
+test("screening disclosures use independent flex rows so expanded items do not stretch adjacent options", () => {
+  assert.match(html, /<div class="screening-grid">[\s\S]*?<div class="ascvd-option-group">/);
+  assert.match(stylesheet, /\.screening-grid\s*\{[^}]*display:\s*flex;[^}]*flex-wrap:\s*wrap;[^}]*align-items:\s*flex-start/s);
+  assert.match(stylesheet, /\.screening-grid > \*\s*\{[^}]*flex:\s*0 0 calc\(50% - 5px\)/);
+  assert.match(stylesheet, /\.screening-grid > \.ascvd-option-group\.is-expanded, \.screening-grid > \.dm-option-group\.is-expanded\s*\{[^}]*flex-basis:\s*100%/);
+  assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?\.screening-grid > \*\s*\{\s*flex-basis:\s*100%/);
+  assert.doesNotMatch(stylesheet, /\.screening-card \.ascvd-option-group\.is-expanded[^}]*grid-column/);
+});
+
 test("BP assessment card spans the full desktop risk-input grid", () => {
   assert.match(stylesheet, /\.part-a-grid > \.bp-card\s*\{[^}]*grid-column:\s*1 \/ -1/);
 });
@@ -5740,7 +5754,7 @@ test("responsive header keeps status with controls and preserves all existing he
 
   assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?header \.header-controls\s*\{\s*display:\s*contents;\s*\}/);
   assert.match(stylesheet, /@media \(min-width: 768px\)[\s\S]*?grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1\.15fr\)/);
-  assert.match(stylesheet, /@media \(max-height: 440px\)[\s\S]*?header\s*\{[^}]*position:\s*static !important/);
+  assert.match(stylesheet, /@media \(max-height: 440px\)[\s\S]*?header\s*\{[^}]*position:\s*static(?!\s*!important)/);
   assert.doesNotMatch(stylesheet, /@media \(min-width: 600px\) and \(max-height: 560px\)/);
   assert.doesNotMatch(stylesheet, /header\s+\.header-top\s*>\s*#swStatus/);
 });
@@ -5784,8 +5798,12 @@ test("CSS cascade has one shared inactive-error rule and only documented priorit
   assert.match(stylesheet, /\[hidden\]\s*\{\s*display:\s*none !important;\s*\}/);
   assert.match(stylesheet, /#sgFrsEndpointNote\s*\{\s*color:\s*var\(--muted\);\s*\}/,
     "endpoint note contrast must follow the active theme token");
-  assert.equal((stylesheet.match(/!important\b/g) || []).length, 10,
-    "priority is limited to global hidden state, iOS text-fill contrast, short-height header and print contracts");
+  assert.equal((stylesheet.match(/!important\b/g) || []).length, 2,
+    "priority is limited to the global hidden and print visibility contracts");
+  assert.doesNotMatch(stylesheet, /:has\(/, "checked-state styling must not rely on unsupported relational selectors");
+  assert.match(stylesheet, /\.chk-item\.is-checked\s*\{/);
+  assert.match(stylesheet, /\.screening-grid > \.dm-option-group\.is-expanded/);
+  assert.match(stylesheet, /\.tg-secondary-details\[open\]/);
   assert.match(stylesheet, /\.error-text\s*\{[^}]*display:\s*none[^}]*\}/);
   assert.match(stylesheet, /\.error-text\.show\s*\{\s*display:\s*block;\s*\}/);
   assert.doesNotMatch(stylesheet, /\.ldl-card\s+#previousUntreatedLdlPanel\s*>\s*\.error-text|#crclCard\s*>\s*\.error-text|#patientDemographicsCard\s+\.error-text/,
