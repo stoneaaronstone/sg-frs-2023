@@ -3061,7 +3061,7 @@ test("v1.9 LDL-C is entered before FH assessment and SG-FRS, with one shared LDL
 });
 
 test("FH assessment helper explains automatic severe-LDL and manual clinical-suspicion entry", () => {
-  assert.match(html, /LDL-C &gt;4\.9 mmol\/L automatically opens this assessment/);
+  assert.match(html, /LDL-C &gt;4\.9 mmol\/L automatically opens FH assessment/);
   assert.match(html, /FH can also be suspected at lower LDL-C levels from family history, premature ASCVD or physical signs/);
   assert.doesNotMatch(html, /Use this when FH is clinically suspected/);
 });
@@ -4873,7 +4873,7 @@ test("FH assessment invalidation is wired to all DLCN source inputs", () => {
 test("treated current LDL-C above 4.9 enters severe LDL routing without changing untreated-only DLCN scoring", () => {
   assert.match(html, /const currentSevereLdl = ldl !== null && Number\.isFinite\(ldl\) && ldl > 4\.9/);
   assert.match(html, /const isSevereLdl = currentSevereLdl \|\| \(untreatedLdlForRouting !== null && untreatedLdlForRouting > 4\.9\)/);
-  assert.match(applicationScript, /const currentUntreated = ldlTreatmentStatus === "untreated"/);
+  assert.match(ldlFhAlertResolverModule, /const currentUntreated = ldlTreatmentStatus === "untreated"/);
 });
 
 
