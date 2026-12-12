@@ -789,16 +789,20 @@ async function exerciseClinicalGridIndependentExpansion() {
     };
 
     // Expanding the ASCVD subtype prompt must not stretch the adjacent FH option.
-    const fhOptionBefore = await height("#exclFh");
+    const fhOptionBefore = await page.locator("#exclFh").evaluate((el) => el.closest("label").getBoundingClientRect().height);
     await page.locator("#exclAscvd").check();
     await page.locator("#ascvdSubtypePrompt").waitFor({ state: "visible" });
-    await assertHeightUnchanged("#exclFh", fhOptionBefore, "Clinician-confirmed FH option");
+    const fhOptionAfter = await page.locator("#exclFh").evaluate((el) => el.closest("label").getBoundingClientRect().height);
+    assert.ok(Math.abs(fhOptionAfter - fhOptionBefore) <= 1,
+      `Clinician-confirmed FH grid item must not stretch when ASCVD expands (before=${fhOptionBefore}, after=${fhOptionAfter})`);
 
     // Expanding DM-specific assessment must not stretch the adjacent CKD option.
-    const ckdOptionBefore = await height("#exclCkd");
+    const ckdOptionBefore = await page.locator("#exclCkd").evaluate((el) => el.closest("label").getBoundingClientRect().height);
     await page.locator("#exclDm").check();
     await page.locator("#dmRiskAssessmentPanel").waitFor({ state: "visible" });
-    await assertHeightUnchanged("#exclCkd", ckdOptionBefore, "CKD option");
+    const ckdOptionAfter = await page.locator("#exclCkd").evaluate((el) => el.closest("label").getBoundingClientRect().height);
+    assert.ok(Math.abs(ckdOptionAfter - ckdOptionBefore) <= 1,
+      `CKD grid item must not stretch when DM assessment expands (before=${ckdOptionBefore}, after=${ckdOptionAfter})`);
 
     // The TG documentation disclosure must not stretch the adjacent review checkbox.
     const tgPage = await context.newPage();
