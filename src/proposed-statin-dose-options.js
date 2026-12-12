@@ -19,14 +19,15 @@
       currentRegimenStatin &&
       currentRegimenStatin !== "none" &&
       Number.isFinite(currentDoseMg)) {
-      if (proposedStatin === currentRegimenStatin) {
-        doses = moderateFallbackAfterIntolerance
-          ? doses.filter((dose) => Number.parseFloat(dose) <= currentDoseMg)
-          : doses.filter((dose) => Number.parseFloat(dose) > currentDoseMg);
-      } else if (moderateFallbackAfterIntolerance) {
+      if (moderateFallbackAfterIntolerance) {
+        // The checkbox changes the target tier, not the direction of dose
+        // movement: offer every moderate-intensity dose for the selected
+        // statin, including an upward titration within that tier.
         doses = doses.filter((dose) =>
-          root.StatinIntensityRules.getRecordedStatinIntensity(proposedStatin, dose) !== "none"
+          root.StatinIntensityRules.getRecordedStatinIntensity(proposedStatin, dose) === "moderate"
         );
+      } else if (proposedStatin === currentRegimenStatin) {
+        doses = doses.filter((dose) => Number.parseFloat(dose) > currentDoseMg);
       } else {
         doses = root.StatinIntensityRules.filterStatinSwitchOptions(
           currentRegimenStatin,
