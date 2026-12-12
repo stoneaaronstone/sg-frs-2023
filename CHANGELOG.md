@@ -2,34 +2,38 @@
 
 ## Unreleased — candidate v2.0.1 (not published)
 
-Pre-release audit fixes were developed through PR #194 and integrated into `beta`; PRs #218 and #220–#230 are also integrated. PRs #226, #227 and #229 reconciled traceability, candidate/release and privacy records. PR #228 strengthened the same-URL existing-client service-worker upgrade test. PR #230 corrected treatment-aware LDL/FH alert baseline selection and added regression coverage. PR #239 conditionally reveals the DM-specific risk-factor assessment only when DM is selected, resets it on deselection, and advances the service-worker cache namespace to v123. PR #204 is the beta-to-main promotion PR. This section is not a release record; v2.0.1 remains unpublished until the remaining clinical, security and privacy review is complete, PR #204 is reviewed and explicitly approved, and the candidate is merged to main, tagged and published.
+**Status:** Candidate on `beta`; PR [#204](https://github.com/stoneaaronstone/sg-frs-2023/pull/204) remains open for review. No v2.0.1 tag, merge to `main` or public release has been made.
+**Service-worker cache namespace:** v123
 
-### Clinical workflow and documentation
+### What's new
 
-- Show the DM-specific risk-factor assessment only while DM is selected. Deselecting DM resets the dependent assessment to Not assessed and hides the complete prompt; the ACE risk-factor criteria and target logic are unchanged.
+v2.0.1 refines the existing SG-FRS and ACE lipid workflows to make assessment clearer, more consistent and easier to use, particularly on mobile. It does not introduce a new risk score or intentionally change the SG-FRS scoring formula.
 
-- Distinguish FH genetic testing not assessed, tested negative (0 DLCN points), and pathogenic / likely pathogenic variant (+8 points); an untested result is no longer represented as a negative test.
-- Keep DLCN scoring and FH alert interpretation aligned with the visible LDL treatment state: use the historical untreated baseline only when the current LDL-C is marked treated, and use the current LDL-C when marked untreated. A retained historical value cannot override a current untreated result; historical GAC eligibility remains independently assessed.
-- Preserve the shared age field's `aria-invalid` state when the Cockcroft–Gault subform is incomplete; age validation remains owned by the demographics field.
-- Add the ACE Supplement 1 specialist-supervision and regular renal-function-monitoring caution for rosuvastatin 40 mg/day, while retaining the separate Asian-patient dose caution.
-- Include FH additional-risk determinants and the selected statin / concomitant medicine / ACE Table 3 interaction review in the copied clinical summary.
-- Add explicit ACE reminders for patients older than 75, hepatic contraindications, baseline transaminases and investigation of baseline CK >5× ULN. These are reminders only; the app does not capture or validate the required clinical context.
-- Clarify fenofibrate renal guidance at CrCl 30–59 mL/min: distinguish the ACE 100 mg standard-capsule advice from the product-specific low-dose restrictions in the EP-Feno 145 mg and Lipanthyl Penta 145 mg inserts.
+- **Clearer FH assessment:** genetic testing is represented as not assessed, negative or pathogenic/likely pathogenic. DLCN interpretation follows the current LDL-C treatment state; historical untreated LDL-C is used when the current result is treated. GAC eligibility remains separate.
+- **More deliberate diabetes workflow:** DM-specific risk factors have three explicit states—Not assessed, Present and Assessed — none identified. The assessment appears only when DM is selected and resets when DM is deselected.
+- **Improved input feedback:** age and LDL-C range errors appear while typing and clear when corrected. CrCl range announcements are deferred until blur, and the shared age field retains ownership of its validation state.
+- **More useful treatment-safety prompts:** selected ACE reminders cover older-adult individualisation, hepatic contraindication context, baseline CK investigation, rosuvastatin 40 mg specialist supervision and renal monitoring, and ezetimibe use with statins / hepatic impairment.
+- **More precise renal and triglyceride guidance:** fenofibrate wording distinguishes standard and formulation-specific low-dose products at CrCl 30–59; selected pitavastatin and fenofibrate renal pathways, severe-TG assessment and dialysis routing have been reviewed.
+- **Mobile and disclosure refinements:** demographics guidance alignment, mobile spacing around LDL-C and CrCl, and contextual DM-specific guidance have been improved.
+- **More dependable PWA updates:** advances the service-worker cache namespace to v123. The existing-client upgrade test checks the same `/sw.js` URL, controller takeover, retirement of prior caches and automatic reload.
 
 ### Feedback endpoint and verification
 
-- Enforce JSON content type and a streaming 32 KB request-body limit in the feedback endpoint; add no-store response headers.
-- Retain the existing in-app feedback controller and add Chromium smoke coverage for the JSON POST and returned GitHub issue link.
-- Bump the service-worker cache namespace to v123 and version the app shell as v2.0.1.
-- PR #225 incremented the production service-worker cache namespace from v121 to v122 because it changed cache-first application JavaScript. PR #228 strengthened the browser test to serve the synthetic v121 worker and real v122 worker successively at the same `/sw.js` URL, verifying controller takeover, v116/v121 cache retirement and automatic reload. PR #239 advances the namespace from v122 to v123 for the conditional DM disclosure change; its browser upgrade test verifies retirement of v116, v121 and v122 caches when the real v123 worker takes over.
-- Show age and LDL-C range errors immediately while typing, with their ARIA invalid/description state synchronized and cleared when corrected; defer manual CrCl range-error announcements until blur. Keep the shared-age ARIA state controlled by the shared age validator rather than the Cockcroft–Gault subcalculator. Browser smoke tests verify immediate age/LDL-C feedback and the accessibility audit checks the corresponding LDL-C state.
-- The current beta head at the start of the 12 December review, `e7db1a116823ca6b49e6928b07e15d3cf9d6a734`, passed 362/362 Node.js tests and the Chromium workflow (run [48917828538](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48917828538)), including the real-browser v116-to-v121 existing-client upgrade test, responsive/mobile checks and WCAG 2.2 automated scan. CodeQL (run [48915863763](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48915863763)), PR-from-beta policy (run [48915868003](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48915868003)) and Cloudflare Pages preview deployment also passed. PR #208 moved the synthetic legacy-worker fixture out of production assets; the test server now serves it in memory. The general browser smoke test blocks service workers and is not evidence of automatic PWA upgrade behaviour. PR #225 was subsequently merged into beta as `fddaeb6bc75ae12c0e2c50515c7c3e2a3b3efc8c`; PR #226 then merged documentation-only traceability corrections as `bcd550c945b9936fb44249a9ea2c7091ecf3ea0c`.
+- The feedback endpoint validates JSON content, enforces a streaming 32 KB request-body limit, no-store response headers, origin checks and a honeypot.
+- A Cloudflare Durable Object limits each client IP to five accepted submissions in a rolling 10-minute window. The Pages Function fails closed if the limiter is unavailable.
+- PR #243's rate-limiter changes passed the Node.js regression suite (381 tests) and Chromium browser smoke test. The merge to `beta` passed the post-merge regression workflow; Cloudflare Pages deployed the `beta` production build at commit `979b760`.
 
-### DM risk-factor assessment
+These are software verification results, not independent clinical validation, clinician/pharmacist sign-off, penetration testing, security certification or WCAG conformance.
 
-- Replace the binary DM-specific risk-factor checkbox with explicit **Not assessed**, **Present**, and **Assessed — none identified** states. Until assessed, the DM pathway retains at least moderate-intensity statin guidance but does not assign the less intensive LDL-C target. A present modifier or CKD selects the more intensive pathway.
+### Outstanding release limitations
 
-This record distinguishes published application releases from post-release maintenance. A merged maintenance change does not create a new release unless a release is explicitly versioned and published.
+- No independent clinician or pharmacist sign-off has been obtained.
+- The feedback endpoint remains unauthenticated. Its per-IP limit is an abuse-control measure, not comprehensive DDoS protection; users sharing a public IP share an allowance, and distributed requests can use multiple IPs.
+- The selected interaction checker is not a comprehensive medication review.
+- Several clinical contexts remain prompts rather than structured assessments; see the candidate notes and risk register.
+- PR #204 must remain under review until the release limitations and governance gates are explicitly accepted.
+
+This record distinguishes a release candidate from a published application release. A merged maintenance change does not create a new release unless it is explicitly versioned and published.
 
 ## v2.0.0 — 9 December 2026 (published)
 
