@@ -34,7 +34,7 @@ try {
   await page.waitForFunction(async () => {
     const keys = await caches.keys();
     return Boolean(navigator.serviceWorker.controller) &&
-      keys.includes("sg-frs-2023-v121") &&
+      keys.includes("sg-frs-2023-v122") &&
       !keys.includes("sg-frs-2023-v116");
   }, { timeout: 45000 });
 
@@ -47,7 +47,7 @@ try {
   assert.ok(pageLoads > initialLoads,
     "an existing client should automatically reload after the new worker takes control");
   assert.deepEqual(pageErrors, [], "the upgrade/reload must not produce uncaught page errors");
-  console.log("PASS: existing v116-controlled client upgraded to v121 and reloaded automatically.");
+  console.log("PASS: existing v116-controlled client upgraded to v122 and reloaded automatically.");
 } finally {
   await context.close();
   await browser.close();
