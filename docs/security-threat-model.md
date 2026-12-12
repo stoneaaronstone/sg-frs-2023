@@ -52,7 +52,7 @@ The browser is not a trusted execution environment for confidential patient reco
 | T-08 | Public issue/report includes patient identifiers or credentials | Public disclosure | Issue-form warning and SECURITY policy | Review report workflow and moderation process |
 | T-09 | Browser cache or local device is accessed by another person or malicious extension | Local exposure of user activity or copied content | Clinical values are not intentionally persisted by the app; browser/device boundary disclosed | Verify all storage writes and clipboard flows; user-facing guidance |
 | T-10 | Documentation or deployed privacy notice becomes stale after data-flow change | Users rely on inaccurate privacy representation | Privacy/security docs and public privacy policy | Add change checklist and link/data-flow tests |
-| T-11 | Unauthenticated feedback endpoint is abused or its GitHub token is exposed | Public issue spam, function/API resource exhaustion or repository abuse | Origin allowlist, JSON/content validation, field limits, honeypot, 32 KB streaming body cap, no-store responses and server-side token secret | Configure Cloudflare rate limiting and abuse monitoring; review token scope/rotation and alerting |
+| T-11 | Unauthenticated feedback endpoint is abused or its GitHub token is exposed | Public issue spam, function/API resource exhaustion or repository abuse | Origin allowlist, JSON/content validation, field limits, honeypot, 32 KB streaming body cap, no-store responses, server-side token secret and a per-IP Durable Object limit of five valid submissions per rolling ten-minute window; missing limiter binding fails closed | Review token scope/rotation, monitor public issues and Cloudflare usage, and assess shared-IP usability; this is not comprehensive DDoS protection |
 
 ## 4. Security design controls
 
@@ -70,7 +70,7 @@ Only explicitly allowlisted static app assets should be cached. Required assets 
 
 ### Feedback endpoint
 
-The feedback function accepts only user-initiated JSON submissions, validates category/title/details, limits request bodies to 32 KB, uses an origin allowlist and honeypot, and creates a public GitHub issue with a server-side token. CORS is not authentication and the endpoint remains unauthenticated; configure Cloudflare rate limiting and monitor abuse before public-scale reliance. Keep the token in the platform secret store, scope it to the minimum required issue-creation permission and rotate it if exposure is suspected.
+The feedback function accepts JSON submissions, validates category/title/details, limits request bodies to 32 KB, uses an origin allowlist and honeypot, and creates a public GitHub issue with a server-side token. Before issue creation, it calls a separate Cloudflare Durable Object that permits five valid submissions per client IP in each rolling ten-minute window. The Pages Function trusts only Cloudflare's `CF-Connecting-IP` header, hashes the address with SHA-256 for the object name, and does not persist the raw address. The endpoint remains unauthenticated: the limit is not comprehensive DDoS protection and multiple source IPs can bypass it. Users sharing one public IP share the same allowance. Missing binding or client-IP metadata causes a 503 fail-closed response. Keep the GitHub token in the platform secret store, scope it to the minimum required issue-creation permission and rotate it if exposure is suspected.
 
 ### Third-party services
 
