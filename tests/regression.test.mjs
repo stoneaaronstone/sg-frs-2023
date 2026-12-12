@@ -1173,11 +1173,11 @@ test("DLCN family-history wording matches premature coronary or vascular disease
 
 test("DLCN LDL-C point thresholds and category boundaries are correct", () => {
   const fields = {
-    fhUntreatedLdl: { value: "" }, fhHistoricalUntreated: { checked: true }, fhFamily: { value: "0" },
+    fhUntreatedLdl: { value: "" }, fhHistoricalUntreated: { checked: true }, ldlInput: { value: "3.0" }, fhFamily: { value: "0" },
     fhClinical: { value: "0" }, fhPhysical: { value: "0" }, fhGenetic: { value: "" }
   };
   const document = { getElementById: (id) => fields[id] };
-  const { functions } = loadFunctions(["calculateDLCN"], { document });
+  const { functions } = loadFunctions(["calculateDLCN"], { document, ldlTreatmentStatus: "treated" });
   const cases = [[3.99, 0], [4.0, 1], [4.99, 1], [5.0, 3], [6.49, 3], [6.5, 5], [8.49, 5], [8.5, 8]];
   for (const [ldl, points] of cases) {
     fields.fhUntreatedLdl.value = String(ldl);
@@ -3131,7 +3131,7 @@ test("current untreated LDL-C feeds DLCN instead of a hidden historical baseline
   assert.match(applicationScript, /treatmentStatus === "treated" && currentValid && historicalRaw !== ""/);
   assert.match(applicationScript, /treatmentStatus === "untreated" && currentValid \? currentRaw : ""/);
   assert.match(applicationScript, /historical field is active only when a valid current LDL-C is marked treated/);
-  assert.match(applicationScript, /hidden historical value to override it/);
+  assert.match(applicationScript, /hidden historical value from an earlier state to override it/);
 });
 
 test("confirmed FH bypasses diagnostic screening while severe untreated, treated or historical LDL-C expands unconfirmed FH review", () => {
@@ -3319,7 +3319,7 @@ test("historical LDL-C field displays inline validation only for a non-empty inv
     fhUntreatedLdlError: { classList: { toggle: (name, on) => on ? errorClasses.add(name) : errorClasses.delete(name) } },
     fhScoreResult: { textContent: "" }, fhScorePill: { textContent: "" }
   };
-  const { functions } = loadFunctions(["syncAriaInvalid", "syncErrorDescription", "calculateDLCN", "updateDLCNDisplay"], {
+  const { functions, context } = loadFunctions(["syncAriaInvalid", "syncErrorDescription", "calculateDLCN", "updateDLCNDisplay"], {
     document: { getElementById: id => fields[id] }, ldlTreatmentStatus: "treated"
   });
   functions.updateDLCNDisplay();
@@ -3329,7 +3329,7 @@ test("historical LDL-C field displays inline validation only for a non-empty inv
   assert.equal(errorClasses.has("show"), false);
 
   fields.fhUntreatedLdl.value = "20.1";
-  functions.context.ldlTreatmentStatus = "untreated";
+  context.ldlTreatmentStatus = "untreated";
   functions.updateDLCNDisplay();
   assert.equal(errorClasses.has("show"), false,
     "a hidden historical field must not keep an inline validation error active");
