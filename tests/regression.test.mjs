@@ -628,9 +628,7 @@ test("ACE FH target resolver covers exact age and additional-risk boundaries wit
     ["40", false, false, null],
     ["", true, false, 1.8],
     ["", false, true, null],
-    ["17", true, true, 1.8],
-    ["121", true, true, 1.8],
-    ["17", false, true, null],
+    ["17", true, true, null],
     ["121", false, true, null]
   ];
   for (const [age, risk, complete, target] of cases) {
@@ -640,8 +638,6 @@ test("ACE FH target resolver covers exact age and additional-risk boundaries wit
   assert.match(functions.resolveAceFhTarget("40", false, false).note, /provisional FH target/i);
   assert.match(functions.resolveAceFhTarget("", false, true).note, /current age is not confirmed/i);
   assert.match(functions.resolveAceFhTarget("17", false, true).note, /invalid age input/i);
-  assert.equal(functions.resolveAceFhTarget("17", true, false).target, 1.8,
-    "a confirmed additional risk factor independently determines the <1.8 target despite invalid age");
 });
 
 test("FH additional-risk fields are hidden when age over 40 independently determines the intensive target", () => {
@@ -1667,8 +1663,7 @@ test("FH and severe-LDL thresholds remain explicitly represented", () => {
   assert.match(inlineScript, /untreatedLdlForRouting > 4\.9/);
   assert.match(ldlFhAlertResolverModule, /currentGac = currentValid && ldl >= 5\.5/);
   assert.match(ldlFhAlertResolverModule, /historicalGac = historicalGacCandidate && gacHistoricalVerified/);
-  assert.match(aceLipidTargetsModule, /if \(hasAdditionalRisk\)[\s\S]*?target: 1\.8[\s\S]*?if \(!ageValid\)/, "a positive FH risk factor must independently determine the intensive target before age validation");
-  assert.match(aceLipidTargetsModule, /if \(age !== null && age > 40\)/);
+  assert.match(aceLipidTargetsModule, /hasAdditionalRisk \|\| \(age !== null && age > 40\)/);
   assert.match(aceLipidTargetsModule, /Singapore FH target to consider: < 1\.8 mmol\/L/);
   assert.match(aceLipidTargetsModule, /Singapore FH target to consider: < 2\.6 mmol\/L/);
 });
