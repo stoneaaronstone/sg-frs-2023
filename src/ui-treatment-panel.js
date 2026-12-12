@@ -1325,6 +1325,14 @@
       decisionOutput.innerHTML = "<strong>LDL-C remains above target despite treatment.</strong> The recorded statin dose is below the app's usual dose ceiling. Check adherence, tolerability, renal / hepatic function and interactions before titration." + (pitavastatinCrclUnassessed ? " CrCl has not been entered, so renal-dose adjustment has not been assessed; ACE Supplement 1 limits pitavastatin to 2 mg/day at CrCl 15–60 mL/min." : "") + (pitavastatinCrclOutsideAceBand ? " CrCl below 15 mL/min is outside the ACE Supplement 1 dosing band, but is not stated as a pitavastatin contraindication. This recommendation is shown at clinician discretion without applying a CrCl-based dose cap. The Singapore product information uses GFR 15–29 mL/min/1.73m² and haemodialysis criteria; do not infer eGFR from CrCl. Verify the exact product and renal metric, with specialist / pharmacy input where appropriate." : "");
       return;
     }
+    if (highIntensityNotTolerated && highIntensityRequiredByPathway && currentHighIntensity) {
+      decisionOutput.innerHTML = "<strong>Documented high-intensity intolerance:</strong> The recorded atorvastatin / rosuvastatin dose is still high-intensity; do not describe it as the maximally tolerated regimen. Select a tolerated moderate-intensity dose or alternative statin before treating therapy as optimised.";
+      strategy.innerHTML = ezetimibe
+        ? "<strong>Suggested next step:</strong> Step down to a tolerated moderate-intensity statin and continue ezetimibe if appropriate. Reassess LDL-C response on the maximally tolerated combination; consider specialist review if the target remains unmet."
+        : "<strong>Suggested next step:</strong> Step down to a tolerated moderate-intensity statin (a lower dose or an alternative statin). If LDL-C remains above target on the maximally tolerated statin, consider adding ezetimibe 10 mg once daily, if appropriate.";
+      optionsCard.hidden = false;
+      return;
+    }
     if (!ezetimibe) {
       strategy.innerHTML = "<strong>Suggested next step:</strong> The recorded statin is already at the app's usual dose ceiling. Consider adding ezetimibe 10 mg once daily as the preferred next oral step, if appropriate, then reassess LDL-C response. If a change of statin is clinically preferred, an equivalent-intensity alternative (including rosuvastatin for a patient taking high-intensity atorvastatin) remains selectable; check renal function, interactions, ethnicity-specific cautions and local product information before switching." + EZETIMIBE_SAFETY_NOTE + simvastatinEzetimibeCaution;
       optionsCard.hidden = false;
