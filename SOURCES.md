@@ -1,9 +1,8 @@
 # Clinical source register
 
 **Application release baseline:** v2.0.0 (published 9 December 2026; tag `v2.0.0`)  
-**Candidate release:** v2.0.1 (PR #204 beta-to-main promotion; PRs #225–#230 integrated into beta; current beta head `5b9efc8020f82f6a7f966193a967d448877c88b1`; not yet published)
+**Candidate release:** v2.0.1 (PR #204 beta-to-main promotion; PRs #225–#228 integrated into beta; current beta head `93f07448c7b06ca81cb48262d0c1f33ef3a2f695`; not yet published)
 **Source review date:** 12 December 2026  
-**Current implementation audit baseline:** beta `5b9efc8020f82f6a7f966193a967d448877c88b1`; PR #230 corrected treatment-aware LDL/FH alert baseline selection. Exact beta head 5b9efc8020f82f6a7f966193a967d448877c88b1 passed promotion checks on 12 December 2026: Node.js regression suite 367/367 (runs 48944509824 and 48944504845); Chromium browser workflow (responsive header, mobile layout, browser smoke, same-URL existing-client v121-to-v122 service-worker upgrade and axe WCAG 2.2 scan; runs 48944509824 and 48944504845); CodeQL Actions and JavaScript/TypeScript (run 48944505584); same-repository beta-source policy (run 48944509776); and Cloudflare Pages deployment (check 150537104262). These are software verification results, not clinical validation, penetration testing, WCAG conformance certification or release approval.  
 
 **Purpose:** identify primary sources for selected SG-FRS-2023 and lipid-management rules. Verify the current published version before clinical use.  
 
