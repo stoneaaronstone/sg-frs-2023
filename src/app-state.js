@@ -49,8 +49,8 @@
 
     if (nextWidth !== null) {
       const currentContent = viewportMeta.getAttribute("content") || "";
-      const updatedContent = /(^|,)\\s*width\\s*=[^,]+/i.test(currentContent)
-        ? currentContent.replace(/(^|,)\\s*width\\s*=[^,]+/i, `$1 width=${nextWidth}`)
+      const updatedContent = /(^|,)\s*width\s*=[^,]+/i.test(currentContent)
+        ? currentContent.replace(/(^|,)\s*width\s*=[^,]+/i, `$1 width=${nextWidth}`)
         : `width=${nextWidth}, ${currentContent}`;
       if (updatedContent !== currentContent) {
         viewportMeta.setAttribute("content", updatedContent);
