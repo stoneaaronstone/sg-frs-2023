@@ -7,9 +7,10 @@
     // The historical field is active only when a valid current LDL-C is marked treated.
     // If the current result is marked untreated, score that visible result instead of
     // allowing a hidden historical value from an earlier state to override it.
-    const untreatedRaw = ldlTreatmentStatus === "treated" && currentValid && historicalRaw !== ""
+    const treatmentStatus = typeof ldlTreatmentStatus === "undefined" ? null : ldlTreatmentStatus;
+    const untreatedRaw = treatmentStatus === "treated" && currentValid && historicalRaw !== ""
       ? historicalRaw
-      : ldlTreatmentStatus === "untreated" && currentValid ? currentRaw : "";
+      : treatmentStatus === "untreated" && currentValid ? currentRaw : "";
     return DLCNScorer.calculateDLCNScore({
       untreatedRaw,
       familyRaw: document.getElementById("fhFamily").value,
@@ -31,7 +32,7 @@
     const currentValid = Number.isFinite(currentValue) && currentValue >= 0.2 && currentValue <= 20;
     const historicalError = document.getElementById("fhUntreatedLdlError");
     const historicalInput = document.getElementById("fhUntreatedLdl");
-    const showHistoricalError = ldlTreatmentStatus === "treated" && currentValid && !historicalValid;
+    const showHistoricalError = typeof ldlTreatmentStatus !== "undefined" && ldlTreatmentStatus === "treated" && currentValid && !historicalValid;
     if (historicalError) historicalError.classList.toggle("show", showHistoricalError);
     syncAriaInvalid(historicalInput, showHistoricalError);
     syncErrorDescription(historicalInput, "fhUntreatedLdlError", showHistoricalError);
