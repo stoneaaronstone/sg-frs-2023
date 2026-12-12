@@ -1557,35 +1557,44 @@ test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () =
   assert.match(ascvdBranch, /ACE target: < 1\.4 mmol\/L \(< 55 mg\/dL\) after ACS/);
   assert.ok(renderSource.indexOf('if (pathway === "ASCVD")') < renderSource.indexOf('} else if (pathway === "FH"'), "ASCVD must win when ASCVD and FH are both selected");
   const dmBranch = renderSource.slice(renderSource.indexOf('} else if (pathway === "DM")'), renderSource.indexOf('} else if (pathway === "CKD")'));
-  assert.match(dmBranch, /const dmComplicated = document\.getElementById\("dmAdditionalRisk"\)\.checked \|\| ckdPathway/);
-  assert.match(dmBranch, /targetMmol = dmComplicated \? 1\.8 : 2\.6/);
-  assert.match(dmBranch, /treatmentPill = dmComplicated \? "Maximally tolerated" : "At least moderate"/);
+  assert.match(dmBranch, /const dmRiskStatus = document\.getElementById\("dmRiskAssessment"\)\?\.value \|\| "not-assessed"/);
+  assert.match(dmBranch, /const dmRiskUnassessed = dmRiskStatus === "not-assessed" && !ckdPathway/);
+  assert.match(dmBranch, /if \(dmRiskUnassessed\) \{[\s\S]*?targetMmol = null[\s\S]*?treatmentPill = "At least moderate"/);
+  assert.match(dmBranch, /const dmComplicated = dmRiskStatus === "present" \|\| ckdPathway/);
+  assert.match(dmBranch, /If any DM-specific risk factor is present[\s\S]*?If all are assessed and none are identified/);
   const ckdBranch = renderSource.slice(renderSource.indexOf('} else if (pathway === "CKD")'), renderSource.indexOf('} else if (pathway === "LDL-C >4.9")'));
   assert.match(ckdBranch, /targetMmol = 2\.6/);
   assert.match(ckdBranch, /treatmentPill = "Moderate intensity"/);
   assert.match(ckdBranch, /Individualise \(dialysis\)/);
 });
 
-test("DM risk-factor selection owns only the DM exclusion it automatically adds", () => {
+test("DM risk-factor assessment distinguishes not-assessed, present and none while preserving DM ownership", () => {
   const context = vm.createContext({});
   vm.runInContext(dmRiskFactorStateModule, context);
   const resolve = context.DmRiskFactorState.resolveDmRiskFactorTransition;
 
-  const autoSelected = resolve({ riskFactorsSelected: true, dmSelected: false, dmRiskAutoSetDm: false });
+  const autoSelected = resolve({ riskFactorStatus: "present", dmSelected: false, dmRiskAutoSetDm: false });
   assert.deepEqual(JSON.parse(JSON.stringify(autoSelected)), { dmSelected: true, dmRiskAutoSetDm: true });
-  const autoCleared = resolve({ riskFactorsSelected: false, dmSelected: true, dmRiskAutoSetDm: true });
-  assert.deepEqual(JSON.parse(JSON.stringify(autoCleared)), { dmSelected: false, dmRiskAutoSetDm: false });
+  const autoClearedAsNone = resolve({ riskFactorStatus: "none", dmSelected: true, dmRiskAutoSetDm: true });
+  assert.deepEqual(JSON.parse(JSON.stringify(autoClearedAsNone)), { dmSelected: false, dmRiskAutoSetDm: false });
+  const autoClearedAsUnknown = resolve({ riskFactorStatus: "not-assessed", dmSelected: true, dmRiskAutoSetDm: true });
+  assert.deepEqual(JSON.parse(JSON.stringify(autoClearedAsUnknown)), { dmSelected: false, dmRiskAutoSetDm: false });
 
-  const manuallySelected = resolve({ riskFactorsSelected: true, dmSelected: true, dmRiskAutoSetDm: false });
-  assert.deepEqual(JSON.parse(JSON.stringify(manuallySelected)), { dmSelected: true, dmRiskAutoSetDm: false });
-  const manualDmRetained = resolve({ riskFactorsSelected: false, dmSelected: true, dmRiskAutoSetDm: false });
-  assert.deepEqual(JSON.parse(JSON.stringify(manualDmRetained)), { dmSelected: true, dmRiskAutoSetDm: false });
+  const manuallySelectedPresent = resolve({ riskFactorStatus: "present", dmSelected: true, dmRiskAutoSetDm: false });
+  assert.deepEqual(JSON.parse(JSON.stringify(manuallySelectedPresent)), { dmSelected: true, dmRiskAutoSetDm: false });
+  const manualDmRetainedNone = resolve({ riskFactorStatus: "none", dmSelected: true, dmRiskAutoSetDm: false });
+  assert.deepEqual(JSON.parse(JSON.stringify(manualDmRetainedNone)), { dmSelected: true, dmRiskAutoSetDm: false });
+  const manualDmRetainedUnknown = resolve({ riskFactorStatus: "not-assessed", dmSelected: true, dmRiskAutoSetDm: false });
+  assert.deepEqual(JSON.parse(JSON.stringify(manualDmRetainedUnknown)), { dmSelected: true, dmRiskAutoSetDm: false });
 
-  assert.ok(html.includes('<script src="./src/dm-risk-factor-state.js"></script>'));
+  assert.ok(html.includes('<select id="dmRiskAssessment"'));
+  assert.ok(html.includes('<option value="not-assessed" selected>Not assessed</option>'));
+  assert.ok(html.includes('<option value="none">Assessed — none identified</option>'));
   assert.ok(inlineScript.includes("DmRiskFactorState.resolveDmRiskFactorTransition"));
+  assert.ok(inlineScript.includes("riskFactorStatus"));
   assert.ok(inlineScript.includes("dmControl.checked = transition.dmSelected"));
   assert.ok(inlineScript.includes('fhDmControl.value = "yes"'));
-  assert.ok(inlineScript.includes('id === "exclDm" && !e.target.checked && document.getElementById("dmAdditionalRisk").checked'));
+  assert.ok(inlineScript.includes('document.getElementById("dmRiskAssessment").value = "not-assessed"'));
   assert.ok(inlineScript.includes('dmRiskAutoSetDm = false;'));
   assert.ok(inlineScript.includes('dmRiskPreviousFhDmValue = ""'));
   assert.equal(sw.split("./src/dm-risk-factor-state.js").length - 1, 3,
