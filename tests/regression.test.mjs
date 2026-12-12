@@ -5807,7 +5807,7 @@ test("CSS cascade has one shared inactive-error rule and only documented priorit
     "priority is limited to the global hidden and print visibility contracts");
   assert.doesNotMatch(stylesheet, /:has\(/, "checked-state styling must not rely on unsupported relational selectors");
   assert.match(stylesheet, /\.tg-statin-item\.is-checked\s*\{/);
-  assert.match(appController, /\.tg-statin-item"\)\?\.classList\.toggle\("is-checked"/);
+  assert.match(appControllerModule, /\.tg-statin-item"\)\?\.classList\.toggle\("is-checked"/);
   assert.match(stylesheet, /\.chk-item\.is-checked\s*\{/);
   assert.match(stylesheet, /\.screening-grid > \.dm-option-group\.is-expanded/);
   assert.match(stylesheet, /\.tg-secondary-details\[open\]/);
