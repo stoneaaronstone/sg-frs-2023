@@ -56,6 +56,7 @@ try {
       keys.includes("sg-frs-2023-v123") &&
       !keys.includes("sg-frs-2023-v116") &&
       !keys.includes("sg-frs-2023-v121") &&
+      !keys.includes("sg-frs-2023-v122") &&
       navigation?.type === "reload" &&
       document.querySelector(".version-pill")?.textContent.trim() === "v2.0.1";
   }, { timeout: 60000 });
