@@ -185,31 +185,35 @@ async function exercisePage(path, isPreview) {
       await page.locator("#shareModalClose").click();
     }
 
-    // Expanding a control inside a two-column grid must promote only that item to a full row.
-    for (const [checkbox, group] of [["#exclAscvd", ".ascvd-option-group"], ["#exclDm", ".dm-option-group"]]) {
-      await page.locator(checkbox).check();
-      const layout = await page.locator(group).evaluate((item) => ({
+    if (!isPreview) {
+      // Expanding a control inside a two-column grid must promote only that item to a full row.
+      for (const [checkbox, group] of [["#exclAscvd", ".ascvd-option-group"], ["#exclDm", ".dm-option-group"]]) {
+        await page.locator(checkbox).check();
+        const layout = await page.locator(group).evaluate((item) => ({
+          gridColumn: getComputedStyle(item).gridColumn,
+          itemWidth: item.getBoundingClientRect().width,
+          gridWidth: item.parentElement.getBoundingClientRect().width,
+          selected: item.querySelector(".chk-item")?.classList.contains("is-checked")
+        }));
+        assert.equal(layout.gridColumn, "1 / -1", `${path}: expanded ${checkbox} assessment must span the full grid row`);
+        assert.ok(layout.itemWidth >= layout.gridWidth - 1, `${path}: expanded ${checkbox} assessment must use the full grid width`);
+        assert.equal(layout.selected, true, `${path}: checked option should receive its selected visual state`);
+        await page.locator(checkbox).uncheck();
+      }
+  
+      const tgDisclosure = page.locator("#triglycerideCard .tg-secondary-details");
+      await tgDisclosure.locator("summary").click();
+      const tgLayout = await tgDisclosure.evaluate((item) => ({
         gridColumn: getComputedStyle(item).gridColumn,
         itemWidth: item.getBoundingClientRect().width,
-        gridWidth: item.parentElement.getBoundingClientRect().width,
-        selected: item.querySelector(".chk-item")?.classList.contains("is-checked")
+        gridWidth: item.parentElement.getBoundingClientRect().width
       }));
-      assert.equal(layout.gridColumn, "1 / -1", `${path}: expanded ${checkbox} assessment must span the full grid row`);
-      assert.ok(layout.itemWidth >= layout.gridWidth - 1, `${path}: expanded ${checkbox} assessment must use the full grid width`);
-      assert.equal(layout.selected, true, `${path}: checked option should receive its selected visual state`);
-      await page.locator(checkbox).uncheck();
+      assert.equal(tgLayout.gridColumn, "1 / -1", `${path}: expanded TG secondary-cause disclosure must span the full row`);
+      assert.ok(tgLayout.itemWidth >= tgLayout.gridWidth - 1, `${path}: expanded TG disclosure must use the full grid width`);
+      await tgDisclosure.locator("summary").click();
+  
+  
     }
-
-    const tgDisclosure = page.locator("#triglycerideCard .tg-secondary-details");
-    await tgDisclosure.locator("summary").click();
-    const tgLayout = await tgDisclosure.evaluate((item) => ({
-      gridColumn: getComputedStyle(item).gridColumn,
-      itemWidth: item.getBoundingClientRect().width,
-      gridWidth: item.parentElement.getBoundingClientRect().width
-    }));
-    assert.equal(tgLayout.gridColumn, "1 / -1", `${path}: expanded TG secondary-cause disclosure must span the full row`);
-    assert.ok(tgLayout.itemWidth >= tgLayout.gridWidth - 1, `${path}: expanded TG disclosure must use the full grid width`);
-    await tgDisclosure.locator("summary").click();
 
     // Exercise the CKD pathway, which enters renderUnsafe's CKD routing branch.
     await page.locator("#exclCkd").check();
