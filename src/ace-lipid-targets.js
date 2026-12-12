@@ -21,7 +21,6 @@
       };
     }
     if (hasAdditionalRisk || (age !== null && age > 40)) {
-
       return {
         target: 1.8,
         label: "Singapore FH target to consider: < 1.8 mmol/L (< 70 mg/dL)",
