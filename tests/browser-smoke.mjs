@@ -400,6 +400,27 @@ async function exerciseDmRiskFactorAutoSelection() {
   }
 }
 
+async function exerciseSharedAgeAriaInvalidDuringCrclIncomplete() {
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+
+  try {
+    await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "load" });
+    await page.waitForFunction(() => document.getElementById("riskOutput")?.textContent.trim() === "Incomplete");
+    await page.locator('#sexGroup [data-val="male"]').click();
+    await page.locator("#sharedCurrentAge").fill("4");
+    await page.waitForFunction(() =>
+      document.getElementById("sharedAgeError")?.textContent.trim().length > 0
+    );
+    assert.equal(await page.locator("#sharedCurrentAge").getAttribute("aria-invalid"), "true",
+      "an incomplete CrCl form must not clear the demographics age invalid state");
+    assert.deepEqual(pageErrors, [], "invalid-age input with incomplete CrCl must not throw");
+  } finally {
+    await page.close();
+  }
+}
+
 async function exerciseDlcNHistoricalInputState() {
   const page = await context.newPage();
   const pageErrors = [];
@@ -860,6 +881,7 @@ try {
   await exerciseDmRiskFactorAutoSelection();
   await exerciseMobileLdlCrclSpacing();
   await exerciseClinicalPathwayPrecedence();
+  await exerciseSharedAgeAriaInvalidDuringCrclIncomplete();
   await exerciseDlcNHistoricalInputState();
   await exerciseDlcNFhRoutingInteraction();
   await exerciseBoxAEnhancerInteraction();
