@@ -3,6 +3,12 @@ function renderUnsafe() {
     // Keep the entire dependent control out of the layout otherwise.
     const dmRiskPanel = document.getElementById("dmRiskAssessmentPanel");
     if (dmRiskPanel) dmRiskPanel.hidden = !document.getElementById("exclDm")?.checked;
+    document.querySelector(".ascvd-option-group")?.classList.toggle("is-expanded", Boolean(document.getElementById("exclAscvd")?.checked));
+    document.querySelector(".dm-option-group")?.classList.toggle("is-expanded", Boolean(dmRiskPanel && !dmRiskPanel.hidden));
+    document.querySelectorAll(".chk-item").forEach((item) => {
+      const input = item.querySelector("input");
+      if (input) item.classList.toggle("is-checked", input.checked);
+    });
 
     // CKD/dialysis routing state must be local to this render pass.
     // renderExclusionStatus has a separate scope; its variables are not shared.
@@ -693,9 +699,6 @@ function renderUnsafe() {
         document.getElementById("ascvdOther").checked = false;
       }
       state.excl[map[id]] = e.target.checked;
-      if (id === "exclAscvd") {
-        e.target.closest(".ascvd-option-group")?.classList.toggle("is-expanded", e.target.checked);
-      }
       if (id === "exclDm" && !e.target.checked) {
         // A direct DM deselection invalidates the dependent assessment state.
         document.getElementById("dmRiskAssessment").value = "not-assessed";
@@ -727,7 +730,6 @@ function renderUnsafe() {
       if (e.target.checked) {
         document.getElementById("exclAscvd").checked = true;
         state.excl.ascvd = true;
-        document.querySelector(".ascvd-option-group")?.classList.add("is-expanded");
       }
       render();
     });
