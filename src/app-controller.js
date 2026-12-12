@@ -1,4 +1,9 @@
 function renderUnsafe() {
+    // The DM-specific risk-factor prompt is relevant only while DM is selected.
+    // Keep the entire dependent control out of the layout otherwise.
+    const dmRiskPanel = document.getElementById("dmRiskAssessmentPanel");
+    if (dmRiskPanel) dmRiskPanel.hidden = !document.getElementById("exclDm")?.checked;
+
     // CKD/dialysis routing state must be local to this render pass.
     // renderExclusionStatus has a separate scope; its variables are not shared.
     const dialysisDependent = Boolean(document.getElementById("ckdDialysis")?.checked);
