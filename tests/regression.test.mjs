@@ -1019,6 +1019,18 @@ test("exact age is authoritative for SG-FRS band; manual selection is available 
   assert.match(inlineScript, /sharedCurrentAge"\)\.addEventListener\("change", \(\) => \{[\s\S]*?syncSgFrsAgeBandFromCurrentAge\(\);/);
 });
 
+test("SG-FRS total-cholesterol upper band is inclusive at 7.3 mmol/L for both sexes", () => {
+  const data = loadScoreData();
+
+  // The categorical selector's top band is the inclusive >=7.3 mmol/L band.
+  assert.match(html, /<option value="4">&ge; 7\.3 mmol\/L \(&ge;280 mg\/dL\)<\/option>/);
+  assert.match(html, /including female Table A3 &ge;7\.3 mmol\/L/);
+
+  // Verify the upper-band points against the male Table A1 and female Table A3.
+  assert.deepEqual(Array.from(data.male.tcPoints[4]), [11, 8, 5, 3, 1]);
+  assert.deepEqual(Array.from(data.female.tcPoints[4]), [13, 10, 7, 4, 2]);
+});
+
 test("SG-FRS score tables cover every encoded input combination and ethnicity", () => {
   const data = loadScoreData(), ethnicities = ["Chinese", "Malay", "Indian"];
   let combinations = 0;
