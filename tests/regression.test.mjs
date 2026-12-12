@@ -1668,7 +1668,7 @@ test("FH and severe-LDL thresholds remain explicitly represented", () => {
   assert.match(ldlFhAlertResolverModule, /currentGac = currentValid && ldl >= 5\.5/);
   assert.match(ldlFhAlertResolverModule, /historicalGac = historicalGacCandidate && gacHistoricalVerified/);
   assert.match(aceLipidTargetsModule, /if \(hasAdditionalRisk\)[\s\S]*?target: 1\.8[\s\S]*?if \(!ageValid\)/, "a positive FH risk factor must independently determine the intensive target before age validation");
-  assert.match(aceLipidTargetsModule, /if \\(age !== null && age > 40\\)/);
+  assert.match(aceLipidTargetsModule, /if \(age !== null && age > 40\)/);
   assert.match(aceLipidTargetsModule, /Singapore FH target to consider: < 1\.8 mmol\/L/);
   assert.match(aceLipidTargetsModule, /Singapore FH target to consider: < 2\.6 mmol\/L/);
 });
