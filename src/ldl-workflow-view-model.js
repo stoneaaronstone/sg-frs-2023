@@ -7,7 +7,8 @@
     ldlTreatmentStatus = null,
     fhExpanded = false,
     fhSelected = false,
-    currentTherapyDuration = null
+    currentTherapyDuration = null,
+    historicalLdlExpanded = false
   } = {}) {
     const raw = String(rawLdl ?? "").trim();
     const value = raw === "" ? null : Number(raw);
@@ -16,7 +17,8 @@
     return Object.freeze({
       ldlValueValid: valid,
       treatmentStatusCardHidden: !(valid || fhExpanded),
-      previousUntreatedLdlPanelHidden: !(valid && ldlTreatmentStatus === "treated"),
+      previousUntreatedLdlPanelHidden: !(valid && (ldlTreatmentStatus === "treated" || historicalLdlExpanded)),
+      historicalLdlToggleButtonHidden: !(valid && ldlTreatmentStatus === "untreated" && !historicalLdlExpanded),
       openFhAssessmentButtonHidden: Boolean(fhSelected || fhExpanded),
       ldlTreatmentStatusActiveValue: ldlTreatmentStatus,
       currentTherapyDurationActiveValue: currentTherapyDuration
