@@ -2,11 +2,13 @@
 
 ## Unreleased — candidate v2.0.1 (not published)
 
-Pre-release audit fixes were developed through PR #194 and integrated into `beta`. PR #204 is the current beta-to-main promotion PR; PR #194 is not the release promotion PR. This section is not a release record; v2.0.1 remains unpublished until PR #204 is approved, merged to main, tagged and published.
+Pre-release audit fixes were developed through PR #194 and integrated into `beta`; PRs #218 and #220–#224 are also integrated. PR #204 is the beta-to-main promotion PR; PR #225 is a separate open audit follow-up and is not yet integrated into beta. This section is not a release record; v2.0.1 remains unpublished until the audit follow-up is resolved, PR #204 is reviewed and explicitly approved, and the candidate is merged to main, tagged and published.
 
 ### Clinical workflow and documentation
 
 - Distinguish FH genetic testing not assessed, tested negative (0 DLCN points), and pathogenic / likely pathogenic variant (+8 points); an untested result is no longer represented as a negative test.
+- Keep DLCN scoring aligned with the visible LDL treatment state: use the historical untreated baseline only when the current LDL-C is marked treated, and use the current LDL-C when marked untreated. Historical GAC eligibility remains independently assessed.
+- Preserve the shared age field's `aria-invalid` state when the Cockcroft–Gault subform is incomplete; age validation remains owned by the demographics field.
 - Add the ACE Supplement 1 specialist-supervision and regular renal-function-monitoring caution for rosuvastatin 40 mg/day, while retaining the separate Asian-patient dose caution.
 - Include FH additional-risk determinants and the selected statin / concomitant medicine / ACE Table 3 interaction review in the copied clinical summary.
 - Add explicit ACE reminders for patients older than 75, hepatic contraindications, baseline transaminases and investigation of baseline CK >5× ULN. These are reminders only; the app does not capture or validate the required clinical context.
@@ -16,9 +18,10 @@ Pre-release audit fixes were developed through PR #194 and integrated into `beta
 
 - Enforce JSON content type and a streaming 32 KB request-body limit in the feedback endpoint; add no-store response headers.
 - Retain the existing in-app feedback controller and add Chromium smoke coverage for the JSON POST and returned GitHub issue link.
-- Bump the service-worker cache namespace to v121 and version the app shell as v2.0.1.
+- Bump the service-worker cache namespace to v122 and version the app shell as v2.0.1.
+- PR #225 increments the cache namespace from v121 to v122 because it changes cache-first application JavaScript; the dedicated existing-client upgrade test seeds both v116 and v121 caches and verifies v116 → v122, including retirement of both old cache namespaces. The updated suite passed 364/364 tests and Chromium DLCN/age/mobile/axe/upgrade checks on PR #225 head `8996884f9527d1e0bf4272c267fcb14a3cb0d70f` (run 48920799912); Cloudflare preview deployment passed.
 - Show age and LDL-C range errors immediately while typing, with their ARIA invalid/description state synchronized and cleared when corrected; defer manual CrCl range-error announcements until blur. Keep the shared-age ARIA state controlled by the shared age validator rather than the Cockcroft–Gault subcalculator. Browser smoke tests verify immediate age/LDL-C feedback and the accessibility audit checks the corresponding LDL-C state.
-- The beta head `6af20c0f1d9246684d196508ffa141541b1ed899` passed the Node.js regression suite and Chromium browser workflow (run [48785227652](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48785227652)), including the separate real-browser v116-to-v121 existing-client upgrade test, responsive/mobile checks and WCAG 2.2 automated scan. CodeQL, PR-from-beta policy and Cloudflare Pages preview deployment also passed on this head. PR #208 moved the synthetic legacy-worker fixture out of production assets; the test server now serves it in memory. The general browser smoke test blocks service workers and is not evidence of automatic PWA upgrade behaviour.
+- The current beta head at the start of the 12 December review, `e7db1a116823ca6b49e6928b07e15d3cf9d6a734`, passed 362/362 Node.js tests and the Chromium workflow (run [48917828538](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48917828538)), including the real-browser v116-to-v121 existing-client upgrade test, responsive/mobile checks and WCAG 2.2 automated scan. CodeQL (run [48915863763](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48915863763)), PR-from-beta policy (run [48915868003](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48915868003)) and Cloudflare Pages preview deployment also passed. PR #208 moved the synthetic legacy-worker fixture out of production assets; the test server now serves it in memory. The general browser smoke test blocks service workers and is not evidence of automatic PWA upgrade behaviour. PR #225 is a subsequent audit follow-up and is not yet integrated into beta.
 
 ### DM risk-factor assessment
 

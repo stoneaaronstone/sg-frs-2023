@@ -19,6 +19,7 @@ const preview194Manifest = JSON.parse(readFileSync(path.join(root, "preview/v1.9
 const sw = readFileSync(path.join(root, "sw.js"), "utf8");
 const uiThemeAndPwa = readFileSync(path.join(root, "src/ui-theme-and-pwa.js"), "utf8");
 const deployWorkflow = readFileSync(path.join(root, ".github/workflows/deploy.yml"), "utf8");
+const betaPromotionWorkflow = readFileSync(path.join(root, ".github/workflows/enforce-beta-to-main.yml"), "utf8");
 const manifest = JSON.parse(readFileSync(path.join(root, "manifest.json"), "utf8"));
 const readme = readFileSync(path.join(root, "README.md"), "utf8");
 const feedbackForm = readFileSync(path.join(root, ".github/ISSUE_TEMPLATE/clinical_feedback.yml"), "utf8");
@@ -592,8 +593,8 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v121"'));
-  assert.ok(sw.includes('sg-frs-2023-v120'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v122"'));
+  assert.ok(sw.includes('sg-frs-2023-v121'));
   assert.ok(sw.includes('"./index.html"') && sw.includes('"./src/sg-frs-calculator.js"'));
   for (const asset of ["./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/triglyceride-decision-router.js", "./src/statin-renal-dose-selector.js", "./src/crcl-state-transitions.js", "./src/treatment-proposal-state.js", "./src/fh-assessment-state.js", "./src/dialysis-ckd-state.js", "./src/fh-disclosure-state.js", "./src/lipid-pathway-resolver.js", "./src/theme-appearance.js", "./src/clinical-number-formatting.js", "./src/clinical-summary.js"]) {
     assert.ok(sw.includes(`"${asset}"`), `${asset} must be precached`);
@@ -1173,11 +1174,11 @@ test("DLCN family-history wording matches premature coronary or vascular disease
 
 test("DLCN LDL-C point thresholds and category boundaries are correct", () => {
   const fields = {
-    fhUntreatedLdl: { value: "" }, fhHistoricalUntreated: { checked: true }, fhFamily: { value: "0" },
+    fhUntreatedLdl: { value: "" }, fhHistoricalUntreated: { checked: true }, ldlInput: { value: "3.0" }, fhFamily: { value: "0" },
     fhClinical: { value: "0" }, fhPhysical: { value: "0" }, fhGenetic: { value: "" }
   };
   const document = { getElementById: (id) => fields[id] };
-  const { functions } = loadFunctions(["calculateDLCN"], { document });
+  const { functions } = loadFunctions(["calculateDLCN"], { document, ldlTreatmentStatus: "treated" });
   const cases = [[3.99, 0], [4.0, 1], [4.99, 1], [5.0, 3], [6.49, 3], [6.5, 5], [8.49, 5], [8.5, 8]];
   for (const [ldl, points] of cases) {
     fields.fhUntreatedLdl.value = String(ldl);
@@ -1603,7 +1604,7 @@ test("DM risk-factor assessment distinguishes not-assessed, present and none whi
   assert.ok(inlineScript.includes('dmRiskPreviousFhDmValue = ""'));
   assert.equal(sw.split("./src/dm-risk-factor-state.js").length - 1, 3,
     "DM transition module must be in app-shell precache, cache-first allowlist and required assets");
-  assert.match(sw, /sg-frs-2023-v120/);
+  assert.match(sw, /sg-frs-2023-v121/);
 });
 
 test("dialysis status is treated as CKD for pathway routing and FH/DM risk assessment", () => {
@@ -1725,7 +1726,7 @@ test("v2.0.1 candidate metadata preserves the v2.0.0 published baseline", () => 
   assert.ok(existsSync(path.join(root, 'docs/release-notes-v2.0.1.md')));
   assert.ok(readme.includes('[release notes](./docs/release-notes-v2.0.1.md)'));
   assert.ok(sources.includes('Candidate release:** v2.0.1'));
-  assert.ok(changelog.includes('service-worker cache namespace to v121'));
+  assert.ok(changelog.includes('service-worker cache namespace to v122'));
   assert.ok(existsSync(path.join(root, 'PRE_RELEASE_AUDIT.md')));
   assert.match(readme, /not a comprehensive prescribing system/);
   assert.ok(changelog.includes('## v2.0.0 — 9 December 2026'));
@@ -1736,8 +1737,8 @@ test("v2.0.1 candidate metadata preserves the v2.0.0 published baseline", () => 
   assert.ok(privacyHtml.includes('inline QR code embedded in the app'));
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v2.0.1'));
-  assert.ok(sw.includes("Service worker version: 121"));
-  assert.ok(sw.includes('sg-frs-2023-v120'));
+  assert.ok(sw.includes("Service worker version: 122"));
+  assert.ok(sw.includes('sg-frs-2023-v121'));
   assert.equal(manifest.version, "2.0.1");
   assert.equal(manifest.orientation, "any");
   assert.deepEqual(manifest.icons, [
@@ -3127,10 +3128,11 @@ test("treated patients can enter their current regimen after the recommendation 
 });
 
 
-test("current untreated LDL-C feeds DLCN when no historical baseline is entered", () => {
-  assert.ok(inlineScript.includes('const untreatedRaw = historicalRaw !== ""'));
-  assert.match(inlineScript, /historical LDL-C field is explicitly for a documented untreated/);
-  assert.match(inlineScript, /current LDL-C only when it was measured untreated/);
+test("current untreated LDL-C feeds DLCN instead of a hidden historical baseline", () => {
+  assert.match(applicationScript, /treatmentStatus === "treated" && currentValid && historicalRaw !== ""/);
+  assert.match(applicationScript, /treatmentStatus === "untreated" && currentValid \? currentRaw : ""/);
+  assert.match(applicationScript, /historical field is active only when a valid current LDL-C is marked treated/);
+  assert.match(applicationScript, /hidden historical value from an earlier state to override it/);
 });
 
 test("confirmed FH bypasses diagnostic screening while severe untreated, treated or historical LDL-C expands unconfirmed FH review", () => {
@@ -3208,7 +3210,7 @@ test("TG component is labelled as optional and separate from the LDL pathway", (
 
 test("DLCN unassessed domains remain incomplete and are not silently scored as negative", () => {
   const fields = {
-    fhUntreatedLdl: { value: "5.0" }, fhHistoricalUntreated: { checked: true }, ldlInput: { value: "" },
+    fhUntreatedLdl: { value: "4.2" }, fhHistoricalUntreated: { checked: true }, ldlInput: { value: "5.0" },
     fhFamily: { value: "" }, fhClinical: { value: "" }, fhPhysical: { value: "" }, fhGenetic: { value: "" }
   };
   const { functions } = loadFunctions(["calculateDLCN"], { document: { getElementById: id => fields[id] }, ldlTreatmentStatus: "untreated" });
@@ -3312,13 +3314,13 @@ test("historical LDL-C field displays inline validation only for a non-empty inv
   const errorClasses = new Set();
   const fields = {
     fhUntreatedLdl: { value: "20.1", getAttribute() { return null; }, setAttribute() {}, removeAttribute() {} },
-    fhHistoricalUntreated: { checked: false },
+    fhHistoricalUntreated: { checked: false }, ldlInput: { value: "3.0" },
     fhFamily: { value: "" }, fhClinical: { value: "" }, fhPhysical: { value: "" },
     fhGenetic: { value: "" },
     fhUntreatedLdlError: { classList: { toggle: (name, on) => on ? errorClasses.add(name) : errorClasses.delete(name) } },
     fhScoreResult: { textContent: "" }, fhScorePill: { textContent: "" }
   };
-  const { functions } = loadFunctions(["syncAriaInvalid", "syncErrorDescription", "calculateDLCN", "updateDLCNDisplay"], {
+  const { functions, context } = loadFunctions(["syncAriaInvalid", "syncErrorDescription", "calculateDLCN", "updateDLCNDisplay"], {
     document: { getElementById: id => fields[id] }, ldlTreatmentStatus: "treated"
   });
   functions.updateDLCNDisplay();
@@ -3326,9 +3328,15 @@ test("historical LDL-C field displays inline validation only for a non-empty inv
   fields.fhUntreatedLdl.value = "";
   functions.updateDLCNDisplay();
   assert.equal(errorClasses.has("show"), false);
+
+  fields.fhUntreatedLdl.value = "20.1";
+  context.ldlTreatmentStatus = "untreated";
+  functions.updateDLCNDisplay();
+  assert.equal(errorClasses.has("show"), false,
+    "a hidden historical field must not keep an inline validation error active");
 });
 
-test("one historical untreated LDL-C input feeds both GAC eligibility and DLCN", () => {
+test("historical untreated LDL-C feeds GAC independently and DLCN only when current LDL-C is treated", () => {
   assert.match(html, /id="previousUntreatedLdlPanel" class="ldl-historical-fields" hidden/);
   assert.match(html, /id="fhUntreatedLdl"/);
   assert.match(html, /id="fhHistoricalGacVerified"/);
@@ -3336,7 +3344,8 @@ test("one historical untreated LDL-C input feeds both GAC eligibility and DLCN",
   assert.match(inlineScript, /const gacHistoricalValue = historicalRaw === "" \? null : Number\(historicalRaw\)/);
   assert.match(ldlFhAlertResolverModule, /historicalGacCandidate = historicalValue !== null && Number\.isFinite\(historicalValue\) && historicalValue >= 5\.5/);
   assert.match(ldlFhAlertResolverModule, /historicalGac = historicalGacCandidate && gacHistoricalVerified/);
-  assert.ok(inlineScript.includes('const untreatedRaw = historicalRaw !== ""'));
+  assert.match(applicationScript, /treatmentStatus === "treated" && currentValid && historicalRaw !== ""/);
+  assert.match(applicationScript, /treatmentStatus === "untreated" && currentValid \? currentRaw : ""/);
   assert.match(inlineScript, /fhHistoricalGacVerified/);
 });
 
@@ -4860,7 +4869,7 @@ test("FH assessment invalidation is wired to all DLCN source inputs", () => {
 test("treated current LDL-C above 4.9 enters severe LDL routing without changing untreated-only DLCN scoring", () => {
   assert.match(html, /const currentSevereLdl = ldl !== null && Number\.isFinite\(ldl\) && ldl > 4\.9/);
   assert.match(html, /const isSevereLdl = currentSevereLdl \|\| \(untreatedLdlForRouting !== null && untreatedLdlForRouting > 4\.9\)/);
-  assert.match(html, /ldlTreatmentStatus === "untreated" \? currentRaw : ""/);
+  assert.match(applicationScript, /treatmentStatus === "untreated" && currentValid \? currentRaw : ""/);
 });
 
 
@@ -5644,7 +5653,16 @@ test("numeric range errors appear while typing and clear when corrected", () => 
   assert.match(applicationScript, /const commitCrclInputValidation = \(e\) =>/);
   assert.match(applicationScript, /ldlInput[\s\S]*?addEventListener\("input"/);
   assert.match(applicationScript, /crclInput[\s\S]*?addEventListener\("input"/);
-  assert.match(applicationScript, /showHistoricalError = !historicalValid/);
+  assert.match(applicationScript, /showHistoricalError = typeof ldlTreatmentStatus !== "undefined" && ldlTreatmentStatus === "treated" && currentValid && !historicalValid/);
+  const cgStart = applicationScript.indexOf("function calculateCockcroftGault");
+  const incompleteStart = applicationScript.indexOf("if (!(Number.isInteger(age)", cgStart);
+  const incompleteBranchEnd = applicationScript.indexOf("return null;\n    }", incompleteStart);
+  const calculationStart = applicationScript.indexOf("const calculation = CockcroftGaultCalculator", incompleteStart);
+  assert.ok(cgStart >= 0 && incompleteStart > cgStart && incompleteBranchEnd > incompleteStart && calculationStart > incompleteBranchEnd);
+  assert.doesNotMatch(applicationScript.slice(incompleteStart, incompleteBranchEnd), /sharedCurrentAge/,
+    "an incomplete CrCl form must not clear the independently managed shared-age aria-invalid state");
+  assert.match(applicationScript.slice(incompleteBranchEnd, calculationStart), /sharedCurrentAge/,
+    "the shared age state may be cleared after the complete CrCl calculation path is valid");
 });
 
 test("validation messages do not reserve layout space while inactive", () => {
@@ -5676,4 +5694,12 @@ test("CSS cascade has one shared inactive-error rule and only documented priorit
   assert.match(html, /<div id="previousUntreatedLdlPanel" class="ldl-historical-fields" hidden>/);
   assert.doesNotMatch(html, /id="previousUntreatedLdlPanel" class="fh-panel"/,
     "historical LDL must not inherit the generic FH panel padding and border");
+});
+
+test("main promotion policy requires the repository's own beta branch", () => {
+  assert.match(betaPromotionWorkflow, /pull_request:\s*\n\s+branches:\s*\[main\]/);
+  assert.match(betaPromotionWorkflow, /HEAD_REF: \$\{\{ github\.head_ref \}\}/);
+  assert.match(betaPromotionWorkflow, /HEAD_REPO: \$\{\{ github\.event\.pull_request\.head\.repo\.full_name \}\}/);
+  assert.match(betaPromotionWorkflow, /BASE_REPO: \$\{\{ github\.repository \}\}/);
+  assert.match(betaPromotionWorkflow, /HEAD_REPO.*BASE_REPO/s);
 });

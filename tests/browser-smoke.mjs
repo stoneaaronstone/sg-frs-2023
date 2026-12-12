@@ -400,6 +400,63 @@ async function exerciseDmRiskFactorAutoSelection() {
   }
 }
 
+async function exerciseSharedAgeAriaInvalidDuringCrclIncomplete() {
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+
+  try {
+    await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "load" });
+    await page.waitForFunction(() => document.getElementById("riskOutput")?.textContent.trim() === "Incomplete");
+    await page.locator('#sexGroup [data-val="male"]').click();
+    await page.locator("#sharedCurrentAge").fill("4");
+    await page.waitForFunction(() =>
+      document.getElementById("sharedAgeError")?.textContent.trim().length > 0
+    );
+    assert.equal(await page.locator("#sharedCurrentAge").getAttribute("aria-invalid"), "true",
+      "an incomplete CrCl form must not clear the demographics age invalid state");
+    assert.deepEqual(pageErrors, [], "invalid-age input with incomplete CrCl must not throw");
+  } finally {
+    await page.close();
+  }
+}
+
+async function exerciseDlcNHistoricalInputState() {
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+
+  try {
+    await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "load" });
+    await page.waitForFunction(() => document.getElementById("riskOutput")?.textContent.trim() === "Incomplete");
+
+    await page.locator("#ldlInput").fill("4.2");
+    await page.locator('#ldlTreatmentStatusGroup [data-val="treated"]').click();
+    assert.equal(await page.locator("#previousUntreatedLdlPanel").isVisible(), true);
+    await page.locator("#openFhAssessmentBtn").click();
+    await page.locator("#fhUntreatedLdl").fill("4.2");
+    await page.waitForFunction(() =>
+      document.getElementById("fhScorePill")?.textContent.includes("minimum 1 points")
+    );
+
+    // The historical field is now populated but will become hidden. When the
+    // current result is changed to untreated, DLCN must use that visible value.
+    await page.locator("#ldlInput").fill("5.8");
+    await page.locator('#ldlTreatmentStatusGroup [data-val="untreated"]').click();
+    await page.waitForFunction(() =>
+      document.getElementById("previousUntreatedLdlPanel")?.hidden === true &&
+      document.getElementById("fhScorePill")?.textContent.includes("minimum 3 points")
+    );
+    assert.equal(await page.locator("#fhUntreatedLdl").inputValue(), "4.2",
+      "the historical value remains available for its separate GAC provenance");
+    assert.equal(await page.locator("#previousUntreatedLdlPanel").isVisible(), false,
+      "historical LDL entry remains hidden for a current untreated result");
+    assert.deepEqual(pageErrors, [], "treatment-state transition must not throw uncaught JavaScript errors");
+  } finally {
+    await page.close();
+  }
+}
+
 async function exerciseDlcNFhRoutingInteraction() {
   const page = await context.newPage();
   const pageErrors = [];
@@ -824,6 +881,8 @@ try {
   await exerciseDmRiskFactorAutoSelection();
   await exerciseMobileLdlCrclSpacing();
   await exerciseClinicalPathwayPrecedence();
+  await exerciseSharedAgeAriaInvalidDuringCrclIncomplete();
+  await exerciseDlcNHistoricalInputState();
   await exerciseDlcNFhRoutingInteraction();
   await exerciseBoxAEnhancerInteraction();
   await exerciseTriglycerideCrclDisclosure();

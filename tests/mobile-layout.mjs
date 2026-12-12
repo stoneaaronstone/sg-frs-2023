@@ -12,10 +12,21 @@ try {
   const mobile = await page.evaluate(() => {
     const card = document.querySelector("#patientDemographicsCard");
     const groups = [...card.querySelectorAll(":scope > div:not(.field-header)")];
+    const guide = card.querySelector(".demographics-guide");
+    const header = card.querySelector(":scope > .field-header");
     const rect = (element) => {
       const value = element.getBoundingClientRect();
-      return { left: value.left, right: value.right, top: value.top, width: value.width, height: value.height };
+      return { left: value.left, right: value.right, top: value.top, bottom: value.bottom, width: value.width, height: value.height };
     };
+    const demographicsStyle = getComputedStyle(card);
+    const headerStyle = getComputedStyle(header);
+    const guideRect = rect(guide);
+    const groupRects = groups.map(rect);
+    const demographicsGaps = [
+      groupRects[0].top - guideRect.bottom,
+      groupRects[1].top - groupRects[0].bottom,
+      groupRects[2].top - groupRects[1].bottom
+    ];
     const ethnicityButtons = [...document.querySelectorAll("#ethnicityGroup .seg-btn")].map(rect);
     const sexButtons = [...document.querySelectorAll("#sexGroup .seg-btn")].map(rect);
     const ethnicityStyle = getComputedStyle(document.querySelector("#ethnicityGroup"));
@@ -25,7 +36,11 @@ try {
     const screeningRows = [...screeningGrid.children].map(rect);
     const ageInput = document.querySelector("#sharedCurrentAge");
     return {
-      groups: groups.map(rect),
+      groups: groupRects,
+      guide: guideRect,
+      demographicsRowGap: demographicsStyle.rowGap,
+      headerMarginBottom: headerStyle.marginBottom,
+      demographicsGaps,
       ageInput: rect(ageInput),
       ethnicityButtons,
       sexButtons,
@@ -48,6 +63,14 @@ try {
     "age, sex and ethnicity groups must stack vertically in that order on mobile");
   assert.ok(mobile.groups.every((item) => item.width >= 300),
     "each demographic group must use the available mobile card width");
+  assert.equal(mobile.demographicsRowGap, "10px",
+    "the demographics card must use the same 10px mobile row-gap for all fields");
+  assert.equal(mobile.headerMarginBottom, "0px",
+    "the demographics header must not add a second margin below the Guidance pill");
+  assert.ok(Math.abs(mobile.guide.left - mobile.groups[0].left) <= 1,
+    "the Guidance pill must align with the left edge of the Age field");
+  assert.ok(mobile.demographicsGaps.every((gap) => Math.abs(gap - mobile.demographicsGaps[0]) <= 1),
+    "the Guidance-to-Age, Age-to-Sex and Sex-to-Ethnicity gaps must be uniform");
   assert.ok(mobile.ageInput.width >= 300,
     "the age input must be wide enough to display its placeholder without narrow-column clipping");
   assert.equal(mobile.ethnicityButtons.length, 3, "all three ethnicity buttons must be visible");

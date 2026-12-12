@@ -4,10 +4,10 @@
 
 **Document version:** 1.0  
 **Document owner:** Project maintainer  
-**Last reviewed:** 11 December 2026  
+**Last reviewed:** 12 December 2026  
 
 **Status:** preliminary qualitative register; not a completed ISO 14971 risk-management file or safety case  
-**Application release history:** v2.0.0 published; pre-release audit fixes are staged in PR #194 against `beta` and are not yet released  
+**Application release history:** v2.0.0 remains the published release. PR #194 pre-release fixes and PRs #218, #220–#224 are integrated into `beta` at `e7db1a116823ca6b49e6928b07e15d3cf9d6a734` (12 December 2026); v2.0.1 is not released. PR #225 is an open audit follow-up and is not yet integrated.  
 **Owner:** project maintainer; independent clinical safety reviewer not assigned
 
 ## 1. Purpose and scope
@@ -40,6 +40,8 @@ The entries below are hazard-analysis prompts, not declarations that residual ri
 | H-12 | User enters identifiable clinical information or assumes browser memory means guaranteed confidentiality | Privacy breach or inappropriate disclosure | No account/backend patient database, privacy notice, synthetic-data warnings and local QR sharing | Source review and selected browser tests | Formal data-flow review across all integrations and browser/device limitations |
 | H-13 | Copied clinical summary omits FH target modifiers or the selected interaction review | Incomplete handover or misleading record of the assessment performed | Summary now includes FH additional-risk determinants, selected statins / concomitant medicines and ACE Table 3 result (PR #194) | Summary regression coverage; PR-head CI passed on e74b1c3a9fdc8a70e1db6e80c94f55f2a5d4a0c2 (360/360 Node.js; Chromium, responsive, mobile and WCAG jobs) | End-to-end pathway/state matrix and clinician review of summary completeness |
 | H-14 | Public feedback endpoint receives automated abuse or creates excessive GitHub issues | Repository noise, resource exhaustion or unexpected token/API use | Origin allowlist, honeypot, field validation, JSON content-type check and 32 KB streaming request cap (PR #194) | Feedback endpoint unit tests; PR-head CI passed on e74b1c3a9fdc8a70e1db6e80c94f55f2a5d4a0c2 (360/360 Node.js; Chromium, responsive, mobile and WCAG jobs) | Cloudflare rate limiting, abuse monitoring and token-scope/rotation review |
+| H-15 | Hidden historical untreated LDL-C overrides the visible current untreated LDL-C after the treatment-status selection changes | DLCN point score may be based on a stale or non-visible value, potentially changing FH assessment and pathway | PR #225 uses the historical baseline only when the current LDL-C is marked treated; current untreated LDL-C is used when marked untreated; historical GAC eligibility remains separate | FH/LDL workflow regression cases cover treated, untreated and unclassified states; PR #225 head 8996884 passed 364/364 Node tests and Chromium | Verify the final beta SHA and manually test treated → untreated → treated transitions; independently review the intended untreated-result selection rule |
+| H-16 | Incomplete Cockcroft–Gault inputs clear the shared demographics age field's `aria-invalid` state while the age value remains invalid | Screen-reader users may not receive the correct invalid-state cue for the age input | PR #225 keeps shared age validation owned by the demographics validator; incomplete CrCl state no longer clears it | Regression assertion checks that the incomplete CrCl branch does not reset `sharedCurrentAge`; PR #225 CI pending | Verify invalid-age typing, CrCl-incomplete state and correction with keyboard/screen-reader testing | PR #225 Node regression and Chromium checks pending; verify the merged beta head after CI | Integrate the correction only after all PR #225 checks pass; independently review the FH target logic and retain age-input validation |
 
 ## 4. Risk-control verification
 

@@ -2,11 +2,15 @@
   function calculateDLCN() {
     const historicalRaw = document.getElementById("fhUntreatedLdl").value.trim();
     const currentRaw = document.getElementById("ldlInput")?.value.trim() || "";
-    // The historical LDL-C field is explicitly for a documented untreated / pre-treatment baseline.
-    // Otherwise, use the current LDL-C only when it was measured untreated.
-    const untreatedRaw = historicalRaw !== ""
+    const currentValue = currentRaw === "" ? null : Number(currentRaw);
+    const currentValid = Number.isFinite(currentValue) && currentValue >= 0.2 && currentValue <= 20;
+    // The historical field is active only when a valid current LDL-C is marked treated.
+    // If the current result is marked untreated, score that visible result instead of
+    // allowing a hidden historical value from an earlier state to override it.
+    const treatmentStatus = typeof ldlTreatmentStatus === "undefined" ? null : ldlTreatmentStatus;
+    const untreatedRaw = treatmentStatus === "treated" && currentValid && historicalRaw !== ""
       ? historicalRaw
-      : (typeof ldlTreatmentStatus !== "undefined" && ldlTreatmentStatus === "untreated" ? currentRaw : "");
+      : treatmentStatus === "untreated" && currentValid ? currentRaw : "";
     return DLCNScorer.calculateDLCNScore({
       untreatedRaw,
       familyRaw: document.getElementById("fhFamily").value,
@@ -23,9 +27,12 @@
     const historicalRaw = document.getElementById("fhUntreatedLdl").value.trim();
     const historicalValue = historicalRaw === "" ? null : Number(historicalRaw);
     const historicalValid = historicalRaw === "" || (Number.isFinite(historicalValue) && historicalValue >= 0 && historicalValue <= 20);
+    const currentRaw = document.getElementById("ldlInput")?.value.trim() || "";
+    const currentValue = currentRaw === "" ? null : Number(currentRaw);
+    const currentValid = Number.isFinite(currentValue) && currentValue >= 0.2 && currentValue <= 20;
     const historicalError = document.getElementById("fhUntreatedLdlError");
     const historicalInput = document.getElementById("fhUntreatedLdl");
-    const showHistoricalError = !historicalValid;
+    const showHistoricalError = typeof ldlTreatmentStatus !== "undefined" && ldlTreatmentStatus === "treated" && currentValid && !historicalValid;
     if (historicalError) historicalError.classList.toggle("show", showHistoricalError);
     syncAriaInvalid(historicalInput, showHistoricalError);
     syncErrorDescription(historicalInput, "fhUntreatedLdlError", showHistoricalError);
@@ -165,7 +172,8 @@
           Number.isFinite(weight) && weight >= 20 && weight <= 250 &&
           Number.isFinite(scrRaw) && scrRaw >= minScr && scrRaw <= maxScr)) {
       if (errEl) { errEl.textContent = ""; errEl.classList.remove("show"); }
-      ["cgAge", "cgWeight", "cgScr", "cgSex", "sharedCurrentAge", "sexGroup"].forEach((id) => syncAriaInvalid(document.getElementById(id), false));
+      // The shared age field owns its own validation state; do not clear it just because CrCl inputs are incomplete.
+      ["cgAge", "cgWeight", "cgScr", "cgSex", "sexGroup"].forEach((id) => syncAriaInvalid(document.getElementById(id), false));
       lastCalculatedCrclBand = null;
       document.getElementById("cgCalcOutput").textContent = "Calculated CrCl: — (enter age, weight & SCr)";
       return null;
