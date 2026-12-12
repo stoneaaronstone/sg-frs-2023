@@ -16,13 +16,15 @@ function createStorage() {
     async transaction(callback) {
       const run = transactionQueue.then(() => callback({
         get: async key => values.get(key),
-        put: async (key, value) => values.set(key, value)
+        put: async (key, value) => values.set(key, value),
+        delete: async key => values.delete(key)
       }));
       transactionQueue = run.catch(() => {});
       return run;
     },
     async setAlarm(timestamp) { this.alarmAt = timestamp; },
-    async deleteAll() { values.clear(); }
+    async deleteAll() { values.clear(); },
+    async deleteAlarm() { this.alarmAt = null; }
   };
 }
 
@@ -80,7 +82,7 @@ test("rejects methods other than POST", async () => {
 
 test("alarm removes the expired per-IP counter", async () => {
   const storage = createStorage();
-  storage.values.set("submission-window", { windowStart: 1, count: 5 });
+  storage.values.set("submission-timestamps", [Date.now() - 1_000]);
   const limiter = new FeedbackRateLimiter({ storage });
   await limiter.alarm();
   assert.equal(storage.values.size, 0);
