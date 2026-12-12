@@ -2,12 +2,12 @@
 
 ## Unreleased — candidate v2.0.1 (not published)
 
-Pre-release audit fixes were developed through PR #194 and integrated into `beta`; PRs #218 and #220–#228 are also integrated. PRs #226 and #227 reconciled traceability and candidate/release records. PR #228 strengthened the same-URL existing-client service-worker upgrade test. PR #204 is the beta-to-main promotion PR. This section is not a release record; v2.0.1 remains unpublished until the remaining clinical, security and privacy review is complete, PR #204 is reviewed and explicitly approved, and the candidate is merged to main, tagged and published.
+Pre-release audit fixes were developed through PR #194 and integrated into `beta`; PRs #218 and #220–#230 are also integrated. PRs #226, #227 and #229 reconciled traceability, candidate/release and privacy records. PR #228 strengthened the same-URL existing-client service-worker upgrade test. PR #230 corrected treatment-aware LDL/FH alert baseline selection and added regression coverage. PR #204 is the beta-to-main promotion PR. This section is not a release record; v2.0.1 remains unpublished until the remaining clinical, security and privacy review is complete, PR #204 is reviewed and explicitly approved, and the candidate is merged to main, tagged and published.
 
 ### Clinical workflow and documentation
 
 - Distinguish FH genetic testing not assessed, tested negative (0 DLCN points), and pathogenic / likely pathogenic variant (+8 points); an untested result is no longer represented as a negative test.
-- Keep DLCN scoring aligned with the visible LDL treatment state: use the historical untreated baseline only when the current LDL-C is marked treated, and use the current LDL-C when marked untreated. Historical GAC eligibility remains independently assessed.
+- Keep DLCN scoring and FH alert interpretation aligned with the visible LDL treatment state: use the historical untreated baseline only when the current LDL-C is marked treated, and use the current LDL-C when marked untreated. A retained historical value cannot override a current untreated result; historical GAC eligibility remains independently assessed.
 - Preserve the shared age field's `aria-invalid` state when the Cockcroft–Gault subform is incomplete; age validation remains owned by the demographics field.
 - Add the ACE Supplement 1 specialist-supervision and regular renal-function-monitoring caution for rosuvastatin 40 mg/day, while retaining the separate Asian-patient dose caution.
 - Include FH additional-risk determinants and the selected statin / concomitant medicine / ACE Table 3 interaction review in the copied clinical summary.
@@ -99,4 +99,9 @@ Published 3 December 2026. See [v1.9.3 release notes](./docs/release-notes-v1.9.
 Earlier release history is retained in Git tags and GitHub Releases. This file intentionally avoids duplicating the full implementation history.
 
 
-**Current beta head (12 December 2026):** `93f07448c7b06ca81cb48262d0c1f33ef3a2f695`, following PR #228's same-URL service-worker upgrade test merge. PR #228's feature-branch Node, Chromium and Cloudflare Pages checks passed. The merged beta head requires its own full promotion checks; historical check results on earlier beta heads must not be represented as exact-head verification. These results are software verification, not clinical validation.
+**Current beta head (12 December 2026):** `5b9efc8020f82f6a7f966193a967d448877c88b1`, following PR #230's treatment-aware LDL/FH alert correction. PR #229 reconciled documentation/privacy records. PR #228's feature-branch Node, Chromium and Cloudflare Pages checks passed. The merged beta head requires its own full promotion checks; historical check results on earlier beta heads must not be represented as exact-head verification. These results are software verification, not clinical validation.
+
+
+### PR #230 — LDL/FH alert baseline correction
+
+The FH alert resolver now uses the historical pre-treatment LDL-C only when the current LDL-C is marked treated. A current untreated LDL-C takes precedence over a retained hidden historical value; an unclassified treatment state does not use the hidden historical value for DLCN phenotype. Historical GAC eligibility remains independent. Current untreated severe LDL-C is not duplicated as a separate historical finding. Regression coverage was added for treated, untreated and unclassified states.
