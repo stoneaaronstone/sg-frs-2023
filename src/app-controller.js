@@ -478,6 +478,13 @@ function renderUnsafe() {
     });
   }
 
+  function getFhEscalationGuidance(fhAssessmentPending) {
+    if (fhAssessmentPending) {
+      return "<strong>LDL-C above target despite treatment:</strong> For possible / probable FH with LDL-C remaining above target despite maximally tolerated statin plus ezetimibe, consider specialist referral for reassessment of FH and further lipid-lowering treatment options, including PCSK9 inhibitors or inclisiran where appropriate.";
+    }
+    return "<strong>Further escalation:</strong> For established FH without ASCVD, consider a PCSK9 monoclonal antibody or inclisiran if LDL-C remains ≥2.6 mmol/L despite maximally tolerated statin plus ezetimibe.";
+  }
+
   function updateSelectedTreatmentSummary() {
     const card = document.getElementById("selectedTreatmentSummary");
     const text = document.getElementById("selectedTreatmentSummaryText");
@@ -1194,13 +1201,6 @@ function renderUnsafe() {
         }
       }
     });
-    function getFhEscalationGuidance(fhAssessmentPending) {
-    if (fhAssessmentPending) {
-      return "<strong>LDL-C above target despite treatment:</strong> For possible / probable FH with LDL-C remaining above target despite maximally tolerated statin plus ezetimibe, consider specialist referral for reassessment of FH and further lipid-lowering treatment options, including PCSK9 inhibitors or inclisiran where appropriate.";
-    }
-    return "<strong>Further escalation:</strong> For established FH without ASCVD, consider a PCSK9 monoclonal antibody or inclisiran if LDL-C remains ≥2.6 mmol/L despite maximally tolerated statin plus ezetimibe.";
-  }
-
 })();
 
   document.getElementById("printBtn").addEventListener("click", () => window.print());
