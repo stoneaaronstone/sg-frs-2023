@@ -3,7 +3,7 @@
 **Status:** Candidate — not published.
 
 **Application version:** v2.0.1  
-**Service-worker cache:** v122 (PR #225 candidate; 363/363 Node tests, Chromium upgrade/mobile/axe checks and Cloudflare preview passed on head `bbb6a32484550958f76e9756876325f2d7f57131`; CodeQL not present on this PR check set)  
+**Service-worker cache:** v122 (PR #225 candidate; 364/364 Node tests, Chromium DLCN/age/mobile/upgrade/axe checks and Cloudflare preview passed on head `8996884f9527d1e0bf4272c267fcb14a3cb0d70f`; CodeQL not present on this PR check set)  
 **Release status:** PR review candidate only. No tag, merge to main, production deployment or public release has occurred.
 
 ## Summary
