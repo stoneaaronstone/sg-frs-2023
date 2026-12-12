@@ -50,9 +50,7 @@
     syncStickyHeaderOffset();
   }
 
-  window.addEventListener("orientationchange", () => {
-    window.setTimeout(syncIpadChromeViewport, 150);
-  }, { passive: true });
+  window.addEventListener("orientationchange", syncIpadChromeViewport, { passive: true });
   syncIpadChromeViewport();
 
   const APP_VERSION = "v2.0.1";
