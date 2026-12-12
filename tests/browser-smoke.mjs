@@ -724,7 +724,7 @@ try {
   await exercisePage("/preview/v1.9.4/index.html", true);
   await exerciseDmRiskFactorAutoSelection();
   await exerciseMobileLdlCrclSpacing();
-await exerciseClinicalPathwayPrecedence();
+  await exerciseClinicalPathwayPrecedence();
   await exerciseDlcNFhRoutingInteraction();
   await exerciseBoxAEnhancerInteraction();
   await exerciseTriglycerideCrclDisclosure();
