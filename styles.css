@@ -409,7 +409,23 @@ select:focus-visible, input[type="number"]:focus-visible { border-color: var(--a
 .chk-item { font-size: 0.82rem; cursor: pointer; gap: 10px; color: var(--text); line-height: 1.42; border-color: var(--border); display: flex; align-items: center; min-height: 46px; padding: 10px 14px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface-2); transition: border-color 0.15s ease, background-color 0.15s ease; }
 .chk-item:hover { border-color: var(--accent) !important; }
 /* Do not reserve hidden validation-message space between historical LDL input and GAC verification. */
-.ldl-card #previousUntreatedLdlPanel > .error-text { min-height: 0; margin-top: 0; }
+/* Collapse inactive validation rows in the compact LDL and contextual CrCl workflows. */
+.ldl-card .error-text,
+#crclCard > .error-text {
+  min-height: 0;
+  height: 0;
+  overflow: hidden;
+  margin-top: 0;
+}
+.ldl-card .error-text.show,
+#crclCard > .error-text.show {
+  height: auto;
+  overflow: visible;
+  margin-top: 6px;
+}
+/* The historical LDL panel is nested inside the treatment panel; remove its
+   redundant bottom padding so the MOH GAC verification control closes the panel. */
+.ldl-card #previousUntreatedLdlPanel { padding-bottom: 0; }
 
 .chk-item:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
 html[data-theme="light"] .install-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; color: var(--text); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02); }
