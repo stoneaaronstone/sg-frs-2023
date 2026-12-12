@@ -617,7 +617,8 @@ test("FH genetic testing distinguishes unassessed, negative and pathogenic resul
   assert.match(html, /id="fhGenetic"[^>]*>[\s\S]*?Not assessed \/ no genetic report/);
   assert.match(html, /Tested: no pathogenic \/ likely pathogenic variant \(0 points\)/);
   assert.match(html, /Pathogenic \/ likely pathogenic variant in LDLR, APOB or PCSK9 \(\+8 points\)/);
-  assert.match(html, /“Not assessed” contributes 0 points but is not a negative test/);
+  assert.match(html, /class="section-guide fh-genetic-guide"[\s\S]*?ⓘ Guidance[\s\S]*?“Not assessed” contributes 0 points but is not a negative test/);
+  assert.match(css, /\.fh-genetic-label-row[\s\S]*?\.fh-genetic-guide > summary/);
   assert.match(html, /A documented negative panel contributes 0 points but does not exclude clinical FH/);
   assert.match(html, /Do not score a variant of uncertain significance \(VUS\)/);
   assert.match(html, /genetic confirmation is not required/);
