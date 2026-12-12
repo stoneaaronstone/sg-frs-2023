@@ -52,7 +52,9 @@ try {
       tgInput: rect(document.querySelector("#tgInput")),
       tgFastingStatus: rect(document.querySelector("#tgFastingStatus")),
       tgReviewGridColumns: getComputedStyle(document.querySelector("#triglycerideCard .tg-review-grid")).gridTemplateColumns.trim().split(/\\s+/).length,
-      tgReviewItems: [...document.querySelectorAll("#triglycerideCard > .tg-review-grid > *")].map(rect),
+      tgReviewItems: [...document.querySelectorAll("#triglycerideCard > .tg-review-grid > *")]
+        .filter((element) => getComputedStyle(element).display !== "none")
+        .map(rect),
       tgSecondaryChecklistColumns: getComputedStyle(document.querySelector("#tgSecondaryCauseChecklist")).gridTemplateColumns.trim().split(/\\s+/).length,
       tgSecondaryChecklistItems: [...document.querySelectorAll("#tgSecondaryCauseChecklist > label")].map(rect),
       rootFontSize: getComputedStyle(document.documentElement).fontSize,
