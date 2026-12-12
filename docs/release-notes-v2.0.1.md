@@ -3,7 +3,7 @@
 **Status:** Candidate — not published.
 
 **Application version:** v2.0.1  
-**Service-worker cache:** v121  
+**Service-worker cache:** v122 (PR #225 candidate; pending CI)  
 **Release status:** PR review candidate only. No tag, merge to main, production deployment or public release has occurred.
 
 ## Summary
@@ -21,7 +21,7 @@ This candidate consolidates the pre-release clinical disclosure, medication-safe
 - **DM risk-factor assessment:** distinguish not assessed, present and assessed-none. Until modifiers are assessed, the DM pathway retains at least moderate-intensity statin guidance but does not assign the lower LDL-C target; a present modifier or CKD selects the more intensive pathway.
 - **Feedback endpoint:** enforce JSON content type, a 32 KB streaming request-body limit and no-store response headers. The endpoint remains unauthenticated by design and has no application-level rate limit.
 - **Numeric validation:** show age and LDL-C range errors immediately while typing and clear them when corrected; defer manual CrCl range-error announcements until blur. The Cockcroft–Gault subcalculator does not override the shared-age validation state.
-- **PWA cache:** bump the app version to v2.0.1 and service-worker cache namespace to v121 so existing clients do not retain stale cache-first JavaScript modules.
+- **PWA cache:** bump the app version to v2.0.1 and service-worker cache namespace to v122 so existing clients do not retain stale cache-first JavaScript modules.
 
 ## Clinical-source clarification
 
@@ -29,7 +29,7 @@ MOH Circular 53/2025 sets GAC index-referral eligibility for SC/PR patients at L
 
 ## Verification
 
-Earlier PR #194 code-head verification passed on `e74b1c3a9fdc8a70e1db6e80c94f55f2a5d4a0c2` (workflow run 48671432135; 360/360 Node.js tests, Chromium, responsive/mobile and WCAG 2.2 automated checks). The integrated beta candidate at `e7db1a116823ca6b49e6928b07e15d3cf9d6a734` subsequently passed 362/362 Node.js tests and Chromium smoke, including responsive/mobile, existing-client v116-to-v121 service-worker upgrade and WCAG 2.2 automated scan (run [48917828538](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48917828538)); CodeQL (run [48915863763](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48915863763)), beta-source policy (run [48915868003](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48915868003)) and Cloudflare Pages preview deployment (check [150449239467](https://github.com/stoneaaronstone/sg-frs-2023/runs/150449239467)) also passed. PR #225 is a subsequent audit follow-up and is not yet integrated into beta. Automated verification establishes tested software behaviour, not clinical validity or WCAG conformance.
+Earlier PR #194 code-head verification passed on `e74b1c3a9fdc8a70e1db6e80c94f55f2a5d4a0c2` (workflow run 48671432135; 360/360 Node.js tests, Chromium, responsive/mobile and WCAG 2.2 automated checks). The integrated beta candidate at `e7db1a116823ca6b49e6928b07e15d3cf9d6a734` subsequently passed 362/362 Node.js tests and Chromium smoke, including responsive/mobile, existing-client v116-to-v121 service-worker upgrade and WCAG 2.2 automated scan (run [48917828538](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48917828538)); CodeQL (run [48915863763](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48915863763)), beta-source policy (run [48915868003](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48915868003)) and Cloudflare Pages preview deployment (check [150449239467](https://github.com/stoneaaronstone/sg-frs-2023/runs/150449239467)) also passed. PR #225 is a subsequent audit follow-up; it increments the cache namespace to v122 and remains unmerged pending its own CI, including the v116-to-v122 upgrade test. Automated verification establishes tested software behaviour, not clinical validity or WCAG conformance.
 
 ## Known limitations
 
