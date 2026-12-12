@@ -380,7 +380,7 @@ async function exerciseDmRiskFactorAutoSelection() {
     await page.waitForFunction(() => (document.getElementById("rxTarget")?.textContent || "").includes("< 1.8 mmol/L"));
     await dmRiskAssessment.selectOption("none");
     await page.waitForFunction(() => document.getElementById("exclDm")?.checked === true);
-    assert.match(await page.locator("#rxTarget").innerText(), /< 2\.6 mmol\\/L/i,
+    assert.ok((await page.locator("#rxTarget").innerText()).includes("< 2.6 mmol/L"),
       "assessed-negative modifiers must retain manually selected DM and use <2.6 mmol/L");
 
     // Deselecting DM resets the dependent assessment and hides the whole prompt.
