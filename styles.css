@@ -295,7 +295,6 @@ html[data-theme="dark"] .demographics-card, html[data-theme="dark"] .clinical-wo
 html[data-theme="dark"] .section-banner { text-shadow: 0 0 18px rgba(64, 190, 166, .16); }
 html[data-theme="dark"] .workflow-nav a { color: #dce5e3; background: linear-gradient(145deg, #101b1a, #0c1115); border-color: #2a403d; box-shadow: inset 0 1px 0 rgba(255,255,255,.035); }
 html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), html[data-theme="dark"] select, html[data-theme="dark"] textarea { background: linear-gradient(145deg, #101817, #0c1112); border-color: #344540; box-shadow: inset 0 1px 3px rgba(0,0,0,.42), 0 1px 0 rgba(255,255,255,.025); }
-#patientDemographicsCard > .field-header > .demographics-guide[open] { flex: 0 0 auto; margin-left: auto; }
 section.card > .field-header > .fh-header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 7px; }
 section.card > .field-header > .section-guide > summary::-webkit-details-marker, .tg-section-heading .section-guide > summary::-webkit-details-marker { display: none; }
 section.card > .field-header > .section-guide .section-guide-item + .section-guide-item { margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(120,155,146,.2); }
@@ -325,6 +324,7 @@ section.card > .field-header > .section-guide, .tg-section-heading > div:first-c
 section.card > .field-header > .section-guide { position: static; display: block; width: max-content; max-width: 100%; min-width: 0; }
 .tg-section-heading .section-guide { position: static; display: block; width: 100%; max-width: none; min-width: 0; }
 section.card > .field-header > .section-guide[open] { z-index: 150; grid-column: 1; grid-row: 2; justify-self: start; align-self: start; width: max-content; max-width: 100%; margin: 0; }
+#patientDemographicsCard > .field-header > .demographics-guide[open] { grid-column: 1; grid-row: 2; justify-self: start; align-self: start; margin: 0; width: max-content; max-width: 100%; }
 .tg-section-heading .section-guide[open] { z-index: 150; margin: 0; }
 section.card > .field-header > .section-guide > summary, .tg-section-heading .section-guide > summary { align-items: center; border: 1px solid rgba(120,155,146,.28); background: rgba(110,150,140,.07); color: var(--muted, #91a39e); font-weight: 600; line-height: 1.1; cursor: pointer; white-space: nowrap; min-height: 22px; padding: 3px 8px; font-size: .68rem; border-radius: 7px; display: inline-flex; width: max-content; justify-content: flex-start; }
 section.card > .field-header > .section-guide[open] > summary, .tg-section-heading .section-guide[open] > summary { border-bottom: 0; margin: 0; }
@@ -485,16 +485,40 @@ main .seg-btn { height: 100%; }
   .demographics-card > div { margin-top: 0; }
   .screen-grid, .fh-grid, .secondary-checks, .grid-2, .ldl-entry-layout, .bp-input-layout, .crcl-measurement-grid { grid-template-columns: minmax(0, 1fr); }
   .workflow-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .demographics-card { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .demographics-card { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 10px; }
   .app-status { margin-top: 4px; }
   main > section.card, main .part-a-grid > .risk-input-card { padding: 14px; }
   .part-a-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .part-a-grid > .bp-card { grid-column: auto; }
   .seg-group, .seg-group.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .seg-group.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  #patientDemographicsCard > .field-header { grid-column: auto; gap: 5px 8px; }
-  #patientDemographicsCard > .field-header > .field-title { flex: 1 1 auto; }
-  #patientDemographicsCard > .field-header > .pt-pill { margin-left: 0; }
+  #patientDemographicsCard > .field-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    grid-column: auto;
+    gap: 5px 8px;
+    margin-bottom: 0;
+  }
+  #patientDemographicsCard > .field-header > .field-title {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+  #patientDemographicsCard > .field-header > .pt-pill {
+    grid-column: 2;
+    grid-row: 1;
+    margin-left: 0;
+  }
+  #patientDemographicsCard > .field-header > .demographics-guide {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+    margin: 0;
+    width: max-content;
+    max-width: 100%;
+  }
   section.card > .field-header > .pt-pill, section.card > .field-header > .fh-header-actions { max-width: 48vw; }
   #referenceNotes { width: 100%; max-width: 100%; padding: 10px 12px; }
   .app-footer { width: calc(100% - 24px); max-width: 612px; margin-top: 8px; }
