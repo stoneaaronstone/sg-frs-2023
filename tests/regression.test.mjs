@@ -3756,7 +3756,7 @@ test("ezetimibe monotherapy is distinct from no lipid-lowering therapy and follo
   assert.match(branch, /provided ezetimibe is suitable for the patient/);
   assert.match(branch, /separate contraindication or precaution/);
   assert.match(branch, /do not assume this is statin intolerance/);
-  assert.match(branch, /ACE-supported alternative/);
+  assert.match(branch, /ACE-supported alternative for a minority/);
   assert.match(branch, /Current therapy is recorded as no lipid-lowering medication/);
 });
 
