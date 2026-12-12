@@ -5662,7 +5662,7 @@ test("CSS cascade has one shared inactive-error rule and only documented priorit
     "priority is limited to global hidden state, iOS text-fill contrast, short-height header and print contracts");
   assert.match(stylesheet, /\.error-text\s*\{[^}]*display:\s*none[^}]*\}/);
   assert.match(stylesheet, /\.error-text\.show\s*\{\s*display:\s*block;\s*\}/);
-  assert.doesNotMatch(stylesheet, /\.ldl-card\s+#previousUntreatedLdlPanel|#crclCard\s*>\s*\.error-text|#patientDemographicsCard\s+\.error-text/,
+  assert.doesNotMatch(stylesheet, /\.ldl-card\s+#previousUntreatedLdlPanel\s*>\s*\.error-text|#crclCard\s*>\s*\.error-text|#patientDemographicsCard\s+\.error-text/,
     "LDL, CrCl and demographics must not need component-specific error spacing overrides");
   assert.doesNotMatch(stylesheet, /(?:workflow-nav a|clinical-workflow-panel|clinical-recommendation-details|crcl-context-summary|fh-body|workflow-pending-state|feedback-form-wrap)\[hidden\]\s*\{\s*display:\s*none !important/,
     "the global hidden contract must own hidden-state rendering");
