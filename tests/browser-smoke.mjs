@@ -307,40 +307,50 @@ async function exerciseDmRiskFactorAutoSelection() {
     await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "load" });
     await page.waitForFunction(() => document.getElementById("riskOutput")?.textContent.trim() === "Incomplete");
 
-    // DM-specific risk factors imply DM and select the intensive DM target.
-    await page.locator("#dmAdditionalRisk").check();
+    // DM-specific risk factors distinguish not-assessed from assessed absent.
+    assert.equal(await page.locator("#dmRiskAssessment").inputValue(), "not-assessed");
+    await page.locator("#dmRiskAssessment").selectOption("present");
     await page.waitForFunction(() =>
       document.getElementById("exclDm")?.checked === true &&
       document.getElementById("rxPathwayLabel")?.textContent.includes("DM")
     );
     assert.match(await page.locator("#rxTarget").innerText(), /< 1\.8 mmol\/L/i,
-      "DM-specific risk factors must select the ACE DM target <1.8 mmol/L");
+      "present DM-specific risk factors must select the ACE DM target <1.8 mmol/L");
     assert.equal(await page.locator("#partABanner").isVisible(), false,
       "automatic DM selection must suppress the SG-FRS workflow");
 
-    // If DM was introduced by the risk-factor checkbox, clearing it reverses both.
-    await page.locator("#dmAdditionalRisk").uncheck();
+    // Clearing the assessment back to not-assessed reverses only the auto-selected DM flag.
+    await page.locator("#dmRiskAssessment").selectOption("not-assessed");
     await page.waitForFunction(() => document.getElementById("exclDm")?.checked === false);
     assert.equal(await page.locator("#partABanner").isVisible(), true,
       "clearing auto-selected DM must restore the SG-FRS step");
 
-    // A manually selected DM flag remains when the additional-risk checkbox is cleared.
+    // A manually selected DM with unassessed modifiers retains moderate-intensity guidance,
+    // but no LDL-C target is assigned until the modifiers are assessed.
     await page.locator("#exclDm").check();
     await page.waitForFunction(() => document.getElementById("rxPathwayLabel")?.textContent.includes("DM"));
+    assert.match(await page.locator("#rxTarget").innerText(), /DM target pending/i);
+    assert.match(await page.locator("#rxIntensityPill").innerText(), /At least moderate/i);
+
+    // An assessed-negative result assigns the less intensive DM target.
+    await page.locator("#dmRiskAssessment").selectOption("none");
+    await page.waitForFunction(() => /< 2\.6 mmol\/L/i.test(document.getElementById("rxTarget")?.textContent || ""));
     assert.match(await page.locator("#rxTarget").innerText(), /< 2\.6 mmol\/L/i,
-      "DM without additional risk factors must use the <2.6 mmol/L target");
-    await page.locator("#dmAdditionalRisk").check();
+      "assessed absence of DM-specific risk factors must use the <2.6 mmol/L target");
+
+    // Present modifiers select the intensive target; returning to none preserves manually selected DM.
+    await page.locator("#dmRiskAssessment").selectOption("present");
     await page.waitForFunction(() => /< 1\.8 mmol\/L/i.test(document.getElementById("rxTarget")?.textContent || ""));
-    await page.locator("#dmAdditionalRisk").uncheck();
+    await page.locator("#dmRiskAssessment").selectOption("none");
     await page.waitForFunction(() => document.getElementById("exclDm")?.checked === true);
     assert.match(await page.locator("#rxTarget").innerText(), /< 2\.6 mmol\/L/i,
-      "clearing risk factors must retain manually selected DM and return to <2.6 mmol/L");
+      "assessed-negative modifiers must retain manually selected DM and use <2.6 mmol/L");
 
-    // Directly clearing DM while risk factors are selected clears the dependent flag.
-    await page.locator("#dmAdditionalRisk").check();
+    // Directly clearing DM invalidates the dependent risk assessment.
+    await page.locator("#dmRiskAssessment").selectOption("present");
     await page.locator("#exclDm").uncheck();
-    assert.equal(await page.locator("#dmAdditionalRisk").isChecked(), false,
-      "manual DM deselection must clear the dependent DM risk-factor checkbox");
+    assert.equal(await page.locator("#dmRiskAssessment").inputValue(), "not-assessed",
+      "manual DM deselection must reset the dependent risk assessment");
     assert.equal(await page.locator("#exclDm").isChecked(), false);
     assert.deepEqual(pageErrors, [], "DM risk-factor transitions must not throw uncaught JavaScript errors");
   } finally {
