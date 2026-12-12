@@ -295,7 +295,7 @@ html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="
 .workflow-pending-state strong { display: block; margin-bottom: 6px; }
 .workflow-pending-state p { margin: 4px 0 0; color: var(--muted, inherit); line-height: 1.5; }
 .workflow-nav a { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; border-color: var(--border); border: 1px solid var(--border); background: var(--surface); color: var(--text); text-align: center; flex: 0 0 auto; min-width: 0; min-height: 29px; padding: 5px 9px; border-radius: 999px; font-size: .67rem; font-weight: 650; line-height: 1.1; white-space: nowrap; box-shadow: none; scroll-snap-align: start; }
-#patientDemographicsCard > .field-header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 5px; }
+#patientDemographicsCard > .field-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; gap: 6px 10px; margin-bottom: 5px; }
 #patientDemographicsCard > .field-header > .demographics-guide { display: block; max-width: 100%; padding: 0; border: 0; background: transparent; box-shadow: none; }
 #patientDemographicsCard > .field-header > .demographics-guide > summary { min-height: 25px; padding: 3px 2px 3px 7px; font-size: .66rem; }
 html[data-theme="dark"] body { color: #c7d2ce; background: #000000; }
@@ -436,7 +436,7 @@ main .seg-btn { height: 100%; }
   .demographics-card > div { margin-top: 0; }
   .demographics-card > div .seg-group { margin-top: 4px; }
   .screening-card .screen-grid, .enhancers-card .screen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .screening-card .ascvd-option-group { grid-column: 1 / -1; }
+  .screening-card .ascvd-option-group { grid-column: auto; }
   .ldl-card .ldl-entry-layout { grid-template-columns: minmax(240px, .85fr) minmax(0, 1.15fr); gap: 20px; align-items: center; }
   .ldl-card #ldlTreatmentStatus:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, .8fr); align-items: center; gap: 10px 18px; }
   .ldl-card #ldlTreatmentStatus > strong { grid-column: 1 / -1; }
