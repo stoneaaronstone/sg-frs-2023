@@ -5588,7 +5588,9 @@ test("clinical layout keeps short helper notes inline and consolidates long crit
     "individual clinical-note accordions should be removed");
   assert.match(html, /id="exclCkd"[^>]*><span>Chronic kidney disease \(CKD\)<\/span>/);
   assert.match(html, /<details class="section-guide">[\s\S]*?eGFR &lt;60[\s\S]*?ACR &ge;3[\s\S]*?<\/details>/);
-  assert.match(html, /class="helper-note">DM-specific risk factors include CKD, multiple microvascular complications/);
+  assert.match(html, /<label class="field-title" for="dmRiskAssessment">DM-specific risk-factor assessment<\/label>/);
+  assert.match(html, /<select id="dmRiskAssessment"[^>]*>[\s\S]*?value="not-assessed" selected>Not assessed[\s\S]*?value="present">Present[\s\S]*?value="none">Assessed — none identified[\s\S]*?<\/select>/);
+  assert.match(html, /id="dmRiskAssessmentHelp">Assess CKD, multiple microvascular complications, diabetes duration/);
   assert.match(html, /<details class="section-guide">[\s\S]*?at least 4 weeks[\s\S]*?<\/details>/);
   assert.match(html, /<details class="section-guide">[\s\S]*?Cockcroft–Gault formula[\s\S]*?appropriate weight scalar[\s\S]*?<\/details>/);
   assert.match(html, /<details class="section-guide">[\s\S]*?Fenofibrate formulations are not interchangeable[\s\S]*?<\/details>/);
