@@ -220,7 +220,7 @@ details > summary { gap: 8px; padding: 8px 2px; color: var(--primary); font-weig
 .fh-result { margin-top: 10px; padding: 10px 12px; border-radius: 9px; border: 1px solid #93c5fd; font-size: 0.82rem; line-height: 1.45; border-color: #9cc9d4; background: #edf7fa; color: #214b5c; }
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .seg-btn:disabled { cursor: not-allowed; }
-html, body { max-width: 100%; }
+html, body { width: 100%; max-width: 100%; }
 .intro-note { background: var(--surface); border: 1px solid #e2e8f0; border-radius: var(--radius); padding: 12px 15px; max-width: 900px; color: var(--muted); font-size: .82rem; line-height: 1.45; }
 .field-header { display: flex; justify-content: space-between; min-width: 0; align-items: center; margin-bottom: 10px; gap: 8px; }
 .field-title { letter-spacing: -.01em; color: var(--primary); font-size: .98rem; font-weight: 800; }
@@ -406,7 +406,7 @@ header #tierBadge { align-self: flex-end; max-width: 100%; margin: 6px 0 0 auto;
 .part-a-grid > .risk-input-card { padding: 16px; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
 .secondary-checks > label { display: flex; align-items: center; min-height: 44px; }
 .workflow-nav { grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); overflow: visible; flex-wrap: nowrap; align-items: center; gap: 6px; width: 100%; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 1px 1px 5px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scroll-snap-type: x proximity; display: flex; }
-header { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 12px 9px; color: #fff; background: var(--primary); isolation: isolate; box-sizing: border-box; min-width: 0; position: sticky; top: 0; z-index: 200; }
+header { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 12px 9px; color: #fff; background: var(--primary); isolation: isolate; box-sizing: border-box; min-width: 0; position: sticky; top: 0; z-index: 200; }
 header::after { content: ""; position: absolute; top: 100%; left: 0; right: 0; height: 12px; pointer-events: none; background: linear-gradient(to bottom, rgba(15, 23, 42, .14), transparent); }
 html[data-theme="dark"] header::after { background: linear-gradient(to bottom, rgba(0, 0, 0, .5), transparent); }
 .bp-control-label { font-weight: 650; }
