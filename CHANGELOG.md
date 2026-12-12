@@ -6,6 +6,8 @@ Pre-release audit fixes were developed through PR #194 and integrated into `beta
 
 ### Clinical workflow and documentation
 
+- Show the DM-specific risk-factor assessment only while DM is selected. Deselecting DM resets the dependent assessment to Not assessed and hides the complete prompt; the ACE risk-factor criteria and target logic are unchanged.
+
 - Distinguish FH genetic testing not assessed, tested negative (0 DLCN points), and pathogenic / likely pathogenic variant (+8 points); an untested result is no longer represented as a negative test.
 - Keep DLCN scoring and FH alert interpretation aligned with the visible LDL treatment state: use the historical untreated baseline only when the current LDL-C is marked treated, and use the current LDL-C when marked untreated. A retained historical value cannot override a current untreated result; historical GAC eligibility remains independently assessed.
 - Preserve the shared age field's `aria-invalid` state when the Cockcroft–Gault subform is incomplete; age validation remains owned by the demographics field.
