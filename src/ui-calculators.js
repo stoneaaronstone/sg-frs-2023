@@ -179,7 +179,8 @@
     }
 
     if (errEl) { errEl.textContent = ""; errEl.classList.remove("show"); }
-    ["cgAge", "cgWeight", "cgScr", "cgSex", "sharedCurrentAge", "sexGroup"].forEach((id) => syncAriaInvalid(document.getElementById(id), false));
+    // The shared age field owns its own validation state; do not clear it just because CrCl inputs are incomplete.
+      ["cgAge", "cgWeight", "cgScr", "cgSex", "sexGroup"].forEach((id) => syncAriaInvalid(document.getElementById(id), false));
     const calculation = CockcroftGaultCalculator.calculateCockcroftGault({
       age,
       sex,
