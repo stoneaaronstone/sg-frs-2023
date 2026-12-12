@@ -180,6 +180,7 @@ test("script extraction handles closing-tag whitespace, ordering, exclusions and
 const inlineScript = extractApplicationScripts(htmlDocument).join("\n");
 const applicationScript = extractApplicationScripts(htmlDocument, true).join("\n");
 const html = htmlDocument + "\n" + inlineScript;
+const appControllerSource = readFileSync(path.join(root, "src/app-controller.js"), "utf8");
 const calculatorModule = readFileSync(path.join(root, "src/sg-frs-calculator.js"), "utf8");
 const dlcnModule = readFileSync(path.join(root, "src/dlcn.js"), "utf8");
 const pitavastatinRenalModule = readFileSync(path.join(root, "src/pitavastatin-renal.js"), "utf8");
@@ -244,7 +245,7 @@ function findBalancedBlock(source, openIndex) {
 }
 
 function extractFunction(name) {
-  const source = name === "calculateSgFrsAssessment" ? calculatorModule : applicationScript;
+  const source = name === "calculateSgFrsAssessment" ? calculatorModule : name === "getFhEscalationGuidance" ? appControllerSource : applicationScript;
   const start = source.indexOf("function " + name + "(");
   assert.notEqual(start, -1, "function " + name + " must exist in application source");
   const open = source.indexOf("{", start);
@@ -2189,6 +2190,23 @@ test("v1.9.4 feature preview is isolated, noindex and contains the current treat
   assert.ok(preview194Manifest.icons.some(icon => icon.src === "./icon-192.png"));
   assert.ok(existsSync(path.join(root, "preview/v1.9.4/icon-192.png")), "preview install icon must exist in the raw preview branch");
   assert.match(preview194Manifest.description, /Development preview only/);
+});
+
+test("current FH pathway separates suspected-FH referral from established-FH PCSK9 thresholds", () => {
+  const { functions } = loadFunctions(["getFhEscalationGuidance"]);
+  const suspected = functions.getFhEscalationGuidance(true);
+  assert.match(suspected, /possible \/ probable FH/i);
+  assert.match(suspected, /LDL-C remaining above target despite maximally tolerated statin plus ezetimibe/i);
+  assert.match(suspected, /consider specialist referral for reassessment of FH/i);
+  assert.match(suspected, /PCSK9 inhibitors or inclisiran where appropriate/i);
+  assert.doesNotMatch(suspected, /≥2\.6 mmol\/L/,
+    "suspected FH should not be presented with the established-FH escalation threshold");
+
+  const established = functions.getFhEscalationGuidance(false);
+  assert.match(established, /established FH without ASCVD/i);
+  assert.match(established, /LDL-C remains ≥2\.6 mmol\/L/i);
+  assert.match(established, /maximally tolerated statin plus ezetimibe/i);
+  assert.doesNotMatch(established, /possible \/ probable FH/i);
 });
 
 test("v1.9 treatment workflow suggests statin optimisation and reserves PCSK9 review for ACE ASCVD/FH thresholds", () => {

@@ -1,4 +1,4 @@
-  function renderUnsafe() {
+function renderUnsafe() {
     // CKD/dialysis routing state must be local to this render pass.
     // renderExclusionStatus has a separate scope; its variables are not shared.
     const dialysisDependent = Boolean(document.getElementById("ckdDialysis")?.checked);
@@ -123,7 +123,7 @@
       headline = "FH: Intensive Lipid-Lowering Pathway";
       bullets.push("<strong>ACE Recommendation 4:</strong> Use high-intensity or maximally tolerated statin; add ezetimibe 10 mg daily if needed to achieve the agreed LDL-C goal.");
       if (fhAssessmentPending) bullets.push("<strong>Clinical status:</strong> DLCN suggests possible, probable or definite FH. This is a treatment-routing flag, not an automated FH diagnosis. Complete clinical assessment; the clinician retains diagnostic responsibility. Healthier SG advises offering ACE-guided treatment for possible, probable or definite FH and considering specialist referral where necessary.");
-      bullets.push("<strong>Specialist evaluation:</strong> For suspected / undiagnosed FH (including a DLCN possible, probable or definite category), consider referral to a lipid specialist / relevant SOC for diagnostic review and treatment planning. If the patient is a Singapore Citizen / PR with a clearly documented LDL-C ≥5.5 mmol/L (current or historical, regardless of treatment status), consider referral to an MOH Genomic Assessment Centre under the National FH Genetic Testing Programme. If LDL-C is >4.9 but <5.5 mmol/L, do not refer to GAC solely for subsidised testing; consider specialist referral outside GAC if genetic testing may be beneficial. If a pathogenic / likely pathogenic variant is identified, discuss first-degree relative cascade testing. Consider PCSK9 monoclonal antibody or inclisiran if LDL-C remains ≥2.6 mmol/L despite maximally-tolerated statin plus ezetimibe.");
+      bullets.push("<strong>Specialist evaluation:</strong> For suspected / undiagnosed FH (including a DLCN possible, probable or definite category), consider referral to a lipid specialist / relevant SOC for diagnostic review and treatment planning. If the patient is a Singapore Citizen / PR with a clearly documented LDL-C ≥5.5 mmol/L (current or historical, regardless of treatment status), consider referral to an MOH Genomic Assessment Centre under the National FH Genetic Testing Programme. If LDL-C is >4.9 but <5.5 mmol/L, do not refer to GAC solely for subsidised testing; consider specialist referral outside GAC if genetic testing may be beneficial. If a pathogenic / likely pathogenic variant is identified, discuss first-degree relative cascade testing.");      bullets.push(getFhEscalationGuidance(fhAssessmentPending));
       if (possibleOrHigherFH && !state.excl.fh) bullets.push(`<strong>Automated flag:</strong> Minimum known DLCN score ${dlcn.total} (${dlcn.category} FH) meets the possible-FH threshold (≥3). ${dlcn.complete ? "Review the clinical details before coding or referral." : "Assessment is incomplete; missing domains are not scored as negative. Complete the assessment and review the clinical details before coding or referral."}`);
     } else if (pathway === "DM") {
 
@@ -476,6 +476,13 @@
         clinicalNotes: bullets.map(htmlToPlainText).filter(Boolean)
       }
     });
+  }
+
+  function getFhEscalationGuidance(fhAssessmentPending) {
+    if (fhAssessmentPending) {
+      return "<strong>LDL-C above target despite treatment:</strong> For possible / probable FH with LDL-C remaining above target despite maximally tolerated statin plus ezetimibe, consider specialist referral for reassessment of FH and further lipid-lowering treatment options, including PCSK9 inhibitors or inclisiran where appropriate.";
+    }
+    return "<strong>Further escalation:</strong> For established FH without ASCVD, consider a PCSK9 monoclonal antibody or inclisiran if LDL-C remains ≥2.6 mmol/L despite maximally tolerated statin plus ezetimibe.";
   }
 
   function updateSelectedTreatmentSummary() {
@@ -1194,6 +1201,6 @@
         }
       }
     });
-  })();
+})();
 
   document.getElementById("printBtn").addEventListener("click", () => window.print());
