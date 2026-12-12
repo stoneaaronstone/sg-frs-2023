@@ -15,27 +15,25 @@ export class FeedbackRateLimiter {
     }
 
     const now = Date.now();
-    const windowStart = Math.floor(now / WINDOW_MS) * WINDOW_MS;
-    const windowEnd = windowStart + WINDOW_MS;
-
     const decision = await this.state.storage.transaction(async transaction => {
-      const current = await transaction.get("submission-window");
-      const active = current && current.windowStart === windowStart
-        ? current
-        : { windowStart, count: 0 };
+      const stored = await transaction.get("submission-timestamps");
+      const timestamps = Array.isArray(stored)
+        ? stored.filter(timestamp => Number.isFinite(timestamp) && timestamp > now - WINDOW_MS)
+        : [];
 
-      if (active.count >= MAX_SUBMISSIONS) {
+      if (timestamps.length >= MAX_SUBMISSIONS) {
         return {
           allowed: false,
-          retryAfter: Math.max(1, Math.ceil((windowEnd - now) / 1000))
+          retryAfter: Math.max(1, Math.ceil((timestamps[0] + WINDOW_MS - now) / 1000))
         };
       }
 
-      const count = active.count + 1;
-      await transaction.put("submission-window", { windowStart, count });
+      timestamps.push(now);
+      await transaction.put("submission-timestamps", timestamps);
       return {
         allowed: true,
-        remaining: MAX_SUBMISSIONS - count
+        remaining: MAX_SUBMISSIONS - timestamps.length,
+        nextExpiry: timestamps[0] + WINDOW_MS
       };
     });
 
@@ -51,9 +49,7 @@ export class FeedbackRateLimiter {
       });
     }
 
-    // Remove the per-IP counter after its window expires. The alarm is
-    // refreshed on allowed requests and does not store the client's IP.
-    await this.state.storage.setAlarm(windowEnd);
+    await this.state.storage.setAlarm(decision.nextExpiry);
 
     return new Response(null, {
       status: 204,
@@ -66,7 +62,27 @@ export class FeedbackRateLimiter {
   }
 
   async alarm() {
-    await this.state.storage.deleteAll();
+    const now = Date.now();
+    const nextExpiry = await this.state.storage.transaction(async transaction => {
+      const stored = await transaction.get("submission-timestamps");
+      const timestamps = Array.isArray(stored)
+        ? stored.filter(timestamp => Number.isFinite(timestamp) && timestamp > now - WINDOW_MS)
+        : [];
+
+      if (!timestamps.length) {
+        await transaction.delete("submission-timestamps");
+        return null;
+      }
+
+      await transaction.put("submission-timestamps", timestamps);
+      return timestamps[0] + WINDOW_MS;
+    });
+
+    if (nextExpiry === null) {
+      await this.state.storage.deleteAlarm();
+    } else {
+      await this.state.storage.setAlarm(nextExpiry);
+    }
   }
 }
 
