@@ -1990,6 +1990,12 @@ test("patient pathway simulation matrix matches ACE statin-intensity and shared-
   }
 });
 
+test("high-intensity intolerance control does not conflate contraindications", () => {
+  assert.match(htmlDocument, /High-intensity statin not tolerated \(after clinical assessment\)/);
+  assert.match(htmlDocument, /Do not use it for a contraindication to a specific statin or dose/);
+  assert.doesNotMatch(htmlDocument, /High-intensity statin not tolerated \/ contraindicated/);
+});
+
 test("recorded high-intensity statin is never replaced by a lower-intensity shortlist", () => {
   const { functions } = loadFunctions(["getRecordedStatinIntensity"]);
   assert.equal(functions.getRecordedStatinIntensity("atorvastatin", "40 mg"), "high");
