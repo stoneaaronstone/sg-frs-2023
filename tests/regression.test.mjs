@@ -2312,11 +2312,6 @@ test("PCSK9 / inclisiran consideration uses inclusive ACE thresholds independent
   assert.match(fhBelow, /individualised specialist \/ shared-care lipid clinic advice/i,
     "FH LDL-C can remain above its treatment target without meeting the separate PCSK9 threshold");
 
-  const ascAndFh = vm.runInNewContext(
-    lipidPathwayResolverModule,
-    { window: undefined, globalThis: {} }
-  );
-  void ascAndFh;
 });
 
 test("v1.9 requires high-intensity statin optimisation before PCSK9 escalation in ASCVD", () => {
