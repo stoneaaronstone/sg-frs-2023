@@ -126,6 +126,9 @@ select, input[type="number"] { width: 100%; padding: 0 12px; font-weight: 600; }
 .ldl-historical-fields { margin-top: 8px; }
 .ldl-historical-fields .chk-item { margin-top: 8px; }
 .fh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.tg-review-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 10px; margin: 8px 0 0; }
+#triglycerideCard .tg-review-grid > #tgSecondaryReviewed,
+#triglycerideCard .tg-review-grid > .tg-secondary-details { align-self: start; min-width: 0; }
 .fh-risk-atherosclerosis { grid-column: 1 / -1; }
 .secondary-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px; }
 .secondary-checks label { font-size: 0.78rem; line-height: 1.35; gap: 7px; }
@@ -477,7 +480,7 @@ main .seg-btn { height: 100%; }
   #patientDemographicsCard > div:not(.field-header) > .seg-group .seg-btn { min-height: 40px; height: 40px; }
   .risk-input-card > select, .risk-input-card > .seg-group, .risk-input-card > .bp-input-layout { margin-top: 6px; }
   .bp-input-layout { align-items: end; }
-  #triglycerideCard > .grid-2 { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
+  #triglycerideCard > .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .crcl-measurement-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .crcl-creatinine-block { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
   .crcl-creatinine-block > label[for="cgUnit"] { grid-column: 1; grid-row: 1; }
