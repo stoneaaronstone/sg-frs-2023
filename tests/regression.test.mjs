@@ -3592,8 +3592,8 @@ test("TG secondary-cause checklist documents ACE Recommendation 8 factors and re
 
 test("TG assessment reads the canonical state CrCl and flags fenofibrate contraindication below 30", () => {
   assert.match(html, /class="section-guide tg-statin-guide"[\s\S]*?ⓘ Guidance[\s\S]*?Automatically ticked and locked when a current statin is selected above/);
-  assert.match(css, /\.tg-review-grid \{[^}]*align-items: stretch/);
-  assert.match(css, /\.tg-review-grid > \.tg-secondary-details > summary \{ flex: 1; \}/);
+  assert.match(stylesheet, /\.tg-review-grid \{[^}]*align-items: stretch/);
+  assert.match(stylesheet, /\.tg-review-grid > \.tg-secondary-details > summary \{ flex: 1; \}/);
   assert.match(uiTreatmentPanelModule, /tgStartFibrate[\s\S]*?\["fenofibrate"\]/);
   assert.match(appControllerModule, /updateTriglycerideDecision\(\);\s*updateTreatmentControls\(treatmentPill, pathway\);[\s\S]*?updateTriglycerideDecision\(\);/);
   assert.match(appControllerModule, /tgStartFibrate[\s\S]*?Fenofibrate \(selected in TG pathway\)/);
@@ -5116,7 +5116,7 @@ test("screening disclosures use independent flex rows so expanded items do not s
   assert.match(html, /<div class="screening-grid">[\s\S]*?<div class="ascvd-option-group">/);
   assert.match(stylesheet, /\.screening-grid\s*\{[^}]*display:\s*flex;[^}]*flex-wrap:\s*wrap;[^}]*align-items:\s*flex-start/s);
   assert.match(stylesheet, /\.screening-grid > \*\s*\{[^}]*flex:\s*0 0 calc\(50% - 5px\)/);
-  assert.match(stylesheet, /\.screening-card \.ascvd-option-group\.is-expanded, \.screening-card \.dm-option-group\.is-expanded\s*\{[^}]*flex-basis:\s*100%/);
+  assert.match(stylesheet, /\.screening-grid > \.ascvd-option-group\.is-expanded, \.screening-grid > \.dm-option-group\.is-expanded\s*\{[^}]*flex-basis:\s*100%/);
   assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?\.screening-grid > \*\s*\{\s*flex-basis:\s*100%/);
   assert.doesNotMatch(stylesheet, /\.screening-card \.ascvd-option-group\.is-expanded[^}]*grid-column/);
 });
