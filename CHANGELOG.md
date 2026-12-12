@@ -2,7 +2,7 @@
 
 ## Unreleased — candidate v2.0.1 (not published)
 
-Pre-release audit fixes were developed through PR #194 and integrated into `beta`; PRs #218 and #220–#230 are also integrated. PRs #226, #227 and #229 reconciled traceability, candidate/release and privacy records. PR #228 strengthened the same-URL existing-client service-worker upgrade test. PR #230 corrected treatment-aware LDL/FH alert baseline selection and added regression coverage. PR #204 is the beta-to-main promotion PR. This section is not a release record; v2.0.1 remains unpublished until the remaining clinical, security and privacy review is complete, PR #204 is reviewed and explicitly approved, and the candidate is merged to main, tagged and published.
+Pre-release audit fixes were developed through PR #194 and integrated into `beta`; PRs #218 and #220–#230 are also integrated. PRs #226, #227 and #229 reconciled traceability, candidate/release and privacy records. PR #228 strengthened the same-URL existing-client service-worker upgrade test. PR #230 corrected treatment-aware LDL/FH alert baseline selection and added regression coverage. PR #239 conditionally reveals the DM-specific risk-factor assessment only when DM is selected, resets it on deselection, and advances the service-worker cache namespace to v123. PR #204 is the beta-to-main promotion PR. This section is not a release record; v2.0.1 remains unpublished until the remaining clinical, security and privacy review is complete, PR #204 is reviewed and explicitly approved, and the candidate is merged to main, tagged and published.
 
 ### Clinical workflow and documentation
 
