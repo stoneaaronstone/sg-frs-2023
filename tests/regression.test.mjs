@@ -845,7 +845,8 @@ test("fenofibrate renal guidance respects CrCl 30 and 60 boundaries without a Cr
   assert.equal(elements.tgOnStatin.disabled, true, "auto-detected current statin status should not be manually contradicted");
   assert.match(withRecordedCurrentStatin, /signs and symptoms of myopathy/);
   assert.match(withRecordedCurrentStatin, /liver-function monitoring for the combination/);
-  assert.match(withRecordedCurrentStatin, /If the statin is rosuvastatin, the ACE interaction table specifies a maximum rosuvastatin dose of 10 mg daily/);
+  assert.match(withRecordedCurrentStatin, /fenofibrate does not impose a specific rosuvastatin dose ceiling in the ACE interaction table/i);
+  assert.doesNotMatch(withRecordedCurrentStatin, /maximum rosuvastatin dose of 10 mg daily/);
 
   elements.currentStatin.value = "";
   elements.treatmentMedication.value = "rosuvastatin";
@@ -3621,10 +3622,11 @@ test("TG fenofibrate pathway applies ACE statin precautions without importing th
   assert.match(tgSource, /ACE guidance:[\s\S]*?fenofibrate is preferred over gemfibrozil/i);
   assert.match(tgSource, /consider reducing or stopping it if clinically appropriate/i);
   assert.match(tgSource, /exact product-specific prescribing information for the fenofibrate dose/i);
-  assert.match(tgSource, /If the statin is rosuvastatin, the ACE interaction table specifies a maximum rosuvastatin dose of 10 mg daily/i);
+  assert.doesNotMatch(tgSource, /If the statin is rosuvastatin, the ACE interaction table specifies a maximum rosuvastatin dose of 10 mg daily/i);
   assert.doesNotMatch(tgSource, /maximum fenofibrate dose of 200 mg/i);
   const { functions } = loadFunctions(["getStatinInteractionDoseRule"]);
-  assert.equal(functions.getStatinInteractionDoseRule("rosuvastatin", ["fenofibrate"]).maxDoseMg, 10);
+  assert.equal(functions.getStatinInteractionDoseRule("rosuvastatin", ["fenofibrate"]).maxDoseMg, null,
+    "fenofibrate does not impose a rosuvastatin dose ceiling");
   assert.equal(functions.getStatinInteractionDoseRule("atorvastatin", ["fenofibrate"]).maxDoseMg, null);
 });
 
