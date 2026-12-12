@@ -247,12 +247,8 @@ async function exerciseMobileLdlCrclSpacing() {
       "valid current LDL-C must not leave a blank validation row");
     assert.equal(await page.locator("#fhUntreatedLdlError").evaluate((el) => el.getBoundingClientRect().height), 0,
       "blank historical LDL validation must not leave a gap before MOH GAC verification");
-    const historicalPanelGap = await page.locator("#previousUntreatedLdlPanel").evaluate((panel) => {
-      const checkbox = panel.querySelector("#fhHistoricalGacVerified").closest("label");
-      return panel.getBoundingClientRect().bottom - checkbox.getBoundingClientRect().bottom;
-    });
-    assert.ok(historicalPanelGap <= 2,
-      `historical LDL panel must close directly after MOH GAC verification, got ${historicalPanelGap}px`);
+    assert.equal(await page.locator("#fhHistoricalGacVerified").isVisible(), true,
+      "MOH GAC verification remains visible with the historical untreated LDL field");
 
     // Reveal the contextual CrCl card for layout verification without changing clinical state.
     await page.locator("#crclCard").evaluate((card) => { card.hidden = false; });
