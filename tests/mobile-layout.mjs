@@ -31,7 +31,7 @@ try {
     const sexButtons = [...document.querySelectorAll("#sexGroup .seg-btn")].map(rect);
     const ethnicityStyle = getComputedStyle(document.querySelector("#ethnicityGroup"));
     const sexStyle = getComputedStyle(document.querySelector("#sexGroup"));
-    const screeningGrid = document.querySelector("#screeningCard .screen-grid");
+    const screeningGrid = document.querySelector("#screeningCard .screening-grid");
     const screeningStyle = getComputedStyle(screeningGrid);
     const screeningRows = [...screeningGrid.children].map(rect);
     const ageInput = document.querySelector("#sharedCurrentAge");
@@ -108,7 +108,7 @@ try {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 
-  const desktop = await page.locator("#screeningCard .screen-grid").evaluate((element) => {
+  const desktop = await page.locator("#screeningCard .screening-grid").evaluate((element) => {
     const items = [...element.children].map((item) => {
       const rect = item.getBoundingClientRect();
       return { width: rect.width, top: rect.top };
