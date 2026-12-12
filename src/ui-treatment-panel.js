@@ -1,4 +1,5 @@
   const DEFAULT_INTERACTION_GUIDANCE = "Select a current or proposed statin and any concomitant medicines to view the corresponding ACE interaction notes.";
+  const EZETIMIBE_SAFETY_NOTE = " <strong>Ezetimibe safety:</strong> When adding ezetimibe to a statin, perform liver-function testing. The manufacturer does not advise ezetimibe in moderate or severe hepatic impairment (Child-Pugh B/C).";
 
   function decimalToFraction(...args) { return CockcroftGaultCalculator.decimalToFraction(...args); }
   function compareFractionToInteger(...args) { return CockcroftGaultCalculator.compareFractionToInteger(...args); }
@@ -955,7 +956,7 @@
         : selectedDrug
           ? "The clinician has selected <strong>" + selectedLabel + "</strong>. Complete dose selection and the linked renal / interaction checks before confirming the exact regimen."
           : "A practical initial high-intensity option is <strong>atorvastatin 40 mg once daily</strong>, if appropriate after reviewing contraindications, interactions and tolerability.";
-      source = "<strong>Recommended treatment:</strong> " + selectedRegimen + " Reassess LDL-C response and adherence. If LDL-C remains above the patient's individualised target despite a maximally tolerated statin, consider <strong>adding ezetimibe 10 mg once daily</strong>.";
+      source = "<strong>Recommended treatment:</strong> " + selectedRegimen + " Reassess LDL-C response and adherence. If LDL-C remains above the patient's individualised target despite a maximally tolerated statin, consider <strong>adding ezetimibe 10 mg once daily</strong>." + EZETIMIBE_SAFETY_NOTE;
     } else if (source) {
       // The treatment-decision engine already accounts for the current agent,
       // dose, ezetimibe use, treatment trial and renal / interaction constraints.
@@ -1325,11 +1326,11 @@
       return;
     }
     if (!ezetimibe) {
-      strategy.innerHTML = "<strong>Suggested next step:</strong> The recorded statin is already at the app's usual dose ceiling. Consider adding ezetimibe 10 mg once daily as the preferred next oral step, if appropriate, then reassess LDL-C response. If a change of statin is clinically preferred, an equivalent-intensity alternative (including rosuvastatin for a patient taking high-intensity atorvastatin) remains selectable; check renal function, interactions, ethnicity-specific cautions and local product information before switching." + simvastatinEzetimibeCaution;
+      strategy.innerHTML = "<strong>Suggested next step:</strong> The recorded statin is already at the app's usual dose ceiling. Consider adding ezetimibe 10 mg once daily as the preferred next oral step, if appropriate, then reassess LDL-C response. If a change of statin is clinically preferred, an equivalent-intensity alternative (including rosuvastatin for a patient taking high-intensity atorvastatin) remains selectable; check renal function, interactions, ethnicity-specific cautions and local product information before switching." + EZETIMIBE_SAFETY_NOTE + simvastatinEzetimibeCaution;
       optionsCard.hidden = false;
       // Keep the equivalent-intensity alternative selector available at the statin ceiling.
       // Ezetimibe remains the preferred next oral step; the selector supports clinician choice.
-      decisionOutput.innerHTML = "<strong>LDL-C remains above target on a high / maximum recorded statin dose.</strong> Check adherence and tolerability, then consider ezetimibe as the preferred next oral step. An equivalent-intensity alternative statin remains available for clinician selection." + simvastatinEzetimibeCaution;
+      decisionOutput.innerHTML = "<strong>LDL-C remains above target on a high / maximum recorded statin dose.</strong> Check adherence and tolerability, then consider ezetimibe as the preferred next oral step. An equivalent-intensity alternative statin remains available for clinician selection." + EZETIMIBE_SAFETY_NOTE + simvastatinEzetimibeCaution;
       return;
     }
 
