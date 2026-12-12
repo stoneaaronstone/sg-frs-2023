@@ -3,7 +3,6 @@
 **Status:** Candidate — not published.  
 **Application version:** v2.0.1  
 **Candidate branch:** `beta`  
-**Candidate commit:** `0fb7f39166dc024954eedf12ae91512d452a843f`  
 **Service-worker cache:** v123  
 **Promotion PR:** [#204 — beta to main](https://github.com/stoneaaronstone/sg-frs-2023/pull/204)
 
@@ -47,18 +46,18 @@ These prompts do not replace assessment of the patient's full clinical context, 
 
 The no-login feedback endpoint validates JSON requests, limits request bodies to 32 KB, applies an origin allowlist and honeypot, and uses a server-side GitHub token to create a public issue. It does not receive calculator inputs or results automatically.
 
-**Rate limiting is not yet implemented.** CORS and request-size validation do not prevent automated submissions. A deployment-level rate limit or equivalent abuse control remains outstanding and must be addressed before describing the endpoint as protected against repeated submissions.
+A Cloudflare Durable Object now enforces a limit of five accepted submissions per client IP in a rolling 10-minute window. The Pages Function fails closed with a service-unavailable response if the Durable Object binding, client IP or limiter service is unavailable. This reduces repeated submissions but is not comprehensive DDoS protection; users sharing a public IP share an allowance, and distributed requests can use multiple IPs.
 
 ## Verification status
 
-The latest beta head `0fb7f39166dc024954eedf12ae91512d452a843f` passed its recorded regression workflows (runs [48978648090](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48978648090) and [48977767050](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48977767050)). PR #240's regression and Chromium smoke checks also passed (runs [48977604709](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48977604709) and [48977601015](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48977601015)).
+PR #243's feedback rate-limiter changes passed the Node.js regression suite (381 tests) and Chromium browser smoke test. The merge to `beta` also passed the post-merge regression workflow. Cloudflare Pages subsequently deployed the `beta` production build at commit `979b760`.
 
 Automated verification demonstrates only the behaviours covered by those tests. It does not establish clinical validity, independent clinician or pharmacist sign-off, security certification, penetration-test completion or WCAG conformance.
 
 ## Known limitations
 
 - No independent clinician or pharmacist sign-off has been obtained.
-- The feedback endpoint remains unauthenticated and has no rate limit.
+- The feedback endpoint remains unauthenticated; its per-IP rate limit is an abuse-control measure, not comprehensive DDoS protection.
 - The interaction checker covers selected ACE Supplement 1 Table 3 pairs; it is not a comprehensive medication review.
 - DM risk modifiers are assessed in aggregate rather than as separately captured clinical factors.
 - Structured CK-symptom triage, hepatic assessment, pregnancy-status capture, frailty assessment and life-expectancy workflow are not implemented.
