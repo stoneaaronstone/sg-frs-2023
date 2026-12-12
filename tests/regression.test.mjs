@@ -1558,7 +1558,7 @@ test("condition-specific pathway precedence remains ASCVD > FH > DM > CKD", () =
   assert.ok(renderSource.indexOf('if (pathway === "ASCVD")') < renderSource.indexOf('} else if (pathway === "FH"'), "ASCVD must win when ASCVD and FH are both selected");
   const dmBranch = renderSource.slice(renderSource.indexOf('} else if (pathway === "DM")'), renderSource.indexOf('} else if (pathway === "CKD")'));
   assert.match(dmBranch, /const dmRiskStatus = document\.getElementById\("dmRiskAssessment"\)\?\.value \|\| "not-assessed"/);
-  assert.match(dmBranch, /const dmRiskUnassessed = dmRiskStatus === "not-assessed" && !ckdPathway/);
+  assert.match(dmBranch, /const dmRiskUnassessed = !\["present", "none"\]\.includes\(dmRiskStatus\) && !ckdPathway/);
   assert.match(dmBranch, /if \(dmRiskUnassessed\) \{[\s\S]*?targetMmol = null[\s\S]*?treatmentPill = "At least moderate"/);
   assert.match(dmBranch, /const dmComplicated = dmRiskStatus === "present" \|\| ckdPathway/);
   assert.match(dmBranch, /If any DM-specific risk factor is present[\s\S]*?If all are assessed and none are identified/);
