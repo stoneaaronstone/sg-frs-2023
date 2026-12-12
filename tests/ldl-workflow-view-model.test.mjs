@@ -21,6 +21,7 @@ test("LDL workflow view model preserves empty, valid and invalid LDL visibility"
     ldlValueValid: false,
     treatmentStatusCardHidden: true,
     previousUntreatedLdlPanelHidden: true,
+    historicalLdlToggleButtonHidden: true,
     openFhAssessmentButtonHidden: false,
     ldlTreatmentStatusActiveValue: null,
     currentTherapyDurationActiveValue: null
@@ -35,6 +36,7 @@ test("LDL workflow view model preserves empty, valid and invalid LDL visibility"
 test("historical untreated LDL panel is disclosed only for valid current LDL-C marked treated", () => {
   const untreated = resolve({ rawLdl: "5.4", ldlTreatmentStatus: "untreated" });
   assert.equal(untreated.previousUntreatedLdlPanelHidden, true);
+  assert.equal(untreated.historicalLdlToggleButtonHidden, false);
 
   const noStatus = resolve({ rawLdl: "3.2" });
   assert.equal(noStatus.previousUntreatedLdlPanelHidden, true);
@@ -47,6 +49,9 @@ test("historical untreated LDL panel is disclosed only for valid current LDL-C m
 
   const expandedUntreated = resolve({ rawLdl: "3.0", ldlTreatmentStatus: "untreated", fhExpanded: true });
   assert.equal(expandedUntreated.previousUntreatedLdlPanelHidden, true);
+  const manuallyExpanded = resolve({ rawLdl: "3.0", ldlTreatmentStatus: "untreated", historicalLdlExpanded: true });
+  assert.equal(manuallyExpanded.previousUntreatedLdlPanelHidden, false);
+  assert.equal(manuallyExpanded.historicalLdlToggleButtonHidden, true);
 });
 
 test("LDL workflow view model preserves FH expansion and treatment selection state", () => {
@@ -75,7 +80,7 @@ test("LDL workflow view model is loaded before app code and precached for offlin
 });
 
 
-test("historical untreated LDL panel stays hidden for untreated LDL after recalculation", () => {
+test("historical untreated LDL panel stays hidden until the untreated-result disclosure is opened", () => {
   const historical = resolve({
     rawLdl: "4.8",
     ldlTreatmentStatus: "untreated",
@@ -86,5 +91,5 @@ test("historical untreated LDL panel stays hidden for untreated LDL after recalc
     ldlTreatmentStatus: "untreated",
     historicalLdlExpanded: true
   });
-  assert.equal(recalculated.previousUntreatedLdlPanelHidden, true);
+  assert.equal(recalculated.previousUntreatedLdlPanelHidden, false);
 });
