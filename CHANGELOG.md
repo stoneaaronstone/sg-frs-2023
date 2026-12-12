@@ -2,7 +2,7 @@
 
 ## Unreleased — candidate v2.0.1 (not published)
 
-Pre-release audit fixes were developed through PR #194 and integrated into `beta`; PRs #218 and #220–#228 are also integrated. PRs #226 and #227 reconciled traceability and candidate/release records. PR #228 strengthened the same-URL existing-client service-worker upgrade test. PR #204 is the beta-to-main promotion PR. This section is not a release record; v2.0.1 remains unpublished until the remaining clinical, security and privacy review is complete, PR #204 is reviewed and explicitly approved, and the candidate is merged to main, tagged and published.
+Pre-release audit fixes were developed through PR #194 and integrated into `beta`; PRs #218 and #220–#230 are also integrated. PRs #226 and #227 reconciled traceability and candidate/release records. PR #228 strengthened the same-URL existing-client service-worker upgrade test. PR #230 corrected FH alert baseline selection so a retained historical LDL-C cannot override a current result marked untreated; focused regression tests cover untreated, treated and unclassified states. PR #204 is the beta-to-main promotion PR. This section is not a release record; v2.0.1 remains unpublished until the remaining clinical, security and privacy review is complete, PR #204 is reviewed and explicitly approved, and the candidate is merged to main, tagged and published.
 
 ### Clinical workflow and documentation
 
@@ -99,4 +99,4 @@ Published 3 December 2026. See [v1.9.3 release notes](./docs/release-notes-v1.9.
 Earlier release history is retained in Git tags and GitHub Releases. This file intentionally avoids duplicating the full implementation history.
 
 
-**Current beta head (12 December 2026):** `93f07448c7b06ca81cb48262d0c1f33ef3a2f695`, following PR #228's same-URL service-worker upgrade test merge. PR #228's feature-branch Node, Chromium and Cloudflare Pages checks passed. The merged beta head requires its own full promotion checks; historical check results on earlier beta heads must not be represented as exact-head verification. These results are software verification, not clinical validation.
+**Current beta head (12 December 2026):** `5b9efc8020f82f6a7f966193a967d448877c88b1`, following PR #230's treatment-aware FH alert resolver correction. PR #230 passed Node.js, Chromium/WCAG, CodeQL, beta-source policy and Cloudflare Pages checks. The exact current-head PR #204 promotion workflows are being re-run; see the validation record for their status. PR #228's feature-branch Node, Chromium and Cloudflare Pages checks passed. The merged beta head requires its own full promotion checks; historical check results on earlier beta heads must not be represented as exact-head verification. These results are software verification, not clinical validation.
