@@ -70,7 +70,7 @@ Only explicitly allowlisted static app assets should be cached. Required assets 
 
 ### Feedback endpoint
 
-The feedback function accepts only user-initiated JSON submissions, validates category/title/details, limits request bodies to 32 KB, uses an origin allowlist and honeypot, and creates a public GitHub issue with a server-side token. CORS is not authentication and the endpoint remains unauthenticated; configure Cloudflare rate limiting and monitor abuse before public-scale reliance. Keep the token in the platform secret store, scope it to the minimum required issue-creation permission and rotate it if exposure is suspected.
+The feedback function accepts JSON submissions, validates category/title/details, limits request bodies to 32 KB, uses an origin allowlist and honeypot, and creates a public GitHub issue with a server-side token. Before issue creation, it calls a separate Cloudflare Durable Object that permits five valid submissions per client IP in each ten-minute fixed window. The Pages Function trusts only Cloudflare's `CF-Connecting-IP` header, hashes the address with SHA-256 for the object name, and does not persist the raw address. The endpoint remains unauthenticated: the limit is not comprehensive DDoS protection and multiple source IPs can bypass it. Users sharing one public IP share the same allowance. Missing binding or client-IP metadata causes a 503 fail-closed response. Keep the GitHub token in the platform secret store, scope it to the minimum required issue-creation permission and rotate it if exposure is suspected.
 
 ### Third-party services
 
