@@ -3128,11 +3128,11 @@ test("treated patients can enter their current regimen after the recommendation 
 });
 
 
-test("current untreated LDL-C feeds DLCN instead of a hidden historical baseline", () => {
-  assert.match(applicationScript, /treatmentStatus === "treated" && currentValid && historicalRaw !== ""/);
-  assert.match(applicationScript, /treatmentStatus === "untreated" && currentValid \? currentRaw : ""/);
-  assert.match(applicationScript, /historical field is active only when a valid current LDL-C is marked treated/);
-  assert.match(applicationScript, /hidden historical value from an earlier state to override it/);
+test("DLCN uses the highest documented untreated LDL-C and never scores an on-treatment result", () => {
+  assert.match(applicationScript, /treatmentStatus === "treated" \|\| treatmentStatus === "untreated"/);
+  assert.match(applicationScript, /Math\.max\(\.\.\.untreatedCandidates\)/);
+  assert.match(applicationScript, /highest documented untreated LDL-C/);
+  assert.doesNotMatch(applicationScript, /treatmentStatus === "untreated" && currentValid \? currentRaw : ""/);
 });
 
 test("confirmed FH bypasses diagnostic screening while severe untreated, treated or historical LDL-C expands unconfirmed FH review", () => {
@@ -5653,7 +5653,7 @@ test("numeric range errors appear while typing and clear when corrected", () => 
   assert.match(applicationScript, /const commitCrclInputValidation = \(e\) =>/);
   assert.match(applicationScript, /ldlInput[\s\S]*?addEventListener\("input"/);
   assert.match(applicationScript, /crclInput[\s\S]*?addEventListener\("input"/);
-  assert.match(applicationScript, /showHistoricalError = typeof ldlTreatmentStatus !== "undefined" && ldlTreatmentStatus === "treated" && currentValid && !historicalValid/);
+  assert.match(applicationScript, /showHistoricalError = typeof ldlTreatmentStatus !== "undefined" &&[\s\S]*?ldlTreatmentStatus === "untreated"[\s\S]*?currentValid && !historicalValid/);
   const cgStart = applicationScript.indexOf("function calculateCockcroftGault");
   const incompleteStart = applicationScript.indexOf("if (!(Number.isInteger(age)", cgStart);
   const incompleteBranchEnd = applicationScript.indexOf("return null;\n    }", incompleteStart);
