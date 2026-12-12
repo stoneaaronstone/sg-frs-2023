@@ -109,3 +109,8 @@ At current beta head `e7db1a116823ca6b49e6928b07e15d3cf9d6a734`:
 PR #225 adds two Node regression tests (DLCN visible-current-LDL state and same-repository beta-promotion policy), two browser workflow scenarios (DLCN treated→untreated transition and shared-age invalid-state preservation), and explicit mobile demographics gap assertions. Its code-bearing head `8996884f9527d1e0bf4272c267fcb14a3cb0d70f` passed **364/364 Node tests** and Chromium smoke, including the v116/v121-to-v122 cache upgrade, uniform 10px demographics spacing, mobile/responsive and axe checks (run `48920799912`); Cloudflare preview deployment passed (check `150459304790`, preview `https://ab906acc.sg-frs-2023.pages.dev`). CodeQL was not present in PR #225's check-run set and must be confirmed on the final beta promotion head.
 
 The later beta-to-main PR #204 must run against the final merged beta commit; neither this baseline run nor PR #225's feature-branch run substitutes for that promotion-PR run.
+
+
+## Post-audit update — PR #225 and current beta head
+
+The original issue #218 audit baseline above is historical (`e7db1a116823ca6b49e6928b07e15d3cf9d6a734`) and its 362-test count is not the current suite count. PR #225 added the DLCN treated→untreated source-transition and shared-age `aria-invalid` browser regression coverage, plus the v116/v121→v122 existing-client cache-upgrade verification. The current beta head `bcd550c945b9936fb44249a9ea2c7091ecf3ea0c` passed 364/364 Node tests and the Chromium workflow, including mobile layout, service-worker upgrade and axe checks (run 48928815539). PR #226 changed documentation only. These are engineering test results; they do not establish that the expected clinical outputs have independent clinical validation.
