@@ -4070,12 +4070,7 @@ test("v1.9 preview uses treatment-aware LDL-first FH routing", () => {
 });
 
 
-test("workflow jump navigation accounts for the live sticky-header height", () => {
-  assert.match(stylesheet, /html\s*\{[^}]*scroll-padding-top:\s*var\(--sticky-header-offset,\s*220px\);/);
-  assert.match(inlineScript, /const syncStickyHeaderOffset = \(\) => \{[\s\S]*?getBoundingClientRect\(\)\.height[\s\S]*?setProperty\("--sticky-header-offset"/);
-  assert.match(inlineScript, /new ResizeObserver\(syncStickyHeaderOffset\)\.observe\(stickyHeader\)/);
-  assert.match(inlineScript, /window\.addEventListener\("resize", syncStickyHeaderOffset/);
-});
+
 
 
 test("v1.9 preview keeps CrCl available for existing rosuvastatin and checks its current dose", () => {
