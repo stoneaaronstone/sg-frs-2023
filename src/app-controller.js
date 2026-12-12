@@ -127,14 +127,29 @@
       if (possibleOrHigherFH && !state.excl.fh) bullets.push(`<strong>Automated flag:</strong> Minimum known DLCN score ${dlcn.total} (${dlcn.category} FH) meets the possible-FH threshold (≥3). ${dlcn.complete ? "Review the clinical details before coding or referral." : "Assessment is incomplete; missing domains are not scored as negative. Complete the assessment and review the clinical details before coding or referral."}`);
     } else if (pathway === "DM") {
 
-      const dmComplicated = document.getElementById("dmAdditionalRisk").checked || ckdPathway;
-      targetMmol = dmComplicated ? 1.8 : 2.6;
-      targetLabel = dmComplicated ? "ACE DM target to consider: < 1.8 mmol/L (< 70 mg/dL)" : "ACE DM target: < 2.6 mmol/L (< 100 mg/dL), consider lower if appropriate";
-      treatmentPill = dmComplicated ? "Maximally tolerated" : "At least moderate";
-      headline = dmComplicated ? "Diabetes with Additional Risk Factors" : "Diabetes: At Least Moderate-Intensity Statin";
-      bullets.push(dmComplicated
-        ? "<strong>ACE Recommendation 5:</strong> With DM-specific risk factors, consider maximally-tolerated statin ± ezetimibe."
-        : `<strong>ACE Recommendation 5:</strong> Use at least a moderate-intensity statin (${ACE_STATIN_DOSES.moderate}).`);
+      const dmRiskStatus = document.getElementById("dmRiskAssessment")?.value || "not-assessed";
+      const dmComplicated = dmRiskStatus === "present" || ckdPathway;
+      const dmRiskUnassessed = dmRiskStatus === "not-assessed" && !ckdPathway;
+      if (dmRiskUnassessed) {
+        targetMmol = null;
+        targetLabel = "DM target pending: assess DM-specific risk factors before assigning an LDL-C target";
+        treatmentPill = "At least moderate";
+        headline = "Diabetes: Assess Additional Risk Factors";
+        bullets.push(`<strong>ACE Recommendation 5:</strong> Use at least a moderate-intensity statin (${ACE_STATIN_DOSES.moderate}) while completing the risk-factor assessment.`);
+        bullets.push("<strong>Target after assessment:</strong> If any DM-specific risk factor is present, consider maximally tolerated statin ± ezetimibe and LDL-C < 1.8 mmol/L. If all are assessed and none are identified, consider LDL-C < 2.6 mmol/L.");
+      } else if (dmComplicated) {
+        targetMmol = 1.8;
+        targetLabel = "ACE DM target to consider: < 1.8 mmol/L (< 70 mg/dL)";
+        treatmentPill = "Maximally tolerated";
+        headline = "Diabetes with Additional Risk Factors";
+        bullets.push("<strong>ACE Recommendation 5:</strong> With DM-specific risk factors, consider maximally-tolerated statin ± ezetimibe.");
+      } else {
+        targetMmol = 2.6;
+        targetLabel = "ACE DM target: < 2.6 mmol/L (< 100 mg/dL), consider lower if appropriate";
+        treatmentPill = "At least moderate";
+        headline = "Diabetes: At Least Moderate-Intensity Statin";
+        bullets.push(`<strong>ACE Recommendation 5:</strong> Use at least a moderate-intensity statin (${ACE_STATIN_DOSES.moderate}).`);
+      }
       bullets.push("<strong>DM-specific risk factors:</strong> CKD, multiple microvascular complications, DM duration ≥10 years, or glycaemic level persistently above target despite optimal treatment.");
     } else if (pathway === "CKD") {
 
@@ -275,7 +290,7 @@
       : renal.html;
 
     if (document.getElementById("ascvdAcs").checked && !state.excl.ascvd) bullets.push("<strong>Input consistency warning:</strong> ACS is selected but established ASCVD is not. Select ASCVD if the patient has established ASCVD; the ACS target is otherwise not applied.");
-    if (document.getElementById("dmAdditionalRisk").checked && !state.excl.dm) bullets.push("<strong>Input consistency warning:</strong> DM-specific risk factors are selected without DM; they are not used to determine the DM pathway.");
+    if (document.getElementById("dmRiskAssessment")?.value === "present" && !state.excl.dm) bullets.push("<strong>Input consistency warning:</strong> DM-specific risk factors are selected without DM; they are not used to determine the DM pathway.");
     if (dialysisDependent) {
       // Dialysis always suppresses an automatic statin-intensity recommendation
       // and shortlist, while retaining a higher-priority ASCVD / FH / DM target
@@ -434,7 +449,7 @@
         diabetes: yesNo("exclDm"),
         ckd: yesNo("exclCkd"),
         dialysis: yesNo("ckdDialysis"),
-        diabetesAdditionalRisk: yesNo("dmAdditionalRisk"),
+        diabetesAdditionalRisk: selectedText("dmRiskAssessment"),
         riskEnhancers: state.enhancers.length ? state.enhancers.join("; ") : "None selected",
         secondaryCausesReviewed: Array.from(document.querySelectorAll(".secondary-cause:checked")).map(x => x.value).join("; ") || "None marked",
         crcl: crclRecord,
@@ -659,9 +674,9 @@
         document.getElementById("ascvdOther").checked = false;
       }
       state.excl[map[id]] = e.target.checked;
-      if (id === "exclDm" && !e.target.checked && document.getElementById("dmAdditionalRisk").checked) {
-        // A direct DM deselection clears the dependent risk-factor selection.
-        document.getElementById("dmAdditionalRisk").checked = false;
+      if (id === "exclDm" && !e.target.checked) {
+        // A direct DM deselection invalidates the dependent assessment state.
+        document.getElementById("dmRiskAssessment").value = "not-assessed";
         dmRiskAutoSetDm = false;
         dmRiskPreviousFhDmValue = "";
       }
@@ -796,23 +811,24 @@
   let dialysisAutoSetCkd = false;
   let dmRiskAutoSetDm = false;
   let dmRiskPreviousFhDmValue = "";
-  ["dmAdditionalRisk", "ckdDialysis"].forEach((id) => {
+  ["dmRiskAssessment", "ckdDialysis"].forEach((id) => {
     document.getElementById(id).addEventListener("change", () => {
-      if (id === "dmAdditionalRisk") {
+      if (id === "dmRiskAssessment") {
         const dmControl = document.getElementById("exclDm");
         const fhDmControl = document.getElementById("fhRiskDm");
+        const riskFactorStatus = document.getElementById("dmRiskAssessment").value || "not-assessed";
         const transition = DmRiskFactorState.resolveDmRiskFactorTransition({
-          riskFactorsSelected: document.getElementById("dmAdditionalRisk").checked,
+          riskFactorStatus,
           dmSelected: dmControl.checked,
           dmRiskAutoSetDm
         });
-        if (document.getElementById("dmAdditionalRisk").checked && transition.dmRiskAutoSetDm) {
+        if (riskFactorStatus === "present" && transition.dmRiskAutoSetDm) {
           dmRiskPreviousFhDmValue = fhDmControl.value;
         }
         dmRiskAutoSetDm = transition.dmRiskAutoSetDm;
         dmControl.checked = transition.dmSelected;
         state.excl.dm = transition.dmSelected;
-        if (document.getElementById("dmAdditionalRisk").checked) {
+        if (riskFactorStatus === "present") {
           fhDmControl.value = "yes";
         } else if (!dmRiskAutoSetDm && !transition.dmSelected) {
           fhDmControl.value = dmRiskPreviousFhDmValue;
@@ -1035,7 +1051,8 @@
     dialysisAutoSetCkd = false;
     dmRiskAutoSetDm = false;
     dmRiskPreviousFhDmValue = "";
-    ["exclAscvd", "exclDm", "exclCkd", "ascvdAcs", "ascvdOther", "dmAdditionalRisk", "ckdDialysis"].forEach((id) => { document.getElementById(id).checked = false; });
+    ["exclAscvd", "exclDm", "exclCkd", "ascvdAcs", "ascvdOther", "ckdDialysis"].forEach((id) => { document.getElementById(id).checked = false; });
+    document.getElementById("dmRiskAssessment").value = "not-assessed";
     document.getElementById("exclFh").checked = false;
     document.getElementById("fhAssessmentStatus").value = "pending";
     document.querySelectorAll(".enh-chk").forEach((c) => { c.checked = false; });
