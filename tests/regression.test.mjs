@@ -4713,7 +4713,8 @@ test("historical LDL-C remains hidden without a valid current LDL-C marked treat
     const elements = {
       ldlInput: { value: currentLdl },
       ldlTreatmentStatus: { hidden: true },
-      previousUntreatedLdlPanel: { hidden: true },
+      previousUntreatedLdlPanel: { hidden: true, dataset: {} },
+      historicalLdlToggleBtn: { hidden: true },
       openFhAssessmentBtn: { hidden: true }
     };
     const { functions } = loadFunctions(["updateLdlWorkflowDisclosure"], {
