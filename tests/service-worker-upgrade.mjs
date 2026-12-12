@@ -69,7 +69,7 @@ try {
   assert.deepEqual(pageErrors, [],
     "the same-URL worker update and automatic reload must not produce uncaught page errors");
 
-  console.log("PASS: existing v121-controlled client updated at the same /sw.js URL to v122; v116/v121 caches retired and the page reloaded automatically.");
+  console.log("PASS: existing v121-controlled client updated at the same /sw.js URL to v123; v116/v121/v122 caches retired and the page reloaded automatically.");
 } finally {
   await context.close();
   await browser.close();
