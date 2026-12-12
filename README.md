@@ -33,7 +33,7 @@ A more guided, more consistent and more mobile-friendly experience for primary-c
 - **More immediate input feedback:** age and LDL-C range errors are shown while typing and clear when corrected, with accessibility state kept in sync.
 - **More dependable app updates:** the service-worker update flow and existing-client upgrade tests have been strengthened to reduce the chance of users remaining on stale application code.
 
-These are workflow, interface and software-safety improvements. They do not change the SG-FRS scoring formula, and they do not constitute independent clinical validation. See the [v2.0.1 candidate notes](./docs/release-notes-v2.0.1.md) for implementation detail and verification boundaries.
+These are workflow, interface and software-safety improvements. They do not change the SG-FRS scoring formula, and they do not constitute independent clinical validation. See the [release notes](./docs/release-notes-v2.0.1.md) for implementation detail and verification boundaries.
 
 **Release status:** v2.0.1 remains a candidate. PR [#204](https://github.com/stoneaaronstone/sg-frs-2023/pull/204) is open for review and has not been approved for merge or publication.
 
