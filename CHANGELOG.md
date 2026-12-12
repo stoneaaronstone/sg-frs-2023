@@ -19,6 +19,10 @@ Pre-release audit fixes were developed through PR #194 and integrated into `beta
 - Defer age, LDL-C and manual CrCl range-error announcements until blur; keep the shared-age ARIA state controlled by the shared age validator rather than the Cockcroft–Gault subcalculator. Align browser and accessibility audits with the deferred-validation behaviour.
 - The beta head `6af20c0f1d9246684d196508ffa141541b1ed899` passed the Node.js regression suite and Chromium browser workflow (run [48785227652](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48785227652)), including the separate real-browser v116-to-v121 existing-client upgrade test, responsive/mobile checks and WCAG 2.2 automated scan. CodeQL, PR-from-beta policy and Cloudflare Pages preview deployment also passed on this head. PR #208 moved the synthetic legacy-worker fixture out of production assets; the test server now serves it in memory. The general browser smoke test blocks service workers and is not evidence of automatic PWA upgrade behaviour.
 
+### DM risk-factor assessment
+
+- Replace the binary DM-specific risk-factor checkbox with explicit **Not assessed**, **Present**, and **Assessed — none identified** states. Until assessed, the DM pathway retains at least moderate-intensity statin guidance but does not assign the less intensive LDL-C target. A present modifier or CKD selects the more intensive pathway.
+
 This record distinguishes published application releases from post-release maintenance. A merged maintenance change does not create a new release unless a release is explicitly versioned and published.
 
 ## v2.0.0 — 9 December 2026 (published)
