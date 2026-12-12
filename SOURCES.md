@@ -1,7 +1,7 @@
 # Clinical source register
 
 **Application release baseline:** v2.0.0 (published 9 December 2026; tag `v2.0.0`)  
-**Candidate release:** v2.0.1 (PR #204 beta-to-main promotion; PRs #225–#228 integrated into beta; current beta head `93f07448c7b06ca81cb48262d0c1f33ef3a2f695`; not yet published)
+**Candidate release:** v2.0.1 (PR #204 beta-to-main promotion; PRs #225–#230 integrated into beta; current beta head `5b9efc8020f82f6a7f966193a967d448877c88b1`; not yet published)
 **Source review date:** 12 December 2026  
 
 **Purpose:** identify primary sources for selected SG-FRS-2023 and lipid-management rules. Verify the current published version before clinical use.  
