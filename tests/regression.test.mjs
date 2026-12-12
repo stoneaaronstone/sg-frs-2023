@@ -2148,6 +2148,22 @@ test("renal-sensitive current or proposed statin reveals the shared CrCl card wi
   assert.equal(dialysis.panelState.open, false);
 });
 
+test("high-intensity intolerance guidance recommends a tolerated moderate-intensity regimen", () => {
+  const intoleranceBranch = uiTreatmentPanelModule.indexOf(
+    "if (highIntensityNotTolerated && highIntensityRequiredByPathway && currentHighIntensity)"
+  );
+  const usualCeilingBranch = uiTreatmentPanelModule.indexOf(
+    "The recorded statin is already at the app's usual dose ceiling"
+  );
+  assert.ok(intoleranceBranch >= 0, "documented intolerance must have a dedicated treatment-guidance branch");
+  assert.ok(usualCeilingBranch > intoleranceBranch,
+    "intolerance guidance must run before the ordinary dose-ceiling message");
+  assert.match(uiTreatmentPanelModule, /Select a tolerated moderate-intensity dose or alternative statin/);
+  assert.match(uiTreatmentPanelModule, /Step down to a tolerated moderate-intensity statin/);
+  assert.match(uiTreatmentPanelModule, /consider adding ezetimibe 10 mg once daily/i);
+  assert.match(uiTreatmentPanelModule, /continue ezetimibe if appropriate/);
+});
+
 test("treated-patient escalation keeps dose optimisation primary while allowing same-intensity alternatives", () => {
   assert.match(html, /Dose optimisation of the current statin remains the primary suggested step/);
   assert.match(html, /same-intensity alternative statin is also a valid option/);
