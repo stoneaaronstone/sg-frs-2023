@@ -2018,6 +2018,8 @@ test("moderate-intensity ACE pathways do not automatically escalate atorvastatin
   }
   const atorvastatin = run("atorvastatin", "20 mg", "CKD", "Moderate intensity");
   assert.match(atorvastatin, /adding ezetimibe 10 mg once daily/i);
+  assert.match(atorvastatin, /perform liver-function testing/i);
+  assert.match(atorvastatin, /Child-Pugh B\/C/i);
   assert.doesNotMatch(atorvastatin, /increase atorvastatin from 20 mg to 40 mg/i);
   const rosuvastatin = run("rosuvastatin", "10 mg", "DM", "At least moderate");
   assert.match(rosuvastatin, /adding ezetimibe 10 mg once daily/i);
@@ -2238,6 +2240,8 @@ test("v1.9 treatment workflow suggests statin optimisation and reserves PCSK9 re
   elements.currentStatinDose.value = "80 mg";
   functions.updateLdlTreatmentDecision(2.1, 1.8, "ASCVD", false, "Maximally tolerated");
   assert.match(elements.treatmentStrategyOutput.innerHTML, /adding ezetimibe 10 mg once daily as the preferred next oral step/i);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /perform liver-function testing/i);
+  assert.match(elements.treatmentStrategyOutput.innerHTML, /Child-Pugh B\/C/i);
   assert.match(elements.treatmentStrategyOutput.innerHTML, /equivalent-intensity alternative.*remains selectable/i);
   assert.equal(elements.treatmentMedicationWrap.hidden, false, "at maximum statin dose, retain the equivalent-intensity alternative selector while prioritising ezetimibe");
   assert.match(inlineScript, /const allowed = currentStatinIntensity === "high"/);
