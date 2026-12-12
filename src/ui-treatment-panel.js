@@ -765,11 +765,14 @@
       ldlTreatmentStatus,
       fhExpanded,
       fhSelected: state.excl.fh,
-      currentTherapyDuration
+      currentTherapyDuration,
+      historicalLdlExpanded: document.getElementById("previousUntreatedLdlPanel")?.dataset.userExpanded === "true"
     });
     document.getElementById("ldlTreatmentStatus").hidden = view.treatmentStatusCardHidden;
     const previousLdlPanel = document.getElementById("previousUntreatedLdlPanel");
     if (previousLdlPanel) previousLdlPanel.hidden = view.previousUntreatedLdlPanelHidden;
+    const historicalLdlToggle = document.getElementById("historicalLdlToggleBtn");
+    if (historicalLdlToggle) historicalLdlToggle.hidden = view.historicalLdlToggleButtonHidden;
     const openFhButton = document.getElementById("openFhAssessmentBtn");
     if (openFhButton) openFhButton.hidden = view.openFhAssessmentButtonHidden;
     document.querySelectorAll("#ldlTreatmentStatusGroup .seg-btn").forEach(button => {
