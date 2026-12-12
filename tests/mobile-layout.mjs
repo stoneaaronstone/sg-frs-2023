@@ -109,12 +109,21 @@ try {
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 
   const desktop = await page.locator("#screeningCard .screen-grid").evaluate((element) => {
-    const columns = getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/);
-    return { columns, count: columns.length };
+    const items = [...element.children].map((item) => {
+      const rect = item.getBoundingClientRect();
+      return { width: rect.width, top: rect.top };
+    });
+    return { display: getComputedStyle(element).display, width: element.getBoundingClientRect().width, items };
   });
-  assert.equal(desktop.count, 2,
-    "Step 1 screening checkboxes must switch to two columns at the 1280px desktop breakpoint");
-  console.log(JSON.stringify({ scenario: "desktop-1280x900", result: "passed", screeningColumns: desktop.columns }, null, 2));
+  assert.equal(desktop.display, "flex",
+    "Step 1 screening checkboxes must use independent flex rows on desktop");
+  assert.ok(desktop.items[0].width < desktop.width * 0.6 && desktop.items[0].width > desktop.width * 0.4,
+    "the first screening option must occupy half the desktop row");
+  assert.ok(Math.abs(desktop.items[0].top - desktop.items[1].top) <= 1,
+    "the first two screening options must share a desktop row");
+  assert.ok(desktop.items[2].top > desktop.items[1].top,
+    "the next pair of screening options must begin on the following desktop row");
+  console.log(JSON.stringify({ scenario: "desktop-1280x900", result: "passed", screeningLayout: desktop }, null, 2));
   await assertControlContracts(page, "desktop-1280x900");
 } finally {
   await browser.close();
