@@ -5655,10 +5655,13 @@ test("numeric range errors appear while typing and clear when corrected", () => 
   assert.match(applicationScript, /showHistoricalError = typeof ldlTreatmentStatus !== "undefined" && ldlTreatmentStatus === "treated" && currentValid && !historicalValid/);
   const cgStart = applicationScript.indexOf("function calculateCockcroftGault");
   const incompleteStart = applicationScript.indexOf("if (!(Number.isInteger(age)", cgStart);
+  const incompleteBranchEnd = applicationScript.indexOf("return null;\n    }", incompleteStart);
   const calculationStart = applicationScript.indexOf("const calculation = CockcroftGaultCalculator", incompleteStart);
-  assert.ok(cgStart >= 0 && incompleteStart > cgStart && calculationStart > incompleteStart);
-  assert.doesNotMatch(applicationScript.slice(incompleteStart, calculationStart), /sharedCurrentAge/,
+  assert.ok(cgStart >= 0 && incompleteStart > cgStart && incompleteBranchEnd > incompleteStart && calculationStart > incompleteBranchEnd);
+  assert.doesNotMatch(applicationScript.slice(incompleteStart, incompleteBranchEnd), /sharedCurrentAge/,
     "an incomplete CrCl form must not clear the independently managed shared-age aria-invalid state");
+  assert.match(applicationScript.slice(incompleteBranchEnd, calculationStart), /sharedCurrentAge/,
+    "the shared age state may be cleared after the complete CrCl calculation path is valid");
 });
 
 test("validation messages do not reserve layout space while inactive", () => {
