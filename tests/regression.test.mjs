@@ -3062,7 +3062,7 @@ test("v1.9 LDL-C is entered before FH assessment and SG-FRS, with one shared LDL
 
 test("FH assessment helper explains automatic severe-LDL and manual clinical-suspicion entry", () => {
   assert.match(html, /LDL-C &gt;4\.9 mmol\/L automatically opens this assessment/);
-  assert.match(html, /If FH is suspected from family history or clinical findings despite a lower LDL-C, open it manually/);
+  assert.match(html, /FH can also be suspected at lower LDL-C levels from family history, premature ASCVD or physical signs/);
   assert.doesNotMatch(html, /Use this when FH is clinically suspected/);
 });
 
@@ -3094,13 +3094,15 @@ test("historical untreated LDL-C field is revealed only for a valid current LDL-
   const resolve = context.LdlWorkflowViewModel.resolve;
   assert.equal(resolve({ rawLdl: "3.2", ldlTreatmentStatus: "treated" }).previousUntreatedLdlPanelHidden, false);
   assert.equal(resolve({ rawLdl: "3.2", ldlTreatmentStatus: "untreated" }).previousUntreatedLdlPanelHidden, true);
+  assert.equal(resolve({ rawLdl: "3.2", ldlTreatmentStatus: "untreated" }).historicalLdlToggleButtonHidden, false);
   assert.equal(resolve({ rawLdl: "3.2", ldlTreatmentStatus: null }).previousUntreatedLdlPanelHidden, true);
   assert.equal(resolve({ rawLdl: "", ldlTreatmentStatus: "treated" }).previousUntreatedLdlPanelHidden, true);
   assert.equal(resolve({ rawLdl: "21", ldlTreatmentStatus: "treated" }).previousUntreatedLdlPanelHidden, true);
   assert.equal(resolve({ rawLdl: "3.2", ldlTreatmentStatus: "untreated", fhExpanded: true }).previousUntreatedLdlPanelHidden, true);
   assert.equal(resolve({ rawLdl: "", ldlTreatmentStatus: null, fhExpanded: true }).previousUntreatedLdlPanelHidden, true);
-  assert.doesNotMatch(appControllerModule, /showHistoricalLdlBtn|historicalLdlExpanded/);
-  assert.doesNotMatch(uiTreatmentPanelModule, /showHistoricalLdlBtn|historicalLdlExpanded/);
+  assert.match(appControllerModule, /historicalLdlToggleBtn/);
+  assert.match(uiTreatmentPanelModule, /historicalLdlExpanded/);
+  assert.match(html, /id="historicalLdlToggleBtn"/);
   assert.doesNotMatch(html, /showHistoricalLdlBtn/);
 });
 
@@ -3108,11 +3110,11 @@ test("treated LDL-C automatically exposes a documented pre-treatment field", () 
   assert.doesNotMatch(html, /id="openUntreatedLdlBtn"/);
   assert.match(html, /id="previousUntreatedLdlPanel" class="ldl-historical-fields" hidden/);
   assert.match(inlineScript, /previousLdlPanel\.hidden = view\.previousUntreatedLdlPanelHidden/);
-  assert.ok(html.includes("Previous / historical untreated LDL-C"));
+  assert.ok(html.includes("Previous highest untreated LDL-C"));
   assert.doesNotMatch(html, /id="fhHistoricalUntreated"/);
-  assert.ok(html.includes("Previous / historical untreated LDL-C"));
+  assert.ok(html.includes("Previous highest untreated LDL-C"));
   assert.match(inlineScript, /document\.getElementById\("fhUntreatedLdl"\)\.value/);
-  assert.ok(ldlFhAlertResolverModule.includes('const untreated = ldlTreatmentStatus === "treated"'));
+  assert.ok(ldlFhAlertResolverModule.includes("const untreatedCandidates = [currentUntreated, historicalUntreated]"));
   assert.doesNotMatch(inlineScript, /copyLdlToUntreated/);
 });
 
@@ -3338,14 +3340,15 @@ test("historical LDL-C field displays inline validation only for a non-empty inv
 
 test("historical untreated LDL-C feeds GAC independently and DLCN only when current LDL-C is treated", () => {
   assert.match(html, /id="previousUntreatedLdlPanel" class="ldl-historical-fields" hidden/);
+  assert.match(html, /id="historicalLdlToggleBtn"/);
   assert.match(html, /id="fhUntreatedLdl"/);
   assert.match(html, /id="fhHistoricalGacVerified"/);
   assert.doesNotMatch(html, /fhHistoricalGacLdl|fhHistoricalGacPanel/);
   assert.match(inlineScript, /const gacHistoricalValue = historicalRaw === "" \? null : Number\(historicalRaw\)/);
   assert.match(ldlFhAlertResolverModule, /historicalGacCandidate = historicalValue !== null && Number\.isFinite\(historicalValue\) && historicalValue >= 5\.5/);
   assert.match(ldlFhAlertResolverModule, /historicalGac = historicalGacCandidate && gacHistoricalVerified/);
-  assert.match(applicationScript, /treatmentStatus === "treated" && currentValid && historicalRaw !== ""/);
-  assert.match(applicationScript, /treatmentStatus === "untreated" && currentValid \? currentRaw : ""/);
+  assert.match(applicationScript, /treatmentStatus === "treated" \|\| treatmentStatus === "untreated"/);
+  assert.match(applicationScript, /Math\.max\(\.\.\.untreatedCandidates\)/);
   assert.match(inlineScript, /fhHistoricalGacVerified/);
 });
 
@@ -4869,7 +4872,7 @@ test("FH assessment invalidation is wired to all DLCN source inputs", () => {
 test("treated current LDL-C above 4.9 enters severe LDL routing without changing untreated-only DLCN scoring", () => {
   assert.match(html, /const currentSevereLdl = ldl !== null && Number\.isFinite\(ldl\) && ldl > 4\.9/);
   assert.match(html, /const isSevereLdl = currentSevereLdl \|\| \(untreatedLdlForRouting !== null && untreatedLdlForRouting > 4\.9\)/);
-  assert.match(applicationScript, /treatmentStatus === "untreated" && currentValid \? currentRaw : ""/);
+  assert.match(applicationScript, /const currentUntreated = ldlTreatmentStatus === "untreated"/);
 });
 
 
@@ -5653,7 +5656,7 @@ test("numeric range errors appear while typing and clear when corrected", () => 
   assert.match(applicationScript, /const commitCrclInputValidation = \(e\) =>/);
   assert.match(applicationScript, /ldlInput[\s\S]*?addEventListener\("input"/);
   assert.match(applicationScript, /crclInput[\s\S]*?addEventListener\("input"/);
-  assert.match(applicationScript, /showHistoricalError = typeof ldlTreatmentStatus !== "undefined" &&[\s\S]*?ldlTreatmentStatus === "untreated"[\s\S]*?currentValid && !historicalValid/);
+  assert.match(applicationScript, /historicalPanelVisible = ldlTreatmentStatus === "treated"/);
   const cgStart = applicationScript.indexOf("function calculateCockcroftGault");
   const incompleteStart = applicationScript.indexOf("if (!(Number.isInteger(age)", cgStart);
   const incompleteBranchEnd = applicationScript.indexOf("return null;\n    }", incompleteStart);
