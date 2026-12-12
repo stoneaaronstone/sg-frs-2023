@@ -295,7 +295,6 @@ html[data-theme="dark"] .demographics-card, html[data-theme="dark"] .clinical-wo
 html[data-theme="dark"] .section-banner { text-shadow: 0 0 18px rgba(64, 190, 166, .16); }
 html[data-theme="dark"] .workflow-nav a { color: #dce5e3; background: linear-gradient(145deg, #101b1a, #0c1115); border-color: #2a403d; box-shadow: inset 0 1px 0 rgba(255,255,255,.035); }
 html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), html[data-theme="dark"] select, html[data-theme="dark"] textarea { background: linear-gradient(145deg, #101817, #0c1112); border-color: #344540; box-shadow: inset 0 1px 3px rgba(0,0,0,.42), 0 1px 0 rgba(255,255,255,.025); }
-#patientDemographicsCard > .field-header > .demographics-guide[open] { flex: 0 0 auto; margin-left: auto; }
 section.card > .field-header > .fh-header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 7px; }
 section.card > .field-header > .section-guide > summary::-webkit-details-marker, .tg-section-heading .section-guide > summary::-webkit-details-marker { display: none; }
 section.card > .field-header > .section-guide .section-guide-item + .section-guide-item { margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(120,155,146,.2); }
