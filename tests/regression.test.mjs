@@ -5658,6 +5658,8 @@ test("validation messages do not reserve layout space while inactive", () => {
 
 test("CSS cascade has one shared inactive-error rule and only documented priority exceptions", () => {
   assert.match(stylesheet, /\[hidden\]\s*\{\s*display:\s*none !important;\s*\}/);
+  assert.match(stylesheet, /#sgFrsEndpointNote\s*\{\s*color:\s*var\(--muted\);\s*\}/,
+    "endpoint note contrast must follow the active theme token");
   assert.equal((stylesheet.match(/!important\b/g) || []).length, 10,
     "priority is limited to global hidden state, iOS text-fill contrast, short-height header and print contracts");
   assert.match(stylesheet, /\.error-text\s*\{[^}]*display:\s*none[^}]*\}/);
