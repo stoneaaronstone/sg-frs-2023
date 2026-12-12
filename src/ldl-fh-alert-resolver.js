@@ -7,11 +7,15 @@
     const ldl = input.ldl;
     const currentValue = input.currentValue;
     const historicalValue = input.historicalValue;
-    // Historical LDL-C is entered only when it is a documented untreated / pre-treatment baseline.
+    // DLCN / untreated phenotype uses the historical baseline only when the
+    // current LDL-C is marked treated. A retained hidden historical field must
+    // never override a current result explicitly marked untreated.
     const gacHistoricalVerified = input.gacHistoricalVerified === true;
-    const untreated = historicalValue !== null && historicalValue !== undefined
-      ? historicalValue
-      : (ldlTreatmentStatus === "untreated" && currentValue !== null ? currentValue : null);
+    const untreated = ldlTreatmentStatus === "treated"
+      ? (historicalValue !== null && historicalValue !== undefined ? historicalValue : null)
+      : ldlTreatmentStatus === "untreated" && currentValue !== null && currentValue !== undefined
+        ? currentValue
+        : null;
     const currentValid = ldl !== null && Number.isFinite(ldl) && ldl >= 0.2 && ldl <= 20;
     const untreatedValid = untreated !== null && Number.isFinite(untreated) && untreated >= 0 && untreated <= 20;
     // Any valid current LDL-C above 4.9 triggers screening, even before treatment status is clarified.
@@ -19,8 +23,11 @@
     const currentSevereForScreening = currentValid && ldl > 4.9;
     const currentSevere = currentValid && ldlTreatmentStatus === "untreated" && ldl > 4.9;
     const currentTreatedSevere = currentValid && ldlTreatmentStatus === "treated" && ldl > 4.9;
-    const untreatedSevere = untreatedValid && untreated > 4.9;
+    // Current untreated LDL is already represented by currentSevere. This flag
+    // is specifically for a separate historical pre-treatment result.
+    const untreatedSevere = ldlTreatmentStatus === "treated" && untreatedValid && untreated > 4.9;
     const currentGac = currentValid && ldl >= 5.5;
+    // GAC historical eligibility is intentionally independent of current treatment status.
     const historicalGacCandidate = historicalValue !== null && Number.isFinite(historicalValue) && historicalValue >= 5.5 && historicalValue <= 20;
     const historicalGac = historicalGacCandidate && gacHistoricalVerified;
     return Object.freeze({
