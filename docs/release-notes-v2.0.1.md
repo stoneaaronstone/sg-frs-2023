@@ -27,7 +27,7 @@ MOH Circular 53/2025 sets GAC index-referral eligibility for SC/PR patients at L
 
 ## Verification
 
-Full CI passed on code head e74b1c3a9fdc8a70e1db6e80c94f55f2a5d4a0c2 (workflow run 48671432135): 360/360 Node.js regression tests, Chromium browser smoke, responsive header checks, mobile layout regression and WCAG 2.2 automated scan. A final documentation-only status reconciliation follows this code head; final branch-head CI passed on code head e74b1c3a9fdc8a70e1db6e80c94f55f2a5d4a0c2 (workflow run 48671432135). Automated verification establishes tested software behaviour, not clinical validity or WCAG conformance.
+Earlier PR #194 code-head verification passed on `e74b1c3a9fdc8a70e1db6e80c94f55f2a5d4a0c2` (workflow run 48671432135; 360/360 Node.js tests, Chromium, responsive/mobile and WCAG 2.2 automated checks). The integrated beta candidate at `e7db1a116823ca6b49e6928b07e15d3cf9d6a734` subsequently passed 362/362 Node.js tests and Chromium smoke, including responsive/mobile, existing-client v116-to-v121 service-worker upgrade and WCAG 2.2 automated scan (run [48917828538](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48917828538)); CodeQL (run [48915863763](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48915863763)), beta-source policy (run [48915868003](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48915868003)) and Cloudflare Pages preview deployment (check [150449239467](https://github.com/stoneaaronstone/sg-frs-2023/runs/150449239467)) also passed. PR #225 is a subsequent audit follow-up and is not yet integrated into beta. Automated verification establishes tested software behaviour, not clinical validity or WCAG conformance.
 
 ## Known limitations
 
