@@ -113,7 +113,7 @@ The later beta-to-main PR #204 must run against the final merged beta commit; ne
 
 ## Post-audit update — PR #225 and current beta head
 
-The historical 362/362 and earlier 364/364 results above belong to their stated earlier commits. PR #228 merged into beta as `93f07448c7b06ca81cb48262d0c1f33ef3a2f695`. That earlier beta head passed the recorded promotion automation (364/364 Node tests, Chromium/WCAG, CodeQL, beta-source policy and Cloudflare Pages). PR #230 then advanced beta to `5b9efc8020f82f6a7f966193a967d448877c88b1`; its focused checks passed, and exact-head PR #204 promotion workflows are being re-run. These are engineering test results and do not establish independent clinical validation.
+The historical 362/362 and earlier 364/364 results above belong to their stated earlier commits. PR #228 merged into beta as `93f07448c7b06ca81cb48262d0c1f33ef3a2f695`. That earlier beta head passed the recorded promotion automation (364/364 Node tests, Chromium/WCAG, CodeQL, beta-source policy and Cloudflare Pages). PR #230 then advanced beta to `5b9efc8020f82f6a7f966193a967d448877c88b1`; exact-head PR #204 promotion automation passed: Node.js **367/367**, Chromium/WCAG and same-URL service-worker upgrade (run 48944870013), CodeQL (run 48944505584; check 150537179866), beta-source policy (run 48944509776) and Cloudflare Pages (check 150538222319). These are engineering test results and do not establish independent clinical validation.
 
 
 ## PR #228 — same-URL existing-client service-worker update
