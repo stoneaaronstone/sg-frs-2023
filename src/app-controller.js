@@ -9,6 +9,8 @@ function renderUnsafe() {
       const input = item.querySelector("input");
       if (input) item.classList.toggle("is-checked", input.checked);
     });
+    const tgStatinInput = document.getElementById("tgOnStatin");
+    document.querySelector(".tg-statin-item")?.classList.toggle("is-checked", Boolean(tgStatinInput?.checked));
 
     // CKD/dialysis routing state must be local to this render pass.
     // renderExclusionStatus has a separate scope; its variables are not shared.
