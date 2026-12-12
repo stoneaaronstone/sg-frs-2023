@@ -79,7 +79,7 @@ main [id] { scroll-margin-top: 12px; }
 select, input[type="number"] { width: 100%; padding: 0 12px; font-weight: 600; }
 .skip-link { position: fixed; top: 8px; left: 8px; z-index: 1000; transform: translateY(-160%); padding: 10px 14px; border: 2px solid var(--accent); border-radius: 8px; background: #fff; color: #0f172a; font-weight: 700; text-decoration: none; }
 .skip-link:focus { transform: translateY(0); }
-#sgFrsEndpointNote { color: #5f6b7a; }
+#sgFrsEndpointNote { color: var(--muted); }
 /* Validation messages take up space only while an error is active. */
 .error-text { box-sizing: border-box; font-size: 0.75rem; color: var(--high); font-weight: 600; margin-top: 6px; display: none; }
 .error-text.show { display: block; }
