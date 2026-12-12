@@ -30,6 +30,8 @@ try {
   await page.evaluate(async () => {
     // Seed the older v116 namespace as well as the active v121 worker cache.
     await caches.open("sg-frs-2023-v116");
+    // Seed the currently deployed production cache so v123 must retire it too.
+    await caches.open("sg-frs-2023-v122");
   });
   const seededCaches = await page.evaluate(() => caches.keys());
   assert.ok(seededCaches.includes("sg-frs-2023-v116"),
