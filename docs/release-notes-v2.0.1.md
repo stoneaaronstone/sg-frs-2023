@@ -16,8 +16,9 @@ This candidate consolidates the pre-release clinical disclosure, medication-safe
 - **Rosuvastatin 40 mg:** show ACE Supplement 1's specialist-supervision and regular renal-function-monitoring reminder for proposed and current 40 mg/day regimens, including the dialysis pathway. This is a caution, not dose authorisation.
 - **Clinical summary:** include the FH additional-risk assessment relevant to the FH LDL-C target, selected concomitant medicines and the status/result of the selected ACE Table 3 interaction review.
 - **Older-adult and pre-statin safety reminders:** surface age >75 individualisation, hepatic contraindication context and baseline CK >5× ULN investigation reminder in the shared treatment recommendation. These are reminders, not hard-stop rules or structured assessments.
+- **DM risk-factor assessment:** distinguish not assessed, present and assessed-none. Until modifiers are assessed, the DM pathway retains at least moderate-intensity statin guidance but does not assign the lower LDL-C target; a present modifier or CKD selects the more intensive pathway.
 - **Feedback endpoint:** enforce JSON content type, a 32 KB streaming request-body limit and no-store response headers. The endpoint remains unauthenticated by design and has no application-level rate limit.
-- **Numeric validation:** defer age, LDL-C and manual CrCl range-error announcements until blur; prevent the Cockcroft–Gault subcalculator from overriding the shared-age validation state while the user is editing.
+- **Numeric validation:** show age and LDL-C range errors immediately while typing and clear them when corrected; defer manual CrCl range-error announcements until blur. The Cockcroft–Gault subcalculator does not override the shared-age validation state.
 - **PWA cache:** bump the app version to v2.0.1 and service-worker cache namespace to v121 so existing clients do not retain stale cache-first JavaScript modules.
 
 ## Clinical-source clarification
