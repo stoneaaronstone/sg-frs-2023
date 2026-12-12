@@ -2263,6 +2263,62 @@ test("v1.9 treatment workflow suggests statin optimisation and reserves PCSK9 re
   assert.doesNotMatch(highlight.textContent, /atorvastatin 40 mg/i);
 });
 
+test("PCSK9 / inclisiran consideration uses inclusive ACE thresholds independently of LDL-C treatment targets", () => {
+  const elements = {
+    currentTherapyCard: { hidden: true },
+    ldlDecisionCard: { hidden: true },
+    ldlDecisionOutput: { innerHTML: "" },
+    ldlDecisionPill: { textContent: "" },
+    treatmentOptionsCard: { hidden: true },
+    treatmentStrategyOutput: { innerHTML: "" },
+    treatmentMedicationWrap: { hidden: false },
+    currentStatin: { value: "atorvastatin" },
+    currentStatinDose: { value: "80 mg" },
+    currentEzetimibe: { checked: true },
+    currentHighIntensityNotTolerated: { checked: false },
+    currentTherapyPrompt: { textContent: "" },
+    tgStartFibrate: { checked: false }
+  };
+  const globals = {
+    ldlTreatmentStatus: "treated",
+    currentTherapyDuration: "adequate",
+    state: { crclBand: "ge60", crcl: null, crclExact: null },
+    document: { getElementById: id => elements[id] }
+  };
+  const { functions } = loadFunctions(["updateLdlTreatmentDecision"], globals);
+  const run = (ldl, target, pathway) => {
+    elements.ldlDecisionOutput.innerHTML = "";
+    elements.treatmentStrategyOutput.innerHTML = "";
+    elements.treatmentOptionsCard.hidden = true;
+    functions.updateLdlTreatmentDecision(ldl, target, pathway, false, "Maximally tolerated");
+    return elements.ldlDecisionOutput.innerHTML + " " + elements.treatmentStrategyOutput.innerHTML;
+  };
+
+  const ascEqual = run(1.8, 1.4, "ASCVD");
+  assert.match(ascEqual, /PCSK9 monoclonal antibody or inclisiran/i,
+    "ASCVD at exactly 1.8 mmol/L meets the ACE consideration threshold, even when the ACS target is <1.4");
+  const ascBelow = run(1.79, 1.4, "ASCVD");
+  assert.doesNotMatch(ascBelow, /PCSK9 monoclonal antibody or inclisiran/i,
+    "ASCVD below 1.8 mmol/L does not meet the PCSK9 / inclisiran consideration threshold");
+  assert.match(ascBelow, /individualised specialist \/ shared-care lipid clinic advice/i,
+    "above-target ACS LDL-C below 1.8 still permits individualised specialist advice");
+
+  const fhEqual = run(2.6, 1.8, "FH");
+  assert.match(fhEqual, /PCSK9 monoclonal antibody or inclisiran/i,
+    "established FH without ASCVD at exactly 2.6 mmol/L meets the inclusive threshold");
+  const fhBelow = run(2.59, 1.8, "FH");
+  assert.doesNotMatch(fhBelow, /PCSK9 monoclonal antibody or inclisiran/i,
+    "established FH below 2.6 mmol/L does not meet the PCSK9 / inclisiran consideration threshold");
+  assert.match(fhBelow, /individualised specialist \/ shared-care lipid clinic advice/i,
+    "FH LDL-C can remain above its treatment target without meeting the separate PCSK9 threshold");
+
+  const ascAndFh = vm.runInNewContext(
+    lipidPathwayResolverModule,
+    { window: undefined, globalThis: {} }
+  );
+  void ascAndFh;
+});
+
 test("v1.9 requires high-intensity statin optimisation before PCSK9 escalation in ASCVD", () => {
   const elements = {
     currentTherapyCard: { hidden: true }, ldlDecisionCard: { hidden: true }, ldlDecisionOutput: { innerHTML: "" }, ldlDecisionPill: { textContent: "" },
