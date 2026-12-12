@@ -173,22 +173,26 @@
         </div>
       </div>
       <label class="chk-item"><input type="checkbox" id="exclFh" /><span>Clinician-confirmed familial hypercholesterolaemia (FH)</span></label>
-      <label class="chk-item"><input type="checkbox" id="exclDm" /><span>Diabetes Mellitus (DM)</span></label>
+      <div class="dm-option-group">
+        <label class="chk-item"><input type="checkbox" id="exclDm" /><span>Diabetes Mellitus (DM)</span></label>
+        <div id="dmRiskAssessmentPanel" hidden>
+          <div class="fh-grid" style="margin-top:10px;">
+            <label class="field-title" for="dmRiskAssessment">DM-specific risk-factor assessment</label>
+            <select id="dmRiskAssessment" aria-describedby="dmRiskAssessmentHelp">
+              <option value="not-assessed" selected>Not assessed</option>
+              <option value="present">Present</option>
+              <option value="none">Assessed — none identified</option>
+            </select>
+          </div>
+          <p class="helper-note" id="dmRiskAssessmentHelp">Assess CKD, multiple microvascular complications, diabetes duration ≥10 years, and persistently above-target glycaemia despite optimal treatment. Until assessed, the DM pathway retains at least moderate-intensity statin guidance but does not assign a lower LDL-C target.</p>
+        </div>
+      </div>
       <label class="chk-item"><input type="checkbox" id="exclCkd" /><span>Chronic kidney disease (CKD)</span></label>
       <label class="chk-item"><input type="checkbox" id="ckdDialysis" /><span>CKD: dialysis-dependent</span></label>
     </div>
     
     <div class="exclusion-alert" id="exclusionAlert"></div>
     <div class="exclusion-alert" id="fhReviewAlert" role="status"></div>
-    <div class="fh-grid" style="margin-top:10px;">
-      <label class="field-title" for="dmRiskAssessment">DM-specific risk-factor assessment</label>
-      <select id="dmRiskAssessment" aria-describedby="dmRiskAssessmentHelp">
-        <option value="not-assessed" selected>Not assessed</option>
-        <option value="present">Present</option>
-        <option value="none">Assessed — none identified</option>
-      </select>
-    </div>
-    <p class="helper-note" id="dmRiskAssessmentHelp">Assess CKD, multiple microvascular complications, diabetes duration ≥10 years, and persistently above-target glycaemia despite optimal treatment. Until assessed, the DM pathway retains at least moderate-intensity statin guidance but does not assign a lower LDL-C target.</p>
 
 
   </section>

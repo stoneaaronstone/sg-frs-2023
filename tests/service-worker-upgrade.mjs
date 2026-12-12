@@ -30,14 +30,18 @@ try {
   await page.evaluate(async () => {
     // Seed the older v116 namespace as well as the active v121 worker cache.
     await caches.open("sg-frs-2023-v116");
+    // Seed the currently deployed production cache so v123 must retire it too.
+    await caches.open("sg-frs-2023-v122");
   });
   const seededCaches = await page.evaluate(() => caches.keys());
   assert.ok(seededCaches.includes("sg-frs-2023-v116"),
     "fixture must establish the older v116 cache");
   assert.ok(seededCaches.includes("sg-frs-2023-v121"),
     "fixture must establish the active v121 worker cache");
+  assert.ok(seededCaches.includes("sg-frs-2023-v122"),
+    "fixture must establish the previous production v122 cache");
 
-  // Switch the same /sw.js URL to the real v122 worker. The app's normal
+  // Switch the same /sw.js URL to the real v123 worker. The app's normal
   // registration on the next page load must discover and activate this update.
   const switchResponse = await page.evaluate(async () => {
     const response = await fetch("/__test__/switch-to-current-worker", {
@@ -53,9 +57,10 @@ try {
     const keys = await caches.keys();
     const navigation = performance.getEntriesByType("navigation")[0];
     return Boolean(navigator.serviceWorker.controller) &&
-      keys.includes("sg-frs-2023-v122") &&
+      keys.includes("sg-frs-2023-v123") &&
       !keys.includes("sg-frs-2023-v116") &&
       !keys.includes("sg-frs-2023-v121") &&
+      !keys.includes("sg-frs-2023-v122") &&
       navigation?.type === "reload" &&
       document.querySelector(".version-pill")?.textContent.trim() === "v2.0.1";
   }, { timeout: 60000 });
@@ -68,7 +73,7 @@ try {
   assert.deepEqual(pageErrors, [],
     "the same-URL worker update and automatic reload must not produce uncaught page errors");
 
-  console.log("PASS: existing v121-controlled client updated at the same /sw.js URL to v122; v116/v121 caches retired and the page reloaded automatically.");
+  console.log("PASS: existing v121-controlled client updated at the same /sw.js URL to v123; v116/v121/v122 caches retired and the page reloaded automatically.");
 } finally {
   await context.close();
   await browser.close();
