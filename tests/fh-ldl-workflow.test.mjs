@@ -88,3 +88,31 @@ test("FH risk assessment remains available through each positive risk-factor sel
   assert.equal(positive.target, 1.8,
     "one positive risk factor immediately resolves the FH target to <1.8 mmol/L");
 });
+
+test("DLCN uses the visible current untreated LDL-C instead of a hidden historical value", () => {
+  const source = readFileSync(path.join(root, "src/ui-calculators.js"), "utf8");
+  function selectedUntreatedRaw(status) {
+    const values = {
+      fhUntreatedLdl: "4.2",
+      ldlInput: "5.8",
+      fhFamily: "0",
+      fhClinical: "0",
+      fhPhysical: "0",
+      fhGenetic: ""
+    };
+    const context = vm.createContext({
+      document: { getElementById: id => ({ value: values[id] ?? "" }) },
+      DLCNScorer: { calculateDLCNScore: input => input },
+      ldlTreatmentStatus: status
+    });
+    vm.runInContext(source, context);
+    return context.calculateDLCN().untreatedRaw;
+  }
+
+  assert.equal(selectedUntreatedRaw("treated"), "4.2",
+    "treated current LDL-C uses the visible historical untreated baseline");
+  assert.equal(selectedUntreatedRaw("untreated"), "5.8",
+    "untreated current LDL-C takes precedence over a hidden historical value");
+  assert.equal(selectedUntreatedRaw(null), "",
+    "an unclassified current result does not use a hidden historical value for DLCN");
+});
