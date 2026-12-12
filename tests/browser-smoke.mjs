@@ -186,17 +186,29 @@ async function exercisePage(path, isPreview) {
     }
 
     if (!isPreview) {
-      // Expanding a control inside a two-column grid must promote only that item to a full row.
+      // Expanded screening items take a full flex row; neighbouring items remain half-width on their own row.
       for (const [checkbox, group] of [["#exclAscvd", ".ascvd-option-group"], ["#exclDm", ".dm-option-group"]]) {
         await page.locator(checkbox).check();
-        const layout = await page.locator(group).evaluate((item) => ({
-          gridColumn: getComputedStyle(item).gridColumn,
-          itemWidth: item.getBoundingClientRect().width,
-          gridWidth: item.parentElement.getBoundingClientRect().width,
-          selected: item.querySelector(".chk-item")?.classList.contains("is-checked")
-        }));
-        assert.equal(layout.gridColumn, "1 / -1", `${path}: expanded ${checkbox} assessment must span the full grid row`);
+        const layout = await page.locator(group).evaluate((item) => {
+          const sibling = item.parentElement.querySelector("#exclFh")?.closest(".chk-item");
+          const itemRect = item.getBoundingClientRect();
+          const siblingRect = sibling?.getBoundingClientRect();
+          return {
+            display: getComputedStyle(item.parentElement).display,
+            flexBasis: getComputedStyle(item).flexBasis,
+            itemWidth: itemRect.width,
+            itemBottom: itemRect.bottom,
+            gridWidth: item.parentElement.getBoundingClientRect().width,
+            siblingTop: siblingRect?.top,
+            siblingWidth: siblingRect?.width,
+            selected: item.querySelector(".chk-item")?.classList.contains("is-checked")
+          };
+        });
+        assert.equal(layout.display, "flex", `${path}: screening card must use independent flex rows`);
+        assert.equal(layout.flexBasis, "100%", `${path}: expanded ${checkbox} assessment must occupy a full row`);
         assert.ok(layout.itemWidth >= layout.gridWidth - 1, `${path}: expanded ${checkbox} assessment must use the full grid width`);
+        assert.ok(layout.siblingTop >= layout.itemBottom - 1, `${path}: clinician-confirmed FH must sit below the expanded item, not stretch beside it`);
+        assert.ok(layout.siblingWidth < layout.gridWidth * 0.6, `${path}: neighbouring FH option must remain half-width`);
         assert.equal(layout.selected, true, `${path}: checked option should receive its selected visual state`);
         await page.locator(checkbox).uncheck();
       }
