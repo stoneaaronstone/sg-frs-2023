@@ -492,9 +492,32 @@ main .seg-btn { height: 100%; }
   .part-a-grid > .bp-card { grid-column: auto; }
   .seg-group, .seg-group.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .seg-group.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  #patientDemographicsCard > .field-header { grid-column: auto; gap: 5px 8px; }
-  #patientDemographicsCard > .field-header > .field-title { flex: 1 1 auto; }
-  #patientDemographicsCard > .field-header > .pt-pill { margin-left: 0; }
+  #patientDemographicsCard > .field-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    grid-column: auto;
+    gap: 5px 8px;
+  }
+  #patientDemographicsCard > .field-header > .field-title {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+  #patientDemographicsCard > .field-header > .pt-pill {
+    grid-column: 2;
+    grid-row: 1;
+    margin-left: 0;
+  }
+  #patientDemographicsCard > .field-header > .demographics-guide {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+    margin: 0;
+    width: max-content;
+    max-width: 100%;
+  }
   section.card > .field-header > .pt-pill, section.card > .field-header > .fh-header-actions { max-width: 48vw; }
   #referenceNotes { width: 100%; max-width: 100%; padding: 10px 12px; }
   .app-footer { width: calc(100% - 24px); max-width: 612px; margin-top: 8px; }
