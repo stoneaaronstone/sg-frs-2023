@@ -1615,7 +1615,7 @@ test("dialysis status is treated as CKD for pathway routing and FH/DM risk asses
   assert.match(renderSource, /else if \(pathway === "CKD"\)/);
   assert.match(renderSource, /const dmRiskStatus = document\.getElementById\("dmRiskAssessment"\)\?\.value \|\| "not-assessed"/);
   assert.match(renderSource, /const dmComplicated = dmRiskStatus === "present" \|\| ckdPathway/);
-  assert.match(renderSource, /const dmRiskUnassessed = dmRiskStatus === "not-assessed" && !ckdPathway/);
+  assert.match(renderSource, /const dmRiskUnassessed = !\["present", "none"\]\.includes\(dmRiskStatus\) && !ckdPathway/);
   assert.match(renderSource, /const hasAdditionalRisk = dmPresent \|\| ckdPresent \|\| fhSmoking === "yes"/);
   assert.match(renderSource, /const recommendationReady = pathwayResolution\.recommendationReady/);
   assert.match(renderSource, /if \(dialysisDependent\) \{[\s\S]*?treatmentPill = "Individualise \(dialysis\)"/);
