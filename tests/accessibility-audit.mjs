@@ -226,6 +226,9 @@ try {
 
   await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
   await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+  // Allow the 150 ms segmented-control theme transition to finish before axe
+  // samples text and background colours elsewhere on the page.
+  await page.waitForTimeout(200);
   await verifyInstallCardContrast(page, "AMOLED dark");
   await scan(page, "AMOLED dark theme install card");
   await installCard.evaluate((card) => {
