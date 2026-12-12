@@ -371,13 +371,13 @@ async function exerciseDmRiskFactorAutoSelection() {
 
     // An assessed-negative result assigns the less intensive DM target.
     await dmRiskAssessment.selectOption("none");
-    await page.waitForFunction(() => /< 2\.6 mmol\\/L/i.test(document.getElementById("rxTarget")?.textContent || ""));
-    assert.match(await page.locator("#rxTarget").innerText(), /< 2\.6 mmol\\/L/i,
+    await page.waitForFunction(() => (document.getElementById("rxTarget")?.textContent || "").includes("< 2.6 mmol/L"));
+    assert.ok((await page.locator("#rxTarget").innerText()).includes("< 2.6 mmol/L"),
       "assessed absence of DM-specific risk factors must use the <2.6 mmol/L target");
 
     // Present modifiers select the intensive target; returning to none preserves manually selected DM.
     await dmRiskAssessment.selectOption("present");
-    await page.waitForFunction(() => /< 1\.8 mmol\\/L/i.test(document.getElementById("rxTarget")?.textContent || ""));
+    await page.waitForFunction(() => (document.getElementById("rxTarget")?.textContent || "").includes("< 1.8 mmol/L"));
     await dmRiskAssessment.selectOption("none");
     await page.waitForFunction(() => document.getElementById("exclDm")?.checked === true);
     assert.match(await page.locator("#rxTarget").innerText(), /< 2\.6 mmol\\/L/i,
