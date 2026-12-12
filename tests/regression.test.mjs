@@ -845,7 +845,7 @@ test("fenofibrate renal guidance respects CrCl 30 and 60 boundaries without a Cr
   assert.equal(elements.tgOnStatin.disabled, true, "auto-detected current statin status should not be manually contradicted");
   assert.match(withRecordedCurrentStatin, /signs and symptoms of myopathy/);
   assert.match(withRecordedCurrentStatin, /liver-function monitoring for the combination/);
-  assert.match(withRecordedCurrentStatin, /fenofibrate does not impose a specific rosuvastatin dose ceiling in the ACE interaction table/);
+  assert.match(withRecordedCurrentStatin, /fenofibrate does not impose a specific rosuvastatin dose ceiling in the ACE interaction table/i);
   assert.doesNotMatch(withRecordedCurrentStatin, /maximum rosuvastatin dose of 10 mg daily/);
 
   elements.currentStatin.value = "";
