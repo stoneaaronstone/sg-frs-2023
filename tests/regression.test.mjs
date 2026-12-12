@@ -1242,6 +1242,22 @@ test("Cockcroft-Gault calculation matches the published equation and SI conversi
     "fractionToNumber", "formatCrclDisplay", "syncAriaInvalid", "syncErrorDescription", "calculateCockcroftGault"
   ], globals);
 
+  // Age may be entered before sex, weight or SCr. Do not report a missing-sex
+  // validation error until all numeric inputs are complete and valid.
+  fields.cgSex.value = "";
+  fields.cgWeight.value = "";
+  fields.cgScr.value = "";
+  assert.equal(functions.calculateCockcroftGault(), null);
+  assert.equal(fields.cgValidationMsg.textContent, "",
+    "entering age alone must not trigger a premature biological-sex error");
+
+  fields.cgWeight.value = "72";
+  fields.cgScr.value = "1";
+  assert.equal(functions.calculateCockcroftGault(), null);
+  assert.match(fields.cgValidationMsg.textContent, /Select biological sex/,
+    "biological sex remains required once age, weight and SCr are complete");
+
+  fields.cgSex.value = "male";
   const maleMgDl = functions.calculateCockcroftGault();
   assert.ok(Math.abs(maleMgDl - 100) < 1e-10);
   assert.equal(context.lastCalculatedCrclBand, "ge60");
