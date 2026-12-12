@@ -5646,17 +5646,11 @@ test("numeric range errors appear while typing and clear when corrected", () => 
   assert.match(applicationScript, /showHistoricalError = !historicalValid/);
 });
 
-test("inactive LDL and CrCl validation rows collapse without reserving mobile whitespace", () => {
-  assert.match(stylesheet, /\.error-text \{[^}]*min-height: 1\.4em[^}]*display: block[^}]*visibility: hidden[^}]*opacity: 0[^}]*transition: opacity 0\.15s ease/s,
-    "other workflows retain their stable validation-message treatment");
-  assert.match(stylesheet, /\.error-text\.show \{ visibility: visible; opacity: 1; \}/);
-  assert.match(stylesheet, /\.ldl-card \.error-text,\s*#crclCard > \.error-text\s*\{[^}]*min-height: 0;[^}]*height: 0;[^}]*overflow: hidden;[^}]*margin-top: 0;/s,
-    "hidden LDL and manual CrCl errors must collapse completely");
-  assert.match(stylesheet, /\.ldl-card \.error-text\.show,\s*#crclCard > \.error-text\.show\s*\{[^}]*height: auto;[^}]*overflow: visible;[^}]*margin-top: 6px;/s,
-    "invalid LDL and CrCl errors must expand naturally when shown");
-  assert.match(stylesheet, /\.ldl-card #previousUntreatedLdlPanel \{ padding-bottom: 0; \}/,
-    "historical LDL panel must not leave a redundant blank strip below MOH GAC verification");
-  assert.match(stylesheet, /\.demographics-card \.error-text \{ min-height: 0; height: 0; overflow: hidden; margin-top: 0; \}/);
-  assert.match(stylesheet, /#patientDemographicsCard \.error-text \{ min-height: 0; height: 0; overflow: hidden; margin-top: 0; \}/);
-  assert.doesNotMatch(stylesheet, /#patientDemographicsCard \.error-text \{\s*position: absolute/);
+test("validation messages do not reserve layout space while inactive", () => {
+  assert.match(stylesheet, /\.error-text \{[^}]*display: none[^}]*\}/);
+  assert.match(stylesheet, /\.error-text\.show \{ display: block; \}/);
+  assert.doesNotMatch(stylesheet, /\.ldl-card \.error-text|#crclCard > \.error-text|#previousUntreatedLdlPanel \{/,
+    "LDL and CrCl validation must use the shared rule, not component-specific overrides");
+  assert.doesNotMatch(stylesheet, /\.demographics-card \.error-text|#patientDemographicsCard \.error-text/,
+    "demographics must use the same shared validation behaviour");
 });
