@@ -3059,6 +3059,12 @@ test("v1.9 LDL-C is entered before FH assessment and SG-FRS, with one shared LDL
   assert.match(html, /id="workflowFhJump" hidden/);
 });
 
+test("FH assessment helper explains automatic severe-LDL and manual clinical-suspicion entry", () => {
+  assert.match(html, /LDL-C &gt;4\.9 mmol\/L automatically opens this assessment/);
+  assert.match(html, /If FH is suspected from family history or clinical findings despite a lower LDL-C, open it manually/);
+  assert.doesNotMatch(html, /Use this when FH is clinically suspected/);
+});
+
 test("FH assessment appears for severe treated or untreated LDL-C, including alongside other pathways", () => {
   assert.match(inlineScript, /const currentUntreatedSevere = ldlTreatmentStatus === "untreated"/);
   assert.match(inlineScript, /const currentSevereLdl = currentLdlValid && currentLdl > 4\.9/);
