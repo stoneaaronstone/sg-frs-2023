@@ -19,6 +19,7 @@ const preview194Manifest = JSON.parse(readFileSync(path.join(root, "preview/v1.9
 const sw = readFileSync(path.join(root, "sw.js"), "utf8");
 const uiThemeAndPwa = readFileSync(path.join(root, "src/ui-theme-and-pwa.js"), "utf8");
 const deployWorkflow = readFileSync(path.join(root, ".github/workflows/deploy.yml"), "utf8");
+const betaPromotionWorkflow = readFileSync(path.join(root, ".github/workflows/enforce-beta-to-main.yml"), "utf8");
 const manifest = JSON.parse(readFileSync(path.join(root, "manifest.json"), "utf8"));
 const readme = readFileSync(path.join(root, "README.md"), "utf8");
 const feedbackForm = readFileSync(path.join(root, ".github/ISSUE_TEMPLATE/clinical_feedback.yml"), "utf8");
@@ -5693,4 +5694,12 @@ test("CSS cascade has one shared inactive-error rule and only documented priorit
   assert.match(html, /<div id="previousUntreatedLdlPanel" class="ldl-historical-fields" hidden>/);
   assert.doesNotMatch(html, /id="previousUntreatedLdlPanel" class="fh-panel"/,
     "historical LDL must not inherit the generic FH panel padding and border");
+});
+
+test("main promotion policy requires the repository's own beta branch", () => {
+  assert.match(betaPromotionWorkflow, /pull_request:\s*\n\s+branches:\s*\[main\]/);
+  assert.match(betaPromotionWorkflow, /HEAD_REF: \$\{\{ github\.head_ref \}\}/);
+  assert.match(betaPromotionWorkflow, /HEAD_REPO: \$\{\{ github\.event\.pull_request\.head\.repo\.full_name \}\}/);
+  assert.match(betaPromotionWorkflow, /BASE_REPO: \$\{\{ github\.repository \}\}/);
+  assert.match(betaPromotionWorkflow, /HEAD_REPO.*BASE_REPO/s);
 });
