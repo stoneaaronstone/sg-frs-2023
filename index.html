@@ -275,9 +275,18 @@
             </select>
           </div>
           <div>
-            <label class="mini-lbl" for="fhGenetic">FH genetic testing result</label>
+            <div class="fh-genetic-label-row">
+              <label class="mini-lbl" for="fhGenetic">FH genetic testing result</label>
+              <details class="section-guide fh-genetic-guide">
+                <summary>ⓘ Guidance</summary>
+                <div class="section-guide-panel">
+                  <div class="section-guide-item">
+                    <div class="field-note">“Not assessed” contributes 0 points but is not a negative test. Select “Tested: no variant” only when a genetic report documents a negative result. A negative panel does not exclude clinical FH; clinical diagnosis remains based on the overall assessment.</div>
+                  </div>
+                </div>
+              </details>
+            </div>
             <select id="fhGenetic"><option value="" selected>Not assessed / no genetic report</option><option value="0">Tested: no pathogenic / likely pathogenic variant (0 points)</option><option value="8">Pathogenic / likely pathogenic variant in LDLR, APOB or PCSK9 (+8 points)</option></select>
-            <div class="field-note">“Not assessed” contributes 0 points but is not a negative test. Select “Tested: no variant” only when a genetic report documents a negative result. A negative panel does not exclude clinical FH.</div>
           </div>
         </div>
         
