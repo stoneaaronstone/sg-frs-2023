@@ -5555,12 +5555,12 @@ test("dynamic clinical outputs and validation/disclosure controls retain accessi
 
 
 test("clinical UI refinement preserves touch targets, responsive workflow navigation and severity styling", () => {
-  assert.match(stylesheet, /\.part-a-grid\[hidden\],\s*#partABanner\[hidden\],\s*#partAGrid\[hidden\]\s*\{[^}]*display:\s*none !important/s);
-  // The hidden-state override must exist, but later independent CSS overrides may follow it.
+  assert.match(stylesheet, /\[hidden\]\s*\{\s*display:\s*none !important;/);
+  // A single global [hidden] rule owns hidden-state rendering.
   assert.doesNotMatch(stylesheet, /\.workflow-nav \{\\n/);
   assert.match(stylesheet, /#patientDemographicsCard\s*\{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)[^}]*align-items:\s*stretch/s);
   assert.match(stylesheet, /#patientDemographicsCard > div:not\(\.field-header\)\s*\{[^}]*justify-content:\s*flex-start/s);
-  assert.match(stylesheet, /#patientDemographicsCard \.mini-lbl\s*\{[^}]*background:\s*transparent !important/s);
+  assert.match(stylesheet, /#patientDemographicsCard \.mini-lbl\s*\{[^}]*background:\s*transparent;/);
 
   assert.match(stylesheet, /--accent:\s*#0f766e/);
   assert.match(stylesheet, /--accent:\s*#68cbbb/);
@@ -5568,10 +5568,10 @@ test("clinical UI refinement preserves touch targets, responsive workflow naviga
   assert.match(stylesheet, /--borderline:\s*#d6a34a/);
   assert.match(stylesheet, /--intermediate:\s*#e28a4b/);
   assert.match(stylesheet, /--high:\s*#ef6464/);
-  assert.match(stylesheet, /html\[data-theme="dark"\] \.seg-group \.seg-btn,\s*html\[data-theme="dark"\] \.seg-btn\s*\{[^}]*background:\s*#111515 !important/s);
+  assert.match(stylesheet, /html\[data-theme="dark"\] \.seg-group \.seg-btn,\s*html\[data-theme="dark"\] \.seg-btn\s*\{[^}]*background:\s*#111515;/);
   assert.match(stylesheet, /\.seg-btn:disabled\s*\{[^}]*opacity:\s*1/s);
-  assert.match(stylesheet, /\.workflow-nav\s*\{[^}]*display:\s*flex !important/);
-  assert.match(stylesheet, /\.workflow-nav a\s*\{[^}]*flex:\s*0 0 auto !important;[^}]*min-height:\s*29px !important/s);
+  assert.match(stylesheet, /\.workflow-nav\s*\{[^}]*display:\s*flex;/);
+  assert.match(stylesheet, /\.workflow-nav a\s*\{[^}]*flex:\s*0 0 auto;[^}]*min-height:\s*29px/s);
   assert.match(stylesheet, /\.seg-btn\s*\{[^}]*min-height:\s*42px/);
   assert.match(stylesheet, /\.chk-item\s*\{[^}]*min-height:\s*46px/);
   assert.match(stylesheet, /font-variant-numeric:\s*tabular-nums/);
@@ -5666,7 +5666,7 @@ test("CSS cascade has one shared inactive-error rule and only documented priorit
     "LDL, CrCl and demographics must not need component-specific error spacing overrides");
   assert.doesNotMatch(stylesheet, /(?:workflow-nav a|clinical-workflow-panel|clinical-recommendation-details|crcl-context-summary|fh-body|workflow-pending-state|feedback-form-wrap)\[hidden\]\s*\{\s*display:\s*none !important/,
     "the global hidden contract must own hidden-state rendering");
-  assert.equal((stylesheet.match(/html\[data-theme="dark"\] \.seg-group \.seg-btn(?:\.active)?\s*\{/g) || []).length, 2,
+  assert.equal((stylesheet.match(/html\[data-theme="dark"\] \.seg-group \.seg-btn(?:\.active)?, html\[data-theme="dark"\] \.seg-btn(?:\.active)?\s*\{/g) || []).length, 2,
     "dark segmented-control styling must have one base rule and one active-state rule");
   assert.match(stylesheet, /\.tg-section-heading \.section-guide\s*\{[^}]*width:\s*100%[^}]*\}/);
   assert.match(stylesheet, /section\.card > \.field-header > \.section-guide\s*\{[^}]*width:\s*max-content[^}]*\}/);
