@@ -1,5 +1,7 @@
 # Preliminary clinical hazard analysis
 
+**Last reviewed:** 12 December 2026  
+
 **Application release baseline:** v2.0.0 (published 9 December 2026; tag `v2.0.0`)
 
 **Governance status:** maintainer-authored preliminary hazard analysis; no independent clinical safety sign-off or formal risk acceptance is claimed.
@@ -31,6 +33,7 @@ The application provides selected SG-FRS-2023 and lipid-management calculations/
 | Accessibility barrier | User misses warning or cannot complete workflow | Labels, validation associations, live regions and automated scans | Manual keyboard, screen-reader and reflow testing |
 | Incomplete copied clinical summary | FH target modifiers or selected interaction review may be omitted from handover text | Summary now includes FH additional-risk determinants, selected statins / concomitant medicines and ACE Table 3 review output (PR #194) | End-to-end pathway/state matrix and clinician review of summary completeness |
 | Abuse of public feedback endpoint | Automated submissions may create issue spam or consume function / GitHub API resources | Origin allowlist, honeypot, field validation, 32 KB streaming request cap and server-side GitHub token | Configure Cloudflare rate limiting; review abuse monitoring and secret rotation process |
+| FH target pending despite a confirmed additional CV risk factor when age input is invalid | Delayed or unclear LDL-C target selection | PR #225 reorders FH target resolution so a positive additional risk factor independently selects <1.8 mmol/L while preserving invalid-age validation | PR #225 CI and browser checks pending; verify exact merged beta SHA and independently review FH target logic |
 
 ## Recent corrective controls
 
@@ -43,6 +46,7 @@ The application provides selected SG-FRS-2023 and lipid-management calculations/
 - **Copied summary traceability:** FH target modifiers and the selected ACE Table 3 interaction review are included in the copied clinical summary.
 - **Baseline statin safety reminder:** explicit hepatic contraindication and baseline CK >5× ULN investigation reminders are displayed; this is not a structured safety checklist.
 - **Feedback endpoint:** JSON content type and a streaming 32 KB request cap are enforced; rate limiting remains an operational control.
+- **FH target edge case:** a targeted audit identified that an invalid age input could suppress the <1.8 mmol/L FH target despite a confirmed additional risk factor. PR #225 corrects the decision order and adds boundary tests; it remains unmerged pending CI.
 
 These controls address identified software and content failure modes; they do not demonstrate that all clinical hazards have been identified or that residual risk is acceptable.
 
