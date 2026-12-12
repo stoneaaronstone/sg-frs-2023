@@ -2,7 +2,7 @@
 
 ## Unreleased — candidate v2.0.1 (not published)
 
-Pre-release audit fixes were developed through PR #194 and integrated into `beta`. PR #204 is the current beta-to-main promotion PR; PR #194 is not the release promotion PR. This section is not a release record; v2.0.1 remains unpublished until PR #204 is approved, merged to main, tagged and published.
+Pre-release audit fixes were developed through PR #194 and integrated into `beta`; PRs #218 and #220–#224 are also integrated. PR #204 is the beta-to-main promotion PR; PR #225 is a separate open audit follow-up and is not yet integrated into beta. This section is not a release record; v2.0.1 remains unpublished until the audit follow-up is resolved, PR #204 is reviewed and explicitly approved, and the candidate is merged to main, tagged and published.
 
 ### Clinical workflow and documentation
 
