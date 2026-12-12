@@ -181,9 +181,14 @@
     <div class="exclusion-alert" id="exclusionAlert"></div>
     <div class="exclusion-alert" id="fhReviewAlert" role="status"></div>
     <div class="fh-grid" style="margin-top:10px;">
-      <label class="chk-item"><input type="checkbox" id="dmAdditionalRisk" /><span>DM-specific risk factors present</span></label>
+      <label class="field-title" for="dmRiskAssessment">DM-specific risk-factor assessment</label>
+      <select id="dmRiskAssessment" aria-describedby="dmRiskAssessmentHelp">
+        <option value="not-assessed" selected>Not assessed</option>
+        <option value="present">Present</option>
+        <option value="none">Assessed — none identified</option>
+      </select>
     </div>
-    <p class="helper-note">DM-specific risk factors include CKD, multiple microvascular complications, diabetes duration of at least 10 years, or persistently above-target glycaemia.</p>
+    <p class="helper-note" id="dmRiskAssessmentHelp">Assess CKD, multiple microvascular complications, diabetes duration ≥10 years, and persistently above-target glycaemia despite optimal treatment. Until assessed, the DM pathway retains at least moderate-intensity statin guidance but does not assign a lower LDL-C target.</p>
 
 
   </section>
