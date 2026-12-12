@@ -14,6 +14,7 @@ This candidate consolidates the pre-release clinical disclosure, medication-safe
 
 - **FH genetic-result provenance:** distinguish not assessed, tested negative and pathogenic/likely pathogenic variant. An unassessed result is no longer represented as a negative genetic test.
 - **DLCN LDL input state:** use the historical untreated baseline only when the current LDL-C is marked treated; when marked untreated, use the current LDL-C rather than a hidden historical value. GAC historical-result eligibility remains separate.
+- **Age validation accessibility:** an incomplete Cockcroft–Gault form no longer clears the demographics age field's independently managed `aria-invalid` state.
 - **Rosuvastatin 40 mg:** show ACE Supplement 1's specialist-supervision and regular renal-function-monitoring reminder for proposed and current 40 mg/day regimens, including the dialysis pathway. This is a caution, not dose authorisation.
 - **Clinical summary:** include the FH additional-risk assessment relevant to the FH LDL-C target, selected concomitant medicines and the status/result of the selected ACE Table 3 interaction review.
 - **Older-adult and pre-statin safety reminders:** surface age >75 individualisation, hepatic contraindication context and baseline CK >5× ULN investigation reminder in the shared treatment recommendation. These are reminders, not hard-stop rules or structured assessments.
