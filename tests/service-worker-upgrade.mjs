@@ -6,52 +6,69 @@ const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ serviceWorkers: "allow" });
 const page = await context.newPage();
 const pageErrors = [];
-let pageLoads = 0;
 page.on("pageerror", error => pageErrors.push(error.message));
-page.on("load", () => { pageLoads += 1; });
 
 try {
-  // Install a real, root-scoped v116 fixture from a test-only route generated
-  // by tests/test-http-server.py. The worker script is not a deployable file.
+  // The test server initially serves a synthetic v121 worker at the exact
+  // production URL (/sw.js). This keeps the script URL unchanged during update.
   await page.goto(`${BASE}/favicon.svg`, { waitUntil: "load" });
   await page.evaluate(async () => {
-    await navigator.serviceWorker.register("./legacy-sw-v116.js", {
+    await navigator.serviceWorker.register("./sw.js", {
       scope: "./",
       updateViaCache: "none"
     });
     await navigator.serviceWorker.ready;
   });
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+
+  const legacyScriptUrl = await page.evaluate(
+    () => navigator.serviceWorker.controller.scriptURL
+  );
+  assert.equal(legacyScriptUrl, `${BASE}/sw.js`,
+    "the active v121 fixture must use the production service-worker URL");
+
   await page.evaluate(async () => {
-    // Seed the currently deployed beta cache as well as the older legacy cache.
-    await caches.open("sg-frs-2023-v121");
+    // Seed the older v116 namespace as well as the active v121 worker cache.
+    await caches.open("sg-frs-2023-v116");
   });
   const seededCaches = await page.evaluate(() => caches.keys());
-  assert.ok(seededCaches.includes("sg-frs-2023-v116"), "fixture must establish the prior v116 cache");
-  assert.ok(seededCaches.includes("sg-frs-2023-v121"), "fixture must establish the currently deployed v121 cache");
+  assert.ok(seededCaches.includes("sg-frs-2023-v116"),
+    "fixture must establish the older v116 cache");
+  assert.ok(seededCaches.includes("sg-frs-2023-v121"),
+    "fixture must establish the active v121 worker cache");
 
-  // Loading the real app registers ./sw.js at the same root scope. That
-  // registration update replaces the v116 fixture with the production worker.
-  const initialLoads = pageLoads;
-  await page.goto(`${BASE}/index.html`, { waitUntil: "load" });
+  // Switch the same /sw.js URL to the real v122 worker. The app's normal
+  // registration on the next page load must discover and activate this update.
+  const switchResponse = await page.evaluate(async () => {
+    const response = await fetch("/__test__/switch-to-current-worker", {
+      method: "POST"
+    });
+    return response.status;
+  });
+  assert.equal(switchResponse, 204, "test server must switch /sw.js to the current worker");
+
+  await page.goto(`${BASE}/index.html`, { waitUntil: "domcontentloaded" });
+
   await page.waitForFunction(async () => {
     const keys = await caches.keys();
+    const navigation = performance.getEntriesByType("navigation")[0];
     return Boolean(navigator.serviceWorker.controller) &&
       keys.includes("sg-frs-2023-v122") &&
       !keys.includes("sg-frs-2023-v116") &&
-      !keys.includes("sg-frs-2023-v121");
-  }, { timeout: 45000 });
+      !keys.includes("sg-frs-2023-v121") &&
+      navigation?.type === "reload" &&
+      document.querySelector(".version-pill")?.textContent.trim() === "v2.0.1";
+  }, { timeout: 60000 });
 
-  // controllerchange in the app reloads an already-controlled page.
-  await page.waitForFunction(
-    () => document.querySelector(".version-pill")?.textContent.trim() === "v2.0.1",
-    { timeout: 30000 }
+  const activeScriptUrl = await page.evaluate(
+    () => navigator.serviceWorker.controller.scriptURL
   );
-  await page.waitForTimeout(500);
-  assert.ok(pageLoads > initialLoads,
-    "an existing client should automatically reload after the new worker takes control");
-  assert.deepEqual(pageErrors, [], "the upgrade/reload must not produce uncaught page errors");
-  console.log("PASS: existing v116-controlled client upgraded to v122; v116/v121 caches retired and page reloaded automatically.");
+  assert.equal(activeScriptUrl, legacyScriptUrl,
+    "the production update must retain the same /sw.js script URL");
+  assert.deepEqual(pageErrors, [],
+    "the same-URL worker update and automatic reload must not produce uncaught page errors");
+
+  console.log("PASS: existing v121-controlled client updated at the same /sw.js URL to v122; v116/v121 caches retired and the page reloaded automatically.");
 } finally {
   await context.close();
   await browser.close();
