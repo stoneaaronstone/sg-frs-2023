@@ -1,6 +1,6 @@
 # Regression test-suite audit — issue #218
 
-**Audit baseline:** `beta` at `5062635f3fa6e6e157b75d6f864639fbbae414a1` (PR #223 merge commit)  
+**Audit baseline:** `beta` at `e7db1a116823ca6b49e6928b07e15d3cf9d6a734` (PR #224 merge commit)  
 **Audit date:** 12 December 2026  
 **Scope:** test design, obsolete assertions, test-layer classification, high-risk browser coverage and CI evidence  
 **Clinical scope:** no clinical thresholds, calculations or decision logic are changed by this audit.
@@ -11,9 +11,9 @@ The current suite is broad and the baseline CI is green, but the main regression
 
 At the audit baseline:
 
-- `tests/regression.test.mjs`: 5,684 lines and 298 named tests.
-- That file contains 971 `assert.match` and 157 `assert.doesNotMatch` calls (1,128 regex/source-pattern assertions). These are not runtime interaction tests.
-- The complete Node workflow passed **363/363 tests**, with zero failures, skips or todos.
+- `tests/regression.test.mjs`: 5,679 lines and 297 named tests.
+- That file contains 967 `assert.match` and 157 `assert.doesNotMatch` calls (1,124 regex/source-pattern assertions). These are not runtime interaction tests.
+- The complete Node workflow passed **362/362 tests** on the current beta head, with zero failures, skips or todos.
 - The Chromium workflow passed the responsive header suite, mobile layout suite, browser smoke suite, existing-client service-worker upgrade test and axe-core accessibility scan.
 - The browser smoke suite covers representative initial, validation, FH/DLCN, DM, ASCVD/CKD/dialysis, Box A enhancer, TG/CrCl, rosuvastatin/CrCl and guidance-disclosure workflows.
 - The audit found no remaining assertions for the two obsolete requirements called out in issue #218: deferred age validation expressed as `invalid && force`, or a reserved `min-height: 2.2em` validation row. The current validation contract correctly expects inactive errors to occupy zero layout height.
@@ -49,7 +49,7 @@ The large regression file contains deliberate implementation guards. Retain sour
 
 Do not use a source-pattern assertion as the sole evidence for a user-visible requirement. Where practical, pair it with a unit/state test or browser assertion of the resulting state. Avoid asserting incidental variable names, exact handler syntax or formatting unless that detail itself is the architectural contract.
 
-The audit did not mechanically delete source assertions merely to reduce their count. Such mass deletion would weaken wiring and regression protection without demonstrating better behavioural coverage. It did identify one exact duplicate test in `tests/regression.test.mjs`: the test titled `workflow jump navigation accounts for the live sticky-header height` appeared twice with identical assertions. The duplicate copy was removed; the remaining test still protects the same contract. After this removal, the regression file contains 297 tests and 1,124 regex/source-pattern assertions (967 `assert.match`, 157 `assert.doesNotMatch`). A cross-file title scan found no remaining duplicate test titles across the 13 Node test files. The next refactoring opportunity is to move pure state and decision logic behind explicit module APIs, then replace source-pattern checks with direct API tests incrementally.
+The audit did not mechanically delete source assertions merely to reduce their count. Such mass deletion would weaken wiring and regression protection without demonstrating better behavioural coverage. At the PR #223 baseline, the test titled `workflow jump navigation accounts for the live sticky-header height` appeared twice with identical assertions. Both copies were removed in PR #224 after confirming that the asserted `syncStickyHeaderOffset`/`ResizeObserver` implementation was already absent from the application source; the current stylesheet retains the `scroll-padding-top: var(--sticky-header-offset, 220px)` fallback. The current suite therefore does not claim a dynamic sticky-header offset contract. This is a known responsive-navigation limitation if the header height changes beyond the fallback. The current regression file contains 297 tests and 1,124 regex/source-pattern assertions (967 `assert.match`, 157 `assert.doesNotMatch`). A cross-file title scan found no remaining duplicate test titles across the 13 Node test files. The next refactoring opportunity is to move pure state and decision logic behind explicit module APIs, then replace source-pattern checks with direct API tests incrementally.
 
 ## 4. Obsolete and contradictory assertions
 
@@ -100,9 +100,12 @@ These are known limitations, not reasons to misrepresent the passing automated s
 
 ## 7. Baseline CI evidence
 
-At audit baseline `5062635f3fa6e6e157b75d6f864639fbbae414a1`:
+At current beta head `e7db1a116823ca6b49e6928b07e15d3cf9d6a734`:
 
-- GitHub Actions run `48912904959`: Node.js regression suite **363/363 passed**.
-- The Chromium browser job completed successfully, including header-layout, mobile-layout, browser smoke, service-worker upgrade and WCAG 2.2 axe-core steps.
+- GitHub Actions run `48917828538`: Node.js regression suite **362/362 passed**.
+- The Chromium browser job completed successfully, including header-layout, mobile-layout, browser smoke, v116-to-v121 service-worker upgrade and WCAG 2.2 axe-core steps.
+- CodeQL and the beta-source policy also passed on this beta head.
 
-The implementation PR must run the complete workflow again on its final head. The later beta-to-main PR #204 must then run against the newly merged beta commit; this audit's baseline run is not a substitute for that promotion-PR run.
+PR #225 adds one regression test and updates the PWA namespace to v122. Its final head `eaee42dcb456afaf31bd890f9d2abefbe58144e3` passed **363/363 Node tests** and Chromium smoke, including the v116/v121-to-v122 cache upgrade, mobile/responsive and axe checks (run `48919836298`); Cloudflare preview deployment passed. CodeQL was not present in PR #225's check-run set and must be confirmed on the final beta promotion head.
+
+The later beta-to-main PR #204 must run against the final merged beta commit; neither this baseline run nor PR #225's feature-branch run substitutes for that promotion-PR run.
