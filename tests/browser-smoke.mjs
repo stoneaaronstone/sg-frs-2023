@@ -720,7 +720,104 @@ async function exerciseSectionGuideDismissal() {
   }
 }
 
+async function exerciseResetAndReentry() {
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+
+  try {
+    await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "load" });
+    await page.waitForFunction(() => document.getElementById("riskOutput")?.textContent.trim() === "Incomplete");
+
+    // Build several independent disclosure states before resetting.
+    await page.locator("#sharedCurrentAge").fill("52");
+    await page.locator("#ldlInput").fill("3.0");
+    await page.locator('#ldlTreatmentStatusGroup [data-val="treated"]').click();
+    await page.locator("#previousUntreatedLdlPanel").waitFor({ state: "visible" });
+    await page.locator("#fhUntreatedLdl").fill("5.5");
+    await page.locator("#fhHistoricalGacVerified").check();
+    await page.locator("#dmRiskAssessment").selectOption("present");
+    await page.locator("#tgInput").fill("5.2");
+    await page.locator("#tgSecondaryReviewed").check();
+    await page.locator("#tgStartFibrate").check();
+    await page.locator("#crclCard").waitFor({ state: "visible" });
+    await page.locator("#crclInput").fill("45");
+
+    assert.equal(await page.locator("#previousUntreatedLdlPanel").isVisible(), true,
+      "pre-reset treated LDL workflow should expose historical untreated LDL");
+    assert.equal(await page.locator("#fhHistoricalGacVerified").isChecked(), true,
+      "pre-reset historical GAC verification should be recorded");
+    assert.equal(await page.locator("#exclDm").isChecked(), true,
+      "pre-reset present DM modifiers should select the DM pathway");
+    assert.equal(await page.locator("#crclCard").isVisible(), true,
+      "pre-reset fibrate selection should expose the contextual CrCl card");
+
+    // Create active validation states so reset must clear both messages and ARIA.
+    await page.locator("#sharedCurrentAge").fill("4");
+    await page.locator("#ldlInput").fill("0.1");
+    assert.equal(await page.locator("#sharedAgeError").evaluate((el) => el.classList.contains("show")), true);
+    assert.equal(await page.locator("#ldlError").evaluate((el) => el.classList.contains("show")), true);
+    assert.equal(await page.locator("#sharedCurrentAge").getAttribute("aria-invalid"), "true");
+    assert.equal(await page.locator("#ldlInput").getAttribute("aria-invalid"), "true");
+
+    await page.locator("#resetBtn").click();
+    await page.waitForFunction(() =>
+      document.getElementById("riskOutput")?.textContent.trim() === "Incomplete" &&
+      document.getElementById("previousUntreatedLdlPanel")?.hidden === true &&
+      document.getElementById("crclCard")?.hidden === true
+    );
+
+    for (const id of ["sharedCurrentAge", "ldlInput", "fhUntreatedLdl", "crclInput", "tgInput"]) {
+      assert.equal(await page.locator("#" + id).inputValue(), "", id + " must be cleared by reset");
+      assert.equal(await page.locator("#" + id).getAttribute("aria-invalid"), null,
+        id + " must not retain stale aria-invalid after reset");
+    }
+    assert.equal(await page.locator("#fhAssessmentStatus").inputValue(), "pending");
+    assert.equal(await page.locator("#fhHistoricalGacVerified").isChecked(), false);
+    assert.equal(await page.locator("#dmRiskAssessment").inputValue(), "not-assessed");
+    assert.equal(await page.locator("#exclDm").isChecked(), false);
+    assert.equal(await page.locator("#tgStartFibrate").isChecked(), false);
+    assert.equal(await page.locator("#previousUntreatedLdlPanel").isVisible(), false);
+    assert.equal(await page.locator("#crclCard").isVisible(), false);
+
+    for (const id of ["sharedAgeError", "ldlError", "fhUntreatedLdlError", "crclError"]) {
+      assert.equal(await page.locator("#" + id).evaluate((el) => el.classList.contains("show")), false,
+        id + " must be inactive after reset");
+      assert.equal(await page.locator("#" + id).evaluate((el) => el.getBoundingClientRect().height), 0,
+        id + " must not leave a blank validation row after reset");
+    }
+
+    // Re-enter a valid case to prove reset leaves no stale pathway or disclosure state.
+    await page.locator('#sexGroup [data-val="male"]').click();
+    await page.locator('#ethnicityGroup [data-val="Chinese"]').click();
+    await page.locator("#sharedCurrentAge").fill("52");
+    await page.locator("#tcSelect").selectOption("4");
+    await page.locator("#hdlSelect").selectOption("3");
+    await page.locator('#smokeGroup [data-val="non-smoker"]').click();
+    await page.locator("#sbpSelect").selectOption("0");
+    await page.locator('#bpTxGroup [data-val="untreated"]').click();
+    await page.locator("#ldlInput").fill("3.0");
+    await page.locator('#ldlTreatmentStatusGroup [data-val="untreated"]').click();
+    await page.waitForFunction(() =>
+      document.getElementById("riskOutput")?.textContent.trim() === "5%" &&
+      document.getElementById("rxPathwayLabel")?.textContent.includes("SG-FRS")
+    );
+    assert.equal(await page.locator("#previousUntreatedLdlPanel").isVisible(), false,
+      "re-entered untreated LDL must not inherit the previous historical-LDL disclosure");
+    assert.equal(await page.locator("#fhHistoricalGacVerified").isChecked(), false,
+      "re-entry must not inherit historical GAC verification");
+    assert.equal(await page.locator("#fhAssessmentStatus").inputValue(), "pending",
+      "re-entry must not inherit the previous FH assessment outcome");
+    assert.equal(await page.locator("#calculationErrorBanner").count(), 0,
+      "reset and re-entry must not trigger a calculation-error banner");
+    assert.deepEqual(pageErrors, [], "reset and re-entry must not throw uncaught JavaScript errors");
+  } finally {
+    await page.close();
+  }
+}
+
 try {
+  await exerciseResetAndReentry();
   await exerciseSectionGuideDismissal();
   await exercisePage("/index.html", false);
   await exercisePage("/preview/v1.9.4/index.html", true);
