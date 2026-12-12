@@ -53,7 +53,7 @@ try {
     const keys = await caches.keys();
     const navigation = performance.getEntriesByType("navigation")[0];
     return Boolean(navigator.serviceWorker.controller) &&
-      keys.includes("sg-frs-2023-v122") &&
+      keys.includes("sg-frs-2023-v123") &&
       !keys.includes("sg-frs-2023-v116") &&
       !keys.includes("sg-frs-2023-v121") &&
       navigation?.type === "reload" &&
