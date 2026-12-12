@@ -129,7 +129,7 @@
 
       const dmRiskStatus = document.getElementById("dmRiskAssessment")?.value || "not-assessed";
       const dmComplicated = dmRiskStatus === "present" || ckdPathway;
-      const dmRiskUnassessed = dmRiskStatus === "not-assessed" && !ckdPathway;
+      const dmRiskUnassessed = !["present", "none"].includes(dmRiskStatus) && !ckdPathway;
       if (dmRiskUnassessed) {
         targetMmol = null;
         targetLabel = "DM target pending: assess DM-specific risk factors before assigning an LDL-C target";
