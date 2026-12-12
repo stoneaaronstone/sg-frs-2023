@@ -38,6 +38,8 @@ try {
     "fixture must establish the older v116 cache");
   assert.ok(seededCaches.includes("sg-frs-2023-v121"),
     "fixture must establish the active v121 worker cache");
+  assert.ok(seededCaches.includes("sg-frs-2023-v122"),
+    "fixture must establish the previous production v122 cache");
 
   // Switch the same /sw.js URL to the real v123 worker. The app's normal
   // registration on the next page load must discover and activate this update.
