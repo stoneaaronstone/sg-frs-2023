@@ -324,6 +324,7 @@ section.card > .field-header > .section-guide, .tg-section-heading > div:first-c
 section.card > .field-header > .section-guide { position: static; display: block; width: max-content; max-width: 100%; min-width: 0; }
 .tg-section-heading .section-guide { position: static; display: block; width: 100%; max-width: none; min-width: 0; }
 section.card > .field-header > .section-guide[open] { z-index: 150; grid-column: 1; grid-row: 2; justify-self: start; align-self: start; width: max-content; max-width: 100%; margin: 0; }
+#patientDemographicsCard > .field-header > .demographics-guide[open] { grid-column: 1; grid-row: 2; justify-self: start; align-self: start; margin: 0; width: max-content; max-width: 100%; }
 .tg-section-heading .section-guide[open] { z-index: 150; margin: 0; }
 section.card > .field-header > .section-guide > summary, .tg-section-heading .section-guide > summary { align-items: center; border: 1px solid rgba(120,155,146,.28); background: rgba(110,150,140,.07); color: var(--muted, #91a39e); font-weight: 600; line-height: 1.1; cursor: pointer; white-space: nowrap; min-height: 22px; padding: 3px 8px; font-size: .68rem; border-radius: 7px; display: inline-flex; width: max-content; justify-content: flex-start; }
 section.card > .field-header > .section-guide[open] > summary, .tg-section-heading .section-guide[open] > summary { border-bottom: 0; margin: 0; }
