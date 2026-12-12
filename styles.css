@@ -112,6 +112,8 @@ select, input[type="number"] { width: 100%; padding: 0 12px; font-weight: 600; }
 .fh-header-actions { flex-wrap: wrap; min-width: 0; }
 .fh-toggle-btn:hover { background: #f1f5f9; }
 .fh-panel { margin-top: 10px; padding: 12px; border: 1px solid #cbd5e1; }
+.ldl-historical-fields { margin-top: 8px; }
+.ldl-historical-fields .chk-item { margin-top: 8px; }
 .fh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
 .secondary-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px; }
 .secondary-checks label { font-size: 0.78rem; line-height: 1.35; gap: 7px; }
