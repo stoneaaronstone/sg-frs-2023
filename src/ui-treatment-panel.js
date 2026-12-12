@@ -766,7 +766,7 @@
       fhExpanded,
       fhSelected: state.excl.fh,
       currentTherapyDuration,
-      historicalLdlExpanded: document.getElementById("previousUntreatedLdlPanel")?.dataset.userExpanded === "true"
+      historicalLdlExpanded: document.getElementById("previousUntreatedLdlPanel")?.dataset?.userExpanded === "true"
     });
     document.getElementById("ldlTreatmentStatus").hidden = view.treatmentStatusCardHidden;
     const previousLdlPanel = document.getElementById("previousUntreatedLdlPanel");
