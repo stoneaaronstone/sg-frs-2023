@@ -819,8 +819,12 @@ test("fenofibrate renal guidance respects CrCl 30 and 60 boundaries without a Cr
   assert.match(noCrCl, /report unexplained muscle pain/);
   assert.match(noCrCl, /do not interpret this as a requirement for routine serial CK testing/);
   assert.match(evaluate(29.999), /Fenofibrate contraindicated/);
-  assert.match(evaluate(30), /100 mg standard capsule/);
-  assert.match(evaluate(59.999), /100 mg standard capsule/);
+  const moderateRenal = evaluate(30);
+  assert.match(moderateRenal, /ACE Supplement 1 advises starting with a 100 mg standard capsule if available/);
+  assert.match(moderateRenal, /EP-Feno 145 mg and Lipanthyl Penta 145 mg/);
+  assert.match(moderateRenal, /100 mg standard or 67 mg micronised capsule/);
+  assert.doesNotMatch(moderateRenal, /If a low-dose formulation is not available, fenofibrate is not recommended\./);
+  assert.match(evaluate(59.999), /EP-Feno 145 mg and Lipanthyl Penta 145 mg/);
   const normalRenal = evaluate(60);
   assert.match(normalRenal, /CrCl ≥60 mL\/min/);
   assert.match(normalRenal, /Fenofibrate 100 mg capsule/);
