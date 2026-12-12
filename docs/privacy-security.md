@@ -37,6 +37,6 @@ Use the repository's [security policy](../SECURITY.md) and private vulnerability
 
 ## Limitations
 
-Feedback submitted through the no-login form is intentionally public as a GitHub issue. Users must submit synthetic examples only and must not include patient identifiers, medical records, credentials or confidential institutional details. The endpoint's CORS and body-size controls do not prevent automated abuse; a Cloudflare rate-limiting rule is still required.
+Feedback submitted through the no-login form is intentionally public as a GitHub issue. Users must submit synthetic examples only and must not include patient identifiers, medical records, credentials or confidential institutional details. The rate limiter reduces repeated issue creation from one IP but is not comprehensive DDoS protection, CAPTCHA, identity verification or abuse monitoring. Users sharing a public IP may share the same allowance. The limiter is enforced only when the Durable Object binding is configured; if the binding or Cloudflare client-IP header is unavailable, the function fails closed with HTTP 503 rather than creating an unthrottled issue.
  
 This document is a data-flow and security-boundary description, not a penetration-test report or formal security certification. No claim is made that the application, hosting platform, browser or user device is free of vulnerabilities. Security review does not establish clinical validity or regulatory approval.
