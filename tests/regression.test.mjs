@@ -3327,6 +3327,12 @@ test("historical LDL-C field displays inline validation only for a non-empty inv
   fields.fhUntreatedLdl.value = "";
   functions.updateDLCNDisplay();
   assert.equal(errorClasses.has("show"), false);
+
+  fields.fhUntreatedLdl.value = "20.1";
+  functions.context.ldlTreatmentStatus = "untreated";
+  functions.updateDLCNDisplay();
+  assert.equal(errorClasses.has("show"), false,
+    "a hidden historical field must not keep an inline validation error active");
 });
 
 test("one historical untreated LDL-C input feeds both GAC eligibility and DLCN", () => {
