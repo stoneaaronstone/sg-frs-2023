@@ -629,8 +629,8 @@ main .seg-btn { height: 100%; }
   main { display: flex; width: auto; max-width: 580px; }
   body { background: #fff; padding-bottom: 0; }
   .card { break-inside: avoid; }
-  .btn-sm { box-shadow: none !important; }
-  html[data-theme="dark"] body, html[data-theme="dark"] .card { background: #fff !important; color: #111827 !important; }
+
+  html[data-theme="dark"] body, html[data-theme="dark"] .card { background: #fff; color: #111827; }
 }
 
 /* In-app public feedback dialog */
