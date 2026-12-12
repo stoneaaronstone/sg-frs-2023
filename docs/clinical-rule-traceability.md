@@ -4,9 +4,9 @@
 
 **Document version:** 2.0.1  
 **Document owner:** Project maintainer  
-**Audit date:** 11 December 2026  
+**Audit date:** 12 December 2026  
 **Published release:** v2.0.0 (9 December 2026; tag `v2.0.0`)  
-**Audit status:** Partial re-audit of the v2.0.1 candidate at beta head `2aeb0f256f29833046138cbac164b268b616646f`. The SG-FRS exact-age mapping, synchronisation behaviour, male/female point allocations, ethnicity-specific risk tables, inclusive female TC boundary and copied-summary data path were rechecked against current source and regression tests. The DLCN LDL-C ≥8.5 mmol/L boundary was resolved against AMS CPG Management of Lipids 2023 Table 22. The remaining traceability rows are carried forward from the historical audit baseline and have not yet all been reverified line-by-line against this beta head. This document is not independent clinician/pharmacist sign-off or clinical validation.
+**Audit status:** Partial re-audit of the v2.0.1 candidate at beta head `1e7692d65a1fb88d28861ea7eda01d8f1a01b0ae`. The SG-FRS score-data module and exact-age mapping helper were rechecked against the current beta source; the score-data module is unchanged from the previously source-checked beta head `6af20c0f1d9246684d196508ffa141541b1ed899`. The current age-band synchronisation helper and copied-summary data path were compared with that earlier baseline. The inclusive female TC boundary and DLCN LDL-C ≥8.5 mmol/L boundary remain mapped to the official SG-FRS resource and AMS CPG Management of Lipids 2023 Table 22, respectively. The remaining traceability rows are carried forward from the historical audit baseline and have not yet all been reverified line-by-line against this beta head. This document is not independent clinician/pharmacist sign-off or clinical validation.
 
 ## 1. Evidence and status conventions
 
@@ -93,7 +93,7 @@ Unless a section explicitly says it was rechecked against the current beta head,
 
 The broader regression suite also checks the ACE statin-intensity and treatment workflow contracts.
 
-**Audit finding STATIN-CODE-001 (non-clinical maintainability):** the `moderateThresholds` object in `src/statin-intensity.js:18-20` declares the `pitavastatin` key twice (first 2, then 1). JavaScript retains the latter value, so the effective threshold is 1 mg and is consistent with ACE Table 1. This is not currently an output defect, but the duplicate property should be removed in a separate code-maintenance change and covered by the existing 1 mg boundary assertion. No runtime change is made by this documentation audit.
+**Resolved maintainability check STATIN-CODE-001:** the current `moderateThresholds` object in `src/statin-intensity.js` contains exactly one `pitavastatin` threshold entry (1 mg). `tests/statin-intensity.test.mjs` now asserts that the key occurs exactly once and exercises the 1 mg boundary. The previously recorded duplicate-key concern is not present in the current beta source.
 
 **Assessment:** The effective dose thresholds align with ACE Table 1 for the statins represented in this helper. This mapping does not establish that the app offers every dose/formulation in Singapore, nor does it cover product-specific renal restrictions or interactions; those require separate traceability rows.
 
@@ -222,7 +222,7 @@ The figure defines risk enhancers as factors that inform the treatment discussio
 ### CLN-TG-002 — Fenofibrate selection, formulation-specific dosing and renal safeguards
 
 **Primary sources**
-- ACE ACG Supplement 1, *Lipid-lowering medications in Singapore*, Table 2, PDF page 15 (current ACG supplementary PDF accessed 8 December 2026): fenofibrate formulations are multiple; capsule dosing varies by product; at CrCl 30–59 mL/min, start with a 100 mg standard capsule if available; if no low-dose formulation is available, fenofibrate is not recommended; CrCl <30 mL/min is contraindicated. The supplement explicitly excludes dialysis dose adjustment from its renal table and directs clinicians to product inserts for full information.
+- ACE ACG Supplement 1, *Lipid-lowering medications in Singapore*, Table 2, PDF page 15 (current ACG supplementary PDF accessed 8 December 2026): fenofibrate formulations are multiple; capsule dosing varies by product; at CrCl 30–59 mL/min, start with a 100 mg standard capsule if available; CrCl <30 mL/min is contraindicated. The supplement explicitly excludes dialysis dose adjustment from its renal table and directs clinicians to product inserts for full information. It does not itself state a blanket rule that all fenofibrate products are not recommended whenever a low-dose formulation is unavailable.
 - ACE ACG Recommendation 8, lines 241–267: secondary causes should be addressed; fenofibrate is preferred over gemfibrozil with statins; liver monitoring is required; product-specific dosing must be checked.
 - Singapore NDF product information, accessed 8 December 2026:
   - [Trolate 100 mg capsule](https://www.ndf.gov.sg/about-drugs/product-information/sin16947p/) — last updated 9 October 2026; initial dose 100 mg three times daily with meals or 300 mg/day as a single dose; severe CKD and other listed contraindications.
@@ -233,7 +233,7 @@ The figure defines risk enhancers as factors that inform the treatment discussio
 **Implementation**
 - `src/triglyceride-decision-router.js:6-32`: routes high TG through secondary review, fibrate decision, optional CrCl assessment and renal band.
 - `index.html:659`: formulation non-interchangeability and summary renal caveat.
-- `index.html:1620-1724`: `updateTriglycerideDecision()` renders product-specific contraindication checks, Trolate dosing, CrCl <30 contraindication, CrCl 30–59 low-dose formulation advice and CrCl ≥60 formulation options.
+- `src/ui-treatment-panel.js`: `updateTriglycerideDecision()` renders product-specific contraindication checks, Trolate dosing, CrCl <30 contraindication, CrCl 30–59 low-dose formulation advice and CrCl ≥60 formulation options.
 - `src/crcl-context-resolver.js`: TG CrCl context is shown only when the TG value is valid, fibrate is selected and secondary-cause review is complete; dialysis suppresses the ordinary CrCl context.
 - `src/ui-treatment-panel.js`: the TG co-administration warning is triggered by the explicit TG statin checkbox or a statin already recorded as current/proposed in the LDL treatment workflow; the duplicate checkbox is a fallback, not the sole source of statin status.
 - `src/cockcroft-gault.js`: CrCl arithmetic; separate renal audit row remains open.
@@ -858,7 +858,7 @@ For each rule, the exact clinical source, version, section and reviewer disposit
 4. **Older-adult and pre-statin safety reminders:** the common recommendation text did not consistently carry the ACE >75-year individualisation nuance, the decompensated-cirrhosis / acute-liver-failure contraindication, or the baseline CK >5× ULN investigation note. These are present as explicit reminders, not hard-stop rules, because the app does not collect the required clinical history/laboratory context.
 5. **Feedback API request handling:** the endpoint parsed unbounded JSON bodies before applying field-length validation and did not enforce JSON content type. A 32 KB streaming body limit, content-type validation, and no-store response headers were added and covered by endpoint tests.
 6. **Feedback UI integration checked:** the existing src/ui-theme-and-pwa.js handler opens/closes the dialog, expands the direct form and submits JSON to the Cloudflare Pages API. The browser smoke test now verifies modal open/close/toggle behavior, the JSON POST payload, and the returned issue link. The form also uses method=dialog as a no-GET fallback if the handler is unavailable.
-7. **Deferred numeric validation:** main's latest browser test exposed immediate age validation during entry, and the beta-side LDL/CrCl handlers used the same eager pattern. The shared-age validator now commits its error on blur; the Cockcroft–Gault subcalculator defers the shared-age error while the user edits; LDL-C and manual CrCl errors are committed on blur. Browser smoke and accessibility-audit assertions were aligned with this behavior.
+7. **Numeric validation and accessibility state:** the current beta browser smoke test verifies that invalid shared-age and LDL-C values show range errors immediately while typing, set the corresponding `aria-invalid` / `aria-describedby` state, and clear those states when corrected. The LDL-C accessibility audit checks the immediate error state while the field is focused. Manual CrCl range-error announcements remain deferred until blur; the Cockcroft–Gault subcalculator does not take ownership of the shared-age validation state.
 
 ### Residual limitations to retain in release notes
 

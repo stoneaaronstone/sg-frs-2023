@@ -10,13 +10,14 @@ Pre-release audit fixes were developed through PR #194 and integrated into `beta
 - Add the ACE Supplement 1 specialist-supervision and regular renal-function-monitoring caution for rosuvastatin 40 mg/day, while retaining the separate Asian-patient dose caution.
 - Include FH additional-risk determinants and the selected statin / concomitant medicine / ACE Table 3 interaction review in the copied clinical summary.
 - Add explicit ACE reminders for patients older than 75, hepatic contraindications, baseline transaminases and investigation of baseline CK >5× ULN. These are reminders only; the app does not capture or validate the required clinical context.
+- Clarify fenofibrate renal guidance at CrCl 30–59 mL/min: distinguish the ACE 100 mg standard-capsule advice from the product-specific low-dose restrictions in the EP-Feno 145 mg and Lipanthyl Penta 145 mg inserts.
 
 ### Feedback endpoint and verification
 
 - Enforce JSON content type and a streaming 32 KB request-body limit in the feedback endpoint; add no-store response headers.
 - Retain the existing in-app feedback controller and add Chromium smoke coverage for the JSON POST and returned GitHub issue link.
 - Bump the service-worker cache namespace to v121 and version the app shell as v2.0.1.
-- Defer age, LDL-C and manual CrCl range-error announcements until blur; keep the shared-age ARIA state controlled by the shared age validator rather than the Cockcroft–Gault subcalculator. Align browser and accessibility audits with the deferred-validation behaviour.
+- Show age and LDL-C range errors immediately while typing, with their ARIA invalid/description state synchronized and cleared when corrected; defer manual CrCl range-error announcements until blur. Keep the shared-age ARIA state controlled by the shared age validator rather than the Cockcroft–Gault subcalculator. Browser smoke tests verify immediate age/LDL-C feedback and the accessibility audit checks the corresponding LDL-C state.
 - The beta head `6af20c0f1d9246684d196508ffa141541b1ed899` passed the Node.js regression suite and Chromium browser workflow (run [48785227652](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48785227652)), including the separate real-browser v116-to-v121 existing-client upgrade test, responsive/mobile checks and WCAG 2.2 automated scan. CodeQL, PR-from-beta policy and Cloudflare Pages preview deployment also passed on this head. PR #208 moved the synthetic legacy-worker fixture out of production assets; the test server now serves it in memory. The general browser smoke test blocks service workers and is not evidence of automatic PWA upgrade behaviour.
 
 ### DM risk-factor assessment
