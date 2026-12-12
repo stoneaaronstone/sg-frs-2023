@@ -687,8 +687,17 @@
 </div>
       </div>
       <label class="chk-item"><input type="checkbox" id="tgPriorPancreatitis" /><span>Previous hypertriglyceridaemia-associated pancreatitis</span></label>
-      <label class="chk-item"><input type="checkbox" id="tgOnStatin" /><span>Patient is currently taking a statin</span></label>
-      <div class="helper-note">Automatically ticked and locked when a current statin is selected above. If the patient is taking a statin that is not recorded in the LDL treatment section, tick this manually.</div>
+      <div class="tg-statin-item">
+        <label class="chk-item"><input type="checkbox" id="tgOnStatin" /><span>Patient is currently taking a statin</span></label>
+        <details class="section-guide tg-statin-guide">
+          <summary>ⓘ Guidance</summary>
+          <div class="section-guide-panel">
+            <div class="section-guide-item">
+              <div class="field-note">Automatically ticked and locked when a current statin is selected above. If the patient is taking a statin that is not recorded in the LDL treatment section, tick this manually.</div>
+            </div>
+          </div>
+        </details>
+      </div>
     </div>
     
     <div class="medication-results" id="tgDecisionOutput" aria-live="polite">Enter triglycerides to assess the need for lifestyle intervention, secondary-cause review or fibrate consideration.</div>
