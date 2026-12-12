@@ -37,7 +37,7 @@ try {
   assert.ok(seededCaches.includes("sg-frs-2023-v121"),
     "fixture must establish the active v121 worker cache");
 
-  // Switch the same /sw.js URL to the real v122 worker. The app's normal
+  // Switch the same /sw.js URL to the real v123 worker. The app's normal
   // registration on the next page load must discover and activate this update.
   const switchResponse = await page.evaluate(async () => {
     const response = await fetch("/__test__/switch-to-current-worker", {
