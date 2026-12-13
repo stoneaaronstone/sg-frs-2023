@@ -48,3 +48,10 @@ test("current risk-management and superseded pre-release records identify v2.0.1
   assert.doesNotMatch(risk, /v2\.0\.0 remains the published release|v2\.0\.1 is not released/);
   assert.match(preRelease, /current published application release is v2\.0\.1/i);
 });
+
+test("published privacy policy metadata matches the current v2.0.1 release", async () => {
+  const privacy = await read("privacy.html");
+  assert.match(privacy, /Published release: v2\.0\.1 · 13 December 2026/);
+  assert.match(privacy, /Effective date: 13 December 2026 · Last updated: 13 December 2026/);
+  assert.doesNotMatch(privacy, /Published release: v2\.0\.0/);
+});
