@@ -1197,6 +1197,12 @@
       optionsCard.hidden = false;
       return;
     }
+    if (pitavastatinCrclOutsideAceBand) {
+      decisionOutput.innerHTML = "<strong>Pitavastatin renal dosing requires individual review.</strong> CrCl below 15 mL/min is outside the ACE Supplement 1 dosing band. The Singapore product information specifies renal dosing using GFR and haemodialysis status; these must not be inferred from Cockcroft–Gault CrCl. No automated pitavastatin titration recommendation is provided in this range.";
+      strategy.innerHTML = "<strong>Suggested next step:</strong> Do not use the automated titration pathway. Confirm the renal-function metric and dialysis status, then verify the exact product information with a renal / lipid specialist or pharmacist. Manual dose options remain available for clinician review; this aid does not impose a CrCl-based dose ceiling.";
+      optionsCard.hidden = false;
+      return;
+    }
     if (interactionRule.blocked) {
       const interactionDetails = interactionRule.notes.join(" ");
       decisionOutput.innerHTML = "<strong>ACE interaction review required:</strong> " + (interactionDetails || "The selected statin–medicine combination is listed as avoid / contraindicated in ACE Supplement 1.") + " Do not follow the routine titration pathway while this combination is selected; review an alternative statin or temporary interruption as appropriate.";
