@@ -4390,9 +4390,9 @@ test("browser and installed-app icons expose raster fallbacks and SVG artwork", 
   assert.ok(html.includes('<link rel="manifest" href="./manifest.json?v=2.0.1" />'));
   assert.match(deployWorkflow, /rsvg-convert -w 180 -h 180 icon\.svg > _site\/apple-touch-icon\.png/);
   assert.match(deployWorkflow, /rsvg-convert -w 512 -h 512 icon-maskable\.svg > _site\/icon-maskable-512\.png/);
-  const currentCacheName = sw.match(/const CACHE_NAME = "(sg-frs-2023-v\\d+)"/)?.[1];
-  const previousCacheName = sw.match(/Previous cache namespace retired by this update: (sg-frs-2023-v\\d+)/)?.[1];
-  const cacheVersion = name => Number(name?.match(/-v(\\d+)$/)?.[1]);
+  const currentCacheName = sw.match(/const CACHE_NAME = "(sg-frs-2023-v\d+)"/)?.[1];
+  const previousCacheName = sw.match(/Previous cache namespace retired by this update: (sg-frs-2023-v\d+)/)?.[1];
+  const cacheVersion = name => Number(name?.match(/-v(\d+)$/)?.[1]);
   assert.ok(currentCacheName, "service worker must declare its current cache namespace");
   assert.ok(previousCacheName, "service worker must declare its retired cache namespace");
   assert.equal(cacheVersion(currentCacheName), cacheVersion(previousCacheName) + 1,
