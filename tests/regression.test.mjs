@@ -602,8 +602,8 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v131"'));
-  assert.ok(sw.includes('sg-frs-2023-v130'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v132"'));
+  assert.ok(sw.includes('sg-frs-2023-v131'));
   assert.ok(sw.includes('"./index.html"') && sw.includes('"./src/sg-frs-calculator.js"'));
   assert.doesNotMatch(sw, /OPTIONAL_APP_ASSETS/, "optional assets must not launch untracked install-time precache work");
   const installHandler = sw.slice(sw.indexOf('self.addEventListener("install"'), sw.indexOf('self.addEventListener("activate"'));
@@ -1659,7 +1659,7 @@ test("DM risk-factor assessment distinguishes not-assessed, present and none whi
   assert.ok(inlineScript.includes('dmRiskPreviousFhDmValue = ""'));
   assert.equal(sw.split("./src/dm-risk-factor-state.js").length - 1, 3,
     "DM transition module must be in app-shell precache, cache-first allowlist and required assets");
-  assert.match(sw, /sg-frs-2023-v131/);
+  assert.match(sw, /sg-frs-2023-v132/);
 });
 
 test("dialysis status is treated as CKD for pathway routing and FH/DM risk assessment", () => {
@@ -1792,8 +1792,8 @@ test("v2.0.1 candidate metadata preserves the v2.0.0 published baseline", () => 
   assert.ok(privacyHtml.includes('inline QR code embedded in the app'));
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v2.0.1'));
-  assert.ok(sw.includes("Service worker version: 131"));
-  assert.ok(sw.includes('sg-frs-2023-v130'));
+  assert.ok(sw.includes("Service worker version: 132"));
+  assert.ok(sw.includes('sg-frs-2023-v131'));
   assert.equal(manifest.version, "2.0.1");
   assert.equal(manifest.orientation, "any");
   assert.deepEqual(manifest.icons, [
@@ -4390,8 +4390,8 @@ test("browser and installed-app icons expose raster fallbacks and SVG artwork", 
   assert.ok(html.includes('<link rel="manifest" href="./manifest.json?v=2.0.1" />'));
   assert.match(deployWorkflow, /rsvg-convert -w 180 -h 180 icon\.svg > _site\/apple-touch-icon\.png/);
   assert.match(deployWorkflow, /rsvg-convert -w 512 -h 512 icon-maskable\.svg > _site\/icon-maskable-512\.png/);
-  assert.match(sw, /sg-frs-2023-v130/);
-  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v131"/);
+  assert.match(sw, /sg-frs-2023-v131/);
+  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v132"/);
   for (const asset of ["favicon-48.png", "favicon.ico", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"]) {
     assert.ok(sw.includes("./" + asset + "?v=2.0.1"), asset + " must be cacheable on demand");
   }
@@ -5881,6 +5881,8 @@ test("responsive header keeps status with controls and preserves all existing he
   }
 
   assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?header \.header-controls\s*\{\s*display:\s*contents;\s*\}/);
+  assert.match(stylesheet, /header \.header-actions \.btn-sm\s*\{[^}]*white-space:\s*normal;[^}]*overflow:\s*visible;[^}]*overflow-wrap:\s*anywhere;[^}]*text-align:\s*center;/s);
+  assert.doesNotMatch(stylesheet, /header \.header-actions \.btn-sm\s*\{[^}]*text-overflow:\s*clip|header \.header-actions \.btn-sm\s*\{[^}]*overflow:\s*hidden/s);
   assert.match(stylesheet, /@media \(min-width: 768px\)[\s\S]*?grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1\.15fr\)/);
   assert.match(stylesheet, /@media \(max-height: 440px\)[\s\S]*?header\s*\{[^}]*position:\s*static(?!\s*!important)/);
   assert.doesNotMatch(stylesheet, /@media \(min-width: 600px\) and \(max-height: 560px\)/);
