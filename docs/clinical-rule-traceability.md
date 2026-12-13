@@ -235,7 +235,7 @@ The figure defines risk enhancers as factors that inform the treatment discussio
 - `index.html:659`: formulation non-interchangeability and summary renal caveat.
 - `src/ui-treatment-panel.js`: `updateTriglycerideDecision()` renders product-specific contraindication checks, Trolate dosing, CrCl <30 contraindication, CrCl 30–59 low-dose formulation advice and CrCl ≥60 formulation options.
 - `src/crcl-context-resolver.js`: TG CrCl context is shown only when the TG value is valid, fibrate is selected and secondary-cause review is complete; dialysis suppresses the ordinary CrCl context.
-- `src/ui-treatment-panel.js`: the TG co-administration warning is triggered by the explicit TG statin checkbox or a statin already recorded as current/proposed in the LDL treatment workflow; the duplicate checkbox is a fallback, not the sole source of statin status.
+- `src/ui-treatment-panel.js`: the TG co-administration warning is triggered by the explicit TG statin checkbox or a statin already recorded as current/proposed in the LDL treatment workflow; the duplicate checkbox is a fallback, not the sole source of statin status. When fenofibrate is combined with rosuvastatin, the guidance states the ACE 10 mg/day maximum and the shared interaction rule filters proposed doses and flags an over-ceiling current regimen.
 - `src/cockcroft-gault.js`: CrCl arithmetic; separate renal audit row remains open.
 
 **Verification**
@@ -315,14 +315,14 @@ The figure defines risk enhancers as factors that inform the treatment discussio
 
 **Verification:** `tests/crcl-context-resolver.test.mjs` (“dialysis suppresses all CrCl calculator contexts and current-regimen summary”); `tests/regression.test.mjs:1330-1353` (“dialysis suppresses non-dialysis CrCl prompts and rosuvastatin contraindication logic”) and `:2166-2208` (“dialysis-dependent statin dose review does not apply non-dialysis CrCl bands”).
 
-**Assessment:** suppressing the non-dialysis calculator context is consistent with the app's intended workflow and ACE's exclusion of dialysis from the table. It does not establish that any specific statin is safe or appropriate in dialysis; product-specific contraindications and specialist judgement remain controlling.
+**Assessment:** suppressing the non-dialysis calculator context and hiding routine new statin/fibrate selection in the dialysis-dependent pathway is consistent with the app's intended safety gate and ACE's exclusion of dialysis from the table. Dialysis-specific dose-helper options are not exposed as routine prescribing choices through this gate. Existing regimens still require individualised review; this does not establish that any specific statin is safe or appropriate in dialysis, and product-specific contraindications and specialist judgement remain controlling.
 
 ### CLN-STATIN-002 — Selected statin–medicine interactions and dose constraints
 
 **Primary source:** ACE, *Lipid management: focus on cardiovascular risk*, version 1.1 (amended June 2025), Supplement 1, Table 3, PDF page 17. [Official ACE guideline page](https://www.ace-hta.gov.sg/healthcare-professionals/ace-repository-for-clinical-guidelines/lipid-management-focus-on-cardiovascular-risk/), [direct v1.1 PDF](https://isomer-user-content.by.gov.sg/68/f441c966-179e-4e28-90eb-fdc3f5aa74ad/Lipid%20management%20focus%20on%20cardiovascular%20risk%20(Dec%202023)%20-%20v1.1%20%5BPDF%5D.pdf), accessed 8 December 2026.
 
 **Source requirements and interpretation**
-- Table 3 contains 31 selected rows across all statins and statin-specific combinations: colchicine, gemfibrozil and fenofibrate for all statins; six atorvastatin rows; nine lovastatin rows; one pitavastatin row; one pravastatin row; one rosuvastatin row; and ten simvastatin rows.
+- Table 3 contains 31 selected rows across all statins and statin-specific combinations: colchicine, gemfibrozil and fenofibrate for all statins; six atorvastatin rows; nine lovastatin rows; one pitavastatin row; one pravastatin row; one rosuvastatin row; and ten simvastatin rows. The fenofibrate row requires myopathy monitoring and specifies a maximum rosuvastatin dose of 10 mg/day; this ceiling is rosuvastatin-specific, not a blanket cap for every statin used with fenofibrate. PR #266 restored this rule after the earlier beta implementation and tests incorrectly treated fenofibrate as monitor-only.
 - Recommendations comprise monitoring for myopathy, dose limits, and avoid/temporary-stop advice. These categories must not be conflated: for example, lovastatin with amlodipine says *consider limiting* to 20 mg/day, whereas lovastatin with itraconazole is contraindicated during treatment and for two weeks after.
 - The simvastatin–diltiazem recommendation is conditional on diltiazem dose (>240 mg/day) and simvastatin dose (>10 mg/day). The app does not capture diltiazem dose, so its dose-rule helper applies a conservative 10 mg simvastatin ceiling and explicitly discloses this assumption.
 - ACE's all-statin gemfibrozil row says avoid the combination; if gemfibrozil must be used, rosuvastatin 10 mg daily may be considered. The app presents a high-risk warning for non-rosuvastatin combinations and a 10 mg rosuvastatin ceiling. This remains an advisory and does not independently establish that the combination is appropriate for a patient.
@@ -330,14 +330,14 @@ The figure defines risk enhancers as factors that inform the treatment discussio
 
 **Implementation**
 - `src/statin-interactions.js:4-34`: 31 source-mapped interaction rows, including three `all`-statin entries.
-- `src/statin-interactions.js:38-60`: 16 explicit numeric dose-rule entries and seven avoid/stop pairs; conditional lovastatin–amlodipine advice remains a caution, not an unconditional hard ceiling.
+- `src/statin-interactions.js:38-60`: 16 explicit numeric dose-rule entries, including `rosuvastatin|fenofibrate` at 10 mg/day, and seven avoid/stop pairs; conditional lovastatin–amlodipine advice remains a caution, not an unconditional hard ceiling.
 - `src/statin-interactions.js:62-82`: `getStatinInteractionDoseRule()`; intersects applicable dose ceilings, resolves explicit avoid/stop pairs and emits the gemfibrozil caution.
 - `src/statin-interactions.js:84-89`: `getApplicableInteractions()`; matches selected medicines only to all-statin or exact-statin rows.
 - `index.html:901-903`: app adapter; `index.html:905-960`: quick-check rendering for current/proposed statin, selected medicines and limited-checker disclaimer.
 - `index.html:2001-2046`: treatment strategy applies explicit avoid/stop state, dose limits and advisory warnings; the interaction review is not a medication-reconciliation attestation.
 
 **Verification**
-- `tests/statin-interactions.test.mjs`: independent expected-row list transcribed from ACE Table 3; exact 31-row comparison; all-statin applicability across all six supported statins; no cross-statin leakage; all 16 explicit dose ceilings; lowest-ceiling intersection; conditional amlodipine advice; and all seven avoid/stop pairs.
+- `tests/statin-interactions.test.mjs`: independent expected-row list transcribed from ACE Table 3; exact 31-row comparison; all-statin applicability across all six supported statins; no cross-statin leakage; all 16 explicit dose ceilings (including fenofibrate–rosuvastatin 10 mg/day); lowest-ceiling intersection; conditional amlodipine advice; and all seven avoid/stop pairs.
 - `tests/regression.test.mjs:213-221`: module load and selected matching semantics.
 - `tests/regression.test.mjs:1541-1556`: limited-checker disclosure and source-entry count.
 - `tests/regression.test.mjs:2567-2594`: selected dose caps, avoid/stop behaviour, advisory status and absence of an interaction-attestation gate.
@@ -913,7 +913,7 @@ For each rule, the exact clinical source, version, section and reviewer disposit
 
 ### Historical promotion-head evidence — 12 December 2026
 
-The current beta / PR #204 head is `5b9efc8020f82f6a7f966193a967d448877c88b1`. Exact beta head passed Node.js regression tests 367/367 (runs 48944509824 and 48944504845), Chromium browser workflows including the same-URL v121→v122 service-worker upgrade and axe WCAG 2.2 scan (runs 48944509824 and 48944504845), CodeQL (run 48944505584), same-repository beta-source policy (run 48944509776) and Cloudflare Pages deployment (check 150537104262). This establishes software verification only; it does not expand the scope of the targeted clinical audit or complete the remaining source-to-code-to-test review.
+At that historical point, beta / PR #204 head was `5b9efc8020f82f6a7f966193a967d448877c88b1`. Exact beta head passed Node.js regression tests 367/367 (runs 48944509824 and 48944504845), Chromium browser workflows including the same-URL v121→v122 service-worker upgrade and axe WCAG 2.2 scan (runs 48944509824 and 48944504845), CodeQL (run 48944505584), same-repository beta-source policy (run 48944509776) and Cloudflare Pages deployment (check 150537104262). This establishes software verification only; it does not expand the scope of the targeted clinical audit or complete the remaining source-to-code-to-test review.
 
 
 
