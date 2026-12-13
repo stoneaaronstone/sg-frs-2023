@@ -2,11 +2,11 @@
 
 **Document version:** 1.0  
 **Document owner:** Project maintainer  
-**Last reviewed:** 9 December 2026  
+**Last reviewed:** 13 December 2026  
 
 **Project:** SG-FRS-2023 Calculator & ACE Lipid Guide  
-**Application release baseline:** v2.0.0 (published 9 December 2026; tag `v2.0.0`)  
-**Current main maintenance baseline:** `8de297df7e5f595cc6672c4555866233310a2c62`  
+**Application release baseline:** v2.0.1 (published 13 December 2026; tag `v2.0.1`)  
+**Main baseline before this documentation refresh:** `d932ecbf3695875cfa0648e9ac954737b30db08f`  
 **Status:** Provisional requirements baseline derived from current implementation and project scope  
 **Applies to:** static browser application in this repository
 

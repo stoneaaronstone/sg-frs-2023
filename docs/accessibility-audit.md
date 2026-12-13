@@ -1,6 +1,6 @@
 # Accessibility review
 
-**Application baseline:** v2.0.0 (published 9 December 2026; current main maintenance baseline `8de297df7e5f595cc6672c4555866233310a2c62`)  
+**Application baseline:** v2.0.1 (published 13 December 2026; main baseline before this documentation refresh `d932ecbf3695875cfa0648e9ac954737b30db08f`)  
 **Status:** preliminary engineering review; not a conformance audit  
 **Reference target:** WCAG 2.2 AA as a design and testing reference
 
@@ -29,7 +29,7 @@ These reports are not an independent accessibility audit or structured device ac
 
 Record the tested commit, device, OS, browser and assistive technology versions, date, scenario, expected result, observed result and reviewer. Fix and retest defects before describing the corresponding area as accepted.
 
-## v2.0.0 responsive verification evidence
+## Historical v2.0.0 responsive verification evidence
 
 Recorded automated checks include mobile reflow, iPad portrait/landscape and Windows desktop layouts at 100%–300% zoom, including short viewport heights (≤440 CSS px) and the header's sticky/un-sticking behaviour. `tests/header-layout.mjs` and the Chromium smoke test provide automated coverage only for their encoded viewports and assertions. A passing scan does not replace manual keyboard, screen-reader, touch, zoom/reflow or assistive-technology evaluation.
 

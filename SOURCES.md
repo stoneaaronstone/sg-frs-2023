@@ -5,7 +5,9 @@
 **Source review date:** 13 December 2026  
 **Code-bearing implementation audit baseline:** beta `a1d32bdeabfa339643601030d578aebf1f2aaa5c`; PR #266 restores the ACE fenofibrate–rosuvastatin 10 mg/day ceiling and PR #267 corrects service-worker upgrade-test drift. Exact beta head `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed promotion checks on 13 December 2026: Node.js regression suite 385/385 (runs 49079089332 and 49079094256); Chromium browser workflow including the same-URL existing-client v121-to-v132 service-worker upgrade and axe WCAG 2.2 scan (same runs); CodeQL Actions and JavaScript/TypeScript (run 49079091281); same-repository beta-source policy (run 49079094223); and Cloudflare Pages deployment (check 150969834160). These are software verification results, not clinical validation, penetration testing, WCAG conformance certification or release approval.  
 
-**Purpose:** identify primary sources for selected SG-FRS-2023 and lipid-management rules. Verify the current published version before clinical use.  
+**Purpose:** identify primary sources for selected SG-FRS-2023 and lipid-management rules. Verify the current published version before clinical use.
+
+**Link verification:** before each release, run `node scripts/check-source-links.mjs` from a network-enabled environment. Check every external link in this register, record the check date, HTTP result and final redirect URL in `docs/validation.md`, and manually review any blocked or ambiguous destination. A URL that merely appears in this file is not verified.  
 
 ## Source hierarchy
 
@@ -27,7 +29,7 @@ Do not silently blend conflicting thresholds. Preserve the distinction between g
 | SG-FRS-2023 score sheet | [Additional resource for CV risk assessment using SG-FRS-2023 (PDF)](https://isomer-user-content.by.gov.sg/68/3066782b-f70e-42ef-b950-7e53404631c2/additional-resource-for-CV-risk-assessment-using-SG-FRS-2023.pdf) |
 | MOH GAC referral criteria | [MOH Circular 53/2025: FH Genetic Testing Service and referral criteria (PDF)](https://isomer-user-content.by.gov.sg/7/89bcba50-139c-4741-88c3-abd6ed3ae8a5/MOH%20Cir%2057_2025%20Annexes%20Key%20Amendments%20to%20the%20Moratorium%20on%20Genetic%20Testing%20and%20Insurance.pdf#page=2) |
 | MOH genetic-test subsidy criteria | [MOH: Subsidies for genetic tests](https://www.moh.gov.sg/managing-expenses/schemes-and-subsidies/genetic-testing/subsidies-for-genetic-tests/) |
-| Healthier SG lipid protocol | [Primary Care Pages: Lipid disorders](https://www.primarycarepages.sg/healthier-sg/care-protocols/chronic-care-protocols/lipid-disorders) |
+| Healthier SG lipid protocol | [Primary Care Pages: Lipid disorders](https://www.primarycarepages.sg/healthier-sg/care-protocols/chronic/lipid-disorders) |
 | Trolate 100 mg | [NDF product information](https://www.ndf.gov.sg/about-drugs/product-information/sin16947p/) |
 | Trolate 300 mg | [NDF product information](https://www.ndf.gov.sg/about-drugs/product-information/sin16946p/) |
 | EP-Feno 145 mg | [NDF product information](https://www.ndf.gov.sg/about-drugs/product-information/sin16155p/) |

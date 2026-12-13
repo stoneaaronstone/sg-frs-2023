@@ -1,6 +1,9 @@
 # Offline, service-worker and safe-failure audit
 
-**v2.0.0 release reconciliation:** 9 December 2026. The original v74/previous-application-version statements below are historical observations, not current service-worker configuration.
+**Current release status:** v2.0.1 was published on 13 December 2026 (tag target `59be9e4150fdbe494b35f1c83dec75f19ccb068a`); current service-worker cache generation is `sg-frs-2023-v132`. This review's original observations and v2.0.0 addendum below are historical. PR #272's first-controller reload fix is included in the published tag via PR #273. See [current validation evidence](../validation.md) for exact release and post-merge checks.
+
+
+**Historical v2.0.0 release reconciliation:** 9 December 2026. The original v74/previous-application-version statements below are historical observations, not current service-worker configuration.
 
 **Audit ID:** TECH-PWA-001  
 **Date:** 8 December 2026  
@@ -57,6 +60,6 @@ No confirmed new code defect was established in this static review. No applicati
 This audit is not a live offline test, cross-browser PWA validation, deployment verification, clinical validation or release sign-off. The runtime verification gap should be closed before making a strong claim of verified offline reliability.
 
 
-## v2.0.0 release and current-main delta
+## Historical v2.0.0 release and then-current-main delta
 
-The published application version is v2.0.0 and the current service-worker cache generation is `sg-frs-2023-v108`. On current `main` after PR #141, the required app-shell list is reconciled against the 36 local script imports in `index.html` and the stylesheet; optional manifest/artwork entries remain separate from required clinical modules. The install-contract tests assert that every local script and stylesheet is present in the required list, app-shell list and cache-first allowlist. PR #141 moved five UI/state responsibilities into ordered classic-script files under `src/` and updated the service-worker asset manifests. This does not close the previously identified runtime verification gap: the existing Chromium smoke context blocks service workers, and live offline navigation, timeout/error fallback, interrupted updates and cache lifecycle still require dedicated runtime testing.
+At the time of this historical 9 December 2026 reconciliation, the published application version was v2.0.0 and the service-worker cache generation was `sg-frs-2023-v108`. On current `main` after PR #141, the required app-shell list is reconciled against the 36 local script imports in `index.html` and the stylesheet; optional manifest/artwork entries remain separate from required clinical modules. The install-contract tests assert that every local script and stylesheet is present in the required list, app-shell list and cache-first allowlist. PR #141 moved five UI/state responsibilities into ordered classic-script files under `src/` and updated the service-worker asset manifests. This does not close the previously identified runtime verification gap: the existing Chromium smoke context blocks service workers, and live offline navigation, timeout/error fallback, interrupted updates and cache lifecycle still require dedicated runtime testing.

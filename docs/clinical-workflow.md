@@ -1,6 +1,6 @@
 # Clinical workflow reference
 
-**Application release baseline:** v2.0.0 (published 9 December 2026; tag `v2.0.0`)
+**Application release baseline:** v2.0.1 (published 13 December 2026; tag `v2.0.1`)
 
 This document summarises selected application routing and important clinical distinctions. The current primary-source register is [SOURCES.md](../SOURCES.md). Always consult the live ACE guideline and exact Singapore product information before clinical use.
 
