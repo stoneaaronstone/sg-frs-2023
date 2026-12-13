@@ -1747,7 +1747,7 @@ test("reset clears v1.9 LDL treatment workflow selections", () => {
   assert.ok(inlineScript.includes('document.getElementById("crclInput").value = "";'));
 });
 
-test("v2.0.1 candidate metadata preserves the v2.0.0 published baseline", () => {
+test("v2.0.1 release metadata reflects the merged application baseline", () => {
   assert.ok(html.includes('const APP_VERSION = "v2.0.1"'));
   assert.ok(html.includes('<h1>SG-FRS-2023 <span class="version-pill">v2.0.1</span></h1>'));
   assert.ok(html.includes('App v2.0.1 · Do not enter patient-identifiable information'));
