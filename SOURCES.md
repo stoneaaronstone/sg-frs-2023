@@ -1,9 +1,9 @@
 # Clinical source register
 
 **Application release baseline:** v2.0.0 (published 9 December 2026; tag `v2.0.0`)  
-**Candidate release:** v2.0.1 (PR #204 beta-to-main promotion; PRs #266 and #267 integrated into beta; current beta head `a1d32bdeabfa339643601030d578aebf1f2aaa5c`; not yet published)
+**Candidate release:** v2.0.1 (PR #204 beta-to-main promotion; PRs #266 and #267 integrated into beta; code-bearing beta baseline `a1d32bdeabfa339643601030d578aebf1f2aaa5c`; not yet published)
 **Source review date:** 13 December 2026  
-**Current implementation audit baseline:** beta `a1d32bdeabfa339643601030d578aebf1f2aaa5c`; PR #266 restores the ACE fenofibrate–rosuvastatin 10 mg/day ceiling and PR #267 corrects service-worker upgrade-test drift. Exact beta head `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed promotion checks on 13 December 2026: Node.js regression suite 385/385 (runs 49079089332 and 49079094256); Chromium browser workflow including the same-URL existing-client v121-to-v132 service-worker upgrade and axe WCAG 2.2 scan (same runs); CodeQL Actions and JavaScript/TypeScript (run 49079091281); same-repository beta-source policy (run 49079094223); and Cloudflare Pages deployment (check 150969834160). These are software verification results, not clinical validation, penetration testing, WCAG conformance certification or release approval.  
+**Code-bearing implementation audit baseline:** beta `a1d32bdeabfa339643601030d578aebf1f2aaa5c`; PR #266 restores the ACE fenofibrate–rosuvastatin 10 mg/day ceiling and PR #267 corrects service-worker upgrade-test drift. Exact beta head `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed promotion checks on 13 December 2026: Node.js regression suite 385/385 (runs 49079089332 and 49079094256); Chromium browser workflow including the same-URL existing-client v121-to-v132 service-worker upgrade and axe WCAG 2.2 scan (same runs); CodeQL Actions and JavaScript/TypeScript (run 49079091281); same-repository beta-source policy (run 49079094223); and Cloudflare Pages deployment (check 150969834160). These are software verification results, not clinical validation, penetration testing, WCAG conformance certification or release approval.  
 
 **Purpose:** identify primary sources for selected SG-FRS-2023 and lipid-management rules. Verify the current published version before clinical use.  
 
