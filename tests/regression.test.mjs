@@ -2762,11 +2762,11 @@ test("pitavastatin haemodialysis options follow the current Singapore Livalo pro
     renderStatinInteractionCheck: () => {},
     updateSelectedTreatmentSummary: () => {},
     updateCrclContext: () => {},
-    pitavastatinDoseOptionsForCrCl: () => ["1 mg once daily", "2 mg once daily", "4 mg once daily"]
+    pitavastatinDoseOptionsForCrCl: () => ["1 mg once daily (initial dose; Singapore product information for ESRD receiving haemodialysis)", "2 mg once daily (maximum dose; Singapore product information for ESRD receiving haemodialysis)"]
   };
   const { functions } = loadFunctions(["updateTreatmentControls"], globals);
   functions.updateTreatmentControls();
-  assert.deepEqual(doseOptions.map(option => option.value), ["", "1 mg once daily", "2 mg once daily"]);
+  assert.deepEqual(doseOptions.map(option => option.value), ["", "1 mg once daily (initial dose; Singapore product information for ESRD receiving haemodialysis)", "2 mg once daily (maximum dose; Singapore product information for ESRD receiving haemodialysis)"]);
   assert.match(elements.rosuRenalBox.textContent, /Livalo product information specifies a 1 mg\/day starting dose and 2 mg\/day maximum/);
   assert.match(elements.treatmentDoseStatus.textContent, /maximum of 2 mg\/day in haemodialysis/);
   assert.equal(elements.treatmentDosePill.textContent, "Product-specific renal limit");
@@ -3192,7 +3192,7 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
   assert.match(inlineScript, /CrCl 15–60 mL\/min/);
   assert.match(inlineScript, /review-only option is shown below CrCl 15 without haemodialysis/);
   assert.doesNotMatch(inlineScript, /4 mg option should only be used when CrCl is confirmed above 60/);
-  assert.match(inlineScript, /CrCl below 15 mL\/min is outside the ACE 15–60 mL\/min dosing band, but is not an ACE-stated contraindication/);
+  assert.match(inlineScript, /CrCl below 15 mL\/min is outside the ACE Supplement 1 dosing band \(15–60\)/);
   assert.match(inlineScript, /no numeric CrCl threshold is specified/);
   assert.match(inlineScript, /assess renal impairment clinically/i);
   assert.match(inlineScript, /CrCl is not below 30 mL\/min/);
@@ -3216,7 +3216,7 @@ test("pitavastatin dose options enforce the ACE 15–60 band without treating be
   const { functions } = loadFunctions(["decimalToFraction", "compareFractionToInteger", "pitavastatinDoseOptionsForCrCl"]);
   const options = (value) => JSON.stringify(functions.pitavastatinDoseOptionsForCrCl(value));
   assert.equal(options(null), JSON.stringify(["1 mg once daily", "2 mg once daily", "4 mg once daily (renal status unassessed; verify before prescribing)"]));
-  assert.equal(options(14.999), JSON.stringify(["1 mg once daily", "2 mg once daily", "4 mg once daily (CrCl below ACE band; verify GFR / product information)"]));
+  assert.equal(options(14.999), JSON.stringify(["Review eGFR and product information (no dosing recommendation in the Singapore product information if eGFR <15 mL/min/1.73m² without haemodialysis)"]));
   assert.equal(options(15), JSON.stringify(["1 mg once daily", "2 mg once daily"]));
   assert.equal(options(29.999), JSON.stringify(["1 mg once daily", "2 mg once daily"]));
   assert.equal(options(60), JSON.stringify(["1 mg once daily", "2 mg once daily"]));
