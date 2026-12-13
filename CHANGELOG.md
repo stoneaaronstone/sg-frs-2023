@@ -19,7 +19,9 @@ v2.0.1 refines the existing SG-FRS and ACE lipid workflows to make assessment cl
 - **Mobile and disclosure refinements:** demographics guidance alignment, mobile spacing around LDL-C and CrCl, and contextual DM-specific guidance have been improved.
 - **More dependable PWA updates:** advances the service-worker cache namespace to v131. The existing-client upgrade test checks the same `/sw.js` URL, controller takeover, retirement of prior caches and automatic reload. Optional artwork and metadata are cached on demand rather than through detached install-time promises. Current SVG artwork also supplies PNG fallbacks for Apple home-screen icons, browser favicons and Android/PWA launchers.
 
-- **Rendering cleanup:** removed redundant renal-panel writes and duplicate Cockcroft–Gault context refreshes; the treatment-control path now owns renal-panel and CrCl-context updates. No clinical calculation or treatment recommendation logic changed.\n\n### Feedback endpoint and verification
+- **Rendering cleanup:** removed redundant renal-panel writes and duplicate Cockcroft–Gault context refreshes; the treatment-control path now owns renal-panel and CrCl-context updates. No clinical calculation or treatment recommendation logic changed.
+
+### Feedback endpoint and verification
 
 - The feedback endpoint validates JSON content, enforces a streaming 32 KB request-body limit, no-store response headers, origin checks and a honeypot.
 - A Cloudflare Durable Object limits each client IP to five accepted submissions in a rolling 10-minute window. The Pages Function fails closed if the limiter is unavailable.
