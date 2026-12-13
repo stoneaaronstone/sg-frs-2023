@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -29,6 +31,8 @@ test("source URL verification script and manual workflow are documented and pres
     read("docs/release-process.md"),
   ]);
   assert.match(script, /redirect:\s*"follow"/);
+  const syntaxCheck = spawnSync(process.execPath, ["--check", fileURLToPath(new URL("../scripts/check-source-links.mjs", import.meta.url))], { encoding: "utf8" });
+  assert.equal(syntaxCheck.status, 0, syntaxCheck.stderr);
   assert.match(script, /finalUrl/);
   assert.match(workflow, /workflow_dispatch:/);
   assert.match(workflow, /node scripts\/check-source-links\.mjs/);
