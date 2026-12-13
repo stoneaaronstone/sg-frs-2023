@@ -1630,6 +1630,9 @@ test("DM risk-factor assessment distinguishes not-assessed, present and none whi
   vm.runInContext(dmRiskFactorStateModule, context);
   const resolve = context.DmRiskFactorState.resolveDmRiskFactorTransition;
 
+  const explicitlyCleared = resolve({ riskFactorStatus: "clear", dmSelected: true, dmRiskAutoSetDm: true });
+  assert.deepEqual(JSON.parse(JSON.stringify(explicitlyCleared)), { dmSelected: false, dmRiskAutoSetDm: false });
+
   const autoSelected = resolve({ riskFactorStatus: "present", dmSelected: false, dmRiskAutoSetDm: false });
   assert.deepEqual(JSON.parse(JSON.stringify(autoSelected)), { dmSelected: true, dmRiskAutoSetDm: true });
   const autoClearedAsNone = resolve({ riskFactorStatus: "none", dmSelected: true, dmRiskAutoSetDm: true });
