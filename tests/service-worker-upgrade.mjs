@@ -1,7 +1,16 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 
 const BASE = "http://127.0.0.1:4173";
+const swSource = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+const currentCacheName = swSource.match(/const CACHE_NAME = "(sg-frs-2023-v\d+)"/)?.[1];
+const previousCacheName = swSource.match(/Previous cache namespace retired by this update: (sg-frs-2023-v\d+)/)?.[1];
+const cacheVersion = name => Number(name?.match(/-v(\d+)$/)?.[1]);
+assert.ok(currentCacheName, "current sw.js must declare its cache namespace");
+assert.ok(previousCacheName, "current sw.js must declare the cache namespace it retires");
+assert.equal(cacheVersion(currentCacheName), cacheVersion(previousCacheName) + 1,
+  "the current service-worker cache namespace must increment from the retired namespace");
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ serviceWorkers: "allow" });
 const page = await context.newPage();
@@ -27,21 +36,22 @@ try {
   assert.equal(legacyScriptUrl, `${BASE}/sw.js`,
     "the active v121 fixture must use the production service-worker URL");
 
-  await page.evaluate(async () => {
+  await page.evaluate(async (previousCacheName) => {
     // Seed the older v116 namespace as well as the active v121 worker cache.
     await caches.open("sg-frs-2023-v116");
-    // Seed the currently deployed production cache so v123 must retire it too.
-    await caches.open("sg-frs-2023-v122");
-  });
+    // Seed the previous production cache derived from current sw.js so this
+    // test always verifies the actual cache namespace being retired.
+    await caches.open(previousCacheName);
+  }, previousCacheName);
   const seededCaches = await page.evaluate(() => caches.keys());
   assert.ok(seededCaches.includes("sg-frs-2023-v116"),
     "fixture must establish the older v116 cache");
   assert.ok(seededCaches.includes("sg-frs-2023-v121"),
     "fixture must establish the active v121 worker cache");
-  assert.ok(seededCaches.includes("sg-frs-2023-v122"),
-    "fixture must establish the previous production v122 cache");
+  assert.ok(seededCaches.includes(previousCacheName),
+    "fixture must establish the previous production cache namespace");
 
-  // Switch the same /sw.js URL to the real v123 worker. The app's normal
+  // Switch the same /sw.js URL to the real current worker. The app's normal
   // registration on the next page load must discover and activate this update.
   const switchResponse = await page.evaluate(async () => {
     const response = await fetch("/__test__/switch-to-current-worker", {
@@ -53,17 +63,17 @@ try {
 
   await page.goto(`${BASE}/index.html`, { waitUntil: "domcontentloaded" });
 
-  await page.waitForFunction(async () => {
+  await page.waitForFunction(async ({ currentCacheName, previousCacheName }) => {
     const keys = await caches.keys();
     const navigation = performance.getEntriesByType("navigation")[0];
     return Boolean(navigator.serviceWorker.controller) &&
-      keys.includes("sg-frs-2023-v123") &&
+      keys.includes(currentCacheName) &&
       !keys.includes("sg-frs-2023-v116") &&
       !keys.includes("sg-frs-2023-v121") &&
-      !keys.includes("sg-frs-2023-v122") &&
+      !keys.includes(previousCacheName) &&
       navigation?.type === "reload" &&
       document.querySelector(".version-pill")?.textContent.trim() === "v2.0.1";
-  }, { timeout: 60000 });
+  }, { currentCacheName, previousCacheName }, { timeout: 60000 });
 
   const activeScriptUrl = await page.evaluate(
     () => navigator.serviceWorker.controller.scriptURL
@@ -73,7 +83,7 @@ try {
   assert.deepEqual(pageErrors, [],
     "the same-URL worker update and automatic reload must not produce uncaught page errors");
 
-  console.log("PASS: existing v121-controlled client updated at the same /sw.js URL to v123; v116/v121/v122 caches retired and the page reloaded automatically.");
+  console.log("PASS: existing v121-controlled client updated at the same /sw.js URL to " + currentCacheName + "; v116/v121/" + previousCacheName + " caches retired and the page reloaded automatically.");
 } finally {
   await context.close();
   await browser.close();
