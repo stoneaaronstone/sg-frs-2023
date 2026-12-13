@@ -4,11 +4,11 @@
 [![GitHub Pages deployment](https://github.com/stoneaaronstone/sg-frs-2023/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/stoneaaronstone/sg-frs-2023/actions/workflows/deploy.yml)
 [![Latest release](https://img.shields.io/github/v/release/stoneaaronstone/sg-frs-2023?label=latest%20release)](https://github.com/stoneaaronstone/sg-frs-2023/releases/latest)
 
-**Current application baseline:** v2.0.1 merged to `main` on 13 December 2026.  
-**Application-code merge commit:** `4123419250cf6076ac5d5a4463b356dc567f69c6`  
-**Previous published release:** v2.0.0 (9 December 2026; [GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v2.0.0))  
-**Service-worker cache:** v132  
-**Formal publication:** create the `v2.0.1` tag at the application-code merge commit and publish the matching GitHub Release.
+**Current published release:** v2.0.1 (13 December 2026; [GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v2.0.1))  
+**Release tag target:** `59be9e4150fdbe494b35f1c83dec75f19ccb068a` (PR #273 merge commit).  
+**Application-code merge:** PR #204 at `4123419250cf6076ac5d5a4463b356dc567f69c6`.  
+**PWA update fix included:** PR #272, promoted to `main` through PR #273.  
+**Service-worker cache:** v132.
 
 A focused clinical reference and decision-support tool combining the 2023 Singapore-modified Framingham Risk Score (SG-FRS-2023) with selected ACE / MOH lipid-management pathways.
 
@@ -31,7 +31,7 @@ A more guided, more consistent and more mobile-friendly experience for primary-c
 
 These are workflow, interface and software-safety improvements. They do not change the SG-FRS scoring formula, and they do not constitute independent clinical validation. See the [release notes](./docs/release-notes-v2.0.1.md) for implementation detail and verification boundaries.
 
-**Release status:** v2.0.1 is merged to `main`. The project owner reports successful manual functional checks on laptop, iPad and mobile. The formal Git tag and public GitHub Release are the remaining publication steps. Independent clinical validation and formal clinician/pharmacist sign-off are not claimed.
+**Release status:** v2.0.1 was published on 13 December 2026. The tag identifies the final `main` snapshot including PR #273's service-worker first-control reload fix. The project owner reported successful manual functional checks on laptop, iPad and mobile. Independent clinical validation and formal clinician/pharmacist sign-off are not claimed.
 
 ## What the tool covers
 

@@ -1,16 +1,17 @@
 # Software verification and validation record
 
-**Record ID:** VER-RELEASE-2026-12-09  
-**Document version:** 1.3  
+**Record ID:** VER-RELEASE-2026-12-13  
+**Document version:** 1.4  
 **Record owner:** Project maintainer  
 **Verification date:** 13 December 2026  
 **Previous published release tag:** `v2.0.0` → `880354f99aa171fc5b37d13f3a0ba07173576306`  
-**Current application baseline:** v2.0.1 merged to `main` through PR #204  
-**Application-code merge commit:** `4123419250cf6076ac5d5a4463b356dc567f69c6`  
-**Formal publication:** v2.0.1 tag and GitHub Release pending  
-**Verified code-bearing beta-baseline CI evidence:** Exact beta head `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed 385/385 Node.js tests (runs [49079089332](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/49079089332) and [49079094256](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/49079094256)); Chromium responsive/mobile/browser checks, existing-client same-URL service-worker upgrade and axe WCAG 2.2 scan (same runs); CodeQL Actions and JavaScript/TypeScript (run [49079091281](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/49079091281)); same-repository beta-source policy (run [49079094223](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/49079094223)); and Cloudflare Pages deployment (check [150969834160](https://github.com/stoneaaronstone/sg-frs-2023/runs/150969834160)). These are software verification results, not clinical validation, penetration testing, WCAG conformance certification or release approval. PR #266 restored the ACE fenofibrate–rosuvastatin 10 mg/day ceiling; PR #267 made the service-worker upgrade test derive current/retired cache namespaces from `sw.js`. v2.0.1 application code is merged to `main`; the formal tag and GitHub Release remain pending.
-**PWA upgrade verification on the code-bearing baseline:** PR #267 makes `tests/service-worker-upgrade.mjs` read the current and retired cache namespaces from `sw.js`. On exact beta head `a1d32bdeabfa339643601030d578aebf1f2aaa5c`, Chromium starts with a synthetic v121 worker at the production `/sw.js` URL, then verifies activation of the actual v132 worker, retirement of v116/v121/v131 caches, preservation of the same script URL and automatic reload with the v2.0.1 version pill. Both exact-head Chromium runs (49079089332 and 49079094256) passed. The test remains a specific upgrade-path check, not verification of every offline, network-failure or browser lifecycle condition.
-**Release status:** v2.0.1 merged to `main`; tag/GitHub Release pending (v2.0.0 remains the previous published release)  
+**Published release:** v2.0.1 (13 December 2026)  
+**Release tag target:** `59be9e4150fdbe494b35f1c83dec75f19ccb068a` (PR #273 merge commit)  
+**Original application-code merge:** PR #204 at `4123419250cf6076ac5d5a4463b356dc567f69c6`  
+**PWA first-control fix:** PR #272, promoted by PR #273 and included in the published tag  
+**Verified code-bearing beta-baseline CI evidence:** Exact beta head `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed 385/385 Node.js tests (runs [49079089332](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/49079089332) and [49079094256](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/49079094256)); Chromium responsive/mobile/browser checks, existing-client same-URL service-worker upgrade and axe WCAG 2.2 scan (same runs); CodeQL Actions and JavaScript/TypeScript (run [49079091281](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/49079091281)); same-repository beta-source policy (run [49079094223](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/49079094223)); and Cloudflare Pages deployment (check [150969834160](https://github.com/stoneaaronstone/sg-frs-2023/runs/150969834160)). These are software verification results, not clinical validation, penetration testing, WCAG conformance certification or release approval. PR #266 restored the ACE fenofibrate–rosuvastatin 10 mg/day ceiling; PR #267 made the service-worker upgrade test derive current/retired cache namespaces from `sw.js`. v2.0.1 is published at tag `v2.0.1` → `59be9e4150fdbe494b35f1c83dec75f19ccb068a`.
+**PWA upgrade verification:** PR #267 makes `tests/service-worker-upgrade.mjs` read the current and retired cache namespaces from `sw.js`. On exact beta head `a1d32bdeabfa339643601030d578aebf1f2aaa5c`, Chromium starts with a synthetic v121 worker at the production `/sw.js` URL, then verifies activation of the actual v132 worker, retirement of v116/v121/v131 caches, preservation of the same script URL and automatic reload. Both exact-head Chromium runs (49079089332 and 49079094256) passed. PR #272 adds a separate browser test for a document that initially has no controller: after simulated first control, the page reloads once and renders a clean initial calculator state without the calculation-error banner. The PR #272 required checks passed before merge; PR #273's promotion checks passed, and post-merge regression plus GitHub Pages deployment passed on `59be9e4150fdbe494b35f1c83dec75f19ccb068a`. These are targeted lifecycle tests, not verification of every offline, network-failure or browser lifecycle condition. The previously observed red calculation-error banner disappeared after manual refresh; its originating exception was not captured, so its cause is undetermined.
+**Release status:** v2.0.1 published on 13 December 2026 at tag target `59be9e4150fdbe494b35f1c83dec75f19ccb068a`  
 **Record status:** release and post-release engineering verification recorded; clinical validation not established
 
 ## 1. Purpose and scope
@@ -123,7 +124,15 @@ Use the repository's GitHub Actions workflows for Chromium smoke, axe-core and d
 
 The engineering pass must not be interpreted as clinical validation, certification, regulatory approval or proof that the application is safe for autonomous or routine treatment decisions.
 
-## 10. Post-release maintenance verification on current main (PR #141)
+## 10. v2.0.1 release publication and post-release PWA fix
+
+The public [v2.0.1 GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v2.0.1) was published on 13 December 2026. The lightweight `v2.0.1` tag resolves to `59be9e4150fdbe494b35f1c83dec75f19ccb068a`, the merge commit for PR #273. This snapshot contains the original application-code merge from PR #204 (`4123419250cf6076ac5d5a4463b356dc567f69c6`) and the service-worker first-control reload fix from PR #272, promoted through PR #273.
+
+PR #272's required Node, Chromium first-control, mobile-layout, service-worker upgrade, accessibility and CodeQL checks passed before merge. PR #273's Node regression, Chromium browser smoke, CodeQL Actions and JavaScript/TypeScript analysis, beta-source policy and Cloudflare Pages checks passed before promotion. Post-merge regression workflows and GitHub Pages deployment passed on `59be9e4150fdbe494b35f1c83dec75f19ccb068a`. The automatic reload fix is covered by a browser simulation; owner testing across installed physical devices was observational and did not capture a deterministic first-control transition. The disappearance of a previously observed red calculation-error banner does not establish its original cause, which was not captured.
+
+The tag/release and final main commit were verified against the GitHub release and Git reference APIs. This is release-record reconciliation, not new clinical validation.
+
+## 11. Historical post-v2.0.0 maintenance verification (PR #141)
 
 PR #141 merged on 9 December 2026 at `8de297df7e5f595cc6672c4555866233310a2c62`. It is post-release maintenance after v2.0.0, not a new application release. The published `v2.0.0` tag remains at `880354f99aa171fc5b37d13f3a0ba07173576306`.
 
