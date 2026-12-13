@@ -1,8 +1,8 @@
 # Changelog
 
-## v2.0.1 — 13 December 2026 (merged to main; tag/release publication pending)
+## v2.0.1 — 13 December 2026 (published)
 
-**Status:** PR [#204](https://github.com/stoneaaronstone/sg-frs-2023/pull/204) was merged to `main`. Application-code merge commit: `4123419250cf6076ac5d5a4463b356dc567f69c6`. The `v2.0.1` tag and public GitHub Release are the remaining formal publication steps.
+**Status:** Published GitHub Release: [SG-FRS-2023 v2.0.1](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v2.0.1). The `v2.0.1` tag points to `59be9e4150fdbe494b35f1c83dec75f19ccb068a` (PR #273 merge commit), the final `main` snapshot at publication. Application code was originally merged through PR [#204](https://github.com/stoneaaronstone/sg-frs-2023/pull/204) at `4123419250cf6076ac5d5a4463b356dc567f69c6`; the release snapshot also includes the service-worker first-control reload fix from PR [#272](https://github.com/stoneaaronstone/sg-frs-2023/pull/272), promoted by PR [#273](https://github.com/stoneaaronstone/sg-frs-2023/pull/273).
 **Service-worker cache namespace:** v132
 
 ### What's new
@@ -18,7 +18,7 @@ v2.0.1 refines the existing SG-FRS and ACE lipid workflows to make assessment cl
 - **ACE interaction correction:** PR #266 enforces the ACE Supplement 1 Table 3 maximum rosuvastatin dose of 10 mg/day when fenofibrate is co-administered and corrects the TG guidance and regression assertions.
 - **More precise renal and triglyceride guidance:** fenofibrate wording distinguishes standard and formulation-specific low-dose products at CrCl 30–59; selected pitavastatin and fenofibrate renal pathways, severe-TG assessment and dialysis routing have been reviewed.
 - **Mobile and disclosure refinements:** demographics guidance alignment, mobile spacing around LDL-C and CrCl, and contextual DM-specific guidance have been improved.
-- **More dependable PWA updates:** advances the service-worker cache namespace to v132. PR #267 makes the existing-client upgrade test derive current and retired cache namespaces from `sw.js`, then verifies a synthetic v121-controlled client updates to v132 at the same `/sw.js` URL and retires v116/v121/v131 caches. Optional artwork and metadata are cached on demand rather than through detached install-time promises. Current SVG artwork also supplies PNG fallbacks for Apple home-screen icons, browser favicons and Android/PWA launchers.
+- **More dependable PWA updates:** advances the service-worker cache namespace to v132. PR #267 makes the existing-client upgrade test derive current and retired cache namespaces from `sw.js`, then verifies a synthetic v121-controlled client updates to v132 at the same `/sw.js` URL and retires v116/v121/v131 caches. PR #272 fixes first-control handling: a `controllerchange` now triggers one guarded reload for both first-time control and subsequent controller changes, keeping the document and controlled assets in sync. PR #273 promotes that fix to `main` and is included in the published v2.0.1 tag. Optional artwork and metadata are cached on demand rather than through detached install-time promises. Current SVG artwork also supplies PNG fallbacks for Apple home-screen icons, browser favicons and Android/PWA launchers.
 
 - **Rendering cleanup:** removed redundant renal-panel writes and duplicate Cockcroft–Gault context refreshes; the treatment-control path now owns renal-panel and CrCl-context updates. No clinical calculation or treatment recommendation logic changed.
 
@@ -38,7 +38,7 @@ These are software verification results, not independent clinical validation, cl
 - Several clinical contexts remain prompts rather than structured assessments; see the [v2.0.1 release notes](./docs/release-notes-v2.0.1.md) and risk register.
 - The limitations above remain applicable; independent clinical validation, clinician/pharmacist sign-off, security certification and WCAG conformance are not claimed.
 
-The v2.0.1 application code is merged to `main`. Create the version tag at the recorded application-code target and publish the corresponding GitHub Release to complete formal publication.
+The v2.0.1 GitHub Release is published. The tag identifies the final `main` snapshot at `59be9e4150fdbe494b35f1c83dec75f19ccb068a`, including the PR #273 promotion of the service-worker first-control reload fix.
 
 ## v2.0.0 — 9 December 2026 (published)
 
