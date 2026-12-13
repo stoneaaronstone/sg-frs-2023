@@ -88,9 +88,9 @@ The following maintenance was merged after publication of v1.9.4 and is included
 - **Maintenance assurance:** run the regression suite, Chromium smoke test, automated axe-core scan and GitHub Pages deployment on the final maintenance baseline. See [verification and validation](./docs/validation.md) for exact commit and workflow evidence.
 - **Documentation governance:** consolidate canonical engineering, clinical, privacy, risk, verification and release records. This documentation work does not itself constitute clinical or regulatory approval.
 
-## Unreleased maintenance after v2.0.0
+## Maintenance between v2.0.0 and v2.0.1
 
-The following post-release maintenance is merged into `main` through PR #141 but is not a new application release. The application version and published tag remain v2.0.0; the `v2.0.0` tag continues to point to `880354f99aa171fc5b37d13f3a0ba07173576306`, while current `main` is `8de297df7e5f595cc6672c4555866233310a2c62`.
+The following maintenance was merged into `main` after v2.0.0 through PR #141 and is included in the published v2.0.1 baseline. It was not a separate application release. The `v2.0.0` tag remains unchanged at `880354f99aa171fc5b37d13f3a0ba07173576306`.
 
 - **Ordered UI script extraction:** moved application state, controller, calculator UI, treatment-panel UI and theme/PWA UI responsibilities into five additional ordered classic-script modules under `src/`, increasing the active module inventory from 31 to 36.
 - **CSS consolidation:** consolidated duplicate/overlapping stylesheet rules while retaining the 40 `!important` declarations still required by the current cascade and behaviour contracts. The temporary consolidation workflow was removed; `scripts/consolidate-css.mjs` remains an on-demand CLI tool.
