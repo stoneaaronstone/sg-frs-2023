@@ -51,8 +51,16 @@ try {
   assert.ok(seededCaches.includes(previousCacheName),
     "fixture must establish the previous production cache namespace");
 
-  // Switch the same /sw.js URL to the real current worker. The app's normal
-  // registration on the next page load must discover and activate this update.
+  // Open the app while the legacy worker still controls it. This models an
+  // installed PWA whose existing document remains alive in the background.
+  await page.goto(`${BASE}/index.html`, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() =>
+    document.querySelector(".version-pill")?.textContent.trim() === "v2.0.1" &&
+    Boolean(navigator.serviceWorker.controller)
+  );
+  assert.equal(await page.evaluate(() => navigator.serviceWorker.controller.scriptURL), legacyScriptUrl,
+    "the already-open app must still be controlled by the legacy worker before resume");
+
   const switchResponse = await page.evaluate(async () => {
     const response = await fetch("/__test__/switch-to-current-worker", {
       method: "POST"
@@ -61,7 +69,10 @@ try {
   });
   assert.equal(switchResponse, 204, "test server must switch /sw.js to the current worker");
 
-  await page.goto(`${BASE}/index.html`, { waitUntil: "domcontentloaded" });
+  // Simulate Android restoring the existing app document. No navigation or
+  // manual refresh occurs: pageshow must initiate a same-URL worker update.
+
+  await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
 
   await page.waitForFunction(async ({ currentCacheName, previousCacheName }) => {
     const keys = await caches.keys();
@@ -83,7 +94,7 @@ try {
   assert.deepEqual(pageErrors, [],
     "the same-URL worker update and automatic reload must not produce uncaught page errors");
 
-  console.log("PASS: existing v121-controlled client updated at the same /sw.js URL to " + currentCacheName + "; v116/v121/" + previousCacheName + " caches retired and the page reloaded automatically.");
+  console.log("PASS: already-open legacy-controlled client detected the worker update on pageshow, reloaded automatically, and retired v116/v121/" + previousCacheName + " caches.");
 } finally {
   await context.close();
   await browser.close();
