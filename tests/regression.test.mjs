@@ -602,9 +602,9 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  const currentCacheName = sw.match(/const CACHE_NAME = "(sg-frs-2023-v\\d+)"/)?.[1];
-  const previousCacheName = sw.match(/Previous cache namespace retired by this update: (sg-frs-2023-v\\d+)/)?.[1];
-  const cacheVersion = name => Number(name?.match(/-v(\\d+)$/)?.[1]);
+  const currentCacheName = sw.match(/const CACHE_NAME = "(sg-frs-2023-v\d+)"/)?.[1];
+  const previousCacheName = sw.match(/Previous cache namespace retired by this update: (sg-frs-2023-v\d+)/)?.[1];
+  const cacheVersion = name => Number(name?.match(/-v(\d+)$/)?.[1]);
   assert.ok(currentCacheName, "service worker must declare its current cache namespace");
   assert.ok(previousCacheName, "service worker must declare its retired cache namespace");
   assert.equal(cacheVersion(currentCacheName), cacheVersion(previousCacheName) + 1,
@@ -1793,7 +1793,7 @@ test("v2.0.1 release metadata reflects the published release baseline", () => {
   const currentCacheVersion = Number(currentCacheName?.match(/-v(\d+)$/)?.[1]);
   assert.ok(currentCacheName, "service worker must declare its current cache namespace");
   assert.ok(previousCacheName, "service worker must declare its retired cache namespace");
-  const publishedCacheVersion = Number(changelog.match(/\\*\\*Service-worker cache namespace:\*\\* v(\\d+)/)?.[1]);
+  const publishedCacheVersion = Number(changelog.match(/\*\*Service-worker cache namespace:\*\* v(\d+)/)?.[1]);
   assert.ok(Number.isFinite(publishedCacheVersion), "changelog must retain the published release cache baseline");
   assert.ok(changelog.includes("service-worker cache namespace to v" + publishedCacheVersion));
   assert.ok(currentCacheVersion >= publishedCacheVersion,
