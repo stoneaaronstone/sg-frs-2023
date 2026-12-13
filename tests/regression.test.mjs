@@ -5967,6 +5967,12 @@ test("renal context and renal panel are updated through one treatment-control pa
   assert.doesNotMatch(renderSource, /rosuRenalBox|updateCrclContext\(\)/,
     "renderUnsafe must not write a renal panel or refresh CrCl context a second time");
 
+  const controlsStart = applicationScript.indexOf("function updateTreatmentControls(");
+  const controlsEnd = applicationScript.indexOf("function updateLdlTreatmentDecision(", controlsStart);
+  const controlsSource = applicationScript.slice(controlsStart, controlsEnd);
+  assert.equal((controlsSource.match(/updateCrclContext\(\)/g) ?? []).length, 1,
+    "the treatment-control path must refresh CrCl context exactly once");
+
   const currentStatinStart = applicationScript.indexOf('document.getElementById("currentStatin").addEventListener("change"');
   const currentStatinEnd = applicationScript.indexOf('document.getElementById("currentStatinDose")', currentStatinStart);
   const currentStatinHandler = applicationScript.slice(currentStatinStart, currentStatinEnd);
