@@ -1,5 +1,8 @@
 # Regression test-suite audit — issue #218
 
+**Status:** historical code-bearing beta / release-candidate audit, not a current release-readiness decision. v2.0.1 was published on 13 December 2026 at tag target `59be9e4150fdbe494b35f1c83dec75f19ccb068a`. The audit's dated commit-specific findings remain historical; current release and post-merge evidence is maintained in [validation](./validation.md).
+
+
 **Code-bearing release-candidate audit baseline:** `beta` at `a1d32bdeabfa339643601030d578aebf1f2aaa5c` (PR #267 merge commit); earlier PR #224 baseline retained as historical evidence  
 **Audit date:** 13 December 2026  
 **Scope:** test design, obsolete assertions, test-layer classification, high-risk browser coverage and CI evidence  
