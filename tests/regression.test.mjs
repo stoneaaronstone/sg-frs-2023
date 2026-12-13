@@ -1792,7 +1792,7 @@ test("v2.0.1 candidate metadata preserves the v2.0.0 published baseline", () => 
   assert.ok(privacyHtml.includes('inline QR code embedded in the app'));
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v2.0.1'));
-  assert.ok(sw.includes("Service worker version: 125"));
+  assert.ok(sw.includes("Service worker version: 126"));
   assert.ok(sw.includes('sg-frs-2023-v124'));
   assert.equal(manifest.version, "2.0.1");
   assert.equal(manifest.orientation, "any");
@@ -3465,7 +3465,7 @@ test("FH lower-intensity target does not require routine subclinical atheroscler
   assert.match(inlineScript, /const fhDm = document\.getElementById\("fhRiskDm"\)\.value/);
   assert.match(inlineScript, /const fhCkd = document\.getElementById\("fhRiskCkd"\)\.value/);
   assert.match(inlineScript, /if \(id === "exclDm"\) \{\s*document\.getElementById\("fhRiskDm"\)\.value = e\.target\.checked \? "yes" : "";/);
-  const fhDmChangeStart = inlineScript.indexOf('document.getElementById("fhRiskDm").addEventListener("change"');
+  const fhDmChangeStart = inlineScript.indexOf('["fhRiskDm", "fhRiskCkd"].forEach');
   const fhDmChangeEnd = inlineScript.indexOf('document.getElementById("fhHistoricalGacVerified")', fhDmChangeStart);
   const fhDmChangeHandler = inlineScript.slice(fhDmChangeStart, fhDmChangeEnd);
   assert.match(fhDmChangeHandler, /riskFactorStatus: "clear"/);
