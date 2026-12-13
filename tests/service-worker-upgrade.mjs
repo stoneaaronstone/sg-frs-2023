@@ -103,6 +103,32 @@ try {
   assert.equal(activeDocumentState.controllerUrl, legacyScriptUrl,
     "the updated worker must retain the same production script URL");
 
+  // The update notice must appear without navigating; dismissing it must also
+  // leave the current document and its unsaved clinical input untouched.
+  await page.waitForFunction(() =>
+    document.getElementById("appUpdateBanner")?.hidden === false
+  );
+  await page.locator("#dismissAppUpdateBtn").click();
+  assert.equal(await page.locator("#appUpdateBanner").evaluate(el => el.hidden), true,
+    "the user must be able to dismiss the update notice");
+  assert.equal(await page.locator("#pwa-update-preservation-probe").inputValue(),
+    "unsaved-clinical-input",
+    "dismissing the update notice must preserve the active clinical input");
+
+  // The explicit refresh action is the only update-notice action that reloads.
+  await Promise.all([
+    page.waitForNavigation({ waitUntil: "domcontentloaded" }),
+    page.locator("#refreshAppUpdateBtn").click()
+  ]);
+  const afterUserRefresh = await page.evaluate(() => ({
+    navigationType: performance.getEntriesByType("navigation")[0]?.type,
+    bannerHidden: document.getElementById("appUpdateBanner")?.hidden
+  }));
+  assert.equal(afterUserRefresh.navigationType, "reload",
+    "Refresh now must explicitly reload the current app document");
+  assert.equal(afterUserRefresh.bannerHidden, true,
+    "the update notice must be hidden after the refreshed document loads");
+
   // Close the existing document, then launch a fresh one. The fresh document
   // must be controlled by the updated worker and use its current cache namespace.
   await page.close();
