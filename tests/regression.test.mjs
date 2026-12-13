@@ -602,7 +602,7 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v127"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v128"'));
   assert.ok(sw.includes('sg-frs-2023-v124'));
   assert.ok(sw.includes('"./index.html"') && sw.includes('"./src/sg-frs-calculator.js"'));
   assert.doesNotMatch(sw, /OPTIONAL_APP_ASSETS/, "optional assets must not launch untracked install-time precache work");
@@ -1659,7 +1659,7 @@ test("DM risk-factor assessment distinguishes not-assessed, present and none whi
   assert.ok(inlineScript.includes('dmRiskPreviousFhDmValue = ""'));
   assert.equal(sw.split("./src/dm-risk-factor-state.js").length - 1, 3,
     "DM transition module must be in app-shell precache, cache-first allowlist and required assets");
-  assert.match(sw, /sg-frs-2023-v127/);
+  assert.match(sw, /sg-frs-2023-v128/);
 });
 
 test("dialysis status is treated as CKD for pathway routing and FH/DM risk assessment", () => {
@@ -1781,7 +1781,7 @@ test("v2.0.1 candidate metadata preserves the v2.0.0 published baseline", () => 
   assert.ok(existsSync(path.join(root, 'docs/release-notes-v2.0.1.md')));
   assert.ok(readme.includes('[release notes](./docs/release-notes-v2.0.1.md)'));
   assert.ok(sources.includes('Candidate release:** v2.0.1'));
-  assert.ok(changelog.includes('service-worker cache namespace to v127'));
+  assert.ok(changelog.includes('service-worker cache namespace to v128'));
   assert.ok(existsSync(path.join(root, 'PRE_RELEASE_AUDIT.md')));
   assert.match(readme, /not a comprehensive prescribing system/);
   assert.ok(changelog.includes('## v2.0.0 — 9 December 2026'));
@@ -2906,7 +2906,7 @@ test("proposed pitavastatin keeps options when CrCl is unassessed and applies kn
   assert.deepEqual(renalBand.doseOptions, ["", "1 mg once daily", "2 mg once daily"]);
   const belowBand = run(14.9, "lt30");
   assert.equal(belowBand.elements.treatmentDoseCard.hidden, false);
-  assert.deepEqual(belowBand.doseOptions, ["", "1 mg once daily", "2 mg once daily", "4 mg once daily (CrCl below ACE band; verify GFR / product information)"]);
+  assert.deepEqual(belowBand.doseOptions, ["", "Review eGFR and product information (no dosing recommendation in the Singapore product information if eGFR <15 mL/min/1.73m² without haemodialysis)"]);
   assert.equal(belowBand.elements.treatmentDose.disabled, false);
   assert.match(belowBand.elements.treatmentDoseStatus.textContent, /outside the ACE 15–60 mL\/min dosing band/i);
   assert.equal(belowBand.elements.treatmentDosePill.textContent, "Product-specific review");
@@ -3008,10 +3008,10 @@ test("pitavastatin CrCl 15–29 mL/min remains within the ACE 15–60 renal dosi
     assert.doesNotMatch(result.ldlDecisionOutput.innerHTML, /outside the ACE Supplement 1 dosing band/i);
   }
   const belowBand = evaluate(14.999);
-  assert.match(belowBand.treatmentStrategyOutput.innerHTML, /Manual dose options remain available for clinician review/i);
+  assert.match(belowBand.treatmentStrategyOutput.innerHTML, /No pitavastatin dose options are offered here/i);
   assert.doesNotMatch(belowBand.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 1 mg to 2 mg/i);
   assert.match(belowBand.ldlDecisionOutput.innerHTML, /CrCl below 15 mL\/min is outside the ACE Supplement 1 dosing band/);
-  assert.match(belowBand.ldlDecisionOutput.innerHTML, /No automated pitavastatin titration recommendation is provided/i);
+  assert.match(belowBand.ldlDecisionOutput.innerHTML, /No pitavastatin dose options are offered here/i);
 });
 
 test("v1.9 pitavastatin optimisation respects the ACE renal dose ceiling", () => {
@@ -3190,7 +3190,7 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
   assert.match(inlineScript, /const pitavaRenalDoseBand = pitava && !pitavaBelow15 && pitavaAtOrBelow60/);
   assert.match(inlineScript, /maximum 2 mg once daily/);
   assert.match(inlineScript, /CrCl 15–60 mL\/min/);
-  assert.match(inlineScript, /4 mg option remains available provisionally/);
+  assert.match(inlineScript, /review-only option is shown below CrCl 15 without haemodialysis/);
   assert.doesNotMatch(inlineScript, /4 mg option should only be used when CrCl is confirmed above 60/);
   assert.match(inlineScript, /CrCl below 15 mL\/min is outside the ACE 15–60 mL\/min dosing band, but is not an ACE-stated contraindication/);
   assert.match(inlineScript, /no numeric CrCl threshold is specified/);
@@ -4391,7 +4391,7 @@ test("browser and installed-app icons expose raster fallbacks and SVG artwork", 
   assert.match(deployWorkflow, /rsvg-convert -w 180 -h 180 icon\.svg > _site\/apple-touch-icon\.png/);
   assert.match(deployWorkflow, /rsvg-convert -w 512 -h 512 icon-maskable\.svg > _site\/icon-maskable-512\.png/);
   assert.match(sw, /sg-frs-2023-v124/);
-  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v127"/);
+  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v128"/);
   for (const asset of ["favicon-48.png", "favicon.ico", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"]) {
     assert.ok(sw.includes("./" + asset + "?v=2.0.1"), asset + " must be cacheable on demand");
   }
@@ -4794,10 +4794,14 @@ test("pitavastatin renal boundaries use exact CrCl fractions in dose selection a
     "1 mg once daily", "2 mg once daily", "4 mg once daily (renal status unassessed; verify before prescribing)"
   ]);
   assert.deepEqual(Array.from(doses(15, functions.decimalToFraction("14.9999999999999999"))), [
-    "1 mg once daily", "2 mg once daily", "4 mg once daily (CrCl below ACE band; verify GFR / product information)"
+    "Review eGFR and product information (no dosing recommendation in the Singapore product information if eGFR <15 mL/min/1.73m² without haemodialysis)"
   ]);
   assert.deepEqual(Array.from(doses(15, functions.decimalToFraction("15"))), [
     "1 mg once daily", "2 mg once daily"
+  ]);
+  assert.deepEqual(Array.from(doses(null, null, true)), [
+    "1 mg once daily (initial dose; Singapore product information for ESRD receiving haemodialysis)",
+    "2 mg once daily (maximum dose; Singapore product information for ESRD receiving haemodialysis)"
   ]);
   assert.deepEqual(Array.from(doses(60, functions.decimalToFraction("60"))), [
     "1 mg once daily", "2 mg once daily"
@@ -4837,8 +4841,8 @@ test("pitavastatin optimisation honours exact CrCl values when Number rounding c
 
   const justBelow15 = evaluate(15, "14.9999999999999999", 1);
   assert.match(justBelow15.ldlDecisionOutput.innerHTML, /CrCl below 15 mL\/min is outside the ACE Supplement 1 dosing band/i);
-  assert.match(justBelow15.ldlDecisionOutput.innerHTML, /No automated pitavastatin titration recommendation is provided/i);
-  assert.match(justBelow15.treatmentStrategyOutput.innerHTML, /Manual dose options remain available for clinician review/i);
+  assert.match(justBelow15.ldlDecisionOutput.innerHTML, /No pitavastatin dose options are offered here/i);
+  assert.match(justBelow15.treatmentStrategyOutput.innerHTML, /No pitavastatin dose options are offered here/i);
   assert.doesNotMatch(justBelow15.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 1 mg to 2 mg/i);
 
   const exactly60 = evaluate(60, "60", 2);
