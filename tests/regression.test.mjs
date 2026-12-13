@@ -1656,7 +1656,7 @@ test("DM risk-factor assessment distinguishes not-assessed, present and none whi
   assert.ok(inlineScript.includes('dmRiskPreviousFhDmValue = ""'));
   assert.equal(sw.split("./src/dm-risk-factor-state.js").length - 1, 3,
     "DM transition module must be in app-shell precache, cache-first allowlist and required assets");
-  assert.match(sw, /sg-frs-2023-v122/);
+  assert.match(sw, /sg-frs-2023-v123/);
 });
 
 test("dialysis status is treated as CKD for pathway routing and FH/DM risk assessment", () => {
@@ -1778,7 +1778,7 @@ test("v2.0.1 candidate metadata preserves the v2.0.0 published baseline", () => 
   assert.ok(existsSync(path.join(root, 'docs/release-notes-v2.0.1.md')));
   assert.ok(readme.includes('[release notes](./docs/release-notes-v2.0.1.md)'));
   assert.ok(sources.includes('Candidate release:** v2.0.1'));
-  assert.ok(changelog.includes('service-worker cache namespace to v123'));
+  assert.ok(changelog.includes('service-worker cache namespace to v124'));
   assert.ok(existsSync(path.join(root, 'PRE_RELEASE_AUDIT.md')));
   assert.match(readme, /not a comprehensive prescribing system/);
   assert.ok(changelog.includes('## v2.0.0 — 9 December 2026'));
@@ -1789,8 +1789,8 @@ test("v2.0.1 candidate metadata preserves the v2.0.0 published baseline", () => 
   assert.ok(privacyHtml.includes('inline QR code embedded in the app'));
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v2.0.1'));
-  assert.ok(sw.includes("Service worker version: 123"));
-  assert.ok(sw.includes('sg-frs-2023-v122'));
+  assert.ok(sw.includes("Service worker version: 124"));
+  assert.ok(sw.includes('sg-frs-2023-v123'));
   assert.equal(manifest.version, "2.0.1");
   assert.equal(manifest.orientation, "any");
   assert.deepEqual(manifest.icons, [
