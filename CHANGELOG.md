@@ -3,7 +3,7 @@
 ## Unreleased — candidate v2.0.1 (not published)
 
 **Status:** Candidate on `beta`; PR [#204](https://github.com/stoneaaronstone/sg-frs-2023/pull/204) remains open for review. No v2.0.1 tag, merge to `main` or public release has been made.
-**Service-worker cache namespace:** v128
+**Service-worker cache namespace:** v131
 
 ### What's new
 
@@ -17,9 +17,9 @@ v2.0.1 refines the existing SG-FRS and ACE lipid workflows to make assessment cl
 - **More useful treatment-safety prompts:** selected ACE reminders cover older-adult individualisation, hepatic contraindication context, baseline CK investigation, rosuvastatin 40 mg specialist supervision and renal monitoring, and ezetimibe use with statins / hepatic impairment.
 - **More precise renal and triglyceride guidance:** fenofibrate wording distinguishes standard and formulation-specific low-dose products at CrCl 30–59; selected pitavastatin and fenofibrate renal pathways, severe-TG assessment and dialysis routing have been reviewed.
 - **Mobile and disclosure refinements:** demographics guidance alignment, mobile spacing around LDL-C and CrCl, and contextual DM-specific guidance have been improved.
-- **More dependable PWA updates:** advances the service-worker cache namespace to v128. The existing-client upgrade test checks the same `/sw.js` URL, controller takeover, retirement of prior caches and automatic reload. Optional artwork and metadata are cached on demand rather than through detached install-time promises. Current SVG artwork also supplies PNG fallbacks for Apple home-screen icons, browser favicons and Android/PWA launchers.
+- **More dependable PWA updates:** advances the service-worker cache namespace to v131. The existing-client upgrade test checks the same `/sw.js` URL, controller takeover, retirement of prior caches and automatic reload. Optional artwork and metadata are cached on demand rather than through detached install-time promises. Current SVG artwork also supplies PNG fallbacks for Apple home-screen icons, browser favicons and Android/PWA launchers.
 
-### Feedback endpoint and verification
+- **Rendering cleanup:** removed redundant renal-panel writes and duplicate Cockcroft–Gault context refreshes; the treatment-control path now owns renal-panel and CrCl-context updates. No clinical calculation or treatment recommendation logic changed.\n\n### Feedback endpoint and verification
 
 - The feedback endpoint validates JSON content, enforces a streaming 32 KB request-body limit, no-store response headers, origin checks and a honeypot.
 - A Cloudflare Durable Object limits each client IP to five accepted submissions in a rolling 10-minute window. The Pages Function fails closed if the limiter is unavailable.
