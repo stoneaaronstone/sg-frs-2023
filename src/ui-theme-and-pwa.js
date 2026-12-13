@@ -182,13 +182,13 @@
       }
     });
 
-    // A controller change means this document may have been loaded from the
-    // network or an older app shell before the new worker took control. Reload
-    // in both first-install and update cases so the document and controlled
-    // asset cache always come from the same deployed app version.
+    // Reload only when this document had no controller at startup. That
+    // first-control reload completes initial PWA setup; later worker updates
+    // must not discard inputs in an already-running clinical session.
+    const hadControllerAtStartup = Boolean(navigator.serviceWorker.controller);
     let swReloading = false;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (swReloading) return;
+      if (hadControllerAtStartup || swReloading) return;
       swReloading = true;
       window.location.reload();
     });
@@ -231,14 +231,6 @@
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") checkForSwUpdate();
     });
-    // Android installed PWAs can resume an existing document without a full
-    // navigation. Re-check on focus and pageshow as well as visibilitychange;
-    // controllerchange remains the single point that reloads an activated update.
-    window.addEventListener("focus", () => {
-      requestNetworkProbe();
-      checkForSwUpdate();
-    });
-    window.addEventListener("pageshow", checkForSwUpdate);
     window.addEventListener("online", checkForSwUpdate);
 
     navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(async (registration) => {
