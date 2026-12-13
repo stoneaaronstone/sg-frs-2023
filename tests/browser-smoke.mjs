@@ -966,7 +966,63 @@ async function exerciseResetAndReentry() {
   }
 }
 
+async function exerciseFirstServiceWorkerControlReload() {
+  const page = await context.newPage();
+  try {
+    await page.addInitScript(() => {
+      const bootKey = "__sgfrs_sw_control_boots";
+      if (localStorage.getItem("__sgfrs_sw_test_started") !== "1") {
+        localStorage.setItem("__sgfrs_sw_test_started", "1");
+        localStorage.removeItem(bootKey);
+        localStorage.removeItem("__sgfrs_sw_controlled");
+      }
+      localStorage.setItem(bootKey, String(Number(localStorage.getItem(bootKey) || "0") + 1));
+
+      let controlled = localStorage.getItem("__sgfrs_sw_controlled") === "1";
+      const worker = { postMessage() {} };
+      const registration = {
+        active: worker,
+        installing: null,
+        waiting: null,
+        update: async () => {}
+      };
+      const serviceWorker = new EventTarget();
+      Object.defineProperty(serviceWorker, "controller", {
+        configurable: true,
+        get: () => controlled ? worker : null
+      });
+      serviceWorker.ready = Promise.resolve(registration);
+      serviceWorker.register = async () => registration;
+      serviceWorker.__takeControlForTest = () => {
+        controlled = true;
+        localStorage.setItem("__sgfrs_sw_controlled", "1");
+        serviceWorker.dispatchEvent(new Event("controllerchange"));
+      };
+      Object.defineProperty(navigator, "serviceWorker", {
+        configurable: true,
+        value: serviceWorker
+      });
+    });
+
+    await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "load" });
+    await page.waitForFunction(() => document.getElementById("riskOutput")?.textContent.trim() === "Incomplete");
+    assert.equal(await page.evaluate(() => localStorage.getItem("__sgfrs_sw_control_boots")), "1",
+      "test must begin with an uncontrolled first page load");
+
+    await page.evaluate(() => navigator.serviceWorker.__takeControlForTest());
+    await page.waitForFunction(() =>
+      localStorage.getItem("__sgfrs_sw_control_boots") === "2" &&
+      document.getElementById("riskOutput")?.textContent.trim() === "Incomplete"
+    , null, { timeout: 5000 });
+    assert.equal(await page.locator("#calculationErrorBanner").count(), 0,
+      "first service-worker takeover must reload into a clean app shell");
+  } finally {
+    await page.close();
+  }
+}
+
 try {
+  await exerciseFirstServiceWorkerControlReload();
   await exerciseClinicalGridIndependentExpansion();
   await exerciseResetAndReentry();
   await exerciseSectionGuideDismissal();
