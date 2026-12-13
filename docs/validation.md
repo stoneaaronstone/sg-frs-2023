@@ -132,7 +132,7 @@ PR #272's required Node, Chromium first-control, mobile-layout, service-worker u
 
 The tag/release and final main commit were verified against the GitHub release and Git reference APIs. This is release-record reconciliation, not new clinical validation.
 
-## 11. Post-release maintenance verification on current main (PR #141)
+## 11. Historical post-v2.0.0 maintenance verification (PR #141)
 
 PR #141 merged on 9 December 2026 at `8de297df7e5f595cc6672c4555866233310a2c62`. It is post-release maintenance after v2.0.0, not a new application release. The published `v2.0.0` tag remains at `880354f99aa171fc5b37d13f3a0ba07173576306`.
 
