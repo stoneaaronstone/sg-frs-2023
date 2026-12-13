@@ -1765,7 +1765,7 @@ test("v2.0.1 release metadata reflects the published release baseline", () => {
   assert.ok(validation.includes('48186672983'));
   assert.ok(validation.includes('48217645789'));
   assert.ok(validation.includes('48217645838'));
-  assert.ok(validation.includes('v2.0.0 is published at tag target'));
+  assert.ok(validation.includes('**Historical engineering disposition — v2.0.0:** the release was published at tag target'));
   assert.ok(feedbackForm.includes('Current main application version: v2.0.1'));
   assert.ok(feedbackForm.includes('value: "v2.0.1"'));
   assert.ok(!feedbackForm.includes('v1.9.3'));
