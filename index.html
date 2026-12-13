@@ -95,6 +95,14 @@
         <span id="networkStatus" class="status-chip" data-state="checking" title="Online means the app server responded; Offline means the app server could not be reached or the device reports no connection.">Checking…</span>
         <span id="cacheStatus" class="status-chip" data-state="checking" title="Offline-ready means the service worker has confirmed an app-shell cache outcome.">Checking…</span>
       </div>
+      <div id="appUpdateBanner" class="app-update-banner" role="status" aria-live="polite" hidden>
+        <span class="app-update-icon" aria-hidden="true">↻</span>
+        <span class="app-update-message">A new version is available. Refresh when convenient to load the latest version. Your current session will remain unchanged until you refresh.</span>
+        <div class="app-update-actions">
+          <button type="button" class="app-update-dismiss" id="dismissAppUpdateBtn">Dismiss</button>
+          <button type="button" class="app-update-refresh" id="refreshAppUpdateBtn">Refresh now</button>
+        </div>
+      </div>
     </div>
   </div>
   <div class="summary-card" aria-live="polite">
