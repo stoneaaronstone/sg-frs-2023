@@ -931,6 +931,7 @@ PR #228 (merge commit `93f07448c7b06ca81cb48262d0c1f33ef3a2f695`) strengthens th
 
 1. **Fenofibrate + rosuvastatin dose ceiling — PR #266.** ACE Supplement 1 Table 3 requires myopathy monitoring and a maximum rosuvastatin dose of 10 mg/day when fenofibrate is co-administered. The prior beta interaction helper applied the monitoring note but omitted the numeric ceiling; TG guidance incorrectly said no rosuvastatin ceiling applied, and tests asserted that incorrect interpretation. PR #266 added the `rosuvastatin|fenofibrate` 10 mg/day rule, preserved the separate gemfibrozil rule, corrected the TG guidance and replaced the false assertions. The shared rule is used by proposed-dose filtering and current-regimen interaction assessment. Source: ACE Supplement 1, Table 3, PDF page 17.
 2. **Service-worker upgrade-test drift — PR #267.** The production worker was v132 (retiring v131), while the upgrade test still expected v123 and seeded v122. The test now derives both namespaces from `sw.js`, checks the version increment and verifies the actual current worker transition. The synthetic v121 installed-client fixture remains intentional. The test passed on the exact candidate branch and merged beta head.
+3. **Release-metadata assertion drift — PR #268.** A separate regression assertion still pinned the changelog cache version to v128. It now derives the active cache version from `sw.js` and checks that the changelog uses the same version.
 
 ### Clinical pathways rechecked
 
