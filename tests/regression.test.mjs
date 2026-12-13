@@ -2906,7 +2906,7 @@ test("proposed pitavastatin keeps options when CrCl is unassessed and applies kn
   assert.deepEqual(renalBand.doseOptions, ["", "1 mg once daily", "2 mg once daily"]);
   const belowBand = run(14.9, "lt30");
   assert.equal(belowBand.elements.treatmentDoseCard.hidden, false);
-  assert.deepEqual(belowBand.doseOptions, ["", "Review eGFR and product information (no dosing recommendation in the Singapore product information if eGFR <15 mL/min/1.73m² without haemodialysis)"]);
+  assert.deepEqual(belowBand.doseOptions, ["", "Review eGFR and product information"]);
   assert.equal(belowBand.elements.treatmentDose.disabled, false);
   assert.match(belowBand.elements.treatmentDoseStatus.textContent, /outside the ACE 15–60 mL\/min dosing band/i);
   assert.equal(belowBand.elements.treatmentDosePill.textContent, "Product-specific review");
@@ -3216,7 +3216,7 @@ test("pitavastatin dose options enforce the ACE 15–60 band without treating be
   const { functions } = loadFunctions(["decimalToFraction", "compareFractionToInteger", "pitavastatinDoseOptionsForCrCl"]);
   const options = (value) => JSON.stringify(functions.pitavastatinDoseOptionsForCrCl(value));
   assert.equal(options(null), JSON.stringify(["1 mg once daily", "2 mg once daily", "4 mg once daily (renal status unassessed; verify before prescribing)"]));
-  assert.equal(options(14.999), JSON.stringify(["Review eGFR and product information (no dosing recommendation in the Singapore product information if eGFR <15 mL/min/1.73m² without haemodialysis)"]));
+  assert.equal(options(14.999), JSON.stringify(["Review eGFR and product information"]));
   assert.equal(options(15), JSON.stringify(["1 mg once daily", "2 mg once daily"]));
   assert.equal(options(29.999), JSON.stringify(["1 mg once daily", "2 mg once daily"]));
   assert.equal(options(60), JSON.stringify(["1 mg once daily", "2 mg once daily"]));
