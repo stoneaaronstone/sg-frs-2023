@@ -1,6 +1,6 @@
 # Regression test-suite audit — issue #218
 
-**Current release-candidate baseline:** `beta` at `a1d32bdeabfa339643601030d578aebf1f2aaa5c` (PR #267 merge commit); earlier PR #224 baseline retained as historical evidence  
+**Code-bearing release-candidate audit baseline:** `beta` at `a1d32bdeabfa339643601030d578aebf1f2aaa5c` (PR #267 merge commit); earlier PR #224 baseline retained as historical evidence  
 **Audit date:** 13 December 2026  
 **Scope:** test design, obsolete assertions, test-layer classification, high-risk browser coverage and CI evidence  
 **Clinical scope:** no clinical thresholds, calculations or decision logic are changed by this audit.
