@@ -33,11 +33,17 @@
     return "gt60";
   }
 
-  function pitavastatinDoseOptionsForCrCl(crcl, exactCrcl = null) {
+  function pitavastatinDoseOptionsForCrCl(crcl, exactCrcl = null, dialysisDependent = false) {
+    if (dialysisDependent) {
+      return [
+        "1 mg once daily (initial dose; Singapore product information for ESRD receiving haemodialysis)",
+        "2 mg once daily (maximum dose; Singapore product information for ESRD receiving haemodialysis)"
+      ];
+    }
     const band = getPitavastatinCrclBand(crcl, exactCrcl);
     if (band === "unassessed") return ["1 mg once daily","2 mg once daily","4 mg once daily (renal status unassessed; verify before prescribing)"];
     if (band === "invalid") return [];
-    if (band === "lt15") return ["1 mg once daily","2 mg once daily","4 mg once daily (CrCl below ACE band; verify GFR / product information)"];
+    if (band === "lt15") return ["Review eGFR and product information (no dosing recommendation in the Singapore product information if eGFR <15 mL/min/1.73m² without haemodialysis)"];
     if (band === "15to60") return ["1 mg once daily","2 mg once daily"];
     return ["1 mg once daily","2 mg once daily","4 mg once daily"];
   }
