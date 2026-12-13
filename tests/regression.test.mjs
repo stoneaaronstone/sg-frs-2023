@@ -5798,6 +5798,8 @@ test("clinical UI refinement preserves touch targets, responsive workflow naviga
   assert.match(stylesheet, /\.fh-genetic-label-row\s*\{[^}]*position:\s*relative;[^}]*min-width:\s*0/s);
   assert.match(stylesheet, /\.fh-genetic-guide \.section-guide-panel\s*\{[^}]*right:\s*0;[^}]*left:\s*auto;[^}]*overflow-wrap:\s*anywhere;/s);
   assert.match(stylesheet, /\.medication-results\s*\{[^}]*min-width:\s*0;[^}]*max-width:\s*100%;[^}]*overflow-wrap:\s*anywhere;/s);
+  assert.match(stylesheet, /section\.card > \.field-header > \.section-guide \.section-guide-panel, \.tg-section-heading \.section-guide \.section-guide-panel\s*\{[^}]*width:\s*min\(680px, 100%\);[^}]*max-width:\s*100%;/s);
+  assert.doesNotMatch(stylesheet, /section\.card > \.field-header > \.section-guide \.section-guide-panel, \.tg-section-heading \.section-guide \.section-guide-panel\s*\{[^}]*100vw\s*-\s*36px/s);
   // A single global [hidden] rule owns hidden-state rendering.
   assert.doesNotMatch(stylesheet, /\.workflow-nav \{\\n/);
   assert.match(stylesheet, /#patientDemographicsCard\s*\{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)[^}]*align-items:\s*stretch/s);
