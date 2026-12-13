@@ -6,7 +6,7 @@
 
 **Application:** SG-FRS-2023 Calculator & ACE Lipid Guide  
 **Published release:** v2.0.1 (13 December 2026; tag `v2.0.1`)  
-**Current main baseline:** `d932ecbf3695875cfa0648e9ac954737b30db08f` (post-release documentation closeout; application release tag remains `59be9e4150fdbe494b35f1c83dec75f19ccb068a`)  
+**Main baseline before this documentation refresh:** `d932ecbf3695875cfa0648e9ac954737b30db08f` (PR #275 closeout; application code remains identified by release tag `59be9e4150fdbe494b35f1c83dec75f19ccb068a`)  
 **Runtime model:** static browser application / Progressive Web App  
 **Architecture status:** implementation-derived description; review against code whenever the module graph changes
 
