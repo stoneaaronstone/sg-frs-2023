@@ -446,10 +446,15 @@ test("statin renal dose selector preserves existing renal and dialysis dose gate
   assert.deepEqual(Array.from(select({ drug: "rosuvastatin", baseDoseOptions: base, crclValid: true, crclBand: "ge60" }).doseOptions), base);
   assert.deepEqual(Array.from(select({ drug: "pitavastatin", pitavastatinDoseOptions: ["1 mg once daily", "2 mg once daily", "4 mg once daily"], dialysisDependent: true }).doseOptions), ["1 mg once daily", "2 mg once daily"]);
   assert.deepEqual(Array.from(select({ drug: "pitavastatin", pitavastatinDoseOptions: ["1 mg once daily", "2 mg once daily", "4 mg once daily"], dialysisDependent: false }).doseOptions), ["1 mg once daily", "2 mg once daily", "4 mg once daily"]);
-  assert.deepEqual(Array.from(select({ drug: "pravastatin", baseDoseOptions: ["40 mg once daily"] }).doseOptions), [
-    "10 mg once daily (renal-impairment starting dose)",
-    "40 mg once daily (moderate-intensity dose; not the renal starting dose)"
-  ]);
+  const pravastatinBase = ["40 mg once daily"];
+  const expectedPravastatin = [
+    "10 mg once daily (low-intensity; renal starting dose only if moderate-to-severe impairment is clinically established)",
+    "40 mg once daily (moderate-intensity)"
+  ];
+  assert.deepEqual(Array.from(select({ drug: "pravastatin", baseDoseOptions: pravastatinBase }).doseOptions), expectedPravastatin);
+  assert.deepEqual(Array.from(select({ drug: "pravastatin", baseDoseOptions: pravastatinBase, crclValid: false }).doseOptions), expectedPravastatin);
+  assert.deepEqual(Array.from(select({ drug: "pravastatin", baseDoseOptions: pravastatinBase, crclValid: true, crclBand: "ge60" }).doseOptions), expectedPravastatin);
+  assert.deepEqual(Array.from(select({ drug: "pravastatin", baseDoseOptions: pravastatinBase, crclValid: true, crclBand: "lt30" }).doseOptions), expectedPravastatin);
   assert.deepEqual(Array.from(select({ drug: "atorvastatin", baseDoseOptions: base, crclValid: true, crclBand: "lt30" }).doseOptions), base);
 });
 
@@ -4521,7 +4526,8 @@ test("current-regimen optimiser respects ACE interaction caps, avoid advice and 
   const pravastatinAt80 = runCase({ statin: "pravastatin", dose: 80 });
   assert.match(pravastatinAt80.ldlDecisionOutput.innerHTML, /above this tool's routine dose ceiling/i);
 
-  assert.match(statinRenalDoseSelectorModule, /drug === "pravastatin"[\s\S]*?10 mg once daily \(renal-impairment starting dose\)/);
+  assert.match(statinRenalDoseSelectorModule, /drug === "pravastatin"[\s\S]*?renal starting dose only if moderate-to-severe impairment is clinically established/);
+  assert.match(inlineScript, /If moderate-to-severe renal impairment is clinically established, use 10 mg once daily initially[\s\S]*?do not infer this impairment category from CrCl alone/);
   assert.match(inlineScript, /Table 2 lists 10–40 mg\/day, although Table 1 lists 40–80 mg as moderate-intensity/);
 
 
