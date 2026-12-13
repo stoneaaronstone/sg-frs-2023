@@ -668,7 +668,7 @@ function renderUnsafe() {
   });
   document.querySelectorAll("#interactionMedicines input").forEach((input) => input.addEventListener("change", () => {
     document.getElementById("treatmentDose").value = "";
-    renderUnsafe();
+    render();
   }));
   bindSeg("sexGroup", "sex");
     bindSeg("ethnicityGroup", "ethnicity");
