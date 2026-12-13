@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased — candidate v2.0.1 (not published)
+## v2.0.1 — 13 December 2026 (merged to main; tag/release publication pending)
 
-**Status:** Candidate on `beta`; PR [#204](https://github.com/stoneaaronstone/sg-frs-2023/pull/204) remains open for review. No v2.0.1 tag, merge to `main` or public release has been made.
+**Status:** PR [#204](https://github.com/stoneaaronstone/sg-frs-2023/pull/204) was merged to `main`. Application-code merge commit: `4123419250cf6076ac5d5a4463b356dc567f69c6`. The `v2.0.1` tag and public GitHub Release are the remaining formal publication steps.
 **Service-worker cache namespace:** v132
 
 ### What's new
@@ -35,10 +35,10 @@ These are software verification results, not independent clinical validation, cl
 - No independent clinician or pharmacist sign-off has been obtained.
 - The feedback endpoint remains unauthenticated. Its per-IP limit is an abuse-control measure, not comprehensive DDoS protection; users sharing a public IP share an allowance, and distributed requests can use multiple IPs.
 - The selected interaction checker is not a comprehensive medication review.
-- Several clinical contexts remain prompts rather than structured assessments; see the candidate notes and risk register.
-- PR #204 must remain under review until the release limitations and governance gates are explicitly accepted.
+- Several clinical contexts remain prompts rather than structured assessments; see the [v2.0.1 release notes](./docs/release-notes-v2.0.1.md) and risk register.
+- The limitations above remain applicable; independent clinical validation, clinician/pharmacist sign-off, security certification and WCAG conformance are not claimed.
 
-This record distinguishes a release candidate from a published application release. A merged maintenance change does not create a new release unless it is explicitly versioned and published.
+The v2.0.1 application code is merged to `main`. Create the version tag at the recorded application-code target and publish the corresponding GitHub Release to complete formal publication.
 
 ## v2.0.0 — 9 December 2026 (published)
 
