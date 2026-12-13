@@ -3008,9 +3008,10 @@ test("pitavastatin CrCl 15–29 mL/min remains within the ACE 15–60 renal dosi
     assert.doesNotMatch(result.ldlDecisionOutput.innerHTML, /outside the ACE Supplement 1 dosing band/i);
   }
   const belowBand = evaluate(14.999);
-  assert.doesNotMatch(belowBand.ldlDecisionOutput.innerHTML, /dose review required/);
-  assert.match(belowBand.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 1 mg to 2 mg/i);
+  assert.match(belowBand.treatmentStrategyOutput.innerHTML, /Manual dose options remain available for clinician review/i);
+  assert.doesNotMatch(belowBand.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 1 mg to 2 mg/i);
   assert.match(belowBand.ldlDecisionOutput.innerHTML, /CrCl below 15 mL\/min is outside the ACE Supplement 1 dosing band/);
+  assert.match(belowBand.ldlDecisionOutput.innerHTML, /No automated pitavastatin titration recommendation is provided/i);
 });
 
 test("v1.9 pitavastatin optimisation respects the ACE renal dose ceiling", () => {
