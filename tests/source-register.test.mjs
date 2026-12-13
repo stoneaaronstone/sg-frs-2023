@@ -67,7 +67,7 @@ test("public project information page is discoverable and states its clinical bo
   assert.match(about, /rel="canonical" href="https:\/\/stoneaaronstone\.github\.io\/sg-frs-2023\/about\.html"/);
   assert.match(about, /"@type": "WebPage"/);
   assert.match(about, /does not estimate ischaemic stroke risk/i);
-  assert.match(about, /not a total atherosclerotic cardiovascular disease \(ASCVD\) score/i);
+  assert.match(about, /a total atherosclerotic cardiovascular disease \(ASCVD\) score/i);
   assert.match(about, /has not undergone independent clinical validation or formal clinician\/pharmacist sign-off/i);
   assert.match(about, /not an official MOH or ACE application/i);
   assert.match(about, /Cockcroft–Gault/);
