@@ -103,9 +103,11 @@ try {
   assert.equal(activeDocumentState.controllerUrl, legacyScriptUrl,
     "the updated worker must retain the same production script URL");
 
-  // A fresh app document after the existing session is closed must be
-  // controlled by the updated worker and use its current cache namespace.
+  // Close the existing document, then launch a fresh one. The fresh document
+  // must be controlled by the updated worker and use its current cache namespace.
+  await page.close();
   const freshPage = await context.newPage();
+  freshPage.on("pageerror", error => pageErrors.push(error.message));
   await freshPage.goto(`${BASE}/index.html`, { waitUntil: "domcontentloaded" });
   await freshPage.waitForFunction(async currentCacheName =>
     Boolean(navigator.serviceWorker.controller) &&
@@ -125,13 +127,10 @@ try {
   assert.equal(freshLaunch.version, "v2.0.1",
     "fresh launch must render the current published application version");
 
-  const activeScriptUrl = await page.evaluate(
-    () => navigator.serviceWorker.controller.scriptURL
-  );
-  assert.equal(activeScriptUrl, legacyScriptUrl,
+  assert.equal(freshLaunch.controllerUrl, legacyScriptUrl,
     "the production update must retain the same /sw.js script URL");
   assert.deepEqual(pageErrors, [],
-    "the same-URL worker update and automatic reload must not produce uncaught page errors");
+    "the worker update and fresh launch must not produce uncaught page errors");
 
   console.log("PASS: worker update preserved the already-open document and unsaved input; a fresh launch used the updated worker and retired v116/v121/" + previousCacheName + " caches.");
 } finally {
