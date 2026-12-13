@@ -13,6 +13,7 @@
 A focused clinical reference and decision-support tool combining the 2023 Singapore-modified Framingham Risk Score (SG-FRS-2023) with selected ACE / MOH lipid-management pathways.
 
 - **Live application:** https://stoneaaronstone.github.io/sg-frs-2023/
+- **Project overview and clinical scope:** https://stoneaaronstone.github.io/sg-frs-2023/about.html
 - **Repository:** https://github.com/stoneaaronstone/sg-frs-2023
 - **Privacy notice:** https://stoneaaronstone.github.io/sg-frs-2023/privacy.html
 - **Feedback:** https://github.com/stoneaaronstone/sg-frs-2023/issues/new/choose

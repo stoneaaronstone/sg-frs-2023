@@ -55,3 +55,25 @@ test("published privacy policy metadata matches the current v2.0.1 release", asy
   assert.match(privacy, /Effective date: 13 December 2026 · Last updated: 13 December 2026/);
   assert.doesNotMatch(privacy, /Published release: v2\.0\.0/);
 });
+
+test("public project information page is discoverable and states its clinical boundaries", async () => {
+  const [about, homepage, sitemap] = await Promise.all([
+    read("about.html"),
+    read("index.html"),
+    read("sitemap.xml"),
+  ]);
+  assert.match(about, /<title>Singapore SG-FRS-2023 Calculator &amp; ACE Lipid Guide \| About<\/title>/);
+  assert.match(about, /name="description"/);
+  assert.match(about, /rel="canonical" href="https:\/\/stoneaaronstone\.github\.io\/sg-frs-2023\/about\.html"/);
+  assert.match(about, /"@type": "WebPage"/);
+  assert.match(about, /does not estimate ischaemic stroke risk/i);
+  assert.match(about, /a total atherosclerotic cardiovascular disease \(ASCVD\) score/i);
+  assert.match(about, /has not undergone independent clinical validation or formal clinician\/pharmacist sign-off/i);
+  assert.match(about, /not an official MOH or ACE application/i);
+  assert.match(about, /Cockcroft–Gault/);
+  assert.match(about, /Dutch Lipid Clinic Network \(DLCN\)/);
+  assert.match(about, /primarycarepages\.sg\/healthier-sg\/care-protocols\/chronic\/lipid-disorders/);
+  assert.doesNotMatch(about, /chronic-care-protocols\/lipid-disorders/);
+  assert.match(homepage, /<a href="\.\/about\.html">About this calculator and its clinical scope<\/a>/);
+  assert.equal((sitemap.match(/https:\/\/stoneaaronstone\.github\.io\/sg-frs-2023\/about\.html/g) || []).length, 1);
+});
