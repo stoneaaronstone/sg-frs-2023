@@ -2221,7 +2221,7 @@ test("moderate-intensity switches preserve intensity across all listed statins",
 });
 
 test("cross-statin alternatives preserve at least the recorded intensity tier for every statin", () => {
-  assert.match(statinIntensityModule, /const TIER_RANK = Object.freeze\(\{ none: 0, moderate: 1, high: 2 \}\)/);
+  assert.match(statinIntensityModule, /const TIER_RANK = Object.freeze\(\{ none: 0, low: 1, moderate: 2, high: 3 \}\)/);
   assert.match(statinIntensityModule, /TIER_RANK\[getRecordedStatinIntensity\(proposedStatin, dose\)\] >= TIER_RANK\[currentTier\]/);
   assert.match(proposedStatinDoseOptionsModule, /equipotent high-intensity/);
   assert.match(inlineScript, /highIntensityNotTolerated,\s*interactionRule/);
