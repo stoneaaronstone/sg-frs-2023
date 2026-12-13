@@ -15,7 +15,7 @@ v2.0.1 refines the existing SG-FRS and ACE lipid workflows to make assessment cl
 - **More useful treatment-safety prompts:** selected ACE reminders cover older-adult individualisation, hepatic contraindication context, baseline CK investigation, rosuvastatin 40 mg specialist supervision and renal monitoring, and ezetimibe use with statins / hepatic impairment.
 - **More precise renal and triglyceride guidance:** fenofibrate wording distinguishes standard and formulation-specific low-dose products at CrCl 30–59; selected pitavastatin and fenofibrate renal pathways, severe-TG assessment and dialysis routing have been reviewed.
 - **Mobile and disclosure refinements:** demographics guidance alignment, mobile spacing around LDL-C and CrCl, and contextual DM-specific guidance have been improved.
-- **More dependable PWA updates:** advances the service-worker cache namespace to v124. The existing-client upgrade test checks the same `/sw.js` URL, controller takeover, retirement of prior caches and automatic reload. Optional artwork and metadata are cached on demand rather than through detached install-time promises.
+- **More dependable PWA updates:** advances the service-worker cache namespace to v124. The existing-client upgrade test checks the same `/sw.js` URL, controller takeover, retirement of prior caches and automatic reload. Optional artwork and metadata are cached on demand rather than through detached install-time promises. Optional artwork and metadata are cached on demand rather than through detached install-time promises.
 
 ### Feedback endpoint and verification
 
