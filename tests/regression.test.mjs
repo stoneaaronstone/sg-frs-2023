@@ -603,7 +603,7 @@ test("SG-FRS scoring module loads before the app and is precached for offline us
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
   assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v125"'));
-  assert.ok(sw.includes('sg-frs-2023-v123'));
+  assert.ok(sw.includes('sg-frs-2023-v124'));
   assert.ok(sw.includes('"./index.html"') && sw.includes('"./src/sg-frs-calculator.js"'));
   assert.doesNotMatch(sw, /OPTIONAL_APP_ASSETS/, "optional assets must not launch untracked install-time precache work");
   const installHandler = sw.slice(sw.indexOf('self.addEventListener("install"'), sw.indexOf('self.addEventListener("activate"'));
@@ -1790,12 +1790,15 @@ test("v2.0.1 candidate metadata preserves the v2.0.0 published baseline", () => 
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v2.0.1'));
   assert.ok(sw.includes("Service worker version: 125"));
-  assert.ok(sw.includes('sg-frs-2023-v123'));
+  assert.ok(sw.includes('sg-frs-2023-v124'));
   assert.equal(manifest.version, "2.0.1");
   assert.equal(manifest.orientation, "any");
   assert.deepEqual(manifest.icons, [
     { src: "./icon.svg?v=2.0.1", sizes: "any", type: "image/svg+xml", purpose: "any" },
-    { src: "./icon-maskable.svg?v=2.0.1", sizes: "any", type: "image/svg+xml", purpose: "maskable" }
+    { src: "./icon-maskable.svg?v=2.0.1", sizes: "any", type: "image/svg+xml", purpose: "maskable" },
+    { src: "./icon-192.png?v=2.0.1", sizes: "192x192", type: "image/png", purpose: "any" },
+    { src: "./icon-512.png?v=2.0.1", sizes: "512x512", type: "image/png", purpose: "any" },
+    { src: "./icon-maskable-512.png?v=2.0.1", sizes: "512x512", type: "image/png", purpose: "maskable" }
   ]);
   assert.ok(sw.includes("./favicon.svg?v=2.0.1") && sw.includes("./icon.svg?v=2.0.1") && sw.includes("./icon-maskable.svg?v=2.0.1"));
   assert.doesNotMatch(sw, /(?:favicon\.ico|favicon-48\.png|apple-touch-icon\.png|icon-192\.png|icon-512\.png|icon-maskable-512\.png|social-preview\.png)\?v=2\.0\.1/);
