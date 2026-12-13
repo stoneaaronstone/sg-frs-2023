@@ -4836,7 +4836,9 @@ test("pitavastatin optimisation honours exact CrCl values when Number rounding c
 
   const justBelow15 = evaluate(15, "14.9999999999999999", 1);
   assert.match(justBelow15.ldlDecisionOutput.innerHTML, /CrCl below 15 mL\/min is outside the ACE Supplement 1 dosing band/i);
-  assert.match(justBelow15.ldlDecisionOutput.innerHTML, /shown at clinician discretion without applying a CrCl-based dose cap/i);
+  assert.match(justBelow15.ldlDecisionOutput.innerHTML, /No automated pitavastatin titration recommendation is provided/i);
+  assert.match(justBelow15.treatmentStrategyOutput.innerHTML, /Manual dose options remain available for clinician review/i);
+  assert.doesNotMatch(justBelow15.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 1 mg to 2 mg/i);
 
   const exactly60 = evaluate(60, "60", 2);
   assert.doesNotMatch(exactly60.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 2 mg to 4 mg/i);
