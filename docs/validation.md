@@ -4,13 +4,13 @@
 **Document version:** 1.3  
 **Record owner:** Project maintainer  
 **Verification date:** 13 December 2026  
-**Published release tag target:** `880354f99aa171fc5b37d13f3a0ba07173576306` (`v2.0.0`)  
-**PR #139 merge commit:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300`  
-**Current main head:** `f7c5dc56a1dc9c04149092faa42061af642135ba` (latest main commit; post-release maintenance)  
-**Candidate release:** v2.0.1 on PR #204 (`beta` → `main`); not yet promoted to main or published  
-**Verified code-bearing beta-baseline CI evidence:** Exact beta head `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed 385/385 Node.js tests (runs [49079089332](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/49079089332) and [49079094256](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/49079094256)); Chromium responsive/mobile/browser checks, existing-client same-URL service-worker upgrade and axe WCAG 2.2 scan (same runs); CodeQL Actions and JavaScript/TypeScript (run [49079091281](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/49079091281)); same-repository beta-source policy (run [49079094223](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/49079094223)); and Cloudflare Pages deployment (check [150969834160](https://github.com/stoneaaronstone/sg-frs-2023/runs/150969834160)). These are software verification results, not clinical validation, penetration testing, WCAG conformance certification or release approval. PR #266 restored the ACE fenofibrate–rosuvastatin 10 mg/day ceiling; PR #267 made the service-worker upgrade test derive current/retired cache namespaces from `sw.js`. v2.0.1 remains unpublished.
+**Previous published release tag:** `v2.0.0` → `880354f99aa171fc5b37d13f3a0ba07173576306`  
+**Current application baseline:** v2.0.1 merged to `main` through PR #204  
+**Application-code merge commit:** `4123419250cf6076ac5d5a4463b356dc567f69c6`  
+**Formal publication:** v2.0.1 tag and GitHub Release pending  
+**Verified code-bearing beta-baseline CI evidence:** Exact beta head `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed 385/385 Node.js tests (runs [49079089332](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/49079089332) and [49079094256](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/49079094256)); Chromium responsive/mobile/browser checks, existing-client same-URL service-worker upgrade and axe WCAG 2.2 scan (same runs); CodeQL Actions and JavaScript/TypeScript (run [49079091281](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/49079091281)); same-repository beta-source policy (run [49079094223](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/49079094223)); and Cloudflare Pages deployment (check [150969834160](https://github.com/stoneaaronstone/sg-frs-2023/runs/150969834160)). These are software verification results, not clinical validation, penetration testing, WCAG conformance certification or release approval. PR #266 restored the ACE fenofibrate–rosuvastatin 10 mg/day ceiling; PR #267 made the service-worker upgrade test derive current/retired cache namespaces from `sw.js`. v2.0.1 application code is merged to `main`; the formal tag and GitHub Release remain pending.
 **PWA upgrade verification on the code-bearing baseline:** PR #267 makes `tests/service-worker-upgrade.mjs` read the current and retired cache namespaces from `sw.js`. On exact beta head `a1d32bdeabfa339643601030d578aebf1f2aaa5c`, Chromium starts with a synthetic v121 worker at the production `/sw.js` URL, then verifies activation of the actual v132 worker, retirement of v116/v121/v131 caches, preservation of the same script URL and automatic reload with the v2.0.1 version pill. Both exact-head Chromium runs (49079089332 and 49079094256) passed. The test remains a specific upgrade-path check, not verification of every offline, network-failure or browser lifecycle condition.
-**Release status:** v2.0.0 published and deployed  
+**Release status:** v2.0.1 merged to `main`; tag/GitHub Release pending (v2.0.0 remains the previous published release)  
 **Record status:** release and post-release engineering verification recorded; clinical validation not established
 
 ## 1. Purpose and scope
@@ -78,7 +78,7 @@ A passing test proves only the assertion exercised for the tested input, state a
 
 ## 5. Manual testing reported by the project owner
 
-The project owner has previously reported exploratory testing on Android, iPadOS and Windows. This is useful informal feedback, but it is not a structured acceptance record: exact device/OS/browser versions, commit, test scenarios, expected/observed results and reproducible evidence were not consistently captured. It is not independent testing and must not be represented as exhaustive cross-platform verification.
+The project owner reports successful manual functional and responsive checks on laptop, iPad and mobile on 13 December 2026, after PR #204 was merged. Exact device/OS/browser versions and a scenario-by-scenario acceptance log were not captured. This is owner-reported acceptance, not independent usability testing, exhaustive cross-platform verification or clinical validation.
 
 ## 6. Not established / outstanding assurance
 

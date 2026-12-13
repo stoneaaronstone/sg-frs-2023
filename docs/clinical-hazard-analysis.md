@@ -2,7 +2,7 @@
 
 **Last reviewed:** 13 December 2026  
 
-**Application release baseline:** v2.0.0 (published 9 December 2026; tag `v2.0.0`)
+**Current application baseline:** v2.0.1 (merged to `main` 13 December 2026; application-code commit `4123419250cf6076ac5d5a4463b356dc567f69c6`; formal tag/GitHub Release publication pending). v2.0.0 remains the previous published release.
 
 **Governance status:** maintainer-authored preliminary hazard analysis; no independent clinical safety sign-off or formal risk acceptance is claimed.
 
@@ -472,4 +472,4 @@ The earlier TG and historical LDL-C copied-summary findings under CLN-INPUT-001 
 - **Dialysis pathway:** the dialysis-dependent state suppresses routine new statin and fibrate selection. Dialysis-specific helper dose options are not exposed as routine prescribing choices through this gate. Existing regimens remain subject to specialist review; this does not establish a dialysis dose recommendation.
 - **Residual clinical hazards:** no structured ACE Figure 6 muscle-symptom/CK pathway or full statin-intolerance assessment; no structured hepatic laboratory or pregnancy/preconception/breastfeeding state; DM modifiers remain aggregate; CKD diagnosis remains clinician-attested rather than derived from persistent eGFR/ACR; and the interaction checker is selected ACE Table 3 guidance rather than a comprehensive DDI service.
 
-The code-bearing beta baseline passed 385/385 Node tests and Chromium responsive/mobile/browser/service-worker/axe workflows; CodeQL, same-repository source policy and Cloudflare Pages checks also passed. These are software verification results only. The preliminary hazard analysis remains open; independent clinical/pharmacist review, formal residual-risk acceptance, manual device/usability testing and security assessment are not complete. No v2.0.1 release approval is implied.
+The code-bearing beta baseline passed 385/385 Node tests and Chromium responsive/mobile/browser/service-worker/axe workflows; CodeQL, same-repository source policy and Cloudflare Pages checks also passed. The project owner reports successful manual laptop, iPad and mobile functional checks. These are software verification and owner-reported usability checks only. The preliminary hazard analysis remains open; independent clinical/pharmacist review, formal residual-risk acceptance, regulatory assessment and security assessment are not complete. These limitations remain explicit and no independent clinical validation is claimed.
