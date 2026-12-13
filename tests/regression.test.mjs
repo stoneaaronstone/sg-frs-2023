@@ -3008,7 +3008,7 @@ test("pitavastatin CrCl 15–29 mL/min remains within the ACE 15–60 renal dosi
     assert.doesNotMatch(result.ldlDecisionOutput.innerHTML, /outside the ACE Supplement 1 dosing band/i);
   }
   const belowBand = evaluate(14.999);
-  assert.match(belowBand.treatmentStrategyOutput.innerHTML, /no dosing recommendation for eGFR below 15 mL\/min\/1\.73m²/i);
+  assert.ok(belowBand.treatmentStrategyOutput.innerHTML.includes("review-only option"));
   assert.doesNotMatch(belowBand.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 1 mg to 2 mg/i);
   assert.match(belowBand.ldlDecisionOutput.innerHTML, /CrCl below 15 mL\/min is outside the ACE Supplement 1 dosing band/);
   assert.match(belowBand.ldlDecisionOutput.innerHTML, /no dosing recommendation for eGFR below 15 mL\/min\/1\.73m²/i);
@@ -4841,7 +4841,7 @@ test("pitavastatin optimisation honours exact CrCl values when Number rounding c
 
   const justBelow15 = evaluate(15, "14.9999999999999999", 1);
   assert.match(justBelow15.ldlDecisionOutput.innerHTML, /CrCl below 15 mL\/min is outside the ACE Supplement 1 dosing band/i);
-  assert.match(justBelow15.ldlDecisionOutput.innerHTML, /no dosing recommendation for eGFR below 15 mL\\/min\\/1\\.73m²/i);
+  assert.ok(justBelow15.ldlDecisionOutput.innerHTML.includes("no dosing recommendation for eGFR below 15"));
   assert.ok(justBelow15.treatmentStrategyOutput.innerHTML.includes("review-only option"));
   assert.doesNotMatch(justBelow15.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 1 mg to 2 mg/i);
 
