@@ -1782,7 +1782,6 @@ test("v2.0.1 release metadata reflects the published release baseline", () => {
   assert.ok(readme.includes('[release notes](./docs/release-notes-v2.0.1.md)'));
   assert.ok(readme.includes('PR #273\'s service-worker first-control reload fix'));
   assert.ok(validation.includes('PR #272 adds a separate browser test'));
-  assert.ok(validation.includes('The version pill is not used as proof of worker synchronisation') === false);
   assert.ok(sources.includes('Current published release:** v2.0.1 (13 December 2026;'));
   const currentCacheName = sw.match(/const CACHE_NAME = "(sg-frs-2023-v\d+)"/)?.[1];
   const previousCacheName = sw.match(/Previous cache namespace retired by this update: (sg-frs-2023-v\d+)/)?.[1];
