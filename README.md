@@ -4,15 +4,11 @@
 [![GitHub Pages deployment](https://github.com/stoneaaronstone/sg-frs-2023/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/stoneaaronstone/sg-frs-2023/actions/workflows/deploy.yml)
 [![Latest release](https://img.shields.io/github/v/release/stoneaaronstone/sg-frs-2023?label=latest%20release)](https://github.com/stoneaaronstone/sg-frs-2023/releases/latest)
 
-**Published release:** v2.0.0 (9 December 2026; public GitHub Release)  
-**Release tag target:** `880354f99aa171fc5b37d13f3a0ba07173576306`  
-**Release PR #139 merge commit:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300`  
-v2.0.0 is the current published application release.
-
-**Latest published release:** v2.0.0 (9 December 2026)  
-**Next release:** v2.0.1 (candidate; not yet published)  
-**Candidate branch:** `beta`  
-**Service-worker cache:** v123
+**Current application baseline:** v2.0.1 merged to `main` on 13 December 2026.  
+**Application-code merge commit:** `4123419250cf6076ac5d5a4463b356dc567f69c6`  
+**Previous published release:** v2.0.0 (9 December 2026; [GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v2.0.0))  
+**Service-worker cache:** v132  
+**Formal publication:** create the `v2.0.1` tag at the application-code merge commit and publish the matching GitHub Release.
 
 A focused clinical reference and decision-support tool combining the 2023 Singapore-modified Framingham Risk Score (SG-FRS-2023) with selected ACE / MOH lipid-management pathways.
 
@@ -21,7 +17,7 @@ A focused clinical reference and decision-support tool combining the 2023 Singap
 - **Privacy notice:** https://stoneaaronstone.github.io/sg-frs-2023/privacy.html
 - **Feedback:** https://github.com/stoneaaronstone/sg-frs-2023/issues/new/choose
 
-## All-new v2.0.1 — a clearer SG-FRS & ACE Lipid Guide experience
+## v2.0.1 — a clearer SG-FRS & ACE Lipid Guide experience
 
 A more guided, more consistent and more mobile-friendly experience for primary-care lipid assessment. v2.0.1 refines how the existing SG-FRS and ACE-aligned workflows reveal relevant questions, interpret LDL-C history and communicate selected treatment-safety considerations—without changing the SG-FRS scoring formula.
 
@@ -35,7 +31,7 @@ A more guided, more consistent and more mobile-friendly experience for primary-c
 
 These are workflow, interface and software-safety improvements. They do not change the SG-FRS scoring formula, and they do not constitute independent clinical validation. See the [release notes](./docs/release-notes-v2.0.1.md) for implementation detail and verification boundaries.
 
-**Release status:** v2.0.1 remains a candidate. PR [#204](https://github.com/stoneaaronstone/sg-frs-2023/pull/204) is open for review and has not been approved for merge or publication.
+**Release status:** v2.0.1 is merged to `main`. The project owner reports successful manual functional checks on laptop, iPad and mobile. The formal Git tag and public GitHub Release are the remaining publication steps. Independent clinical validation and formal clinician/pharmacist sign-off are not claimed.
 
 ## What the tool covers
 
@@ -68,7 +64,7 @@ Submit synthetic examples only. Never include patient information, identifiable 
 
 ## Verification and governance
 
-The candidate branch has passed its recorded automated regression workflows. Automated software checks do not establish clinical validity, independent clinician/pharmacist sign-off, security certification or WCAG conformance.
+The merged v2.0.1 application baseline has passed its recorded automated regression workflows. Automated software checks do not establish clinical validity, independent clinician/pharmacist sign-off, security certification or WCAG conformance.
 
 The project remains independently maintained and is intended for informal testing by a small trusted group of healthcare professionals. Broad clinical deployment is not claimed. See [verification and validation](./docs/validation.md), [risk management](./docs/risk-management-file.md) and the [clinical review plan](./docs/clinical-review-and-usability-plan.md).
 
@@ -79,7 +75,7 @@ The [documentation index](./docs/README.md) is the navigation authority.
 | Record | Purpose |
 |---|---|
 | [Changelog](./CHANGELOG.md) | User-facing summary and version history |
-| [v2.0.1 candidate notes](./docs/release-notes-v2.0.1.md) | Detailed candidate changes and release limitations |
+| [v2.0.1 release notes](./docs/release-notes-v2.0.1.md) | Detailed candidate changes and release limitations |
 | [Clinical source register](./SOURCES.md) | Source hierarchy and reference maintenance |
 | [Clinical workflow](./docs/clinical-workflow.md) | Pathway precedence and key clinical distinctions |
 | [Clinical rule traceability](./docs/clinical-rule-traceability.md) | Selected source-to-requirement-to-code-to-test links |
