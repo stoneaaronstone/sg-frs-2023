@@ -1,11 +1,11 @@
 # Application security threat model
 
-**Application release baseline:** v2.0.0 (published 9 December 2026; tag `v2.0.0`)  
-**Current main maintenance baseline:** `f7c5dc56a1dc9c04149092faa42061af642135ba`
+**Application release baseline:** v2.0.1 (published 13 December 2026; tag `v2.0.1`)  
+**Current main documentation baseline:** `d932ecbf3695875cfa0648e9ac954737b30db08f`
 
 **Document version:** 1.0  
 **Document owner:** Project maintainer  
-**Last reviewed:** 12 December 2026  
+**Last reviewed:** 13 December 2026  
 
 **Status:** preliminary design-level threat model; not a penetration-test report  
 **Application:** static browser-based SG-FRS-2023 PWA  
