@@ -1664,7 +1664,7 @@ test("DM risk-factor assessment distinguishes not-assessed, present and none whi
   assert.ok(inlineScript.includes('dmRiskPreviousFhDmValue = ""'));
   assert.equal(sw.split("./src/dm-risk-factor-state.js").length - 1, 3,
     "DM transition module must be in app-shell precache, cache-first allowlist and required assets");
-  assert.match(sw, /sg-frs-2023-v132/);
+  assert.match(sw, /sg-frs-2023-v133/);
 });
 
 test("dialysis status is treated as CKD for pathway routing and FH/DM risk assessment", () => {
@@ -1752,9 +1752,15 @@ test("reset clears v1.9 LDL treatment workflow selections", () => {
   assert.ok(inlineScript.includes('document.getElementById("crclInput").value = "";'));
 });
 
-test("service-worker updates preserve an already-controlled clinical session", () => {
+test("service-worker updates preserve active sessions and offer a user-controlled refresh", () => {
   assert.match(uiThemeAndPwa, /const hadControllerAtStartup = Boolean\(navigator\.serviceWorker\.controller\)/);
-  assert.match(uiThemeAndPwa, /if \(hadControllerAtStartup \|\| swReloading\) return/);
+  assert.match(uiThemeAndPwa, /if \(hadControllerAtStartup\) \{\s*if \(appUpdateBanner\) appUpdateBanner\.hidden = false;/);
+  assert.match(uiThemeAndPwa, /dismissAppUpdateBtn\?\.addEventListener\("click", \(\) => \{\s*if \(appUpdateBanner\) appUpdateBanner\.hidden = true;/);
+  assert.match(uiThemeAndPwa, /refreshAppUpdateBtn\?\.addEventListener\("click", \(\) => \{\s*window\.location\.reload\(\);/);
+  assert.match(html, /id="appUpdateBanner"[^>]*role="status"[^>]*aria-live="polite"[^>]*hidden/);
+  assert.match(html, /id="dismissAppUpdateBtn"/);
+  assert.match(html, /id="refreshAppUpdateBtn"/);
+  assert.match(stylesheet, /\.app-update-banner\s*\{/);
   assert.match(uiThemeAndPwa, /if \(document\.visibilityState === "visible"\) checkForSwUpdate\(\)/);
   assert.match(uiThemeAndPwa, /window\.addEventListener\("online", checkForSwUpdate\)/);
   assert.doesNotMatch(uiThemeAndPwa, /window\.addEventListener\("(?:focus|pageshow)",\s*checkForSwUpdate\)/);

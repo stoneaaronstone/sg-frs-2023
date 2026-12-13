@@ -182,13 +182,27 @@
       }
     });
 
-    // Reload only when this document had no controller at startup. That
-    // first-control reload completes initial PWA setup; later worker updates
-    // must not discard inputs in an already-running clinical session.
+    // A first controller completes initial PWA setup with one reload. If an
+    // already-controlled document receives a replacement worker, show a
+    // non-blocking notice instead: never discard an active clinical session.
     const hadControllerAtStartup = Boolean(navigator.serviceWorker.controller);
+    const appUpdateBanner = document.getElementById("appUpdateBanner");
+    const dismissAppUpdateBtn = document.getElementById("dismissAppUpdateBtn");
+    const refreshAppUpdateBtn = document.getElementById("refreshAppUpdateBtn");
+    dismissAppUpdateBtn?.addEventListener("click", () => {
+      if (appUpdateBanner) appUpdateBanner.hidden = true;
+    });
+    refreshAppUpdateBtn?.addEventListener("click", () => {
+      window.location.reload();
+    });
+
     let swReloading = false;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (hadControllerAtStartup || swReloading) return;
+      if (hadControllerAtStartup) {
+        if (appUpdateBanner) appUpdateBanner.hidden = false;
+        return;
+      }
+      if (swReloading) return;
       swReloading = true;
       window.location.reload();
     });

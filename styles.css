@@ -735,3 +735,92 @@ html[data-theme="dark"] .feedback-github-link, html[data-theme="dark"] #feedback
     box-shadow: none;
   }
 }
+
+
+/* Non-blocking PWA update notice: preserve active clinical input until the user refreshes. */
+.app-update-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 480px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid rgba(94, 234, 212, .42);
+  border-radius: 10px;
+  background: #123b3d;
+  color: #e6fffb;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, .16);
+}
+.app-update-icon {
+  flex: 0 0 auto;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.app-update-message {
+  flex: 1 1 190px;
+  min-width: 0;
+  font-size: .72rem;
+  line-height: 1.4;
+}
+.app-update-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+}
+.app-update-actions button {
+  min-height: 30px;
+  padding: 5px 8px;
+  border: 1px solid rgba(204, 251, 241, .42);
+  border-radius: 7px;
+  font: inherit;
+  font-size: .68rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.app-update-dismiss {
+  background: transparent;
+  color: inherit;
+}
+.app-update-refresh {
+  border-color: #0f766e;
+  background: #0f766e;
+  color: #fff;
+}
+.app-update-actions button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+html[data-theme="light"] .app-update-banner {
+  border-color: #99d8ce;
+  background: #e6f7f3;
+  color: #164e49;
+}
+html[data-theme="light"] .app-update-refresh {
+  border-color: #0f766e;
+  background: #0f766e;
+  color: #fff;
+}
+@media (max-width: 767px) {
+  header .app-update-banner {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    max-width: none;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  header .app-update-message {
+    flex-basis: calc(100% - 32px);
+  }
+  header .app-update-actions {
+    width: 100%;
+    justify-content: flex-end;
+    padding-left: 28px;
+  }
+}
+@media print {
+  .app-update-banner { display: none; }
+}
