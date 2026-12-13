@@ -4390,7 +4390,7 @@ test("browser and installed-app icons expose raster fallbacks and SVG artwork", 
   assert.ok(html.includes('<link rel="manifest" href="./manifest.json?v=2.0.1" />'));
   assert.match(deployWorkflow, /rsvg-convert -w 180 -h 180 icon\.svg > _site\/apple-touch-icon\.png/);
   assert.match(deployWorkflow, /rsvg-convert -w 512 -h 512 icon-maskable\.svg > _site\/icon-maskable-512\.png/);
-  assert.match(sw, /sg-frs-2023-v124/);
+  assert.match(sw, /sg-frs-2023-v128/);
   assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v129"/);
   for (const asset of ["favicon-48.png", "favicon.ico", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"]) {
     assert.ok(sw.includes("./" + asset + "?v=2.0.1"), asset + " must be cacheable on demand");
