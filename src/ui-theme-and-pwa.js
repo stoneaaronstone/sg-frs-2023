@@ -182,18 +182,15 @@
       }
     });
 
-    const hadController = Boolean(navigator.serviceWorker.controller);
+    // A controller change means this document may have been loaded from the
+    // network or an older app shell before the new worker took control. Reload
+    // in both first-install and update cases so the document and controlled
+    // asset cache always come from the same deployed app version.
     let swReloading = false;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (hadController && !swReloading) {
-        swReloading = true;
-        window.location.reload();
-        return;
-      }
-      lastShellMeta = null;
-      setSwStatus("Checking connection…");
-      setCacheStatus("Checking offline support…");
-      requestSwStatus();
+      if (swReloading) return;
+      swReloading = true;
+      window.location.reload();
     });
 
     window.addEventListener("offline", () => {

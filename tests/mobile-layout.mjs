@@ -5,7 +5,15 @@ const baseUrl = "http://127.0.0.1:4173/index.html";
 const browser = await chromium.launch({ headless: true });
 
 try {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  // This suite verifies static responsive layout, not PWA lifecycle behaviour.
+  // Block service workers so the intended first-control reload cannot interrupt
+  // the geometry measurements below.
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
+    serviceWorkers: "block"
+  });
+  const page = await context.newPage();
   await page.goto(baseUrl, { waitUntil: "load" });
   await page.evaluate(() => document.fonts?.ready);
 
