@@ -3008,10 +3008,10 @@ test("pitavastatin CrCl 15–29 mL/min remains within the ACE 15–60 renal dosi
     assert.doesNotMatch(result.ldlDecisionOutput.innerHTML, /outside the ACE Supplement 1 dosing band/i);
   }
   const belowBand = evaluate(14.999);
-  assert.match(belowBand.treatmentStrategyOutput.innerHTML, /No pitavastatin dose options are offered here/i);
+  assert.match(belowBand.treatmentStrategyOutput.innerHTML, /no dosing recommendation for eGFR below 15 mL\/min\/1\.73m²/i);
   assert.doesNotMatch(belowBand.treatmentStrategyOutput.innerHTML, /increasing pitavastatin from 1 mg to 2 mg/i);
   assert.match(belowBand.ldlDecisionOutput.innerHTML, /CrCl below 15 mL\/min is outside the ACE Supplement 1 dosing band/);
-  assert.match(belowBand.ldlDecisionOutput.innerHTML, /No pitavastatin dose options are offered here/i);
+  assert.match(belowBand.ldlDecisionOutput.innerHTML, /no dosing recommendation for eGFR below 15 mL\/min\/1\.73m²/i);
 });
 
 test("v1.9 pitavastatin optimisation respects the ACE renal dose ceiling", () => {
@@ -3190,7 +3190,7 @@ test("statin-specific CrCl guidance covers ACE renal dosing caveats", () => {
   assert.match(inlineScript, /const pitavaRenalDoseBand = pitava && !pitavaBelow15 && pitavaAtOrBelow60/);
   assert.match(inlineScript, /maximum 2 mg once daily/);
   assert.match(inlineScript, /CrCl 15–60 mL\/min/);
-  assert.match(inlineScript, /review-only option is shown below CrCl 15 without haemodialysis/);
+  assert.match(inlineScript, /if \(pitavaBelow15 && !dialysisDependent\)/);
   assert.doesNotMatch(inlineScript, /4 mg option should only be used when CrCl is confirmed above 60/);
   assert.match(inlineScript, /CrCl below 15 mL\/min is outside the ACE Supplement 1 dosing band \(15–60\)/);
   assert.match(inlineScript, /no numeric CrCl threshold is specified/);
