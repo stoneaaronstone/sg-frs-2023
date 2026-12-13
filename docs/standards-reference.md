@@ -2,8 +2,8 @@
 
 **Document version:** 1.0  
 **Document owner:** Project maintainer  
-**Last reviewed:** 9 December 2026  
-**Application baseline:** v2.0.0 (published 9 December 2026; tag `v2.0.0`)  
+**Last reviewed:** 13 December 2026  
+**Application baseline:** v2.0.1 (published 13 December 2026; tag `v2.0.1`)  
 **Status:** reference register only; no conformity assessment performed
 
 ## 1. Purpose
