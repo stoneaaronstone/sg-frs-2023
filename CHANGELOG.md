@@ -3,7 +3,7 @@
 ## Unreleased — candidate v2.0.1 (not published)
 
 **Status:** Candidate on `beta`; PR [#204](https://github.com/stoneaaronstone/sg-frs-2023/pull/204) remains open for review. No v2.0.1 tag, merge to `main` or public release has been made.
-**Service-worker cache namespace:** v126
+**Service-worker cache namespace:** v127
 
 ### What's new
 
@@ -12,6 +12,7 @@ v2.0.1 refines the existing SG-FRS and ACE lipid workflows to make assessment cl
 - **Clearer FH assessment:** genetic testing is represented as not assessed, negative or pathogenic/likely pathogenic. DLCN interpretation follows the current LDL-C treatment state; historical untreated LDL-C is used when the current result is treated. GAC eligibility remains separate.
 - **More deliberate diabetes workflow:** DM-specific risk factors have three explicit states—Not assessed, Present and Assessed — none identified. The assessment appears only when DM is selected and resets when DM is deselected.
 - **Consistent DM state reset:** clearing DM from the FH risk-factor control now resets the dependent DM-specific assessment and its auto-selection ownership state, matching direct DM deselection.
+- **Pitavastatin renal caution:** below CrCl 15 mL/min, automated titration recommendations are withheld because this lies outside the ACE dosing band and the Singapore product information uses GFR / haemodialysis criteria. Manual dose options remain available for clinician review; no unsupported CrCl-based maximum is imposed.
 - **Improved input feedback:** age and LDL-C range errors appear while typing and clear when corrected. CrCl range announcements are deferred until blur, and the shared age field retains ownership of its validation state.
 - **More useful treatment-safety prompts:** selected ACE reminders cover older-adult individualisation, hepatic contraindication context, baseline CK investigation, rosuvastatin 40 mg specialist supervision and renal monitoring, and ezetimibe use with statins / hepatic impairment.
 - **More precise renal and triglyceride guidance:** fenofibrate wording distinguishes standard and formulation-specific low-dose products at CrCl 30–59; selected pitavastatin and fenofibrate renal pathways, severe-TG assessment and dialysis routing have been reviewed.
