@@ -99,6 +99,10 @@ test("all explicit ACE dose ceilings are applied and simultaneous limits use the
     assert.equal(api.getStatinInteractionDoseRule(statin, [medicine]).maxDoseMg, maxDoseMg, statin + " + " + medicine);
   }
   assert.equal(api.getStatinInteractionDoseRule("simvastatin", ["amlodipine", "diltiazem"]).maxDoseMg, 10);
+  assert.equal(api.getStatinInteractionDoseRule("rosuvastatin", ["fenofibrate"]).maxDoseMg, 10,
+    "ACE Supplement 1 Table 3 caps rosuvastatin at 10 mg daily with fenofibrate");
+  assert.equal(api.getStatinInteractionDoseRule("atorvastatin", ["fenofibrate"]).maxDoseMg, null,
+    "the fenofibrate dose ceiling is rosuvastatin-specific");
   assert.equal(api.getStatinInteractionDoseRule("rosuvastatin", ["fenofibrate", "gemfibrozil"]).maxDoseMg, 10);
   assert.equal(api.getStatinInteractionDoseRule("lovastatin", ["amlodipine"]).maxDoseMg, null,
     "ACE says consider limiting lovastatin with amlodipine; it is not a mandatory numeric ceiling");

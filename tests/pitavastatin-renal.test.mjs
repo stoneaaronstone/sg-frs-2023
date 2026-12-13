@@ -42,7 +42,11 @@ test("pitavastatin dose options preserve unassessed, invalid and renal-band beha
   ]);
   assert.deepEqual(Array.from(rules.pitavastatinDoseOptionsForCrCl(0)), []);
   assert.deepEqual(Array.from(rules.pitavastatinDoseOptionsForCrCl(14.999)), [
-    "1 mg once daily", "2 mg once daily", "4 mg once daily (CrCl below ACE band; verify GFR / product information)"
+    "Review eGFR and product information"
+  ]);
+  assert.deepEqual(Array.from(rules.pitavastatinDoseOptionsForCrCl(null, null, true)), [
+    "1 mg once daily (initial dose; Singapore product information for ESRD receiving haemodialysis)",
+    "2 mg once daily (maximum dose; Singapore product information for ESRD receiving haemodialysis)"
   ]);
   assert.deepEqual(Array.from(rules.pitavastatinDoseOptionsForCrCl(15)), ["1 mg once daily", "2 mg once daily"]);
   assert.deepEqual(Array.from(rules.pitavastatinDoseOptionsForCrCl(60)), ["1 mg once daily", "2 mg once daily"]);

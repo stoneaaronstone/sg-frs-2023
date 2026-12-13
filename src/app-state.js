@@ -19,7 +19,51 @@
     new ResizeObserver(syncStickyHeaderOffset).observe(stickyHeader);
   }
 
-  const APP_VERSION = "v2.0.0";
+  function syncIpadChromeViewport() {
+    const ua = navigator.userAgent || "";
+    const isIpad = /iPad/.test(ua) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (!isIpad || !/CriOS/.test(ua)) return;
+
+    const viewportMeta = document.querySelector('meta[name="viewport"]');
+    if (!viewportMeta) return;
+
+    const orientationType = window.screen?.orientation?.type;
+    const orientationAngle = window.screen?.orientation?.angle;
+    const isLandscape = typeof orientationType === "string"
+      ? orientationType.startsWith("landscape")
+      : typeof orientationAngle === "number"
+        ? Math.abs(orientationAngle) === 90 || Math.abs(orientationAngle) === 270
+        : typeof window.orientation === "number"
+          ? Math.abs(window.orientation) === 90
+          : window.matchMedia("(orientation: landscape)").matches;
+
+    const landscapeWidth = Math.max(window.screen.width || 0, window.screen.height || 0);
+    const viewportWidth = document.documentElement.clientWidth;
+
+    const nextWidth = isLandscape && landscapeWidth >= 768 && viewportWidth < landscapeWidth
+      ? String(landscapeWidth)
+      : !isLandscape
+        ? "device-width"
+        : null;
+
+    if (nextWidth !== null) {
+      const currentContent = viewportMeta.getAttribute("content") || "";
+      const updatedContent = /(^|,)\s*width\s*=[^,]+/i.test(currentContent)
+        ? currentContent.replace(/(^|,)\s*width\s*=[^,]+/i, `$1 width=${nextWidth}`)
+        : `width=${nextWidth}, ${currentContent}`;
+      if (updatedContent !== currentContent) {
+        viewportMeta.setAttribute("content", updatedContent);
+      }
+    }
+
+    syncStickyHeaderOffset();
+  }
+
+  window.addEventListener("orientationchange", syncIpadChromeViewport, { passive: true });
+  syncIpadChromeViewport();
+
+  const APP_VERSION = "v2.0.1";
 
   (function initialiseThemeControl() {
     const root = document.documentElement;
@@ -35,7 +79,7 @@
       const resolved = ThemeAppearance.resolveThemeAppearance(mode, !!(media && media.matches));
       root.dataset.themeMode = mode;
       root.dataset.theme = resolved;
-      if (meta) meta.setAttribute("content", resolved === "dark" ? "#0b1220" : "#0f172a");
+      if (meta) meta.setAttribute("content", resolved === "dark" ? "#000000" : "#123047");
       if (button) {
         const next = modes[(modes.indexOf(mode) + 1) % modes.length];
         button.textContent = labels[mode];
@@ -93,7 +137,6 @@
   let fhManualOverride = null;
   let currentStatinIntensity = "none";
   let ldlTreatmentStatus = null;
-  let historicalLdlExpanded = false;
   let currentTherapyDuration = null;
 
   const fmtPts = (n) => (n > 0 ? `+${n} pt${n === 1 ? "" : "s"}` : `${n} pt${Math.abs(n) === 1 ? "" : "s"}`);
@@ -107,17 +150,15 @@
     const currentLdl = currentRaw === "" ? null : Number(currentRaw);
     const historicalRaw = document.getElementById("fhUntreatedLdl")?.value?.trim() || "";
     const historicalLdl = historicalRaw === "" ? null : Number(historicalRaw);
-    const historicalUntreated = document.getElementById("fhHistoricalUntreated")?.checked === true;
     const autoTriggered =
-      (Number.isFinite(currentLdl) && currentLdl >= 0.2 && currentLdl <= 20 && currentLdl > 4.9 &&
-        (ldlTreatmentStatus === "untreated" || ldlTreatmentStatus === "treated")) ||
-      (historicalUntreated && Number.isFinite(historicalLdl) && historicalLdl >= 0 && historicalLdl <= 20 && historicalLdl > 4.9) ||
+      (Number.isFinite(currentLdl) && currentLdl >= 0.2 && currentLdl <= 20 && currentLdl > 4.9) ||
+      (Number.isFinite(historicalLdl) && historicalLdl >= 0 && historicalLdl <= 20 && historicalLdl > 4.9) ||
       deriveDlcNTriggeredFH();
     const clinicianConfirmedFH = Boolean(
       state.excl.fh ||
       document.getElementById("fhAssessmentStatus")?.value === "diagnosed"
     );
-    fhExpanded = resolveFhExpanded(autoTriggered, clinicianConfirmedFH, fhManualOverride);
+    fhExpanded = resolveFhExpanded(autoTriggered, clinicianConfirmedFH, fhManualOverride, fhExpanded);
     return fhExpanded;
   }
 

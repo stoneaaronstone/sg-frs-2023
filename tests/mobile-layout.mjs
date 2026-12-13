@@ -12,27 +12,51 @@ try {
   const mobile = await page.evaluate(() => {
     const card = document.querySelector("#patientDemographicsCard");
     const groups = [...card.querySelectorAll(":scope > div:not(.field-header)")];
+    const guide = card.querySelector(".demographics-guide");
+    const header = card.querySelector(":scope > .field-header");
     const rect = (element) => {
       const value = element.getBoundingClientRect();
-      return { left: value.left, right: value.right, top: value.top, width: value.width, height: value.height };
+      return { left: value.left, right: value.right, top: value.top, bottom: value.bottom, width: value.width, height: value.height };
     };
+    const demographicsStyle = getComputedStyle(card);
+    const headerStyle = getComputedStyle(header);
+    const guideRect = rect(guide);
+    const groupRects = groups.map(rect);
+    const demographicsGaps = [
+      groupRects[0].top - guideRect.bottom,
+      groupRects[1].top - groupRects[0].bottom,
+      groupRects[2].top - groupRects[1].bottom
+    ];
     const ethnicityButtons = [...document.querySelectorAll("#ethnicityGroup .seg-btn")].map(rect);
     const sexButtons = [...document.querySelectorAll("#sexGroup .seg-btn")].map(rect);
     const ethnicityStyle = getComputedStyle(document.querySelector("#ethnicityGroup"));
     const sexStyle = getComputedStyle(document.querySelector("#sexGroup"));
-    const screeningGrid = document.querySelector("#screeningCard .screen-grid");
+    const screeningGrid = document.querySelector("#screeningCard .screening-grid");
     const screeningStyle = getComputedStyle(screeningGrid);
     const screeningRows = [...screeningGrid.children].map(rect);
     const ageInput = document.querySelector("#sharedCurrentAge");
     return {
-      groups: groups.map(rect),
+      groups: groupRects,
+      guide: guideRect,
+      demographicsRowGap: demographicsStyle.rowGap,
+      headerMarginBottom: headerStyle.marginBottom,
+      demographicsGaps,
       ageInput: rect(ageInput),
       ethnicityButtons,
       sexButtons,
       ethnicityColumns: ethnicityStyle.gridTemplateColumns,
       sexColumns: sexStyle.gridTemplateColumns,
-      screeningColumns: screeningStyle.gridTemplateColumns,
+      screeningDisplay: screeningStyle.display,
+      screeningGridWidth: rect(screeningGrid).width,
       screeningRows,
+      tgInput: rect(document.querySelector("#tgInput")),
+      tgFastingStatus: rect(document.querySelector("#tgFastingStatus")),
+      tgReviewGridColumns: getComputedStyle(document.querySelector("#triglycerideCard .tg-review-grid")).gridTemplateColumns.trim().split(/\\s+/).length,
+      tgReviewItems: [...document.querySelectorAll("#triglycerideCard > .tg-review-grid > *")]
+        .filter((element) => getComputedStyle(element).display !== "none")
+        .map(rect),
+      tgSecondaryChecklistColumns: getComputedStyle(document.querySelector("#tgSecondaryCauseChecklist")).gridTemplateColumns.trim().split(/\\s+/).length,
+      tgSecondaryChecklistItems: [...document.querySelectorAll("#tgSecondaryCauseChecklist > label")].map(rect),
       rootFontSize: getComputedStyle(document.documentElement).fontSize,
       bodyFontSize: getComputedStyle(document.body).fontSize,
       bodyLineHeight: getComputedStyle(document.body).lineHeight,
@@ -48,6 +72,14 @@ try {
     "age, sex and ethnicity groups must stack vertically in that order on mobile");
   assert.ok(mobile.groups.every((item) => item.width >= 300),
     "each demographic group must use the available mobile card width");
+  assert.equal(mobile.demographicsRowGap, "10px",
+    "the demographics card must use the same 10px mobile row-gap for all fields");
+  assert.equal(mobile.headerMarginBottom, "0px",
+    "the demographics header must not add a second margin below the Guidance pill");
+  assert.ok(Math.abs(mobile.guide.left - mobile.groups[0].left) <= 1,
+    "the Guidance pill must align with the left edge of the Age field");
+  assert.ok(mobile.demographicsGaps.every((gap) => Math.abs(gap - mobile.demographicsGaps[0]) <= 1),
+    "the Guidance-to-Age, Age-to-Sex and Sex-to-Ethnicity gaps must be uniform");
   assert.ok(mobile.ageInput.width >= 300,
     "the age input must be wide enough to display its placeholder without narrow-column clipping");
   assert.equal(mobile.ethnicityButtons.length, 3, "all three ethnicity buttons must be visible");
@@ -59,13 +91,29 @@ try {
   assert.equal(mobile.sexButtons.length, 2, "both sex buttons must be visible");
   assert.ok(mobile.sexButtons.every((item) => Math.abs(item.top - mobile.sexButtons[0].top) <= 1),
     "sex buttons must occupy one horizontal row");
-  assert.equal(mobile.screeningColumns.trim().split(/\s+/).length, 1,
-    "Step 1 screening checkboxes must use one column at 390px");
+  assert.equal(mobile.screeningDisplay, "flex",
+    "Step 1 screening checkboxes must use independent flex rows at 390px");
+  assert.ok(mobile.screeningRows.every((item) => item.width >= mobile.screeningGridWidth - 1),
+    "Step 1 screening rows must each use the full available width on mobile");
   assert.ok(mobile.screeningRows.length >= 5, "all five Step 1 screening rows must remain present");
   assert.ok(mobile.screeningRows.every((item) => Math.abs(item.left - mobile.screeningRows[0].left) <= 1),
     "Step 1 screening rows must share one left edge on mobile");
   assert.ok(mobile.screeningRows.every((item, index, rows) => index === 0 || item.top > rows[index - 1].top),
     "Step 1 screening rows must stack vertically on mobile");
+  assert.ok(mobile.tgFastingStatus.top > mobile.tgInput.bottom,
+    "triglyceride input and sample status must stack as single-column rows on mobile");
+  assert.equal(mobile.tgReviewGridColumns, 1,
+    "TG review checkboxes and documentation panels must stack in one column on mobile");
+  assert.ok(mobile.tgReviewItems.every((item, index, items) =>
+    item.width >= 300 && Math.abs(item.left - items[0].left) <= 1 &&
+    (index === 0 || item.top > items[index - 1].top)),
+    "all top-level TG review items must use full-width stacked rows on mobile");
+  assert.equal(mobile.tgSecondaryChecklistColumns, 1,
+    "TG secondary-cause checkboxes must use one column on mobile");
+  assert.ok(mobile.tgSecondaryChecklistItems.every((item, index, items) =>
+    Math.abs(item.left - items[0].left) <= 1 &&
+    (index === 0 || item.top > items[index - 1].top)),
+    "TG secondary-cause checkbox options must stack vertically on mobile");
   assert.equal(mobile.ethnicityColumns.trim().split(/\s+/).length, 3,
     "ethnicity segmented control must use three columns at 390px");
   assert.equal(mobile.sexColumns.trim().split(/\s+/).length, 2,
@@ -82,13 +130,22 @@ try {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 
-  const desktop = await page.locator("#screeningCard .screen-grid").evaluate((element) => {
-    const columns = getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/);
-    return { columns, count: columns.length };
+  const desktop = await page.locator("#screeningCard .screening-grid").evaluate((element) => {
+    const items = [...element.children].map((item) => {
+      const rect = item.getBoundingClientRect();
+      return { width: rect.width, top: rect.top };
+    });
+    return { display: getComputedStyle(element).display, width: element.getBoundingClientRect().width, items };
   });
-  assert.equal(desktop.count, 2,
-    "Step 1 screening checkboxes must switch to two columns at the 1280px desktop breakpoint");
-  console.log(JSON.stringify({ scenario: "desktop-1280x900", result: "passed", screeningColumns: desktop.columns }, null, 2));
+  assert.equal(desktop.display, "flex",
+    "Step 1 screening checkboxes must use independent flex rows on desktop");
+  assert.ok(desktop.items[0].width < desktop.width * 0.6 && desktop.items[0].width > desktop.width * 0.4,
+    "the first screening option must occupy half the desktop row");
+  assert.ok(Math.abs(desktop.items[0].top - desktop.items[1].top) <= 1,
+    "the first two screening options must share a desktop row");
+  assert.ok(desktop.items[2].top > desktop.items[1].top,
+    "the next pair of screening options must begin on the following desktop row");
+  console.log(JSON.stringify({ scenario: "desktop-1280x900", result: "passed", screeningLayout: desktop }, null, 2));
   await assertControlContracts(page, "desktop-1280x900");
 } finally {
   await browser.close();

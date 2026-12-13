@@ -20,8 +20,8 @@ test("LDL workflow view model preserves empty, valid and invalid LDL visibility"
   assert.deepEqual({ ...resolve({ rawLdl: "" }) }, {
     ldlValueValid: false,
     treatmentStatusCardHidden: true,
-    historicalButtonHidden: true,
     previousUntreatedLdlPanelHidden: true,
+    historicalLdlToggleButtonHidden: true,
     openFhAssessmentButtonHidden: false,
     ldlTreatmentStatusActiveValue: null,
     currentTherapyDurationActiveValue: null
@@ -33,21 +33,25 @@ test("LDL workflow view model preserves empty, valid and invalid LDL visibility"
   }
 });
 
-test("LDL workflow view model preserves historical LDL disclosure conditions", () => {
+test("historical untreated LDL panel is disclosed only for valid current LDL-C marked treated", () => {
   const untreated = resolve({ rawLdl: "5.4", ldlTreatmentStatus: "untreated" });
-  assert.equal(untreated.historicalButtonHidden, false);
   assert.equal(untreated.previousUntreatedLdlPanelHidden, true);
+  assert.equal(untreated.historicalLdlToggleButtonHidden, false);
 
-  const atGacBoundary = resolve({ rawLdl: "5.5", ldlTreatmentStatus: "untreated" });
-  assert.equal(atGacBoundary.historicalButtonHidden, true);
+  const noStatus = resolve({ rawLdl: "3.2" });
+  assert.equal(noStatus.previousUntreatedLdlPanelHidden, true);
 
   const treated = resolve({ rawLdl: "3.2", ldlTreatmentStatus: "treated" });
-  assert.equal(treated.historicalButtonHidden, true);
   assert.equal(treated.previousUntreatedLdlPanelHidden, false);
 
-  const historicalExpanded = resolve({ rawLdl: "3.0", ldlTreatmentStatus: "untreated", historicalLdlExpanded: true });
-  assert.equal(historicalExpanded.historicalButtonHidden, true);
-  assert.equal(historicalExpanded.previousUntreatedLdlPanelHidden, false);
+  const invalidTreated = resolve({ rawLdl: "20.1", ldlTreatmentStatus: "treated" });
+  assert.equal(invalidTreated.previousUntreatedLdlPanelHidden, true);
+
+  const expandedUntreated = resolve({ rawLdl: "3.0", ldlTreatmentStatus: "untreated", fhExpanded: true });
+  assert.equal(expandedUntreated.previousUntreatedLdlPanelHidden, true);
+  const manuallyExpanded = resolve({ rawLdl: "3.0", ldlTreatmentStatus: "untreated", historicalLdlExpanded: true });
+  assert.equal(manuallyExpanded.previousUntreatedLdlPanelHidden, false);
+  assert.equal(manuallyExpanded.historicalLdlToggleButtonHidden, true);
 });
 
 test("LDL workflow view model preserves FH expansion and treatment selection state", () => {
@@ -58,13 +62,11 @@ test("LDL workflow view model preserves FH expansion and treatment selection sta
   const expanded = resolve({
     rawLdl: "",
     fhExpanded: true,
-    historicalLdlExpanded: false,
     ldlTreatmentStatus: "untreated",
     currentTherapyDuration: "less-than-6-weeks"
   });
   assert.equal(expanded.treatmentStatusCardHidden, false);
-  assert.equal(expanded.historicalButtonHidden, true);
-  assert.equal(expanded.previousUntreatedLdlPanelHidden, false);
+  assert.equal(expanded.previousUntreatedLdlPanelHidden, true);
   assert.equal(expanded.openFhAssessmentButtonHidden, true);
   assert.equal(expanded.ldlTreatmentStatusActiveValue, "untreated");
   assert.equal(expanded.currentTherapyDurationActiveValue, "less-than-6-weeks");
@@ -75,4 +77,19 @@ test("LDL workflow view model is loaded before app code and precached for offlin
   assert.equal(sw.split('"./src/ldl-workflow-view-model.js"').length - 1, 3);
   assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v\d+"/);
   assert.match(moduleSource, /root\.LdlWorkflowViewModel = Object\.freeze/);
+});
+
+
+test("historical untreated LDL panel stays hidden until the untreated-result disclosure is opened", () => {
+  const historical = resolve({
+    rawLdl: "4.8",
+    ldlTreatmentStatus: "untreated",
+  });
+  assert.equal(historical.previousUntreatedLdlPanelHidden, true);
+  const recalculated = resolve({
+    rawLdl: "4.2",
+    ldlTreatmentStatus: "untreated",
+    historicalLdlExpanded: true
+  });
+  assert.equal(recalculated.previousUntreatedLdlPanelHidden, false);
 });

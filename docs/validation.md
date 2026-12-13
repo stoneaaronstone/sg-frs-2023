@@ -1,12 +1,15 @@
 # Software verification and validation record
 
 **Record ID:** VER-RELEASE-2026-12-09  
-**Document version:** 1.1  
+**Document version:** 1.3  
 **Record owner:** Project maintainer  
-**Verification date:** 9 December 2026  
+**Verification date:** 13 December 2026  
 **Published release tag target:** `880354f99aa171fc5b37d13f3a0ba07173576306` (`v2.0.0`)  
 **PR #139 merge commit:** `c1dea26d9e4e956a08fff7400bc7f8f96e176300`  
-**Current main maintenance baseline:** `8de297df7e5f595cc6672c4555866233310a2c62` (PR #141; not a new application release)  
+**Current main head:** `f7c5dc56a1dc9c04149092faa42061af642135ba` (latest main commit; post-release maintenance)  
+**Candidate release:** v2.0.1 on PR #204 (`beta` → `main`); not yet promoted to main or published  
+**Verified code-bearing beta-baseline CI evidence:** Exact beta head `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed 385/385 Node.js tests (runs [49079089332](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/49079089332) and [49079094256](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/49079094256)); Chromium responsive/mobile/browser checks, existing-client same-URL service-worker upgrade and axe WCAG 2.2 scan (same runs); CodeQL Actions and JavaScript/TypeScript (run [49079091281](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/49079091281)); same-repository beta-source policy (run [49079094223](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/49079094223)); and Cloudflare Pages deployment (check [150969834160](https://github.com/stoneaaronstone/sg-frs-2023/runs/150969834160)). These are software verification results, not clinical validation, penetration testing, WCAG conformance certification or release approval. PR #266 restored the ACE fenofibrate–rosuvastatin 10 mg/day ceiling; PR #267 made the service-worker upgrade test derive current/retired cache namespaces from `sw.js`. v2.0.1 remains unpublished.
+**PWA upgrade verification on the code-bearing baseline:** PR #267 makes `tests/service-worker-upgrade.mjs` read the current and retired cache namespaces from `sw.js`. On exact beta head `a1d32bdeabfa339643601030d578aebf1f2aaa5c`, Chromium starts with a synthetic v121 worker at the production `/sw.js` URL, then verifies activation of the actual v132 worker, retirement of v116/v121/v131 caches, preservation of the same script URL and automatic reload with the v2.0.1 version pill. Both exact-head Chromium runs (49079089332 and 49079094256) passed. The test remains a specific upgrade-path check, not verification of every offline, network-failure or browser lifecycle condition.
 **Release status:** v2.0.0 published and deployed  
 **Record status:** release and post-release engineering verification recorded; clinical validation not established
 
@@ -71,7 +74,7 @@ The repository's automated evidence includes:
 - service-worker installation contract tests;
 - GitHub Actions deployment workflow.
 
-A passing test proves only the assertion exercised for the tested input, state and environment. The service-worker installation tests do not amount to full runtime verification of offline navigation, fetch timeout/error fallback, cache metadata, connectivity-probe classification, activation cleanup or multi-version update behaviour. The Chromium smoke test blocks service workers; it therefore does not verify the live worker lifecycle.
+A passing test proves only the assertion exercised for the tested input, state and environment. Service-worker installation tests do not amount to full runtime verification of offline navigation, fetch timeout/error fallback, cache metadata, connectivity-probe classification or all browser lifecycle conditions. PR #228's dedicated Chromium test verifies the specific same-URL existing-client v121→v122 update path, including controller takeover, old-cache retirement and automatic reload; it passed on merged beta head `93f07448c7b06ca81cb48262d0c1f33ef3a2f695` (run 48935682767). The general Chromium smoke test blocks service workers and does not verify that lifecycle.
 
 ## 5. Manual testing reported by the project owner
 

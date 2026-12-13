@@ -1,12 +1,13 @@
 # Documentation governance and document control
 
 **Document ID:** GOV-DOC-001  
-**Document version:** 1.1  
+**Document version:** 1.3  
 **Document owner:** Project maintainer  
-**Last reviewed:** 9 December 2026  
+**Last reviewed:** 13 December 2026  
 **Published release:** v2.0.0 (9 December 2026; tag `v2.0.0`)  
 **Release tag target:** `880354f99aa171fc5b37d13f3a0ba07173576306`  
-**Current main maintenance baseline:** `8de297df7e5f595cc6672c4555866233310a2c62` (PR #141)  
+**Current main head:** `f7c5dc56a1dc9c04149092faa42061af642135ba` (latest main commit)  
+**Candidate release:** v2.0.1 remains under promotion review in PR #204 (`beta` → `main`), code-bearing beta baseline reviewed at `a1d32bdeabfa339643601030d578aebf1f2aaa5c` (13 December 2026). PR #266 restores the ACE fenofibrate–rosuvastatin 10 mg/day ceiling; PR #267 makes the existing-client service-worker upgrade test derive the actual current/retired cache namespaces from `sw.js`. Exact beta head `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed 385/385 Node.js tests (runs 49079089332 and 49079094256), Chromium responsive/mobile/browser and same-URL v121-to-v132 service-worker upgrade checks plus axe WCAG 2.2 scan (same runs), CodeQL Actions and JavaScript/TypeScript analysis (run 49079091281), same-repository beta-source policy (run 49079094223), and Cloudflare Pages deployment (check 150969834160). These are software checks only; clinical, privacy/security and release-governance gates remain open. They do not establish clinical validation, penetration testing, WCAG conformance certification or release approval. v2.0.1 is not merged to main, tagged or published.
 **Status:** current maintainer-controlled framework; not independently approved
 
 ## 1. Purpose and governing principles
@@ -122,6 +123,6 @@ At minimum, perform a baseline reconciliation before each release and after a ma
 
 The current published application release is v2.0.0. The public GitHub Release is [SG-FRS-2023 v2.0.0](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v2.0.0), published on 9 December 2026 (Singapore time). The `v2.0.0` tag resolves to `880354f99aa171fc5b37d13f3a0ba07173576306`. PR #139's release-branch merge commit was `c1dea26d9e4e956a08fff7400bc7f8f96e176300`.
 
-The current `main` baseline is `8de297df7e5f595cc6672c4555866233310a2c62`, merged through post-release maintenance PR #141. This maintenance includes ordered UI script extraction, CSS consolidation, script-tag scanner regression coverage and removal of the temporary CSS consolidation workflow. It does not create a new application release: the application version remains v2.0.0 and the published tag is not moved.
+The current `main` baseline is `f7c5dc56a1dc9c04149092faa42061af642135ba`. The v2.0.1 candidate is on `beta` at `a1d32bdeabfa339643601030d578aebf1f2aaa5c` and remains under promotion review in PR #204. PR #266 restores the ACE fenofibrate–rosuvastatin 10 mg/day ceiling; PR #267 makes the service-worker upgrade test derive current/retired cache namespaces from `sw.js`. Exact beta head `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed promotion checks on 13 December 2026: Node.js regression suite 385/385 (runs 49079089332 and 49079094256); Chromium browser workflow including same-URL existing-client v121-to-v132 service-worker upgrade and axe WCAG 2.2 scan (same runs); CodeQL Actions and JavaScript/TypeScript (run 49079091281); same-repository beta-source policy (run 49079094223); and Cloudflare Pages deployment (check 150969834160). These are software verification results, not clinical validation, penetration testing, WCAG conformance certification or release approval. The candidate is not merged to `main`, tagged or published. The current published application release remains v2.0.0.
 
 Release-tag verification and deployment evidence, plus post-release maintenance CI/deployment evidence, are recorded separately in [validation](./validation.md). The published release record must remain distinct from the latest `main` maintenance baseline. Independent clinical and pharmacist review, formal risk acceptance, HSA classification determination and WCAG conformance certification remain not established.

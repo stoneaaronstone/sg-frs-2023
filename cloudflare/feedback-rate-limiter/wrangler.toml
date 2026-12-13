@@ -1,0 +1,11 @@
+name = "sg-frs-feedback-rate-limiter"
+main = "src/index.js"
+compatibility_date = "2026-12-12"
+
+[[durable_objects.bindings]]
+name = "FEEDBACK_RATE_LIMITER"
+class_name = "FeedbackRateLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["FeedbackRateLimiter"]

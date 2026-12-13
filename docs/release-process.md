@@ -1,9 +1,9 @@
 # Release and change-control process
 
 **Document ID:** REL-CTRL-001  
-**Document version:** 1.1  
+**Document version:** 1.2  
 **Owner:** Project maintainer  
-**Last reviewed:** 9 December 2026  
+**Last reviewed:** 13 December 2026  
 **Status:** current maintainer-authored process; independent quality-system approval not established
 
 ## 1. Versioning and configuration identity
@@ -75,4 +75,4 @@ Review new issues, source changes, dependency alerts and hosting/PWA behaviour p
 
 ## 7. Current baseline and limitations
 
-The v2.0.0 release is published. Current `main` includes post-release maintenance PR #141, which is not a new application release; the exact tag target and latest maintenance baseline evidence are documented separately in [validation](./validation.md). Independent clinical and pharmacist sign-off, formal risk acceptance, HSA classification determination and WCAG conformance certification are not established. This process document does not establish a certified quality-management system.
+The v2.0.0 release is published. Current `main` is at `f7c5dc56a1dc9c04149092faa42061af642135ba`. The v2.0.1 candidate is under beta-to-main review in PR #204; the code-bearing beta baseline reviewed on 13 December 2026 is `a1d32bdeabfa339643601030d578aebf1f2aaa5c`. PR #266 restores the ACE Supplement 1 Table 3 fenofibrate–rosuvastatin 10 mg/day ceiling; PR #267 makes the same-URL existing-client service-worker upgrade test derive current and retired cache namespaces from `sw.js`. Exact beta head `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed promotion checks on 13 December 2026: Node.js regression suite 385/385 (runs 49079089332 and 49079094256); Chromium responsive/mobile/browser workflows, same-URL existing-client v121-to-v132 service-worker upgrade and axe WCAG 2.2 scan (same runs); CodeQL Actions and JavaScript/TypeScript (run 49079091281); same-repository beta-source policy (run 49079094223); and Cloudflare Pages deployment (check 150969834160). These are software verification results, not clinical validation, penetration testing, WCAG conformance certification or release approval. The v2.0.1 candidate remains unpublished pending full clinical, privacy/security and release-governance review and explicit approval. Independent clinical and pharmacist sign-off, formal risk acceptance, HSA classification determination and WCAG conformance certification are not established. This process document does not establish a certified quality-management system.
