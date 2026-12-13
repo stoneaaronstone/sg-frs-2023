@@ -211,21 +211,34 @@
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") requestNetworkProbe();
     });
-    window.addEventListener("focus", () => requestNetworkProbe());
-
     window.setInterval(() => {
       if (document.visibilityState === "visible") requestNetworkProbe();
     }, 30000);
 
     let swRegistration = null;
-    const checkForSwUpdate = () => {
-      if (swRegistration && navigator.onLine !== false) {
-        swRegistration.update().catch(() => {});
+    let swUpdateCheckInFlight = false;
+    const checkForSwUpdate = async () => {
+      if (!swRegistration || navigator.onLine === false || swUpdateCheckInFlight) return;
+      swUpdateCheckInFlight = true;
+      try {
+        await swRegistration.update();
+      } catch (_) {
+        // A failed background update check must not interrupt current clinical work.
+      } finally {
+        swUpdateCheckInFlight = false;
       }
     };
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") checkForSwUpdate();
     });
+    // Android installed PWAs can resume an existing document without a full
+    // navigation. Re-check on focus and pageshow as well as visibilitychange;
+    // controllerchange remains the single point that reloads an activated update.
+    window.addEventListener("focus", () => {
+      requestNetworkProbe();
+      checkForSwUpdate();
+    });
+    window.addEventListener("pageshow", checkForSwUpdate);
     window.addEventListener("online", checkForSwUpdate);
 
     navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(async (registration) => {
