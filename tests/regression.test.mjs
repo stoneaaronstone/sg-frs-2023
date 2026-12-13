@@ -602,9 +602,13 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v123"'));
-  assert.ok(sw.includes('sg-frs-2023-v122'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v124"'));
+  assert.ok(sw.includes('sg-frs-2023-v123'));
   assert.ok(sw.includes('"./index.html"') && sw.includes('"./src/sg-frs-calculator.js"'));
+  assert.doesNotMatch(sw, /OPTIONAL_APP_ASSETS/, "optional assets must not launch untracked install-time precache work");
+  const installHandler = sw.slice(sw.indexOf('self.addEventListener("install"'), sw.indexOf('self.addEventListener("activate"'));
+  assert.doesNotMatch(installHandler, /Promise\.all\(OPTIONAL_APP_ASSETS/, "install must not start detached optional cache writes");
+  assert.match(sw, /const STATIC_ASSET_URLS = new Set\([\s\S]*?manifest\.json[\s\S]*?icon-maskable\.svg/, "optional assets remain cached on demand through the static allowlist");
   for (const asset of ["./src/sg-frs-calculator.js", "./src/dlcn.js", "./src/pitavastatin-renal.js", "./src/rosuvastatin-renal.js", "./src/cockcroft-gault.js", "./src/statin-interactions.js", "./src/statin-intensity.js", "./src/ace-lipid-targets.js", "./src/triglyceride-assessment.js", "./src/triglyceride-decision-router.js", "./src/statin-renal-dose-selector.js", "./src/crcl-state-transitions.js", "./src/treatment-proposal-state.js", "./src/fh-assessment-state.js", "./src/dialysis-ckd-state.js", "./src/fh-disclosure-state.js", "./src/lipid-pathway-resolver.js", "./src/theme-appearance.js", "./src/clinical-number-formatting.js", "./src/clinical-summary.js"]) {
     assert.ok(sw.includes(`"${asset}"`), `${asset} must be precached`);
   }
