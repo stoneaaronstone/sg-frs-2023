@@ -2010,14 +2010,31 @@ test("patient pathway simulation matrix matches ACE statin-intensity and shared-
   }
 });
 
-test("recorded high-intensity statin is never replaced by a lower-intensity shortlist", () => {
-  const { functions } = loadFunctions(["getRecordedStatinIntensity"]);
+test("recorded statin intensity distinguishes low, moderate, high and unclassified doses", () => {
+  const { functions } = loadFunctions(["getRecordedStatinIntensity", "filterStatinSwitchOptions"]);
   assert.equal(functions.getRecordedStatinIntensity("atorvastatin", "40 mg"), "high");
   assert.equal(functions.getRecordedStatinIntensity("atorvastatin", "20 mg"), "moderate");
   assert.equal(functions.getRecordedStatinIntensity("rosuvastatin", "20 mg"), "high");
   assert.equal(functions.getRecordedStatinIntensity("rosuvastatin", "10 mg"), "moderate");
   assert.equal(functions.getRecordedStatinIntensity("simvastatin", "40 mg"), "moderate");
   assert.equal(functions.getRecordedStatinIntensity("pitavastatin", "1 mg"), "moderate");
+
+  assert.equal(functions.getRecordedStatinIntensity("simvastatin", "5 mg"), "low");
+  assert.equal(functions.getRecordedStatinIntensity("simvastatin", "10 mg"), "low");
+  assert.equal(functions.getRecordedStatinIntensity("pravastatin", "10 mg"), "low");
+  assert.equal(functions.getRecordedStatinIntensity("pravastatin", "20 mg"), "low");
+  assert.equal(functions.getRecordedStatinIntensity("lovastatin", "20 mg"), "low");
+
+  assert.equal(functions.getRecordedStatinIntensity("atorvastatin", "5 mg"), "none");
+  assert.equal(functions.getRecordedStatinIntensity("pravastatin", "5 mg"), "none");
+  assert.equal(functions.getRecordedStatinIntensity("lovastatin", "10 mg"), "none");
+
+  assert.deepEqual(
+    functions.filterStatinSwitchOptions("simvastatin", "10 mg", "lovastatin", ["10 mg", "20 mg", "40 mg"]),
+    ["20 mg", "40 mg"],
+    "a switch from a low-intensity regimen must not offer an unclassified lower-intensity dose"
+  );
+  assert.match(statinIntensityModule, /const TIER_RANK = Object\.freeze\(\{ none: 0, low: 1, moderate: 2, high: 3 \}\)/);
   assert.match(statinIntensityModule, /if \(highIntensityNotTolerated && pathwayIntensity === "high"\) return "moderate"/);
   assert.match(statinIntensityModule, /if \(recordedIntensity === "high"\) return "high"/);
 });
@@ -2204,7 +2221,7 @@ test("moderate-intensity switches preserve intensity across all listed statins",
 });
 
 test("cross-statin alternatives preserve at least the recorded intensity tier for every statin", () => {
-  assert.match(statinIntensityModule, /const TIER_RANK = Object.freeze\(\{ none: 0, moderate: 1, high: 2 \}\)/);
+  assert.match(statinIntensityModule, /const TIER_RANK = Object.freeze\(\{ none: 0, low: 1, moderate: 2, high: 3 \}\)/);
   assert.match(statinIntensityModule, /TIER_RANK\[getRecordedStatinIntensity\(proposedStatin, dose\)\] >= TIER_RANK\[currentTier\]/);
   assert.match(proposedStatinDoseOptionsModule, /equipotent high-intensity/);
   assert.match(inlineScript, /highIntensityNotTolerated,\s*interactionRule/);

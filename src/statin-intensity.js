@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  const TIER_RANK = Object.freeze({ none: 0, moderate: 1, high: 2 });
+  const TIER_RANK = Object.freeze({ none: 0, low: 1, moderate: 2, high: 3 });
 
   function recommendedStatinIntensity(treatmentPill, pathway) {
     const pill = String(treatmentPill ?? "");
@@ -19,7 +19,15 @@
       atorvastatin: 10, rosuvastatin: 5, pitavastatin: 1,
       pravastatin: 40, simvastatin: 20, lovastatin: 40
     };
-    return dose >= (moderateThresholds[statin] || Infinity) ? "moderate" : "none";
+    if (dose >= (moderateThresholds[statin] || Infinity)) return "moderate";
+
+    // Recognise established low-intensity doses separately from no recognised
+    // intensity. These thresholds apply only to the listed current-regimen
+    // statins; they do not create low-intensity treatment recommendations.
+    const lowThresholds = {
+      simvastatin: 5, pravastatin: 10, lovastatin: 20
+    };
+    return dose >= (lowThresholds[statin] || Infinity) ? "low" : "none";
   }
 
   function filterStatinSwitchOptions(currentStatin, currentDose, proposedStatin, doses) {
