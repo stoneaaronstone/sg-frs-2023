@@ -310,11 +310,6 @@
       dialysisDependent
     });
     let doses = Array.from(renalDoseSelection.doseOptions);
-    // Below CrCl 15 without dialysis, the only available action is renal-function
-    // / product-information review; it is not a selectable statin dose.
-    if (pitavaBelow15 && !dialysisDependent) {
-      doses = pitavastatinDoseOptionsForCrCl(state.crcl, crclExact, false);
-    }
     const currentDoseMgForChoice = Number.parseFloat(document.getElementById("currentStatinDose")?.value || "");
     doses = ProposedStatinDoseOptions.resolveProposedStatinDoseOptions({
       baseDoseOptions: doses,
@@ -326,6 +321,11 @@
       highIntensityNotTolerated,
       interactionRule
     });
+    // Below CrCl 15 without dialysis, offer review only after ordinary dose
+    // filtering so the non-dose action cannot be mistaken for a numeric regimen.
+    if (pitavaBelow15 && !dialysisDependent) {
+      doses = pitavastatinDoseOptionsForCrCl(state.crcl, crclExact, false);
+    }
 
     const doseMarkup = '<option value="">Select dose…</option>' + doses.map(v=>'<option value="'+v+'">'+v+'</option>').join("");
     const existingDoseValues = Array.from(doseSelect.options).map(option => option.value);
