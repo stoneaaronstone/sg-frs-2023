@@ -786,7 +786,7 @@ html[data-theme="dark"] .feedback-github-link, html[data-theme="dark"] #feedback
   color: inherit;
 }
 .app-update-refresh {
-  border-color: #0f766e !important;
+  border-color: #0f766e;
   background: #0f766e;
   color: #fff;
 }
@@ -800,7 +800,7 @@ html[data-theme="light"] .app-update-banner {
   color: #164e49;
 }
 html[data-theme="light"] .app-update-refresh {
-  border-color: #0f766e !important;
+  border-color: #0f766e;
   background: #0f766e;
   color: #fff;
 }
