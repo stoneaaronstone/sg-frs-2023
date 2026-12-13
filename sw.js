@@ -2,7 +2,7 @@
 /*
  * SG-FRS-2023 PWA
  * Application version: v2.0.1
- * Service worker version: 123
+ * Service worker version: 124
  *
  * - Requires the core index.html app shell to precache successfully.
  * - Network-first for app-shell navigation and index.html only.
@@ -15,8 +15,8 @@
  * - Other navigations and non-allowlisted GET requests remain network-only.
  */
 
-// Previous cache namespace retired by this update: sg-frs-2023-v122.
-const CACHE_NAME = "sg-frs-2023-v123";
+// Previous cache namespace retired by this update: sg-frs-2023-v123.
+const CACHE_NAME = "sg-frs-2023-v124";
 const APP_ROOT = new URL("./", self.registration.scope).toString();
 const APP_INDEX = new URL("./index.html", self.registration.scope).toString();
 const APP_META = new URL("./.app-shell-meta", self.registration.scope).toString();
@@ -63,10 +63,6 @@ const REQUIRED_APP_ASSETS = [
   "./src/app-controller.js",
   "./src/ui-theme-and-pwa.js"
 ];
-const OPTIONAL_APP_ASSETS = APP_SHELL.filter(
-  asset => asset !== "./index.html" && !REQUIRED_APP_ASSETS.includes(asset)
-);
-
 const NETWORK_TIMEOUT_MS = 4000;
 
 function createReloadRequest(url) {
@@ -151,13 +147,9 @@ self.addEventListener("install", (event) => {
       await cache.put(new URL(asset, self.registration.scope).toString(), response);
     }));
 
-    // Optional artwork must never delay activation of the usable app shell.
-    Promise.all(OPTIONAL_APP_ASSETS.map(async (asset) => {
-      const response = await fetchWithTimeout(new Request(asset, { cache: "reload" }));
-      if (response.ok) {
-        await cache.put(new URL(asset, self.registration.scope).toString(), response);
-      }
-    })).catch(() => {});
+    // Nonessential artwork and metadata are cached on demand through STATIC_ASSET_URLS.
+    // The install event owns only the required app shell; no detached cache writes
+    // can be terminated when the browser finishes the install lifecycle.
     await self.skipWaiting();
   })());
 });
