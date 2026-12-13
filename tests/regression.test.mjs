@@ -602,8 +602,13 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v132"'));
-  assert.ok(sw.includes('sg-frs-2023-v131'));
+  const currentCacheName = sw.match(/const CACHE_NAME = "(sg-frs-2023-v\\d+)"/)?.[1];
+  const previousCacheName = sw.match(/Previous cache namespace retired by this update: (sg-frs-2023-v\\d+)/)?.[1];
+  const cacheVersion = name => Number(name?.match(/-v(\\d+)$/)?.[1]);
+  assert.ok(currentCacheName, "service worker must declare its current cache namespace");
+  assert.ok(previousCacheName, "service worker must declare its retired cache namespace");
+  assert.equal(cacheVersion(currentCacheName), cacheVersion(previousCacheName) + 1,
+    "service-worker cache namespace must increment from the retired namespace");
   assert.ok(sw.includes('"./index.html"') && sw.includes('"./src/sg-frs-calculator.js"'));
   assert.doesNotMatch(sw, /OPTIONAL_APP_ASSETS/, "optional assets must not launch untracked install-time precache work");
   const installHandler = sw.slice(sw.indexOf('self.addEventListener("install"'), sw.indexOf('self.addEventListener("activate"'));
@@ -1788,7 +1793,11 @@ test("v2.0.1 release metadata reflects the published release baseline", () => {
   const currentCacheVersion = Number(currentCacheName?.match(/-v(\d+)$/)?.[1]);
   assert.ok(currentCacheName, "service worker must declare its current cache namespace");
   assert.ok(previousCacheName, "service worker must declare its retired cache namespace");
-  assert.ok(changelog.includes("service-worker cache namespace to v" + currentCacheVersion));
+  const publishedCacheVersion = Number(changelog.match(/\\*\\*Service-worker cache namespace:\*\\* v(\\d+)/)?.[1]);
+  assert.ok(Number.isFinite(publishedCacheVersion), "changelog must retain the published release cache baseline");
+  assert.ok(changelog.includes("service-worker cache namespace to v" + publishedCacheVersion));
+  assert.ok(currentCacheVersion >= publishedCacheVersion,
+    "maintenance cache namespace must not precede the published release baseline");
   assert.ok(sw.includes("Service worker version: " + currentCacheVersion));
   assert.ok(sw.includes(previousCacheName));
   assert.ok(existsSync(path.join(root, 'PRE_RELEASE_AUDIT.md')));
