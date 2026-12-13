@@ -5881,6 +5881,8 @@ test("responsive header keeps status with controls and preserves all existing he
   }
 
   assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?header \.header-controls\s*\{\s*display:\s*contents;\s*\}/);
+  assert.match(stylesheet, /header \.header-actions \.btn-sm\s*\{[^}]*white-space:\s*normal;[^}]*overflow:\s*visible;[^}]*overflow-wrap:\s*anywhere;[^}]*text-align:\s*center;/s);
+  assert.doesNotMatch(stylesheet, /header \.header-actions \.btn-sm\s*\{[^}]*text-overflow:\s*clip|header \.header-actions \.btn-sm\s*\{[^}]*overflow:\s*hidden/s);
   assert.match(stylesheet, /@media \(min-width: 768px\)[\s\S]*?grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1\.15fr\)/);
   assert.match(stylesheet, /@media \(max-height: 440px\)[\s\S]*?header\s*\{[^}]*position:\s*static(?!\s*!important)/);
   assert.doesNotMatch(stylesheet, /@media \(min-width: 600px\) and \(max-height: 560px\)/);
