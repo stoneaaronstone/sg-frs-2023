@@ -2,11 +2,11 @@
 
 **Document version:** 2.0.1  
 **Document owner:** Project maintainer  
-**Last reviewed:** 9 December 2026  
+**Last reviewed:** 13 December 2026  
 
 **Application:** SG-FRS-2023 Calculator & ACE Lipid Guide  
-**Published release:** v2.0.0 (9 December 2026; tag `v2.0.0`)  
-**Current main baseline:** `65a4ddcf10c8d6fcb53d1809e643682552abc14d` (PR #142 merged; includes post-release PR #141)  
+**Published release:** v2.0.1 (13 December 2026; tag `v2.0.1`)  
+**Current main baseline:** `d932ecbf3695875cfa0648e9ac954737b30db08f` (post-release documentation closeout; application release tag remains `59be9e4150fdbe494b35f1c83dec75f19ccb068a`)  
 **Runtime model:** static browser application / Progressive Web App  
 **Architecture status:** implementation-derived description; review against code whenever the module graph changes
 
@@ -118,7 +118,7 @@ These are selected software invariants, not a complete formal state-machine spec
 
 ## 7. PWA and cache lifecycle
 
-The published v2.0.0 service-worker cache generation remains `sg-frs-2023-v108` on current `main`.
+The published v2.0.1 service-worker cache generation is `sg-frs-2023-v132` on current `main`.
 
 - Required local JavaScript and stylesheet assets must cache successfully before installation completes.
 - Optional artwork does not block installation.
