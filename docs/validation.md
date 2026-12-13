@@ -126,7 +126,7 @@ Use the repository's GitHub Actions workflows for Chromium smoke, axe-core and d
 
 ## 9. Overall disposition
 
-**Engineering disposition:** v2.0.0 is published at tag target `880354f99aa171fc5b37d13f3a0ba07173576306`. Its tag-target verification passed 335/335 Node tests, Chromium smoke, 17 responsive viewport/zoom cases and configured axe-core checks; GitHub Pages deployment passed. Post-release PR #141 is merged at `8de297df7e5f595cc6672c4555866233310a2c62` and passed 345/345 Node tests, Chromium smoke, the same 17 responsive cases, configured axe-core checks and Pages deployment. These are separate configurations and evidence records.
+**Historical engineering disposition — v2.0.0:** the release was published at tag target `880354f99aa171fc5b37d13f3a0ba07173576306`. Its tag-target verification passed 335/335 Node tests, Chromium smoke, 17 responsive viewport/zoom cases and configured axe-core checks; GitHub Pages deployment passed. Post-release PR #141 is merged at `8de297df7e5f595cc6672c4555866233310a2c62` and passed 345/345 Node tests, Chromium smoke, the same 17 responsive cases, configured axe-core checks and Pages deployment. These are separate configurations and evidence records.
 
 **Clinical/regulatory disposition:** not established. Independent clinical and pharmacist review, formal risk acceptance and regulatory assessment remain outstanding.
 
@@ -142,7 +142,7 @@ The tag/release and final main commit were verified against the GitHub release a
 
 ## 11. Historical post-v2.0.0 maintenance verification (PR #141)
 
-PR #141 merged on 9 December 2026 at `8de297df7e5f595cc6672c4555866233310a2c62`. It is post-release maintenance after v2.0.0, not a new application release. The published `v2.0.0` tag remains at `880354f99aa171fc5b37d13f3a0ba07173576306`.
+Historical record: PR #141 merged on 9 December 2026 at `8de297df7e5f595cc6672c4555866233310a2c62`. It was post-release maintenance after v2.0.0, not a new application release. The published `v2.0.0` tag remains at `880354f99aa171fc5b37d13f3a0ba07173576306`.
 
 | Verification activity | Result | Evidence |
 |---|---|---|
