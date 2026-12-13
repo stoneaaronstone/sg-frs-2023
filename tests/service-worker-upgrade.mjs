@@ -51,8 +51,16 @@ try {
   assert.ok(seededCaches.includes(previousCacheName),
     "fixture must establish the previous production cache namespace");
 
-  // Switch the same /sw.js URL to the real current worker. The app's normal
-  // registration on the next page load must discover and activate this update.
+  // Open the app while the legacy worker still controls it. This models an
+  // installed PWA whose existing document remains alive in the background.
+  await page.goto(`${BASE}/index.html`, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() =>
+    document.querySelector(".version-pill")?.textContent.trim() === "v2.0.1" &&
+    Boolean(navigator.serviceWorker.controller)
+  );
+  assert.equal(await page.evaluate(() => navigator.serviceWorker.controller.scriptURL), legacyScriptUrl,
+    "the already-open app must still be controlled by the legacy worker before resume");
+
   const switchResponse = await page.evaluate(async () => {
     const response = await fetch("/__test__/switch-to-current-worker", {
       method: "POST"
@@ -61,29 +69,70 @@ try {
   });
   assert.equal(switchResponse, 204, "test server must switch /sw.js to the current worker");
 
-  await page.goto(`${BASE}/index.html`, { waitUntil: "domcontentloaded" });
+  // Add a test-only unsaved value to represent data in an active clinical
+  // assessment. A worker update must not reload or discard this document.
+  await page.evaluate(() => {
+    const probe = document.createElement("input");
+    probe.id = "pwa-update-preservation-probe";
+    probe.value = "unsaved-clinical-input";
+    document.body.append(probe);
+  });
+
+  // Trigger the normal online update check. The existing document is already
+  // controlled, so activating the new worker must not force a page reload.
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
 
   await page.waitForFunction(async ({ currentCacheName, previousCacheName }) => {
     const keys = await caches.keys();
-    const navigation = performance.getEntriesByType("navigation")[0];
     return Boolean(navigator.serviceWorker.controller) &&
       keys.includes(currentCacheName) &&
       !keys.includes("sg-frs-2023-v116") &&
       !keys.includes("sg-frs-2023-v121") &&
-      !keys.includes(previousCacheName) &&
-      navigation?.type === "reload" &&
-      document.querySelector(".version-pill")?.textContent.trim() === "v2.0.1";
+      !keys.includes(previousCacheName);
   }, { currentCacheName, previousCacheName }, { timeout: 60000 });
 
-  const activeScriptUrl = await page.evaluate(
-    () => navigator.serviceWorker.controller.scriptURL
+  const activeDocumentState = await page.evaluate(() => ({
+    inputValue: document.getElementById("pwa-update-preservation-probe")?.value,
+    navigationType: performance.getEntriesByType("navigation")[0]?.type,
+    controllerUrl: navigator.serviceWorker.controller?.scriptURL
+  }));
+  assert.equal(activeDocumentState.inputValue, "unsaved-clinical-input",
+    "worker updates must preserve unsaved input in an already-open document");
+  assert.equal(activeDocumentState.navigationType, "navigate",
+    "worker updates must not reload an already-open document");
+  assert.equal(activeDocumentState.controllerUrl, legacyScriptUrl,
+    "the updated worker must retain the same production script URL");
+
+  // Close the existing document, then launch a fresh one. The fresh document
+  // must be controlled by the updated worker and use its current cache namespace.
+  await page.close();
+  const freshPage = await context.newPage();
+  freshPage.on("pageerror", error => pageErrors.push(error.message));
+  await freshPage.goto(`${BASE}/index.html`, { waitUntil: "domcontentloaded" });
+  await freshPage.waitForFunction(async currentCacheName =>
+    Boolean(navigator.serviceWorker.controller) &&
+    (await caches.keys()).includes(currentCacheName),
+    currentCacheName,
+    { timeout: 30000 }
   );
-  assert.equal(activeScriptUrl, legacyScriptUrl,
+  const freshLaunch = await freshPage.evaluate(() => ({
+    navigationType: performance.getEntriesByType("navigation")[0]?.type,
+    controllerUrl: navigator.serviceWorker.controller?.scriptURL,
+    version: document.querySelector(".version-pill")?.textContent.trim()
+  }));
+  assert.equal(freshLaunch.navigationType, "navigate",
+    "a fresh launch must load as a new document, not a forced reload");
+  assert.equal(freshLaunch.controllerUrl, legacyScriptUrl,
+    "fresh launch must use the updated worker at the production URL");
+  assert.equal(freshLaunch.version, "v2.0.1",
+    "fresh launch must render the current published application version");
+
+  assert.equal(freshLaunch.controllerUrl, legacyScriptUrl,
     "the production update must retain the same /sw.js script URL");
   assert.deepEqual(pageErrors, [],
-    "the same-URL worker update and automatic reload must not produce uncaught page errors");
+    "the worker update and fresh launch must not produce uncaught page errors");
 
-  console.log("PASS: existing v121-controlled client updated at the same /sw.js URL to " + currentCacheName + "; v116/v121/" + previousCacheName + " caches retired and the page reloaded automatically.");
+  console.log("PASS: worker update preserved the already-open document and unsaved input; a fresh launch used the updated worker and retired v116/v121/" + previousCacheName + " caches.");
 } finally {
   await context.close();
   await browser.close();
