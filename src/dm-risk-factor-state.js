@@ -7,6 +7,10 @@
   // control itself introduced; a manually selected DM flag remains owned by
   // the clinician.
   function resolveDmRiskFactorTransition({ riskFactorStatus, dmSelected, dmRiskAutoSetDm }) {
+    if (riskFactorStatus === "clear") {
+      return { dmSelected: false, dmRiskAutoSetDm: false };
+    }
+
     if (riskFactorStatus === "present") {
       return {
         dmSelected: true,

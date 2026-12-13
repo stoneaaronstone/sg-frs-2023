@@ -703,8 +703,15 @@ function renderUnsafe() {
       state.excl[map[id]] = e.target.checked;
       if (id === "exclDm" && !e.target.checked) {
         // A direct DM deselection invalidates the dependent assessment state.
+        const transition = DmRiskFactorState.resolveDmRiskFactorTransition({
+          riskFactorStatus: "clear",
+          dmSelected: e.target.checked,
+          dmRiskAutoSetDm
+        });
+        e.target.checked = transition.dmSelected;
+        state.excl.dm = transition.dmSelected;
         document.getElementById("dmRiskAssessment").value = "not-assessed";
-        dmRiskAutoSetDm = false;
+        dmRiskAutoSetDm = transition.dmRiskAutoSetDm;
         dmRiskPreviousFhDmValue = "";
       }
       // Keep the FH-specific risk status visibly aligned with the high-risk
@@ -794,6 +801,19 @@ function renderUnsafe() {
       } else if (!(id === "fhRiskCkd" && document.getElementById("ckdDialysis").checked)) {
         condition.checked = false;
         state.excl[stateKey] = false;
+        if (id === "fhRiskDm") {
+          // Clearing FH's DM risk-factor flag also invalidates the dependent DM assessment.
+          const transition = DmRiskFactorState.resolveDmRiskFactorTransition({
+            riskFactorStatus: "clear",
+            dmSelected: condition.checked,
+            dmRiskAutoSetDm
+          });
+          condition.checked = transition.dmSelected;
+          state.excl.dm = transition.dmSelected;
+          document.getElementById("dmRiskAssessment").value = "not-assessed";
+          dmRiskAutoSetDm = transition.dmRiskAutoSetDm;
+          dmRiskPreviousFhDmValue = "";
+        }
       }
       render();
     });
