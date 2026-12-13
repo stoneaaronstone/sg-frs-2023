@@ -5795,6 +5795,9 @@ test("dynamic clinical outputs and validation/disclosure controls retain accessi
 
 test("clinical UI refinement preserves touch targets, responsive workflow navigation and severity styling", () => {
   assert.match(stylesheet, /\[hidden\]\s*\{\s*display:\s*none !important;/);
+  assert.match(stylesheet, /\.fh-genetic-label-row\s*\{[^}]*position:\s*relative;[^}]*min-width:\s*0/s);
+  assert.match(stylesheet, /\.fh-genetic-guide \.section-guide-panel\s*\{[^}]*right:\s*0;[^}]*left:\s*auto;[^}]*overflow-wrap:\s*anywhere;/s);
+  assert.match(stylesheet, /\.medication-results\s*\{[^}]*min-width:\s*0;[^}]*max-width:\s*100%;[^}]*overflow-wrap:\s*anywhere;/s);
   // A single global [hidden] rule owns hidden-state rendering.
   assert.doesNotMatch(stylesheet, /\.workflow-nav \{\\n/);
   assert.match(stylesheet, /#patientDemographicsCard\s*\{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)[^}]*align-items:\s*stretch/s);
