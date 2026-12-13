@@ -8,7 +8,7 @@
 
 ## 1. Versioning and configuration identity
 
-The v2.0.0 release branch `release/v2.0.0` was merged through PR #139 on 9 December 2026. PR #139 merge commit `c1dea26d9e4e956a08fff7400bc7f8f96e176300` was followed by release-documentation/verification PR #140. The published `v2.0.0` tag points to `880354f99aa171fc5b37d13f3a0ba07173576306`; the public [GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v2.0.0) was published on 9 December 2026 (Singapore time).
+Historical v2.0.0 release record: the `release/v2.0.0` branch was merged through PR #139 on 9 December 2026. PR #139 merge commit `c1dea26d9e4e956a08fff7400bc7f8f96e176300` was followed by release-documentation/verification PR #140. The published `v2.0.0` tag points to `880354f99aa171fc5b37d13f3a0ba07173576306`; the public [GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v2.0.0) was published on 9 December 2026 (Singapore time).
 
 The tested PR head was `7157fb7056ccaa19d252ad1d69233ceaffe2166d`; it passed the recorded regression, responsive header, Chromium smoke and configured axe-core workflow. The release tag target passed 335/335 Node tests, Chromium smoke, 17 responsive viewport/zoom cases and configured axe-core checks (run [48186672983](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48186672983)); release deployment passed (run [48185219141](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48185219141)). Post-release PR #141 is merged at `8de297df7e5f595cc6672c4555866233310a2c62`; its CI and deployment evidence is recorded separately.
 
