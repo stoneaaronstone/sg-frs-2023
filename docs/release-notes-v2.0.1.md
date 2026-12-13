@@ -1,9 +1,10 @@
 # v2.0.1 — Release notes
 
-**Status:** Merged to `main`; formal Git tag and GitHub Release publication pending.  
+**Status:** Published on 13 December 2026.  
 **Application version:** v2.0.1  
-**Application-code merge commit:** `4123419250cf6076ac5d5a4463b356dc567f69c6`  
-**Merge PR:** [#204 — beta to main](https://github.com/stoneaaronstone/sg-frs-2023/pull/204)  
+**Release tag:** `v2.0.1` → `59be9e4150fdbe494b35f1c83dec75f19ccb068a` (PR #273 merge commit)  
+**Original application-code merge:** PR [#204](https://github.com/stoneaaronstone/sg-frs-2023/pull/204) at `4123419250cf6076ac5d5a4463b356dc567f69c6`  
+**PWA first-control fix:** PR [#272](https://github.com/stoneaaronstone/sg-frs-2023/pull/272), promoted through PR [#273](https://github.com/stoneaaronstone/sg-frs-2023/pull/273)  
 **Service-worker cache:** v132
 
 ## At a glance
@@ -41,6 +42,8 @@ These prompts do not replace assessment of the patient's full clinical context, 
 
 - Advances the service-worker cache namespace to v132.
 - Strengthens the existing-client upgrade test using the same production `/sw.js` URL, checking controller takeover, retirement of earlier caches and automatic reload.
+- Fixes first-control handling: `controllerchange` now triggers one guarded page reload whether the service worker takes control for the first time or replaces an existing controller. This keeps the loaded document aligned with the controlled asset cache.
+- PR #273 promotes the first-control fix to `main`; it is included in the published v2.0.1 tag.
 - Continues regression, Chromium, responsive-layout and automated accessibility checks.
 
 ## Feedback endpoint and security boundary
@@ -53,7 +56,7 @@ A Cloudflare Durable Object now enforces a limit of five accepted submissions pe
 
 PR #243's feedback rate-limiter changes passed the Node.js regression suite (381 tests) and Chromium browser smoke test. The merge to `beta` also passed the post-merge regression workflow. Cloudflare Pages subsequently deployed the `beta` production build at commit `979b760`.
 
-**Code-bearing verification (13 December 2026):** beta code-bearing baseline `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed 385/385 Node.js tests, Chromium responsive/mobile/browser checks including the v121-to-v132 same-URL service-worker upgrade and axe WCAG 2.2 scan, CodeQL Actions and JavaScript/TypeScript analysis, same-repository beta-source policy and Cloudflare Pages deployment. Evidence: runs 49079089332, 49079094256, CodeQL run 49079091281, source-policy run 49079094223 and deployment check 150969834160. PR #266 corrected the fenofibrate–rosuvastatin 10 mg/day ceiling; PR #267 corrected service-worker test version drift. These checks are software verification only, not clinical validation or independent approval.
+**Code-bearing verification (13 December 2026):** beta code-bearing baseline `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed 385/385 Node.js tests, Chromium responsive/mobile/browser checks including the v121-to-v132 same-URL service-worker upgrade and axe WCAG 2.2 scan, CodeQL Actions and JavaScript/TypeScript analysis, same-repository beta-source policy and Cloudflare Pages deployment. Evidence: runs 49079089332, 49079094256, CodeQL run 49079091281, source-policy run 49079094223 and deployment check 150969834160. PR #266 corrected the fenofibrate–rosuvastatin 10 mg/day ceiling; PR #267 corrected service-worker test version drift. PR #272 added first-control reload regression coverage; PR #273 promoted that change to `main`. PR #273's required PR checks passed; post-merge regression and GitHub Pages deployment checks also passed on merge commit `59be9e4150fdbe494b35f1c83dec75f19ccb068a`. These checks are software verification only, not clinical validation or independent approval.
 
 Automated verification demonstrates only the behaviours covered by those tests. It does not establish clinical validity, independent clinician or pharmacist sign-off, security certification, penetration-test completion or WCAG conformance.
 
@@ -69,4 +72,4 @@ Automated verification demonstrates only the behaviours covered by those tests. 
 
 ## Publication gate
 
-PR #204 was merged to `main` at `4123419250cf6076ac5d5a4463b356dc567f69c6`. On 13 December 2026, the project owner reported successful manual functional checks on laptop, iPad and mobile. Exact device, OS and browser versions and a scenario-by-scenario acceptance log were not captured; this is owner-reported acceptance, not independent usability validation. The remaining formal publication steps are to create the `v2.0.1` tag at the recorded application-code target and publish the GitHub Release. The clinical, privacy/security and governance limitations above remain disclosed; this release does not claim independent clinical validation or formal clinical sign-off.
+PR #204 was merged to `main` at `4123419250cf6076ac5d5a4463b356dc567f69c6`. On 13 December 2026, the project owner reported successful manual functional checks on laptop, iPad and mobile. Exact device, OS and browser versions and a scenario-by-scenario acceptance log were not captured; this is owner-reported acceptance, not independent usability validation. The `v2.0.1` tag and GitHub Release were published on 13 December 2026. The tag points to the final `main` merge commit `59be9e4150fdbe494b35f1c83dec75f19ccb068a`, which includes the original v2.0.1 application baseline and the subsequent service-worker first-control reload fix. The clinical, privacy/security and governance limitations above remain disclosed; this release does not claim independent clinical validation or formal clinical sign-off.
