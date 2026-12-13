@@ -26,7 +26,7 @@ The `src/` layer now contains focused helpers for:
 - clinical summary, selected-treatment summary, message text and number formatting;
 - theme appearance and exclusion-status resolution;\n- application state/controller helpers and focused calculator, treatment-panel and theme/PWA UI modules.
 
-The main stylesheet is maintained in `styles.css`. PR #141 also completed a cascade-preserving consolidation pass; the current stylesheet retains 40 `!important` declarations where the existing cascade/behaviour contracts still require them. The temporary CSS consolidation workflow was removed, while `scripts/consolidate-css.mjs` remains available as an on-demand CLI tool.
+The main stylesheet is maintained in `styles.css`. PR #141 also completed a cascade-preserving consolidation pass; the current stylesheet retains 40 `!important` declarations where the existing cascade/behaviour contracts still require them. The temporary CSS consolidation workflow and its one-off helper are no longer present in the repository; the consolidated stylesheet is maintained directly. Do not rely on a `scripts/consolidate-css.mjs` utility.
 
 ## Responsibilities retained in index.html
 
