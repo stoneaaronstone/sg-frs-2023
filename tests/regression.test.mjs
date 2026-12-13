@@ -602,8 +602,8 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v130"'));
-  assert.ok(sw.includes('sg-frs-2023-v129'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v131"'));
+  assert.ok(sw.includes('sg-frs-2023-v130'));
   assert.ok(sw.includes('"./index.html"') && sw.includes('"./src/sg-frs-calculator.js"'));
   assert.doesNotMatch(sw, /OPTIONAL_APP_ASSETS/, "optional assets must not launch untracked install-time precache work");
   const installHandler = sw.slice(sw.indexOf('self.addEventListener("install"'), sw.indexOf('self.addEventListener("activate"'));
@@ -1659,7 +1659,7 @@ test("DM risk-factor assessment distinguishes not-assessed, present and none whi
   assert.ok(inlineScript.includes('dmRiskPreviousFhDmValue = ""'));
   assert.equal(sw.split("./src/dm-risk-factor-state.js").length - 1, 3,
     "DM transition module must be in app-shell precache, cache-first allowlist and required assets");
-  assert.match(sw, /sg-frs-2023-v130/);
+  assert.match(sw, /sg-frs-2023-v131/);
 });
 
 test("dialysis status is treated as CKD for pathway routing and FH/DM risk assessment", () => {
@@ -1792,8 +1792,8 @@ test("v2.0.1 candidate metadata preserves the v2.0.0 published baseline", () => 
   assert.ok(privacyHtml.includes('inline QR code embedded in the app'));
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v2.0.1'));
-  assert.ok(sw.includes("Service worker version: 130"));
-  assert.ok(sw.includes('sg-frs-2023-v129'));
+  assert.ok(sw.includes("Service worker version: 131"));
+  assert.ok(sw.includes('sg-frs-2023-v130'));
   assert.equal(manifest.version, "2.0.1");
   assert.equal(manifest.orientation, "any");
   assert.deepEqual(manifest.icons, [
@@ -4390,8 +4390,8 @@ test("browser and installed-app icons expose raster fallbacks and SVG artwork", 
   assert.ok(html.includes('<link rel="manifest" href="./manifest.json?v=2.0.1" />'));
   assert.match(deployWorkflow, /rsvg-convert -w 180 -h 180 icon\.svg > _site\/apple-touch-icon\.png/);
   assert.match(deployWorkflow, /rsvg-convert -w 512 -h 512 icon-maskable\.svg > _site\/icon-maskable-512\.png/);
-  assert.match(sw, /sg-frs-2023-v129/);
-  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v130"/);
+  assert.match(sw, /sg-frs-2023-v130/);
+  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v131"/);
   for (const asset of ["favicon-48.png", "favicon.ico", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"]) {
     assert.ok(sw.includes("./" + asset + "?v=2.0.1"), asset + " must be cacheable on demand");
   }
@@ -5955,4 +5955,28 @@ test("main promotion policy requires the repository's own beta branch", () => {
   assert.match(betaPromotionWorkflow, /HEAD_REPO: \$\{\{ github\.event\.pull_request\.head\.repo\.full_name \}\}/);
   assert.match(betaPromotionWorkflow, /BASE_REPO: \$\{\{ github\.repository \}\}/);
   assert.match(betaPromotionWorkflow, /HEAD_REPO.*BASE_REPO/s);
+});
+
+
+test("renal context and renal panel are updated through one treatment-control path", () => {
+  const renderStart = applicationScript.indexOf("function renderUnsafe()");
+  const renderEnd = applicationScript.indexOf("function render()", renderStart);
+  const renderSource = applicationScript.slice(renderStart, renderEnd);
+  assert.ok(renderStart >= 0 && renderEnd > renderStart);
+  assert.match(renderSource, /updateTreatmentControls\(treatmentPill, pathway\)/);
+  assert.doesNotMatch(renderSource, /rosuRenalBox|updateCrclContext\(\)/,
+    "renderUnsafe must not write a renal panel or refresh CrCl context a second time");
+
+  const currentStatinStart = applicationScript.indexOf('document.getElementById("currentStatin").addEventListener("change"');
+  const currentStatinEnd = applicationScript.indexOf('document.getElementById("currentStatinDose")', currentStatinStart);
+  const currentStatinHandler = applicationScript.slice(currentStatinStart, currentStatinEnd);
+  assert.doesNotMatch(currentStatinHandler, /updateCrclContext\(\)/,
+    "the full render refreshes CrCl context after the current statin changes");
+
+  const proposedStatinStart = applicationScript.indexOf('document.getElementById("treatmentMedication").addEventListener("change"');
+  const proposedStatinEnd = applicationScript.indexOf('document.getElementById("treatmentDose")', proposedStatinStart);
+  const proposedStatinHandler = applicationScript.slice(proposedStatinStart, proposedStatinEnd);
+  assert.match(proposedStatinHandler, /updateTreatmentControls\(\)/);
+  assert.doesNotMatch(proposedStatinHandler, /updateCrclContext\(\)/,
+    "updateTreatmentControls owns the CrCl refresh for proposed statin changes");
 });
