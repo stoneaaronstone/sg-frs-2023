@@ -4,9 +4,9 @@ import { chromium } from "playwright";
 
 const BASE = "http://127.0.0.1:4173";
 const swSource = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-const currentCacheName = swSource.match(/const CACHE_NAME = "(sg-frs-2023-v\\d+)"/)?.[1];
-const previousCacheName = swSource.match(/Previous cache namespace retired by this update: (sg-frs-2023-v\\d+)/)?.[1];
-const cacheVersion = name => Number(name?.match(/-v(\\d+)$/)?.[1]);
+const currentCacheName = swSource.match(/const CACHE_NAME = "(sg-frs-2023-v\d+)"/)?.[1];
+const previousCacheName = swSource.match(/Previous cache namespace retired by this update: (sg-frs-2023-v\d+)/)?.[1];
+const cacheVersion = name => Number(name?.match(/-v(\d+)$/)?.[1]);
 assert.ok(currentCacheName, "current sw.js must declare its cache namespace");
 assert.ok(previousCacheName, "current sw.js must declare the cache namespace it retires");
 assert.equal(cacheVersion(currentCacheName), cacheVersion(previousCacheName) + 1,
@@ -36,7 +36,7 @@ try {
   assert.equal(legacyScriptUrl, `${BASE}/sw.js`,
     "the active v121 fixture must use the production service-worker URL");
 
-  await page.evaluate(async () => {
+  await page.evaluate(async (previousCacheName) => {
     // Seed the older v116 namespace as well as the active v121 worker cache.
     await caches.open("sg-frs-2023-v116");
     // Seed the previous production cache derived from current sw.js so this
