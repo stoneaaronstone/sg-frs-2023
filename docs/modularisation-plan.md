@@ -1,7 +1,7 @@
 # Modularisation status and boundary
 
-**Application release baseline:** v2.0.0 (published 9 December 2026; tag `v2.0.0`)  
-**Current main baseline:** `8de297df7e5f595cc6672c4555866233310a2c62` (post-release PR #141)
+**Application release baseline:** v2.0.1 (published 13 December 2026; tag `v2.0.1`)  
+**Current main documentation baseline:** `d932ecbf3695875cfa0648e9ac954737b30db08f`
 
 **Active module inventory:** 36 JavaScript modules under `src/` on current `main`. PR #141 added `app-state.js`, `app-controller.js`, `ui-calculators.js`, `ui-treatment-panel.js` and `ui-theme-and-pwa.js` as ordered classic scripts. `index.html` remains the composition boundary for DOM access, central event wiring and workflow orchestration.
 
