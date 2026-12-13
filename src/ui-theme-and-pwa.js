@@ -182,13 +182,13 @@
       }
     });
 
-    // A controller change means this document may have been loaded from the
-    // network or an older app shell before the new worker took control. Reload
-    // in both first-install and update cases so the document and controlled
-    // asset cache always come from the same deployed app version.
+    // Reload only when this document had no controller at startup. That
+    // first-control reload completes initial PWA setup; later worker updates
+    // must not discard inputs in an already-running clinical session.
+    const hadControllerAtStartup = Boolean(navigator.serviceWorker.controller);
     let swReloading = false;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (swReloading) return;
+      if (hadControllerAtStartup || swReloading) return;
       swReloading = true;
       window.location.reload();
     });
@@ -212,15 +212,21 @@
       if (document.visibilityState === "visible") requestNetworkProbe();
     });
     window.addEventListener("focus", () => requestNetworkProbe());
-
     window.setInterval(() => {
       if (document.visibilityState === "visible") requestNetworkProbe();
     }, 30000);
 
     let swRegistration = null;
-    const checkForSwUpdate = () => {
-      if (swRegistration && navigator.onLine !== false) {
-        swRegistration.update().catch(() => {});
+    let swUpdateCheckInFlight = false;
+    const checkForSwUpdate = async () => {
+      if (!swRegistration || navigator.onLine === false || swUpdateCheckInFlight) return;
+      swUpdateCheckInFlight = true;
+      try {
+        await swRegistration.update();
+      } catch (_) {
+        // A failed background update check must not interrupt current clinical work.
+      } finally {
+        swUpdateCheckInFlight = false;
       }
     };
     document.addEventListener("visibilitychange", () => {
