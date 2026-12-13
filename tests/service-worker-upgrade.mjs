@@ -103,17 +103,13 @@ try {
   assert.equal(activeDocumentState.controllerUrl, legacyScriptUrl,
     "the updated worker must retain the same production script URL");
 
-  // The update notice must appear without navigating; dismissing it must also
-  // leave the current document and its unsaved clinical input untouched.
+  // The update notice must appear without navigating or discarding input.
   await page.waitForFunction(() =>
     document.getElementById("appUpdateBanner")?.hidden === false
   );
-  await page.locator("#dismissAppUpdateBtn").click();
-  assert.equal(await page.locator("#appUpdateBanner").evaluate(el => el.hidden), true,
-    "the user must be able to dismiss the update notice");
   assert.equal(await page.locator("#pwa-update-preservation-probe").inputValue(),
     "unsaved-clinical-input",
-    "dismissing the update notice must preserve the active clinical input");
+    "showing the update notice must preserve the active clinical input");
 
   // The explicit refresh action is the only update-notice action that reloads.
   await Promise.all([
@@ -146,6 +142,15 @@ try {
     controllerUrl: navigator.serviceWorker.controller?.scriptURL,
     version: document.querySelector(".version-pill")?.textContent.trim()
   }));
+  // A later controllerchange in an already-controlled document displays the
+  // notice; dismissing it must not trigger navigation.
+  await freshPage.evaluate(() => navigator.serviceWorker.dispatchEvent(new Event("controllerchange")));
+  await freshPage.waitForFunction(() => document.getElementById("appUpdateBanner")?.hidden === false);
+  await freshPage.locator("#dismissAppUpdateBtn").click();
+  assert.equal(await freshPage.locator("#appUpdateBanner").evaluate(el => el.hidden), true,
+    "the update notice must be dismissible");
+  assert.equal(await freshPage.evaluate(() => performance.getEntriesByType("navigation")[0]?.type), "navigate",
+    "dismissing the notice must not reload the fresh document");
   assert.equal(freshLaunch.navigationType, "navigate",
     "a fresh launch must load as a new document, not a forced reload");
   assert.equal(freshLaunch.controllerUrl, legacyScriptUrl,
