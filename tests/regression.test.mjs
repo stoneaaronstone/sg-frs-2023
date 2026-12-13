@@ -3462,6 +3462,14 @@ test("FH lower-intensity target does not require routine subclinical atheroscler
   assert.match(inlineScript, /const fhDm = document\.getElementById\("fhRiskDm"\)\.value/);
   assert.match(inlineScript, /const fhCkd = document\.getElementById\("fhRiskCkd"\)\.value/);
   assert.match(inlineScript, /if \(id === "exclDm"\) \{\s*document\.getElementById\("fhRiskDm"\)\.value = e\.target\.checked \? "yes" : "";/);
+  const fhDmChangeStart = inlineScript.indexOf('document.getElementById("fhRiskDm").addEventListener("change"');
+  const fhDmChangeEnd = inlineScript.indexOf('document.getElementById("fhHistoricalGacVerified")', fhDmChangeStart);
+  const fhDmChangeHandler = inlineScript.slice(fhDmChangeStart, fhDmChangeEnd);
+  assert.match(fhDmChangeHandler, /riskFactorStatus: "clear"/);
+  assert.match(fhDmChangeHandler, /dmRiskAssessment"\)\.value = "not-assessed"/);
+  assert.match(fhDmChangeHandler, /dmRiskAutoSetDm = transition\.dmRiskAutoSetDm/);
+  assert.match(fhDmChangeHandler, /dmRiskPreviousFhDmValue = ""/);
+  assert.match(dmRiskFactorStateModule, /riskFactorStatus === "clear"[\s\S]*?dmSelected: false, dmRiskAutoSetDm: false/);
   assert.match(inlineScript, /if \(id === "exclCkd"\) \{\s*document\.getElementById\("fhRiskCkd"\)\.value = e\.target\.checked \? "yes" : "";/);
   assert.match(inlineScript, /if \(e\.target\.value === "yes"\) \{\s*condition\.checked = true;\s*state\.excl\[stateKey\] = true;/);
   assert.match(inlineScript, /const transition = DialysisCkdState\.resolveDialysisCkdTransition\(/);
