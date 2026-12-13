@@ -1,10 +1,10 @@
-# v2.0.1 — Release candidate notes
+# v2.0.1 — Release notes
 
-**Status:** Candidate — not published.  
+**Status:** Merged to `main`; formal Git tag and GitHub Release publication pending.  
 **Application version:** v2.0.1  
-**Candidate branch:** `beta`  
-**Service-worker cache:** v132  
-**Promotion PR:** [#204 — beta to main](https://github.com/stoneaaronstone/sg-frs-2023/pull/204)
+**Application-code merge commit:** `4123419250cf6076ac5d5a4463b356dc567f69c6`  
+**Merge PR:** [#204 — beta to main](https://github.com/stoneaaronstone/sg-frs-2023/pull/204)  
+**Service-worker cache:** v132
 
 ## At a glance
 
@@ -53,7 +53,7 @@ A Cloudflare Durable Object now enforces a limit of five accepted submissions pe
 
 PR #243's feedback rate-limiter changes passed the Node.js regression suite (381 tests) and Chromium browser smoke test. The merge to `beta` also passed the post-merge regression workflow. Cloudflare Pages subsequently deployed the `beta` production build at commit `979b760`.
 
-**Code-bearing beta-baseline verification (13 December 2026):** beta head `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed 385/385 Node.js tests, Chromium responsive/mobile/browser checks including the v121-to-v132 same-URL service-worker upgrade and axe WCAG 2.2 scan, CodeQL Actions and JavaScript/TypeScript analysis, same-repository beta-source policy and Cloudflare Pages deployment. Evidence: runs 49079089332, 49079094256, CodeQL run 49079091281, source-policy run 49079094223 and deployment check 150969834160. PR #266 corrected the fenofibrate–rosuvastatin 10 mg/day ceiling; PR #267 corrected service-worker test version drift. These checks are software verification only, not clinical validation or independent approval.
+**Code-bearing verification (13 December 2026):** beta code-bearing baseline `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed 385/385 Node.js tests, Chromium responsive/mobile/browser checks including the v121-to-v132 same-URL service-worker upgrade and axe WCAG 2.2 scan, CodeQL Actions and JavaScript/TypeScript analysis, same-repository beta-source policy and Cloudflare Pages deployment. Evidence: runs 49079089332, 49079094256, CodeQL run 49079091281, source-policy run 49079094223 and deployment check 150969834160. PR #266 corrected the fenofibrate–rosuvastatin 10 mg/day ceiling; PR #267 corrected service-worker test version drift. These checks are software verification only, not clinical validation or independent approval.
 
 Automated verification demonstrates only the behaviours covered by those tests. It does not establish clinical validity, independent clinician or pharmacist sign-off, security certification, penetration-test completion or WCAG conformance.
 
@@ -69,4 +69,4 @@ Automated verification demonstrates only the behaviours covered by those tests. 
 
 ## Publication gate
 
-PR #204 remains open for review. Do not merge it, create the v2.0.1 tag, publish the release or deploy it as a new production release until the remaining clinical, security/privacy and release-governance limitations have been reviewed and explicitly accepted by the appropriate owner.
+PR #204 was merged to `main` at `4123419250cf6076ac5d5a4463b356dc567f69c6`. On 13 December 2026, the project owner reported successful manual functional checks on laptop, iPad and mobile. Exact device, OS and browser versions and a scenario-by-scenario acceptance log were not captured; this is owner-reported acceptance, not independent usability validation. The remaining formal publication steps are to create the `v2.0.1` tag at the recorded application-code target and publish the GitHub Release. The clinical, privacy/security and governance limitations above remain disclosed; this release does not claim independent clinical validation or formal clinical sign-off.
