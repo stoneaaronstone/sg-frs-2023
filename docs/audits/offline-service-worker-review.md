@@ -1,6 +1,9 @@
 # Offline, service-worker and safe-failure audit
 
-**v2.0.0 release reconciliation:** 9 December 2026. The original v74/previous-application-version statements below are historical observations, not current service-worker configuration.
+**Current release status:** v2.0.1 was published on 13 December 2026 (tag target `59be9e4150fdbe494b35f1c83dec75f19ccb068a`); current service-worker cache generation is `sg-frs-2023-v132`. This review's original observations and v2.0.0 addendum below are historical. PR #272's first-controller reload fix is included in the published tag via PR #273. See [current validation evidence](../validation.md) for exact release and post-merge checks.
+
+
+**Historical v2.0.0 release reconciliation:** 9 December 2026. The original v74/previous-application-version statements below are historical observations, not current service-worker configuration.
 
 **Audit ID:** TECH-PWA-001  
 **Date:** 8 December 2026  
