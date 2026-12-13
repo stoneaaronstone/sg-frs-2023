@@ -111,7 +111,7 @@ Published 3 December 2026. See [v1.9.3 release notes](./docs/release-notes-v1.9.
 Earlier release history is retained in Git tags and GitHub Releases. This file intentionally avoids duplicating the full implementation history.
 
 
-**Current beta head (12 December 2026):** `a1d32bdeabfa339643601030d578aebf1f2aaa5c`, following PR #230's treatment-aware LDL/FH alert correction. PR #229 reconciled documentation/privacy records. PR #228's feature-branch checks passed, and the current merged beta head a1d32bdeabfa339643601030d578aebf1f2aaa5c subsequently passed 385/385 Node tests, Chromium (including same-URL worker upgrade and axe WCAG 2.2), CodeQL, same-repository beta-source policy and Cloudflare Pages checks on 12 December 2026 (runs 48944509824, 48944504845, 48944505584, 48944509776; deployment check 150537104262). These results are software verification, not clinical validation.
+**Current beta head (13 December 2026):** `a1d32bdeabfa339643601030d578aebf1f2aaa5c`. PR #266 restores the ACE fenofibrate–rosuvastatin 10 mg/day ceiling; PR #267 makes the existing-client service-worker upgrade test follow the actual current/retired cache namespaces. The current merged beta head passed 385/385 Node tests, Chromium (including same-URL v121-to-v132 worker upgrade and axe WCAG 2.2), CodeQL, same-repository beta-source policy and Cloudflare Pages checks on 13 December 2026 (runs 49079089332, 49079094256, 49079091281, 49079094223; deployment check 150969834160). These results are software verification, not clinical validation.
 
 
 ### PR #230 — LDL/FH alert baseline correction
