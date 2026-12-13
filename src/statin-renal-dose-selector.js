@@ -20,8 +20,8 @@
       }
     } else if (drug === "pravastatin") {
       doseOptions = [
-        "10 mg once daily (renal-impairment starting dose)",
-        "40 mg once daily (moderate-intensity dose; not the renal starting dose)"
+        "10 mg once daily (low-intensity; renal starting dose only if moderate-to-severe impairment is clinically established)",
+        "40 mg once daily (moderate-intensity)"
       ];
     } else if (drug === "rosuvastatin" && crclValid) {
       if (input.crclBand === "lt30") {
