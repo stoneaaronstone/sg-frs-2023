@@ -1810,8 +1810,8 @@ test("v2.0.1 release metadata reflects the published release baseline", () => {
   assert.ok(privacyHtml.includes('inline QR code embedded in the app'));
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v2.0.1'));
-  assert.ok(sw.includes("Service worker version: 132"));
-  assert.ok(sw.includes('sg-frs-2023-v131'));
+  assert.ok(sw.includes("Service worker version: " + currentCacheVersion));
+  assert.ok(sw.includes(previousCacheName));
   assert.equal(manifest.version, "2.0.1");
   assert.equal(manifest.orientation, "any");
   assert.deepEqual(manifest.icons, [
