@@ -5812,6 +5812,7 @@ test("clinical UI refinement preserves touch targets, responsive workflow naviga
   assert.match(stylesheet, /@media \(forced-colors: active\)\s*\{\s*html body :focus-visible\s*\{[^}]*outline:\s*2px solid Highlight;[^}]*outline-offset:\s*3px;[^}]*box-shadow:\s*none;/s);
   assert.match(stylesheet, /\.app-footer \{[^}]*width:\s*min\(1200px, calc\(100% - 48px\)\);[^}]*max-width:\s*1200px;/s);
   assert.doesNotMatch(stylesheet, /@media \(min-width: 1200px\)\s*\{\s*\.app-footer \{[^}]*1800px/s);
+  assert.doesNotMatch(stylesheet, /\.app-footer\s*\{[^}]*1800px/s);
   // A single global [hidden] rule owns hidden-state rendering.
   assert.doesNotMatch(stylesheet, /\.workflow-nav \{\\n/);
   assert.match(stylesheet, /#patientDemographicsCard\s*\{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)[^}]*align-items:\s*stretch/s);
