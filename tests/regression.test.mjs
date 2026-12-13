@@ -4794,7 +4794,7 @@ test("pitavastatin renal boundaries use exact CrCl fractions in dose selection a
     "1 mg once daily", "2 mg once daily", "4 mg once daily (renal status unassessed; verify before prescribing)"
   ]);
   assert.deepEqual(Array.from(doses(15, functions.decimalToFraction("14.9999999999999999"))), [
-    "Review eGFR and product information (no dosing recommendation in the Singapore product information if eGFR <15 mL/min/1.73m² without haemodialysis)"
+    "Review eGFR and product information"
   ]);
   assert.deepEqual(Array.from(doses(15, functions.decimalToFraction("15"))), [
     "1 mg once daily", "2 mg once daily"
