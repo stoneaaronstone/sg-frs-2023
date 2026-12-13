@@ -380,9 +380,9 @@ The figure defines risk enhancers as factors that inform the treatment discussio
 
 **Assessment:** the state model preserves the distinction between suspicion, clinical assessment and clinician-recorded diagnosis. The app does not diagnose FH from LDL-C or DLCN alone. Clinical confirmation and the decision to order genetic testing remain clinician responsibilities.
 
-## 3. Additional clinical requirements — audit incomplete at current head
+## 3. Additional clinical requirements — residual workflow and verification gaps
 
-The FH/DLCN, GAC, ASCVD/LDL-target, TG/fenofibrate, selected renal and interaction topics are described in the sections above, but their historical line mappings are not all freshly revalidated against the current beta head. The following additional clinical domains remain outside a completed current-head source-to-code-to-test audit. This is a scoped list, not proof that every clinical rule in the application has been inventoried.
+The domains below were included in the targeted 13 December current-head review. The findings describe capabilities that are not implemented as structured workflows, source/product distinctions that require clinical adjudication, and test coverage that remains incomplete. Historical line mappings are not all freshly revalidated against the current beta code-bearing baseline. This is a scoped review, not proof that every clinical rule in the application has been independently validated or that every changed file has received line-by-line review.
 
 | Requirement ID | Topic | Known implementation / tests | Outstanding audit work |
 |---|---|---|---|
