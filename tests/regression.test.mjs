@@ -5210,6 +5210,13 @@ test("BP assessment card spans the full desktop risk-input grid", () => {
   assert.match(stylesheet, /\.part-a-grid > \.bp-card\s*\{[^}]*grid-column:\s*1 \/ -1/);
 });
 
+test("historical LDL toggle spans the desktop LDL treatment-status grid", () => {
+  assert.match(htmlDocument, /id="historicalLdlToggleBtn"/);
+  assert.match(stylesheet, /\.ldl-card #previousUntreatedLdlPanel, \.ldl-card #historicalLdlToggleBtn\s*\{\s*grid-column:\s*1 \/ -1;\s*\}/);
+  assert.doesNotMatch(stylesheet, /#showHistoricalLdlBtn/,
+    "desktop layout must target the current historical LDL toggle ID");
+});
+
 test("ASCVD, FH and DM dialysis transitions clear stale proposals for treated and untreated patients", () => {
   for (const pathway of ["ASCVD", "FH", "DM"]) {
     for (const treatmentStatus of ["treated", "untreated"]) {
