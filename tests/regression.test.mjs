@@ -4550,10 +4550,12 @@ test("current-regimen optimiser respects ACE interaction caps, avoid advice and 
   assert.match(inlineScript, /Table 2 lists 10–40 mg\/day, although Table 1 lists 40–80 mg as moderate-intensity/);
 
 
-  const interactionChangeHandler = inlineScript.slice(
-    inlineScript.indexOf('document.querySelectorAll("#interactionMedicines input")')
-  );
-  assert.match(interactionChangeHandler, /renderUnsafe\(\)/);
+  const listenerStart = inlineScript.indexOf('document.querySelectorAll("#interactionMedicines input")');
+  const listenerEnd = inlineScript.indexOf('bindSeg("sexGroup"', listenerStart);
+  const interactionChangeHandler = inlineScript.slice(listenerStart, listenerEnd);
+  assert.match(interactionChangeHandler, /render\(\)/);
+  assert.doesNotMatch(interactionChangeHandler, /renderUnsafe\(\)/);
+  assert.match(inlineScript, /function render\(\)\s*\{\s*try\s*\{[\s\S]*?renderUnsafe\(\)/);
 });
 
 
