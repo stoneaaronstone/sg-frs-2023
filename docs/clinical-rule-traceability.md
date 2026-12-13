@@ -1,5 +1,8 @@
 # Clinical rule traceability
 
+**Release status:** v2.0.1 was published on 13 December 2026 (tag target `59be9e4150fdbe494b35f1c83dec75f19ccb068a`). The targeted audit below records the earlier code-bearing beta review and must be read as scoped historical engineering evidence, not as a full independent clinical audit. Current release and post-merge verification are in [validation](./validation.md).
+
+
 **Application release baseline:** v2.0.0 (published 9 December 2026; tag `v2.0.0`)
 
 **Document version:** 2.0.1  
@@ -491,7 +494,7 @@ The domains below were included in the targeted 13 December current-head review.
 - ACE ACG, *Lipid management: focus on cardiovascular risk*, current web version last updated 4 August 2026, Recommendation 9 and Figure 6 (ACE guidance version 1.1, amended June 2025). ACE advises assessing new muscle symptoms (ache, tenderness or weakness), their pattern/temporality and functional impact, measuring CK, and establishing the clinical need for statin therapy. Figure 6 distinguishes CK ≤3× ULN, >3 to ≤10× ULN, and >10× ULN. At ≤3× ULN, tolerable symptoms can continue with reassurance/education; intolerable symptoms prompt assessment for other causes and temporary withdrawal (e.g. 2–4 weeks), followed by reassessment and possible lower-dose/different statin/alternate-day atorvastatin or rosuvastatin if symptoms resolve. At >3 to ≤10× ULN, rule out other causes, temporarily stop (e.g. 6 weeks), monitor symptoms and repeat CK; if symptoms resolve and CK normalises, consider a lower dose, different statin or alternate-day atorvastatin/rosuvastatin, and non-statin therapy; if not improving, consider autoimmune myositis or non-statin causes and seek specialist advice. At >10× ULN, rule out other causes, stop statin and check eGFR; refer immediately if rhabdomyolysis is suspected. ACE notes that cut-offs vary internationally and uses 3× ULN as its conservative boundary; age- and sex-specific laboratory reference ranges should be used where available. [ACE ACG](https://www.ace-hta.gov.sg/healthcare-professionals/acg/lipids-title-test/); [ACE ACG PDF v1.1](https://isomer-user-content.by.gov.sg/68/b568a2f3-25a5-4658-84a3-fef705567c18/Lipid%20management-%20focus%20on%20cardiovascular%20risk%20ACG%20%28Dec%202023%29%20v1.1.pdf).
 - ACE definition of statin intolerance: significant symptoms or abnormal laboratory markers in response to at least two different statins, resolving on withdrawal and recurring on rechallenge; exclude drug interactions and secondary causes. Complete intolerance is uncommon. A minority unable to tolerate even the lowest statin dose, including non-daily atorvastatin/rosuvastatin, may use ezetimibe monotherapy after systematic assessment.
 - ACE Supplement 1 Table 2: baseline CK >5× ULN should prompt investigation of the cause before considering statin initiation.
-- Healthier SG, *Lipid Disorders — Care Protocol*, current web page accessed 8 December 2026: recommends CK before statin initiation and as indicated (e.g. muscle symptoms), and describes stopping medication if CK exceeds 3× ULN or approximately 800 IU/L, whichever is lower. [Healthier SG Care Protocol](https://www.primarycarepages.sg/healthier-sg/care-protocols/chronic-care-protocols/lipid-disorders).
+- Healthier SG, *Lipid Disorders — Care Protocol*, current web page accessed 8 December 2026: recommends CK before statin initiation and as indicated (e.g. muscle symptoms), and describes stopping medication if CK exceeds 3× ULN or approximately 800 IU/L, whichever is lower. [Healthier SG Care Protocol](https://www.primarycarepages.sg/healthier-sg/care-protocols/chronic/lipid-disorders).
 
 **Implementation inspected**
 - `index.html:454`: a single clinician-attested checkbox records “High-intensity statin not tolerated / contraindicated (clinically assessed)”. It is not a muscle-symptom assessment and does not capture CK, symptom severity, functional impact, timing, withdrawal/rechallenge response or which statin(s) were tried.
@@ -923,7 +926,7 @@ PR #228 (merge commit `93f07448c7b06ca81cb48262d0c1f33ef3a2f695`) strengthens th
 
 ## 11. Current beta-head audit — 13 December 2026
 
-**Audit target:** beta at exact SHA `a1d32bdeabfa339643601030d578aebf1f2aaa5c`, after merged PRs #266 and #267. PR #204 remains the beta-to-main promotion candidate and is not approved for merge.
+**Historical audit target:** beta at exact SHA `a1d32bdeabfa339643601030d578aebf1f2aaa5c`, after merged PRs #266 and #267. At the time of that audit, PR #204 had not yet been promoted; it was subsequently merged and v2.0.1 was published. See the release record above.
 
 **Current software verification:** 385/385 Node.js tests passed (runs 49079089332 and 49079094256). Chromium responsive/mobile/browser checks, the existing-client same-`/sw.js` service-worker update and axe scan passed in both runs. The service-worker test uses a synthetic v121 client and reads the current and retired cache namespaces from `sw.js`; at this head it verifies v132 activation and retirement of v116, v121 and v131. CodeQL Actions and JavaScript/TypeScript analysis passed (run 49079091281); the same-repository beta-source policy passed (run 49079094223); Cloudflare Pages deployment passed (check 150969834160). These results verify the exact software revision only.
 
@@ -950,4 +953,4 @@ PR #228 (merge commit `93f07448c7b06ca81cb48262d0c1f33ef3a2f695`) strengthens th
 
 ### Release disposition
 
-**Not ready for clinical release or PR #204 promotion.** The two confirmed software/test defects above are corrected and current automated checks pass, but independent Singapore lipid-specialist, pharmacist and relevant renal/diabetes review, explicit residual-risk acceptance, and release-governance approval remain outstanding. This audit is a maintainer code/source review; it is not independent clinical validation, a formal safety case or regulatory assessment.
+**Historical pre-release disposition (13 December 2026, before publication):** this review did not itself provide independent Singapore lipid-specialist, pharmacist or relevant renal/diabetes review, explicit clinical residual-risk acceptance, or regulatory approval. PR #204 was subsequently promoted and v2.0.1 published; publication does not close those independent-review limitations. This audit is a maintainer code/source review; it is not independent clinical validation, a formal safety case or regulatory assessment.
