@@ -7,8 +7,6 @@
 
 ### What's new
 
-- **ACE interaction correction:** PR #266 enforces the ACE Supplement 1 Table 3 maximum rosuvastatin dose of 10 mg/day when fenofibrate is co-administered and corrects the TG guidance and regression assertions.
-
 v2.0.1 refines the existing SG-FRS and ACE lipid workflows to make assessment clearer, more consistent and easier to use, particularly on mobile. It does not introduce a new risk score or intentionally change the SG-FRS scoring formula.
 
 - **Clearer FH assessment:** genetic testing is represented as not assessed, negative or pathogenic/likely pathogenic. DLCN interpretation follows the current LDL-C treatment state; historical untreated LDL-C is used when the current result is treated. GAC eligibility remains separate.
@@ -17,6 +15,7 @@ v2.0.1 refines the existing SG-FRS and ACE lipid workflows to make assessment cl
 - **Pitavastatin renal review:** below CrCl 15 mL/min without dialysis, the only dose-selector action is to review eGFR and product information; no routine dose options are offered. The recommendation states that the Singapore product information provides no dosing recommendation for eGFR below 15 mL/min/1.73m² without haemodialysis. When dialysis-dependent status is selected, 1 mg (initial) and 2 mg (maximum) options are labelled as product-information recommendations for ESRD receiving haemodialysis only.
 - **Improved input feedback:** age and LDL-C range errors appear while typing and clear when corrected. CrCl range announcements are deferred until blur, and the shared age field retains ownership of its validation state.
 - **More useful treatment-safety prompts:** selected ACE reminders cover older-adult individualisation, hepatic contraindication context, baseline CK investigation, rosuvastatin 40 mg specialist supervision and renal monitoring, and ezetimibe use with statins / hepatic impairment.
+- **ACE interaction correction:** PR #266 enforces the ACE Supplement 1 Table 3 maximum rosuvastatin dose of 10 mg/day when fenofibrate is co-administered and corrects the TG guidance and regression assertions.
 - **More precise renal and triglyceride guidance:** fenofibrate wording distinguishes standard and formulation-specific low-dose products at CrCl 30–59; selected pitavastatin and fenofibrate renal pathways, severe-TG assessment and dialysis routing have been reviewed.
 - **Mobile and disclosure refinements:** demographics guidance alignment, mobile spacing around LDL-C and CrCl, and contextual DM-specific guidance have been improved.
 - **More dependable PWA updates:** advances the service-worker cache namespace to v132. PR #267 makes the existing-client upgrade test derive current and retired cache namespaces from `sw.js`, then verifies a synthetic v121-controlled client updates to v132 at the same `/sw.js` URL and retires v116/v121/v131 caches. Optional artwork and metadata are cached on demand rather than through detached install-time promises. Current SVG artwork also supplies PNG fallbacks for Apple home-screen icons, browser favicons and Android/PWA launchers.
