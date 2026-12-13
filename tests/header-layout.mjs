@@ -11,7 +11,9 @@ const cases = [
   { label: "mobile-390x844", width: 390, height: 844 },
   { label: "ipad-portrait-768x1024", width: 768, height: 1024 },
   { label: "ipad-portrait-820x1180", width: 820, height: 1180 },
-  { label: "ipad-landscape-1024x768", width: 1024, height: 768 }
+  { label: "ipad-pro-portrait-1024x1366", width: 1024, height: 1366 },
+  { label: "ipad-landscape-1024x768", width: 1024, height: 768 },
+  { label: "ipad-pro-landscape-1366x1024", width: 1366, height: 1024 }
 ];
 
 for (const [width, height, name] of [
@@ -44,26 +46,26 @@ try {
   await page.evaluate(() => document.fonts?.ready);
 
   // Verify that the same open page switches its tablet layout when orientation changes.
-  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.setViewportSize({ width: 1366, height: 1024 });
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   const landscapeLayout = await page.evaluate(() => ({
     portrait: matchMedia("(orientation: portrait)").matches,
     mainWidth: document.querySelector("main").getBoundingClientRect().width
   }));
-  await page.setViewportSize({ width: 820, height: 1180 });
+  await page.setViewportSize({ width: 1024, height: 1366 });
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   const portraitLayout = await page.evaluate(() => ({
     portrait: matchMedia("(orientation: portrait)").matches,
     mainWidth: document.querySelector("main").getBoundingClientRect().width
   }));
-  assert.equal(landscapeLayout.portrait, false, "tablet landscape viewport must be detected after rotation");
-  assert.equal(portraitLayout.portrait, true, "the same page must detect tablet portrait after rotation");
+  assert.equal(landscapeLayout.portrait, false, "iPad Pro landscape viewport must be detected after rotation");
+  assert.equal(portraitLayout.portrait, true, "the same page must detect iPad Pro portrait after rotation");
   assert.ok(portraitLayout.mainWidth < landscapeLayout.mainWidth,
-    "tablet portrait content must become narrower than landscape without reloading");
-  await page.setViewportSize({ width: 1024, height: 768 });
+    "iPad Pro portrait content must become narrower than landscape without reloading");
+  await page.setViewportSize({ width: 1366, height: 1024 });
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   const returnedLandscape = await page.evaluate(() => matchMedia("(orientation: landscape)").matches);
-  assert.equal(returnedLandscape, true, "rotating back to landscape must restore landscape media rules");
+  assert.equal(returnedLandscape, true, "rotating iPad Pro back to landscape must restore landscape media rules");
 
   for (const item of cases) {
     await page.setViewportSize({ width: item.width, height: item.height });
