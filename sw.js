@@ -16,7 +16,7 @@
  */
 
 // Previous cache namespace retired by this update: sg-frs-2023-v124.
-const CACHE_NAME = "sg-frs-2023-v124";
+const CACHE_NAME = "sg-frs-2023-v125";
 const APP_ROOT = new URL("./", self.registration.scope).toString();
 const APP_INDEX = new URL("./index.html", self.registration.scope).toString();
 const APP_META = new URL("./.app-shell-meta", self.registration.scope).toString();
