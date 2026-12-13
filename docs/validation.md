@@ -11,7 +11,8 @@
 **PWA first-control fix:** PR #272, promoted by PR #273 and included in the published tag  
 **Verified code-bearing beta-baseline CI evidence:** Exact beta head `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed 385/385 Node.js tests (runs [49079089332](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/49079089332) and [49079094256](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/49079094256)); Chromium responsive/mobile/browser checks, existing-client same-URL service-worker upgrade and axe WCAG 2.2 scan (same runs); CodeQL Actions and JavaScript/TypeScript (run [49079091281](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/49079091281)); same-repository beta-source policy (run [49079094223](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/49079094223)); and Cloudflare Pages deployment (check [150969834160](https://github.com/stoneaaronstone/sg-frs-2023/runs/150969834160)). These are software verification results, not clinical validation, penetration testing, WCAG conformance certification or release approval. PR #266 restored the ACE fenofibrate–rosuvastatin 10 mg/day ceiling; PR #267 made the service-worker upgrade test derive current/retired cache namespaces from `sw.js`. v2.0.1 is published at tag `v2.0.1` → `59be9e4150fdbe494b35f1c83dec75f19ccb068a`.
 **PWA upgrade verification:** PR #267 makes `tests/service-worker-upgrade.mjs` read the current and retired cache namespaces from `sw.js`. On exact beta head `a1d32bdeabfa339643601030d578aebf1f2aaa5c`, Chromium starts with a synthetic v121 worker at the production `/sw.js` URL, then verifies activation of the actual v132 worker, retirement of v116/v121/v131 caches, preservation of the same script URL and automatic reload. Both exact-head Chromium runs (49079089332 and 49079094256) passed. PR #272 adds a separate browser test for a document that initially has no controller: after simulated first control, the page reloads once and renders a clean initial calculator state without the calculation-error banner. The PR #272 required checks passed before merge; PR #273's promotion checks passed, and post-merge regression plus GitHub Pages deployment passed on `59be9e4150fdbe494b35f1c83dec75f19ccb068a`. These are targeted lifecycle tests, not verification of every offline, network-failure or browser lifecycle condition. The previously observed red calculation-error banner disappeared after manual refresh; its originating exception was not captured, so its cause is undetermined.
-**Release status:** v2.0.1 published on 13 December 2026 at tag target `59be9e4150fdbe494b35f1c83dec75f19ccb068a`  
+**Release status:** v2.0.1 published on 13 December 2026 at tag target `59be9e4150fdbe494b35f1c83dec75f19ccb068a`
+
 **Record status:** release and post-release engineering verification recorded; clinical validation not established
 
 ## 1. Purpose and scope
@@ -118,7 +119,7 @@ Use the repository's GitHub Actions workflows for Chromium smoke, axe-core and d
 
 ## 9. Overall disposition
 
-**Engineering disposition:** v2.0.0 is published at tag target `880354f99aa171fc5b37d13f3a0ba07173576306`. Its tag-target verification passed 335/335 Node tests, Chromium smoke, 17 responsive viewport/zoom cases and configured axe-core checks; GitHub Pages deployment passed. Post-release PR #141 is merged at `8de297df7e5f595cc6672c4555866233310a2c62` and passed 345/345 Node tests, Chromium smoke, the same 17 responsive cases, configured axe-core checks and Pages deployment. These are separate configurations and evidence records.
+**Historical engineering disposition — v2.0.0:** the release was published at tag target `880354f99aa171fc5b37d13f3a0ba07173576306`. Its tag-target verification passed 335/335 Node tests, Chromium smoke, 17 responsive viewport/zoom cases and configured axe-core checks; GitHub Pages deployment passed. Post-release PR #141 is merged at `8de297df7e5f595cc6672c4555866233310a2c62` and passed 345/345 Node tests, Chromium smoke, the same 17 responsive cases, configured axe-core checks and Pages deployment. These are separate configurations and evidence records.
 
 **Clinical/regulatory disposition:** not established. Independent clinical and pharmacist review, formal risk acceptance and regulatory assessment remain outstanding.
 
@@ -134,7 +135,7 @@ The tag/release and final main commit were verified against the GitHub release a
 
 ## 11. Historical post-v2.0.0 maintenance verification (PR #141)
 
-PR #141 merged on 9 December 2026 at `8de297df7e5f595cc6672c4555866233310a2c62`. It is post-release maintenance after v2.0.0, not a new application release. The published `v2.0.0` tag remains at `880354f99aa171fc5b37d13f3a0ba07173576306`.
+Historical record: PR #141 merged on 9 December 2026 at `8de297df7e5f595cc6672c4555866233310a2c62`. It was post-release maintenance after v2.0.0, not a new application release. The published `v2.0.0` tag remains at `880354f99aa171fc5b37d13f3a0ba07173576306`.
 
 | Verification activity | Result | Evidence |
 |---|---|---|
@@ -145,3 +146,11 @@ PR #141 merged on 9 December 2026 at `8de297df7e5f595cc6672c4555866233310a2c62`.
 | GitHub Pages deployment | **Passed** | [Run 48217645838](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48217645838) |
 
 The maintenance scope includes extraction of five additional UI/state modules into ordered classic-script files, CSS consolidation, shared script-tag scanner hardening and removal of the temporary CSS consolidation workflow while retaining the on-demand `scripts/consolidate-css.mjs` tool. The application version remains v2.0.0. This verification is engineering evidence only; it does not establish clinical validation, regulatory approval, WCAG conformance or complete runtime service-worker/offline reliability.
+
+## 12. Post-release documentation closeout — PR #275
+
+The documentation closeout was promoted to `main` by PR #275 (merge commit `d932ecbf3695875cfa0648e9ac954737b30db08f`). On that exact commit, the Node.js regression workflow passed (run [49087630867](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/49087630867)) and GitHub Pages deployment passed (run [49087630868](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/49087630868)). The regression workflow includes the configured Chromium/browser and accessibility checks described in its job output. This commit updates documentation only; it does not alter the v2.0.1 release tag or clinical application code.
+
+## 13. Source-register URL verification
+
+PR #276 corrects the Healthier SG Lipid Disorders URL in `SOURCES.md` to `https://www.primarycarepages.sg/healthier-sg/care-protocols/chronic/lipid-disorders`. The obsolete `/chronic-care-protocols/` path is not to be reused. A network-aware checker, `scripts/check-source-links.mjs`, has been added to test every external Markdown link in the source register, follow redirects and report final URLs. **The checker has not yet been run for this documentation change**, and this record does not claim that all external source URLs have been HTTP-verified. Run it from a network-enabled environment and append the dated per-link results here before treating the source-link audit as complete. If a publisher blocks automated requests, verify manually and record that limitation rather than marking it as passed.

@@ -1,5 +1,8 @@
 # Regression test-suite audit — issue #218
 
+**Status:** historical code-bearing beta / release-candidate audit, not a current release-readiness decision. v2.0.1 was published on 13 December 2026 at tag target `59be9e4150fdbe494b35f1c83dec75f19ccb068a`. The audit's dated commit-specific findings remain historical; current release and post-merge evidence is maintained in [validation](./validation.md).
+
+
 **Code-bearing release-candidate audit baseline:** `beta` at `a1d32bdeabfa339643601030d578aebf1f2aaa5c` (PR #267 merge commit); earlier PR #224 baseline retained as historical evidence  
 **Audit date:** 13 December 2026  
 **Scope:** test design, obsolete assertions, test-layer classification, high-risk browser coverage and CI evidence  
@@ -125,7 +128,7 @@ The previous upgrade test used a separate legacy worker URL and therefore did no
 PR #229 reconciled release, validation, privacy and risk records after PR #228. PR #230 corrected the FH alert resolver so a retained hidden historical LDL-C cannot override a current result marked untreated; it also prevents a current untreated severe LDL-C from being duplicated as a separate historical finding while preserving independent historical GAC eligibility. Focused tests were added for treated, untreated and unclassified states. At that historical point, beta head `5b9efc8020f82f6a7f966193a967d448877c88b1` passed the full Node suite 367/367 and Chromium, CodeQL, same-repository beta-source policy and Cloudflare Pages checks. Exact historical beta head `5b9efc8020f82f6a7f966193a967d448877c88b1` passed promotion checks on 12 December 2026: Node.js regression suite 367/367 (runs 48944509824 and 48944504845); Chromium browser workflow (responsive header, mobile layout, browser smoke, same-URL existing-client v121-to-v122 service-worker upgrade and axe WCAG 2.2 scan; runs 48944509824 and 48944504845); CodeQL Actions and JavaScript/TypeScript (run 48944505584); same-repository beta-source policy (run 48944509776); and Cloudflare Pages deployment (check 150537104262). These are software verification results, not clinical validation, penetration testing, WCAG conformance certification or release approval. The suite remains a mixture of source-contract assertions and behavioural tests; passing counts do not establish clinical validity.
 
 
-## 7. Current-head verification follow-up — 13 December 2026
+## 7. Historical beta-head verification follow-up — 13 December 2026
 
 The exact beta head `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed 385/385 Node.js tests and Chromium responsive/mobile/browser/service-worker/axe workflows (runs 49079089332 and 49079094256). CodeQL Actions and JavaScript/TypeScript analysis, same-repository beta-source policy and Cloudflare Pages deployment also passed. These are software checks, not clinical validation or WCAG conformance certification.
 

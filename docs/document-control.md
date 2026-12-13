@@ -7,6 +7,7 @@
 **Previous published release:** v2.0.0 (9 December 2026; tag `v2.0.0`)  
 **Current published release:** v2.0.1 (13 December 2026; tag `v2.0.1`)  
 **Release tag target:** `59be9e4150fdbe494b35f1c83dec75f19ccb068a` (PR #273 merge commit)  
+**Main baseline before this documentation refresh:** `d932ecbf3695875cfa0648e9ac954737b30db08f` (PR #275 documentation closeout; does not move the v2.0.1 tag).  
 **Original application-code merge:** PR #204 at `4123419250cf6076ac5d5a4463b356dc567f69c6`; release tag also includes the PR #272 first-control reload fix promoted by PR #273. The code-bearing beta baseline `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed 385/385 Node.js tests, Chromium responsive/mobile/browser and same-URL v121-to-v132 service-worker upgrade checks plus axe WCAG 2.2 scan, CodeQL Actions and JavaScript/TypeScript analysis, same-repository beta-source policy and Cloudflare Pages deployment. These are software verification results, not clinical validation, penetration testing, WCAG conformance certification or regulatory approval. The project owner reports manual laptop, iPad and mobile functional checks passed; exact device/browser versions and structured test logs were not recorded.
 **Status:** current maintainer-controlled framework; not independently approved
 

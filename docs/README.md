@@ -54,6 +54,10 @@ The repository separates published release history, current implementation behav
 - [Cross-pathway combination and precedence audit](./audits/cross-pathway-precedence-review.md) — static review findings, selected test coverage and remaining integration matrix gap.
 - [Offline/service-worker audit](./audits/offline-service-worker-review.md) — static review findings and unclosed runtime verification gap.
 
+## Source URL verification
+
+The authoritative source register is [`SOURCES.md`](../SOURCES.md). Before a release, verify every external link with [`scripts/check-source-links.mjs`](../scripts/check-source-links.mjs), review redirect destinations and record results in [validation](./validation.md). A URL's presence in the register does not establish that it is reachable or still points to the intended clinical source.
+
 ## Evidence interpretation and limitations
 
 The source register identifies the references used by the project. The traceability matrix records selected mappings from requirements and sources to implementation and tests. The source code and tests describe implemented behaviour; neither independently proves clinical correctness.

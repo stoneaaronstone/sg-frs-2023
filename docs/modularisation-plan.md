@@ -1,7 +1,7 @@
 # Modularisation status and boundary
 
-**Application release baseline:** v2.0.0 (published 9 December 2026; tag `v2.0.0`)  
-**Current main baseline:** `8de297df7e5f595cc6672c4555866233310a2c62` (post-release PR #141)
+**Application release baseline:** v2.0.1 (published 13 December 2026; tag `v2.0.1`)  
+**Main baseline before this documentation refresh:** `d932ecbf3695875cfa0648e9ac954737b30db08f`
 
 **Active module inventory:** 36 JavaScript modules under `src/` on current `main`. PR #141 added `app-state.js`, `app-controller.js`, `ui-calculators.js`, `ui-treatment-panel.js` and `ui-theme-and-pwa.js` as ordered classic scripts. `index.html` remains the composition boundary for DOM access, central event wiring and workflow orchestration.
 
@@ -26,7 +26,7 @@ The `src/` layer now contains focused helpers for:
 - clinical summary, selected-treatment summary, message text and number formatting;
 - theme appearance and exclusion-status resolution;\n- application state/controller helpers and focused calculator, treatment-panel and theme/PWA UI modules.
 
-The main stylesheet is maintained in `styles.css`. PR #141 also completed a cascade-preserving consolidation pass; the current stylesheet retains 40 `!important` declarations where the existing cascade/behaviour contracts still require them. The temporary CSS consolidation workflow was removed, while `scripts/consolidate-css.mjs` remains available as an on-demand CLI tool.
+The main stylesheet is maintained in `styles.css`. PR #141 also completed a cascade-preserving consolidation pass; the current stylesheet retains 40 `!important` declarations where the existing cascade/behaviour contracts still require them. The temporary CSS consolidation workflow and its one-off helper are no longer present in the repository; the consolidated stylesheet is maintained directly. Do not rely on a `scripts/consolidate-css.mjs` utility.
 
 ## Responsibilities retained in index.html
 

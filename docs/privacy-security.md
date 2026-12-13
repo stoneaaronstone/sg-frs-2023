@@ -1,8 +1,8 @@
 # Privacy and security
 
 **Application:** SG-FRS-2023  
-**Application release baseline:** v2.0.0 (published 9 December 2026; tag `v2.0.0`)  
-**Current main maintenance baseline:** `f7c5dc56a1dc9c04149092faa42061af642135ba`  
+**Application release baseline:** v2.0.1 (published 13 December 2026; tag `v2.0.1`)  
+**Main baseline before this documentation refresh:** `d932ecbf3695875cfa0648e9ac954737b30db08f`  
 **Public notice:** [privacy notice](https://stoneaaronstone.github.io/sg-frs-2023/privacy.html)
 
 ## Data flows

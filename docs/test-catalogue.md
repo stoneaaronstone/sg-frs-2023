@@ -2,7 +2,7 @@
 
 **Document version:** 1.2  
 **Document owner:** Project maintainer  
-**Last reviewed:** 12 December 2026
+**Last reviewed:** 13 December 2026
 
 **Status:** implementation-derived inventory; test inventory changes with the repository  
 **Runner:** Node.js 24, pinned Playwright/Chromium and axe-core through GitHub Actions
@@ -19,6 +19,7 @@ The CI command is `node --test tests/*.test.mjs`.
 
 | Test file | Primary responsibility | Important coverage |
 |---|---|---|
+| `tests/source-register.test.mjs` | Source-register and release-documentation integrity | Canonical Healthier SG URL; obsolete-path rejection; source-link checker/workflow presence; current v2.0.1 risk and pre-release status |
 | `tests/regression.test.mjs` | Broad application, clinical and source-contract regression | SG-FRS score tables; DLCN/FH routing; GAC thresholds; ASCVD/DM/CKD precedence; statin intensity/interactions; renal boundaries; TG workflow; treated-regimen optimisation; privacy/share contracts; PWA metadata; module loading and precache declarations |
 | `tests/dlcn.test.mjs` | Isolated DLCN scoring | Untreated LDL-C points, category thresholds, incomplete domains, assessed zero and invalid LDL states |
 | `tests/fh-ldl-workflow.test.mjs` | FH/LDL workflow transitions | Treated versus untreated LDL-C and historical untreated LDL-C state |
