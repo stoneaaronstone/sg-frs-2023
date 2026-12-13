@@ -602,7 +602,7 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v124"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v125"'));
   assert.ok(sw.includes('sg-frs-2023-v123'));
   assert.ok(sw.includes('"./index.html"') && sw.includes('"./src/sg-frs-calculator.js"'));
   assert.doesNotMatch(sw, /OPTIONAL_APP_ASSETS/, "optional assets must not launch untracked install-time precache work");
@@ -1789,7 +1789,7 @@ test("v2.0.1 candidate metadata preserves the v2.0.0 published baseline", () => 
   assert.ok(privacyHtml.includes('inline QR code embedded in the app'));
   assert.doesNotMatch(privacyHtml, /\bapi\.qrserver\.com\b/i);
   assert.ok(sw.includes('Application version: v2.0.1'));
-  assert.ok(sw.includes("Service worker version: 124"));
+  assert.ok(sw.includes("Service worker version: 125"));
   assert.ok(sw.includes('sg-frs-2023-v123'));
   assert.equal(manifest.version, "2.0.1");
   assert.equal(manifest.orientation, "any");
@@ -4375,7 +4375,8 @@ test("browser and installed-app icons expose raster fallbacks and SVG artwork", 
   assert.ok(html.includes('<link rel="manifest" href="./manifest.json?v=2.0.1" />'));
   assert.match(deployWorkflow, /rsvg-convert -w 180 -h 180 icon\.svg > _site\/apple-touch-icon\.png/);
   assert.match(deployWorkflow, /rsvg-convert -w 512 -h 512 icon-maskable\.svg > _site\/icon-maskable-512\.png/);
-  assert.match(sw, /sg-frs-2023-v125/);
+  assert.match(sw, /sg-frs-2023-v124/);
+  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v125"/);
   for (const asset of ["favicon-48.png", "favicon.ico", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"]) {
     assert.ok(sw.includes("./" + asset + "?v=2.0.1"), asset + " must be cacheable on demand");
   }
