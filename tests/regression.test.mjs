@@ -1706,7 +1706,7 @@ test("dialysis suppresses non-dialysis CrCl prompts and rosuvastatin contraindic
   const render = inlineScript.slice(renderStart, renderEnd);
   assert.match(render, /const crclBelow30 = !dialysisDependent && state\.crclBand === "lt30"/);
   assert.match(render, /dialysisDependent \? "Dialysis — CrCl thresholds not applied"/);
-  assert.match(render, /Do not infer a rosuvastatin contraindication from a calculated CrCl/);
+  assert.match(treatment, /Do not infer a rosuvastatin contraindication from a calculated CrCl/);
   const tgStart = inlineScript.indexOf("function updateTriglycerideDecision()");
   const tgEnd = inlineScript.indexOf("function updateCurrentStatinDoseOptions", tgStart);
   const tgSource = inlineScript.slice(tgStart, tgEnd);
@@ -5980,7 +5980,7 @@ test("renal context and renal panel are updated through one treatment-control pa
     "the full render refreshes CrCl context after the current statin changes");
 
   const proposedStatinStart = applicationScript.indexOf('document.getElementById("treatmentMedication").addEventListener("change"');
-  const proposedStatinEnd = applicationScript.indexOf('document.getElementById("treatmentDose")', proposedStatinStart);
+  const proposedStatinEnd = applicationScript.indexOf('document.getElementById("treatmentDose").addEventListener("change"', proposedStatinStart);
   const proposedStatinHandler = applicationScript.slice(proposedStatinStart, proposedStatinEnd);
   assert.match(proposedStatinHandler, /updateTreatmentControls\(\)/);
   assert.doesNotMatch(proposedStatinHandler, /updateCrclContext\(\)/,
