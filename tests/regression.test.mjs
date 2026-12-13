@@ -602,7 +602,7 @@ test("SG-FRS age-band helper is exposed by the existing calculator module", () =
 test("SG-FRS scoring module loads before the app and is precached for offline use", () => {
   assert.ok(html.indexOf('src="./src/sg-frs-calculator.js"') < html.indexOf('const SG_FRS_2023_DATA = window.SGFRSCalculator.data'));
   assert.match(calculatorModule, /root\.SGFRSCalculator = Object\.freeze/);
-  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v126"'));
+  assert.ok(sw.includes('const CACHE_NAME = "sg-frs-2023-v127"'));
   assert.ok(sw.includes('sg-frs-2023-v124'));
   assert.ok(sw.includes('"./index.html"') && sw.includes('"./src/sg-frs-calculator.js"'));
   assert.doesNotMatch(sw, /OPTIONAL_APP_ASSETS/, "optional assets must not launch untracked install-time precache work");
@@ -1659,7 +1659,7 @@ test("DM risk-factor assessment distinguishes not-assessed, present and none whi
   assert.ok(inlineScript.includes('dmRiskPreviousFhDmValue = ""'));
   assert.equal(sw.split("./src/dm-risk-factor-state.js").length - 1, 3,
     "DM transition module must be in app-shell precache, cache-first allowlist and required assets");
-  assert.match(sw, /sg-frs-2023-v126/);
+  assert.match(sw, /sg-frs-2023-v127/);
 });
 
 test("dialysis status is treated as CKD for pathway routing and FH/DM risk assessment", () => {
@@ -1781,7 +1781,7 @@ test("v2.0.1 candidate metadata preserves the v2.0.0 published baseline", () => 
   assert.ok(existsSync(path.join(root, 'docs/release-notes-v2.0.1.md')));
   assert.ok(readme.includes('[release notes](./docs/release-notes-v2.0.1.md)'));
   assert.ok(sources.includes('Candidate release:** v2.0.1'));
-  assert.ok(changelog.includes('service-worker cache namespace to v126'));
+  assert.ok(changelog.includes('service-worker cache namespace to v127'));
   assert.ok(existsSync(path.join(root, 'PRE_RELEASE_AUDIT.md')));
   assert.match(readme, /not a comprehensive prescribing system/);
   assert.ok(changelog.includes('## v2.0.0 — 9 December 2026'));
@@ -4390,7 +4390,7 @@ test("browser and installed-app icons expose raster fallbacks and SVG artwork", 
   assert.match(deployWorkflow, /rsvg-convert -w 180 -h 180 icon\.svg > _site\/apple-touch-icon\.png/);
   assert.match(deployWorkflow, /rsvg-convert -w 512 -h 512 icon-maskable\.svg > _site\/icon-maskable-512\.png/);
   assert.match(sw, /sg-frs-2023-v124/);
-  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v126"/);
+  assert.match(sw, /const CACHE_NAME = "sg-frs-2023-v127"/);
   for (const asset of ["favicon-48.png", "favicon.ico", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"]) {
     assert.ok(sw.includes("./" + asset + "?v=2.0.1"), asset + " must be cacheable on demand");
   }
