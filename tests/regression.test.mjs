@@ -1781,7 +1781,14 @@ test("v2.0.1 candidate metadata preserves the v2.0.0 published baseline", () => 
   assert.ok(existsSync(path.join(root, 'docs/release-notes-v2.0.1.md')));
   assert.ok(readme.includes('[release notes](./docs/release-notes-v2.0.1.md)'));
   assert.ok(sources.includes('Candidate release:** v2.0.1'));
-  assert.ok(changelog.includes('service-worker cache namespace to v128'));
+  const currentCacheName = sw.match(/const CACHE_NAME = "(sg-frs-2023-v\d+)"/)?.[1];
+  const previousCacheName = sw.match(/Previous cache namespace retired by this update: (sg-frs-2023-v\d+)/)?.[1];
+  const currentCacheVersion = Number(currentCacheName?.match(/-v(\d+)$/)?.[1]);
+  assert.ok(currentCacheName, "service worker must declare its current cache namespace");
+  assert.ok(previousCacheName, "service worker must declare its retired cache namespace");
+  assert.ok(changelog.includes("service-worker cache namespace to v" + currentCacheVersion));
+  assert.ok(sw.includes("Service worker version: " + currentCacheVersion));
+  assert.ok(sw.includes(previousCacheName));
   assert.ok(existsSync(path.join(root, 'PRE_RELEASE_AUDIT.md')));
   assert.match(readme, /not a comprehensive prescribing system/);
   assert.ok(changelog.includes('## v2.0.0 — 9 December 2026'));
