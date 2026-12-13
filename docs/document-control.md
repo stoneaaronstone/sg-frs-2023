@@ -1,13 +1,13 @@
 # Documentation governance and document control
 
 **Document ID:** GOV-DOC-001  
-**Document version:** 1.3  
+**Document version:** 1.4  
 **Document owner:** Project maintainer  
 **Last reviewed:** 13 December 2026  
 **Previous published release:** v2.0.0 (9 December 2026; tag `v2.0.0`)  
-**Current application baseline:** v2.0.1 merged to `main` through PR #204 on 13 December 2026  
-**Application-code merge commit:** `4123419250cf6076ac5d5a4463b356dc567f69c6`  
-**Formal publication:** the `v2.0.1` Git tag and matching GitHub Release remain to be created. The code-bearing beta baseline `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed 385/385 Node.js tests, Chromium responsive/mobile/browser and same-URL v121-to-v132 service-worker upgrade checks plus axe WCAG 2.2 scan, CodeQL Actions and JavaScript/TypeScript analysis, same-repository beta-source policy and Cloudflare Pages deployment. These are software verification results, not clinical validation, penetration testing, WCAG conformance certification or regulatory approval. The project owner reports manual laptop, iPad and mobile functional checks passed; exact device/browser versions and structured test logs were not recorded.
+**Current published release:** v2.0.1 (13 December 2026; tag `v2.0.1`)  
+**Release tag target:** `59be9e4150fdbe494b35f1c83dec75f19ccb068a` (PR #273 merge commit)  
+**Original application-code merge:** PR #204 at `4123419250cf6076ac5d5a4463b356dc567f69c6`; release tag also includes the PR #272 first-control reload fix promoted by PR #273. The code-bearing beta baseline `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed 385/385 Node.js tests, Chromium responsive/mobile/browser and same-URL v121-to-v132 service-worker upgrade checks plus axe WCAG 2.2 scan, CodeQL Actions and JavaScript/TypeScript analysis, same-repository beta-source policy and Cloudflare Pages deployment. These are software verification results, not clinical validation, penetration testing, WCAG conformance certification or regulatory approval. The project owner reports manual laptop, iPad and mobile functional checks passed; exact device/browser versions and structured test logs were not recorded.
 **Status:** current maintainer-controlled framework; not independently approved
 
 ## 1. Purpose and governing principles
@@ -123,6 +123,6 @@ At minimum, perform a baseline reconciliation before each release and after a ma
 
 The previous published application release is v2.0.0. Its public GitHub Release is [SG-FRS-2023 v2.0.0](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v2.0.0), published on 9 December 2026 (Singapore time). The `v2.0.0` tag resolves to `880354f99aa171fc5b37d13f3a0ba07173576306`.
 
-v2.0.1 application code was merged to `main` through PR #204 at `4123419250cf6076ac5d5a4463b356dc567f69c6`. The tested code-bearing beta baseline `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed the recorded 385/385 Node regression suite, Chromium responsive/mobile/browser/service-worker/axe workflows, CodeQL, same-repository source policy and Cloudflare Pages deployment. The project owner reports manual laptop, iPad and mobile functional checks passed on 13 December 2026. The v2.0.1 tag and public GitHub Release remain to be published. These checks do not establish independent clinical validation, penetration testing, WCAG conformance certification or regulatory approval.
+v2.0.1 was published on 13 December 2026. Its tag points to `59be9e4150fdbe494b35f1c83dec75f19ccb068a`, including the PR #273 promotion of the service-worker first-control reload fix. The original application code was merged through PR #204 at `4123419250cf6076ac5d5a4463b356dc567f69c6`. The tested code-bearing beta baseline `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed the recorded 385/385 Node regression suite, Chromium responsive/mobile/browser/service-worker/axe workflows, CodeQL, same-repository source policy and Cloudflare Pages deployment. The project owner reports manual laptop, iPad and mobile functional checks passed on 13 December 2026. These checks do not establish independent clinical validation, penetration testing, WCAG conformance certification or regulatory approval.
 
 Release-tag verification and deployment evidence, plus post-release maintenance CI/deployment evidence, are recorded separately in [validation](./validation.md). The published release record must remain distinct from the latest `main` maintenance baseline. Independent clinical and pharmacist review, formal risk acceptance, HSA classification determination and WCAG conformance certification remain not established.
