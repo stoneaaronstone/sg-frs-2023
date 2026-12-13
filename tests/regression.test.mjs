@@ -1747,21 +1747,21 @@ test("reset clears v1.9 LDL treatment workflow selections", () => {
   assert.ok(inlineScript.includes('document.getElementById("crclInput").value = "";'));
 });
 
-test("v2.0.1 release metadata reflects the merged application baseline", () => {
+test("v2.0.1 release metadata reflects the published release baseline", () => {
   assert.ok(html.includes('const APP_VERSION = "v2.0.1"'));
   assert.ok(html.includes('<h1>SG-FRS-2023 <span class="version-pill">v2.0.1</span></h1>'));
   assert.ok(html.includes('App v2.0.1 · Do not enter patient-identifiable information'));
   assert.match(previewHtml, /<div class="subtitle">v1\.8-dev PREVIEW/);
   assert.match(previewHtml, /Independent, unofficial tool · App v1\.8-dev PREVIEW/);
-  assert.ok(readme.includes('**Current application baseline:** v2.0.1 merged to `main` on 13 December 2026.'));
-  assert.ok(readme.includes('**Application-code merge commit:** `4123419250cf6076ac5d5a4463b356dc567f69c6`'));
-  assert.ok(readme.includes('**Previous published release:** v2.0.0 (9 December 2026;'));
-  assert.ok(readme.includes('Formal publication:** create the `v2.0.1` tag'));
+  assert.ok(readme.includes('**Current published release:** v2.0.1 (13 December 2026;'));
+  assert.ok(readme.includes('**Release tag target:** `59be9e4150fdbe494b35f1c83dec75f19ccb068a`'));
+  assert.ok(readme.includes('**Application-code merge:** PR #204 at `4123419250cf6076ac5d5a4463b356dc567f69c6`'));
+  assert.ok(readme.includes('**PWA update fix included:** PR #272'));
   assert.ok(readme.includes('[verification and validation](./docs/validation.md)'));
   assert.ok(readme.includes('[![Regression tests]'));
   assert.ok(readme.includes('[![GitHub Pages deployment]'));
   assert.ok(!readme.includes('latest main-baseline deployment attempt failed'));
-  assert.ok(validation.includes('**Release status:** v2.0.1 merged to `main`; tag/GitHub Release pending'));
+  assert.ok(validation.includes('**Release status:** v2.0.1 published on 13 December 2026 at tag target `59be9e4150fdbe494b35f1c83dec75f19ccb068a`'));
   assert.ok(validation.includes('48186672983'));
   assert.ok(validation.includes('48217645789'));
   assert.ok(validation.includes('48217645838'));
@@ -1780,7 +1780,10 @@ test("v2.0.1 release metadata reflects the merged application baseline", () => {
   assert.ok(existsSync(path.join(root, 'docs/release-notes-v2.0.0.md')));
   assert.ok(existsSync(path.join(root, 'docs/release-notes-v2.0.1.md')));
   assert.ok(readme.includes('[release notes](./docs/release-notes-v2.0.1.md)'));
-  assert.ok(sources.includes('Current application baseline:** v2.0.1 merged to `main`'));
+  assert.ok(readme.includes('PR #273\'s service-worker first-control reload fix'));
+  assert.ok(validation.includes('PR #272 adds a separate browser test'));
+  assert.ok(validation.includes('The version pill is not used as proof of worker synchronisation') === false);
+  assert.ok(sources.includes('Current published release:** v2.0.1 (13 December 2026;'));
   const currentCacheName = sw.match(/const CACHE_NAME = "(sg-frs-2023-v\d+)"/)?.[1];
   const previousCacheName = sw.match(/Previous cache namespace retired by this update: (sg-frs-2023-v\d+)/)?.[1];
   const currentCacheVersion = Number(currentCacheName?.match(/-v(\d+)$/)?.[1]);
@@ -1792,7 +1795,7 @@ test("v2.0.1 release metadata reflects the merged application baseline", () => {
   assert.ok(existsSync(path.join(root, 'PRE_RELEASE_AUDIT.md')));
   assert.match(readme, /not a comprehensive prescribing system/);
   assert.ok(changelog.includes('## v2.0.0 — 9 December 2026'));
-  assert.ok(changelog.includes('## Unreleased maintenance after v2.0.0'));
+  assert.ok(changelog.includes('## Maintenance between v2.0.0 and v2.0.1'));
   assert.ok(changelog.includes('## v1.9.4 — 5 December 2026'));
   assert.ok(changelog.includes('## v1.9.3 — 3 December 2026'));
   assert.ok(sources.includes("Previous published release baseline:** v2.0.0"));
