@@ -64,7 +64,7 @@ test("public project information page is discoverable and states its clinical bo
   ]);
   assert.match(about, /<title>Singapore SG-FRS-2023 Calculator &amp; ACE Lipid Guide \| About<\/title>/);
   assert.match(about, /name="description"/);
-  assert.match(about, /rel="canonical" href="https:\/\/stoneaarstone\.github\.io\/sg-frs-2023\/about\.html"/);
+  assert.match(about, /rel="canonical" href="https:\/\/stoneaaronstone\.github\.io\/sg-frs-2023\/about\.html"/);
   assert.match(about, /"@type": "WebPage"/);
   assert.match(about, /does not estimate ischaemic stroke risk/i);
   assert.match(about, /not a total atherosclerotic cardiovascular disease \(ASCVD\) score/i);
@@ -75,5 +75,5 @@ test("public project information page is discoverable and states its clinical bo
   assert.match(about, /primarycarepages\.sg\/healthier-sg\/care-protocols\/chronic\/lipid-disorders/);
   assert.doesNotMatch(about, /chronic-care-protocols\/lipid-disorders/);
   assert.match(homepage, /<a href="\.\/about\.html">About this calculator and its clinical scope<\/a>/);
-  assert.equal((sitemap.match(/https:\/\/stoneaarstone\.github\.io\/sg-frs-2023\/about\.html/g) || []).length, 1);
+  assert.equal((sitemap.match(/https:\/\/stoneaaronstone\.github\.io\/sg-frs-2023\/about\.html/g) || []).length, 1);
 });
