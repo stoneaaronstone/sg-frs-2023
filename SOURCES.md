@@ -27,7 +27,7 @@ Do not silently blend conflicting thresholds. Preserve the distinction between g
 | SG-FRS-2023 score sheet | [Additional resource for CV risk assessment using SG-FRS-2023 (PDF)](https://isomer-user-content.by.gov.sg/68/3066782b-f70e-42ef-b950-7e53404631c2/additional-resource-for-CV-risk-assessment-using-SG-FRS-2023.pdf) |
 | MOH GAC referral criteria | [MOH Circular 53/2025: FH Genetic Testing Service and referral criteria (PDF)](https://isomer-user-content.by.gov.sg/7/89bcba50-139c-4741-88c3-abd6ed3ae8a5/MOH%20Cir%2057_2025%20Annexes%20Key%20Amendments%20to%20the%20Moratorium%20on%20Genetic%20Testing%20and%20Insurance.pdf#page=2) |
 | MOH genetic-test subsidy criteria | [MOH: Subsidies for genetic tests](https://www.moh.gov.sg/managing-expenses/schemes-and-subsidies/genetic-testing/subsidies-for-genetic-tests/) |
-| Healthier SG lipid protocol | [Primary Care Pages: Lipid disorders](https://www.primarycarepages.sg/healthier-sg/care-protocols/chronic-care-protocols/lipid-disorders) |
+| Healthier SG lipid protocol | [Primary Care Pages: Lipid disorders](https://www.primarycarepages.sg/healthier-sg/care-protocols/chronic/lipid-disorders) |
 | Trolate 100 mg | [NDF product information](https://www.ndf.gov.sg/about-drugs/product-information/sin16947p/) |
 | Trolate 300 mg | [NDF product information](https://www.ndf.gov.sg/about-drugs/product-information/sin16946p/) |
 | EP-Feno 145 mg | [NDF product information](https://www.ndf.gov.sg/about-drugs/product-information/sin16155p/) |
