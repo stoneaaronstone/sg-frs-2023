@@ -104,8 +104,8 @@
     return PitavastatinRenalRules.getPitavastatinCrclBand(crcl, exactCrcl);
   }
 
-  function pitavastatinDoseOptionsForCrCl(crcl, exactCrcl = null) {
-    return PitavastatinRenalRules.pitavastatinDoseOptionsForCrCl(crcl, exactCrcl);
+  function pitavastatinDoseOptionsForCrCl(crcl, exactCrcl = null, dialysisDependent = false) {
+    return PitavastatinRenalRules.pitavastatinDoseOptionsForCrCl(crcl, exactCrcl, dialysisDependent);
   }
 
   function updateCrclContext() {
@@ -293,9 +293,8 @@
     const pitavaBelow15 = crclValid && compareFractionToInteger(crclExact, 15) < 0;
     const pitavaAtOrBelow60 = crclValid && compareFractionToInteger(crclExact, 60) <= 0;
     const pitavaRenalDoseBand = pitava && !pitavaBelow15 && pitavaAtOrBelow60;
-    // CrCl below 15 is outside the ACE table, not a stated contraindication.
-    // Keep options available at clinician discretion and show a product-specific caveat.
-    // The shared calculator is placed contextually by updateCrclContext().
+    // CrCl below 15 without dialysis is outside the ACE table; offer review only.
+    // Haemodialysis options are separately labelled with the product-specific indication.
     doseCard.hidden = !drug;
 
     // Renal dose eligibility is resolved separately from dose-intensity and interaction filtering.
@@ -304,7 +303,7 @@
       drug,
       baseDoseOptions: drug ? (STATIN_DOSE_OPTIONS[currentStatinIntensity]?.[drug] || []) : [],
       pitavastatinDoseOptions: pitava
-        ? pitavastatinDoseOptionsForCrCl(crclValid ? state.crcl : null, crclValid ? crclExact : null)
+        ? pitavastatinDoseOptionsForCrCl(crclValid ? state.crcl : null, crclValid ? crclExact : null, dialysisDependent)
         : null,
       crclValid,
       crclBand: state.crclBand,
@@ -322,6 +321,11 @@
       highIntensityNotTolerated,
       interactionRule
     });
+    // Below CrCl 15 without dialysis, offer review only after ordinary dose
+    // filtering so the non-dose action cannot be mistaken for a numeric regimen.
+    if (pitavaBelow15 && !dialysisDependent) {
+      doses = pitavastatinDoseOptionsForCrCl(state.crcl, crclExact, false);
+    }
 
     const doseMarkup = '<option value="">Select dose…</option>' + doses.map(v=>'<option value="'+v+'">'+v+'</option>').join("");
     const existingDoseValues = Array.from(doseSelect.options).map(option => option.value);
@@ -377,7 +381,7 @@
         renalHtml = "<strong>Pitavastatin renal dose applied:</strong> CrCl 15–60 mL/min — ACE Supplement 1 specifies 1 mg once daily initially; maximum 2 mg once daily. The 4 mg option is removed. The current Singapore Livalo product information separately uses GFR 30–59 and 15–29 mL/min/1.73m² for the same 1 mg starting / 2 mg maximum dose. CrCl and eGFR are not interchangeable; verify the product-specific renal metric.";
       } else if (pitavaBelow15) {
         renalClass = "warn";
-        renalHtml = "<strong>Pitavastatin:</strong> CrCl below 15 mL/min is outside the ACE Supplement 1 dosing band (15–60), but is not a stated contraindication. Usual dose options remain available at clinician discretion without applying a CrCl-based cap. The current Singapore Livalo product information separately uses GFR 15–29 mL/min/1.73m² and haemodialysis criteria for a 1 mg starting dose and 2 mg maximum; do not infer GFR from CrCl. Verify the product-specific renal metric and consider specialist / pharmacy advice.";
+        renalHtml = "<strong>Pitavastatin — renal review required:</strong> CrCl below 15 mL/min is outside the ACE Supplement 1 dosing band (15–60). No pitavastatin dose options are offered here. Confirm eGFR and dialysis modality before prescribing. The current Singapore Livalo product information provides no dosing recommendation for eGFR below 15 mL/min/1.73m² in patients not receiving haemodialysis; it specifies 1 mg once daily initially and a 2 mg/day maximum for ESRD receiving haemodialysis. Do not infer eGFR from CrCl; seek renal / pharmacy advice.";
       } else {
         renalClass = "";
         renalHtml = "<strong>Pitavastatin:</strong> CrCl ≥60 mL/min — ACE Supplement 1 does not specify a renal dose reduction. The current Singapore Livalo product information separately specifies 1 mg initially and maximum 2 mg when GFR is 30–59 or 15–29 mL/min/1.73m², or in ESRD on haemodialysis. Do not infer eGFR from CrCl; verify the product-specific renal metric before finalising the dose.";
@@ -1194,6 +1198,12 @@
     if (statin === "pitavastatin" && pitavastatinRenalBand === "15to60" && currentDose > 2) {
       decisionOutput.innerHTML = "<strong>Pitavastatin dose exceeds the ACE renal maximum.</strong> At CrCl 15–60 mL/min, ACE Supplement 1 specifies an initial dose of 1 mg/day and a maximum of 2 mg/day. Review and correct the recorded 4 mg regimen before further titration.";
       strategy.innerHTML = "<strong>Safety review required:</strong> Do not automatically continue or escalate pitavastatin above 2 mg/day at this CrCl. Review the current regimen and consider an appropriate alternative or add-on therapy after correction.";
+      optionsCard.hidden = false;
+      return;
+    }
+    if (pitavastatinCrclOutsideAceBand) {
+      decisionOutput.innerHTML = "<strong>Pitavastatin dose selection requires renal review.</strong> CrCl below 15 mL/min is outside the ACE Supplement 1 dosing band; this is not itself a contraindication. The Singapore product information provides no dosing recommendation for eGFR below 15 mL/min/1.73m² in patients not receiving haemodialysis. Confirm eGFR and dialysis modality; do not infer eGFR from Cockcroft–Gault CrCl.";
+      strategy.innerHTML = "<strong>Suggested next step:</strong> Select the review-only option, confirm eGFR and dialysis modality, and check the exact product information with renal / lipid specialist or pharmacy input. Do not select a pitavastatin dose based on CrCl below 15 alone.";
       optionsCard.hidden = false;
       return;
     }
