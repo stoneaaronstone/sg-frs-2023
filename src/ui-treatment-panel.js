@@ -104,8 +104,8 @@
     return PitavastatinRenalRules.getPitavastatinCrclBand(crcl, exactCrcl);
   }
 
-  function pitavastatinDoseOptionsForCrCl(crcl, exactCrcl = null) {
-    return PitavastatinRenalRules.pitavastatinDoseOptionsForCrCl(crcl, exactCrcl);
+  function pitavastatinDoseOptionsForCrCl(crcl, exactCrcl = null, dialysisDependent = false) {
+    return PitavastatinRenalRules.pitavastatinDoseOptionsForCrCl(crcl, exactCrcl, dialysisDependent);
   }
 
   function updateCrclContext() {
