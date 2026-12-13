@@ -69,22 +69,61 @@ try {
   });
   assert.equal(switchResponse, 204, "test server must switch /sw.js to the current worker");
 
-  // Simulate Android restoring the existing app document. No navigation or
-  // manual refresh occurs: pageshow must initiate a same-URL worker update.
+  // Add a test-only unsaved value to represent data in an active clinical
+  // assessment. A worker update must not reload or discard this document.
+  await page.evaluate(() => {
+    const probe = document.createElement("input");
+    probe.id = "pwa-update-preservation-probe";
+    probe.value = "unsaved-clinical-input";
+    document.body.append(probe);
+  });
 
-  await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
+  // Trigger the normal online update check. The existing document is already
+  // controlled, so activating the new worker must not force a page reload.
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
 
   await page.waitForFunction(async ({ currentCacheName, previousCacheName }) => {
     const keys = await caches.keys();
-    const navigation = performance.getEntriesByType("navigation")[0];
     return Boolean(navigator.serviceWorker.controller) &&
       keys.includes(currentCacheName) &&
       !keys.includes("sg-frs-2023-v116") &&
       !keys.includes("sg-frs-2023-v121") &&
-      !keys.includes(previousCacheName) &&
-      navigation?.type === "reload" &&
-      document.querySelector(".version-pill")?.textContent.trim() === "v2.0.1";
+      !keys.includes(previousCacheName);
   }, { currentCacheName, previousCacheName }, { timeout: 60000 });
+
+  const activeDocumentState = await page.evaluate(() => ({
+    inputValue: document.getElementById("pwa-update-preservation-probe")?.value,
+    navigationType: performance.getEntriesByType("navigation")[0]?.type,
+    controllerUrl: navigator.serviceWorker.controller?.scriptURL
+  }));
+  assert.equal(activeDocumentState.inputValue, "unsaved-clinical-input",
+    "worker updates must preserve unsaved input in an already-open document");
+  assert.equal(activeDocumentState.navigationType, "navigate",
+    "worker updates must not reload an already-open document");
+  assert.equal(activeDocumentState.controllerUrl, legacyScriptUrl,
+    "the updated worker must retain the same production script URL");
+
+  // A fresh app document after the existing session is closed must be
+  // controlled by the updated worker and use its current cache namespace.
+  const freshPage = await context.newPage();
+  await freshPage.goto(`${BASE}/index.html`, { waitUntil: "domcontentloaded" });
+  await freshPage.waitForFunction(async currentCacheName =>
+    Boolean(navigator.serviceWorker.controller) &&
+    (await caches.keys()).includes(currentCacheName),
+    currentCacheName,
+    { timeout: 30000 }
+  );
+  const freshLaunch = await freshPage.evaluate(() => ({
+    navigationType: performance.getEntriesByType("navigation")[0]?.type,
+    controllerUrl: navigator.serviceWorker.controller?.scriptURL,
+    version: document.querySelector(".version-pill")?.textContent.trim()
+  }));
+  assert.equal(freshLaunch.navigationType, "navigate",
+    "a fresh launch must load as a new document, not a forced reload");
+  assert.equal(freshLaunch.controllerUrl, legacyScriptUrl,
+    "fresh launch must use the updated worker at the production URL");
+  assert.equal(freshLaunch.version, "v2.0.1",
+    "fresh launch must render the current published application version");
 
   const activeScriptUrl = await page.evaluate(
     () => navigator.serviceWorker.controller.scriptURL
@@ -94,7 +133,7 @@ try {
   assert.deepEqual(pageErrors, [],
     "the same-URL worker update and automatic reload must not produce uncaught page errors");
 
-  console.log("PASS: already-open legacy-controlled client detected the worker update on pageshow, reloaded automatically, and retired v116/v121/" + previousCacheName + " caches.");
+  console.log("PASS: worker update preserved the already-open document and unsaved input; a fresh launch used the updated worker and retired v116/v121/" + previousCacheName + " caches.");
 } finally {
   await context.close();
   await browser.close();
