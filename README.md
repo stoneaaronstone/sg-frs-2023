@@ -75,7 +75,7 @@ The [documentation index](./docs/README.md) is the navigation authority.
 | Record | Purpose |
 |---|---|
 | [Changelog](./CHANGELOG.md) | User-facing summary and version history |
-| [v2.0.1 release notes](./docs/release-notes-v2.0.1.md) | Detailed candidate changes and release limitations |
+| [v2.0.1 release notes](./docs/release-notes-v2.0.1.md) | Release changes, verification evidence and known limitations |
 | [Clinical source register](./SOURCES.md) | Source hierarchy and reference maintenance |
 | [Clinical workflow](./docs/clinical-workflow.md) | Pathway precedence and key clinical distinctions |
 | [Clinical rule traceability](./docs/clinical-rule-traceability.md) | Selected source-to-requirement-to-code-to-test links |
