@@ -3,9 +3,9 @@
 **Document ID:** VER-PLAN-001  
 **Document version:** 1.1  
 **Document owner:** Project maintainer  
-**Last reviewed:** 9 December 2026  
-**Published release tag:** `v2.0.0` → `880354f99aa171fc5b37d13f3a0ba07173576306`  
-**Current main maintenance baseline:** `8de297df7e5f595cc6672c4555866233310a2c62` (PR #141)  
+**Last reviewed:** 13 December 2026  
+**Published release tag:** `v2.0.1` → `59be9e4150fdbe494b35f1c83dec75f19ccb068a`  
+**Current main documentation baseline:** `d932ecbf3695875cfa0648e9ac954737b30db08f`  
 **Status:** current maintainer-authored plan; independent approval not established  
 **Test environment:** GitHub Actions, Node.js 24, pinned Playwright/Chromium and axe-core dependencies
 
@@ -31,9 +31,13 @@ The plan is informed by lifecycle and risk-based engineering concepts. It is not
 
 ## 3. Baseline evidence
 
-The [validation record](./validation.md) contains separate evidence for the published v2.0.0 tag target and the later post-release `main` maintenance baseline. Each entry identifies the exact commit, test counts, workflow URLs, failures/skips, deployment status and outstanding limitations. Do not carry results from one baseline forward to another.
+The [validation record](./validation.md) distinguishes the published v2.0.1 application tag target (`59be9e4150fdbe494b35f1c83dec75f19ccb068a`) from the later documentation-only `main` closeout commit (`d932ecbf3695875cfa0648e9ac954737b30db08f`). Each entry identifies the exact commit, test counts, workflow URLs, failures/skips, deployment status and outstanding limitations. Do not carry results from one baseline forward to another.
 
 Do not copy a result from an earlier commit into a later validation record. Every evidence statement must identify the exact commit and workflow run. If the workflow is rerun, record the run actually inspected.
+
+### Source URL verification
+
+Before a release, run `node scripts/check-source-links.mjs` from a network-enabled environment. The script checks every external Markdown link in `SOURCES.md`, follows redirects and reports the HTTP status and final URL. Record the date, checked URLs, status codes and final destinations in `docs/validation.md`. A timeout, access-denied response, or anti-bot block is **unverified**, not a pass; manually open the source and record the limitation. Confirm that redirects remain on the intended authoritative publisher and do not silently replace a broken clinical source with a generic homepage.
 
 ## 4. Test design requirements
 
