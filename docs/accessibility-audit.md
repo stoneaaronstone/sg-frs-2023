@@ -1,6 +1,6 @@
 # Accessibility review
 
-**Application baseline:** v2.0.1 (published 13 December 2026; current main documentation baseline `d932ecbf3695875cfa0648e9ac954737b30db08f`)  
+**Application baseline:** v2.0.1 (published 13 December 2026; main baseline before this documentation refresh `d932ecbf3695875cfa0648e9ac954737b30db08f`)  
 **Status:** preliminary engineering review; not a conformance audit  
 **Reference target:** WCAG 2.2 AA as a design and testing reference
 
