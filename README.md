@@ -7,7 +7,7 @@
 **Current published release:** v2.0.1 (13 December 2026; [GitHub Release](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v2.0.1))  
 **Release tag target:** `59be9e4150fdbe494b35f1c83dec75f19ccb068a` (PR #273 merge commit).  
 **Application-code merge:** PR #204 at `4123419250cf6076ac5d5a4463b356dc567f69c6`.  
-**Post-release PWA fix included:** PR #272, promoted to `main` through PR #273.  
+**PWA update fix included:** PR #272, promoted to `main` through PR #273.  
 **Service-worker cache:** v132.
 
 A focused clinical reference and decision-support tool combining the 2023 Singapore-modified Framingham Risk Score (SG-FRS-2023) with selected ACE / MOH lipid-management pathways.
