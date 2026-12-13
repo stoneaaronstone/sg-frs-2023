@@ -3,7 +3,7 @@
 ## Unreleased — candidate v2.0.1 (not published)
 
 **Status:** Candidate on `beta`; PR [#204](https://github.com/stoneaaronstone/sg-frs-2023/pull/204) remains open for review. No v2.0.1 tag, merge to `main` or public release has been made.
-**Service-worker cache namespace:** v131
+**Service-worker cache namespace:** v132
 
 ### What's new
 
@@ -15,9 +15,10 @@ v2.0.1 refines the existing SG-FRS and ACE lipid workflows to make assessment cl
 - **Pitavastatin renal review:** below CrCl 15 mL/min without dialysis, the only dose-selector action is to review eGFR and product information; no routine dose options are offered. The recommendation states that the Singapore product information provides no dosing recommendation for eGFR below 15 mL/min/1.73m² without haemodialysis. When dialysis-dependent status is selected, 1 mg (initial) and 2 mg (maximum) options are labelled as product-information recommendations for ESRD receiving haemodialysis only.
 - **Improved input feedback:** age and LDL-C range errors appear while typing and clear when corrected. CrCl range announcements are deferred until blur, and the shared age field retains ownership of its validation state.
 - **More useful treatment-safety prompts:** selected ACE reminders cover older-adult individualisation, hepatic contraindication context, baseline CK investigation, rosuvastatin 40 mg specialist supervision and renal monitoring, and ezetimibe use with statins / hepatic impairment.
+- **ACE interaction correction:** PR #266 enforces the ACE Supplement 1 Table 3 maximum rosuvastatin dose of 10 mg/day when fenofibrate is co-administered and corrects the TG guidance and regression assertions.
 - **More precise renal and triglyceride guidance:** fenofibrate wording distinguishes standard and formulation-specific low-dose products at CrCl 30–59; selected pitavastatin and fenofibrate renal pathways, severe-TG assessment and dialysis routing have been reviewed.
 - **Mobile and disclosure refinements:** demographics guidance alignment, mobile spacing around LDL-C and CrCl, and contextual DM-specific guidance have been improved.
-- **More dependable PWA updates:** advances the service-worker cache namespace to v128. The existing-client upgrade test checks the same `/sw.js` URL, controller takeover, retirement of prior caches and automatic reload. Optional artwork and metadata are cached on demand rather than through detached install-time promises. Current SVG artwork also supplies PNG fallbacks for Apple home-screen icons, browser favicons and Android/PWA launchers.
+- **More dependable PWA updates:** advances the service-worker cache namespace to v132. PR #267 makes the existing-client upgrade test derive current and retired cache namespaces from `sw.js`, then verifies a synthetic v121-controlled client updates to v132 at the same `/sw.js` URL and retires v116/v121/v131 caches. Optional artwork and metadata are cached on demand rather than through detached install-time promises. Current SVG artwork also supplies PNG fallbacks for Apple home-screen icons, browser favicons and Android/PWA launchers.
 
 - **Rendering cleanup:** removed redundant renal-panel writes and duplicate Cockcroft–Gault context refreshes; the treatment-control path now owns renal-panel and CrCl-context updates. No clinical calculation or treatment recommendation logic changed.
 
@@ -109,7 +110,7 @@ Published 3 December 2026. See [v1.9.3 release notes](./docs/release-notes-v1.9.
 Earlier release history is retained in Git tags and GitHub Releases. This file intentionally avoids duplicating the full implementation history.
 
 
-**Current beta head (12 December 2026):** `5b9efc8020f82f6a7f966193a967d448877c88b1`, following PR #230's treatment-aware LDL/FH alert correction. PR #229 reconciled documentation/privacy records. PR #228's feature-branch checks passed, and the current merged beta head 5b9efc8020f82f6a7f966193a967d448877c88b1 subsequently passed 367/367 Node tests, Chromium (including same-URL worker upgrade and axe WCAG 2.2), CodeQL, same-repository beta-source policy and Cloudflare Pages checks on 12 December 2026 (runs 48944509824, 48944504845, 48944505584, 48944509776; deployment check 150537104262). These results are software verification, not clinical validation.
+**Code-bearing beta baseline (13 December 2026):** `a1d32bdeabfa339643601030d578aebf1f2aaa5c`. PR #266 restores the ACE fenofibrate–rosuvastatin 10 mg/day ceiling; PR #267 makes the existing-client service-worker upgrade test follow the actual current/retired cache namespaces. The current merged beta head passed 385/385 Node tests, Chromium (including same-URL v121-to-v132 worker upgrade and axe WCAG 2.2), CodeQL, same-repository beta-source policy and Cloudflare Pages checks on 13 December 2026 (runs 49079089332, 49079094256, 49079091281, 49079094223; deployment check 150969834160). These results are software verification, not clinical validation.
 
 
 ### PR #230 — LDL/FH alert baseline correction

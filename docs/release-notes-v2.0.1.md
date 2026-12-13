@@ -3,7 +3,7 @@
 **Status:** Candidate — not published.  
 **Application version:** v2.0.1  
 **Candidate branch:** `beta`  
-**Service-worker cache:** v123  
+**Service-worker cache:** v132  
 **Promotion PR:** [#204 — beta to main](https://github.com/stoneaaronstone/sg-frs-2023/pull/204)
 
 ## At a glance
@@ -25,6 +25,7 @@ v2.0.1 is a refinement release focused on the existing SG-FRS and ACE lipid work
 - Reviews selected pitavastatin renal-dose pathways and distinguishes Cockcroft–Gault CrCl from product-information GFR criteria.
 - Routes severe triglyceride and dialysis scenarios to the appropriate assessment or specialist-review context rather than treating ordinary non-dialysis dosing bands as universally applicable.
 - Adds selected ACE reminders for older-adult individualisation, hepatic contraindication context, baseline CK investigation and rosuvastatin 40 mg specialist supervision / renal monitoring.
+- Enforces the ACE Supplement 1 Table 3 maximum rosuvastatin dose of 10 mg/day when fenofibrate is co-administered, while retaining the separate gemfibrozil interaction rule.
 - Adds an ezetimibe hepatic-safety reminder when ezetimibe is combined with a statin.
 
 These prompts do not replace assessment of the patient's full clinical context, medication list or the current Singapore product information. They are not prescriptions or independent authorisation to use a medicine.
@@ -38,7 +39,7 @@ These prompts do not replace assessment of the patient's full clinical context, 
 
 ### More dependable application updates
 
-- Advances the service-worker cache namespace to v123.
+- Advances the service-worker cache namespace to v132.
 - Strengthens the existing-client upgrade test using the same production `/sw.js` URL, checking controller takeover, retirement of earlier caches and automatic reload.
 - Continues regression, Chromium, responsive-layout and automated accessibility checks.
 
@@ -52,6 +53,8 @@ A Cloudflare Durable Object now enforces a limit of five accepted submissions pe
 
 PR #243's feedback rate-limiter changes passed the Node.js regression suite (381 tests) and Chromium browser smoke test. The merge to `beta` also passed the post-merge regression workflow. Cloudflare Pages subsequently deployed the `beta` production build at commit `979b760`.
 
+**Code-bearing beta-baseline verification (13 December 2026):** beta head `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed 385/385 Node.js tests, Chromium responsive/mobile/browser checks including the v121-to-v132 same-URL service-worker upgrade and axe WCAG 2.2 scan, CodeQL Actions and JavaScript/TypeScript analysis, same-repository beta-source policy and Cloudflare Pages deployment. Evidence: runs 49079089332, 49079094256, CodeQL run 49079091281, source-policy run 49079094223 and deployment check 150969834160. PR #266 corrected the fenofibrate–rosuvastatin 10 mg/day ceiling; PR #267 corrected service-worker test version drift. These checks are software verification only, not clinical validation or independent approval.
+
 Automated verification demonstrates only the behaviours covered by those tests. It does not establish clinical validity, independent clinician or pharmacist sign-off, security certification, penetration-test completion or WCAG conformance.
 
 ## Known limitations
@@ -61,7 +64,7 @@ Automated verification demonstrates only the behaviours covered by those tests. 
 - The interaction checker covers selected ACE Supplement 1 Table 3 pairs; it is not a comprehensive medication review.
 - DM risk modifiers are assessed in aggregate rather than as separately captured clinical factors.
 - Structured CK-symptom triage, hepatic assessment, pregnancy-status capture, frailty assessment and life-expectancy workflow are not implemented.
-- Rosuvastatin dosing in dialysis and pitavastatin use with non-dialysis CrCl below 15 mL/min require product-specific clinical review; the interface cautions do not establish dose safety.
+- The dialysis pathway suppresses routine new statin and fibrate selection; any pre-existing lipid-lowering regimen in a dialysis-dependent patient requires individualised renal/cardiovascular specialist review. Pitavastatin use with non-dialysis CrCl below 15 mL/min requires product-specific clinical review.
 - This is a bounded primary-care reference and decision-support aid, not a comprehensive prescribing system.
 
 ## Publication gate

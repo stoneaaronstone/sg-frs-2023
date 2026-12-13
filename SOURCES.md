@@ -1,9 +1,9 @@
 # Clinical source register
 
 **Application release baseline:** v2.0.0 (published 9 December 2026; tag `v2.0.0`)  
-**Candidate release:** v2.0.1 (PR #204 beta-to-main promotion; PRs #225–#230 integrated into beta; current beta head `5b9efc8020f82f6a7f966193a967d448877c88b1`; not yet published)
-**Source review date:** 12 December 2026  
-**Current implementation audit baseline:** beta `5b9efc8020f82f6a7f966193a967d448877c88b1`; PR #230 corrected treatment-aware LDL/FH alert baseline selection. Exact beta head 5b9efc8020f82f6a7f966193a967d448877c88b1 passed promotion checks on 12 December 2026: Node.js regression suite 367/367 (runs 48944509824 and 48944504845); Chromium browser workflow (responsive header, mobile layout, browser smoke, same-URL existing-client v121-to-v122 service-worker upgrade and axe WCAG 2.2 scan; runs 48944509824 and 48944504845); CodeQL Actions and JavaScript/TypeScript (run 48944505584); same-repository beta-source policy (run 48944509776); and Cloudflare Pages deployment (check 150537104262). These are software verification results, not clinical validation, penetration testing, WCAG conformance certification or release approval.  
+**Candidate release:** v2.0.1 (PR #204 beta-to-main promotion; PRs #266 and #267 integrated into beta; code-bearing beta baseline `a1d32bdeabfa339643601030d578aebf1f2aaa5c`; not yet published)
+**Source review date:** 13 December 2026  
+**Code-bearing implementation audit baseline:** beta `a1d32bdeabfa339643601030d578aebf1f2aaa5c`; PR #266 restores the ACE fenofibrate–rosuvastatin 10 mg/day ceiling and PR #267 corrects service-worker upgrade-test drift. Exact beta head `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed promotion checks on 13 December 2026: Node.js regression suite 385/385 (runs 49079089332 and 49079094256); Chromium browser workflow including the same-URL existing-client v121-to-v132 service-worker upgrade and axe WCAG 2.2 scan (same runs); CodeQL Actions and JavaScript/TypeScript (run 49079091281); same-repository beta-source policy (run 49079094223); and Cloudflare Pages deployment (check 150969834160). These are software verification results, not clinical validation, penetration testing, WCAG conformance certification or release approval.  
 
 **Purpose:** identify primary sources for selected SG-FRS-2023 and lipid-management rules. Verify the current published version before clinical use.  
 
@@ -56,3 +56,6 @@ A minimum known DLCN score ≥3 triggers clinical assessment, not an automatic d
 ## Source maintenance
 
 For each clinical rule change, record source URL, title, version/last-updated date, relevant table/section, date checked, implemented rule and regression cases. Recheck links before release. If an official source is unavailable, document the limitation rather than silently substituting an outdated indexed copy.
+
+
+**13 December 2026 interaction correction:** ACE Supplement 1, *Lipid-lowering medications in Singapore*, Supplement 1 Table 3 (PDF page 17) specifies myopathy monitoring with fenofibrate and a maximum rosuvastatin dose of 10 mg/day. This is implemented in `src/statin-interactions.js` and verified by `tests/statin-interactions.test.mjs` after PR #266. The rule is rosuvastatin-specific; it is not a blanket 10 mg ceiling for every statin used with fenofibrate.

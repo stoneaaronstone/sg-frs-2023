@@ -4,9 +4,9 @@
 
 **Document version:** 2.0.1  
 **Document owner:** Project maintainer  
-**Audit date:** 12 December 2026  
+**Audit date:** 13 December 2026  
 **Published release:** v2.0.0 (9 December 2026; tag `v2.0.0`)  
-**Audit status:** Targeted clinical re-audit performed 12 December 2026. The principal pathway/medication review and PR #225 post-merge delta were followed by PR #228's same-URL service-worker upgrade-test correction (merge 93f07448c7b06ca81cb48262d0c1f33ef3a2f695), PR #229's documentation/privacy reconciliation (merge 71a592b1965c971d771bce306f463c5dbfd3c8b3), and PR #230's treatment-aware LDL/FH alert resolver fix (merge 5b9efc8020f82f6a7f966193a967d448877c88b1). PR #230 ensures the historical pre-treatment LDL value is used for FH alert interpretation only when the current LDL-C is marked treated; a current untreated result takes precedence, an unclassified result does not use the hidden historical value for DLCN phenotype, and historical GAC eligibility remains independent. Focused regression tests cover these state transitions. Exact beta head 5b9efc8020f82f6a7f966193a967d448877c88b1 passed promotion checks on 12 December 2026: Node.js regression suite 367/367 (runs 48944509824 and 48944504845); Chromium browser workflow (responsive header, mobile layout, browser smoke, same-URL existing-client v121-to-v122 service-worker upgrade and axe WCAG 2.2 scan; runs 48944509824 and 48944504845); CodeQL Actions and JavaScript/TypeScript (run 48944505584); same-repository beta-source policy (run 48944509776); and Cloudflare Pages deployment (check 150537104262). These are software verification results, not clinical validation, penetration testing, WCAG conformance certification or release approval. The current beta head is 5b9efc8020f82f6a7f966193a967d448877c88b1. Earlier targeted review covered condition-first pathway resolution, ASCVD/FH/DM/CKD and SG-FRS target mapping, GAC alert logic, DM three-state transitions, TG classification/routing, selected statin intensity and interaction rules, Cockcroft–Gault and agent-specific renal selectors, dialysis suppression, and copied-summary interaction fields. This is not a completed line-by-line revalidation of every traceability row or every changed file in PR #204. Historical source line references and unreviewed rows remain explicitly provisional. No independent clinician/pharmacist sign-off or clinical validation is claimed.
+**Audit status:** Targeted clinical source-to-code-to-test review continued on 13 December 2026 and is recorded in Section 11 against exact beta head `a1d32bdeabfa339643601030d578aebf1f2aaa5c`. PR #266 corrected a confirmed ACE Supplement 1 Table 3 defect: fenofibrate co-administration now imposes the rosuvastatin 10 mg/day maximum, and the incorrect monitor-only regression assertions were replaced. PR #267 corrected service-worker upgrade-test drift by deriving current/retired cache namespaces from `sw.js`; the test now verifies the actual v132/v131 transition rather than stale v123/v122 expectations. Exact beta head `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed 385/385 Node tests (runs 49079089332 and 49079094256), Chromium browser workflows including the v121-to-v132 same-URL service-worker upgrade and axe scan (same runs), CodeQL Actions and JavaScript/TypeScript (run 49079091281), same-repository beta-source policy (run 49079094223), and Cloudflare Pages deployment (check 150969834160). These are software verification results, not clinical validation, penetration testing, WCAG conformance certification or release approval. The targeted review found no additional confirmed numerical threshold or pathway-precedence defect in the reviewed SG-FRS, pathway, FH/DLCN/GAC, LDL-target, TG, renal, dialysis-gating and selected interaction modules after PR #266. The review does not claim independent recalculation of every SG-FRS table cell, product-label review for every brand, or line-by-line revalidation of every changed file. Residual workflow and governance gaps remain documented; no independent clinician/pharmacist sign-off or clinical validation is claimed.
 
 ## 1. Evidence and status conventions
 
@@ -235,7 +235,7 @@ The figure defines risk enhancers as factors that inform the treatment discussio
 - `index.html:659`: formulation non-interchangeability and summary renal caveat.
 - `src/ui-treatment-panel.js`: `updateTriglycerideDecision()` renders product-specific contraindication checks, Trolate dosing, CrCl <30 contraindication, CrCl 30–59 low-dose formulation advice and CrCl ≥60 formulation options.
 - `src/crcl-context-resolver.js`: TG CrCl context is shown only when the TG value is valid, fibrate is selected and secondary-cause review is complete; dialysis suppresses the ordinary CrCl context.
-- `src/ui-treatment-panel.js`: the TG co-administration warning is triggered by the explicit TG statin checkbox or a statin already recorded as current/proposed in the LDL treatment workflow; the duplicate checkbox is a fallback, not the sole source of statin status.
+- `src/ui-treatment-panel.js`: the TG co-administration warning is triggered by the explicit TG statin checkbox or a statin already recorded as current/proposed in the LDL treatment workflow; the duplicate checkbox is a fallback, not the sole source of statin status. When fenofibrate is combined with rosuvastatin, the guidance states the ACE 10 mg/day maximum and the shared interaction rule filters proposed doses and flags an over-ceiling current regimen.
 - `src/cockcroft-gault.js`: CrCl arithmetic; separate renal audit row remains open.
 
 **Verification**
@@ -315,14 +315,14 @@ The figure defines risk enhancers as factors that inform the treatment discussio
 
 **Verification:** `tests/crcl-context-resolver.test.mjs` (“dialysis suppresses all CrCl calculator contexts and current-regimen summary”); `tests/regression.test.mjs:1330-1353` (“dialysis suppresses non-dialysis CrCl prompts and rosuvastatin contraindication logic”) and `:2166-2208` (“dialysis-dependent statin dose review does not apply non-dialysis CrCl bands”).
 
-**Assessment:** suppressing the non-dialysis calculator context is consistent with the app's intended workflow and ACE's exclusion of dialysis from the table. It does not establish that any specific statin is safe or appropriate in dialysis; product-specific contraindications and specialist judgement remain controlling.
+**Assessment:** suppressing the non-dialysis calculator context and hiding routine new statin/fibrate selection in the dialysis-dependent pathway is consistent with the app's intended safety gate and ACE's exclusion of dialysis from the table. Dialysis-specific dose-helper options are not exposed as routine prescribing choices through this gate. Existing regimens still require individualised review; this does not establish that any specific statin is safe or appropriate in dialysis, and product-specific contraindications and specialist judgement remain controlling.
 
 ### CLN-STATIN-002 — Selected statin–medicine interactions and dose constraints
 
 **Primary source:** ACE, *Lipid management: focus on cardiovascular risk*, version 1.1 (amended June 2025), Supplement 1, Table 3, PDF page 17. [Official ACE guideline page](https://www.ace-hta.gov.sg/healthcare-professionals/ace-repository-for-clinical-guidelines/lipid-management-focus-on-cardiovascular-risk/), [direct v1.1 PDF](https://isomer-user-content.by.gov.sg/68/f441c966-179e-4e28-90eb-fdc3f5aa74ad/Lipid%20management%20focus%20on%20cardiovascular%20risk%20(Dec%202023)%20-%20v1.1%20%5BPDF%5D.pdf), accessed 8 December 2026.
 
 **Source requirements and interpretation**
-- Table 3 contains 31 selected rows across all statins and statin-specific combinations: colchicine, gemfibrozil and fenofibrate for all statins; six atorvastatin rows; nine lovastatin rows; one pitavastatin row; one pravastatin row; one rosuvastatin row; and ten simvastatin rows.
+- Table 3 contains 31 selected rows across all statins and statin-specific combinations: colchicine, gemfibrozil and fenofibrate for all statins; six atorvastatin rows; nine lovastatin rows; one pitavastatin row; one pravastatin row; one rosuvastatin row; and ten simvastatin rows. The fenofibrate row requires myopathy monitoring and specifies a maximum rosuvastatin dose of 10 mg/day; this ceiling is rosuvastatin-specific, not a blanket cap for every statin used with fenofibrate. PR #266 restored this rule after the earlier beta implementation and tests incorrectly treated fenofibrate as monitor-only.
 - Recommendations comprise monitoring for myopathy, dose limits, and avoid/temporary-stop advice. These categories must not be conflated: for example, lovastatin with amlodipine says *consider limiting* to 20 mg/day, whereas lovastatin with itraconazole is contraindicated during treatment and for two weeks after.
 - The simvastatin–diltiazem recommendation is conditional on diltiazem dose (>240 mg/day) and simvastatin dose (>10 mg/day). The app does not capture diltiazem dose, so its dose-rule helper applies a conservative 10 mg simvastatin ceiling and explicitly discloses this assumption.
 - ACE's all-statin gemfibrozil row says avoid the combination; if gemfibrozil must be used, rosuvastatin 10 mg daily may be considered. The app presents a high-risk warning for non-rosuvastatin combinations and a 10 mg rosuvastatin ceiling. This remains an advisory and does not independently establish that the combination is appropriate for a patient.
@@ -330,14 +330,14 @@ The figure defines risk enhancers as factors that inform the treatment discussio
 
 **Implementation**
 - `src/statin-interactions.js:4-34`: 31 source-mapped interaction rows, including three `all`-statin entries.
-- `src/statin-interactions.js:38-60`: 16 explicit numeric dose-rule entries and seven avoid/stop pairs; conditional lovastatin–amlodipine advice remains a caution, not an unconditional hard ceiling.
+- `src/statin-interactions.js:38-60`: 16 explicit numeric dose-rule entries, including `rosuvastatin|fenofibrate` at 10 mg/day, and seven avoid/stop pairs; conditional lovastatin–amlodipine advice remains a caution, not an unconditional hard ceiling.
 - `src/statin-interactions.js:62-82`: `getStatinInteractionDoseRule()`; intersects applicable dose ceilings, resolves explicit avoid/stop pairs and emits the gemfibrozil caution.
 - `src/statin-interactions.js:84-89`: `getApplicableInteractions()`; matches selected medicines only to all-statin or exact-statin rows.
 - `index.html:901-903`: app adapter; `index.html:905-960`: quick-check rendering for current/proposed statin, selected medicines and limited-checker disclaimer.
 - `index.html:2001-2046`: treatment strategy applies explicit avoid/stop state, dose limits and advisory warnings; the interaction review is not a medication-reconciliation attestation.
 
 **Verification**
-- `tests/statin-interactions.test.mjs`: independent expected-row list transcribed from ACE Table 3; exact 31-row comparison; all-statin applicability across all six supported statins; no cross-statin leakage; all 16 explicit dose ceilings; lowest-ceiling intersection; conditional amlodipine advice; and all seven avoid/stop pairs.
+- `tests/statin-interactions.test.mjs`: independent expected-row list transcribed from ACE Table 3; exact 31-row comparison; all-statin applicability across all six supported statins; no cross-statin leakage; all 16 explicit dose ceilings (including fenofibrate–rosuvastatin 10 mg/day); lowest-ceiling intersection; conditional amlodipine advice; and all seven avoid/stop pairs.
 - `tests/regression.test.mjs:213-221`: module load and selected matching semantics.
 - `tests/regression.test.mjs:1541-1556`: limited-checker disclosure and source-entry count.
 - `tests/regression.test.mjs:2567-2594`: selected dose caps, avoid/stop behaviour, advisory status and absence of an interaction-attestation gate.
@@ -380,9 +380,9 @@ The figure defines risk enhancers as factors that inform the treatment discussio
 
 **Assessment:** the state model preserves the distinction between suspicion, clinical assessment and clinician-recorded diagnosis. The app does not diagnose FH from LDL-C or DLCN alone. Clinical confirmation and the decision to order genetic testing remain clinician responsibilities.
 
-## 3. Additional clinical requirements — audit incomplete at current head
+## 3. Additional clinical requirements — residual workflow and verification gaps
 
-The FH/DLCN, GAC, ASCVD/LDL-target, TG/fenofibrate, selected renal and interaction topics are described in the sections above, but their historical line mappings are not all freshly revalidated against the current beta head. The following additional clinical domains remain outside a completed current-head source-to-code-to-test audit. This is a scoped list, not proof that every clinical rule in the application has been inventoried.
+The domains below were included in the targeted 13 December current-head review. The findings describe capabilities that are not implemented as structured workflows, source/product distinctions that require clinical adjudication, and test coverage that remains incomplete. Historical line mappings are not all freshly revalidated against the current beta code-bearing baseline. This is a scoped review, not proof that every clinical rule in the application has been independently validated or that every changed file has received line-by-line review.
 
 | Requirement ID | Topic | Known implementation / tests | Outstanding audit work |
 |---|---|---|---|
@@ -870,7 +870,7 @@ For each rule, the exact clinical source, version, section and reviewer disposit
 
 **Release gate:** do not promote to `main` or publish v2.0.1 until the fix branch passes the full automated suite, the final diff is re-audited, and the remaining limitations are accurately represented in the release documentation.
 
-## 10. Targeted current-head re-audit — 12 December 2026
+## 10. Historical targeted re-audit — 12 December 2026
 
 **Audit target:** beta at SHA e7db1a116823ca6b49e6928b07e15d3cf9d6a734 (PR #204 head at the start of this review).
 **Scope:** targeted clinical source-to-code-to-test review of the clinical decision modules changed or relied upon in the v2.0.1 candidate. This is not a complete audit of all 46 changed files.
@@ -911,12 +911,43 @@ For each rule, the exact clinical source, version, section and reviewer disposit
 **Disposition:** Targeted audit follow-up with two corrected workflow defects: hidden historical LDL-C could override the current untreated DLCN input, and incomplete CrCl validation could clear the shared age field's accessibility state. No clinical scoring threshold, drug dose or treatment recommendation was changed. PR #225 passed 364/364 Node tests and Chromium browser checks on its code-bearing head; it was merged as `fddaeb6bc75ae12c0e2c50515c7c3e2a3b3efc8c`. PR #226 and #227 reconciled documentation. PR #228 added same-URL v121→v122 existing-client upgrade coverage and merged as `93f07448c7b06ca81cb48262d0c1f33ef3a2f695`. Exact merged beta head `93f07448c7b06ca81cb48262d0c1f33ef3a2f695` passed all promotion automation on 12 December 2026: Node.js regression suite **364/364** (run 48935682767); Chromium browser workflow (responsive header 17 viewport/zoom cases, mobile layout, browser smoke, same-URL existing-client v121→v122 service-worker upgrade and axe WCAG 2.2 scan; run 48935682767); CodeQL Actions and JavaScript/TypeScript (run 48935614589); same-repository beta-source policy (run 48935617430); and Cloudflare Pages deployment (check 150508239260). PR #204 remains a release candidate and is not cleared for merge or publication until the remaining source-to-code-to-test review is complete, documented residual risks are accepted by the appropriate clinical owner, and the release decision is explicitly approved. This is not independent clinical validation or sign-off.
 
 
-### Current promotion-head evidence — 12 December 2026
+### Historical promotion-head evidence — 12 December 2026
 
-The current beta / PR #204 head is `5b9efc8020f82f6a7f966193a967d448877c88b1`. Exact beta head passed Node.js regression tests 367/367 (runs 48944509824 and 48944504845), Chromium browser workflows including the same-URL v121→v122 service-worker upgrade and axe WCAG 2.2 scan (runs 48944509824 and 48944504845), CodeQL (run 48944505584), same-repository beta-source policy (run 48944509776) and Cloudflare Pages deployment (check 150537104262). This establishes software verification only; it does not expand the scope of the targeted clinical audit or complete the remaining source-to-code-to-test review.
+At that historical point, beta / PR #204 head was `5b9efc8020f82f6a7f966193a967d448877c88b1`. Exact beta head passed Node.js regression tests 367/367 (runs 48944509824 and 48944504845), Chromium browser workflows including the same-URL v121→v122 service-worker upgrade and axe WCAG 2.2 scan (runs 48944509824 and 48944504845), CodeQL (run 48944505584), same-repository beta-source policy (run 48944509776) and Cloudflare Pages deployment (check 150537104262). This establishes software verification only; it does not expand the scope of the targeted clinical audit or complete the remaining source-to-code-to-test review.
 
 
 
 ## Historical post-audit update — PR #228
 
 PR #228 (merge commit `93f07448c7b06ca81cb48262d0c1f33ef3a2f695`) strengthens the service-worker upgrade test to preserve the production script URL `/sw.js` while replacing a synthetic v121 worker with the real v122 worker. The test verifies the active controller still references the same script URL, the v116 and v121 caches are retired, the application reloads automatically and the v2.0.1 version pill is present. The test passed on the merged beta head as part of the Chromium workflow. This test-harness change does not modify production service-worker code or clinical logic. Exact merged beta head `93f07448c7b06ca81cb48262d0c1f33ef3a2f695` passed all promotion automation on 12 December 2026: Node.js regression suite **364/364** (run 48935682767); Chromium browser workflow (responsive header 17 viewport/zoom cases, mobile layout, browser smoke, same-URL existing-client v121→v122 service-worker upgrade and axe WCAG 2.2 scan; run 48935682767); CodeQL Actions and JavaScript/TypeScript (run 48935614589); same-repository beta-source policy (run 48935617430); and Cloudflare Pages deployment (check 150508239260). The outstanding clinical, privacy/security and governance gates remain open.
+
+## 11. Current beta-head audit — 13 December 2026
+
+**Audit target:** beta at exact SHA `a1d32bdeabfa339643601030d578aebf1f2aaa5c`, after merged PRs #266 and #267. PR #204 remains the beta-to-main promotion candidate and is not approved for merge.
+
+**Current software verification:** 385/385 Node.js tests passed (runs 49079089332 and 49079094256). Chromium responsive/mobile/browser checks, the existing-client same-`/sw.js` service-worker update and axe scan passed in both runs. The service-worker test uses a synthetic v121 client and reads the current and retired cache namespaces from `sw.js`; at this head it verifies v132 activation and retirement of v116, v121 and v131. CodeQL Actions and JavaScript/TypeScript analysis passed (run 49079091281); the same-repository beta-source policy passed (run 49079094223); Cloudflare Pages deployment passed (check 150969834160). These results verify the exact software revision only.
+
+### Confirmed defects corrected
+
+1. **Fenofibrate + rosuvastatin dose ceiling — PR #266.** ACE Supplement 1 Table 3 requires myopathy monitoring and a maximum rosuvastatin dose of 10 mg/day when fenofibrate is co-administered. The prior beta interaction helper applied the monitoring note but omitted the numeric ceiling; TG guidance incorrectly said no rosuvastatin ceiling applied, and tests asserted that incorrect interpretation. PR #266 added the `rosuvastatin|fenofibrate` 10 mg/day rule, preserved the separate gemfibrozil rule, corrected the TG guidance and replaced the false assertions. The shared rule is used by proposed-dose filtering and current-regimen interaction assessment. Source: ACE Supplement 1, Table 3, PDF page 17.
+2. **Service-worker upgrade-test drift — PR #267.** The production worker was v132 (retiring v131), while the upgrade test still expected v123 and seeded v122. The test now derives both namespaces from `sw.js`, checks the version increment and verifies the actual current worker transition. The synthetic v121 installed-client fixture remains intentional. The test passed on the exact candidate branch and merged beta head.
+3. **Release-metadata assertion drift — PR #268.** A separate regression assertion still pinned the changelog cache version to v128. It now derives the active cache version from `sw.js` and checks that the changelog uses the same version.
+
+### Clinical pathways rechecked
+
+- SG-FRS age range, point allocation and ethnicity lookup; pathway applicability and precedence; ASCVD/FH/DM/CKD target/intensity resolution; DLCN and historical untreated LDL handling; GAC referral separation; DM modifier transitions; TG classification and fibrate routing; Cockcroft–Gault calculation and renal context; rosuvastatin/pitavastatin renal selectors; dialysis suppression; and the selected ACE Table 3 interaction rules.
+- The dialysis gate suppresses routine new statin and fibrate selection. Dialysis-specific dose-helper branches are not exposed as routine prescribing options through that gate. Existing regimens remain a specialist-review question; the app does not automatically start or stop therapy.
+- No additional confirmed numerical calculation or pathway-precedence defect was identified in these reviewed modules. This does not establish independent clinical validation or that every product-specific dose is suitable for an individual patient.
+
+### Residual clinical workflow and verification gaps
+
+1. No structured ACE Figure 6 muscle-symptom/CK triage, CK threshold state, repeat CK, withdrawal/rechallenge or rhabdomyolysis escalation pathway. The high-intensity intolerance checkbox is not a complete statin-intolerance assessment.
+2. No structured hepatic laboratory/result pathway for transaminases, bilirubin or Child-Pugh status; no structured reproductive-status capture for pregnancy, preconception or breastfeeding. Existing reminders do not block medication selection.
+3. DM modifiers are captured in aggregate; CKD remains clinician-attested rather than diagnosed from persistent eGFR/ACR data; kidney-transplant history is not a dedicated selector.
+4. PCSK9/inclisiran workflow does not represent MOH MAF eligibility, HoFH-specific access criteria or the post-ACG ORION-4 topline evidence as separate states. The app does not select injectable agents or doses.
+5. Simvastatin 80 mg duration is not structured; the ACE Table 1/Supplement 1 pravastatin range discrepancy is handled conservatively. The selected interaction checker is not a comprehensive medication-interaction service; simvastatin–diltiazem uses a conservative ceiling because diltiazem dose is not captured.
+6. LDL-C/TG software input-range limits still require local laboratory/clinical-owner confirmation. Manual usability review across supported mobile/tablet browsers, formal penetration testing and WCAG conformance certification have not been completed.
+
+### Release disposition
+
+**Not ready for clinical release or PR #204 promotion.** The two confirmed software/test defects above are corrected and current automated checks pass, but independent Singapore lipid-specialist, pharmacist and relevant renal/diabetes review, explicit residual-risk acceptance, and release-governance approval remain outstanding. This audit is a maintainer code/source review; it is not independent clinical validation, a formal safety case or regulatory assessment.

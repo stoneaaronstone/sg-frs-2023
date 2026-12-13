@@ -1,7 +1,7 @@
 # Regression test-suite audit — issue #218
 
-**Audit baseline:** `beta` at `e7db1a116823ca6b49e6928b07e15d3cf9d6a734` (PR #224 merge commit)  
-**Audit date:** 12 December 2026  
+**Code-bearing release-candidate audit baseline:** `beta` at `a1d32bdeabfa339643601030d578aebf1f2aaa5c` (PR #267 merge commit); earlier PR #224 baseline retained as historical evidence  
+**Audit date:** 13 December 2026  
 **Scope:** test design, obsolete assertions, test-layer classification, high-risk browser coverage and CI evidence  
 **Clinical scope:** no clinical thresholds, calculations or decision logic are changed by this audit.
 
@@ -100,7 +100,7 @@ These are known limitations, not reasons to misrepresent the passing automated s
 
 ## 7. Baseline CI evidence
 
-At current beta head `e7db1a116823ca6b49e6928b07e15d3cf9d6a734`:
+At the historical beta head `e7db1a116823ca6b49e6928b07e15d3cf9d6a734`:
 
 - GitHub Actions run `48917828538`: Node.js regression suite **362/362 passed**.
 - The Chromium browser job completed successfully, including header-layout, mobile-layout, browser smoke, v116-to-v121 service-worker upgrade and WCAG 2.2 axe-core steps.
@@ -111,7 +111,7 @@ PR #225 adds two Node regression tests (DLCN visible-current-LDL state and same-
 The later beta-to-main PR #204 must run against the final merged beta commit; neither this baseline run nor PR #225's feature-branch run substitutes for that promotion-PR run.
 
 
-## Post-audit update — PR #225 and current beta head
+## Historical post-audit update — PR #225 and PR #228
 
 The historical 362/362 and earlier 364/364 results above belong to their stated earlier commits. PR #228 merged into beta as `93f07448c7b06ca81cb48262d0c1f33ef3a2f695`. Exact merged beta head `93f07448c7b06ca81cb48262d0c1f33ef3a2f695` passed all promotion automation on 12 December 2026: Node.js regression suite **364/364** (run 48935682767); Chromium browser workflow (responsive header 17 viewport/zoom cases, mobile layout, browser smoke, same-URL existing-client v121→v122 service-worker upgrade and axe WCAG 2.2 scan; run 48935682767); CodeQL Actions and JavaScript/TypeScript (run 48935614589); same-repository beta-source policy (run 48935617430); and Cloudflare Pages deployment (check 150508239260). These are engineering test results and do not establish independent clinical validation.
 
@@ -122,4 +122,17 @@ The previous upgrade test used a separate legacy worker URL and therefore did no
 
 ## Post-audit update — PRs #229 and #230
 
-PR #229 reconciled release, validation, privacy and risk records after PR #228. PR #230 corrected the FH alert resolver so a retained hidden historical LDL-C cannot override a current result marked untreated; it also prevents a current untreated severe LDL-C from being duplicated as a separate historical finding while preserving independent historical GAC eligibility. Focused tests were added for treated, untreated and unclassified states. The merged beta head is 5b9efc8020f82f6a7f966193a967d448877c88b1; the full Node suite passed 367/367 and Chromium, CodeQL, same-repository beta-source policy and Cloudflare Pages checks passed. Exact beta head 5b9efc8020f82f6a7f966193a967d448877c88b1 passed promotion checks on 12 December 2026: Node.js regression suite 367/367 (runs 48944509824 and 48944504845); Chromium browser workflow (responsive header, mobile layout, browser smoke, same-URL existing-client v121-to-v122 service-worker upgrade and axe WCAG 2.2 scan; runs 48944509824 and 48944504845); CodeQL Actions and JavaScript/TypeScript (run 48944505584); same-repository beta-source policy (run 48944509776); and Cloudflare Pages deployment (check 150537104262). These are software verification results, not clinical validation, penetration testing, WCAG conformance certification or release approval. The suite remains a mixture of source-contract assertions and behavioural tests; passing counts do not establish clinical validity.
+PR #229 reconciled release, validation, privacy and risk records after PR #228. PR #230 corrected the FH alert resolver so a retained hidden historical LDL-C cannot override a current result marked untreated; it also prevents a current untreated severe LDL-C from being duplicated as a separate historical finding while preserving independent historical GAC eligibility. Focused tests were added for treated, untreated and unclassified states. At that historical point, beta head `5b9efc8020f82f6a7f966193a967d448877c88b1` passed the full Node suite 367/367 and Chromium, CodeQL, same-repository beta-source policy and Cloudflare Pages checks. Exact historical beta head `5b9efc8020f82f6a7f966193a967d448877c88b1` passed promotion checks on 12 December 2026: Node.js regression suite 367/367 (runs 48944509824 and 48944504845); Chromium browser workflow (responsive header, mobile layout, browser smoke, same-URL existing-client v121-to-v122 service-worker upgrade and axe WCAG 2.2 scan; runs 48944509824 and 48944504845); CodeQL Actions and JavaScript/TypeScript (run 48944505584); same-repository beta-source policy (run 48944509776); and Cloudflare Pages deployment (check 150537104262). These are software verification results, not clinical validation, penetration testing, WCAG conformance certification or release approval. The suite remains a mixture of source-contract assertions and behavioural tests; passing counts do not establish clinical validity.
+
+
+## 7. Current-head verification follow-up — 13 December 2026
+
+The exact beta head `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed 385/385 Node.js tests and Chromium responsive/mobile/browser/service-worker/axe workflows (runs 49079089332 and 49079094256). CodeQL Actions and JavaScript/TypeScript analysis, same-repository beta-source policy and Cloudflare Pages deployment also passed. These are software checks, not clinical validation or WCAG conformance certification.
+
+Two test-integrity defects were corrected during the release audit:
+
+1. **Interaction test oracle — PR #266.** The fenofibrate + rosuvastatin test incorrectly asserted that the interaction was monitor-only and did not impose a 10 mg/day ceiling. The current ACE Supplement 1 Table 3 explicitly specifies a maximum rosuvastatin dose of 10 mg/day with fenofibrate. The rule and TG guidance now enforce/state the ceiling; direct interaction tests now assert 10 mg/day and confirm the ceiling is rosuvastatin-specific. The prior current-regimen optimiser test used an injected interaction-rule stub, so it did not independently validate the helper's real mapping; the direct helper tests now cover that mapping.
+2. **Service-worker test drift — PR #267.** The test hard-coded v123/v122 while the actual worker was v132 and retired v131. It now derives both cache names from `sw.js`, verifies the version increment and confirms a synthetic v121-controlled client updates to the real current worker while v116/v121/v131 caches are retired. This removes the need to edit a second hard-coded version list on every cache bump.
+3. **Release-metadata assertion drift — PR #268.** The metadata regression still expected the changelog to say v128 after the actual cache namespace had advanced to v132. The assertion now derives the current namespace from `sw.js` and checks that the changelog matches it, avoiding another independent hard-coded cache version.
+
+The remaining test suite is still partly source-contract oriented. Automated tests cover encoded score-table combinations and representative browser workflows, but do not substitute for independent clinical review, full product-label review, comprehensive DDI testing or manual usability testing.

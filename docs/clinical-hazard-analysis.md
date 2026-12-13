@@ -1,6 +1,6 @@
 # Preliminary clinical hazard analysis
 
-**Last reviewed:** 12 December 2026  
+**Last reviewed:** 13 December 2026  
 
 **Application release baseline:** v2.0.0 (published 9 December 2026; tag `v2.0.0`)
 
@@ -459,6 +459,17 @@ This is not a finding that DLCN or MOH GAC eligibility thresholds are incorrect,
 The above are software control descriptions. Control effectiveness, clinical acceptability and residual-risk acceptance have not been independently established. The release and post-release CI evidence is recorded against exact commits in [validation](./validation.md).
 
 
-## Current disposition update — 12 December 2026
+## Historical disposition update — 12 December 2026
 
 The earlier TG and historical LDL-C copied-summary findings under CLN-INPUT-001 and CLN-SUMMARY-001 are historical findings. Current `src/clinical-summary.js` validates these measurements before adding units; regression tests cover empty, invalid and valid values. The separate TG input-range specification gap remains open for local laboratory/clinical-owner confirmation. PR #225's DLCN hidden historical LDL precedence and shared-age `aria-invalid` defects are corrected in beta with regression/browser coverage; manual accessibility and clinical-owner checks remain. PR #228 strengthens the same-URL service-worker upgrade test only and does not change clinical code. These dispositions do not constitute independent clinical validation or risk acceptance.
+
+## Current disposition update — 13 December 2026
+
+**Code-bearing beta baseline reviewed:** `a1d32bdeabfa339643601030d578aebf1f2aaa5c` (before the documentation-only audit record PR #268).
+
+- **Statin–fenofibrate interaction hazard:** ACE Supplement 1 Table 3 requires myopathy monitoring and a maximum rosuvastatin dose of 10 mg/day with fenofibrate. The earlier beta helper omitted the numeric ceiling and regression assertions incorrectly stated that fenofibrate was monitor-only. PR #266 restored the rosuvastatin-specific 10 mg/day dose rule, corrected TG guidance and replaced the false assertions. The direct interaction tests and current-regimen/proposed-dose pathways are covered by the shared rule.
+- **PWA upgrade verification hazard:** the service-worker upgrade test expected v123/v122 while the production worker was v132/retiring v131. PR #267 made the test derive current and retired cache namespaces from `sw.js`; the Chromium test now verifies the actual v121-to-v132 same-URL upgrade and retirement of v116/v121/v131 caches.
+- **Dialysis pathway:** the dialysis-dependent state suppresses routine new statin and fibrate selection. Dialysis-specific helper dose options are not exposed as routine prescribing choices through this gate. Existing regimens remain subject to specialist review; this does not establish a dialysis dose recommendation.
+- **Residual clinical hazards:** no structured ACE Figure 6 muscle-symptom/CK pathway or full statin-intolerance assessment; no structured hepatic laboratory or pregnancy/preconception/breastfeeding state; DM modifiers remain aggregate; CKD diagnosis remains clinician-attested rather than derived from persistent eGFR/ACR; and the interaction checker is selected ACE Table 3 guidance rather than a comprehensive DDI service.
+
+The code-bearing beta baseline passed 385/385 Node tests and Chromium responsive/mobile/browser/service-worker/axe workflows; CodeQL, same-repository source policy and Cloudflare Pages checks also passed. These are software verification results only. The preliminary hazard analysis remains open; independent clinical/pharmacist review, formal residual-risk acceptance, manual device/usability testing and security assessment are not complete. No v2.0.1 release approval is implied.
