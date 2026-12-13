@@ -5,7 +5,7 @@
 **Document owner:** Project maintainer  
 **Last reviewed:** 13 December 2026  
 **Published release tag:** `v2.0.1` → `59be9e4150fdbe494b35f1c83dec75f19ccb068a`  
-**Current main documentation baseline:** `d932ecbf3695875cfa0648e9ac954737b30db08f`  
+**Main baseline before this documentation refresh:** `d932ecbf3695875cfa0648e9ac954737b30db08f`  
 **Status:** current maintainer-authored plan; independent approval not established  
 **Test environment:** GitHub Actions, Node.js 24, pinned Playwright/Chromium and axe-core dependencies
 
