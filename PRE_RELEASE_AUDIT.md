@@ -11,4 +11,4 @@ The canonical, current records are:
 - [Clinical review and usability plan](./docs/clinical-review-and-usability-plan.md) — independent review and outstanding work.
 - [Release process](./docs/release-process.md) — current change-control and release gates.
 
-The current published application release is v2.0.1 (13 December 2026). This historical audit does not describe the current `main` baseline (`d932ecbf3695875cfa0648e9ac954737b30db08f`) or supersede the current validation record. Independent clinical and pharmacist sign-off, formal HSA classification, penetration testing, WCAG conformance and broad clinical deployment are not claimed.
+The current published application release is v2.0.1 (13 December 2026). This historical audit does not describe the later `main` baseline recorded at PR #275 closeout (`d932ecbf3695875cfa0648e9ac954737b30db08f`) or supersede the current validation record. Independent clinical and pharmacist sign-off, formal HSA classification, penetration testing, WCAG conformance and broad clinical deployment are not claimed.
