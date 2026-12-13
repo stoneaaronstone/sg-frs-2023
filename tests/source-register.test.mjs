@@ -1,0 +1,46 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
+
+test("primary-source register uses the current Healthier SG lipid protocol URL", async () => {
+  const paths = [
+    "SOURCES.md",
+    "docs/clinical-hazard-analysis.md",
+    "docs/clinical-rule-traceability.md",
+  ];
+  const documents = await Promise.all(paths.map(read));
+  const combined = documents.join("\n");
+  assert.match(
+    documents[0],
+    /https:\/\/www\.primarycarepages\.sg\/healthier-sg\/care-protocols\/chronic\/lipid-disorders/,
+  );
+  assert.doesNotMatch(
+    combined,
+    /https:\/\/www\.primarycarepages\.sg\/healthier-sg\/care-protocols\/chronic-care-protocols\/lipid-disorders/,
+  );
+});
+
+test("source URL verification script and manual workflow are documented and present", async () => {
+  const [script, workflow, releaseProcess] = await Promise.all([
+    read("scripts/check-source-links.mjs"),
+    read(".github/workflows/source-links.yml"),
+    read("docs/release-process.md"),
+  ]);
+  assert.match(script, /redirect:\s*"follow"/);
+  assert.match(script, /finalUrl/);
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.match(workflow, /node scripts\/check-source-links\.mjs/);
+  assert.match(releaseProcess, /Source URL verification is a release gate/);
+});
+
+test("current risk-management and superseded pre-release records identify v2.0.1", async () => {
+  const [risk, preRelease] = await Promise.all([
+    read("docs/risk-management-file.md"),
+    read("PRE_RELEASE_AUDIT.md"),
+  ]);
+  assert.match(risk, /Application release baseline:\*\* v2\.0\.1/);
+  assert.doesNotMatch(risk, /v2\.0\.0 remains the published release|v2\.0\.1 is not released/);
+  assert.match(preRelease, /current published application release is v2\.0\.1/i);
+});
