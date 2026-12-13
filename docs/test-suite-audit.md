@@ -100,7 +100,7 @@ These are known limitations, not reasons to misrepresent the passing automated s
 
 ## 7. Baseline CI evidence
 
-At current beta head `e7db1a116823ca6b49e6928b07e15d3cf9d6a734`:
+At the historical beta head `e7db1a116823ca6b49e6928b07e15d3cf9d6a734`:
 
 - GitHub Actions run `48917828538`: Node.js regression suite **362/362 passed**.
 - The Chromium browser job completed successfully, including header-layout, mobile-layout, browser smoke, v116-to-v121 service-worker upgrade and WCAG 2.2 axe-core steps.
@@ -111,7 +111,7 @@ PR #225 adds two Node regression tests (DLCN visible-current-LDL state and same-
 The later beta-to-main PR #204 must run against the final merged beta commit; neither this baseline run nor PR #225's feature-branch run substitutes for that promotion-PR run.
 
 
-## Post-audit update — PR #225 and current beta head
+## Historical post-audit update — PR #225 and PR #228
 
 The historical 362/362 and earlier 364/364 results above belong to their stated earlier commits. PR #228 merged into beta as `93f07448c7b06ca81cb48262d0c1f33ef3a2f695`. Exact merged beta head `93f07448c7b06ca81cb48262d0c1f33ef3a2f695` passed all promotion automation on 12 December 2026: Node.js regression suite **364/364** (run 48935682767); Chromium browser workflow (responsive header 17 viewport/zoom cases, mobile layout, browser smoke, same-URL existing-client v121→v122 service-worker upgrade and axe WCAG 2.2 scan; run 48935682767); CodeQL Actions and JavaScript/TypeScript (run 48935614589); same-repository beta-source policy (run 48935617430); and Cloudflare Pages deployment (check 150508239260). These are engineering test results and do not establish independent clinical validation.
 
