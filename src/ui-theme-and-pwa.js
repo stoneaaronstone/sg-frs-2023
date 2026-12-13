@@ -211,6 +211,7 @@
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") requestNetworkProbe();
     });
+    window.addEventListener("focus", () => requestNetworkProbe());
     window.setInterval(() => {
       if (document.visibilityState === "visible") requestNetworkProbe();
     }, 30000);
