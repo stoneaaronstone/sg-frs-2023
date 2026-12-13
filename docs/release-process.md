@@ -12,7 +12,7 @@ The v2.0.0 release branch `release/v2.0.0` was merged through PR #139 on 9 Decem
 
 The tested PR head was `7157fb7056ccaa19d252ad1d69233ceaffe2166d`; it passed the recorded regression, responsive header, Chromium smoke and configured axe-core workflow. The release tag target passed 335/335 Node tests, Chromium smoke, 17 responsive viewport/zoom cases and configured axe-core checks (run [48186672983](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48186672983)); release deployment passed (run [48185219141](https://github.com/stoneaaronstone/sg-frs-2023/actions/runs/48185219141)). Post-release PR #141 is merged at `8de297df7e5f595cc6672c4555866233310a2c62`; its CI and deployment evidence is recorded separately.
 
-A release tag, a maintenance branch, a pull-request merge and a successful deployment are distinct configuration events. Records must identify which event occurred. The v2.0.0 tag and GitHub Release are published. Later maintenance commits on `main` do not move the tag or create a new application release unless separately versioned and published.
+A release tag, a maintenance branch, a pull-request merge and a successful deployment are distinct configuration events. Records must identify which event occurred. v2.0.0 is the previous published release. v2.0.1 application code was merged to `main` through PR #204 at `4123419250cf6076ac5d5a4463b356dc567f69c6`; formal publication requires a tag at that exact application-code commit and a matching public GitHub Release. Later documentation-only commits do not move the application-code tag.
 
 ## 2. Change classification
 
@@ -57,12 +57,13 @@ Before publishing a new release:
 - pass the full Node regression suite and Chromium smoke workflow;
 - review automated accessibility results and known manual limitations;
 - review CodeQL, dependency and workflow-security findings;
-- confirm Pages deployment from the exact release candidate;
+- confirm Pages deployment from the exact merged application-code commit;
+- record owner-reported manual checks and their scope;
 - inspect deployed behaviour, including PWA update/offline handling;
 - reconcile README, changelog, source register, traceability and release notes;
 - record manual checks and outstanding limitations;
 - review residual hazards and unresolved clinical governance items;
-- obtain the required release approval;
+- record the maintainer's release decision and explicitly disclose outstanding clinical/governance limitations;
 - create the tag and GitHub Release only after approval.
 
 Successful deployment does not establish clinical validation, accessibility conformance or regulatory acceptance.
@@ -75,4 +76,4 @@ Review new issues, source changes, dependency alerts and hosting/PWA behaviour p
 
 ## 7. Current baseline and limitations
 
-The v2.0.0 release is published. Current `main` is at `f7c5dc56a1dc9c04149092faa42061af642135ba`. The v2.0.1 candidate is under beta-to-main review in PR #204; the code-bearing beta baseline reviewed on 13 December 2026 is `a1d32bdeabfa339643601030d578aebf1f2aaa5c`. PR #266 restores the ACE Supplement 1 Table 3 fenofibrate–rosuvastatin 10 mg/day ceiling; PR #267 makes the same-URL existing-client service-worker upgrade test derive current and retired cache namespaces from `sw.js`. Exact beta head `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed promotion checks on 13 December 2026: Node.js regression suite 385/385 (runs 49079089332 and 49079094256); Chromium responsive/mobile/browser workflows, same-URL existing-client v121-to-v132 service-worker upgrade and axe WCAG 2.2 scan (same runs); CodeQL Actions and JavaScript/TypeScript (run 49079091281); same-repository beta-source policy (run 49079094223); and Cloudflare Pages deployment (check 150969834160). These are software verification results, not clinical validation, penetration testing, WCAG conformance certification or release approval. The v2.0.1 candidate remains unpublished pending full clinical, privacy/security and release-governance review and explicit approval. Independent clinical and pharmacist sign-off, formal risk acceptance, HSA classification determination and WCAG conformance certification are not established. This process document does not establish a certified quality-management system.
+The v2.0.0 release is the previous published release. v2.0.1 was merged to `main` through PR #204 on 13 December 2026; application-code merge commit `4123419250cf6076ac5d5a4463b356dc567f69c6`. The code-bearing beta baseline reviewed on 13 December 2026 is `a1d32bdeabfa339643601030d578aebf1f2aaa5c`. PR #266 restores the ACE Supplement 1 Table 3 fenofibrate–rosuvastatin 10 mg/day ceiling; PR #267 makes the same-URL existing-client service-worker upgrade test derive current and retired cache namespaces from `sw.js`. Exact beta head `a1d32bdeabfa339643601030d578aebf1f2aaa5c` passed promotion checks on 13 December 2026: Node.js regression suite 385/385 (runs 49079089332 and 49079094256); Chromium responsive/mobile/browser workflows, same-URL existing-client v121-to-v132 service-worker upgrade and axe WCAG 2.2 scan (same runs); CodeQL Actions and JavaScript/TypeScript (run 49079091281); same-repository beta-source policy (run 49079094223); and Cloudflare Pages deployment (check 150969834160). These are software verification results, not clinical validation, penetration testing, WCAG conformance certification or release approval. The v2.0.1 application code is merged and owner-reported manual device checks passed. Formal Git tag and public GitHub Release publication remain. Independent clinical/pharmacist sign-off, formal residual-risk acceptance, HSA classification determination and WCAG conformance certification are not established; these limitations must remain explicit and are not represented as completed approvals. Independent clinical and pharmacist sign-off, formal risk acceptance, HSA classification determination and WCAG conformance certification are not established. This process document does not establish a certified quality-management system.
