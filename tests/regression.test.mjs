@@ -5807,6 +5807,9 @@ test("clinical UI refinement preserves touch targets, responsive workflow naviga
   assert.match(stylesheet, /\.medication-results\s*\{[^}]*min-width:\s*0;[^}]*max-width:\s*100%;[^}]*overflow-wrap:\s*anywhere;/s);
   assert.match(stylesheet, /section\.card > \.field-header > \.section-guide \.section-guide-panel, \.tg-section-heading \.section-guide \.section-guide-panel\s*\{[^}]*width:\s*min\(680px, 100%\);[^}]*max-width:\s*100%;/s);
   assert.doesNotMatch(stylesheet, /section\.card > \.field-header > \.section-guide \.section-guide-panel, \.tg-section-heading \.section-guide \.section-guide-panel\s*\{[^}]*100vw\s*-\s*36px/s);
+  assert.match(stylesheet, /select:focus-visible, input\[type="number"\]:focus-visible \{[^}]*box-shadow:[^}]*\}/);
+  assert.doesNotMatch(stylesheet, /select:focus-visible, input\[type="number"\]:focus-visible \{[^}]*outline:\s*none/);
+  assert.match(stylesheet, /@media \(forced-colors: active\)\s*\{\s*html body :focus-visible\s*\{[^}]*outline:\s*2px solid Highlight;[^}]*outline-offset:\s*3px;[^}]*box-shadow:\s*none;/s);
   // A single global [hidden] rule owns hidden-state rendering.
   assert.doesNotMatch(stylesheet, /\.workflow-nav \{\\n/);
   assert.match(stylesheet, /#patientDemographicsCard\s*\{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)[^}]*align-items:\s*stretch/s);
