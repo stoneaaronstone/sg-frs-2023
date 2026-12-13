@@ -291,16 +291,10 @@ function renderUnsafe() {
 
     document.getElementById("enhancerCountPill").textContent = `${state.enhancers.length} Selected`;
 
-    const renal = evaluateRosuvastatinRenal(state.crcl, state.crclBand);
     const crclBelow30 = !dialysisDependent && state.crclBand === "lt30";
     const crclBelow60 = !dialysisDependent && (crclBelow30 || state.crclBand === "30to59");
     if (!dialysisDependent && Number.isFinite(state.crcl) && crclBelow60) bullets.push("<strong>Renal impairment prompt:</strong> CrCl <60 mL/min warrants review for CKD and confirmation using eGFR / urine ACR and chronicity. Cockcroft–Gault CrCl alone does not establish CKD or replace eGFR/ACR criteria.");
-    document.getElementById("crclBandPill").textContent = dialysisDependent ? "Dialysis — CrCl thresholds not applied" : renal.bandLabel;
-    const renalBox = document.getElementById("rosuRenalBox");
-    renalBox.className = dialysisDependent ? "renal-box pending" : `renal-box ${renal.boxClass}`;
-    renalBox.innerHTML = dialysisDependent
-      ? "<strong>Dialysis-dependent CKD:</strong> The non-dialysis Cockcroft–Gault CrCl thresholds shown here are not applied. Do not infer a rosuvastatin contraindication from a calculated CrCl or use this panel to determine suitability in dialysis. Review any existing statin and any proposed initiation individually with renal / cardiovascular specialist input and current Singapore product information."
-      : renal.html;
+    document.getElementById("crclBandPill").textContent = dialysisDependent ? "Dialysis — CrCl thresholds not applied" : state.crclBand === "lt30" ? "<30 mL/min" : state.crclBand === "30to59" ? "30–59 mL/min" : state.crclBand === "ge60" ? "≥60 mL/min" : "Not assessed";
 
     if (document.getElementById("ascvdAcs").checked && !state.excl.ascvd) bullets.push("<strong>Input consistency warning:</strong> ACS is selected but established ASCVD is not. Select ASCVD if the patient has established ASCVD; the ACS target is otherwise not applied.");
     if (document.getElementById("dmRiskAssessment")?.value === "present" && !state.excl.dm) bullets.push("<strong>Input consistency warning:</strong> DM-specific risk factors are selected without DM; they are not used to determine the DM pathway.");
@@ -353,7 +347,6 @@ function renderUnsafe() {
     updateLdlTreatmentDecision(ldl, targetMmol, pathway, dialysisDependent, treatmentPill);
     updatePrimaryMedicationActionHighlight(pathway);
     updateTriglycerideDecision();
-    updateCrclContext();
     bullets.push("<strong>Before statin initiation:</strong> Check pregnancy / preconception / breastfeeding status where relevant, baseline liver transaminases, hepatic impairment, renal function, predisposition to adverse effects and concurrent interacting medicines. ACE Supplement 1 lists decompensated cirrhosis and acute liver failure as contraindications; review active liver disease or unexplained persistent transaminase elevations against current product information. If a baseline CK is measured and is >5× ULN, investigate the cause before considering statin initiation. This tool does not capture or verify these pre-treatment checks.");
     bullets.push("<strong>Follow-up and safety:</strong> Reassess lipid profile, adherence, tolerability and modifiable risk factors. Avoid statins during pregnancy, breastfeeding, and when planning to conceive; stop and seek clinician review if pregnancy is planned or occurs. Exceptional very-high-risk situations require specialist-led individualisation. Review the selected agent-specific renal and interaction checks shown in the prescribing section. Lifestyle intervention applies to all risk groups.");
     const recommendationHtml = `<div class="clinical-recommendation-heading">Clinical guidance and safety notes</div><ul>${bullets.map((b) => `<li>${b}</li>`).join("")}</ul>`;
@@ -640,11 +633,8 @@ function renderUnsafe() {
   }));
   document.getElementById("currentStatin").addEventListener("change", () => {
     currentTherapyDuration = null;
-    // Reveal renal assessment immediately when a renal-sensitive current statin is selected.
-    updateCrclContext();
     updateCurrentStatinDoseOptions();
     render();
-    updateCrclContext();
   });
   document.getElementById("currentStatinDose").addEventListener("change", () => {
     currentTherapyDuration = null;
@@ -655,10 +645,7 @@ function renderUnsafe() {
   document.getElementById("currentHighIntensityNotTolerated").addEventListener("change", () => { currentTherapyDuration = null; render(); });
   document.getElementById("treatmentMedication").addEventListener("change", () => {
     document.getElementById("treatmentDose").value = "";
-    // Re-evaluate CrCl immediately when the proposed statin changes.
-    updateCrclContext();
     updateTreatmentControls();
-    updateCrclContext();
     updatePrimaryMedicationActionHighlight(document.getElementById("rxActionHighlight")?.dataset.pathway || "");
   });
   document.getElementById("treatmentDose").addEventListener("change", () => {
