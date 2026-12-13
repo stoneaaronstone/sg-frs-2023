@@ -291,10 +291,11 @@ function renderUnsafe() {
 
     document.getElementById("enhancerCountPill").textContent = `${state.enhancers.length} Selected`;
 
+    const renal = evaluateRosuvastatinRenal(state.crcl, state.crclBand);
     const crclBelow30 = !dialysisDependent && state.crclBand === "lt30";
     const crclBelow60 = !dialysisDependent && (crclBelow30 || state.crclBand === "30to59");
     if (!dialysisDependent && Number.isFinite(state.crcl) && crclBelow60) bullets.push("<strong>Renal impairment prompt:</strong> CrCl <60 mL/min warrants review for CKD and confirmation using eGFR / urine ACR and chronicity. Cockcroft–Gault CrCl alone does not establish CKD or replace eGFR/ACR criteria.");
-    document.getElementById("crclBandPill").textContent = dialysisDependent ? "Dialysis — CrCl thresholds not applied" : state.crclBand === "lt30" ? "<30 mL/min" : state.crclBand === "30to59" ? "30–59 mL/min" : state.crclBand === "ge60" ? "≥60 mL/min" : "Not assessed";
+    document.getElementById("crclBandPill").textContent = dialysisDependent ? "Dialysis — CrCl thresholds not applied" : renal.bandLabel;
 
     if (document.getElementById("ascvdAcs").checked && !state.excl.ascvd) bullets.push("<strong>Input consistency warning:</strong> ACS is selected but established ASCVD is not. Select ASCVD if the patient has established ASCVD; the ACS target is otherwise not applied.");
     if (document.getElementById("dmRiskAssessment")?.value === "present" && !state.excl.dm) bullets.push("<strong>Input consistency warning:</strong> DM-specific risk factors are selected without DM; they are not used to determine the DM pathway.");
