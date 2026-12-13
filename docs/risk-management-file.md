@@ -7,7 +7,7 @@
 **Last reviewed:** 13 December 2026  
 
 **Status:** preliminary qualitative register; not a completed ISO 14971 risk-management file or safety case  
-**Application release history:** v2.0.0 remains the published release. The v2.0.1 candidate is on `beta` at `a1d32bdeabfa339643601030d578aebf1f2aaa5c` (13 December 2026); PR #266 restores the ACE fenofibrate–rosuvastatin 10 mg/day interaction ceiling; PR #267 makes the same-URL existing-client upgrade test track the actual v132/v131 cache transition. The current beta head passed 385/385 Node tests, Chromium checks, CodeQL, same-repository beta-source policy and Cloudflare Pages deployment. v2.0.1 is not released. The full clinical and security review and independent risk acceptance remain outstanding.
+**Application release history:** v2.0.0 remains the published release. The v2.0.1 code-bearing beta baseline reviewed on 13 December 2026 is `a1d32bdeabfa339643601030d578aebf1f2aaa5c`; PR #266 restores the ACE fenofibrate–rosuvastatin 10 mg/day interaction ceiling; PR #267 makes the same-URL existing-client upgrade test track the actual v132/v131 cache transition. The current beta head passed 385/385 Node tests, Chromium checks, CodeQL, same-repository beta-source policy and Cloudflare Pages deployment. v2.0.1 is not released. The full clinical and security review and independent risk acceptance remain outstanding.
 **Owner:** project maintainer; independent clinical safety reviewer not assigned
 
 ## 1. Purpose and scope
