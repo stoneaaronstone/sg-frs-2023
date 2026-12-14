@@ -5968,6 +5968,10 @@ test("CSS cascade has one shared inactive-error rule and only documented priorit
   assert.equal((stylesheet.match(/!important\b/g) || []).length, 2,
     "priority is limited to the global hidden and print visibility contracts");
   assert.doesNotMatch(stylesheet, /:has\(/, "checked-state styling must not rely on unsupported relational selectors");
+  assert.match(stylesheet, /\.tg-statin-item\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+auto/s,
+    "TG statin checkbox and guidance must occupy stable separate grid columns instead of wrapping unpredictably");
+  assert.match(stylesheet, /\.tg-statin-guide \.section-guide-panel\s*\{[^}]*width:\s*min\(340px,\s*calc\(100vw\s*-\s*32px\)\)[^}]*overflow-wrap:\s*anywhere/s,
+    "TG guidance popover must constrain its width and wrap safely within narrow viewports");
   assert.match(stylesheet, /\.tg-statin-item\.is-checked\s*\{/);
   assert.match(appControllerModule, /\.tg-statin-item"\)\?\.classList\.toggle\("is-checked"/);
   assert.match(stylesheet, /\.chk-item\.is-checked\s*\{/);
