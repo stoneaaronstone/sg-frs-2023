@@ -132,6 +132,36 @@ try {
   assert.equal(mobile.cardPadding, "14px", "mobile card spacing must match the restored v2.0.0 release stylesheet");
   assert.equal(mobile.ethnicityFontSize, "13.44px", "segmented button typography must match the release baseline (0.84rem)");
 
+  // Keep the TG statin guidance control beside its checkbox and constrain its
+  // popover to the viewport across narrow Android-sized CSS viewports.
+  for (const width of [320, 360, 390, 412]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const tgGuide = await page.locator("#triglycerideCard .tg-statin-guide").evaluate((details) => {
+      details.open = true;
+      const checkbox = details.parentElement.querySelector(".chk-item").getBoundingClientRect();
+      const summary = details.querySelector("summary").getBoundingClientRect();
+      const panel = details.querySelector(".section-guide-panel").getBoundingClientRect();
+      return {
+        checkboxTop: checkbox.top,
+        summaryTop: summary.top,
+        summaryRight: summary.right,
+        panelLeft: panel.left,
+        panelRight: panel.right,
+        viewportWidth: document.documentElement.clientWidth
+      };
+    });
+    assert.ok(Math.abs(tgGuide.summaryTop - tgGuide.checkboxTop) <= 1,
+      `TG guidance summary must stay aligned beside the statin checkbox at ${width}px`);
+    assert.ok(tgGuide.summaryRight <= tgGuide.viewportWidth + 1,
+      `TG guidance summary must remain inside the viewport at ${width}px`);
+    assert.ok(tgGuide.panelLeft >= -1 && tgGuide.panelRight <= tgGuide.viewportWidth + 1,
+      `TG guidance popover must remain fully inside the viewport at ${width}px`);
+    await page.locator("#triglycerideCard .tg-statin-guide").evaluate((details) => { details.open = false; });
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+
   console.log(JSON.stringify({ scenario: "mobile-390x844", result: "passed", metrics: mobile }, null, 2));
 
   await assertControlContracts(page, "mobile-390x844");
