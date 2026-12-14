@@ -1664,7 +1664,7 @@ test("DM risk-factor assessment distinguishes not-assessed, present and none whi
   assert.ok(inlineScript.includes('dmRiskPreviousFhDmValue = ""'));
   assert.equal(sw.split("./src/dm-risk-factor-state.js").length - 1, 3,
     "DM transition module must be in app-shell precache, cache-first allowlist and required assets");
-  assert.match(sw, /sg-frs-2023-v133/);
+  assert.match(sw, /sg-frs-2023-v135/);
 });
 
 test("dialysis status is treated as CKD for pathway routing and FH/DM risk assessment", () => {
@@ -3712,10 +3712,10 @@ test("TG assessment reads the canonical state CrCl and flags fenofibrate contrai
   assert.match(html, /class="section-guide tg-statin-guide"[\s\S]*?ⓘ Guidance[\s\S]*?Automatically ticked and locked when a current statin is selected above/);
   assert.match(stylesheet, /\.tg-review-grid \{[^}]*align-items: stretch/);
   assert.match(stylesheet, /\.tg-review-grid > \.tg-secondary-details > summary \{ flex: 1; \}/);
-  assert.match(stylesheet, /\.tg-statin-item \{ display: flex; flex-direction: row; flex-wrap: wrap; align-items: center;/);
-  assert.match(stylesheet, /\.tg-statin-item \{ display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; min-height: 46px; padding: 10px 14px; border: 1px solid var\(--border\);/);
+  assert.match(stylesheet, /\.tg-statin-item \{ position: relative; display: grid; grid-template-columns: minmax\(0, 1fr\) auto; align-items: start;/);
+  assert.match(stylesheet, /\.tg-statin-item \{ position: relative; display: grid; grid-template-columns: minmax\(0, 1fr\) auto; align-items: start; column-gap: 8px; min-width: 0; min-height: 46px; padding: 10px 14px; border: 1px solid var\(--border\);/);
   assert.match(stylesheet, /\.tg-statin-item\.is-checked\s*\{ border-color: var\(--accent\); background: var\(--accent-soft\); \}/);
-  assert.match(stylesheet, /#triglycerideCard \.tg-statin-item > \.chk-item \{ display: inline-flex; width: auto; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent;/);
+  assert.match(stylesheet, /#triglycerideCard \.tg-statin-item > \.chk-item \{ display: flex; grid-column: 1; grid-row: 1; width: 100%; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent;/);
   assert.match(stylesheet, /@media \(orientation: landscape\)[\s\S]*?\.part-a-grid \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
   assert.match(stylesheet, /@media \(orientation: landscape\) and \(min-width: 768px\) and \(max-width: 1400px\)/);
   assert.match(stylesheet, /width: min\(1200px, calc\(100% - 48px\)\); max-width: 1200px/);
@@ -5968,6 +5968,10 @@ test("CSS cascade has one shared inactive-error rule and only documented priorit
   assert.equal((stylesheet.match(/!important\b/g) || []).length, 2,
     "priority is limited to the global hidden and print visibility contracts");
   assert.doesNotMatch(stylesheet, /:has\(/, "checked-state styling must not rely on unsupported relational selectors");
+  assert.match(stylesheet, /\.tg-statin-item\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+auto/s,
+    "TG statin checkbox and guidance must occupy stable separate grid columns instead of wrapping unpredictably");
+  assert.match(stylesheet, /\.tg-statin-guide \.section-guide-panel\s*\{[^}]*width:\s*min\(340px,\s*calc\(100vw\s*-\s*32px\)\)[^}]*overflow-wrap:\s*anywhere/s,
+    "TG guidance popover must constrain its width and wrap safely within narrow viewports");
   assert.match(stylesheet, /\.tg-statin-item\.is-checked\s*\{/);
   assert.match(appControllerModule, /\.tg-statin-item"\)\?\.classList\.toggle\("is-checked"/);
   assert.match(stylesheet, /\.chk-item\.is-checked\s*\{/);
