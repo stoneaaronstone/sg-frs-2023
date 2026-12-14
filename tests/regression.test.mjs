@@ -3712,8 +3712,8 @@ test("TG assessment reads the canonical state CrCl and flags fenofibrate contrai
   assert.match(html, /class="section-guide tg-statin-guide"[\s\S]*?ⓘ Guidance[\s\S]*?Automatically ticked and locked when a current statin is selected above/);
   assert.match(stylesheet, /\.tg-review-grid \{[^}]*align-items: stretch/);
   assert.match(stylesheet, /\.tg-review-grid > \.tg-secondary-details > summary \{ flex: 1; \}/);
-  assert.match(stylesheet, /\.tg-statin-item \{ display: grid; grid-template-columns: minmax\(0, 1fr\) auto; align-items: start;/);
-  assert.match(stylesheet, /\.tg-statin-item \{ display: grid; grid-template-columns: minmax\(0, 1fr\) auto; align-items: start; column-gap: 8px; min-width: 0; min-height: 46px; padding: 10px 14px; border: 1px solid var\(--border\);/);
+  assert.match(stylesheet, /\.tg-statin-item \{ position: relative; display: grid; grid-template-columns: minmax\(0, 1fr\) auto; align-items: start;/);
+  assert.match(stylesheet, /\.tg-statin-item \{ position: relative; display: grid; grid-template-columns: minmax\(0, 1fr\) auto; align-items: start; column-gap: 8px; min-width: 0; min-height: 46px; padding: 10px 14px; border: 1px solid var\(--border\);/);
   assert.match(stylesheet, /\.tg-statin-item\.is-checked\s*\{ border-color: var\(--accent\); background: var\(--accent-soft\); \}/);
   assert.match(stylesheet, /#triglycerideCard \.tg-statin-item > \.chk-item \{ display: flex; grid-column: 1; grid-row: 1; width: 100%; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent;/);
   assert.match(stylesheet, /@media \(orientation: landscape\)[\s\S]*?\.part-a-grid \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
