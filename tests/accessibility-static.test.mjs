@@ -133,3 +133,10 @@ test("desktop header keeps brand and five-button controls on the left with summa
   assert.ok(header.indexOf('class="summary-card"') > header.indexOf('class="header-controls"'));
   assert.match(stylesheet, /header > \.summary-card\s*\{[^}]*grid-column:\s*2/);
 });
+
+test("header risk summary is not a live region while the LDL-C target remains independently announced", () => {
+  const header = html.slice(html.indexOf("<header>"), html.indexOf("</header>") + 9);
+  assert.match(header, /<div class="summary-card">/);
+  assert.doesNotMatch(header, /<div class="summary-card"[^>]*aria-live=/);
+  assert.match(header, /<div class="summary-target" aria-live="polite">/);
+});
