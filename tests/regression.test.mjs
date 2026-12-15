@@ -5971,7 +5971,9 @@ test("CSS cascade has one shared inactive-error rule and only documented priorit
   assert.match(stylesheet, /\.chk-item input\[type="checkbox"\]:checked\s*\{\s*animation:\s*checkbox-check-pop/);
   assert.match(stylesheet, /\.section-guide\[open\] > \.section-guide-panel\s*\{\s*animation:\s*guidance-panel-enter/);
   assert.match(stylesheet, /\.section-guide\[open\] > \.section-guide-panel\s*\{[^}]*animation:\s*guidance-panel-enter 0\.26s/);
-  assert.match(stylesheet, /@keyframes guidance-panel-enter\s*\{\s*from\s*\{\s*transform:\s*translateY\(-10px\) scale\(0\.98\)/);
+  assert.match(stylesheet, /@keyframes guidance-panel-enter\s*\{\s*from\s*\{\s*transform:\s*translateY\(-10px\)\s*;/);
+  assert.doesNotMatch(stylesheet.match(/@keyframes guidance-panel-enter\s*\{[^}]*\}/s)?.[0] || "", /scale\(/,
+    "guidance entrance must not scale down interactive tap targets");
   assert.doesNotMatch(stylesheet.match(/@keyframes guidance-panel-enter\s*\{[^}]*\}/s)?.[0] || "", /opacity:/,
     "guidance reveal must not fade clinical text and reduce contrast during the accessibility scan");
   assert.match(stylesheet, /\.toast\s*\{[^}]*transition:\s*transform\s+0\.22s\s+ease,\s*opacity\s+0\.22s\s+ease/s);
