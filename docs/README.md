@@ -51,6 +51,7 @@ The repository separates published release history, current implementation behav
 
 ## Audit records
 
+- [v2.1 end-to-end UX audit](./v2.1-ux-audit.md) — initial source-level findings, prioritised manual test protocol and implementation sequence.
 - [Cross-pathway combination and precedence audit](./audits/cross-pathway-precedence-review.md) — static review findings, selected test coverage and remaining integration matrix gap.
 - [Offline/service-worker audit](./audits/offline-service-worker-review.md) — static review findings and unclosed runtime verification gap.
 
