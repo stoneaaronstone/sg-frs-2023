@@ -8,7 +8,7 @@
 **Release tag target:** `59be9e4150fdbe494b35f1c83dec75f19ccb068a` (PR #273 merge commit).  
 **Application-code merge:** PR #204 at `4123419250cf6076ac5d5a4463b356dc567f69c6`.  
 **PWA update fix included:** PR #272, promoted to `main` through PR #273.  
-**Service-worker cache:** v132.
+**Current service-worker cache:** v136 (post-release PWA maintenance; the v2.0.1 release was published with cache v132).
 
 A focused clinical reference and decision-support tool combining the 2023 Singapore-modified Framingham Risk Score (SG-FRS-2023) with selected ACE / MOH lipid-management pathways.
 
