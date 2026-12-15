@@ -8,7 +8,8 @@ permissions: {}
 
 jobs:
   check-source-branch:
-    name: Require beta or maintenance source
+    # Preserve the existing required status-check name in main's ruleset.
+    name: Require PR from beta
     runs-on: ubuntu-latest
     steps:
       - name: Verify head branch is an approved production source
