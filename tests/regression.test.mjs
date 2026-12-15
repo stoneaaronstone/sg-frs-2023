@@ -5970,6 +5970,10 @@ test("CSS cascade has one shared inactive-error rule and only documented priorit
   assert.doesNotMatch(stylesheet, /:has\(/, "checked-state styling must not rely on unsupported relational selectors");
   assert.match(stylesheet, /\.chk-item input\[type="checkbox"\]:checked\s*\{\s*animation:\s*checkbox-check-pop/);
   assert.match(stylesheet, /\.section-guide\[open\] > \.section-guide-panel\s*\{\s*animation:\s*guidance-panel-enter/);
+  assert.match(stylesheet, /\.section-guide\[open\] > \.section-guide-panel\s*\{[^}]*animation:\s*guidance-panel-enter 0\.26s/);
+  assert.match(stylesheet, /@keyframes guidance-panel-enter\s*\{\s*from\s*\{\s*transform:\s*translateY\(-10px\) scale\(0\.98\)/);
+  assert.doesNotMatch(stylesheet.match(/@keyframes guidance-panel-enter\s*\{[^}]*\}/s)?.[0] || "", /opacity:/,
+    "guidance reveal must not fade clinical text and reduce contrast during the accessibility scan");
   assert.match(stylesheet, /\.toast\s*\{[^}]*transition:\s*transform\s+0\.22s\s+ease,\s*opacity\s+0\.22s\s+ease/s);
   assert.match(stylesheet, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.chk-item input\[type="checkbox"\]:checked,[\s\S]*?animation:\s*none/s);
   assert.match(htmlDocument, /<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">Copied<\/div>/);
