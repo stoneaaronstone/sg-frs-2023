@@ -166,8 +166,21 @@ select, input[type="number"] { width: 100%; padding: 0 12px; font-weight: 600; }
 .share-modal-actions button { min-height: 40px; padding: 8px 13px; border: 1px solid #cbd5e1; border-radius: 9px; background: #f8fafc; color: #0f172a; font-size: .8rem; font-weight: 700; cursor: pointer; }
 .share-modal-actions .share-primary { border-color: var(--accent); background: var(--accent); color: #fff; }
 .share-modal-close { position: absolute; top: 10px; right: 12px; min-width: 34px; min-height: 34px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 1.25rem; cursor: pointer; }
-.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; opacity: 0; transition: transform 0.25s ease; z-index: 50; pointer-events: none; }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; opacity: 0; transition: transform 0.22s ease, opacity 0.22s ease; z-index: 50; pointer-events: none; }
 .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+/* Quiet microinteractions: confirm selection and reveal guidance without delaying input. */
+.chk-item input[type="checkbox"]:checked { animation: checkbox-check-pop 0.18s ease-out; }
+.section-guide[open] > .section-guide-panel { animation: guidance-panel-enter 0.16s ease-out both; }
+@keyframes checkbox-check-pop {
+  0% { transform: scale(0.88); }
+  65% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+@keyframes guidance-panel-enter {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 .install-card { display: none; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--radius); padding: 13px 15px; color: #1e3a8a; gap: 10px; }
 .install-card.show { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .install-copy { flex: 1 1 220px; min-width: 0; font-size: .8rem; line-height: 1.45; }
@@ -691,6 +704,9 @@ main .seg-btn { height: 100%; }
 @media (prefers-reduced-motion: reduce) {
   .seg-btn { transition: none; }
   .seg-group .seg-btn { transition: none; }
+  .chk-item input[type="checkbox"]:checked,
+  .section-guide[open] > .section-guide-panel { animation: none; }
+  .toast { transition: none; }
 }
 
 @media print {
