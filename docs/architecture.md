@@ -118,7 +118,7 @@ These are selected software invariants, not a complete formal state-machine spec
 
 ## 7. PWA and cache lifecycle
 
-The published v2.0.1 service-worker cache generation is `sg-frs-2023-v132` on current `main`.
+The v2.0.1 release was published with service-worker cache generation `sg-frs-2023-v132`. Subsequent post-release maintenance has advanced the current `main` and `beta` source snapshot to `sg-frs-2023-v136`; the immutable `v2.0.1` tag remains unchanged.
 
 - Required local JavaScript and stylesheet assets must cache successfully before installation completes.
 - Optional artwork does not block installation.
