@@ -1664,7 +1664,7 @@ test("DM risk-factor assessment distinguishes not-assessed, present and none whi
   assert.ok(inlineScript.includes('dmRiskPreviousFhDmValue = ""'));
   assert.equal(sw.split("./src/dm-risk-factor-state.js").length - 1, 3,
     "DM transition module must be in app-shell precache, cache-first allowlist and required assets");
-  assert.match(sw, /sg-frs-2023-v135/);
+  assert.match(sw, /sg-frs-2023-v136/);
 });
 
 test("dialysis status is treated as CKD for pathway routing and FH/DM risk assessment", () => {
@@ -5968,6 +5968,11 @@ test("CSS cascade has one shared inactive-error rule and only documented priorit
   assert.equal((stylesheet.match(/!important\b/g) || []).length, 2,
     "priority is limited to the global hidden and print visibility contracts");
   assert.doesNotMatch(stylesheet, /:has\(/, "checked-state styling must not rely on unsupported relational selectors");
+  assert.match(stylesheet, /\.chk-item input\[type="checkbox"\]:checked\s*\{\s*animation:\s*checkbox-check-pop/);
+  assert.match(stylesheet, /\.section-guide\[open\] > \.section-guide-panel\s*\{\s*animation:\s*guidance-panel-enter/);
+  assert.match(stylesheet, /\.toast\s*\{[^}]*transition:\s*transform\s+0\.22s\s+ease,\s*opacity\s+0\.22s\s+ease/s);
+  assert.match(stylesheet, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.chk-item input\[type="checkbox"\]:checked,[\s\S]*?animation:\s*none/s);
+  assert.match(htmlDocument, /<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">Copied<\/div>/);
   assert.match(stylesheet, /\.tg-statin-item\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+auto/s,
     "TG statin checkbox and guidance must occupy stable separate grid columns instead of wrapping unpredictably");
   assert.match(stylesheet, /\.tg-statin-guide \.section-guide-panel\s*\{[^}]*width:\s*min\(340px,\s*calc\(100vw\s*-\s*32px\)\)[^}]*overflow-wrap:\s*anywhere/s,
