@@ -3,7 +3,7 @@
 ## v2.0.1 — 13 December 2026 (published)
 
 **Status:** Published GitHub Release: [SG-FRS-2023 v2.0.1](https://github.com/stoneaaronstone/sg-frs-2023/releases/tag/v2.0.1). The `v2.0.1` tag points to `59be9e4150fdbe494b35f1c83dec75f19ccb068a` (PR #273 merge commit), the final `main` snapshot at publication. Application code was originally merged through PR [#204](https://github.com/stoneaaronstone/sg-frs-2023/pull/204) at `4123419250cf6076ac5d5a4463b356dc567f69c6`; the release snapshot also includes the service-worker first-control reload fix from PR [#272](https://github.com/stoneaaronstone/sg-frs-2023/pull/272), promoted by PR [#273](https://github.com/stoneaaronstone/sg-frs-2023/pull/273).
-**Service-worker cache namespace:** v132
+**Service-worker cache namespace at v2.0.1 publication:** v132. Subsequent post-release maintenance has advanced the current `main` cache namespace to v136; this does not change the immutable v2.0.1 release tag.
 
 ### What's new
 
