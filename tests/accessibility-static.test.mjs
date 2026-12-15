@@ -59,7 +59,7 @@ test("shared age validation is visible and programmatically associated", () => {
 
 
 test("toast motion does not fade text through transient low-contrast states", () => {
-  assert.match(stylesheet, /\.toast\s*\{[\s\S]*?transition:\s*transform 0\.25s ease;/);
+  assert.match(stylesheet, /\.toast\s*\{[\s\S]*?transition:\s*transform 0\.22s ease, opacity 0\.22s ease;/);
   assert.doesNotMatch(stylesheet, /\.toast\s*\{[^}]*transition:\s*all/);
 });
 
