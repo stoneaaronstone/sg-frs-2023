@@ -1,4 +1,4 @@
-name: Enforce Beta Source Branch
+name: Enforce Production Promotion Source
 
 on:
   pull_request:
@@ -8,16 +8,26 @@ permissions: {}
 
 jobs:
   check-source-branch:
-    name: Require PR from beta
+    name: Require beta or maintenance source
     runs-on: ubuntu-latest
     steps:
-      - name: Verify head branch is beta
+      - name: Verify head branch is an approved production source
         env:
           HEAD_REF: ${{ github.head_ref }}
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
           BASE_REPO: ${{ github.repository }}
         run: |
-          if [ "$HEAD_REF" != "beta" ] || [ "$HEAD_REPO" != "$BASE_REPO" ]; then
-            echo "::error::PRs into main must originate from the repository's own 'beta' branch (got '$HEAD_REPO:$HEAD_REF'; expected '$BASE_REPO:beta')."
+          if [ "$HEAD_REPO" != "$BASE_REPO" ]; then
+            echo "::error::PRs into main must originate from this repository."
             exit 1
           fi
+
+          case "$HEAD_REF" in
+            beta|maintenance)
+              echo "Approved production source: $HEAD_REF"
+              ;;
+            *)
+              echo "::error::PRs into main must originate from 'beta' or 'maintenance' (got '$HEAD_REF')."
+              exit 1
+              ;;
+          esac
