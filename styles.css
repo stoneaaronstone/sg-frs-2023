@@ -178,8 +178,8 @@ select, input[type="number"] { width: 100%; padding: 0 12px; font-weight: 600; }
   100% { transform: scale(1); }
 }
 @keyframes guidance-panel-enter {
-  from { transform: translateY(-10px) scale(0.98); }
-  to { transform: translateY(0) scale(1); }
+  from { transform: translateY(-10px); }
+  to { transform: translateY(0); }
 }
 .install-card { display: none; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--radius); padding: 13px 15px; color: #1e3a8a; gap: 10px; }
 .install-card.show { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; }
