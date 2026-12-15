@@ -81,6 +81,7 @@ try {
       const actions = header.querySelector(".header-actions");
       const status = header.querySelector("#swStatus");
       const summary = header.querySelector(".summary-card");
+      const introNote = document.querySelector("main > .intro-note");
       const subtitle = header.querySelector(".subtitle");
       const buttons = Array.from(header.querySelectorAll(".header-actions .btn-sm"));
       return {
@@ -92,6 +93,8 @@ try {
         actions: rect(actions),
         status: rect(status),
         summary: rect(summary),
+        introNote: rect(introNote),
+        mainContent: rect(document.querySelector("main")),
         subtitle: rect(subtitle),
         buttons: buttons.map(rect),
         buttonCount: buttons.length,
@@ -159,6 +162,8 @@ try {
     if (metrics.buttons.some(button => button.left < metrics.actions.left - 1 || button.right > metrics.actions.right + 1)) issues.push("an action button extends outside the action row");
     const yValues = metrics.buttons.map(button => button.top);
     if (yValues.length && Math.max(...yValues) - Math.min(...yValues) > 2) issues.push("the five action buttons are not on one horizontal row");
+    if (metrics.introNote.width <= 0 || metrics.introNote.height <= 0) issues.push("app introduction is not visible");
+    if (Math.abs(metrics.introNote.width - metrics.mainContent.width) > 2) issues.push("app introduction does not span the full main content width");
     if (metrics.subtitle.width <= 0 || metrics.subtitle.height <= 0) issues.push("calculator subtitle is not visible");
     if (metrics.viewport.width > 767 && metrics.status.top < metrics.actions.bottom - 2) issues.push("tablet/desktop status indicators are not below the action buttons");
     if (overlaps(metrics.actions, metrics.summary)) issues.push("summary card overlaps the action buttons");
