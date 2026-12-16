@@ -7,6 +7,7 @@ import vm from "node:vm";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const htmlDocument = readFileSync(path.join(root, "index.html"), "utf8");
+const aboutHtml = readFileSync(path.join(root, "about.html"), "utf8");
 const stylesheet = readFileSync(path.join(root, "styles.css"), "utf8");
 const privacyHtml = readFileSync(path.join(root, "privacy.html"), "utf8");
 const previewHtml = readFileSync(path.join(root, "preview/v1.8/index.html"), "utf8");
@@ -6039,4 +6040,26 @@ test("renal context and renal panel are updated through one treatment-control pa
   assert.match(proposedStatinHandler, /updateTreatmentControls\(\)/);
   assert.doesNotMatch(proposedStatinHandler, /updateCrclContext\(\)/,
     "updateTreatmentControls owns the CrCl refresh for proposed statin changes");
+});
+
+
+test("homepage and About page use concise, unique SEO meta descriptions", () => {
+  const extractMetaDescription = (source) =>
+    source.match(/<meta\s+name="description"\s+content="([^"]+)"\s*\/?>/i)?.[1] ?? null;
+  const homepageDescription = extractMetaDescription(htmlDocument);
+  const aboutDescription = extractMetaDescription(aboutHtml);
+
+  assert.ok(homepageDescription, "homepage meta description exists");
+  assert.ok(aboutDescription, "About page meta description exists");
+  for (const [page, description] of [
+    ["homepage", homepageDescription],
+    ["About page", aboutDescription]
+  ]) {
+    assert.ok(description.length >= 120 && description.length <= 160,
+      `${page} meta description should be concise (120–160 characters); got ${description.length}`);
+  }
+  assert.notEqual(homepageDescription, aboutDescription,
+    "each indexable page should have a unique meta description");
+  assert.match(homepageDescription, /SG-FRS-2023/);
+  assert.match(aboutDescription, /clinical scope/);
 });
