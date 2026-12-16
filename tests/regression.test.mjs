@@ -6065,7 +6065,7 @@ test("pathway completion view model reports only applicable existing requirement
     pathway: "Incomplete", state: { ...baseState, tcIdx: null },
     scoreReady: false, currentLdlRaw: "3.2"
   });
-  assert.equal(primary.required, 9);
+  assert.equal(primary.required, 10);
   assert.equal(primary.completed, 8);
   assert.ok(primary.groups.find((group) => group.id === "risk").items.some((entry) => entry.id === "sgfrs-tcIdx" && !entry.complete));
   assert.ok(primary.groups.find((group) => group.id === "lipid").items.some((entry) => entry.id === "ldl-treatment-status" && !entry.complete));
@@ -6083,7 +6083,7 @@ test("pathway completion view model reports only applicable existing requirement
     pathway: "DM", state: { ...baseState, excl: { ...baseState.excl, dm: true, ckd: false } },
     dmRiskStatus: "not-assessed", currentLdlRaw: "3.0", ldlTreatmentStatus: "untreated"
   });
-  assert.equal(dmPending.required, 2);
+  assert.equal(dmPending.required, 3);
   assert.ok(dmPending.groups.find((group) => group.id === "clinical").items.some((entry) => entry.id === "dm-risk-assessment"));
 
   const dmCkd = resolve({
