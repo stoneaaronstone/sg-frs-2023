@@ -19,6 +19,10 @@ The repository separates published release history, current implementation behav
 - [Clinical rule traceability](./clinical-rule-traceability.md) — selected requirement-to-source-to-code-to-test mappings.
 - [Clinical workflow](./clinical-workflow.md) — pathway precedence and important clinical distinctions.
 
+## Repository workflow
+
+- [Branching and production hotfix workflow](./branching-and-hotfix-workflow.md) — separation of production hotfixes from ongoing beta development, promotion and back-port steps.
+
 ## Engineering assurance
 
 - [Architecture](./architecture.md) — runtime components, module responsibilities, data flow and PWA design.
