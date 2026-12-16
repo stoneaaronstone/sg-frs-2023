@@ -332,6 +332,18 @@ html[data-theme="dark"] .enhancers-disclosure { background: #0c1210; border-colo
 html[data-theme="dark"] .enhancers-disclosure > summary:focus-visible { outline-color: #68cbbb; }
 html[data-theme="dark"] .clinical-recommendation-details { color: #b2c0bb; }
 html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea { accent-color: #68cbbb; }
+.workflow-checklist-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.workflow-checklist-heading > strong { margin: 0; }
+#workflowChecklistSummary { color: var(--muted, inherit); font-size: .76rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.workflow-checklist-group { margin-top: 12px; }
+.workflow-checklist-group h3 { margin: 0 0 5px; font-size: .78rem; font-weight: 750; }
+.workflow-checklist-group ul { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.workflow-checklist-group li { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--border, #334155); font-size: .76rem; }
+.workflow-checklist-group li a { color: var(--text, inherit); text-decoration: underline; text-decoration-color: var(--muted, currentColor); text-underline-offset: 2px; }
+.workflow-checklist-group li.is-complete a { color: var(--muted, inherit); }
+.workflow-checklist-status { flex: 0 0 auto; color: var(--muted, inherit); font-size: .68rem; font-weight: 700; white-space: nowrap; }
+.workflow-checklist-group li.is-complete .workflow-checklist-status { color: var(--low, #36b37e); }
+.workflow-checklist-note { margin: 0; color: var(--muted, inherit); font-size: .74rem; line-height: 1.45; }
 .workflow-pending-state { margin: 12px 0 4px; padding: 14px 16px; border: 1px solid var(--border, #334155); border-left: 3px solid var(--accent, #14b8a6); border-radius: 10px; background: var(--surface-soft, rgba(127, 127, 127, .08)); color: var(--text, inherit); }
 .workflow-pending-state strong { display: block; margin-bottom: 6px; }
 .workflow-pending-state p { margin: 4px 0 0; color: var(--muted, inherit); line-height: 1.5; }

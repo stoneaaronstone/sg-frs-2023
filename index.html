@@ -47,6 +47,7 @@
   <script src="./src/ldl-fh-alert-resolver.js"></script>
   <script src="./src/crcl-context-resolver.js"></script>
   <script src="./src/progressive-disclosure-view-model.js"></script>
+  <script src="./src/pathway-completion-view-model.js"></script>
   <script src="./src/ldl-workflow-view-model.js"></script>
   <script src="./src/current-statin-dose-options.js"></script>
   <script src="./src/dm-risk-factor-state.js"></script>
@@ -172,6 +173,7 @@
       <span class="field-title">Comorbidities / High-Risk Conditions</span>
       <span class="pt-pill" id="exclStatusPill">Primary Prev. Eligible</span>
     <details class="section-guide"><summary>ⓘ Guidance</summary><div class="section-guide-panel"><div class="section-guide-item"><div class="helper-note">Select FH only when a clinician has diagnosed familial hypercholesterolaemia; genetic confirmation is not required. The FH/DLCN assessment below supports diagnosis but does not establish it by score alone. Select CKD when there is a clinician-established diagnosis or evidence of kidney abnormality (e.g. eGFR &lt;60 mL/min/1.73m&sup2; and/or ACR &ge;3 mg/mmol) sustained for &ge;3 months. Other persistent markers of kidney damage may also establish CKD; do not diagnose CKD from a single isolated result.</div></div></div></details></div>
+    <p class="helper-note" id="highRiskConditionsHelp">Select all high-risk conditions that apply. If none apply, leave all options unchecked and proceed.</p>
     <div class="screening-grid">
       <div class="ascvd-option-group">
         <label class="chk-item"><input type="checkbox" id="exclAscvd" /><span>Established ASCVD (including ACS, IHD, stroke/TIA, PAD, AAA, revascularisation)</span></label>
@@ -455,11 +457,13 @@
 <h2 class="section-banner" id="clinicalWorkflowBanner">Step 6: Clinical recommendation and treatment plan</h2>
 <section class="card clinical-workflow-panel" id="clinicalWorkflowPanel" aria-label="Clinical recommendation and medication safety">
     <div class="workflow-panel-heading">Clinical recommendation &amp; treatment plan</div>
-    <p class="workflow-panel-intro">Your results stay visible here. Complete the required details to generate the patient-specific risk assessment, LDL-C target and treatment recommendations.</p>
-    <div class="workflow-pending-state" id="clinicalWorkflowPending" role="status" aria-live="polite">
-      <strong>Results pending — please enter the required details</strong>
-      <p>Start with the patient’s age, biological sex, ethnicity, high-risk conditions and current LDL-C.</p>
-      <p>For SG-FRS, also complete total cholesterol, HDL-C, smoking status, blood-pressure treatment status and systolic blood pressure. The exact requirements may differ when a condition-specific pathway applies.</p>
+    <p class="workflow-panel-intro">Follow the pathway-specific checklist below. Preliminary guidance may appear while a required assessment detail remains outstanding.</p>
+    <div class="workflow-pending-state workflow-checklist" id="clinicalWorkflowPending" aria-labelledby="workflowChecklistHeading">
+      <div class="workflow-checklist-heading">
+        <strong id="workflowChecklistHeading">Assessment completion</strong>
+        <span id="workflowChecklistSummary" role="status" aria-live="polite">Checking required inputs…</span>
+      </div>
+      <div id="workflowChecklistGroups"></div>
     </div>
     <div class="exclusion-alert" id="ldlFhAlert" aria-live="polite"></div>
     <section class="card rx-card" id="rxCard" hidden>
