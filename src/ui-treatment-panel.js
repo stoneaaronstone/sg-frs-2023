@@ -794,6 +794,11 @@
 
   function updateTriglycerideDecision() {
     const output = document.getElementById("tgDecisionOutput");
+    const renderDecision = (html) => {
+      // This function runs during general calculator renders; avoid mutating the
+      // polite live region when unrelated inputs leave its announcement unchanged.
+      if (output.innerHTML !== html) renderDecision(html);
+    };
     output.classList?.remove("tg-high-risk");
     const raw = document.getElementById("tgInput").value.trim();
     const tg = raw === "" ? null : Number(raw);
@@ -847,20 +852,20 @@
       fibrateChoice.hidden = false;
     }
     if (tgDecision.stage === "empty") {
-      output.innerHTML = "Enter triglycerides to assess the need for lifestyle intervention, secondary-cause review or fibrate consideration.";
+      renderDecision("Enter triglycerides to assess the need for lifestyle intervention, secondary-cause review or fibrate consideration.");
       return;
     }
     if (tgDecision.stage === "invalid") {
-      output.innerHTML = "<strong>Invalid TG value.</strong> Enter a value between 0 and 100 mmol/L.";
+      renderDecision("<strong>Invalid TG value.</strong> Enter a value between 0 and 100 mmol/L.");
       return;
     }
     if (tgDecision.stage === "normal") {
-      output.innerHTML = "<strong>TG is not above the ACE elevated-TG threshold (&gt;1.7 mmol/L).</strong> Continue routine lipid and cardiovascular risk management.";
+      renderDecision("<strong>TG is not above the ACE elevated-TG threshold (&gt);1.7 mmol/L).</strong> Continue routine lipid and cardiovascular risk management.";
       return;
     }
     if (tgDecision.stage === "elevated") {
-      output.innerHTML = "<strong>Elevated TG (&gt;1.7 to 4.5 mmol/L):</strong> Address lifestyle and secondary causes (dietary sugars / excess calories, weight, glycaemic control, alcohol, hypothyroidism and medicines). Do not add a fibrate solely for cardiovascular risk reduction; ACE notes no significant additional CV benefit from fibrates in patients optimised on statins.";
-      if (priorPancreatitis) output.innerHTML += "<br><br><strong>Previous pancreatitis:</strong> This increases recurrence risk even at more modest TG levels. Individualise management and consider specialist advice rather than relying on the usual threshold alone.";
+      renderDecision("<strong>Elevated TG (&gt);1.7 to 4.5 mmol/L):</strong> Address lifestyle and secondary causes (dietary sugars / excess calories, weight, glycaemic control, alcohol, hypothyroidism and medicines). Do not add a fibrate solely for cardiovascular risk reduction; ACE notes no significant additional CV benefit from fibrates in patients optimised on statins.";
+      if (priorPancreatitis) renderDecision(output.innerHTML + "<br><br><strong>Previous pancreatitis:</strong> This increases recurrence risk even at more modest TG levels. Individualise management and consider specialist advice rather than relying on the usual threshold alone.");
       return;
     }
     output.classList?.add("tg-high-risk");
@@ -877,24 +882,24 @@
       result += "<br><br><strong>Severe hypertriglyceridaemia (≥10 mmol/L):</strong> Specialist assessment is generally warranted. Do not use this tool to select or delay urgent management.";
       if (dialysisDependent) result += " Dialysis-dependent CKD: do not initiate fenofibrate through this aid; arrange renal / lipid specialist assessment.";
       if (tg > 10) result += " The Healthier SG Lipid Disorders protocol also recommends considering endocrinology referral when TG is >10 mmol/L.";
-      output.innerHTML = result;
+      renderDecision(result);
       return;
     }
     if (priorPancreatitis) result += "<br><br><strong>Previous pancreatitis:</strong> Higher recurrence concern; consider prompt specialist assessment and individualise the treatment threshold.";
     if (secondaryReviewed) result += "<br><br><strong>Referral consideration:</strong> If TG remains &gt;4.5 mmol/L despite dietary changes and maximum tolerated drug therapy, consider endocrinology referral under the current Healthier SG Lipid Disorders protocol.";
     if (tgDecision.stage === "dialysis") {
       result += "<br><br><strong>Dialysis-dependent CKD:</strong> Do not use this CrCl workflow to authorise fenofibrate. ACE Supplement 1 lists fenofibrate as contraindicated at CrCl &lt;30 mL/min, and relevant Singapore product information lists severe chronic kidney disease as a contraindication. Do not initiate fenofibrate through this aid; arrange renal / lipid specialist review for severe hypertriglyceridaemia.";
-      output.innerHTML = result;
+      renderDecision(result);
       return;
     }
     if (tgDecision.stage === "secondary-review") {
       result += "<br><br><strong>Next step:</strong> Assess and address secondary causes and lifestyle factors before deciding whether to initiate a fibrate.";
-      output.innerHTML = result;
+      renderDecision(result);
       return;
     }
     if (tgDecision.stage === "fibrate-decision") {
       result += "<br><br><strong>Clinical decision:</strong> You may proceed with fenofibrate after considering patient-specific benefits, risks and preferences, or defer pharmacotherapy and continue lifestyle / secondary-cause management. Select “Proceed with fenofibrate initiation” above to open the CrCl assessment and renal-dose guidance.";
-      output.innerHTML = result;
+      renderDecision(result);
       return;
     }
     result += "<br><br><strong>Product-specific contraindication check before prescribing:</strong> Verify the current Singapore package insert for the exact formulation. For Trolate 100 mg specifically, listed contraindications include pregnancy or lactation, hepatic insufficiency (including biliary cirrhosis or unexplained persistent liver-function abnormality), known gallbladder disease, severe chronic kidney disease, chronic or acute pancreatitis (except acute pancreatitis due to severe hypertriglyceridaemia), known fibrate / ketoprofen photoallergy or phototoxicity, and hypersensitivity. Do not assume this list or dosing applies unchanged to other fenofibrate formulations.";
@@ -905,16 +910,16 @@
       result += "<br><br><strong>Other formulations (not dose-equivalent):</strong> ACE Supplement 1 also lists a 145 mg nanoparticle tablet once daily or micronised 160 mg tablet once daily with food. Verify the exact product information; do not assume renal suitability when CrCl is unknown.";
       result += "<br><br><strong>Follow-up after initiation:</strong> Reassess serum lipid values after several months (for example, around 3 months); if response is inadequate, reconsider treatment. Review renal function during treatment, especially in CKD or patients at risk, and follow the exact product insert (for EP-Feno 145 mg, discontinue if CrCl falls persistently below 30 mL/min). Counsel the patient to report unexplained muscle pain, tenderness or weakness promptly. Check CK when muscle symptoms or other clinical indications arise; do not interpret this as a requirement for routine serial CK testing in every patient. In patients with chronic liver disease and transaminases below 3 times ULN, Healthier SG advises a lower starting dose and careful transaminase and CK monitoring after commencement.";
       if (onStatin) result += "<br><br><strong>Concomitant statin — ACE guidance:</strong> If a fibrate is required with a statin, fenofibrate is preferred over gemfibrozil because it has a lower risk of severe myopathy from drug interactions. Monitor for signs and symptoms of myopathy; ACE Recommendation 8 also requires liver-function monitoring for the combination due to hepatotoxicity risk; review the need for fenofibrate and consider reducing or stopping it if clinically appropriate. ACE advises using the exact product-specific prescribing information for the fenofibrate dose. Check the selected statin and dose against current product information. If rosuvastatin is used with fenofibrate, ACE Supplement 1 Table 3 specifies a maximum rosuvastatin dose of 10 mg daily.";
-      output.innerHTML = result;
+      renderDecision(result);
       return;
     }
     if (tgDecision.stage === "crcl-invalid") {
-      output.innerHTML = result + "<br><br><strong>Invalid CrCl:</strong> Enter a valid Cockcroft–Gault CrCl between 1 and 250 mL/min.";
+      renderDecision(result + "<br><br><strong>Invalid CrCl:</strong> Enter a valid Cockcroft–Gault CrCl between 1 and 250 mL/min.");
       return;
     }
     if (tgDecision.stage === "crcl-lt30") {
       result += "<br><br><strong>Fenofibrate contraindicated: CrCl &lt;30 mL/min.</strong> Do not start fenofibrate. Seek specialist advice for severe hypertriglyceridaemia.";
-      output.innerHTML = result;
+      renderDecision(result);
       return;
     }
     if (tgDecision.stage === "crcl-30to59") {
@@ -926,7 +931,7 @@
     if (onStatin) {
       result += "<br><br><strong>Concomitant statin — ACE guidance:</strong> If a fibrate is required with a statin, fenofibrate is preferred over gemfibrozil because it has a lower risk of severe myopathy from drug interactions. Monitor for signs and symptoms of myopathy; ACE Recommendation 8 also requires liver-function monitoring for the combination due to hepatotoxicity risk; review the need for fenofibrate and consider reducing or stopping it if clinically appropriate. ACE advises using the exact product-specific prescribing information for the fenofibrate dose. Check the selected statin and dose against current product information. If rosuvastatin is used with fenofibrate, ACE Supplement 1 Table 3 specifies a maximum rosuvastatin dose of 10 mg daily.";
     }
-    output.innerHTML = result;
+    renderDecision(result);
   }
   function updateCurrentStatinDoseOptions() {
     const statin = document.getElementById("currentStatin").value;
