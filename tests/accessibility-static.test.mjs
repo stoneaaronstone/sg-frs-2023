@@ -133,3 +133,24 @@ test("desktop header keeps brand and five-button controls on the left with summa
   assert.ok(header.indexOf('class="summary-card"') > header.indexOf('class="header-controls"'));
   assert.match(stylesheet, /header > \.summary-card\s*\{[^}]*grid-column:\s*2/);
 });
+
+test("TG polite live region is only mutated when its rendered decision changes", () => {
+  const treatmentPanel = readFileSync(path.join(root, "src", "ui-treatment-panel.js"), "utf8");
+  const start = treatmentPanel.indexOf("function updateTriglycerideDecision()");
+  const end = treatmentPanel.indexOf("function updateCurrentStatinDoseOptions()", start);
+  assert.ok(start >= 0 && end > start, "TG decision renderer should remain a discrete function");
+  const renderer = treatmentPanel.slice(start, end);
+  assert.match(renderer, /const renderDecision = \(html\) => \{/);
+  assert.match(renderer, /if \(output\.innerHTML !== html\) output\.innerHTML = html;/);
+  assert.equal([...renderer.matchAll(/output\.innerHTML\s*=(?!=)/g)].length, 1,
+    "the equality-guarded renderer must be the only TG live-region writer");
+  assert.doesNotMatch(renderer, /output\.innerHTML\s*\+=/,
+    "TG live-region content must not be appended through a separate mutation");
+});
+
+test("header risk summary is not a live region while the LDL-C target remains independently announced", () => {
+  const header = html.slice(html.indexOf("<header>"), html.indexOf("</header>") + 9);
+  assert.match(header, /<div class="summary-card">/);
+  assert.doesNotMatch(header, /<div class="summary-card"[^>]*aria-live=/);
+  assert.match(header, /<div class="summary-target" aria-live="polite">/);
+});
