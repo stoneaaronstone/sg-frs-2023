@@ -6049,3 +6049,81 @@ test("renal context and renal panel are updated through one treatment-control pa
   assert.doesNotMatch(proposedStatinHandler, /updateCrclContext\(\)/,
     "updateTreatmentControls owns the CrCl refresh for proposed statin changes");
 });
+
+test("pathway completion view model reports only applicable existing requirements", () => {
+  const context = vm.createContext({});
+  vm.runInContext(readFileSync(path.join(root, "src/pathway-completion-view-model.js"), "utf8"), context);
+  const resolve = context.PathwayCompletionViewModel.resolve;
+
+  const baseState = {
+    sex: "male", ethnicity: "Chinese", ageIdx: 2, tcIdx: 1, hdlIdx: 2,
+    smoker: "no", bpTx: "no", sbpIdx: 1,
+    excl: { ascvd: false, fh: false, dm: false, ckd: false }
+  };
+
+  const primary = resolve({
+    pathway: "Incomplete", state: { ...baseState, tcIdx: null },
+    scoreReady: false, currentLdlRaw: "3.2"
+  });
+  assert.equal(primary.required, 9);
+  assert.equal(primary.completed, 8);
+  assert.ok(primary.groups.find((group) => group.id === "risk").items.some((entry) => entry.id === "sgfrs-tcIdx" && !entry.complete));
+  assert.ok(primary.groups.find((group) => group.id === "lipid").items.some((entry) => entry.id === "ldl-treatment-status" && !entry.complete));
+
+  const ascvd = resolve({
+    pathway: "ASCVD", state: baseState, scoreReady: true, scoreNotApplicable: true,
+    ascvdAcs: false, ascvdOther: false, currentLdlRaw: "2.1", ldlTreatmentStatus: "treated"
+  });
+  assert.equal(ascvd.required, 2);
+  assert.ok(ascvd.groups.find((group) => group.id === "clinical").items.some((entry) => entry.id === "ascvd-subtype" && !entry.complete));
+  assert.equal(ascvd.groups.find((group) => group.id === "risk").items.length, 0);
+  assert.equal(ascvd.groups.find((group) => group.id === "risk").note.length > 0, true);
+
+  const dmPending = resolve({
+    pathway: "DM", state: { ...baseState, excl: { ...baseState.excl, dm: true, ckd: false } },
+    dmRiskStatus: "not-assessed", currentLdlRaw: "3.0", ldlTreatmentStatus: "untreated"
+  });
+  assert.equal(dmPending.required, 2);
+  assert.ok(dmPending.groups.find((group) => group.id === "clinical").items.some((entry) => entry.id === "dm-risk-assessment"));
+
+  const dmCkd = resolve({
+    pathway: "DM", state: { ...baseState, excl: { ...baseState.excl, dm: true, ckd: true } },
+    dmRiskStatus: "not-assessed", currentLdlRaw: "3.0", ldlTreatmentStatus: "untreated"
+  });
+  assert.equal(dmCkd.required, 2);
+  assert.equal(dmCkd.groups.some((group) => group.items.some((entry) => entry.id === "dm-risk-assessment")), false);
+
+  const fhAge41 = resolve({
+    pathway: "FH", state: { ...baseState, excl: { ...baseState.excl, fh: true } },
+    currentAgeRaw: "41", currentLdlRaw: "3.0", ldlTreatmentStatus: "untreated"
+  });
+  assert.equal(fhAge41.required, 2);
+  assert.equal(fhAge41.groups.some((group) => group.items.some((entry) => entry.id.startsWith("fh-"))), false);
+
+  const fhYoungUnknown = resolve({
+    pathway: "FH", state: { ...baseState, excl: { ...baseState.excl, fh: true } },
+    currentAgeRaw: "35", currentLdlRaw: "3.0", ldlTreatmentStatus: "untreated",
+    fhRisk: { smoking: "", hypertension: "", dm: "", ckd: "" }
+  });
+  assert.equal(fhYoungUnknown.required, 6);
+  assert.equal(fhYoungUnknown.groups.find((group) => group.id === "clinical").items.length, 4);
+
+  const fhPending = resolve({
+    pathway: "Possible / suspected FH", state: baseState, fhAssessmentPending: true,
+    currentAgeRaw: "45", currentLdlRaw: "3.0", ldlTreatmentStatus: "untreated"
+  });
+  assert.ok(fhPending.groups.find((group) => group.id === "clinical").items.some((entry) => entry.id === "fh-clinical-assessment"));
+
+  const severeLdl = resolve({
+    pathway: "LDL-C >4.9", state: { ...baseState, hdlIdx: null },
+    scoreReady: false, currentLdlRaw: "5.2", ldlTreatmentStatus: "untreated"
+  });
+  assert.ok(severeLdl.groups.find((group) => group.id === "risk").items.some((entry) => entry.id === "sgfrs-hdlIdx"));
+
+  const invalidLdl = resolve({
+    pathway: "CKD", state: baseState, currentLdlRaw: "99"
+  });
+  assert.ok(invalidLdl.groups.find((group) => group.id === "lipid").items.some((entry) => entry.id === "current-ldl" && !entry.complete));
+  assert.equal(invalidLdl.groups.find((group) => group.id === "lipid").items.some((entry) => entry.id === "ldl-treatment-status"), false);
+  assert.equal(invalidLdl.complete, false);
+});
