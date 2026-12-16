@@ -6160,6 +6160,19 @@ test("pathway completion view model reports only applicable existing requirement
 });
 
 
+test("homepage title is concise and consistent across search and social metadata", () => {
+  const title = htmlDocument.match(/<title>([^<]+)<\/title>/i)?.[1] ?? null;
+  const openGraphTitle = htmlDocument.match(/<meta\s+property="og:title"\s+content="([^"]+)"\s*\/?>/i)?.[1] ?? null;
+  const twitterTitle = htmlDocument.match(/<meta\s+name="twitter:title"\s+content="([^"]+)"\s*\/?>/i)?.[1] ?? null;
+
+  assert.ok(title, "homepage title exists");
+  assert.ok(title.length <= 60, "homepage title should be concise (60 characters or fewer); got " + title.length);
+  assert.equal(openGraphTitle, title, "OpenGraph title matches the homepage title");
+  assert.equal(twitterTitle, title, "Twitter title matches the homepage title");
+  assert.match(title, /Singapore SG-FRS-2023/);
+});
+
+
 test("homepage and About page use concise, unique SEO meta descriptions", () => {
   const extractMetaDescription = (source) =>
     source.match(/<meta\s+name="description"\s+content="([^"]+)"\s*\/?>/i)?.[1] ?? null;
