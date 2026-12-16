@@ -23,6 +23,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -73,3 +75,63 @@ jobs:
           # Upstream deploy-pages bundle still imports Node's deprecated core punycode module.
           # Suppress only DEP0040; keep all other warnings visible.
           NODE_OPTIONS: --disable-warning=DEP0040
+
+      - name: Notify IndexNow about changed production pages
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          CURRENT_SHA: ${{ github.sha }}
+          INDEXNOW_KEY_FILE: 2340974a8191e9388dcc43eacdf5f155.txt
+        run: |
+          node --input-type=module <<'NODE'
+          import { execFileSync } from 'node:child_process';
+          import { readFileSync } from 'node:fs';
+
+          const before = process.env.BEFORE_SHA ?? '';
+          const current = process.env.CURRENT_SHA;
+          if (!before || /^0+$/.test(before)) {
+            console.log('IndexNow skipped: no comparable previous commit.');
+            process.exit(0);
+          }
+
+          const changedFiles = execFileSync(
+            'git',
+            ['diff', '--no-renames', '--name-only', '--diff-filter=ACMRTD', before, current, '--', '*.html'],
+            { encoding: 'utf8' }
+          ).split('\n').map((path) => path.trim()).filter(Boolean);
+
+          const base = 'https://stoneaaronstone.github.io/sg-frs-2023/';
+          const urlList = [...new Set(changedFiles.map((path) => {
+            const relativePath = path.split('/').map(encodeURIComponent).join('/');
+            return new URL(path === 'index.html' ? '' : relativePath, base).href;
+          }))];
+
+          if (urlList.length === 0) {
+            console.log('IndexNow skipped: this deployment changed no HTML pages.');
+            process.exit(0);
+          }
+
+          const key = readFileSync(process.env.INDEXNOW_KEY_FILE, 'utf8').trim();
+          const payload = {
+            host: 'stoneaaronstone.github.io',
+            key,
+            keyLocation: `${base}${key}.txt`,
+            urlList
+          };
+
+          const response = await fetch('https://api.indexnow.org/indexnow', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json; charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+
+          const responseBody = await response.text();
+          console.log(`IndexNow response: HTTP ${response.status}`);
+          console.log(`Submitted ${urlList.length} changed HTML URL(s):`);
+          for (const url of urlList) console.log(`- ${url}`);
+
+          if (![200, 202].includes(response.status)) {
+            throw new Error(`IndexNow submission failed (HTTP ${response.status}): ${responseBody}`);
+          }
+          if (responseBody) console.log(responseBody);
+          NODE
