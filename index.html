@@ -47,6 +47,7 @@
   <script src="./src/ldl-fh-alert-resolver.js"></script>
   <script src="./src/crcl-context-resolver.js"></script>
   <script src="./src/progressive-disclosure-view-model.js"></script>
+  <script src="./src/pathway-completion-view-model.js"></script>
   <script src="./src/ldl-workflow-view-model.js"></script>
   <script src="./src/current-statin-dose-options.js"></script>
   <script src="./src/dm-risk-factor-state.js"></script>
@@ -456,10 +457,12 @@
 <section class="card clinical-workflow-panel" id="clinicalWorkflowPanel" aria-label="Clinical recommendation and medication safety">
     <div class="workflow-panel-heading">Clinical recommendation &amp; treatment plan</div>
     <p class="workflow-panel-intro">Your results stay visible here. Complete the required details to generate the patient-specific risk assessment, LDL-C target and treatment recommendations.</p>
-    <div class="workflow-pending-state" id="clinicalWorkflowPending" role="status" aria-live="polite">
-      <strong>Results pending — please enter the required details</strong>
-      <p>Start with the patient’s age, biological sex, ethnicity, high-risk conditions and current LDL-C.</p>
-      <p>For SG-FRS, also complete total cholesterol, HDL-C, smoking status, blood-pressure treatment status and systolic blood pressure. The exact requirements may differ when a condition-specific pathway applies.</p>
+    <div class="workflow-pending-state workflow-checklist" id="clinicalWorkflowChecklist" aria-labelledby="workflowChecklistHeading">
+      <div class="workflow-checklist-heading">
+        <strong id="workflowChecklistHeading">Assessment completion</strong>
+        <span id="workflowChecklistSummary" role="status" aria-live="polite">Checking required inputs…</span>
+      </div>
+      <div id="workflowChecklistGroups"></div>
     </div>
     <div class="exclusion-alert" id="ldlFhAlert" aria-live="polite"></div>
     <section class="card rx-card" id="rxCard" hidden>
