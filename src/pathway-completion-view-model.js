@@ -58,23 +58,29 @@
       const ageRaw = String(currentAgeRaw ?? "").trim();
       const age = ageRaw === "" ? null : Number(ageRaw);
       const ageValid = ageRaw === "" || (Number.isInteger(age) && age >= 18 && age <= 120);
-      if (!ageValid || age === null) {
+      const knownDm = Boolean(state.excl?.dm) || fhRisk.dm === "yes";
+      const knownCkd = Boolean(state.excl?.ckd) || Boolean(dialysisDependent) || fhRisk.ckd === "yes";
+      const knownAdditionalRisk = knownDm || knownCkd || fhRisk.smoking === "yes" || fhRisk.hypertension === "yes" || fhRisk.atherosclerosis === "yes";
+
+      if (!ageValid) {
         clinical.push(item(
           "fh-age",
-          ageValid ? "Enter exact age to determine the FH LDL-C target" : "Correct the invalid age before assigning the FH LDL-C target",
+          "Correct the invalid age before assigning the FH LDL-C target",
           "#sharedCurrentAge",
           false
         ));
-      } else if (age <= 40) {
-        const knownDm = Boolean(state.excl?.dm) || fhRisk.dm === "yes";
-        const knownCkd = Boolean(state.excl?.ckd) || Boolean(dialysisDependent) || fhRisk.ckd === "yes";
-        const knownAdditionalRisk = knownDm || knownCkd || fhRisk.smoking === "yes" || fhRisk.hypertension === "yes" || fhRisk.atherosclerosis === "yes";
-        if (!knownAdditionalRisk) {
-          clinical.push(item("fh-smoking", "Clarify current smoking status for the FH target", "#fhRiskSmoking", fhRisk.smoking !== ""));
-          clinical.push(item("fh-hypertension", "Clarify hypertension status for the FH target", "#fhRiskHypertension", fhRisk.hypertension !== ""));
-          clinical.push(item("fh-dm", "Clarify diabetes status for the FH target", "#fhRiskDm", knownDm || fhRisk.dm === "no"));
-          clinical.push(item("fh-ckd", "Clarify CKD status for the FH target", "#fhRiskCkd", knownCkd || fhRisk.ckd === "no"));
-        }
+      } else if (age === null && !knownAdditionalRisk) {
+        clinical.push(item(
+          "fh-age",
+          "Enter exact age or establish an additional risk factor for the FH LDL-C target",
+          "#sharedCurrentAge",
+          false
+        ));
+      } else if (age !== null && age <= 40 && !knownAdditionalRisk) {
+        clinical.push(item("fh-smoking", "Clarify current smoking status for the FH target", "#fhRiskSmoking", fhRisk.smoking !== ""));
+        clinical.push(item("fh-hypertension", "Clarify hypertension status for the FH target", "#fhRiskHypertension", fhRisk.hypertension !== ""));
+        clinical.push(item("fh-dm", "Clarify diabetes status for the FH target", "#fhRiskDm", knownDm || fhRisk.dm === "no"));
+        clinical.push(item("fh-ckd", "Clarify CKD status for the FH target", "#fhRiskCkd", knownCkd || fhRisk.ckd === "no"));
       }
     }
 
