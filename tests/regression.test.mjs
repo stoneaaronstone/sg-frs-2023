@@ -6074,7 +6074,7 @@ test("pathway completion view model reports only applicable existing requirement
     pathway: "ASCVD", state: baseState, scoreReady: true, scoreNotApplicable: true,
     ascvdAcs: false, ascvdOther: false, currentLdlRaw: "2.1", ldlTreatmentStatus: "treated"
   });
-  assert.equal(ascvd.required, 2);
+  assert.equal(ascvd.required, 3);
   assert.ok(ascvd.groups.find((group) => group.id === "clinical").items.some((entry) => entry.id === "ascvd-subtype" && !entry.complete));
   assert.equal(ascvd.groups.find((group) => group.id === "risk").items.length, 0);
   assert.equal(ascvd.groups.find((group) => group.id === "risk").note.length > 0, true);
