@@ -142,8 +142,10 @@ test("TG polite live region is only mutated when its rendered decision changes",
   const renderer = treatmentPanel.slice(start, end);
   assert.match(renderer, /const renderDecision = \(html\) => \{/);
   assert.match(renderer, /if \(output\.innerHTML !== html\) output\.innerHTML = html;/);
-  assert.doesNotMatch(renderer, /output\.innerHTML\s*[+]?=/g,
-    "TG live-region content must be written only through the equality-guarded renderer");
+  assert.equal([...renderer.matchAll(/output\\.innerHTML\\s*=(?!=)/g)].length, 1,
+    "the equality-guarded renderer must be the only TG live-region writer");
+  assert.doesNotMatch(renderer, /output\\.innerHTML\\s*\\+=/,
+    "TG live-region content must not be appended through a separate mutation");
 });
 
 test("header risk summary is not a live region while the LDL-C target remains independently announced", () => {
