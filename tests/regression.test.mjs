@@ -6114,6 +6114,21 @@ test("pathway completion view model reports only applicable existing requirement
   });
   assert.ok(fhPending.groups.find((group) => group.id === "clinical").items.some((entry) => entry.id === "fh-clinical-assessment"));
 
+  const fhKnownRiskWithoutAge = resolve({
+    pathway: "FH", state: { ...baseState, excl: { ...baseState.excl, fh: true } },
+    currentAgeRaw: "", currentLdlRaw: "3.0", ldlTreatmentStatus: "untreated",
+    fhRisk: { smoking: "yes" }
+  });
+  assert.equal(fhKnownRiskWithoutAge.groups.some((group) => group.items.some((entry) => entry.id === "fh-age")), false,
+    "a known additional risk factor already resolves the existing FH target without requiring age");
+
+  const fhInvalidAge = resolve({
+    pathway: "FH", state: { ...baseState, excl: { ...baseState.excl, fh: true } },
+    currentAgeRaw: "17", currentLdlRaw: "3.0", ldlTreatmentStatus: "untreated",
+    fhRisk: { smoking: "yes" }
+  });
+  assert.ok(fhInvalidAge.groups.find((group) => group.id === "clinical").items.some((entry) => entry.id === "fh-age"));
+
   const severeLdl = resolve({
     pathway: "LDL-C >4.9", state: { ...baseState, hdlIdx: null },
     scoreReady: false, currentLdlRaw: "5.2", ldlTreatmentStatus: "untreated"
