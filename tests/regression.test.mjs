@@ -6003,6 +6003,15 @@ test("CSS cascade has one shared inactive-error rule and only documented priorit
     "historical LDL must not inherit the generic FH panel padding and border");
 });
 
+test("SG-FRS field labels use clear units without duplicating the section step number", () => {
+  assert.match(htmlDocument, /id="partABanner"[^>]*>Step 4: SG-FRS-2023 primary-prevention risk score/);
+  assert.match(htmlDocument, /<label class="field-title" for="tcSelect">Total Cholesterol \(mmol\/L\)<\/label>/);
+  assert.match(htmlDocument, /<label class="field-title" for="hdlSelect">HDL Cholesterol \(mmol\/L\)<\/label>/);
+  assert.match(htmlDocument, /<label class="field-title" for="ageSelect">Age Band \(SG-FRS-2023\)<\/label>/);
+  assert.match(htmlDocument, /<span class="field-title">Smoking Status<\/span>/);
+  assert.doesNotMatch(htmlDocument, /for="(?:ageSelect|tcSelect|hdlSelect)">[3-5]\. /);
+  assert.doesNotMatch(htmlDocument, /<span class="field-title">6\. Smoking Status/);
+});
 test("main promotion policy requires the repository's own beta branch", () => {
   assert.match(betaPromotionWorkflow, /pull_request:\s*\n\s+branches:\s*\[main\]/);
   assert.match(betaPromotionWorkflow, /HEAD_REF: \$\{\{ github\.head_ref \}\}/);
