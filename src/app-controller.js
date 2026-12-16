@@ -259,7 +259,14 @@ function renderUnsafe() {
         atherosclerosis: document.getElementById("fhRiskAtherosclerosis")?.value || "",
         dm: document.getElementById("fhRiskDm")?.value || "",
         ckd: document.getElementById("fhRiskCkd")?.value || ""
-      }
+      },
+      highRiskConditions: [
+        state.excl?.ascvd ? "Established ASCVD" : "",
+        state.excl?.fh ? "Clinician-confirmed FH" : "",
+        state.excl?.dm ? "Diabetes mellitus" : "",
+        state.excl?.ckd || dialysisDependent ? "Chronic kidney disease" : "",
+        dialysisDependent ? "Dialysis-dependent" : ""
+      ].filter(Boolean)
     });
     renderWorkflowCompletionChecklist(checklist);
     if (scoreNotApplicable) {

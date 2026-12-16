@@ -30,7 +30,8 @@
     ascvdAcs = false,
     ascvdOther = false,
     dmRiskStatus = "not-assessed",
-    fhRisk = {}
+    fhRisk = {},
+    highRiskConditions = []
   } = {}) {
     const clinical = [];
     const risk = [];
@@ -118,7 +119,14 @@
       ));
     }
 
+    const selectedHighRiskConditions = Array.isArray(highRiskConditions)
+      ? highRiskConditions.filter(Boolean)
+      : [];
+    const highRiskNote = "Select all high-risk conditions that apply in Step 1. If none apply, leave all options unchecked and proceed. Current selection: " +
+      (selectedHighRiskConditions.length ? selectedHighRiskConditions.join(", ") : "None selected (all options currently unchecked)." );
+
     const groups = [
+      Object.freeze({ id: "high-risk", title: "High-risk conditions", items: Object.freeze([]), note: highRiskNote }),
       Object.freeze({ id: "clinical", title: "Clinical pathway", items: Object.freeze(clinical) }),
       Object.freeze({
         id: "risk",

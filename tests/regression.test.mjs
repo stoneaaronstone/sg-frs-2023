@@ -6135,6 +6135,21 @@ test("pathway completion view model reports only applicable existing requirement
   });
   assert.ok(severeLdl.groups.find((group) => group.id === "risk").items.some((entry) => entry.id === "sgfrs-hdlIdx"));
 
+  const noHighRiskSelected = resolve({
+    pathway: "Incomplete", state: baseState, currentLdlRaw: "3.0", highRiskConditions: []
+  });
+  const highRiskGroup = noHighRiskSelected.groups.find((group) => group.id === "high-risk");
+  assert.ok(highRiskGroup.note.includes("leave all options unchecked and proceed"));
+  assert.ok(highRiskGroup.note.includes("None selected (all options currently unchecked)"));
+  assert.equal(noHighRiskSelected.required, 10,
+    "high-risk condition context is visible but does not add a separate completion gate");
+
+  const selectedHighRisk = resolve({
+    pathway: "ASCVD", state: baseState, currentLdlRaw: "2.1", ldlTreatmentStatus: "treated",
+    highRiskConditions: ["Established ASCVD", "Diabetes mellitus"]
+  });
+  assert.ok(selectedHighRisk.groups.find((group) => group.id === "high-risk").note.includes("Established ASCVD, Diabetes mellitus"));
+
   const invalidLdl = resolve({
     pathway: "CKD", state: baseState, currentLdlRaw: "99"
   });
