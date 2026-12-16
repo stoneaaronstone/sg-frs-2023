@@ -1,3 +1,52 @@
+function renderWorkflowCompletionChecklist(model) {
+    const summary = document.getElementById("workflowChecklistSummary");
+    const container = document.getElementById("workflowChecklistGroups");
+    if (!summary || !container) return;
+
+    summary.textContent = model.complete
+      ? `All ${model.required} required inputs complete`
+      : `${model.completed} of ${model.required} required inputs complete · ${model.pending} remaining`;
+
+    const fragment = document.createDocumentFragment();
+    model.groups.forEach((group) => {
+      const section = document.createElement("section");
+      section.className = "workflow-checklist-group";
+
+      const heading = document.createElement("h3");
+      heading.textContent = group.title;
+      section.appendChild(heading);
+
+      if (group.note) {
+        const note = document.createElement("p");
+        note.className = "workflow-checklist-note";
+        note.textContent = group.note;
+        section.appendChild(note);
+      }
+
+      if (group.items.length) {
+        const list = document.createElement("ul");
+        group.items.forEach((entry) => {
+          const row = document.createElement("li");
+          row.className = entry.complete ? "is-complete" : "is-pending";
+
+          const link = document.createElement("a");
+          link.href = entry.href;
+          link.textContent = entry.label;
+          row.appendChild(link);
+
+          const status = document.createElement("span");
+          status.className = "workflow-checklist-status";
+          status.textContent = entry.complete ? "Complete" : "To do";
+          row.appendChild(status);
+          list.appendChild(row);
+        });
+        section.appendChild(list);
+      }
+      fragment.appendChild(section);
+    });
+    container.replaceChildren(fragment);
+  }
+
 function renderUnsafe() {
     // The DM-specific risk-factor prompt is relevant only while DM is selected.
     // Keep the entire dependent control out of the layout otherwise.
@@ -231,8 +280,6 @@ function renderUnsafe() {
       bullets.push("<strong>ACE Recommendation 7:</strong> Statin therapy is generally not needed at low 10-year risk. If LDL-C remains >4.1 mmol/L despite intensive lifestyle changes, consider a risk-benefit discussion.");
     }
     const recommendationReady = pathwayResolution.recommendationReady;
-    const pendingResults = document.getElementById("clinicalWorkflowPending");
-    if (pendingResults) pendingResults.hidden = recommendationReady;
     document.getElementById("rxCard").hidden = !recommendationReady;
     document.getElementById("rxIntensityPill").textContent = treatmentPill;
     document.getElementById("rxHeadline").textContent = headline;
@@ -242,6 +289,28 @@ function renderUnsafe() {
     document.getElementById("rxPathwayLabel").textContent = `Singapore guideline pathway: ${pathway}`;
 
     const scoreNotApplicable = isSgFrsNotApplicable(possibleOrHigherFH);
+    const checklist = PathwayCompletionViewModel.resolve({
+      pathway,
+      state,
+      scoreReady,
+      scoreNotApplicable,
+      fhAssessmentPending,
+      dialysisDependent,
+      currentAgeRaw: document.getElementById("sharedCurrentAge")?.value || "",
+      currentLdlRaw: document.getElementById("ldlInput")?.value || "",
+      ldlTreatmentStatus,
+      ascvdAcs: Boolean(document.getElementById("ascvdAcs")?.checked),
+      ascvdOther: Boolean(document.getElementById("ascvdOther")?.checked),
+      dmRiskStatus: document.getElementById("dmRiskAssessment")?.value || "not-assessed",
+      fhRisk: {
+        smoking: document.getElementById("fhRiskSmoking")?.value || "",
+        hypertension: document.getElementById("fhRiskHypertension")?.value || "",
+        atherosclerosis: document.getElementById("fhRiskAtherosclerosis")?.value || "",
+        dm: document.getElementById("fhRiskDm")?.value || "",
+        ckd: document.getElementById("fhRiskCkd")?.value || ""
+      }
+    });
+    renderWorkflowCompletionChecklist(checklist);
     if (scoreNotApplicable) {
       document.getElementById("summarySubLabel").textContent = fhAssessmentPending
         ? "FH assessment pending • SG-FRS paused"
