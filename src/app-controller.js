@@ -1,52 +1,3 @@
-function renderWorkflowCompletionChecklist(model) {
-    const summary = document.getElementById("workflowChecklistSummary");
-    const container = document.getElementById("workflowChecklistGroups");
-    if (!summary || !container) return;
-
-    summary.textContent = model.complete
-      ? `All ${model.required} required inputs complete`
-      : `${model.completed} of ${model.required} required inputs complete · ${model.pending} remaining`;
-
-    const fragment = document.createDocumentFragment();
-    model.groups.forEach((group) => {
-      const section = document.createElement("section");
-      section.className = "workflow-checklist-group";
-
-      const heading = document.createElement("h3");
-      heading.textContent = group.title;
-      section.appendChild(heading);
-
-      if (group.note) {
-        const note = document.createElement("p");
-        note.className = "workflow-checklist-note";
-        note.textContent = group.note;
-        section.appendChild(note);
-      }
-
-      if (group.items.length) {
-        const list = document.createElement("ul");
-        group.items.forEach((entry) => {
-          const row = document.createElement("li");
-          row.className = entry.complete ? "is-complete" : "is-pending";
-
-          const link = document.createElement("a");
-          link.href = entry.href;
-          link.textContent = entry.label;
-          row.appendChild(link);
-
-          const status = document.createElement("span");
-          status.className = "workflow-checklist-status";
-          status.textContent = entry.complete ? "Complete" : "To do";
-          row.appendChild(status);
-          list.appendChild(row);
-        });
-        section.appendChild(list);
-      }
-      fragment.appendChild(section);
-    });
-    container.replaceChildren(fragment);
-  }
-
 function renderUnsafe() {
     // The DM-specific risk-factor prompt is relevant only while DM is selected.
     // Keep the entire dependent control out of the layout otherwise.
@@ -1297,3 +1248,53 @@ function renderUnsafe() {
 })();
 
   document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+function renderWorkflowCompletionChecklist(model) {
+    const summary = document.getElementById("workflowChecklistSummary");
+    const container = document.getElementById("workflowChecklistGroups");
+    if (!summary || !container) return;
+
+    summary.textContent = model.complete
+      ? `All ${model.required} required inputs complete`
+      : `${model.completed} of ${model.required} required inputs complete · ${model.pending} remaining`;
+
+    const fragment = document.createDocumentFragment();
+    model.groups.forEach((group) => {
+      const section = document.createElement("section");
+      section.className = "workflow-checklist-group";
+
+      const heading = document.createElement("h3");
+      heading.textContent = group.title;
+      section.appendChild(heading);
+
+      if (group.note) {
+        const note = document.createElement("p");
+        note.className = "workflow-checklist-note";
+        note.textContent = group.note;
+        section.appendChild(note);
+      }
+
+      if (group.items.length) {
+        const list = document.createElement("ul");
+        group.items.forEach((entry) => {
+          const row = document.createElement("li");
+          row.className = entry.complete ? "is-complete" : "is-pending";
+
+          const link = document.createElement("a");
+          link.href = entry.href;
+          link.textContent = entry.label;
+          row.appendChild(link);
+
+          const status = document.createElement("span");
+          status.className = "workflow-checklist-status";
+          status.textContent = entry.complete ? "Complete" : "To do";
+          row.appendChild(status);
+          list.appendChild(row);
+        });
+        section.appendChild(list);
+      }
+      fragment.appendChild(section);
+    });
+    container.replaceChildren(fragment);
+  }
+
