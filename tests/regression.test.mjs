@@ -6045,7 +6045,7 @@ test("renal context and renal panel are updated through one treatment-control pa
 
 test("homepage and About page use concise, unique SEO meta descriptions", () => {
   const extractMetaDescription = (source) =>
-    source.match(/<meta\\s+name="description"\\s+content="([^"]+)"\\s*\\/?\\s*>/i)?.[1] ?? null;
+    source.match(/<meta\s+name="description"\s+content="([^"]+)"\s*\/?>/i)?.[1] ?? null;
   const homepageDescription = extractMetaDescription(htmlDocument);
   const aboutDescription = extractMetaDescription(aboutHtml);
 
