@@ -134,6 +134,18 @@ test("desktop header keeps brand and five-button controls on the left with summa
   assert.match(stylesheet, /header > \.summary-card\s*\{[^}]*grid-column:\s*2/);
 });
 
+test("TG polite live region is only mutated when its rendered decision changes", () => {
+  const treatmentPanel = readFileSync(path.join(root, "src", "ui-treatment-panel.js"), "utf8");
+  const start = treatmentPanel.indexOf("function updateTriglycerideDecision()");
+  const end = treatmentPanel.indexOf("function updateCurrentStatinDoseOptions()", start);
+  assert.ok(start >= 0 && end > start, "TG decision renderer should remain a discrete function");
+  const renderer = treatmentPanel.slice(start, end);
+  assert.match(renderer, /const renderDecision = \(html\) => \{/);
+  assert.match(renderer, /if \(output\.innerHTML !== html\) output\.innerHTML = html;/);
+  assert.doesNotMatch(renderer, /output\.innerHTML\s*[+]?=/g,
+    "TG live-region content must be written only through the equality-guarded renderer");
+});
+
 test("header risk summary is not a live region while the LDL-C target remains independently announced", () => {
   const header = html.slice(html.indexOf("<header>"), html.indexOf("</header>") + 9);
   assert.match(header, /<div class="summary-card">/);
