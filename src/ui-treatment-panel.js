@@ -865,7 +865,7 @@
     }
     if (tgDecision.stage === "elevated") {
       renderDecision("<strong>Elevated TG (&gt;1.7 to 4.5 mmol/L):</strong> Address lifestyle and secondary causes (dietary sugars / excess calories, weight, glycaemic control, alcohol, hypothyroidism and medicines). Do not add a fibrate solely for cardiovascular risk reduction; ACE notes no significant additional CV benefit from fibrates in patients optimised on statins.");
-      if (priorPancreatitis) output.innerHTML += "<br><br><strong>Previous pancreatitis:</strong> This increases recurrence risk even at more modest TG levels. Individualise management and consider specialist advice rather than relying on the usual threshold alone.";
+      if (priorPancreatitis) renderDecision(output.innerHTML + "<br><br><strong>Previous pancreatitis:</strong> This increases recurrence risk even at more modest TG levels. Individualise management and consider specialist advice rather than relying on the usual threshold alone.");
       return;
     }
     output.classList?.add("tg-high-risk");
