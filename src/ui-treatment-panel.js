@@ -795,9 +795,9 @@
   function updateTriglycerideDecision() {
     const output = document.getElementById("tgDecisionOutput");
     const renderDecision = (html) => {
-      // This function runs during general calculator renders; avoid mutating the
-      // polite live region when unrelated inputs leave its announcement unchanged.
-      if (output.innerHTML !== html) renderDecision(html);
+      // General calculator renders may call this after unrelated input changes.
+      // Preserve the polite live region without re-announcing identical content.
+      if (output.innerHTML !== html) output.innerHTML = html;
     };
     output.classList?.remove("tg-high-risk");
     const raw = document.getElementById("tgInput").value.trim();
@@ -860,12 +860,12 @@
       return;
     }
     if (tgDecision.stage === "normal") {
-      renderDecision("<strong>TG is not above the ACE elevated-TG threshold (&gt);1.7 mmol/L).</strong> Continue routine lipid and cardiovascular risk management.";
+      renderDecision("<strong>TG is not above the ACE elevated-TG threshold (&gt;1.7 mmol/L).</strong> Continue routine lipid and cardiovascular risk management.");
       return;
     }
     if (tgDecision.stage === "elevated") {
-      renderDecision("<strong>Elevated TG (&gt);1.7 to 4.5 mmol/L):</strong> Address lifestyle and secondary causes (dietary sugars / excess calories, weight, glycaemic control, alcohol, hypothyroidism and medicines). Do not add a fibrate solely for cardiovascular risk reduction; ACE notes no significant additional CV benefit from fibrates in patients optimised on statins.";
-      if (priorPancreatitis) renderDecision(output.innerHTML + "<br><br><strong>Previous pancreatitis:</strong> This increases recurrence risk even at more modest TG levels. Individualise management and consider specialist advice rather than relying on the usual threshold alone.");
+      renderDecision("<strong>Elevated TG (&gt;1.7 to 4.5 mmol/L):</strong> Address lifestyle and secondary causes (dietary sugars / excess calories, weight, glycaemic control, alcohol, hypothyroidism and medicines). Do not add a fibrate solely for cardiovascular risk reduction; ACE notes no significant additional CV benefit from fibrates in patients optimised on statins.");
+      if (priorPancreatitis) output.innerHTML += "<br><br><strong>Previous pancreatitis:</strong> This increases recurrence risk even at more modest TG levels. Individualise management and consider specialist advice rather than relying on the usual threshold alone.";
       return;
     }
     output.classList?.add("tg-high-risk");
