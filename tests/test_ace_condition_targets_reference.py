@@ -30,12 +30,14 @@ class AceConditionTargetReferenceTests(unittest.TestCase):
 
     def test_source_contract_keeps_target_assignments_and_precedence_explicit(self):
         source = (ROOT / "src" / "app-controller.js").read_text()
-        asc_start = source.index('} else if (pathway === "ASCVD")')
-        dm_start = source.index('} else if (pathway === "DM")')
-        ckd_start = source.index('} else if (pathway === "CKD")')
-        asc = source[asc_start:dm_start]
+        asc_start = source.index('if (pathway === "ASCVD")')
+        fh_start = source.index('else if (pathway === "FH"')
+        dm_start = source.index('else if (pathway === "DM")')
+        ckd_start = source.index('else if (pathway === "CKD")')
+        severe_start = source.index('else if (pathway === "LDL-C >4.9")', ckd_start)
+        asc = source[asc_start:fh_start]
         dm = source[dm_start:ckd_start]
-        ckd = source[ckd_start:source.index('} else if (pathway === "LDL-C >4.9")', ckd_start)]
+        ckd = source[ckd_start:severe_start]
         resolver = (ROOT / "src" / "lipid-pathway-resolver.js").read_text()
 
         self.assertIn("acs ? 1.4 : 1.8", asc)
@@ -45,6 +47,7 @@ class AceConditionTargetReferenceTests(unittest.TestCase):
         self.assertIn('dmRiskStatus === "present" || ckdPathway', dm)
         self.assertIn("targetMmol = 2.6", ckd)
         self.assertIn("if (ascvd)", resolver)
+        self.assertIn("else if (fh)", resolver)
         self.assertIn("else if (dm)", resolver)
         self.assertIn("else if (ckd)", resolver)
 
