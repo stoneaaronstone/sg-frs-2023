@@ -27,6 +27,8 @@ jobs:
           python-version: "3.12"
       - name: Run independent Python SG-FRS reference checks
         run: python -m unittest discover -s tests -p 'test_sg_frs_reference.py' -v
+      - name: Run independent Python DLCN reference checks
+        run: python -m unittest discover -s tests -p 'test_dlcn_reference.py' -v
 
   browser-smoke:
     name: Chromium browser smoke test
