@@ -3,10 +3,11 @@ import json
 import subprocess
 import unittest
 from pathlib import Path
-
-from dlcn_reference import calculate
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools" / "validation"))
+from dlcn_reference import calculate  # noqa: E402
 
 
 class DlcnReferenceTests(unittest.TestCase):
