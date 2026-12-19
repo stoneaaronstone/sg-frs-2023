@@ -21,6 +21,8 @@ jobs:
           node-version: 24
       - name: Run regression tests
         run: node --test tests/*.test.mjs
+      - name: Run independent Python SG-FRS reference checks
+        run: python3 -m unittest discover -s tests -p 'test_sg_frs_reference.py' -v
 
   browser-smoke:
     name: Chromium browser smoke test
