@@ -101,7 +101,7 @@ test("responsive layout keeps guidance anchored, controls uniform, and reference
   assert.match(stylesheet, /section\.card > \.field-header > \.section-guide > summary,\s*\.tg-section-heading \.section-guide > summary\s*\{[^}]*justify-content:\s*flex-start/);
   assert.match(stylesheet, /\.seg-group \.seg-btn\s*\{[^}]*width:\s*100%/);
   assert.match(stylesheet, /\.part-a-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
-  assert.match(stylesheet, /\\.app-footer\\s*\\{[^}]*max-width:\\s*612px/);
+  assert.match(stylesheet, /\.app-footer\s*\{[^}]*max-width:\s*612px/);
   assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?\.part-a-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/);
 });
 
