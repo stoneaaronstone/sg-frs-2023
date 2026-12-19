@@ -75,5 +75,5 @@ def calculate(untreated_raw: object, family_raw: object, clinical_raw: object,
         "assessed": assessed,
         "complete": complete,
         "validUntreated": valid_untreated,
-        "untreated": untreated,
+        "untreated": untreated if untreated is None or math.isfinite(untreated) else None,
     }
