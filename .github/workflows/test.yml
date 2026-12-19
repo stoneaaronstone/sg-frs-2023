@@ -29,6 +29,8 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_sg_frs_reference.py' -v
       - name: Run independent Python DLCN reference checks
         run: python -m unittest discover -s tests -p 'test_dlcn_reference.py' -v
+      - name: Run independent Python ACE target reference checks
+        run: python -m unittest discover -s tests -p 'test_ace_targets_reference.py' -v
 
   browser-smoke:
     name: Chromium browser smoke test
