@@ -101,6 +101,12 @@ def dose_rule(statin, medicines):
                 "gemfibrozil: high-risk statin interaction; avoid combination "
                 "where possible and consider an alternative"
             )
+        if pair == ("simvastatin", "diltiazem"):
+            notes.append(
+                "Diltiazem dose is not captured; the tool applies a conservative "
+                "10 mg simvastatin ceiling until dose-specific product information "
+                "is checked."
+            )
         if pair in DOSE_CEILINGS:
             ceilings.append(DOSE_CEILINGS[pair])
     return {
