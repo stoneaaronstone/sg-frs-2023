@@ -1,13 +1,15 @@
 import itertools
 import json
 import subprocess
+import sys
 import unittest
 from pathlib import Path
 
-from sg_frs_reference import age_band_index, calculate
-
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools" / "validation"))
+from sg_frs_reference import age_band_index, calculate  # noqa: E402
+
 RUNNER = ROOT / "tests" / "sg_frs_differential_runner.mjs"
 
 
