@@ -59,7 +59,7 @@ def calculate_cockcroft_gault(age, sex, weight, serum_creatinine, unit):
         return None
 
     sex_factor = Fraction(85, 100) if sex == "female" else Fraction(1, 1)
-    creatinine_conversion = Fraction(10, 884) if unit == "umol" else Fraction(1, 1)
+    creatinine_conversion = Fraction(884, 10) if unit == "umol" else Fraction(1, 1)
     exact = Fraction(140 - age, 1) * weight_fraction * sex_factor
     exact /= 72 * scr_fraction
     exact *= creatinine_conversion
