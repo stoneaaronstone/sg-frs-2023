@@ -3761,7 +3761,11 @@ test("clinical recommendation and safety guidance remain visible below treatment
   assert.match(html, /id="clinicalRecommendationBottom"/);
   assert.match(inlineScript, /bottomRecommendations\.innerHTML = recommendationReady \? recommendationHtml : ""/);
   assert.match(inlineScript, /bottomRecommendations\.hidden = !recommendationReady/);
-  assert.match(html, /<details class="card" id="referenceNotes"/);
+  assert.match(html, /<details class="app-footer-disclosure" id="referenceNotes">/);
+  assert.match(html, /<footer class="app-footer"[\s\S]*?<details class="app-footer-disclosure" id="referenceNotes">[\s\S]*?<\/footer>/,
+    "references and limitations live in the project footer");
+  assert.doesNotMatch(html, /Feedback is public\. Use synthetic examples only/,
+    "the duplicate public-feedback notice is removed from the footer");
   assert.match(html, /References, disclaimers &amp; limitations/);
   assert.doesNotMatch(html, /rx-inline-disclaimer/);
   assert.doesNotMatch(inlineScript, /guidanceContent\.innerHTML = recommendationReady/);
