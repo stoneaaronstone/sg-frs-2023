@@ -75,8 +75,8 @@ class ProposedStatinDoseReferenceTests(unittest.TestCase):
             "baseDoseOptions": STATINS["rosuvastatin"],
         }
         self.assertEqual(resolve_options({**common, "interactionRule": {"blocked": True}}), [])
-        self.assertEqual(resolve_options({**common, "interactionRule": {"maxDoseMg": 10}}), ["10 mg"])
-        self.assertEqual(resolve_options({**common, "interactionRule": {"maxDoseMg": 20}}), ["10 mg", "20 mg"])
+        self.assertEqual(resolve_options({**common, "interactionRule": {"maxDoseMg": 10}}), ["5 mg", "10 mg"])
+        self.assertEqual(resolve_options({**common, "interactionRule": {"maxDoseMg": 20}}), ["5 mg", "10 mg", "20 mg"])
 
     def test_differential_against_production_javascript(self):
         cases = [
