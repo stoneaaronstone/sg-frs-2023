@@ -15,7 +15,7 @@
  * - Other navigations and non-allowlisted GET requests remain network-only.
  */
 
-// Previous cache namespace retired by this update: sg-frs-2023-v136.
+// Previous cache namespace retired by this update: sg-frs-2023-v137.
 const CACHE_NAME = "sg-frs-2023-v138";
 const APP_ROOT = new URL("./", self.registration.scope).toString();
 const APP_INDEX = new URL("./index.html", self.registration.scope).toString();
