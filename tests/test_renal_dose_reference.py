@@ -98,8 +98,10 @@ const result = cases.map(c => {
   });
   return {
     cg: calculated && { crcl: calculated.crcl, band: calculated.band },
-    pitaBand: pita.getPitavastatinCrclBand(c.pita),
-    pitaDoses: pita.pitavastatinDoseOptionsForCrCl(c.pita, null, c.dialysis),
+    pitaBand: pita.getPitavastatinCrclBand(c.pita === null ? null : Number(c.pita)),
+    pitaDoses: pita.pitavastatinDoseOptionsForCrCl(
+      c.pita === null ? null : Number(c.pita), null, c.dialysis
+    ),
     rosuvastatin: selector.selectStatinRenalDoseOptions({
       drug: 'rosuvastatin', baseDoseOptions: c.base,
       crclValid: c.crclValid, crclBand: c.band
@@ -157,8 +159,9 @@ process.stdout.write(JSON.stringify(result));
 
         self.assertIn("input.age < 18 || input.age > 120", cg_source)
         self.assertIn("weightValue < 20 || weightValue > 250", cg_source)
-        self.assertIn("compareFractionToInteger(exactCrcl, 30) < 0", cg_source)
-        self.assertIn("compareFractionToInteger(exactCrcl, 60) < 0", cg_source)
+        self.assertIn("function crclBandFromFraction(fraction)", cg_source)
+        self.assertIn("compareFractionToInteger(fraction, 30) < 0", cg_source)
+        self.assertIn("compareFractionToInteger(fraction, 60) < 0", cg_source)
         self.assertIn('renalBand === "lt30"', rosuvastatin)
         self.assertIn('renalBand === "30to59"', rosuvastatin)
         self.assertIn("Doses &gt;20 mg daily must not be used", rosuvastatin)
