@@ -3764,8 +3764,13 @@ test("clinical recommendation and safety guidance remain visible below treatment
   assert.match(html, /<details class="app-footer-disclosure" id="referenceNotes">/);
   assert.match(html, /<footer class="app-footer"[\s\S]*?<details class="app-footer-disclosure" id="referenceNotes">[\s\S]*?<\/footer>/,
     "references and limitations live in the project footer");
-  assert.doesNotMatch(html, /Feedback is public\. Use synthetic examples only/,
+  const footerStart = html.indexOf('<footer class="app-footer"');
+  const footerEnd = html.indexOf('</footer>', footerStart);
+  const footerMarkup = html.slice(footerStart, footerEnd + '</footer>'.length);
+  assert.doesNotMatch(footerMarkup, /Feedback is public/,
     "the duplicate public-feedback notice is removed from the footer");
+  assert.match(html, /id="feedbackPrivacyWarning"[^>]*><strong>Feedback is public\\./,
+    "the public-feedback warning remains in the feedback dialog");
   assert.match(html, /References, disclaimers &amp; limitations/);
   assert.doesNotMatch(html, /rx-inline-disclaimer/);
   assert.doesNotMatch(inlineScript, /guidanceContent\.innerHTML = recommendationReady/);
