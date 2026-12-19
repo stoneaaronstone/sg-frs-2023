@@ -1665,7 +1665,7 @@ test("DM risk-factor assessment distinguishes not-assessed, present and none whi
   assert.ok(inlineScript.includes('dmRiskPreviousFhDmValue = ""'));
   assert.equal(sw.split("./src/dm-risk-factor-state.js").length - 1, 3,
     "DM transition module must be in app-shell precache, cache-first allowlist and required assets");
-  assert.match(sw, /sg-frs-2023-v136/);
+  assert.match(sw, /sg-frs-2023-v137/);
 });
 
 test("dialysis status is treated as CKD for pathway routing and FH/DM risk assessment", () => {
@@ -3769,7 +3769,7 @@ test("clinical recommendation and safety guidance remain visible below treatment
   const footerMarkup = html.slice(footerStart, footerEnd + '</footer>'.length);
   assert.doesNotMatch(footerMarkup, /Feedback is public/,
     "the duplicate public-feedback notice is removed from the footer");
-  assert.match(html, /id="feedbackPrivacyWarning"[^>]*><strong>Feedback is public\\./,
+  assert.match(html, /id="feedbackPrivacyWarning"[^>]*><strong>Feedback is public\./,
     "the public-feedback warning remains in the feedback dialog");
   assert.match(html, /References, disclaimers &amp; limitations/);
   assert.doesNotMatch(html, /rx-inline-disclaimer/);
