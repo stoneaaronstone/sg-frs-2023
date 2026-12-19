@@ -85,13 +85,13 @@ async function exercisePage(path, isPreview) {
       // Feedback dialog: GitHub is first/recommended; no-login form remains collapsed until requested.
       await page.locator("#openFeedbackModalBtn").click();
       await page.locator("#feedbackModal[open]").waitFor({ state: "visible" });
-      assert.match(await page.locator("#feedbackPrivacyWarning").innerText(), /Feedback is public[\\s\\S]*synthetic examples only/i,
+      assert.match(await page.locator("#feedbackPrivacyWarning").innerText(), /Feedback is public.*synthetic examples only/is,
         "the feedback dialog must retain the public-submission and synthetic-example warning");
-    assert.equal(await page.locator(".feedback-option").count(), 2);
-    assert.equal(await page.locator(".feedback-option").first().locator("h3").textContent(), "Option 1 — Submit with GitHub account");
-    assert.equal(await page.locator(".feedback-option-recommended .pt-pill").textContent(), "Recommended");
-    assert.equal(await page.locator("#feedbackFormWrap").isHidden(), true);
-    assert.equal(await page.locator("#feedbackToggleDirectBtn").getAttribute("aria-expanded"), "false");
+      assert.equal(await page.locator(".feedback-option").count(), 2);
+      assert.equal(await page.locator(".feedback-option").first().locator("h3").textContent(), "Option 1 — Submit with GitHub account");
+      assert.equal(await page.locator(".feedback-option-recommended .pt-pill").textContent(), "Recommended");
+      assert.equal(await page.locator("#feedbackFormWrap").isHidden(), true);
+      assert.equal(await page.locator("#feedbackToggleDirectBtn").getAttribute("aria-expanded"), "false");
     await page.locator("#feedbackToggleDirectBtn").click();
     assert.equal(await page.locator("#feedbackFormWrap").isHidden(), false);
     assert.equal(await page.locator("#feedbackToggleDirectBtn").getAttribute("aria-expanded"), "true");
