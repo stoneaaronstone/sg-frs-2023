@@ -33,6 +33,8 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_ace_targets_reference.py' -v
       - name: Run independent Python ACE condition-target reference checks
         run: python -m unittest discover -s tests -p 'test_ace_condition_targets_reference.py' -v
+      - name: Run independent Python renal-dose reference checks
+        run: python -m unittest discover -s tests -p 'test_renal_dose_reference.py' -v
 
   browser-smoke:
     name: Chromium browser smoke test
