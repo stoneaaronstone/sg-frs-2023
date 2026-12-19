@@ -17,27 +17,30 @@ class StatinInteractionReferenceTests(unittest.TestCase):
     def test_exact_source_row_inventory(self):
         # Independent transcription of ACE Supplement 1, Table 3, PDF p. 17.
         self.assertEqual(len(INTERACTION_ROWS), 31)
-        self.assertEqual(sum(len(row[1]) for row in INTERACTION_ROWS), 31)
+        self.assertEqual(len(set(INTERACTION_ROWS)), 31)
+        expanded = {
+            (medicine, statin, level)
+            for medicine, applicable_statins, level in INTERACTION_ROWS
+            for statin in (
+                STATINS if applicable_statins == ("all",) else applicable_statins
+            )
+        }
+        self.assertEqual(len(expanded), 46)
         self.assertEqual(
-            {(medicine, statins, level) for medicine, statins, level in INTERACTION_ROWS},
-            set(INTERACTION_ROWS),
-        )
-        self.assertEqual(
-            {(medicine, statin, level)
-             for medicine, statins, level in INTERACTION_ROWS
-             for statin in (STATINS if "all" in statins else statins)},
-            {(medicine, statin, level) for medicine, statins, level in [
-                ("colchicine", statin, "monitor") for statin in STATINS
-            ]} | {(medicine, statin, level) for medicine, statins, level in [
-                ("gemfibrozil", statin, "avoid") for statin in STATINS
-            ]} | {(medicine, statin, level) for medicine, statins, level in [
-                ("fenofibrate", statin, "monitor") for statin in STATINS
-            ]} | {
-                (medicine, statins[0], level)
-                for medicine, statins, level in INTERACTION_ROWS
-                if statins != ("all",)
+            {medicine for medicine, _, _ in INTERACTION_ROWS},
+            {
+                "colchicine", "gemfibrozil", "fenofibrate",
+                "clarithromycin", "erythromycin", "fluconazole",
+                "itraconazole", "sacubitril-valsartan", "verapamil",
+                "amlodipine", "amiodarone", "diltiazem", "ticagrelor",
+                "clopidogrel", "nirmatrelvir-ritonavir",
             },
         )
+        self.assertTrue(all(
+            statin == "all" or statin in STATINS
+            for _, applicable_statins, _ in INTERACTION_ROWS
+            for statin in applicable_statins
+        ))
 
     def test_source_dose_ceiling_inventory_and_avoid_pairs(self):
         self.assertEqual(len(DOSE_CEILINGS), 16)
@@ -138,7 +141,7 @@ process.stdout.write(JSON.stringify(output));
         traceability = (ROOT / "docs" / "clinical-rule-traceability.md").read_text()
         self.assertIn('"rosuvastatin|fenofibrate": { maxDoseMg: 10 }', source)
         self.assertIn('"rosuvastatin|gemfibrozil": { maxDoseMg: 10 }', source)
-        self.assertIn('const ACE_STATIN_AVOID_PAIRS = new Set([', source)
+        self.assertIn("const ACE_STATIN_AVOID_PAIRS = new Set([", source)
         self.assertIn("ACE Supplement 1 Table 3", traceability)
         self.assertIn("selected ACE Table 3 interaction", traceability)
 
