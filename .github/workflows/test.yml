@@ -37,6 +37,8 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_renal_dose_reference.py' -v
       - name: Run independent Python statin intensity reference checks
         run: python -m unittest discover -s tests -p 'test_statin_intensity_reference.py' -v
+      - name: Run independent Python statin interaction reference checks
+        run: python -m unittest discover -s tests -p 'test_statin_interaction_reference.py' -v
 
   browser-smoke:
     name: Chromium browser smoke test
