@@ -21,6 +21,12 @@ jobs:
           node-version: 24
       - name: Run regression tests
         run: node --test tests/*.test.mjs
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Run independent Python SG-FRS reference checks
+        run: python -m unittest discover -s tests -p 'test_sg_frs_reference.py' -v
 
   browser-smoke:
     name: Chromium browser smoke test
