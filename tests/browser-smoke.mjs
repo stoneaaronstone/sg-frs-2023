@@ -70,12 +70,23 @@ async function exercisePage(path, isPreview) {
         assert.equal(await link.getAttribute("target"), "_blank", "external footer links should open separately");
         assert.equal(await link.getAttribute("rel"), "noopener noreferrer", "external footer links should be isolated from the app window");
       }
-      assert.match(await page.locator(".app-footer").innerText(), /synthetic examples only/i,
-        "footer should remind users to submit synthetic examples only");
+      assert.doesNotMatch(await page.locator(".app-footer").innerText(), /Feedback is public|synthetic examples only/i,
+        "the project-link footer should not repeat the feedback privacy warning");
+
+      const referenceDisclosure = page.locator("#referenceNotes");
+      assert.equal(await referenceDisclosure.locator("summary").innerText(), "References, disclaimers & limitations");
+      assert.equal(await referenceDisclosure.locator(".app-footer-disclosure-content").isVisible(), false,
+        "clinical references and limitations should start collapsed");
+      await referenceDisclosure.locator("summary").click();
+      assert.equal(await referenceDisclosure.locator(".app-footer-disclosure-content").isVisible(), true,
+        "clinical references and limitations should expand on request");
+      await referenceDisclosure.locator("summary").click();
 
       // Feedback dialog: GitHub is first/recommended; no-login form remains collapsed until requested.
-    await page.locator("#openFeedbackModalBtn").click();
-    await page.locator("#feedbackModal[open]").waitFor({ state: "visible" });
+      await page.locator("#openFeedbackModalBtn").click();
+      await page.locator("#feedbackModal[open]").waitFor({ state: "visible" });
+      assert.match(await page.locator("#feedbackPrivacyWarning").innerText(), /Feedback is public[\\s\\S]*synthetic examples only/i,
+        "the feedback dialog must retain the public-submission and synthetic-example warning");
     assert.equal(await page.locator(".feedback-option").count(), 2);
     assert.equal(await page.locator(".feedback-option").first().locator("h3").textContent(), "Option 1 — Submit with GitHub account");
     assert.equal(await page.locator(".feedback-option-recommended .pt-pill").textContent(), "Recommended");
