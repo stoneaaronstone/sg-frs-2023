@@ -190,7 +190,10 @@ test("long checkbox labels and compact TG controls reflow at narrow widths", () 
   assert.match(stylesheet, /\\.chk-item > span \\{ flex:\\s*1 1 0; min-width:\\s*0; overflow-wrap:\\s*anywhere; \\}/);
   assert.match(html, /id="exclFh" \\/><span>Clinician-confirmed familial hypercholesterolaemia \\(FH\\)<\\/span>/);
   assert.match(html, /id="tgOnStatin" \\/><span>Patient is currently taking a statin<\\/span>/);
-  assert.match(stylesheet, /@media \\(max-width: 480px\\)[\\s\\S]*?\.tg-statin-item \\{ grid-template-columns: minmax\\(0, 1fr\\); row-gap: 6px; \\}/);
+  const narrowReflow = stylesheet.match(/@media \\(max-width: 480px\\) \\{[\\s\\S]*?\\n\\}/)?.[0] ?? "";
+  assert.ok(narrowReflow, "480px responsive rules should exist");
+  assert.doesNotMatch(narrowReflow, /\\.tg-statin-item/, "TG controls must remain side by side at ordinary phone widths");
+  assert.match(stylesheet, /@media \\(max-width: 360px\\)[\\s\\S]*?\\.tg-statin-item \\{ grid-template-columns: minmax\\(0, 1fr\\); row-gap: 6px; \\}/);
   assert.match(stylesheet, /header \\.header-brand-row h1 \\{[^}]*white-space: normal; overflow-wrap: anywhere;/);
   assert.match(stylesheet, /\.pt-pill, \.badge, \.rx-target \\{[^}]*overflow-wrap: anywhere;/);
 });
