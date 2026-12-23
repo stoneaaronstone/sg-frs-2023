@@ -219,8 +219,14 @@ try {
   await page.keyboard.press("Tab");
   const forcedFocus = await page.locator(":focus").evaluate((element) => {
     const style = getComputedStyle(element);
+    const systemColourProbe = document.createElement("span");
+    systemColourProbe.style.outlineColor = "Highlight";
+    document.body.appendChild(systemColourProbe);
+    const expectedHighlight = getComputedStyle(systemColourProbe).outlineColor;
+    systemColourProbe.remove();
     return {
       tag: element.tagName.toLowerCase(),
+      expectedHighlight,
       className: typeof element.className === "string" ? element.className : "",
       outlineStyle: style.outlineStyle,
       outlineWidth: style.outlineWidth,
@@ -231,7 +237,8 @@ try {
   assert.equal(forcedFocus.tag, "a", "the first keyboard stop must remain the skip link in forced-colours mode");
   assert.equal(forcedFocus.outlineStyle, "solid", "keyboard focus must retain a visible outline in forced-colours mode");
   assert.equal(forcedFocus.outlineWidth, "2px", "forced-colours focus outline must remain at least 2px");
-  assert.equal(forcedFocus.outlineColor, "rgb(0, 120, 215)", "focus outline must use the platform Highlight colour");
+  assert.equal(forcedFocus.outlineColor, forcedFocus.expectedHighlight, "focus outline must resolve to the browser's platform Highlight system colour");
+  assert.notEqual(forcedFocus.outlineColor, "rgba(0, 0, 0, 0)", "forced-colours focus outline must not be transparent");
   await scan(page, "forced-colours initial application");
   await page.emulateMedia({ forcedColors: "none" });
 
