@@ -159,3 +159,13 @@ test("header risk summary is not a live region while the LDL-C target remains in
   assert.doesNotMatch(header, /<div class="summary-card"[^>]*aria-live=/);
   assert.match(header, /<div class="summary-target" aria-live="polite">/);
 });
+
+
+test("mobile header reduces vertical gaps without shrinking primary action touch targets", () => {
+  assert.match(stylesheet, /header > \.header-top \{[^}]*gap:\s*6px/);
+  assert.match(stylesheet, /header > \.summary-card \{[^}]*gap:\s*6px/);
+  assert.match(stylesheet, /header \.summary-side \{[^}]*gap:\s*4px/);
+  assert.match(stylesheet, /header #tierBadge \{[^}]*margin:\s*3px 0 0 auto/);
+  assert.match(stylesheet, /header \{[^}]*gap:\s*6px; padding:\s*8px 12px 7px/);
+  assert.match(stylesheet, /header \.header-actions \.btn-sm \{[^}]*min-height:\s*32px/);
+});
