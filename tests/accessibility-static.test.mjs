@@ -187,16 +187,19 @@ test("summary copy failure opens and selects the exact current summary for manua
 
 
 test("long checkbox labels and compact TG controls reflow at narrow widths", () => {
-  assert.match(stylesheet, /\\.chk-item > span \\{ flex:\\s*1 1 0; min-width:\\s*0; overflow-wrap:\\s*anywhere; \\}/);
-  assert.match(html, /id="exclFh" \\/><span>Clinician-confirmed familial hypercholesterolaemia \\(FH\\)<\\/span>/);
-  assert.match(html, /id="tgOnStatin" \\/><span>Patient is currently taking a statin<\\/span>/);
-  const narrowReflow = stylesheet.match(/@media \\(max-width: 480px\\) \\{[\\s\\S]*?\\n\\}/)?.[0] ?? "";
+  assert.match(stylesheet, /\.chk-item > span \{ flex:\s*1 1 0; min-width:\s*0; overflow-wrap:\s*anywhere; \}/);
+  assert.match(html, /id="exclFh" \/><span>Clinician-confirmed familial hypercholesterolaemia \(FH\)<\/span>/);
+  assert.match(html, /id="tgOnStatin" \/><span>Patient is currently taking a statin<\/span>/);
+  const narrowReflow = stylesheet.match(/@media \(max-width: 480px\) \{[\s\S]*?\n\}/)?.[0] ?? "";
   assert.ok(narrowReflow, "480px responsive rules should exist");
-  assert.doesNotMatch(narrowReflow, /\\.tg-statin-item/, "TG controls must remain side by side at ordinary phone widths");
-  assert.match(stylesheet, /@media \\(max-width: 360px\\)[\\s\\S]*?\\.tg-statin-item \\{ grid-template-columns: minmax\\(0, 1fr\\); row-gap: 6px; \\}/);
-  assert.match(stylesheet, /header \\.header-brand-row h1 \\{[^}]*white-space: normal; overflow-wrap: anywhere;/);
-  assert.match(stylesheet, /\.pt-pill, \.badge, \.rx-target \\{[^}]*overflow-wrap: anywhere;/);
-});
+  assert.doesNotMatch(narrowReflow, /\.tg-statin-item/, "TG controls must remain side by side at ordinary phone widths");
+  assert.match(stylesheet, /@media \(max-width: 280px\)[\s\S]*?\.tg-statin-item \{ grid-template-columns: minmax\(0, 1fr\); row-gap: 6px; \}/);
+  assert.match(narrowReflow, /\.tg-heading-topline > \.pt-pill \{[^}]*white-space: normal; overflow-wrap: anywhere;/);
+  assert.match(narrowReflow, /section\.card > \.field-header > \.section-guide > summary,[\s\S]*?overflow-wrap: anywhere;/);
+  assert.match(narrowReflow, /header \.status-chip,[\s\S]*?overflow-wrap: anywhere;/);
+  assert.match(stylesheet, /header \.header-brand-row h1 \{[^}]*white-space: normal; overflow-wrap: anywhere;/);
+  assert.match(narrowReflow, /\.pt-pill, \.badge, \.rx-target, header \.status-chip/);
+});;
 
 test("mobile header reduces vertical gaps without shrinking primary action touch targets", () => {
   assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?header > \.header-top \{[^}]*row-gap:\s*4px/);
