@@ -194,7 +194,7 @@ test("long checkbox labels and compact TG controls reflow at narrow widths", () 
   assert.ok(narrowReflow, "480px responsive rules should exist");
   assert.doesNotMatch(narrowReflow, /\.tg-statin-item/, "TG controls must remain side by side at ordinary phone widths");
   assert.match(stylesheet, /@media \(max-width: 280px\)[\s\S]*?\.tg-statin-item \{ grid-template-columns: minmax\(0, 1fr\); row-gap: 6px; \}/);
-  assert.match(narrowReflow, /\.tg-heading-topline > \.pt-pill \{[^}]*white-space: normal; overflow-wrap: anywhere;/);
+  assert.match(narrowReflow, /\.tg-heading-topline > \.pt-pill \{[^}]*white-space:\s*normal;[^}]*overflow-wrap:\s*anywhere;/s);
   assert.match(narrowReflow, /section\.card > \.field-header > \.section-guide > summary,[\s\S]*?overflow-wrap: anywhere;/);
   assert.match(narrowReflow, /header \.status-chip,[\s\S]*?overflow-wrap: anywhere;/);
   assert.match(stylesheet, /header \.header-brand-row h1 \{[^}]*white-space: normal; overflow-wrap: anywhere;/);
