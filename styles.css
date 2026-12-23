@@ -138,12 +138,12 @@ select, input[type="number"] { width: 100%; padding: 0 12px; font-weight: 600; }
 .tg-review-grid > .tg-secondary-details { display: flex; flex-direction: column; }
 .tg-review-grid > .tg-secondary-details > summary { flex: 1; }
 .tg-review-grid > .tg-secondary-details[open] { grid-column: 1 / -1; }
-.tg-statin-item { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: 8px; min-width: 0; min-height: 46px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface-2); transition: border-color 0.15s ease, background-color 0.15s ease; }
+.tg-statin-item { position: relative; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; min-width: 0; min-height: 46px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface-2); transition: border-color 0.15s ease, background-color 0.15s ease; }
 .tg-statin-item.is-checked { border-color: var(--accent); background: var(--accent-soft); }
-#triglycerideCard .tg-statin-item > .chk-item { display: flex; grid-column: 1; grid-row: 1; width: 100%; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; gap: 8px; }
-#triglycerideCard .tg-statin-item > .chk-item > span { min-width: 0; }
+#triglycerideCard .tg-statin-item > .chk-item { display: flex; flex: 1 1 12rem; width: auto; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; gap: 8px; }
+#triglycerideCard .tg-statin-item > .chk-item > span { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
 #triglycerideCard .tg-statin-item > .chk-item:hover, #triglycerideCard .tg-statin-item > .chk-item.is-checked { border: 0; background: transparent; }
-.tg-statin-guide { position: static; grid-column: 2; grid-row: 1; justify-self: end; align-self: start; min-width: 0; }
+.tg-statin-guide { position: static; flex: 0 0 auto; margin-left: auto; min-width: 0; }
 .tg-statin-guide > summary { display: inline-flex; align-items: center; min-height: 22px; padding: 3px 8px; border: 1px solid rgba(120,155,146,.28); border-radius: 7px; background: rgba(110,150,140,.07); color: var(--text); font-size: .68rem; font-weight: 600; line-height: 1.1; list-style: none; cursor: pointer; white-space: nowrap; }
 .tg-statin-guide > summary::-webkit-details-marker { display: none; }
 .tg-statin-guide[open] { z-index: 20; }
@@ -600,12 +600,6 @@ main .seg-btn { height: 100%; }
   }
 }
 
-/* Stack TG statin controls only below the smallest supported phone width. */
-@media (max-width: 280px) {
-  .tg-statin-item { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
-  .tg-statin-guide { grid-column: 1; grid-row: 2; justify-self: start; max-width: 100%; }
-  .tg-statin-guide > summary { white-space: normal; overflow-wrap: anywhere; }
-}
 @media (max-width: 767px) {
   header { gap: 6px; padding: 8px 12px 7px; }
   .tg-review-grid { grid-template-columns: minmax(0, 1fr); }
