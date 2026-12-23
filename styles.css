@@ -580,11 +580,35 @@ main .seg-btn { height: 100%; }
   header #tierBadge { align-self: flex-start; margin-left: 0; text-align: left; }
   header .risk-value, header .risk-label, header .risk-meta,
   header .summary-target-value, header .summary-pathway { max-width: 100%; overflow-wrap: anywhere; }
-  .pt-pill, .badge, .rx-target { white-space: normal; max-width: 100%; overflow-wrap: anywhere; min-width: 0; }
+  .pt-pill, .badge, .rx-target, header .status-chip, .workflow-checklist-status {
+    white-space: normal;
+    max-width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  section.card > .field-header > .section-guide > summary,
+  .tg-section-heading .section-guide > summary,
+  .tg-statin-guide > summary {
+    white-space: normal;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .tg-heading-topline > .pt-pill {
+    flex: 0 1 auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 /* Stack the TG statin controls only when the CSS viewport is genuinely narrow. */
 @media (max-width: 360px) {
+  .tg-statin-item { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+  .tg-statin-guide { grid-column: 1; grid-row: 2; justify-self: start; max-width: 100%; }
+  .tg-statin-guide > summary { white-space: normal; overflow-wrap: anywhere; }
+}
+
+/* Stack TG statin controls only below the smallest supported phone width. */
+@media (max-width: 280px) {
   .tg-statin-item { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
   .tg-statin-guide { grid-column: 1; grid-row: 2; justify-self: start; max-width: 100%; }
   .tg-statin-guide > summary { white-space: normal; overflow-wrap: anywhere; }
