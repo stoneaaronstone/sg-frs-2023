@@ -7,6 +7,7 @@ import path from "node:path";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const html = readFileSync(path.join(root, "index.html"), "utf8");
 const stylesheet = readFileSync(path.join(root, "styles.css"), "utf8");
+const filesAppController = readFileSync(path.join(root, "src", "app-controller.js"), "utf8");
 
 test("shared layout and dark-theme surface selector lists remain valid", () => {
   assert.match(stylesheet, /main > \*, main > section, main > \.part-a-grid, main > \.install-card\s*\{/);
@@ -158,4 +159,17 @@ test("header risk summary is not a live region while the LDL-C target remains in
   assert.match(header, /<div class="summary-card">/);
   assert.doesNotMatch(header, /<div class="summary-card"[^>]*aria-live=/);
   assert.match(header, /<div class="summary-target" aria-live="polite">/);
+});
+
+
+test("summary clipboard denial exposes a selectable manual-copy fallback", () => {
+  assert.match(html, /id="summaryFallbackModal"[^>]*aria-labelledby="summaryFallbackTitle"/);
+  assert.match(html, /id="summaryFallbackText" class="summary-fallback-text" readonly/);
+  assert.match(html, /Press and hold the text below, choose Select all, then Copy\./);
+});
+
+test("app-link clipboard denial exposes the already-visible URL as a manual-copy fallback", () => {
+  assert.match(html, /id="shareAppUrl" tabindex="0"/);
+  assert.match(html, /id="shareClipboardFallback" role="status" aria-live="polite" hidden/);
+  assert.match(filesAppController, /clipboardFallback\) clipboardFallback\.hidden = false/);
 });
