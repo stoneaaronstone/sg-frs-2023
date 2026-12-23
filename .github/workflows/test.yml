@@ -43,6 +43,8 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_proposed_statin_dose_reference.py' -v
       - name: Run independent Python current-dose options reference checks
         run: python -m unittest discover -s tests -p 'test_current_statin_dose_options_reference.py' -v
+      - name: Run SG-FRS applicability implementation reference checks
+        run: python -m unittest discover -s tests -p 'test_sg_frs_applicability_reference.py' -v
 
   browser-smoke:
     name: Chromium browser smoke test
