@@ -9,8 +9,8 @@ const html = readFileSync(path.join(root, "index.html"), "utf8");
 const stylesheet = readFileSync(path.join(root, "styles.css"), "utf8");
 
 test("shared layout and dark-theme surface selector lists remain valid", () => {
-  assert.match(stylesheet, /main > \\*, main > section, main > \.part-a-grid, main > \.install-card\\s*\\{/);
-  assert.match(stylesheet, /html\\[data-theme="dark"\\] \.card, html\\[data-theme="dark"\\] \.intro-note\\s*\\{/);
+  assert.match(stylesheet, /main > \*, main > section, main > \.part-a-grid, main > \.install-card\s*\{/);
+  assert.match(stylesheet, /html\[data-theme="dark"\] \.card, html\[data-theme="dark"\] \.intro-note\s*\{/);
 });
 
 test("main workflow provides skip navigation and a focusable main landmark", () => {
