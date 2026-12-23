@@ -213,6 +213,28 @@ try {
 
   await scan(page, "initial application");
 
+  // Windows High Contrast / forced-colours emulation: retain visible keyboard
+  // focus using the platform Highlight system colour.
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.keyboard.press("Tab");
+  const forcedFocus = await page.locator(":focus").evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      tag: element.tagName.toLowerCase(),
+      className: typeof element.className === "string" ? element.className : "",
+      outlineStyle: style.outlineStyle,
+      outlineWidth: style.outlineWidth,
+      outlineColor: style.outlineColor,
+      outlineOffset: style.outlineOffset
+    };
+  });
+  assert.equal(forcedFocus.tag, "a", "the first keyboard stop must remain the skip link in forced-colours mode");
+  assert.equal(forcedFocus.outlineStyle, "solid", "keyboard focus must retain a visible outline in forced-colours mode");
+  assert.equal(forcedFocus.outlineWidth, "2px", "forced-colours focus outline must remain at least 2px");
+  assert.equal(forcedFocus.outlineColor, "rgb(0, 120, 215)", "focus outline must use the platform Highlight colour");
+  await scan(page, "forced-colours initial application");
+  await page.emulateMedia({ forcedColors: "none" });
+
   const installCard = page.locator("#installCard");
   await installCard.evaluate((card) => {
     card.classList.add("show");
