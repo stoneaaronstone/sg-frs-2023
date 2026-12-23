@@ -199,7 +199,7 @@ test("long checkbox labels and compact TG controls reflow at narrow widths", () 
   assert.match(narrowReflow, /header \.status-chip,[\s\S]*?overflow-wrap: anywhere;/);
   assert.match(stylesheet, /header \.header-brand-row h1 \{[^}]*white-space: normal; overflow-wrap: anywhere;/);
   assert.match(narrowReflow, /\.pt-pill, \.badge, \.rx-target, header \.status-chip/);
-});;
+});
 
 test("mobile header reduces vertical gaps without shrinking primary action touch targets", () => {
   assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?header > \.header-top \{[^}]*row-gap:\s*4px/);
