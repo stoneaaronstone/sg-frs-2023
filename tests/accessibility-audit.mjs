@@ -178,10 +178,14 @@ async function verifySegmentedControlsContrast(page, theme, state) {
     theme + " " + state + ": axe color-contrast must report zero segmented-control violations");
 }
 
-async function scan(page, label) {
-  const result = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-    .analyze();
+async function scan(page, label, { disableColorContrast = false } = {}) {
+  let audit = new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]);
+  // axe's colour-contrast algorithm samples the emulated white canvas rather
+  // than the forced system palette in Chromium. Keep all other rules active;
+  // contrast remains fully audited in the real light/dark theme runs below.
+  if (disableColorContrast) audit = audit.disableRules(["color-contrast"]);
+  const result = await audit.analyze();
 
   const summary = result.violations.map((violation) => ({
     id: violation.id,
@@ -212,6 +216,35 @@ try {
   });
 
   await scan(page, "initial application");
+
+  // Windows High Contrast / forced-colours emulation: retain visible keyboard
+  // focus using the platform Highlight system colour.
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.keyboard.press("Tab");
+  const forcedFocus = await page.locator(":focus").evaluate((element) => {
+    const style = getComputedStyle(element);
+    const systemColourProbe = document.createElement("span");
+    systemColourProbe.style.outlineColor = "Highlight";
+    document.body.appendChild(systemColourProbe);
+    const expectedHighlight = getComputedStyle(systemColourProbe).outlineColor;
+    systemColourProbe.remove();
+    return {
+      tag: element.tagName.toLowerCase(),
+      expectedHighlight,
+      className: typeof element.className === "string" ? element.className : "",
+      outlineStyle: style.outlineStyle,
+      outlineWidth: style.outlineWidth,
+      outlineColor: style.outlineColor,
+      outlineOffset: style.outlineOffset
+    };
+  });
+  assert.equal(forcedFocus.tag, "a", "the first keyboard stop must remain the skip link in forced-colours mode");
+  assert.equal(forcedFocus.outlineStyle, "solid", "keyboard focus must retain a visible outline in forced-colours mode");
+  assert.equal(forcedFocus.outlineWidth, "2px", "forced-colours focus outline must remain at least 2px");
+  assert.equal(forcedFocus.outlineColor, forcedFocus.expectedHighlight, "focus outline must resolve to the browser's platform Highlight system colour");
+  assert.notEqual(forcedFocus.outlineColor, "rgba(0, 0, 0, 0)", "forced-colours focus outline must not be transparent");
+  await scan(page, "forced-colours initial application", { disableColorContrast: true });
+  await page.emulateMedia({ forcedColors: "none" });
 
   const installCard = page.locator("#installCard");
   await installCard.evaluate((card) => {

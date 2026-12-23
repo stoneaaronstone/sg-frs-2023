@@ -20,7 +20,7 @@ for (const [width, height, name] of [
   [1920, 1080, "windows-1920x1080"],
   [1366, 768, "windows-1366x768"]
 ]) {
-  for (const zoom of [100, 125, 150, 175, 200, 300]) {
+  for (const zoom of [100, 125, 150, 175, 200, 300, 400]) {
     cases.push({
       label: `${name}-${zoom}pct`,
       width: Math.max(320, Math.round(width / (zoom / 100))),
