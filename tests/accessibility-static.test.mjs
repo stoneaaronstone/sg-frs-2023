@@ -186,6 +186,24 @@ test("summary copy failure opens and selects the exact current summary for manua
 });
 
 
+test("long checkbox labels and compact TG controls reflow at narrow widths", () => {
+  assert.match(stylesheet, /\.chk-item > span \{ flex:\s*1 1 0; min-width:\s*0; overflow-wrap:\s*anywhere; \}/);
+  assert.match(html, /id="exclFh" \/><span>Clinician-confirmed familial hypercholesterolaemia \(FH\)<\/span>/);
+  assert.match(html, /id="tgOnStatin" \/><span>Patient is currently taking a statin<\/span>/);
+  const narrowReflow = [...stylesheet.matchAll(/@media \(max-width: 480px\) \{[\s\S]*?\n\}/g)].map((match) => match[0]).find((block) => block.includes(".tg-heading-topline > .pt-pill")) ?? "";
+  assert.ok(narrowReflow, "480px responsive rules should exist");
+  assert.doesNotMatch(narrowReflow, /\.tg-statin-item/, "TG controls must remain side by side at ordinary phone widths");
+  assert.match(stylesheet, /\.tg-statin-item \{[^}]*display: flex; flex-wrap: wrap;/);
+  assert.match(stylesheet, /#triglycerideCard \.tg-statin-item > \.chk-item \{[^}]*flex: 1 1 12rem;[^}]*min-width: 0;/);
+  assert.match(stylesheet, /\.tg-statin-guide \{[^}]*flex: 0 0 auto; margin-left: auto;/);
+  assert.doesNotMatch(stylesheet, /@media \(max-width: \d+px\)[\s\S]{0,400}\.tg-statin-item/, "TG layout must wrap intrinsically without viewport-specific stacking rules");
+  assert.match(narrowReflow, /\.tg-heading-topline > \.pt-pill \{[^}]*white-space:\s*normal;[^}]*overflow-wrap:\s*anywhere;/s);
+  assert.match(narrowReflow, /section\.card > \.field-header > \.section-guide > summary,[\s\S]*?overflow-wrap: anywhere;/);
+  assert.match(narrowReflow, /header \.status-chip,[\s\S]*?overflow-wrap: anywhere;/);
+  assert.match(stylesheet, /header \.header-brand-row h1 \{[^}]*white-space: normal; overflow-wrap: anywhere;/);
+  assert.match(narrowReflow, /\.pt-pill, \.badge, \.rx-target, header \.status-chip/);
+});
+
 test("mobile header reduces vertical gaps without shrinking primary action touch targets", () => {
   assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?header > \.header-top \{[^}]*row-gap:\s*4px/);
   assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?header > \.summary-card \{ gap:\s*6px; \}[\s\S]*?header \.summary-side \{ gap:\s*4px; \}[\s\S]*?header #tierBadge \{ margin-top:\s*3px; \}/);

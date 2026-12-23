@@ -120,7 +120,7 @@ select, input[type="number"] { width: 100%; padding: 0 12px; font-weight: 600; }
 .fh-genetic-label-row { position: relative; z-index: 20; display: flex; align-items: center; flex-wrap: wrap; gap: 7px; min-width: 0; margin-bottom: 4px; }
 .fh-genetic-label-row > .mini-lbl { margin: 0; }
 .fh-genetic-guide { position: static; display: inline-block; }
-.fh-genetic-guide > summary { display: inline-flex; align-items: center; min-height: 22px; padding: 3px 8px; border: 1px solid rgba(120,155,146,.28); border-radius: 7px; background: rgba(110,150,140,.07); color: var(--muted); font-size: .68rem; font-weight: 600; line-height: 1.1; list-style: none; cursor: pointer; white-space: nowrap; }
+.fh-genetic-guide > summary { display: inline-flex; align-items: center; min-height: 22px; padding: 3px 8px; border: 1px solid rgba(120,155,146,.28); border-radius: 7px; background: rgba(110,150,140,.07); color: var(--muted); font-size: .68rem; font-weight: 600; line-height: 1.1; list-style: none; cursor: pointer; white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
 .fh-genetic-guide > summary::-webkit-details-marker { display: none; }
 .fh-genetic-guide[open] { z-index: 20; }
 .fh-genetic-guide .section-guide-panel { position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; left: auto; width: min(340px, calc(100vw - 48px)); max-width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface, #fff); color: var(--text); box-shadow: 0 10px 24px rgba(0,0,0,.16); text-align: left; overflow-wrap: anywhere; }
@@ -138,12 +138,12 @@ select, input[type="number"] { width: 100%; padding: 0 12px; font-weight: 600; }
 .tg-review-grid > .tg-secondary-details { display: flex; flex-direction: column; }
 .tg-review-grid > .tg-secondary-details > summary { flex: 1; }
 .tg-review-grid > .tg-secondary-details[open] { grid-column: 1 / -1; }
-.tg-statin-item { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: 8px; min-width: 0; min-height: 46px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface-2); transition: border-color 0.15s ease, background-color 0.15s ease; }
+.tg-statin-item { position: relative; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; min-width: 0; min-height: 46px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface-2); transition: border-color 0.15s ease, background-color 0.15s ease; }
 .tg-statin-item.is-checked { border-color: var(--accent); background: var(--accent-soft); }
-#triglycerideCard .tg-statin-item > .chk-item { display: flex; grid-column: 1; grid-row: 1; width: 100%; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; gap: 8px; }
-#triglycerideCard .tg-statin-item > .chk-item > span { min-width: 0; }
+#triglycerideCard .tg-statin-item > .chk-item { display: flex; flex: 1 1 12rem; width: auto; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; gap: 8px; }
+#triglycerideCard .tg-statin-item > .chk-item > span { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
 #triglycerideCard .tg-statin-item > .chk-item:hover, #triglycerideCard .tg-statin-item > .chk-item.is-checked { border: 0; background: transparent; }
-.tg-statin-guide { position: static; grid-column: 2; grid-row: 1; justify-self: end; align-self: start; min-width: 0; }
+.tg-statin-guide { position: static; flex: 0 0 auto; margin-left: auto; min-width: 0; }
 .tg-statin-guide > summary { display: inline-flex; align-items: center; min-height: 22px; padding: 3px 8px; border: 1px solid rgba(120,155,146,.28); border-radius: 7px; background: rgba(110,150,140,.07); color: var(--text); font-size: .68rem; font-weight: 600; line-height: 1.1; list-style: none; cursor: pointer; white-space: nowrap; }
 .tg-statin-guide > summary::-webkit-details-marker { display: none; }
 .tg-statin-guide[open] { z-index: 20; }
@@ -278,7 +278,7 @@ html, body { max-width: 100%; }
 .intro-note { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 15px; color: var(--muted); font-size: .82rem; line-height: 1.45; }
 .field-header { display: flex; justify-content: space-between; min-width: 0; align-items: center; margin-bottom: 10px; gap: 8px; }
 .field-title { letter-spacing: -.01em; color: var(--primary); font-size: .98rem; font-weight: 800; }
-.pt-pill { white-space: nowrap; flex-shrink: 0; min-height: 26px; display: inline-flex; align-items: center; justify-content: center; padding: 4px 9px; border-radius: 999px; font-size: .69rem; font-weight: 750; border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent); background: var(--accent-soft); color: var(--accent); }
+.pt-pill { white-space: normal; overflow-wrap: anywhere; min-width: 0; max-width: 100%; flex-shrink: 1; min-height: 26px; display: inline-flex; align-items: center; justify-content: center; padding: 4px 9px; border-radius: 999px; font-size: .69rem; font-weight: 750; border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent); background: var(--accent-soft); color: var(--accent); }
 select, input[type="number"], input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea { background: var(--surface-2); color: var(--text); font-variant-numeric: tabular-nums lining-nums; }
 select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 38%, transparent); outline-offset: 2px; }
 .chk-item input { margin-top: 2px; flex-shrink: 0; flex: 0 0 auto; width: 18px; height: 18px; }
@@ -489,6 +489,8 @@ html[data-theme="light"] .seg-group .seg-btn:disabled { opacity: 1; filter: none
 select, input[type="number"], input[type="text"] { border: 1px solid var(--border); font-size: 0.92rem; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
 select:focus-visible, input[type="number"]:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
 .chk-item { font-size: 0.82rem; cursor: pointer; gap: 10px; color: var(--text); line-height: 1.42; border-color: var(--border); display: flex; align-items: center; min-height: 46px; padding: 10px 14px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface-2); transition: border-color 0.15s ease, background-color 0.15s ease; }
+.chk-item > span { min-width: 0; overflow-wrap: anywhere; }
+.chk-item > span { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
 .chk-item:hover { border-color: var(--accent); }
 .chk-item.is-checked { border-color: var(--accent); background: var(--accent-soft); }
 html[data-theme="light"] .install-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; color: var(--text); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02); }
@@ -565,6 +567,37 @@ main .seg-btn { height: 100%; }
 
 @media (max-width: 1100px) {
   .badge { line-height: 1.15; }
+}
+
+/* Reflow safeguards for narrow CSS viewports, including browser zoom and enlarged text. */
+@media (max-width: 480px) {
+  header .header-brand-row { flex-wrap: wrap; align-items: flex-start; }
+  header .header-brand-row h1 { flex-wrap: wrap; white-space: normal; overflow-wrap: anywhere; }
+  header h1 .version-pill { white-space: normal; max-width: 100%; overflow-wrap: anywhere; }
+  header .summary-card { grid-template-columns: minmax(0, 1fr); }
+  header .summary-side { align-items: flex-start; }
+  header .summary-target { text-align: left; }
+  header #tierBadge { align-self: flex-start; margin-left: 0; text-align: left; }
+  header .risk-value, header .risk-label, header .risk-meta,
+  header .summary-target-value, header .summary-pathway { max-width: 100%; overflow-wrap: anywhere; }
+  .pt-pill, .badge, .rx-target, header .status-chip, .workflow-checklist-status {
+    white-space: normal;
+    max-width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  section.card > .field-header > .section-guide > summary,
+  .tg-section-heading .section-guide > summary,
+  .tg-statin-guide > summary {
+    white-space: normal;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .tg-heading-topline > .pt-pill {
+    flex: 0 1 auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 @media (max-width: 767px) {
