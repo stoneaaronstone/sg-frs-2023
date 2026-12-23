@@ -1201,7 +1201,20 @@ function renderUnsafe() {
       await navigator.clipboard.writeText(latestSummary);
       showToast("Summary copied");
     } catch {
-      showToast("Clipboard unavailable");
+      const fallback = document.getElementById("summaryFallbackModal");
+      const fallbackText = document.getElementById("summaryFallbackText");
+      if (fallback && fallbackText) {
+        fallbackText.value = latestSummary;
+        if (typeof fallback.showModal === "function") {
+          fallback.showModal();
+          fallbackText.focus();
+          fallbackText.select();
+        } else {
+          showToast("Clipboard blocked — use the visible summary text to copy manually");
+        }
+      } else {
+        showToast("Clipboard unavailable");
+      }
     }
   });
 
@@ -1212,6 +1225,10 @@ function renderUnsafe() {
     const doneButton = document.getElementById("shareDoneBtn");
     const copyButton = document.getElementById("shareCopyLinkBtn");
     const nativeButton = document.getElementById("shareNativeBtn");
+    const clipboardFallback = document.getElementById("shareClipboardFallback");
+    const fallbackDialog = document.getElementById("summaryFallbackModal");
+    const fallbackClose = document.getElementById("summaryFallbackClose");
+    const fallbackDone = document.getElementById("summaryFallbackDone");
     const appUrl = "https://stoneaaronstone.github.io/sg-frs-2023/";
 
     function closeDialog() {
@@ -1225,6 +1242,9 @@ function renderUnsafe() {
     });
     closeButton?.addEventListener("click", closeDialog);
     doneButton?.addEventListener("click", closeDialog);
+    const closeSummaryFallback = () => { if (fallbackDialog?.open) fallbackDialog.close(); };
+    fallbackClose?.addEventListener("click", closeSummaryFallback);
+    fallbackDone?.addEventListener("click", closeSummaryFallback);
     dialog?.addEventListener("click", (event) => {
       if (event.target === dialog) closeDialog();
     });
@@ -1233,7 +1253,8 @@ function renderUnsafe() {
         await navigator.clipboard.writeText(appUrl);
         showToast("App link copied");
       } catch (_) {
-        showToast("Clipboard unavailable");
+        if (clipboardFallback) clipboardFallback.hidden = false;
+        showToast("Clipboard blocked — press and hold the app link to copy it");
       }
     });
     nativeButton?.addEventListener("click", async () => {
@@ -1248,7 +1269,8 @@ function renderUnsafe() {
           await navigator.clipboard.writeText(appUrl);
           showToast("App link copied");
         } catch (_) {
-          showToast("Use Copy link to share the app");
+          if (clipboardFallback) clipboardFallback.hidden = false;
+          showToast("Clipboard blocked — press and hold the app link to copy it");
         }
       }
     });
