@@ -568,6 +568,7 @@ main .seg-btn { height: 100%; }
 }
 
 @media (max-width: 767px) {
+  header { gap: 6px; padding: 8px 12px 7px; }
   .tg-review-grid { grid-template-columns: minmax(0, 1fr); }
   #triglycerideCard #tgSecondaryCauseChecklist { grid-template-columns: minmax(0, 1fr); }
   .screening-grid > * { flex-basis: 100%; }
@@ -610,7 +611,7 @@ main .seg-btn { height: 100%; }
   }
   section.card > .field-header > .pt-pill, section.card > .field-header > .fh-header-actions { max-width: 48vw; }
   .app-footer { width: calc(100% - 24px); max-width: 612px; margin-top: 8px; }
-  header > .header-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto; align-items: center; column-gap: 8px; row-gap: 5px; }
+  header > .header-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto; align-items: center; column-gap: 8px; row-gap: 4px; }
   header .header-controls { display: contents; }
   header .header-brand { display: contents; }
   header .header-brand-row { grid-column: 1 / -1; grid-row: 1; }
@@ -620,6 +621,9 @@ main .seg-btn { height: 100%; }
   header .header-actions .btn-sm { border: 1px solid #334155; background: #121717; min-width: 0; min-height: 32px; padding: 4px 2px; font-size: clamp(.52rem, 2.5vw, .68rem); }
   header .header-actions .btn-copy { background: var(--accent); border-color: var(--accent); }
   header > .summary-card { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 8px; }
+  header > .summary-card { gap: 6px; }
+  header .summary-side { gap: 4px; }
+  header #tierBadge { margin-top: 3px; }
   header > .summary-card > div:first-child { border-right: 1px solid rgba(148,163,184,.25); padding-right: 8px; }
   header #swStatus { grid-column: 2; grid-row: 2; justify-content: flex-end; margin: 0; gap: 4px; align-self: start; }
   main { padding: 10px 0 22px; width: calc(100% - 20px); gap: 10px; }
