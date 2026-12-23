@@ -173,3 +173,14 @@ test("app-link clipboard denial exposes the already-visible URL as a manual-copy
   assert.match(html, /id="shareClipboardFallback" role="status" aria-live="polite" hidden/);
   assert.match(filesAppController, /clipboardFallback\) clipboardFallback\.hidden = false/);
 });
+
+
+test("summary copy failure opens and selects the exact current summary for manual copying", () => {
+  const start = filesAppController.indexOf('document.getElementById("copyBtn").addEventListener');
+  const end = filesAppController.indexOf('(function initialiseShareModal()', start);
+  const handler = filesAppController.slice(start, end);
+  assert.match(handler, /fallbackText\.value = latestSummary/);
+  assert.match(handler, /fallback\.showModal\(\)/);
+  assert.match(handler, /fallbackText\.select\(\)/);
+  assert.match(handler, /fallback\.setAttribute\("open", ""\)/);
+});
