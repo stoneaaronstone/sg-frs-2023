@@ -489,6 +489,7 @@ html[data-theme="light"] .seg-group .seg-btn:disabled { opacity: 1; filter: none
 select, input[type="number"], input[type="text"] { border: 1px solid var(--border); font-size: 0.92rem; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
 select:focus-visible, input[type="number"]:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
 .chk-item { font-size: 0.82rem; cursor: pointer; gap: 10px; color: var(--text); line-height: 1.42; border-color: var(--border); display: flex; align-items: center; min-height: 46px; padding: 10px 14px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface-2); transition: border-color 0.15s ease, background-color 0.15s ease; }
+.chk-item > span { min-width: 0; overflow-wrap: anywhere; }
 .chk-item:hover { border-color: var(--accent); }
 .chk-item.is-checked { border-color: var(--accent); background: var(--accent-soft); }
 html[data-theme="light"] .install-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; color: var(--text); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02); }
