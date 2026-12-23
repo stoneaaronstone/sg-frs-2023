@@ -193,7 +193,10 @@ test("long checkbox labels and compact TG controls reflow at narrow widths", () 
   const narrowReflow = [...stylesheet.matchAll(/@media \(max-width: 480px\) \{[\s\S]*?\n\}/g)].map((match) => match[0]).find((block) => block.includes(".tg-heading-topline > .pt-pill")) ?? "";
   assert.ok(narrowReflow, "480px responsive rules should exist");
   assert.doesNotMatch(narrowReflow, /\.tg-statin-item/, "TG controls must remain side by side at ordinary phone widths");
-  assert.match(stylesheet, /@media \(max-width: 280px\)[\s\S]*?\.tg-statin-item \{ grid-template-columns: minmax\(0, 1fr\); row-gap: 6px; \}/);
+  assert.match(stylesheet, /\.tg-statin-item \{[^}]*display: flex; flex-wrap: wrap;/);
+  assert.match(stylesheet, /#triglycerideCard \.tg-statin-item > \.chk-item \{[^}]*flex: 1 1 12rem;[^}]*min-width: 0;/);
+  assert.match(stylesheet, /\.tg-statin-guide \{[^}]*flex: 0 0 auto; margin-left: auto;/);
+  assert.doesNotMatch(stylesheet, /@media \(max-width: \d+px\)[\s\S]{0,400}\.tg-statin-item/, "TG layout must wrap intrinsically without viewport-specific stacking rules");
   assert.match(narrowReflow, /\.tg-heading-topline > \.pt-pill \{[^}]*white-space:\s*normal;[^}]*overflow-wrap:\s*anywhere;/s);
   assert.match(narrowReflow, /section\.card > \.field-header > \.section-guide > summary,[\s\S]*?overflow-wrap: anywhere;/);
   assert.match(narrowReflow, /header \.status-chip,[\s\S]*?overflow-wrap: anywhere;/);
