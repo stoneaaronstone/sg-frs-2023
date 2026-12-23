@@ -186,6 +186,11 @@ test("summary copy failure opens and selects the exact current summary for manua
 });
 
 
+test("checkbox labels can shrink and wrap long words at enlarged text sizes", () => {
+  assert.match(stylesheet, /\\.chk-item > span \\{ min-width:\\s*0; overflow-wrap:\\s*anywhere; \\}/);
+  assert.match(html, /<label class="chk-item"><input type="checkbox" id="exclFh" \\/><span>Clinician-confirmed familial hypercholesterolaemia \\(FH\\)<\\/span><\\/label>/);
+});
+
 test("mobile header reduces vertical gaps without shrinking primary action touch targets", () => {
   assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?header > \.header-top \{[^}]*row-gap:\s*4px/);
   assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?header > \.summary-card \{ gap:\s*6px; \}[\s\S]*?header \.summary-side \{ gap:\s*4px; \}[\s\S]*?header #tierBadge \{ margin-top:\s*3px; \}/);
