@@ -1210,7 +1210,9 @@ function renderUnsafe() {
           fallbackText.focus();
           fallbackText.select();
         } else {
-          showToast("Clipboard blocked — use the visible summary text to copy manually");
+          fallback.setAttribute("open", "");
+          fallbackText.focus();
+          fallbackText.select();
         }
       } else {
         showToast("Clipboard unavailable");
