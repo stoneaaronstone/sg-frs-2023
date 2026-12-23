@@ -315,11 +315,11 @@ input, select, textarea { font-variant-numeric: tabular-nums; }
 .seg-btn { cursor: pointer; font-variant-numeric: tabular-nums; min-height: 42px; }
 button { font-family: inherit; }
 h1 { font-weight: 700; gap: 6px; }
-main > *, main > section, main > .part-a-grid, main > .install-card,  { width: 100%; min-width: 0; max-width: none; grid-column: auto; }
+main > *, main > section, main > .part-a-grid, main > .install-card { width: 100%; min-width: 0; max-width: none; grid-column: auto; }
 main > section.card, main .part-a-grid > .risk-input-card { height: auto; }
 .seg-group.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .part-a-grid > .bp-card { grid-column: 1 / -1; }
-html[data-theme="dark"] .card, html[data-theme="dark"] .intro-note,  { background: #090909; color: #e8eded; border-color: #292f2f; box-shadow: none; }
+html[data-theme="dark"] .card, html[data-theme="dark"] .intro-note { background: #090909; color: #e8eded; border-color: #292f2f; box-shadow: none; }
 html[data-theme="dark"] .field-title, html[data-theme="dark"] .workflow-panel-heading, html[data-theme="dark"] .clinical-recommendation-heading, html[data-theme="dark"] .rx-heading, html[data-theme="dark"] .tg-section-heading h2, html[data-theme="dark"] .share-modal h2 { color: #f0f4f3; }
 html[data-theme="dark"] .section-guide { border-color: #303838; color: #dce5e3; }
 html[data-theme="dark"] .section-guide-item, html[data-theme="dark"] .fh-panel, html[data-theme="dark"] .crcl-inline, html[data-theme="dark"] .crcl-panel, html[data-theme="dark"] .crcl-context-summary, html[data-theme="dark"] .medication-options, html[data-theme="dark"] .medication-results { background: #111515; border-color: #303838; color: #dce5e3; }
