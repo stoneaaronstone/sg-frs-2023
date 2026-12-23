@@ -184,3 +184,10 @@ test("summary copy failure opens and selects the exact current summary for manua
   assert.match(handler, /fallbackText\.select\(\)/);
   assert.match(handler, /fallback\.setAttribute\("open", ""\)/);
 });
+
+
+test("mobile header reduces vertical gaps without shrinking primary action touch targets", () => {
+  assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?header > \.header-top \{[^}]*row-gap:\s*4px/);
+  assert.match(stylesheet, /@media \(max-width: 767px\)[\s\S]*?header > \.summary-card \{ gap:\s*6px; \}[\s\S]*?header \.summary-side \{ gap:\s*4px; \}[\s\S]*?header #tierBadge \{ margin-top:\s*3px; \}/);
+  assert.match(stylesheet, /header \.header-actions \.btn-sm \{[^}]*min-height:\s*32px/);
+});
